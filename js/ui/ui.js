@@ -19,7 +19,7 @@ import { charLevelInfo } from '../core/charlevel.js';
 import { formatTime, formatNum, RARITY, RARITY_ORDER } from '../core/util.js';
 import * as THREE from 'three';
 import { icon, achievementIcon, characterIcon, UI_ICONS } from '../data/icons.js';
-import { TOME_BY_ID, TOME_SLOTS, TOME_MAX, WEAPON_MAX, WEAPON_SLOTS } from '../data/tomes.js';
+import { TOME_BY_ID, TOME_SLOTS, TOME_MAX, WEAPON_MAX, WEAPON_SLOTS, chaosMult } from '../data/tomes.js';
 import { WEAPONS } from '../data/weapons.js';
 import { loadCharModel } from '../game/charmodels.js';
 import { POWERUPS } from '../game/pickups.js';
@@ -1091,7 +1091,7 @@ export const UI = {
       ['Cooldowns', pct(s.cdMult)], ['Jumps', s.jumps], ['Area', pct(s.area)], ['Luck', s.luck.toFixed(2)], ['Pickup range', s.pickup.toFixed(1) + 'm'],
       ['XP gain', pct(s.xpMult)], ['Coin gain', pct(s.coinMult)], ['Dodge', pct(s.dodge)],
       ['Projectiles', '+' + (Math.round(s.projectiles * 100) / 100)], ['Life steal', pct(s.lifesteal)], ['Shield', Math.round(s.maxShield)],
-      ['Difficulty', `+${pct(s.difficulty || 0)}`],
+      ['Difficulty', `+${pct(chaosMult(s.difficulty || 0) - 1)}`],
     ];
     const out = { stats: '', tomes: '', weapons: '', items: '' };
     out.stats = `<h3>Stats — Level ${p.level}</h3><div class="st-grid">${rows.map(([a, b]) => `<span>${a} <b>${b}</b></span>`).join('')}</div>`;

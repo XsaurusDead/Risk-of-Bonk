@@ -54,7 +54,7 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
 - **Maps:** 520 × 520 m (4× the old area) with terraced plateaus and cliffs (you can't walk up cliffs, so use ramps or jump), caves you walk through (a craggy, mossy rock roof that fades while you're inside, big textured rocks at both mouths; a cave disappears from the map once its chest is looted) and can also climb: hop from the low step rocks outside onto the wall rocks (7 m) and the roof (up to 9.4 m) with double jumps, and ruins in six layouts (arch gate, column circle, broken hall, collapsed tower, stepped altar, statue court) with random broken heights — every ruin is different, and you can climb walls and steps. The Scorched Dunes stay mostly flat.
 - **Chests (15-20 per stage):** normal, large (better odds, ~13%), epic (only epic items, ~4%) and legendary (only legendary items, ~1%, with a light beacon). The price starts at 10 coins, rises with every chest you open in the run (10 · (1 + 0.25n + 0.035n²): 10, 13, 16 … 31 after 5, 70 after 10, 200 after 20) and also with the difficulty (× difficulty^0.45, like gold drops), so late-game gold can't buy hundreds of chests. Large/epic/legendary cost 2×/4×/8×. Chests are wooden treasure chests with a rounded lid, pixel-art planks, riveted metal bands and a lock (iron on normal, gold on large, silver + a floating gem on epic, gold + gem on legendary) and glow softly on the ground in their rarity colour like dropped items (the GodotLootVFX ring and flare; epic/legendary add a pillar, sparkles and a sky beam). The glow fades when a chest is opened.
 - **Shrines:** Healing (1-2, heals 50% HP), Combat (1-3, summons challengers and pays out an item), Mountain/Boss (1-3, doubles → quadruples → octuples the portal boss, each boss drops loot — and the 5:00 / 8:00 Champion events bring one champion per boss too).
-- **Charge pillars (11-15, replace the old Wisdom shrines):** no button needed: step into its ring and it starts charging by itself (waking it draws a pack of enemies). It fills in 18 s while you stand in it (the glowing disc grows from the middle), but **leaving the ring resets it to 0** — you have to charge it the whole way again. The pillar sits cleanly on the terrain and its ring follows the ground. Fully charged it grants a free **level-up choice** (tome or weapon). Each pillar has a **2% chance to be golden** (gold stone, gold crystal and a tall gold beam): its level-up choice offers **only Legendary** upgrades.
+- **Charge pillars (11-15, replace the old Wisdom shrines):** no button needed: step into its ring and it starts charging by itself (waking it draws a pack of enemies). It fills in 5 s while you stand in it (the glowing disc grows from the middle), but **leaving the ring resets it to 0** — you have to charge it the whole way again. The pillar sits cleanly on the terrain and its ring follows the ground. Fully charged it grants a free **level-up choice** (tome or weapon). Each pillar has a **2% chance to be golden** (gold stone, gold crystal and a tall gold beam): its level-up choice offers **only Legendary** upgrades.
 - **Moai statues (3-7):** pick 1 of 3 random items; only about **1 in 4** Moai also offers the red **Devil's Trademark** (a special currency, shown next to your coins).
 - **Red portal & the Red Market:** while you hold a Devil's Trademark, a **red portal rises out of the ground** next to the stage portal as soon as the stage portal is charged (boss dead). Stepping through it **spends one Trademark** (−1, shown above you) and takes you to **the Red Market** instead of straight to the next stage. There **time stands still and nothing spawns**. The wares float above their pedestals as icons in their rarity colour: walk up to one and its card shows name, rarity, price and description (Mythics: upside and downside) — press **E** to buy it on the spot. **10 items** (buy up to **5**) and **5 Mythic items** (buy up to **2**), priced like chests at your current stage (common 1.5×, rare 2.6×, epic 4.5×, legendary 8×, mythic 6× a normal chest); the merchant's window shows the same offer as a list. Walk through the market's portal to continue to the actual next stage.
 - **Bunny hopping (Source-style):** jump with **Space or mouse wheel up**. Jump again right as you land (within ~0.12 s, or press up to 0.16 s before touching down — spamming the wheel works) and you skip ground friction: you keep all your speed and each perfect hop adds +8% of your run speed. In the air, **strafe** (hold A or D and turn the mouse the same way) to accelerate further, like in Counter-Strike; holding W still steers gently. Up to 3× your run speed (shown bottom right). Land and stay on the ground and you drop back to normal speed. Wheel presses never use up your double jumps.
@@ -86,7 +86,7 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
     Power (damage), Precision (crit chance; above 100% turns into crit damage), Evasion (dodge, diminishing returns — maxes out at **97%**), Defense (armor),
     Greed (gold), Multishot (extra primary projectiles; fractions are a chance for one more), Fury (attack speed), the Skies (jumps),
     Fortune (luck: chests, Moai, items and tome/weapon roll rarity), Wisdom (XP), Blood (life steal, max **30%** from the tome; items add on top), the Aegis (shield),
-    the Giant (size), Attraction (pickup range), Vitality (max HP), Agility (move speed; counts half past +100%) and — unlocked by the achievement *Chaos Seeker* (defeat 2 stage bosses) — the **Tome of Chaos**: +7% / 11.2% / 16.8% / 28% difficulty per pick (common → legendary), no cap. Difficulty makes enemies stronger **and** more numerous (more kills, XP and gold, but much more danger); the HUD stats show your total.
+    the Giant (size), Attraction (pickup range), Vitality (max HP), Agility (move speed; counts half past +100%) and — unlocked by the achievement *Chaos Seeker* (defeat 2 stage bosses) — the **Tome of Chaos**: +7% / 11.2% / 16.8% / 28% chaos per pick (common → legendary), no cap, with diminishing returns (each pick adds a bit less: ~5 picks ≈ +40% difficulty, ~10 picks ≈ +60%), so it gets clearly harder without becoming hopeless. Difficulty makes enemies stronger **and** more numerous (more kills, XP and gold, but much more danger); the HUD stats show your total.
     **No stat has a hard cap:** crit above 100% becomes crit damage (also per weapon), multishot past 16 shots and
     Orbiting Blades / Frost Shards past their visual limit turn the extra count into damage, and life steal, jumps,
     size, luck and projectiles grow without limit. Common roll per pick: +8% damage, +3.5% crit, +5% evasion, +5 armor,
@@ -101,7 +101,7 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
   - The weapon bar (gold) and tome bar (blue) sit above the ability buttons; *Tab* (or the bag button) lists everything.
   - Tome data and weapon level stats live in `js/data/tomes.js`, the weapons themselves in `js/data/weapons.js`.
 - **Portal & boss:** find the portal (marker on screen), interact to summon the stage boss. Stand in the ring to charge the portal, kill the boss, then enter the portal. The portal is a stone arch of cut, rock-textured blocks with a keystone on a stepped dais; its core is an animated swirling vortex (shader) that glows pink while idle, gold while charging and cyan when ready, and lights up its surroundings in the same colour.
-- **Scaling:** difficulty = `1.06^minutes × 1.5^stagesCleared × (1 + Tome of Chaos %)` — **every stage is much harder than the last**, even for a great item / weapon combo. Enemy HP, damage, spawn rate, coin/XP drops and chest prices all scale off it; more difficulty also means **more enemies** (the spawn targets and wave sizes grow with it). Your build nudges enemies (HP × `(DPS/150)^k` with k = 0.45 on stage 1, **+0.06 per cleared stage** up to 0.75; damage × `(effective HP/250)^j` with j = 0.4, **+0.04 per stage** up to 0.6) — so later stages follow a snowballing build closely. Each cleared stage also brings **+14 enemies to the spawn target**, **+2% elite chance** (higher elite cap) and **+6% enemy speed** (up to +30%). With the same strong build, a basic enemy on stage 5 takes ~2× as long to kill and hits ~2× as hard as before this change; stage 1 is unchanged. The first 6 minutes of a run hit softer (45% → 100% enemy damage) and the first huge wave is a lighter warning shot. **Overtime keeps the old brutal curve** on top of its exponential phases. Elites (Blazing, Glacial, Overloading, Vampiric) show up as it rises.
+- **Scaling:** difficulty = `1.06^minutes × 1.5^stagesCleared × chaos` where chaos = `1 + 0.75·ln(1 + Tome of Chaos %)` (diminishing: ~5 picks ≈ ×1.4, never hopeless) — **every stage is much harder than the last**, even for a great item / weapon combo. Enemy HP, damage, spawn rate, coin/XP drops and chest prices all scale off it; more difficulty also means **more enemies** (the spawn targets and wave sizes grow with it). Your build nudges enemies (HP × `(DPS/150)^k` with k = 0.45 on stage 1, **+0.06 per cleared stage** up to 0.75; damage × `(effective HP/250)^j` with j = 0.4, **+0.04 per stage** up to 0.6) — so later stages follow a snowballing build closely. Each cleared stage also brings **+14 enemies to the spawn target**, **+2% elite chance** (higher elite cap) and **+6% enemy speed** (up to +30%). With the same strong build, a basic enemy on stage 5 takes ~2× as long to kill and hits ~2× as hard as before this change; stage 1 is unchanged. The first 6 minutes of a run hit softer (45% → 100% enemy damage) and the first huge wave is a lighter warning shot. **Overtime keeps the old brutal curve** on top of its exponential phases. Elites (Blazing, Glacial, Overloading, Vampiric) show up as it rises.
 - **Balance testing:** the numbers were tuned with a bot that plays full runs (kites, opens chests, uses Moai and pillars, picks upgrades, fights the boss and takes the portal) — about 190 simulated runs across 6 rounds (final round: ~25% of runs reach stage 2+, deep runs to stage 3-4, and the occasional full win with a strong build). Goal: dying in the first stages is normal, a good build clears several stages, and only strong combos go all the way.
 
 ## Online leaderboard
@@ -150,37 +150,54 @@ so the menu song starts on your first input. Music volume has its own slider in 
 
 To add a track: upload it to the right folder and add its path to the matching list in `js/core/music.js`.
 
-## Character models
+## Character models (made in Blender)
 
-Every survivor uses a 3D model: most come from the uploaded packs, and **Rook was modelled for this game in Blender** (`tools/blender/rook.py` builds him from scratch with `bpy` — boonie hat, goggles, shemagh, plate carrier with mag pouches and grenades, backpack with bedroll and grapple coil, cargo pants, boots and a suppressed scoped sniper rifle; an 18-bone rig in a rifle-ready rest pose and six clips: idle, run, jump, fall, attack (recoil) and land; run `blender --background --python tools/blender/rook.py -- assets/models/game/rook.glb` or a `bpy` Python to rebuild it). The raw uploads stay in `assets/models/`;
-the game loads optimised copies from `assets/models/game/` (converted with Blender: textures ≤512 px, heavy meshes reduced,
-only the needed animations kept). A model is downloaded when you pick that survivor, not at start-up.
+All 17 survivors are **modelled for this game in Blender, in one consistent style** —
+`tools/blender/survivors.py` builds every one of them from scratch with `bpy`
+(`blender --background --python tools/blender/survivors.py -- assets/models/game/chars [id …]`):
 
-| Survivor | Model | Animation |
-|---|---|---|
-| Vanguard | Cop | procedural (arm/leg swing) |
-| Bonker | Sandbound Marauder (bloody club) | idle / run / attack clips |
-| Pyra | Witch | procedural |
-| Glacia | Living Snowman (by Asgart) | idle / walk / attack clips |
-| Kestrel | Hooded Fox (by Heytibo) | idle / run / jump / fall / attack / land clips (sword swapped for a bow) |
-| Tinker | Goblin | toy-style waddle & hop |
-| Kaze | Cat-human | idle / run clips |
-| Morrow | Skeleton | procedural |
-| Bulwark | Heavy radiation suit (Radiation Workers PSX pack) | idle / run / jump clips |
-| Nyx | PS1 horror killer (machete) | toy-style |
-| Sol | Dead Oath Hunter (PSX bounty hunter) | idle / run / attack clips |
-| Rook | `rook.glb` — made in Blender for the game (`tools/blender/rook.py`) | idle, run, jump, fall, attack, land |
-| Vex | Light hazmat suit (Radiation Workers PSX pack) | idle / run / jump clips |
-| Echo | Vald (suit & sunglasses) | toy-style |
-| Grizzle | Dog | idle (tail wag) / run / bark clips |
-| Spark | Angry baby boy | procedural |
-| Mimic | PSX BagMan — "Sackhead Killer" by **Aredius (Daniel Arias)** | idle / run / attack clips |
+- **Same rig and proportions for everyone** (18 bones; builds: normal, slim, heavy and small), low-poly faceted parts in each
+  survivor's colours, rigidly skinned to their bones.
+- **Each survivor holds the weapon they fight with**, modelled in their hands:
 
+| Survivor | Look | Weapon in hand | Attack animation |
+|---|---|---|---|
+| Vanguard | blue armour, visor helmet | twin blaster pistols | pistols (left / right recoil) |
+| Bonker | brute, open vest, bandana | spiked club | overhead swing |
+| Pyra | red robe, witch hat, cape | fire staff (claw + flame orb) | cast |
+| Glacia | ice hood + crystal tiara, ice shoulders | crystal ice staff | cast |
+| Kestrel | ranger hood, cape, quiver | longbow with a nocked arrow | draw & release |
+| Tinker | goblin, goggles cap, overalls, tank pack | grenade launcher | shot recoil |
+| Kaze | gi, headband, topknot | steel knuckle gauntlets | palm strike |
+| Morrow | skull face in a dark hood, cape | skull staff | cast |
+| Bulwark | heavy armour, helmet, ammo pack | six-barrel minigun | rapid rattle |
+| Nyx | hood, face mask, glowing eyes | twin daggers | overhand throw |
+| Sol | gold plate, winged helm, tabard, cape | war hammer + round shield | overhead swing |
+| Rook | boonie hat, goggles, tactical vest, backpack | suppressed scoped rifle | rifle recoil |
+| Vex | plague-doctor beak mask, long coat | toxic flask | throw |
+| Echo | hood, halo of glowing beads | hourglass staff | cast |
+| Grizzle | bear hood, fur cape | hunting spear | thrust |
+| Spark | spiky storm hair, headphones, coil pack | lightning rod | cast |
+| Mimic | top hat, monocle, suit | gold coin | flick / throw |
+
+- **Six clips each**: idle (breathing, looking around), run, jump, fall, land and the weapon's attack (above).
+- **"Muzzle" points** on every weapon tip: shots, arrows, fireballs and knives now leave the actual 3D weapon.
 - Costumes recolour the models (Rival = opposite colours, Arctic = white, Inferno = red, Shadow = purple, Golden = gold + crown).
-- *Maurice* is not used: it's a Maya-only file and its licence allows educational / non-commercial use only.
-- Check each pack's licence before publishing the game; the BagMan licence asks for the credit above.
-- To change who gets which model, edit `CHAR_MODELS` in `js/game/charmodels.js`.
-- The website only publishes the files the game needs (see `.github/workflows/pages.yml`); the raw packs stay in the repo.
+- Models are downloaded when you pick that survivor (`assets/models/game/chars/<id>.glb`, ~350-450 KB each).
+- To change a survivor's look, edit their entry in `SPECS` at the top of `tools/blender/survivors.py` and rebuild.
+
+### Weapons and projectiles (made in Blender)
+
+`tools/blender/weapons.py` builds one library, `assets/models/game/weapons.glb`, with every projectile and weapon effect as a 3D
+model: blaster bolt, tracer round, fireball (flames streaming back), ice shard cluster, arrow, crossbow bolt, grenade,
+wind crescent, soul skull, throwing knife, judgment hammer, toxic flask, clock gear, spear, gold coin, spiked club,
+orbiting curved blade, throwing axe, earth spike and void orb.
+
+- Projectiles fly as these models, pointing along their flight path; knives, axes, coins, flasks, grenades and gears tumble or spin.
+- Gun shots (Vanguard, Bulwark, Rook, the Repeater Crossbow, Tinker's turrets) fire a visible 3D round — blaster bolt, tracer
+  round or crossbow bolt — with a muzzle flash, instead of only a thin laser line; Spark's lightning and the Prism Laser stay beams.
+- Melee swings (Bonker, Kaze, Sol) draw a glowing, slightly tilted crescent across the area they hit.
+- Orbiting Blades are curved swords circling you; Earth Spikes burst out of the ground; a Void Orb hovers over each black hole.
 
 ## Sound effects
 

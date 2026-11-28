@@ -11,10 +11,11 @@ import * as THREE from 'three';
 import { G } from '../core/state.js';
 import {
   findTargets, nearestEnemy, strongestEnemy, dealDamage, explode, hitscan, meleeArc, spawnProjectile, spawnZone,
-  applyBurn, applyChill, applyPoison, pullEnemies, after,
+  applyBurn, applyChill, applyPoison, pullEnemies, after, propFx,
 } from '../game/combat.js';
 import { particles, ring, telegraph, beam } from '../game/fx.js';
 import { glowMaterial } from '../game/models.js';
+import { weaponModel } from '../game/weaponmodels.js';
 import { sfx } from '../core/audio.js';
 
 export const WEAPON_SLOTS_MAX = 4;
@@ -60,7 +61,9 @@ export const WEAPONS = {
       s.state.angle = (s.state.angle || 0) + dt * 2.6 * s.rate;
       s.state.meshes ||= [];
       while (s.state.meshes.length < n) {
-        const m = new THREE.Mesh(BLADE_GEO, glowMaterial({ color: 0xbfe8ff }));
+        const wm = weaponModel('orbit_blade');
+        const m = wm || new THREE.Mesh(BLADE_GEO, glowMaterial({ color: 0xbfe8ff }));
+        m.userData.model = !!wm;
         G.scene.add(m);
         s.state.meshes.push(m);
       }
@@ -70,8 +73,14 @@ export const WEAPONS = {
       s.state.meshes.forEach((m, i) => {
         const a = s.state.angle + (i / n) * Math.PI * 2;
         m.position.set(p.pos.x + Math.cos(a) * rad, p.pos.y + 1.1, p.pos.z + Math.sin(a) * rad);
-        m.rotation.set(Math.PI / 2, 0, -a);
-        m.scale.setScalar(0.5 + 0.25 * s.area);
+        if (m.userData.model) {
+          // the blade points along its flight path, tilted a little, edge outward
+          m.rotation.set(0.25, -a, Math.PI / 2);
+          m.scale.setScalar(2.2 * (0.5 + 0.25 * s.area));
+        } else {
+          m.rotation.set(Math.PI / 2, 0, -a);
+          m.scale.setScalar(0.5 + 0.25 * s.area);
+        }
         for (const e of findTargets(m.position, 0.9 + 0.3 * s.area, 8)) {
           if ((s.state.hitT.get(e) || -9) > now - 0.45 / s.rate) continue;
           s.state.hitT.set(e, now);
@@ -132,7 +141,7 @@ export const WEAPONS = {
       const ts = targets(p, s.count);
       ts.forEach((e, i) => {
         const from = chest(p);
-        spawnProjectile({ pos: from, dir: aimAt(e).sub(from).normalize().add(V().set(0, 0, 0)), speed: 26, size: 0.45, color: 0xff6a22, trail: 0xffaa33, damage: p.stats.damage * 2.0, explodeRadius: 2.5, homing: 6, target: e, life: 2.5 });
+        spawnProjectile({ pos: from, dir: aimAt(e).sub(from).normalize().add(V().set(0, 0, 0)), speed: 26, size: 0.45, color: 0xff6a22, trail: 0xffaa33, damage: p.stats.damage * 2.0, explodeRadius: 2.5, homing: 6, target: e, life: 2.5, model: 'fireball' });
         if (i === 0) sfx('swing', 0.1);
       });
       return ts.length > 0;
@@ -148,7 +157,7 @@ export const WEAPONS = {
       const off = Math.random() * Math.PI * 2;
       for (let i = 0; i < n; i++) {
         const a = off + (i / n) * Math.PI * 2;
-        spawnProjectile({ pos: chest(p), dir: V().set(Math.cos(a), 0, Math.sin(a)), speed: 30, shape: 'shard', size: 0.35, color: 0x9fe8ff, damage: p.stats.damage * 1.1 * over, pierce: 2, life: 1.0, status: { slow: 0.3 } });
+        spawnProjectile({ pos: chest(p), dir: V().set(Math.cos(a), 0, Math.sin(a)), speed: 30, shape: 'shard', size: 0.35, color: 0x9fe8ff, damage: p.stats.damage * 1.1 * over, pierce: 2, life: 1.0, status: { slow: 0.3 }, model: 'ice_shard' });
       }
       sfx('freeze', 0.1);
       return true;
@@ -166,7 +175,7 @@ export const WEAPONS = {
         const d = Math.hypot(to.x - from.x, to.z - from.z);
         const t = Math.max(0.35, d / 18);
         const vel = V().set((to.x - from.x) / t, (to.y - from.y) / t + 0.5 * 22 * t, (to.z - from.z) / t);
-        after(i * 0.08, () => spawnProjectile({ pos: from, vel, gravity: 22, shape: 'blade', size: 0.5 * s.area, color: 0xd0d6e0, damage: p.stats.damage * 3.2, pierce: 4, life: 3 }));
+        after(i * 0.08, () => spawnProjectile({ pos: from, vel, gravity: 22, shape: 'blade', size: 0.5 * s.area, color: 0xd0d6e0, damage: p.stats.damage * 3.2, pierce: 4, life: 3, model: 'axe', spin: 16 }));
       });
       sfx('swing', 0.1);
       return true;
@@ -180,7 +189,14 @@ export const WEAPONS = {
       ts.forEach((e) => {
         const at = e.pos.clone();
         telegraph(at.clone().setY(G.world.heightAt(at.x, at.z) + 0.05), 1.8 * p.stats.area, 0xc8a070, 0.35);
-        after(0.35, () => explode(at, 1.8, p.stats.damage * 2.4, { color: 0xc8a070, knockup: 9, spikes: true, procCoef: 0.8 }));
+        after(0.35, () => {
+          explode(at, 1.8, p.stats.damage * 2.4, { color: 0xc8a070, knockup: 9, spikes: true, procCoef: 0.8 });
+          const gy = G.world.heightAt(at.x, at.z);
+          for (let k = 0; k < 3; k++) {
+            const a = Math.random() * Math.PI * 2, r = k ? 0.9 * p.stats.area : 0;
+            propFx('earth_spike', V().set(at.x + Math.cos(a) * r, gy - 0.1, at.z + Math.sin(a) * r), { scale: (k ? 1.4 : 2.2) * p.stats.area, life: 0.9, rise: 2.2, yaw: Math.random() * 6 });
+          }
+        });
       });
       return ts.length > 0;
     },
@@ -193,7 +209,7 @@ export const WEAPONS = {
       ts.forEach((e) => {
         const at = e.pos.clone();
         const from = chest(p);
-        spawnProjectile({ pos: from, dir: at.clone().sub(from).normalize(), speed: 24, size: 0.3, color: 0x8bd450, damage: 0, life: 1.2, homing: 8, target: e });
+        spawnProjectile({ pos: from, dir: at.clone().sub(from).normalize(), speed: 24, size: 0.3, color: 0x8bd450, damage: 0, life: 1.2, homing: 8, target: e, model: 'flask', spin: 9 });
         after(Math.min(1, from.distanceTo(at) / 24), () => spawnZone({
           pos: at, radius: 3.4, duration: 4, tick: 0.5, color: 0x6ad040,
           onTick: (z) => {
@@ -241,6 +257,7 @@ export const WEAPONS = {
     desc: 'Opens a black hole in a crowd that pulls enemies in and crushes them (50% damage, 10x per second-ish).',
     fire(p, s) {
       const ts = randomTargets(p, s.count, 24);
+      ts.forEach((e) => propFx('void_orb', e.pos.clone().setY(e.pos.y + 2.2), { scale: 1.6 * p.stats.area, life: 3, spin: 2.5, drop: 3 }));
       ts.forEach((e) => spawnZone({
         pos: e.pos.clone(), radius: 4, duration: 3, tick: 0.25, color: 0x6a10ff, kind: 'blackhole',
         onTick: (z) => {
@@ -258,7 +275,7 @@ export const WEAPONS = {
     fire(p, s) {
       const ts = targets(p, s.count, 32);
       ts.forEach((e, i) => after(i * 0.05, () => {
-        if (!e.dead) hitscan(chest(p), aimAt(e), 40, p.stats.damage * 1.6, { color: 0xffe9a0, width: 0.07 });
+        if (!e.dead) hitscan(chest(p), aimAt(e), 40, p.stats.damage * 1.6, { color: 0xffe9a0, width: 0.07, tracer: 'crossbow_bolt', tracerScale: 1.6 });
       }));
       if (ts.length) sfx('shoot', 0.08);
       return ts.length > 0;

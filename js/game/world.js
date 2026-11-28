@@ -49,7 +49,7 @@ const SWAY = { grass: 0.32, dry_grass: 0.32, flower: 0.25, tree: 0.0035, pine: 0
 const COUNTS = { chest: [15, 20], heal: [1, 2], combat: [1, 3], boss: [1, 3], pillar: [11, 15], moai: [3, 7], magnet: [0, 3] };
 /** Charge pillars: radius of the zone you stand in, and seconds of standing to fill it. */
 export const PILLAR_RADIUS = 9;
-export const PILLAR_TIME = 18;
+export const PILLAR_TIME = 5;
 export const GOLDEN_PILLAR_CHANCE = 0.02;
 // chest tier odds
 const CHEST_TIERS = { normal: 82, large: 13, epic: 4, legendary: 1 };

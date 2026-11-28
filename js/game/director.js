@@ -53,7 +53,7 @@ export class Director {
   /** Spawn multiplier from difficulty: x(1 + bonus) and a little from the time-based difficulty. */
   get spawnMult() {
     const run = G.run;
-    return (1 + (run.diffBonus || 0) * 0.9) * Math.pow(Math.max(1, run.diff / (1 + (run.diffBonus || 0))), 0.2);
+    return Math.pow(1 + (run.diffBonus || 0), 0.8) * Math.pow(Math.max(1, run.diff / (1 + (run.diffBonus || 0))), 0.2);
   }
 
   /** Seconds spent in overtime (past 10:00). */

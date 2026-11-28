@@ -53,7 +53,7 @@ export const CHARACTERS = {
       name: 'Twin Blasters', icon: '🔫', rate: 5, desc: 'Rapid hitscan shots for 100% damage.',
       fire(p, aim) {
         p.cs.side = -(p.cs.side || 1);
-        hitscan(p.muzzle(p.cs.side * 0.35), aim.point, 140, p.stats.damage * 1.0, { color: 0x7fd0ff, width: 0.06 });
+        hitscan(p.muzzle(p.cs.side * 0.35), aim.point, 140, p.stats.damage * 1.0, { color: 0x7fd0ff, width: 0.06, tracer: 'bolt' });
         sfx('shoot');
         p.anim('shoot');
       },
@@ -62,7 +62,7 @@ export const CHARACTERS = {
       {
         name: 'Piercing Rail', icon: '⚡', cd: 4, desc: 'Fire a rail shot that pierces everything for 500% damage.',
         cast(p, aim) {
-          hitscan(p.muzzle(0), aim.point, 160, p.stats.damage * 5, { pierce: true, color: 0x66ccff, width: 0.4, knockback: 6, life: 0.25 });
+          hitscan(p.muzzle(0), aim.point, 160, p.stats.damage * 5, { pierce: true, color: 0x66ccff, width: 0.4, knockback: 6, life: 0.25, tracer: 'bolt', tracerScale: 2.5 });
           sfx('laser');
           shake(0.15);
           p.anim('shoot');
@@ -85,7 +85,7 @@ export const CHARACTERS = {
             p.cs.side = -(p.cs.side || 1);
             const from = p.muzzle(p.cs.side * 0.35);
             const to = t ? t.pos.clone().setY(t.pos.y + t.height * 0.5) : p.aim.point;
-            hitscan(from, to, 140, p.stats.damage * 1.2, { color: 0xffdd55, width: 0.07 });
+            hitscan(from, to, 140, p.stats.damage * 1.2, { color: 0xffdd55, width: 0.07, tracer: 'bolt' });
             sfx('shoot');
             p.anim('shoot');
           });
@@ -170,7 +170,7 @@ export const CHARACTERS = {
     primary: {
       name: 'Fireball', icon: '☄️', rate: 2.4, desc: 'Hurl a fireball that explodes for 140% damage.',
       fire(p, aim) {
-        spawnProjectile({ pos: p.muzzle(0.3), dir: aim.dirFrom(p.muzzle(0.3)), speed: 50, damage: p.stats.damage * 1.4, explodeRadius: 2.5, color: 0xff6a22, size: 0.35, trail: 0xffaa44, procCoef: 1 });
+        spawnProjectile({ pos: p.muzzle(0.3), dir: aim.dirFrom(p.muzzle(0.3)), speed: 50, damage: p.stats.damage * 1.4, explodeRadius: 2.5, color: 0xff6a22, size: 0.35, trail: 0xffaa44, procCoef: 1, model: 'fireball' });
         sfx('shoot');
         p.anim('cast');
       },
@@ -240,7 +240,7 @@ export const CHARACTERS = {
         const from = p.muzzle(0.3);
         const d = aim.dirFrom(from);
         for (const o of [-0.09, 0, 0.09]) {
-          spawnProjectile({ pos: from, dir: spread(d, o), speed: 58, damage: p.stats.damage * 0.75, color: 0xaaf0ff, size: 0.22, shape: 'shard', procCoef: 0.8 });
+          spawnProjectile({ pos: from, dir: spread(d, o), speed: 58, damage: p.stats.damage * 0.75, color: 0xaaf0ff, size: 0.22, shape: 'shard', procCoef: 0.8, model: 'ice_shard' });
         }
         sfx('shoot');
         p.anim('cast');
@@ -302,7 +302,7 @@ export const CHARACTERS = {
         const crit = p.cs.critShots > 0 ? true : undefined;
         if (p.cs.critShots > 0) p.cs.critShots--;
         const from = p.muzzle(0.3);
-        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 62, damage: p.stats.damage * 1.7, homing: 10, target, color: 0xd8ffb0, size: 0.18, shape: 'arrow', procCoef: 1, crit });
+        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 62, damage: p.stats.damage * 1.7, homing: 10, target, color: 0xd8ffb0, size: 0.18, shape: 'arrow', procCoef: 1, crit, model: 'arrow' });
         sfx('shoot');
         p.anim('shoot');
       },
@@ -314,7 +314,7 @@ export const CHARACTERS = {
           const from = p.muzzle(0.3);
           const d = aim.dirFrom(from);
           for (let i = 0; i < 7; i++) {
-            spawnProjectile({ pos: from, dir: spread(d, (i - 3) * 0.13), speed: 60, damage: p.stats.damage * 1.5, pierce: 1, color: 0xb0ff9a, size: 0.18, shape: 'arrow', procCoef: 0.7 });
+            spawnProjectile({ pos: from, dir: spread(d, (i - 3) * 0.13), speed: 60, damage: p.stats.damage * 1.5, pierce: 1, color: 0xb0ff9a, size: 0.18, shape: 'arrow', procCoef: 0.7, model: 'arrow' });
           }
           sfx('shoot');
           p.anim('shoot');
@@ -362,7 +362,7 @@ export const CHARACTERS = {
         const from = p.muzzle(0.3);
         const d = aim.dirFrom(from);
         d.y += 0.12;
-        spawnProjectile({ pos: from, dir: d, speed: 38, gravity: 22, damage: p.stats.damage * 1.9, explodeRadius: 3.2, color: 0x556633, size: 0.3, procCoef: 1 });
+        spawnProjectile({ pos: from, dir: d, speed: 38, gravity: 22, damage: p.stats.damage * 1.9, explodeRadius: 3.2, color: 0x556633, size: 0.3, procCoef: 1, model: 'grenade', spin: 9 });
         sfx('shoot');
         p.anim('shoot');
       },
@@ -498,7 +498,7 @@ export const CHARACTERS = {
       name: 'Soul Bolt', icon: '👻', rate: 2, desc: 'Fire a homing soul bolt for 150% damage.',
       fire(p, aim) {
         const from = p.muzzle(0.3);
-        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 34, damage: p.stats.damage * 1.5, homing: 5, target: aim.target, color: 0x7dff9a, size: 0.3, trail: 0x3a8a4a, procCoef: 1 });
+        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 34, damage: p.stats.damage * 1.5, homing: 5, target: aim.target, color: 0x7dff9a, size: 0.3, trail: 0x3a8a4a, procCoef: 1, model: 'skull' });
         sfx('shoot');
         p.anim('cast');
       },
@@ -569,7 +569,7 @@ export const CHARACTERS = {
         const from = p.muzzle(0.45);
         const d = aim.dirFrom(from);
         const s = spread(d, (Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.04);
-        hitscan(from, from.clone().addScaledVector(s, 120), 120, p.stats.damage * 0.65, { color: 0xffee88, width: 0.05 });
+        hitscan(from, from.clone().addScaledVector(s, 120), 120, p.stats.damage * 0.65, { color: 0xffee88, width: 0.05, tracer: 'bullet' });
         sfx('shoot', 0.05);
         p.anim('shoot');
       },
@@ -633,7 +633,7 @@ export const CHARACTERS = {
       name: 'Throwing Knives', icon: '🔪', rate: 3, desc: 'Throw fast knives for 110% damage.',
       fire(p, aim) {
         const from = p.muzzle(0.3);
-        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 70, damage: p.stats.damage * 1.1, color: 0xe0d0ff, size: 0.2, shape: 'blade', procCoef: 1 });
+        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 70, damage: p.stats.damage * 1.1, color: 0xe0d0ff, size: 0.2, shape: 'blade', procCoef: 1, model: 'knife', spin: 22 });
         sfx('swing', 0.05);
         p.anim('shoot');
       },
@@ -674,7 +674,7 @@ export const CHARACTERS = {
           const knives = () => {
             for (let i = 0; i < 16; i++) {
               const a = (i / 16) * Math.PI * 2;
-              spawnProjectile({ pos: p.pos.clone().setY(p.pos.y + 1.2), dir: { x: Math.cos(a), y: 0, z: Math.sin(a) }, speed: 50, damage: p.stats.damage * 1.5, color: 0xe0d0ff, size: 0.2, shape: 'blade', pierce: 2, procCoef: 0.5 });
+              spawnProjectile({ pos: p.pos.clone().setY(p.pos.y + 1.2), dir: { x: Math.cos(a), y: 0, z: Math.sin(a) }, speed: 50, damage: p.stats.damage * 1.5, color: 0xe0d0ff, size: 0.2, shape: 'blade', model: 'knife', spin: 22, pierce: 2, procCoef: 0.5 });
             }
           };
           knives();
@@ -767,7 +767,7 @@ Object.assign(CHARACTERS, {
     primary: {
       name: 'Longshot Rifle', icon: '🔫', rate: 1.3, desc: 'A piercing rifle shot for 260% damage.',
       fire(p, aim) {
-        hitscan(p.muzzle(0.3), aim.point, 180, p.stats.damage * 2.6, { pierce: true, color: 0xeaffc0, width: 0.1, knockback: 3 });
+        hitscan(p.muzzle(0.3), aim.point, 180, p.stats.damage * 2.6, { pierce: true, color: 0xeaffc0, width: 0.1, knockback: 3, tracer: 'bullet', tracerScale: 1.5 });
         sfx('laser', 0.05);
         shake(0.05);
         p.anim('shoot');
@@ -780,7 +780,7 @@ Object.assign(CHARACTERS, {
           const from = p.muzzle(0.3);
           const d = aim.dirFrom(from);
           d.y += 0.2;
-          spawnProjectile({ pos: from, dir: d, speed: 32, gravity: 22, damage: p.stats.damage * 2.5, explodeRadius: 5, color: 0x88aa66, size: 0.35, procCoef: 1, status: { stun: 2 } });
+          spawnProjectile({ pos: from, dir: d, speed: 32, gravity: 22, damage: p.stats.damage * 2.5, explodeRadius: 5, color: 0x88aa66, size: 0.35, procCoef: 1, status: { stun: 2 }, model: 'grenade', spin: 8 });
           sfx('shoot');
         },
       },
@@ -800,7 +800,7 @@ Object.assign(CHARACTERS, {
       {
         name: 'Execution Round', icon: '🎖️', cd: 45, ult: true, desc: 'A guaranteed-critical shot that pierces everything for 4000% damage.',
         cast(p, aim) {
-          hitscan(p.muzzle(0.3), aim.point, 220, p.stats.damage * 40, { pierce: true, crit: true, color: 0xff4444, width: 0.6, knockback: 12, life: 0.4 });
+          hitscan(p.muzzle(0.3), aim.point, 220, p.stats.damage * 40, { pierce: true, crit: true, color: 0xff4444, width: 0.6, knockback: 12, life: 0.4, tracer: 'bullet', tracerScale: 3 });
           shake(0.6);
           sfx('bigboom');
           p.anim('shoot');
@@ -826,7 +826,7 @@ Object.assign(CHARACTERS, {
         const d = aim.dirFrom(from);
         d.y += 0.12;
         spawnProjectile({
-          pos: from, dir: d, speed: 36, gravity: 20, damage: p.stats.damage * 1.4, explodeRadius: 3, color: 0x8bd450, size: 0.3, procCoef: 1,
+          pos: from, dir: d, speed: 36, gravity: 20, damage: p.stats.damage * 1.4, explodeRadius: 3, color: 0x8bd450, size: 0.3, procCoef: 1, model: 'flask', spin: 9,
           onGround: (pos) => spawnZone({
             pos, radius: 3, duration: 2, tick: 0.5, color: 0x6aff3a, kind: 'fire',
             onTick: (z) => { for (const e of findTargets(z.pos, z.radius, 20)) { dealDamage(e, p.stats.damage * 0.3, { procCoef: 0, canCrit: false, color: '#9dff5a' }); applyPoison(e, 1); } },
@@ -895,7 +895,7 @@ Object.assign(CHARACTERS, {
       name: 'Time Bolt', icon: '🕓', rate: 2.2, desc: 'Fire a bolt for 140% damage that slows enemies by 20%.',
       fire(p, aim) {
         const from = p.muzzle(0.3);
-        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 50, damage: p.stats.damage * 1.4, color: 0x7ff5e6, size: 0.28, trail: 0x3aa89a, procCoef: 1, status: { slow: 0.2 } });
+        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 50, damage: p.stats.damage * 1.4, color: 0x7ff5e6, size: 0.28, trail: 0x3aa89a, procCoef: 1, status: { slow: 0.2 }, model: 'gear', spin: 12, spinAxis: 'z' });
         sfx('shoot');
         p.anim('cast');
       },
@@ -962,7 +962,7 @@ Object.assign(CHARACTERS, {
       name: 'Hunting Spear', icon: '🔱', rate: 1.6, desc: 'Throw a spear that pierces one enemy for 170% damage.',
       fire(p, aim) {
         const from = p.muzzle(0.3);
-        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 52, damage: p.stats.damage * 1.7, pierce: 1, color: 0xd8c8a8, size: 0.25, shape: 'arrow', procCoef: 1 });
+        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 52, damage: p.stats.damage * 1.7, pierce: 1, color: 0xd8c8a8, size: 0.25, shape: 'arrow', procCoef: 1, model: 'spear' });
         sfx('swing', 0.05);
         p.anim('shoot');
       },
@@ -1030,7 +1030,7 @@ Object.assign(CHARACTERS, {
     primary: {
       name: 'Arc Bolt', icon: '🌩️', rate: 2.5, desc: 'Hitscan lightning for 90% damage that arcs to one more enemy.',
       fire(p, aim) {
-        const n = hitscan(p.muzzle(0.3), aim.point, 90, p.stats.damage * 0.9, { color: 0xfff08a, width: 0.08 });
+        const n = hitscan(p.muzzle(0.3), aim.point, 90, p.stats.damage * 0.9, { color: 0xfff08a, width: 0.08, tracer: false });
         if (n && aim.target && !aim.target.dead) chainLightning(aim.target, 1, 12, p.stats.damage * 0.45, { procCoef: 0.3 });
         sfx('zap', 0.05);
         p.anim('cast');
@@ -1092,14 +1092,14 @@ Object.assign(CHARACTERS, {
       onHit: (h, p) => {
         if (!h.crit || h.procCoef < 0.9) return;
         const o = nearestEnemy(h.enemy.pos, 15, new Set([h.enemy]));
-        if (o) spawnProjectile({ pos: h.pos, dir: o.pos.clone().sub(h.pos), speed: 40, damage: p.stats.damage * 1.2, homing: 10, target: o, color: 0xffd23c, size: 0.22, procCoef: 0.5 });
+        if (o) spawnProjectile({ pos: h.pos, dir: o.pos.clone().sub(h.pos), speed: 40, damage: p.stats.damage * 1.2, homing: 10, target: o, color: 0xffd23c, size: 0.22, procCoef: 0.5, model: 'coin', spin: 16 });
       },
     },
     primary: {
       name: 'Coin Toss', icon: '🪙', rate: 2.6, desc: 'Flick coins for 120% damage.',
       fire(p, aim) {
         const from = p.muzzle(0.3);
-        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 55, damage: p.stats.damage * 1.2, color: 0xffd23c, size: 0.22, procCoef: 1 });
+        spawnProjectile({ pos: from, dir: aim.dirFrom(from), speed: 55, damage: p.stats.damage * 1.2, color: 0xffd23c, size: 0.22, procCoef: 1, model: 'coin', spin: 16 });
         sfx('coin', 0.05);
         p.anim('shoot');
       },

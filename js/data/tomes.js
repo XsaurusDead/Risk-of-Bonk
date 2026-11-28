@@ -22,6 +22,12 @@ export const ROLL_RARITY = {
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
 /** Tome of Evasion: rating -> evasion chance (diminishing returns, max 97%). */
 const evade = (v) => Math.min(0.97, 1 - 1 / (1 + Math.max(0, v)));
+/**
+ * Tome of Chaos (and other `difficulty` sources): the raw bonus turns into a difficulty
+ * multiplier with diminishing returns, so stacking it is clearly harder but never hopeless:
+ * +7% -> x1.05, +70% (about 5 picks) -> x1.40, +150% -> x1.69, +300% -> x2.04.
+ */
+export const chaosMult = (v) => 1 + 0.75 * Math.log(1 + Math.max(0, v));
 
 // base = value of a common roll. `total` formats the summed value for the HUD/inventory.
 export const TOMES = [
@@ -43,7 +49,7 @@ export const TOMES = [
   { id: 'vitality', name: 'Tome of Vitality', icon: 1042, base: 0.08, stat: 'maxHp', fmt: (v) => `+${pct(v)} max HP` },
   // unlockable (achievement "Chaos Seeker"): turns the whole game up. Common 7%, rare 11.2%,
   // epic 16.8%, legendary 28% per pick; no cap.
-  { id: 'chaos', name: 'Tome of Chaos', icon: 1049, base: 0.07, stat: 'difficulty', fmt: (v) => `+${pct(v)} difficulty`, note: 'Stronger AND more enemies — more kills, more XP, more gold. No cap.', unlock: 'chaos_seeker' },
+  { id: 'chaos', name: 'Tome of Chaos', icon: 1049, base: 0.07, stat: 'difficulty', fmt: (v) => `+${pct(chaosMult(v) - 1)} difficulty`, pick: (v, cur) => `difficulty +${pct(chaosMult(cur) - 1)} → +${pct(chaosMult(cur + v) - 1)}`, note: 'Stronger AND more enemies — more kills, more XP, more gold. Each pick adds a bit less, so it gets clearly harder without becoming hopeless.', unlock: 'chaos_seeker' },
   { id: 'agility', name: 'Tome of Agility', icon: 1170, base: 0.04, stat: 'moveSpeed', fmt: (v) => `+${pct(v)} movement speed`, note: 'Counts half past +100%.' },
 ];
 export const TOME_BY_ID = Object.fromEntries(TOMES.map((t) => [t.id, t]));

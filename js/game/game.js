@@ -6,7 +6,7 @@ import { Input } from '../core/input.js';
 import { STAGES, SHOP_STAGE } from '../data/stages.js';
 import { BOSSES, ENEMIES } from '../data/enemies.js';
 import { ITEMS, ITEM_LIST } from '../data/items.js';
-import { TOMES, TOME_SLOTS, TOME_MAX, WEAPON_MAX, WEAPON_SLOTS, WEAPON_STATS, PRIMARY_UPS, ROLL_RARITY } from '../data/tomes.js';
+import { TOMES, TOME_SLOTS, TOME_MAX, WEAPON_MAX, WEAPON_SLOTS, WEAPON_STATS, PRIMARY_UPS, ROLL_RARITY, chaosMult } from '../data/tomes.js';
 import { WEAPONS, WEAPON_IDS } from '../data/weapons.js';
 import { icon } from '../data/icons.js';
 import { CHARACTERS } from '../data/characters.js';
@@ -463,7 +463,8 @@ export const Game = {
     // Exponential in both time and stages cleared (Megabonk-style: enemies mostly scale with
     // time, so a good build really feels strong). Overtime keeps the old, much harsher curve.
     // the Tome of Chaos (and anything else that adds `difficulty`) turns everything up by its %
-    run.diffBonus = G.player?.stats.difficulty || 0;
+    // raw bonus -> multiplier with diminishing returns (see chaosMult in tomes.js)
+    run.diffBonus = chaosMult(G.player?.stats.difficulty || 0) - 1;
     // every stage cleared makes the next one MUCH harder (x1.5 per stage, was x1.35)
     run.diff = Math.pow(1.06, minutes) * Math.pow(1.5, run.stagesCleared) * (1 + run.diffBonus);
     run.diffHard = Math.pow(1.055, minutes) * Math.pow(1.3, run.stagesCleared);

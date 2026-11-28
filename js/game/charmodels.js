@@ -14,33 +14,19 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { buildCharacter as buildBlockCharacter, COSTUMES } from './models.js';
 import { G } from '../core/state.js';
 
-const D = 'assets/models/game/';
-export const CHAR_MODELS = {
-  vanguard: { url: D + 'cop.glb', height: 2.25, swing: { legs: ['LeftLeg', 'RightLeg'], arms: ['LeftArm', 'RightArm'] } },
-  bonker: { url: D + 'marauder.glb', height: 2.45, anims: { idle: 'idle', run: 'run', attack: 'attack' }, inPlace: true },
-  pyra: { url: D + 'witch.glb', height: 2.25, swing: { legs: ['Hip_L', 'Hip_R'], arms: ['Shoulder_L', 'Shoulder_R'] } },
-  glacia: { url: D + 'snowman.glb', height: 2.1, anims: { idle: 'idle', run: 'run', attack: 'attack' }, runScale: 2.4 },
-  kestrel: {
-    url: 'assets/models/fox/fox.glb', height: 2.35, hide: /^Sword/, prop: 'bow',
-    anims: { idle: 'Idle', run: 'Run', jump: 'Jump', fall: 'Fall', attack: 'Attack', land: 'ToucheGround' },
-  },
-  tinker: {
-    url: D + 'goblin.glb', height: 1.75, toy: true,
-    matColors: { MaterialGoblin: 0x6fae4a, Green: 0x3f6a2a, Eye: 0xffe14a, Nose: 0x5f9a40, Metal: 0x8a9098 },
-  },
-  kaze: { url: D + 'cathuman.glb', height: 2.15, anims: { idle: 'idle', run: 'run' } },
-  morrow: { url: D + 'skeleton.glb', height: 2.3, swing: { legs: ['thigh.L', 'thigh.R'], arms: ['upper_arm.L', 'upper_arm.R'] } },
-  bulwark: { url: D + 'heavy.glb', height: 2.45, anims: { idle: 'idle', run: 'run', jump: 'jump' }, inPlace: true },
-  nyx: { url: D + 'killer.glb', height: 2.3, fix: { y: -Math.PI / 2 }, toy: true },
-  sol: { url: D + 'hunter.glb', height: 2.3, anims: { idle: 'idle', run: 'run', attack: 'attack' }, inPlace: true },
-  // Rook: modelled for the game in Blender (scratchpad script rook.py): rigged, 6 clips
-  rook: { url: D + 'rook.glb', height: 2.3, anims: { idle: 'idle', run: 'run', jump: 'jump', fall: 'fall', attack: 'attack', land: 'land' } },
-  vex: { url: D + 'hazmat.glb', height: 2.25, anims: { idle: 'idle', run: 'run', jump: 'jump' }, inPlace: true },
-  echo: { url: D + 'vald.glb', height: 2.3, toy: true },
-  grizzle: { url: D + 'dog.glb', height: 1.6, fix: { y: Math.PI }, anims: { idle: 'Dog1_Idle_Tail_Wag', run: 'Dog1_Run', attack: 'Dog1_Bark' } },
-  spark: { url: D + 'baby.glb', height: 1.75, swing: { legs: ['upperleg01.L', 'upperleg01.R'], arms: ['upperarm01.L', 'upperarm01.R'] } },
-  mimic: { url: D + 'bagman.glb', height: 2.3, anims: { idle: 'Idle_loop', run: 'Run_loop', attack: 'Attack' } },
+const D = 'assets/models/game/chars/';
+// All 17 survivors are modelled for the game in Blender in one consistent style
+// (tools/blender/survivors.py): the same rig and proportion system, each holding the weapon it
+// fights with, and six clips each — idle, run, jump, fall, land and a weapon-specific attack
+// (swing, thrust, throw, cast, bow, pistols, rifle or minigun). "Muzzle" nodes mark where
+// shots leave the weapon.
+const ANIMS = { idle: 'idle', run: 'run', jump: 'jump', fall: 'fall', attack: 'attack', land: 'land' };
+const H = { normal: 2.25, slim: 2.25, heavy: 2.45, small: 1.85 };
+const BUILD = {
+  vanguard: 'normal', bonker: 'heavy', pyra: 'slim', glacia: 'slim', kestrel: 'slim', tinker: 'small', kaze: 'slim', morrow: 'slim',
+  bulwark: 'heavy', nyx: 'slim', sol: 'heavy', rook: 'normal', vex: 'slim', echo: 'slim', grizzle: 'heavy', spark: 'small', mimic: 'normal',
 };
+export const CHAR_MODELS = Object.fromEntries(Object.entries(BUILD).map(([id, b]) => [id, { url: D + id + '.glb', height: H[b], anims: ANIMS }]));
 
 // per-costume recolour of the model's textures
 const COSTUME_LOOK = [
@@ -282,11 +268,17 @@ function buildModel(id, costume, t) {
     parent.attach(crown);
   }
 
+  // where shots leave the weapon (nodes from the Blender export)
+  let muzzle = null, muzzleL = null;
+  model.traverse((o) => {
+    if (o.name === 'Muzzle') muzzle = o;
+    else if (o.name === 'MuzzleL') muzzleL = o;
+  });
   const anim = new CharAnimator(model, inner, t.clips, def);
   // the game's block-model animation code drives these; for glTF models they're harmless stand-ins
   const dummy = () => new THREE.Object3D();
   const handR = hand || dummy();
-  const rig = { body: dummy(), head: dummy(), armL: dummy(), armR: dummy(), legL: dummy(), legR: dummy(), handR, handL: handR, anim };
+  const rig = { body: dummy(), head: dummy(), armL: dummy(), armR: dummy(), legL: dummy(), legR: dummy(), handR, handL: handR, anim, muzzle, muzzleL };
   return { root, rig, glb: true };
 }
 

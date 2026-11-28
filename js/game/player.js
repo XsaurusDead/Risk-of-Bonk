@@ -363,6 +363,14 @@ export class Player {
 
   // ------------------------------------------------------------ ability helpers
   muzzle(side = 0) {
+    // the 3D weapon's tip (Blender "Muzzle" nodes); twin weapons alternate by side
+    const node = side < 0 ? this.rig?.muzzleL || this.rig?.muzzle : side > 0 ? this.rig?.muzzle : this.rig?.muzzle;
+    if (node && this.model?.visible !== false) {
+      this.model.updateMatrixWorld(true);
+      const v = node.getWorldPosition(new THREE.Vector3());
+      // keep shots sane if an animation swings the tip far away (or above / below)
+      if (v.distanceTo(this.pos) < 4) return v;
+    }
     const fx = -Math.sin(this.aimYaw), fz = -Math.cos(this.aimYaw);
     const rx = Math.cos(this.aimYaw), rz = -Math.sin(this.aimYaw);
     return new THREE.Vector3(this.pos.x + fx * 0.6 + rx * side, this.pos.y + 1.45, this.pos.z + fz * 0.6 + rz * side);

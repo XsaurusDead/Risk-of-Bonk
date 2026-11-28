@@ -9,11 +9,14 @@ import { sfx } from '../core/audio.js';
 import { track, trackMax } from '../core/save.js';
 import { killEnemy, hitReact } from './enemies.js';
 import { glowMaterial } from './models.js';
+import { weaponModel, hasWeaponModel, MODEL_SCALE } from './weaponmodels.js';
 
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const FWD = new THREE.Vector3(0, 0, 1);
+const AXES = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
+const _qs = new THREE.Quaternion();
 const tmp = [];
 
 // ------------------------------------------------------------------ queries
@@ -265,9 +268,77 @@ export function hitscan(from, to, range, damage, o = {}) {
     dealDamage(h.e, damage, { ...o, dir: dirC, procCoef: o.procCoef ?? 1 });
   }
   const end = from.clone().addScaledVector(dirC, endT);
-  beam(from, end, o.color ?? 0xffffaa, o.width ?? 0.06, o.life ?? 0.08);
-  if (list.length) particles(end, o.color ?? 0xffffaa, 3, 3, 0.25, 0.2);
+  const col = o.color ?? 0xffffaa;
+  // a visible 3D round (bolt / tracer / crossbow bolt) flies to the target, with a muzzle
+  // flash; the beam is only a faint streak behind it. Lightning-style shots keep the beam.
+  const tracer = o.tracer === false ? null : o.tracer || 'bullet';
+  if (tracer && hasWeaponModel(tracer)) {
+    spawnTracer(from, end, tracer, o.tracerScale ?? 1);
+    beam(from, end, col, (o.width ?? 0.06) * 0.35, (o.life ?? 0.08) * 0.6);
+    particles(from, col, 4, 3, 0.18, 0.14);
+  } else beam(from, end, col, o.width ?? 0.06, o.life ?? 0.08);
+  if (list.length) particles(end, col, 3, 3, 0.25, 0.2);
   return list.length;
+}
+
+// ------------------------------------------------------------------ 3D shot tracers & props
+const tracers = [];
+const tracerPool = {};
+function spawnTracer(from, to, model, scale = 1) {
+  const m = tracerPool[model]?.pop() || weaponModel(model);
+  if (!m) return;
+  const dist = from.distanceTo(to);
+  m.scale.setScalar((MODEL_SCALE[model] ?? 4) * 0.12 * scale * (model === 'bullet' ? 2.2 : 1));
+  m.position.copy(from);
+  m.quaternion.setFromUnitVectors(FWD, _v2.copy(to).sub(from).normalize());
+  m.visible = true;
+  G.scene.add(m);
+  tracers.push({ m, model, from: from.clone(), to: to.clone(), t: 0, dur: Math.min(0.16, Math.max(0.035, dist / 260)) });
+}
+
+/** A short-lived 3D prop: earth spikes bursting up, a void orb hovering, a falling hammer… */
+export function propFx(model, pos, o = {}) {
+  const m = weaponModel(model);
+  if (!m) return null;
+  const s = o.scale ?? 1;
+  m.scale.setScalar(s);
+  m.position.copy(pos);
+  if (o.yaw !== undefined) m.rotation.y = o.yaw;
+  if (o.tilt) m.rotation.x = o.tilt;
+  G.scene.add(m);
+  tracers.push({ m, prop: true, model, pos: pos.clone(), t: 0, life: o.life ?? 0.8, rise: o.rise ?? 0, drop: o.drop ?? 0, spin: o.spin ?? 0, s });
+  return m;
+}
+
+function updateTracers(dt) {
+  for (let i = tracers.length - 1; i >= 0; i--) {
+    const tr = tracers[i];
+    tr.t += dt;
+    if (tr.prop) {
+      const k = tr.t / tr.life;
+      // rise out of the ground / drop from the sky at the start, sink away at the end
+      const inK = Math.min(1, tr.t / 0.12);
+      const outK = Math.max(0, (k - 0.75) / 0.25);
+      tr.m.position.copy(tr.pos);
+      tr.m.position.y += -tr.rise * (1 - inK) + tr.drop * Math.pow(1 - Math.min(1, tr.t / 0.18), 2) - tr.rise * outK;
+      if (tr.spin) tr.m.rotation.y += dt * tr.spin;
+      if (k >= 1) {
+        G.scene.remove(tr.m);
+        tracers[i] = tracers[tracers.length - 1];
+        tracers.pop();
+      }
+      continue;
+    }
+    const k = Math.min(1, tr.t / tr.dur);
+    tr.m.position.lerpVectors(tr.from, tr.to, k);
+    if (k >= 1) {
+      tr.m.visible = false;
+      G.scene.remove(tr.m);
+      (tracerPool[tr.model] ||= []).push(tr.m);
+      tracers[i] = tracers[tracers.length - 1];
+      tracers.pop();
+    }
+  }
 }
 
 /** Melee cone in front of `pos` facing `yaw`. Returns hit count. */
@@ -285,12 +356,13 @@ export function meleeArc(pos, yaw, range, arcDeg, damage, o = {}) {
     dealDamage(e, damage, { ...o, dir: _v2.set(dx, 0, dz).normalize().clone(), procCoef: o.procCoef ?? 1 });
     n++;
   }
-  // swoosh visual
+  // swoosh visual: a glowing crescent that sweeps across the arc, plus a few sparks
   const col = o.color ?? 0xffffff;
-  for (let i = 0; i < 6; i++) {
+  slashArc(pos, yaw, rr, half, col);
+  for (let i = 0; i < 4; i++) {
     const a = yaw + (Math.random() - 0.5) * half * 2;
-    const r = rr * (0.5 + Math.random() * 0.5);
-    _v.set(pos.x - Math.sin(a) * r, pos.y + 0.6, pos.z - Math.cos(a) * r);
+    const r = rr * (0.6 + Math.random() * 0.4);
+    _v.set(pos.x - Math.sin(a) * r, pos.y + 0.9, pos.z - Math.cos(a) * r);
     particles(_v, col, 1, 2, 0.25, 0.3, 0);
   }
   if (n) sfx('hit');
@@ -333,12 +405,19 @@ function projMat(color) {
  */
 export function spawnProjectile(o) {
   const shape = o.shape || 'sphere';
-  const key = shape;
-  let mesh = projPool[key]?.pop();
-  if (!mesh) mesh = new THREE.Mesh(geoms[shape], projMat(o.color ?? 0xffffff));
-  mesh.material = projMat(o.color ?? 0xffffff);
   const size = o.size ?? 0.3;
-  mesh.scale.setScalar(size);
+  let key = shape, mesh;
+  if (o.model && hasWeaponModel(o.model)) {
+    // a Blender-made 3D model (arrow, knife, fireball, flask…) instead of a glowing shape
+    key = 'm:' + o.model;
+    mesh = projPool[key]?.pop() || weaponModel(o.model);
+    mesh.scale.setScalar(size * (o.modelScale ?? MODEL_SCALE[o.model] ?? 3));
+  } else {
+    mesh = projPool[key]?.pop();
+    if (!mesh) mesh = new THREE.Mesh(geoms[shape], projMat(o.color ?? 0xffffff));
+    mesh.material = projMat(o.color ?? 0xffffff);
+    mesh.scale.setScalar(size);
+  }
   mesh.visible = true;
   G.scene.add(mesh);
   const vel = new THREE.Vector3();
@@ -351,7 +430,8 @@ export function spawnProjectile(o) {
     life: o.life ?? 3, pierce: o.pierce ?? 0, homing: o.homing ?? 0, target: o.target || null, homingPoint: o.homingPoint || null,
     gravity: o.gravity ?? 0, explodeRadius: o.explodeRadius ?? 0, procCoef: o.procCoef ?? 1, crit: o.crit,
     owner: o.owner || 'player', onGround: o.onGround, hitsEnemies: o.hitsEnemies !== false, trail: o.trail,
-    status: o.status, attacker: o.attacker || null, color: o.color ?? 0xffffff, mesh, shape, hit: null, age: 0, source: o.source,
+    status: o.status, attacker: o.attacker || null, color: o.color ?? 0xffffff, mesh, shape: key, hit: null, age: 0, source: o.source,
+    model: key.startsWith('m:'), spin: o.spin || 0, spinAxis: AXES[o.spinAxis || 'x'], spinA: Math.random() * 6,
   };
   projectiles.push(pr);
   return pr;
@@ -410,6 +490,11 @@ function updateProjectiles(dt0) {
     if (pr.shape !== 'sphere') {
       _v2.copy(pr.vel).normalize();
       pr.mesh.quaternion.setFromUnitVectors(FWD, _v2);
+      // tumbling knives / axes / coins / flasks, spinning gears
+      if (pr.spin) {
+        pr.spinA += dt * pr.spin;
+        pr.mesh.quaternion.multiply(_qs.setFromAxisAngle(pr.spinAxis, pr.spinA));
+      }
     } else pr.mesh.rotation.y += dt * 8;
     if (pr.trail && Math.random() < 0.5) particles(pr.pos, pr.trail, 1, 1, 0.3, pr.size * 0.8, 0);
 
@@ -564,10 +649,57 @@ export function updateCombat(dt) {
   updateTimers(dt);
   updateProjectiles(dt);
   updateZones(dt);
+  updateTracers(dt);
+  updateSlashes(dt);
+}
+
+// ------------------------------------------------------------------ melee slash arcs
+const slashes = [];
+const slashMat = (color) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+function slashArc(pos, yaw, radius, half, color) {
+  const face = yaw + Math.PI / 2; // facing direction as an angle in the ring's plane
+  const g = new THREE.Group();
+  // a soft wide crescent with a bright cutting edge on the outside
+  const parts = [[0.45, 0.92, 0.5], [0.9, 1.0, 1.0]].map(([r0, r1, op]) => {
+    const geo = new THREE.RingGeometry(radius * r0, radius * r1, 28, 1, face - half, half * 2);
+    geo.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(geo, slashMat(color));
+    m.renderOrder = 4;
+    m.userData.op = op;
+    g.add(m);
+    return m;
+  });
+  g.position.set(pos.x, pos.y + 0.95, pos.z);
+  // tilted like a diagonal swing (around the facing direction)
+  g.rotateOnWorldAxis(_v.set(-Math.sin(yaw), 0, -Math.cos(yaw)), 0.28);
+  G.scene.add(g);
+  slashes.push({ g, parts, t: 0, life: 0.24 });
+}
+function updateSlashes(dt) {
+  for (let i = slashes.length - 1; i >= 0; i--) {
+    const s = slashes[i];
+    s.t += dt;
+    const k = s.t / s.life;
+    for (const m of s.parts) m.material.opacity = 0.9 * m.userData.op * (1 - k);
+    s.g.scale.setScalar(0.85 + 0.25 * Math.min(1, k * 2));
+    if (k >= 1) {
+      G.scene.remove(s.g);
+      for (const m of s.parts) {
+        m.geometry.dispose();
+        m.material.dispose();
+      }
+      slashes[i] = slashes[slashes.length - 1];
+      slashes.pop();
+    }
+  }
 }
 
 export function clearCombat() {
   while (projectiles.length) killProjectile(projectiles.length - 1);
+  for (const tr of tracers) G.scene.remove(tr.m);
+  tracers.length = 0;
+  for (const s of slashes) G.scene.remove(s.g);
+  slashes.length = 0;
   for (const z of zones) G.scene.remove(z.mesh);
   zones.length = 0;
   timers.length = 0;
