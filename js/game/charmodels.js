@@ -75,6 +75,25 @@ export async function preloadCharacterModels() {
   await Promise.all([loadCharModel(last || 'vanguard'), loadCharModel('vanguard')]);
 }
 
+/** After boot: fetch every other survivor quietly, one after another, so the select screen never waits. */
+export async function preloadAllCharacterModels() {
+  for (const id of Object.keys(CHAR_MODELS)) {
+    if (!templates[id]) await loadCharModel(id);
+  }
+}
+
+/** Shown in the menu while a survivor's model is still downloading: a spinning ring in their colour. */
+export function placeholderModel(color = 0xffffff) {
+  const root = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 8, 40, Math.PI * 1.5), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 }));
+  ring.position.y = 1.2;
+  root.add(ring);
+  const dummy = () => new THREE.Object3D();
+  const rig = { body: dummy(), head: dummy(), armL: dummy(), armR: dummy(), legL: dummy(), legR: dummy(), handR: dummy(), handL: dummy(), anim: null };
+  rig.handL = rig.handR;
+  return { root, rig, placeholder: true, ring };
+}
+
 export const hasCharModel = (id) => !!templates[id];
 
 /** Bounding box of the (skinned) vertices with `clip` applied at its first frame. */

@@ -19,7 +19,7 @@ import { initFx, updateFx, updateHpBars, updateBlobShadows, clearFx, particles, 
 import { initPickups, updatePickups, clearPickups, dropItem, rollRarity, rollItem, dropCoins, collectAll, activatePower } from './pickups.js';
 import { updateMinions, clearMinions } from './minions.js';
 import { windUniform } from './models.js';
-import { buildCharacter, loadCharModel, hasCharModel } from './charmodels.js';
+import { buildCharacter, loadCharModel, hasCharModel, placeholderModel } from './charmodels.js';
 import { loadEnemyModel } from './enemymodels.js';
 import { loadVoxModel } from './voxelsprites.js';
 
@@ -146,14 +146,16 @@ export const Game = {
 
   setMenuCharacter(id, costume = 0, locked = false, dir = 0) {
     if (this.menuModel) G.scene.remove(this.menuModel.root);
-    this.menuModel = buildCharacter(id, costume);
-    if (locked && this.menuModel.rig.anim) this.menuModel.rig.anim.frozen = true;
-    // the 3D model loads on demand: show the block model meanwhile, then swap it in
-    if (!hasCharModel(id)) {
+    // the 3D model loads on demand: never show an old block model — a small loading ring
+    // stands in until the Blender model is there, then it's swapped in
+    if (hasCharModel(id)) this.menuModel = buildCharacter(id, costume);
+    else {
+      this.menuModel = placeholderModel(new THREE.Color(CHARACTERS[id].color).getHex());
       loadCharModel(id).then((ok) => {
-        if (ok && this.menuChar === id && G.mode === 'menu' && this.menuModel && !this.menuModel.glb) this.setMenuCharacter(id, costume, locked, 0);
+        if (this.menuChar === id && G.mode === 'menu' && this.menuModel?.placeholder) this.setMenuCharacter(id, costume, locked, 0);
       });
     }
+    if (locked && this.menuModel.rig.anim) this.menuModel.rig.anim.frozen = true;
     const h = this.menuWorld.heightAt(0, 0);
     this.menuModel.root.position.set(0, h, 0);
     if (locked) {
@@ -240,7 +242,7 @@ export const Game = {
         const a = this.menuAnimT;
         const col = new THREE.Color(CHARACTERS[this.menuChar].color).getHex();
         const hand = new THREE.Vector3();
-        r.handR.getWorldPosition(hand);
+        (r.muzzle || r.handR).getWorldPosition(hand);
         switch (this.menuAnimType) {
           case 'swing':
             if (a < 0.25) { armR = -2.6 * (a / 0.25); twist = 0.4 * (a / 0.25); }

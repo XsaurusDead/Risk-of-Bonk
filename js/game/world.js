@@ -400,7 +400,7 @@ export class World {
         const pad = buildJumpPad();
         pad.group.position.set(s.x, s.y, s.z);
         this.group.add(pad.group);
-        this.jumpPads.push({ x: s.x, z: s.z, y: s.y, ring: pad.ring, power: Math.sqrt(2 * 32 * (s.top - s.y + 5)) });
+        this.jumpPads.push({ x: s.x, z: s.z, y: s.y, ring: pad.ring, mixer: pad.mixer, power: Math.sqrt(2 * 32 * (s.top - s.y + 5)) });
       }
     }
   }
@@ -1052,6 +1052,7 @@ export class World {
       if (hsl.s > 0.35 || o.material.isMeshBasicMaterial) {
         o.material = o.material.clone();
         o.material.color.setRGB(1, 0.12, 0.2).multiplyScalar(o.material.isMeshBasicMaterial ? 2 : 1);
+        if (o.material.emissive && o.material.emissive.getHex()) o.material.emissive.setRGB(1, 0.12, 0.2);
       }
     });
     if (p.core) {
@@ -1062,7 +1063,7 @@ export class World {
     p.group.scale.setScalar(0.85);
     p.group.visible = false;
     this.group.add(p.group);
-    const it = { kind: 'redportal', pos, used: true, group: p.group, core: p.core };
+    const it = { kind: 'redportal', pos, used: true, group: p.group, core: p.core, mixer: p.mixer };
     this.redPortal = it;
     this.interactables.push(it);
   }
@@ -1199,7 +1200,9 @@ export class World {
         for (const g of PG.glyphs) recolorGlyph(g, col, 24);
       }
     }
+    const pp = G.player?.pos;
     for (const c of this.interactables) {
+      const near = !pp || Math.abs(c.pos.x - pp.x) + Math.abs(c.pos.z - pp.z) < 160;
       if (c.kind === 'chest') {
         if (c.used && (c.openT || 0) < 3) {
           c.openT = (c.openT || 0) + dt;
@@ -1236,15 +1239,31 @@ export class World {
         }
       } else if (c.kind === 'pillar') {
         // the runes light up one by one as it charges; the zone fills from the middle
-        c.crystal.rotation.y += dt * (c.used ? 0.3 : 1.4 + (c.charge || 0) * 4);
-        c.crystal.position.y = c.crystalY + Math.sin(this.t * 2 + c.pos.x) * 0.2;
-        c.crystal.material.color.set(c.used ? 0x55ff99 : c.golden ? 0xffd700 : c.state === 'charging' ? 0xffc040 : 0x7fd6ff);
+        const ccol = c.used ? 0x55ff99 : c.golden ? 0xffd700 : c.state === 'charging' ? 0xffc040 : 0x7fd6ff;
+        if (c.mixer) {
+          // Blender crystal: spins and bobs by itself, spins faster while charging
+          if (near) c.mixer.update(dt * (c.used ? 0.3 : 1 + (c.charge || 0) * 3));
+          if (c.crystalCol !== ccol) {
+            c.crystalCol = ccol;
+            for (const m of c.crystalMats) { m.color.set(ccol); m.emissive?.set(ccol); }
+          }
+        } else {
+          c.crystal.rotation.y += dt * (c.used ? 0.3 : 1.4 + (c.charge || 0) * 4);
+          c.crystal.position.y = c.crystalY + Math.sin(this.t * 2 + c.pos.x) * 0.2;
+          c.crystal.material.color.set(ccol);
+        }
         // the zone is always shown until it's charged; the disc fills from the middle
         c.zone.visible = !c.used;
         c.fill.visible = !c.used && (c.charge || 0) > 0.005;
         if (c.fill.visible) this.fitPillarFill(c, Math.max(0.3, c.charge) * PILLAR_RADIUS);
         c.zone.material.opacity = c.state === 'charging' ? 0.5 + Math.sin(this.t * 5) * 0.2 : 0.35;
         if (c.glyph) c.glyph.visible = !c.used;
+      } else if (c.emblem && c.mixer) {
+        // Blender shrine: its emblem spins and bobs in its own animation
+        if (near) c.mixer.update(dt * (c.used ? 0.25 : 1));
+        if (c.glyph) c.glyph.visible = !c.used;
+        c.emblem.visible = !c.used || c.kind === 'moai';
+        if (c.kind === 'moai') c.emblem.visible = !c.used && Math.sin(this.t * 4) > -0.6;
       } else if (c.emblem) {
         c.emblem.rotation.y += dt * (c.used ? 0.2 : 1.2);
         if (c.glyph) c.glyph.visible = !c.used;
@@ -1253,7 +1272,10 @@ export class World {
         if (c.kind === 'moai') c.emblem.visible = !c.used && Math.sin(this.t * 4) > -0.6;
       }
     }
-    for (const p of this.jumpPads) p.ring.scale.setScalar(1.6 + Math.sin(this.t * 6) * 0.15);
+    for (const p of this.jumpPads) {
+      if (p.mixer) p.mixer.update(dt);
+      else p.ring.scale.setScalar(1.6 + Math.sin(this.t * 6) * 0.15);
+    }
     if (this.redPortal) {
       // the red portal only appears once the stage portal is done (and you hold a Devil's Trademark)
       const show = (G.run?.devilMarks || 0) > 0 && this.portal.state === 'ready';
@@ -1272,6 +1294,7 @@ export class World {
         this.redPortal.group.position.y = this.redPortal.pos.y - 7 * (1 - k);
       }
       if (show && this.redPortal.core?.material.uniforms) this.redPortal.core.material.uniforms.uTime.value = this.t * 1.6;
+      if (show && this.redPortal.mixer) this.redPortal.mixer.update(dt * 1.5);
     }
     if (this.shopPedestals) {
       // the ware nearest to you shows its card
@@ -1312,7 +1335,20 @@ export class World {
         cu.uOpacity.value = 0.8 + Math.sin(this.t * 3) * 0.1;
       }
       if (P.light) P.light.intensity = (MAT.high ? 30 : 18) * (0.85 + Math.sin(this.t * 4) * 0.15);
-      for (let i = 0; i < P.runes.length; i++) {
+      if (P.mixer) {
+        // Blender rune stones orbit by themselves; faster while charging. They light up one by one.
+        P.mixer.update(dt * (P.state === 'charging' ? 2.2 : P.state === 'ready' ? 1.4 : 1));
+        for (let i = 0; i < P.runes.length; i++) {
+          const lit = P.state === 'ready' || (P.state === 'charging' && P.charge >= (i + 1) / P.runes.length);
+          const col = lit ? 0x55ddff : P.state === 'charging' ? 0xffaa33 : 0xff3355;
+          for (const m of P.runes[i].userData.glowMats || []) { m.color.set(col); m.emissive?.set(col); }
+        }
+        const gc = P.state === 'ready' ? 0x55ddff : P.state === 'charging' ? 0xffaa33 : 0xff3355;
+        if (P.grooveCol !== gc) {
+          P.grooveCol = gc;
+          for (const m of P.grooves || []) { m.color.set(gc); m.emissive?.set(gc); }
+        }
+      } else for (let i = 0; i < P.runes.length; i++) {
         const r = P.runes[i];
         r.position.y = 0.9 + Math.sin(this.t * 2 + i) * 0.25;
         r.rotation.y += dt;

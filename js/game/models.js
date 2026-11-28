@@ -2,6 +2,7 @@
 // into a single vertex-coloured geometry (1-2 draw calls each); characters are
 // kept as a hierarchy so limbs can animate.
 import * as THREE from 'three';
+import { propClone, propMaterials } from './propmodels.js';
 import { addTriplanar } from './stone.js';
 import { G } from '../core/state.js';
 
@@ -769,6 +770,9 @@ const SHRINE_LOOK = {
 /** Stone shrine with a floating, glowing emblem. Returns { group, emblem }. */
 export function buildShrine(kind) {
   const L = SHRINE_LOOK[kind];
+  // the Blender-made, animated shrine when it's loaded
+  const P = propClone('shrine_' + kind);
+  if (P) return { group: P.group, emblem: P.nodes.Emblem, mixer: P.mixer, color: L.col, name: L.name };
   const g = new THREE.Group();
   g.add(mesh('cyl', 0x6a6a72, [0, 0.2, 0], [3.2, 0.4, 3.2]));
   g.add(mesh('cyl', 0x7a7a84, [0, 0.5, 0], [2.4, 0.3, 2.4]));
@@ -791,6 +795,8 @@ export function buildShrine(kind) {
 
 /** A weathered Moai-style stone head. */
 export function buildMoai() {
+  const P = propClone('moai');
+  if (P) return { group: P.group, emblem: P.nodes.Emblem, mixer: P.mixer };
   const g = new THREE.Group();
   const stone = 0x8a8478, dark = 0x5a554c;
   g.add(mesh('box', dark, [0, 0.35, 0], [2.4, 0.7, 2.0]));
@@ -813,6 +819,18 @@ export function buildMoai() {
  * and a ground zone that fills while you stand in it.
  */
 export function buildPillar(golden = false) {
+  const P = propClone('pillar');
+  if (P) {
+    if (golden) {
+      // golden pillar: gold stone and a gold crystal, plus the tall beacon
+      for (const m of propMaterials(P.group, 'stone')) m.color.set(m.name.includes('dark') ? 0xa07818 : 0xe0b040);
+      for (const m of propMaterials(P.group, 'crystal')) { m.color.set(0xffd700); m.emissive?.set(0xffd700); }
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 40, 8, 1, true), new THREE.MeshBasicMaterial({ color: 0xffd700, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }));
+      beam.position.y = 20;
+      P.group.add(beam);
+    }
+    return { group: P.group, crystal: P.nodes.Crystal, crystalMats: propMaterials(P.group, 'crystal'), mixer: P.mixer, state: 'idle', charge: 0 };
+  }
   const g = new THREE.Group();
   const stone = golden ? 0xe0b040 : 0x8c8a96, dark = golden ? 0xa07818 : 0x5c5a66;
   // the base reaches 1.5 m below the ground so it sits cleanly on slopes
@@ -837,6 +855,8 @@ export function buildPillar(golden = false) {
 
 /** Magnet statue: stone plinth holding a big red horseshoe magnet. */
 export function buildMagnetStatue() {
+  const P = propClone('magnet');
+  if (P) return { group: P.group, emblem: P.nodes.Emblem, mixer: P.mixer };
   const g = new THREE.Group();
   const stone = 0x8a8478, dark = 0x5a554c;
   g.add(mesh('box', dark, [0, 0.3, 0], [2.4, 0.6, 2.4]));
@@ -857,6 +877,8 @@ export function buildMagnetStatue() {
 }
 
 export function buildJumpPad() {
+  const P = propClone('jumppad');
+  if (P) return { group: P.group, ring: new THREE.Object3D(), mixer: P.mixer };
   const g = new THREE.Group();
   g.add(mesh('cyl', 0x4a4a55, [0, 0.15, 0], [2.6, 0.3, 2.6]));
   const ring = mesh('torus', 0x55ffdd, [0, 0.35, 0], [1.6, 1.6, 1.6], [Math.PI / 2, 0, 0], true);
@@ -944,6 +966,26 @@ export function portalCoreMaterial(color = 0xff3355) {
  * (all stone-textured by stoneify), a glowing inner trim and a swirling vortex core.
  */
 export function buildPortal() {
+  const PP = propClone('portal');
+  if (PP) {
+    // Blender arch + dais with orbiting rune stones; the vortex core, glowing trim and the
+    // light are added here at the CoreAnchor so the game can colour them by state
+    const g = PP.group;
+    const anchor = PP.nodes.CoreAnchor || g;
+    const trim = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.09, 8, 64), glowMaterial({ color: 0xff3355 }));
+    const core = new THREE.Mesh(new THREE.CircleGeometry(2.3, 48), portalCoreMaterial(0xff3355));
+    const light = new THREE.PointLight(0xff3355, MAT.high ? 30 : 18, 16, 2);
+    // the anchor is a glTF node: rotate the ring/disc to stand upright facing forward
+    for (const o of [trim, core]) anchor.add(o);
+    anchor.add(light);
+    const runes = [];
+    for (let i = 0; i < 6; i++) {
+      const r = PP.nodes['Rune.' + i];
+      if (r) { r.userData.glowMats = propMaterials(r, 'rune'); runes.push(r); }
+    }
+    const grooves = propMaterials(PP.nodes.Base || g, 'rune');
+    return { group: g, core, ring: null, trim, light, runes, grooves, gem: PP.nodes.Gem, mixer: PP.mixer };
+  }
   const g = new THREE.Group();
   // stepped dais
   g.add(mesh('cyl', 0x3e3c48, [0, 0.2, 0], [8.2, 0.4, 8.2]));
