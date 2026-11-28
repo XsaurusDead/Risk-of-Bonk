@@ -253,18 +253,29 @@ export const WEAPONS = {
     },
   },
   void: {
-    name: 'Void Orb', icon: 'weapons/e_4_7', cd: 5.5, proj: 1, ups: ['dmg', 'rate', 'area', 'proj', 'crit'],
-    desc: 'Opens a black hole in a crowd that pulls enemies in and crushes them (50% damage, 10x per second-ish).',
+    // (key 'void' kept from the old Void Orb so saves carry over)
+    name: 'Starfall Rod', icon: 'weapons/e_3_5', cd: 4.5, proj: 1, ups: ['dmg', 'rate', 'area', 'proj', 'crit'],
+    desc: 'Calls falling stars down onto crowds: each blasts for 250% damage and leaves radiant ground that burns for 3s (40% damage, 4x per second).',
     fire(p, s) {
-      const ts = randomTargets(p, s.count, 24);
-      ts.forEach((e) => propFx('void_orb', e.pos.clone().setY(e.pos.y + 2.2), { scale: 1.6 * p.stats.area, life: 3, spin: 2.5, drop: 3 }));
-      ts.forEach((e) => spawnZone({
-        pos: e.pos.clone(), radius: 4, duration: 3, tick: 0.25, color: 0x6a10ff, kind: 'blackhole',
-        onTick: (z) => {
-          pullEnemies(z.pos, z.radius + 2, 0.6);
-          for (const t of findTargets(z.pos, z.radius, 40)) dealDamage(t, p.stats.damage * 0.5, { procCoef: 0.2, canCrit: true });
-        },
-      }));
+      const ts = randomTargets(p, s.count, 26);
+      ts.forEach((e, i) => {
+        const at = e.pos.clone();
+        const from = at.clone().add(V().set((Math.random() - 0.5) * 8, 22, (Math.random() - 0.5) * 8));
+        const r = 3.2 * p.stats.area;
+        telegraph(at.clone().setY(at.y + 0.05), r, 0xffd27a, 0.45);
+        spawnProjectile({
+          pos: from, vel: at.clone().sub(from).normalize().multiplyScalar(48), size: 0.55, color: 0xfff2b0, shape: 'sphere',
+          trail: 0xffe08a, damage: p.stats.damage * 2.5, explodeRadius: r, procCoef: 0.6, hitsEnemies: false, life: 3,
+          onGround: (g) => {
+            ring(g, r * 1.3, 0xffe08a, 0.45);
+            particles(g, 0xfff2b0, 14, 7, 0.5, 0.25);
+            spawnZone({
+              pos: g, radius: r, duration: 3, tick: 0.25, color: 0xffd27a, kind: 'holy',
+              onTick: (z) => { for (const t of findTargets(z.pos, z.radius, 40)) dealDamage(t, p.stats.damage * 0.4, { procCoef: 0.15, canCrit: true, color: '#ffe680' }); },
+            });
+          },
+        });
+      });
       if (ts.length) sfx('zap', 0.1);
       return ts.length > 0;
     },

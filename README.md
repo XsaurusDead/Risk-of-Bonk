@@ -97,7 +97,7 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
     and levels up to **Lv 50** (a pick improves one stat: damage, fire rate, size, crit chance or projectiles; every 10th
     level adds +10% damage). Abilities (Ability 1 / 2 / Ultimate) don't level. The 12 pick-up weapons:
     Orbiting Blades, Burning Aura, Thunder Staff, Fire Staff, Frost Shards, Throwing Axe, Earth Spikes, Poison Flask,
-    Prism Laser, Dragon Breath, Void Orb and Revolver (`js/data/weapons.js`).
+    Prism Laser, Dragon Breath, Starfall Rod and Revolver (`js/data/weapons.js`).
   - The weapon bar (gold) and tome bar (blue) sit above the ability buttons; *Tab* (or the bag button) lists everything.
   - Tome data and weapon level stats live in `js/data/tomes.js`, the weapons themselves in `js/data/weapons.js`.
 - **Portal & boss:** find the portal (marker on screen), interact to summon the stage boss. Stand in the ring to charge the portal, kill the boss, then enter the portal. The portal is a stone arch of cut, rock-textured blocks with a keystone on a stepped dais; its core is an animated swirling vortex (shader) that glows pink while idle, gold while charging and cyan when ready, and lights up its surroundings in the same colour.
@@ -191,13 +191,13 @@ All 17 survivors are **modelled for this game in Blender, in one consistent styl
 `tools/blender/weapons.py` builds one library, `assets/models/game/weapons.glb`, with every projectile and weapon effect as a 3D
 model: blaster bolt, tracer round, fireball (flames streaming back), ice shard cluster, arrow, crossbow bolt, grenade,
 wind crescent, soul skull, throwing knife, judgment hammer, toxic flask, clock gear, spear, gold coin, spiked club,
-orbiting curved blade, throwing axe, earth spike and void orb.
+orbiting curved blade, throwing axe and earth spike.
 
 - Projectiles fly as these models, pointing along their flight path; knives, axes, coins, flasks, grenades and gears tumble or spin.
 - Gun shots (Vanguard, Bulwark, Rook, the Repeater Crossbow, Tinker's turrets) fire a visible 3D round — blaster bolt, tracer
   round or crossbow bolt — with a muzzle flash, instead of only a thin laser line; Spark's lightning and the Prism Laser stay beams.
 - Melee swings (Bonker, Kaze, Sol) draw a glowing, slightly tilted crescent across the area they hit.
-- Orbiting Blades are curved swords circling you; Earth Spikes burst out of the ground; a Void Orb hovers over each black hole.
+- Orbiting Blades are curved swords circling you; Earth Spikes burst out of the ground; the Starfall Rod drops glowing falling stars onto crowds.
 
 ### Enemies and bosses (made in Blender)
 
@@ -346,7 +346,7 @@ is drawn instanced (one draw call per kind instead of one per object):
   instanced mesh per model part, rebuilt each frame from only the copies the camera can see. Past ~16 m (closer when
   the screen is crowded) they use low-detail models (`assets/models/game/weapons_lod.glb`, `weapons.py --lod`, about a
   fifth of the triangles).
-- Shockwave rings, ground telegraphs, beams and every zone (poison pools, black holes, orbital strikes) are instanced
+- Shockwave rings, ground telegraphs, beams and every zone (poison pools, burning ground, storms, orbital strikes) are instanced
   layers with a colour and an opacity per instance (`fxLayer` in `js/game/fx.js`), each with a cap.
 - Projectile trails thin out the more projectiles there are; damage numbers (DOM) are limited per frame; particles
   reuse slots and colours instead of shifting arrays and allocating.

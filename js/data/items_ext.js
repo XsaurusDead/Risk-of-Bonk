@@ -349,12 +349,18 @@ export const EXT_ITEMS = [
     onHit: (n, h) => { if (roll(0.15, h)) applyFreeze(h.enemy, 2); },
     onKill: (n, e) => { if (e.status.freeze > 0) explode(e.pos, 5, D() * 3 * n, { color: 0xbff3ff, procCoef: 0, freeze: 1 }); },
   }),
-  X('void_shard', 'Void Shard', 'epic', '🟣', '10% chance on hit to open a small rift that pulls enemies in for 2s.', {
+  // (id kept from the old Void Shard so saves and achievements carry over)
+  X('void_shard', 'Ember Shard', 'epic', '🔥', '10% chance on hit to leave a patch of burning ground for 2.5s: enemies on it take 25% damage 4 times per second and catch fire.', {
     onHit: (n, h) => {
       if (!roll(0.1, h)) return;
       spawnZone({
-        pos: h.pos, radius: 5, duration: 2, tick: 0.25, color: 0x330044, kind: 'blackhole',
-        onTick: (z) => { pullEnemies(z.pos, z.radius, 2); for (const e of findTargets(z.pos, z.radius, 30)) dealDamage(e, D() * 0.25 * n, { procCoef: 0, canCrit: false, color: '#bb77ff' }); },
+        pos: h.pos, radius: 5, duration: 2.5, tick: 0.25, color: 0xff5a1a, kind: 'fire',
+        onTick: (z) => {
+          for (const e of findTargets(z.pos, z.radius, 30)) {
+            dealDamage(e, D() * 0.25 * n, { procCoef: 0, canCrit: false, color: '#ff9a4a' });
+            if (Math.random() < 0.25) applyBurn(e, D() * 0.2 * n, 2);
+          }
+        },
       });
     },
   }),

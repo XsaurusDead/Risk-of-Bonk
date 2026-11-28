@@ -44,14 +44,14 @@ export const ITEM_ICONS = {
   // ---- epic
   ritual_dagger: 'weapons/e_4_3', behemoth: 1174, clock_of_ages: 1230, titan_heart: 163, static_coil: 1028, infusion: 1093,
   magma_heart: 1007, drone_swarm: 1132, monk_beads: 1078, titan_plating: 133, colossus_fist: 'weapons/e_3_8', arcane_battery: 1719,
-  chrono_watch: 1277, dragon_scale: 1068, storm_crown: 1030, plague_mask: 1086, frost_core: 1014, void_shard: 166,
+  chrono_watch: 1277, dragon_scale: 1068, storm_crown: 1030, plague_mask: 1086, frost_core: 1014, void_shard: 1006,
   golden_goose: 131, warlord_banner: 1206, clone_mask: 1077, blood_moon: 1057, thunder_hammer: 'weapons/e_1_2', phase_boots: 1302,
   mountain_heart: 17, hydra_fang: 1067, atom_core: 1130, grave_tome: 1108, aegis: 'weapons/e_0_9', sunfire_cape: 1047,
   blood_quill: 1062, swarm_hive: 1069, parachute: 1503, blade_dancer: 'weapons/e_1_0', golden_trophy: 15, overclock_chip: 1081,
   brimstone: 1000, spectral_links: 1162, last_stand: 1097, momentum_engine: 1092, crystal_heart: 1089, rift_edge: 'weapons/e_4_0',
   harvest_moon: 1035, star_chart: 1263, war_drum: 1190,
   // ---- legendary
-  phoenix_feather: 1003, chrono_crown: 1040, godslayer: 'weapons/e_0_0', singularity: 1053, golden_idol: 140, celestial_wings: 1565,
+  phoenix_feather: 1003, chrono_crown: 1040, godslayer: 'weapons/e_0_0', singularity: 1085, golden_idol: 140, celestial_wings: 1565,
   omega_laser: 1149, soul_lantern: 1725, reapers_edge: 'weapons/e_4_6', infinity_loop: 1211, world_eater: 1052, dragon_heart: 1227,
   divine_wrath: 1045, time_crystal: 173, ragnarok_horn: 1194, gods_eye: 1163, hand_of_midas: 1568, eternal_flame: 1696,
   tidal_core: 1738, necronomicon: 104, thunder_anvil: 125, fate_dice: 14, celestial_armor: 136, ouroboros: 1161,

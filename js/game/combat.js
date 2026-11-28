@@ -547,21 +547,19 @@ const zones = [];
 const zoneDisc = new THREE.CircleGeometry(1, 40);
 const zoneCol = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true);
 /** o: pos, radius, duration, tick, onTick(zone), color, kind, hostile */
-// zones are drawn instanced: one layer for the ground discs, one for black-hole cores, one for
-// orbital-strike columns (colour + opacity per instance; js/game/fx.js fxLayer)
+// zones are drawn instanced: one layer for the ground discs, one for orbital-strike columns (colour + opacity per instance; js/game/fx.js fxLayer)
 const MAX_ZONE_DRAW = 600;
-let zDisc = null, zHole = null, zCol = null;
-const zColColor = new THREE.Color(0xaaf0ff), zBlack = new THREE.Color(0x000000);
+let zDisc = null, zCol = null;
+const zColColor = new THREE.Color(0xaaf0ff);
 const _zq = new THREE.Quaternion(), _zflat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 const _zm = new THREE.Matrix4(), _zv = new THREE.Vector3(), _zs = new THREE.Vector3();
 function zoneLayers() {
   if (zDisc && zDisc.parent === G.scene) return;
   if (!zDisc) {
     zDisc = fxLayer(zoneDisc, MAX_ZONE_DRAW, { depthTest: false }, 4);
-    zHole = fxLayer(new THREE.SphereGeometry(1, 16, 12), MAX_ZONE_DRAW, { transparent: false, depthWrite: true });
     zCol = fxLayer(zoneCol, MAX_ZONE_DRAW, { blending: THREE.AdditiveBlending });
   }
-  G.scene.add(zDisc, zHole, zCol);
+  G.scene.add(zDisc, zCol);
 }
 
 export function spawnZone(o) {
@@ -576,24 +574,19 @@ export function spawnZone(o) {
 
 function drawZones() {
   zoneLayers();
-  let nd = 0, nh = 0, nc = 0;
+  let nd = 0, nc = 0;
   for (const z of zones) {
     if (nd >= MAX_ZONE_DRAW) break;
     const fade = Math.max(0, Math.min(1, (z.duration - z.t) * 2));
     _zv.set(z.pos.x, z.pos.y + 0.2, z.pos.z);
     _zm.compose(_zv, _zflat, _zs.set(z.radius, z.radius, 1));
     layerSet(zDisc, nd++, _zm, z.dcol, 0.22 * fade);
-    if (z.kind === 'blackhole') {
-      _zq.setFromAxisAngle(UPAX, z.spin);
-      _zm.compose(_zv.set(z.pos.x, z.pos.y + 0.2 + 1.8, z.pos.z), _zq, _zs.set(2, 2, 2));
-      layerSet(zHole, nh++, _zm, zBlack, 1);
-    } else if (z.kind === 'orbital') {
+    if (z.kind === 'orbital') {
       _zm.compose(_zv.set(z.pos.x, z.pos.y + 0.2 + 60, z.pos.z), _zq.identity(), _zs.set(0.9 * z.radius, 120, 0.9 * z.radius));
       layerSet(zCol, nc++, _zm, zColColor, z.colAlpha);
     }
   }
   layerDone(zDisc, nd);
-  layerDone(zHole, nh);
   layerDone(zCol, nc);
 }
 
@@ -621,10 +614,6 @@ function updateZones(dt0) {
         const x = z.pos.x + Math.cos(a) * d, zz = z.pos.z + Math.sin(a) * d, y = G.world.heightAt(x, zz);
         beam(_v.set(x, y + 10, zz), _v2.set(x, y, zz), 0xd8ffb0, 0.08, 0.12);
       }
-    } else if (z.kind === 'blackhole') {
-      const a = Math.random() * 6.28;
-      particles(_v.set(z.pos.x + Math.cos(a) * r, z.pos.y + 1, z.pos.z + Math.sin(a) * r), 0xaa66ff, 1, 1, 0.5, 0.25, 0);
-      z.spin += dt * 4;
     } else if (z.kind === 'fire' && Math.random() < 0.3) {
       particles(_v.set(z.pos.x + (Math.random() - 0.5) * r, z.pos.y, z.pos.z + (Math.random() - 0.5) * r), 0xff6622, 1, 2, 0.5, 0.3, -2);
     } else if (z.kind === 'holy' && Math.random() < 0.5) {
@@ -697,11 +686,11 @@ export function prewarmCombatVisuals() {
   }
   for (const g of Object.keys(geoms)) batcher.add(g + '|16777215', shapePartsFor(g, 0xffffff), _bm);
   batcher.end();
-  for (const L of [zDisc, zHole, zCol]) { layerSet(L, 0, _bm, zBlack, 1); layerDone(L, 1); }
+  for (const L of [zDisc, zCol]) { layerSet(L, 0, _bm, zColColor, 1); layerDone(L, 1); }
   try { G.renderer.compile(G.scene, G.camera); } catch (_) {}
   batcher.begin();
   batcher.end();
-  for (const L of [zDisc, zHole, zCol]) layerDone(L, 0);
+  for (const L of [zDisc, zCol]) layerDone(L, 0);
 }
 
 function drawBatched() {

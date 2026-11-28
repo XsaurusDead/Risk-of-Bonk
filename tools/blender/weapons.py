@@ -255,10 +255,6 @@ p.cone((0, 0, -0.1), (0, 0, 1.0), 0.28, rock, seg=6)
 for a in (0.5, 2.6, 4.4):
     p.cone((math.cos(a) * 0.18, math.sin(a) * 0.18, -0.1), (math.cos(a) * 0.32, math.sin(a) * 0.32, 0.5), 0.14, rock2, seg=5)
 p.done()
-# ---- void orb
-p = Part('void_orb'); vg = mat('void_glow', 0xb070ff, 0.2, 0, 1.5)
-p.ico((0, 0, 0), 0.4, mat('void', 0x14081e, 0.3)); p.ring((0, 0, 0), 0.55, 0.035, vg, axis='Z', seg=18)
-p.ring((0, 0, 0), 0.48, 0.025, vg, axis='Y', seg=18); p.done()
 
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=False, export_yup=True, export_materials='EXPORT', export_animations=False)

@@ -10,7 +10,7 @@ const libLod = {}; // low-detail copies for far-away projectiles (weapons_lod.gl
 /** World size per unit of a projectile's `size` (so existing size values keep working). */
 export const MODEL_SCALE = {
   bolt: 6, bullet: 4, fireball: 3.2, ice_shard: 4.2, arrow: 6.5, crossbow_bolt: 6, grenade: 2.4, wind: 5, skull: 3.4, knife: 6,
-  hammer: 1, flask: 2.8, gear: 3.2, spear: 6, coin: 3.2, club: 3.2, orbit_blade: 1, axe: 4, earth_spike: 1, void_orb: 1,
+  hammer: 1, flask: 2.8, gear: 3.2, spear: 6, coin: 3.2, club: 3.2, orbit_blade: 1, axe: 4, earth_spike: 1,
 };
 
 export function preloadWeaponModels() {

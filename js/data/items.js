@@ -178,15 +178,23 @@ const list = [
   { id: 'chrono_crown', name: 'Chrono Crown', rarity: 'legendary', icon: '👑', desc: '-35% ability cooldowns. Your Ultimate recharges twice as fast.', mods: (m, n) => { m.cdr *= Math.pow(0.65, n); m.ultCdr *= Math.pow(0.5, n); } },
   { id: 'godslayer', name: 'Godslayer Blade', rarity: 'legendary', icon: '⚔️', desc: '+60% damage. Critical hits deal +100% more damage.', mods: (m, n) => { m.damage += 0.6 * n; m.critMult += 1 * n; } },
   {
-    id: 'singularity', name: 'Singularity Core', rarity: 'legendary', icon: '🌑', desc: '5% chance on hit to open a black hole that pulls enemies in and deals 150% damage per second.',
+    // (id kept from the old Singularity Core so saves and achievements carry over)
+    id: 'singularity', name: 'Tempest Core', rarity: 'legendary', icon: '⛈️', desc: '5% chance on hit to call a thunderstorm for 3.5s: lightning strikes up to 4 enemies inside it 4 times per second for 40% damage each.',
     onHit: (n, h) => {
       if (!chance(0.05 * h.procCoef)) return;
       const pos = h.pos.clone();
       spawnZone({
-        pos, radius: 9, duration: 3.5, tick: 0.25, color: 0x220033, kind: 'blackhole',
+        pos, radius: 9, duration: 3.5, tick: 0.25, color: 0x3a5a8a, kind: 'storm',
         onTick: (z) => {
-          pullEnemies(z.pos, z.radius, 14 * 0.25);
-          for (const e of findTargets(z.pos, z.radius, 40)) dealDamage(e, G.player.stats.damage * 1.5 * 0.25 * n, { procCoef: 0, color: '#bb77ff', canCrit: false });
+          const ts = findTargets(z.pos, z.radius, 40);
+          for (let k = 0; k < Math.min(4, ts.length); k++) {
+            const e = ts[Math.floor(Math.random() * ts.length)];
+            const top = e.pos.clone().setY(e.pos.y + 14);
+            const hit = e.pos.clone().setY(e.pos.y + e.height * e.scale * 0.5);
+            beam(top, hit, 0xfff0a0, 0.16, 0.12);
+            particles(hit, 0xfff0a0, 3, 4, 0.25, 0.18);
+            dealDamage(e, G.player.stats.damage * 0.4 * n, { procCoef: 0, color: '#ffe680', canCrit: false });
+          }
         },
       });
     },
