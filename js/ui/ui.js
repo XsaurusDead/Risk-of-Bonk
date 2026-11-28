@@ -1319,11 +1319,19 @@ export const UI = {
     // items bar
     if (p.itemCount !== this.lastItemCount) {
       this.lastItemCount = p.itemCount;
-      $('#hud-items').innerHTML = p.itemOrder.map((id) => {
+      // only the last 8 items picked up (newest first); the pause menu lists everything
+      let recent = (p.recentItems || []).filter((id) => p.items[id] > 0);
+      if (!recent.length) recent = p.itemOrder.slice(-8).reverse(); // e.g. a resumed run
+      const newest = recent[0];
+      const fresh = newest && newest !== this.lastNewest;
+      this.lastNewest = newest;
+      $('#hud-items').innerHTML = recent.map((id) => {
         const it = ITEMS[id];
         const n = p.items[id];
-        return `<div class="hud-item" style="--c:${RARITY[it.rarity].color}">${it.icon}${n > 1 ? `<b>${n}</b>` : ''}</div>`;
+        return `<div class="hud-item${fresh && id === newest ? ' new' : ''}" style="--c:${RARITY[it.rarity].color}" title="${esc(it.name)}">${it.icon}${n > 1 ? `<b>${n}</b>` : ''}</div>`;
       }).join('');
+      const more = p.itemOrder.length - recent.length;
+      $('#hud-items-more').textContent = more > 0 ? `+${more} more (pause menu)` : '';
     }
 
     // boss

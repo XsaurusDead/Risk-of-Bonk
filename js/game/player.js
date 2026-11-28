@@ -208,6 +208,8 @@ export class Player {
     this.items[id] = (this.items[id] || 0) + 1;
     this.itemCount++;
     if (!this.itemOrder.includes(id)) this.itemOrder.push(id);
+    // newest first, each item once: the HUD shows the last 8 picked up
+    this.recentItems = [id, ...(this.recentItems || []).filter((x) => x !== id)].slice(0, 8);
     discover(id);
     trackMax('itemsHeld', this.itemCount);
     const rar = ITEMS[id].rarity;

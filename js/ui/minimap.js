@@ -24,7 +24,7 @@ const MARK = {
   cave: { icon: '🕳️', col: '#9fdcff', label: 'Cave' },
 };
 for (const [k, m] of Object.entries(MARK)) m.px = MAP_ICONS[k];
-const ICON_PX = 16; // marker size on the 200px minimap canvas
+const ICON_PX = 20; // marker size on the 264px minimap canvas
 const ICON_PX_BIG = 24; // on the 640px big map
 
 /** Pixel-art marker with a dark backing disc so it reads on any terrain. */
@@ -45,7 +45,7 @@ function drawIcon(ctx, m, x, y, size) {
     ctx.fillRect(x - 3, y - 3, 6, 6);
   }
 }
-const VIEW = 190; // metres visible across the small map
+const VIEW = 240; // metres visible across the small map
 
 export const Minimap = {
   base: null,
@@ -131,7 +131,7 @@ export const Minimap = {
     ctx.save();
     ctx.clearRect(0, 0, S, S);
     ctx.beginPath();
-    ctx.arc(c, c, c - 2, 0, Math.PI * 2);
+    ctx.roundRect(0, 0, S, S, S * 0.06);
     ctx.clip();
     ctx.fillStyle = '#111';
     ctx.fillRect(0, 0, S, S);
@@ -150,7 +150,8 @@ export const Minimap = {
     for (const mk of this.markers()) {
       const dx = mk.x - p.pos.x, dz = mk.z - p.pos.z;
       let px = (dx * cs - dz * sn) * scale, py = (dx * sn + dz * cs) * scale;
-      const d = Math.hypot(px, py);
+      // square map: off-map markers (the portal) stick to the edge
+      const d = Math.max(Math.abs(px), Math.abs(py));
       const lim = c - 12;
       if (d > lim) {
         if (!mk.always) continue;

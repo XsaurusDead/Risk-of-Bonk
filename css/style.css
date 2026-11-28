@@ -251,8 +251,8 @@ h3 { margin: 10px 0 6px; font-size: 18px; color: var(--accent); }
 }
 
 /* ---------------- minimap / moai / timers ---------------- */
-#minimap { width: 170px; height: 170px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.35); box-shadow: 0 6px 20px #0008; background: #0006; pointer-events: auto; cursor: pointer; }
-body.touch #minimap { width: 118px; height: 118px; }
+#minimap { width: 220px; height: 220px; border-radius: 14px; border: 3px solid rgba(255, 255, 255, 0.35); box-shadow: 0 6px 20px #0008; background: #0006; pointer-events: auto; cursor: pointer; }
+body.touch #minimap { width: 140px; height: 140px; border-radius: 10px; }
 #hud-runtime { font-size: 12px; color: #ddd; }
 #hud-timer.ot { color: #ff4455; animation: otPulse 0.8s ease-in-out infinite alternate; }
 @keyframes otPulse { to { text-shadow: 0 0 14px #ff2244; } }
@@ -298,9 +298,19 @@ body.touch #minimap { width: 118px; height: 118px; }
 #hud-coins { font-size: 26px; display: flex; align-items: center; gap: 8px; transition: color 0.2s; }
 #hud-coins.flash { color: #ff5a5a; animation: shakeX 0.3s; }
 .coin-icon { width: 22px; height: 22px; background: url('../assets/textures/raven-fantasy/fa131.png') center / contain no-repeat; image-rendering: pixelated; filter: drop-shadow(0 0 4px #ffcc2288); }
-#hud-items { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
-.hud-item { position: relative; width: 32px; height: 32px; border-radius: 8px; background: rgba(0, 0, 0, 0.5); border: 2px solid var(--c); display: grid; place-items: center; font-size: 18px; }
-.hud-item b { position: absolute; right: -3px; bottom: -5px; font-size: 11px; color: #fff; }
+/* the last 8 items picked up (all of them: pause menu → Items), newest first, under the minimap */
+#hud-items { display: grid; grid-template-columns: repeat(4, 49px); gap: 6px; justify-content: end; width: 220px; }
+#hud-items:empty { display: none; }
+.hud-item { position: relative; width: 49px; height: 49px; border-radius: 10px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 26%, transparent), rgba(0, 0, 0, 0.55) 70%); border: 2px solid color-mix(in srgb, var(--c) 80%, transparent); box-shadow: 0 2px 8px #0007; display: grid; place-items: center; font-size: 22px; }
+.hud-item b { position: absolute; right: 3px; bottom: 1px; font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.hud-item.new { animation: hudItemIn 0.6s ease-out; }
+@keyframes hudItemIn { 0% { transform: scale(1.6); box-shadow: 0 0 22px var(--c); } 100% { transform: scale(1); } }
+#hud-items-more { width: 220px; text-align: right; font-size: 11px; color: var(--muted); margin-top: -2px; }
+body.touch #hud-items { grid-template-columns: repeat(4, 31px); gap: 3px; width: 140px; }
+body.touch #hud-items-more { width: 140px; font-size: 10px; }
+body.touch .hud-item { width: 31px; height: 31px; font-size: 14px; border-radius: 7px; }
+body.touch .hud-item > .pxi { width: 22px; height: 22px; }
+body.touch .hud-item b { font-size: 10px; right: 1px; bottom: 0; }
 #hud-boss { position: absolute; top: calc(14px + var(--safe-t)); left: 50%; transform: translateX(-50%); width: min(560px, 50vw); text-align: center; }
 #hud-boss-name { font-size: 18px; color: #ff6a7a; letter-spacing: 2px; margin-bottom: 4px; }
 /* pixel-art boss bar (assets/textures/ui/bossbar_*.png, 128x16): frame + dark empty bar, the red fill is clipped
@@ -462,8 +472,9 @@ body.touch #minimap { width: 118px; height: 118px; }
 #tb-jump { right: 170px; bottom: 0; }
 #tb-interact { right: 170px; bottom: 76px; background: rgba(255, 178, 46, 0.55); }
 .tbtn.small { width: 46px; height: 46px; font-size: 20px; }
-#tb-pause { right: calc(14px + var(--safe-r)); top: calc(110px + var(--safe-t)); }
-#tb-inv { right: calc(66px + var(--safe-r)); top: calc(110px + var(--safe-t)); }
+/* left of the (square) minimap, stacked */
+#tb-pause { right: calc(164px + var(--safe-r)); top: calc(84px + var(--safe-t)); }
+#tb-inv { right: calc(164px + var(--safe-r)); top: calc(136px + var(--safe-t)); }
 
 body.touch #hud-abilities { display: none; }
 body.touch #crosshair { opacity: 0.6; }
@@ -476,14 +487,14 @@ body.touch #hud-bhop { bottom: calc(275px + var(--safe-b)); right: calc(16px + v
   #hud-objective { top: calc(44px + var(--safe-t)); font-size: 13px; }
   #touch-btns { transform: scale(0.85); transform-origin: bottom right; }
   .panel { max-height: 90vh; padding: 14px; }
-  .hud-item { width: 26px; height: 26px; font-size: 14px; }
+  .hud-item { width: 31px; height: 31px; font-size: 14px; border-radius: 7px; }
 }
 
 /* ---------------- pixel-art icons (Raven Fantasy pack, 16x16) ---------------- */
 .pxi { width: 1.15em; height: 1.15em; image-rendering: pixelated; image-rendering: crisp-edges; vertical-align: -0.22em; display: inline-block; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.55)); }
 .btn .pxi { width: 1.3em; height: 1.3em; margin-right: 4px; vertical-align: -0.3em; }
 .ic > .pxi, .ico > .pxi, .ap-ri > .pxi, .hud-item > .pxi, .ab > span > .pxi, .cs-mini > .pxi { width: 1.25em; height: 1.25em; vertical-align: middle; }
-.hud-item > .pxi { width: 24px; height: 24px; }
+.hud-item > .pxi { width: 34px; height: 34px; }
 .ab > span > .pxi { width: 34px; height: 34px; }
 .tbtn .ic .pxi { width: 1.3em; height: 1.3em; }
 .ap-icon .pxi { width: 56px; height: 56px; filter: drop-shadow(0 0 10px #ffd27a) drop-shadow(0 3px 0 rgba(0, 0, 0, 0.6)); }
