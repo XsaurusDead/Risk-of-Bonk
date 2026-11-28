@@ -5,6 +5,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const lib = {};
+const libLod = {}; // low-detail copies for far-away projectiles (weapons_lod.glb)
 
 /** World size per unit of a projectile's `size` (so existing size values keep working). */
 export const MODEL_SCALE = {
@@ -13,6 +14,12 @@ export const MODEL_SCALE = {
 };
 
 export function preloadWeaponModels() {
+  new GLTFLoader().loadAsync('assets/models/game/weapons_lod.glb').then((g) => {
+    for (const o of g.scene.children.slice()) {
+      o.position.set(0, 0, 0);
+      libLod[o.name] = o;
+    }
+  }).catch(() => {}); // optional: without it every distance uses the full model
   return new GLTFLoader().loadAsync('assets/models/game/weapons.glb').then((g) => {
     for (const o of g.scene.children.slice()) {
       o.position.set(0, 0, 0);
@@ -28,6 +35,10 @@ export function preloadWeaponModels() {
 }
 
 export const hasWeaponModel = (name) => !!lib[name];
+/** The shared template (for instanced drawing: js/game/instbatch.js). */
+export const weaponTemplate = (name, lod = false) => (lod && libLod[name]) || lib[name] || null;
+export const hasWeaponLod = (name) => !!libLod[name];
+export const weaponNames = () => Object.keys(lib);
 
 /** A new instance of a model (shares geometry and materials), or null if it isn't loaded. */
 export function weaponModel(name) {

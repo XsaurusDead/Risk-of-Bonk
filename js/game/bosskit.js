@@ -48,7 +48,8 @@ function texBase(kind){
    default:val=.5;}
   var c=clamp(val,0,1)*255|0,k=(y*N+x)*4;D[k]=D[k+1]=D[k+2]=c;D[k+3]=255;}
  g.putImageData(im,0,0);TEXC[kind]=cv;return cv;}
-function tex(kind,rep){var t=new T.CanvasTexture(texBase(kind));t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=4;return t;}
+var TEXT={};/* one texture per pattern + repeat (shared by every boss instance: uploaded once) */
+function tex(kind,rep){var k=kind+'|'+(rep?rep[0]+'x'+rep[1]:'');if(TEXT[k])return TEXT[k];var t=new T.CanvasTexture(texBase(kind));t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);t.anisotropy=4;return TEXT[k]=t;}
 var GLOWT=null;function glowTex(){if(GLOWT)return GLOWT;var cv=document.createElement('canvas');cv.width=cv.height=128;var g=cv.getContext('2d');var gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.75)');gr.addColorStop(.45,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);GLOWT=new T.CanvasTexture(cv);GLOWT.colorSpace=T.SRGBColorSpace;return GLOWT;}
 
 /* ---------------- materials ---------------- */
@@ -556,9 +557,32 @@ const prebuilt = {}; // id -> [ready instances built ahead of time]
 export function prewarmKit(id) {
   if (!B[id] || prebuilt[id]?.length) return;
   (prebuilt[id] ||= []).push(null); // reserve: one build at a time
-  const go = () => { const m = makeKitModel(id); prebuilt[id] = prebuilt[id].filter(Boolean); prebuilt[id].push(m); };
+  const go = () => {
+    const m = makeKitModel(id);
+    prebuilt[id] = prebuilt[id].filter(Boolean);
+    prebuilt[id].push(m);
+    warmUp(m.group);
+  };
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 });
   else setTimeout(go, 50);
+}
+
+/** Upload the model's textures and compile its shaders now (idle time), not when it first appears. */
+function warmUp(obj) {
+  const r = globalThis.__G?.renderer, scene = globalThis.__G?.scene, cam = globalThis.__G?.camera;
+  if (!r) return;
+  try {
+    const seen = new Set();
+    obj.traverse((o) => {
+      for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) {
+        for (const k of ['map', 'bumpMap', 'roughnessMap', 'emissiveMap', 'alphaMap']) {
+          const t = m[k];
+          if (t && !seen.has(t)) { seen.add(t); r.initTexture(t); }
+        }
+      }
+    });
+    if (scene && cam) r.compile(obj, cam, scene);
+  } catch (_) {}
 }
 
 export function buildKitModel(id, height) {

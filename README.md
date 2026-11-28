@@ -339,6 +339,26 @@ special, death; the Apex Sovereign also has its "final form" clip). Each clip fi
 Animated models load in the background when a stage starts; if one isn't ready when the enemy spawns, it shows the
 old procedural model for a moment and swaps in the real one as soon as it has loaded.
 
+**Endgame performance:** late runs fire thousands of projectiles at once, so everything that can exist in large numbers
+is drawn instanced (one draw call per kind instead of one per object):
+
+- Projectiles, shot tracers and weapon props (`js/game/instbatch.js`, `drawBatched` in `js/game/combat.js`): one
+  instanced mesh per model part, rebuilt each frame from only the copies the camera can see. Past ~16 m (closer when
+  the screen is crowded) they use low-detail models (`assets/models/game/weapons_lod.glb`, `weapons.py --lod`, about a
+  fifth of the triangles).
+- Shockwave rings, ground telegraphs, beams and every zone (poison pools, black holes, orbital strikes) are instanced
+  layers with a colour and an opacity per instance (`fxLayer` in `js/game/fx.js`), each with a cap.
+- Projectile trails thin out the more projectiles there are; damage numbers (DOM) are limited per frame; particles
+  reuse slots and colours instead of shifting arrays and allocating.
+- Budget: past 3,000 player projectiles, old misses burn out faster; 7,000 is a hard cap.
+- Shaders for every projectile / effect / zone are compiled while the stage loads, and BossKit bosses upload their
+  (now shared) textures while they are prebuilt, so nothing hitches the first time it appears.
+- Adaptive resolution: if the frame rate stays under ~40 FPS, the game renders at a lower resolution (in steps, down
+  to 50 %) and goes back up once there's headroom.
+
+In an endgame test (stage 6 loop 2, ~200 items, three max-level weapons, 30× Multishot / Fury / Power tomes) this cut
+the draw calls from ~2,500–2,900 to ~500 per frame and the game logic from ~20 ms to ~9 ms per frame.
+
 **No black squares:** every shader is NaN-safe (no `pow` of negative numbers, no `atan(0, 0)`), and a sanitize pass
 before the bloom replaces any invalid (NaN / infinite) pixel and caps extreme brightness: otherwise the bloom blur
 would spread a single bad pixel into a black square (that happened on the epic+ item beams on some GPUs).

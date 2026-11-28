@@ -64,7 +64,8 @@ async function boot() {
 
   const canvas = document.getElementById('game');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: G.quality === 'high', powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, G.quality === 'high' ? 2 : 1.25));
+  G.basePixelRatio = Math.min(window.devicePixelRatio || 1, G.quality === 'high' ? 2 : 1.25);
+  renderer.setPixelRatio(G.basePixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = G.quality === 'high';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -121,8 +122,37 @@ async function boot() {
   setTimeout(() => preloadAllCharacterModels(), 1500);
 }
 
+// Adaptive resolution: when the frame rate stays low (huge endgame fights on a weak GPU) the game
+// renders at a lower resolution, in steps, and goes back up once there's headroom again.
+const adapt = { scale: 1, acc: 0, n: 0, last: 0 };
+function adaptResolution() {
+  const now = performance.now();
+  const raw = adapt.last ? (now - adapt.last) / 1000 : 0;
+  adapt.last = now;
+  if (G.mode !== 'playing' || !raw || raw > 3) return; // menus, pauses and tab switches don't count (1 FPS does)
+  adapt.acc += raw;
+  adapt.n++;
+  if (adapt.acc < 1.5) return;
+  const avg = adapt.acc / adapt.n;
+  adapt.acc = adapt.n = 0;
+  let s = adapt.scale;
+  if (avg > 1 / 40) s = Math.max(0.5, s - 0.15);
+  else if (avg < 1 / 57) s = Math.min(1, s + 0.1);
+  if (s === adapt.scale) return;
+  adapt.scale = s;
+  const pr = G.basePixelRatio * s;
+  G.renderer.setPixelRatio(pr);
+  G.renderer.setSize(window.innerWidth, window.innerHeight);
+  if (G.composer) {
+    G.composer.setPixelRatio(pr);
+    G.composer.setSize(window.innerWidth, window.innerHeight);
+  }
+  G.renderScale = s;
+}
+
 function loop() {
   requestAnimationFrame(loop);
+  adaptResolution();
   const dt = Math.min(0.05, G.clock.getDelta());
   G.dt = dt;
   G.realTime += dt;

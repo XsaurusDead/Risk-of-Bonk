@@ -14,7 +14,7 @@ import { World, PILLAR_RADIUS, PILLAR_TIME } from './world.js';
 import { Player, xpFor } from './player.js';
 import { Director } from './director.js';
 import { initEnemies, updateEnemies, clearEnemies, spawnEnemy } from './enemies.js';
-import { updateCombat, clearCombat } from './combat.js';
+import { updateCombat, clearCombat, prewarmCombatVisuals } from './combat.js';
 import { initFx, updateFx, updateHpBars, updateBlobShadows, clearFx, particles, gibs, ring, shake, floatText } from './fx.js';
 import { initPickups, updatePickups, clearPickups, dropItem, rollRarity, rollItem, dropCoins, collectAll, activatePower } from './pickups.js';
 import { updateMinions, clearMinions } from './minions.js';
@@ -429,6 +429,7 @@ export const Game = {
     trackMax('stageReached', run.stageNum + 1);
     // animated / voxel models of this stage's enemies and boss build in the background
     preloadStageModels(stage);
+    prewarmCombatVisuals(); // compile projectile / effect shaders now, not at the first shot
     G.mode = 'playing';
     if (G.ui) {
       G.ui.onStageStart();

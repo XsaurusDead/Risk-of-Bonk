@@ -9,6 +9,8 @@ import bpy, bmesh, math, sys
 from mathutils import Vector, Matrix, Quaternion
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else '/tmp/weapons.glb'
+# --lod: a low-detail copy for far-away / crowded projectiles (assets/models/game/weapons_lod.glb)
+LOD = '--lod' in sys.argv
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -56,13 +58,13 @@ class Part:
             M = rot.to_matrix().to_4x4() @ M
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ M, verts=r['verts'])
         vs = r['verts']
-        if min(s) > 0.02:
+        if min(s) > 0.02 and not LOD:
             res = bmesh.ops.bevel(self.bm, geom=list({e for v in vs for e in v.link_edges}), offset=min(s) * 0.15, segments=2, profile=0.6, affect='EDGES', clamp_overlap=True)
             vs = [v for v in vs if v.is_valid] + list(res['verts'])
         self._set(vs, m)
 
     def cyl(self, a, b, r1, m, r2=None, seg=10):
-        seg = seg if seg < 7 else int(round(seg * 1.6))
+        seg = (max(4, seg // 2) if seg >= 7 else seg) if LOD else (seg if seg < 7 else int(round(seg * 1.6)))
         a, b = Vector(a), Vector(b)
         d = b - a
         res = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r1, radius2=r1 if r2 is None else r2, depth=max(d.length, 1e-4))
@@ -74,13 +76,13 @@ class Part:
         self.cyl(a, b, r, m, 0.0, seg)
 
     def sphere(self, c, r, m, s=(1, 1, 1), seg=10, rings=7):
-        seg, rings = int(round(seg * 1.7)), int(round(rings * 1.6))
+        seg, rings = (max(6, seg // 2), max(4, rings // 2)) if LOD else (int(round(seg * 1.7)), int(round(rings * 1.6)))
         res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=rings, radius=r)
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Diagonal((s[0], s[1], s[2], 1)), verts=res['verts'])
         self._set(res['verts'], m)
 
     def ico(self, c, r, m, s=(1, 1, 1)):
-        res = bmesh.ops.create_icosphere(self.bm, subdivisions=2, radius=r)
+        res = bmesh.ops.create_icosphere(self.bm, subdivisions=1 if LOD else 2, radius=r)
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Diagonal((s[0], s[1], s[2], 1)), verts=res['verts'])
         self._set(res['verts'], m)
 
@@ -106,7 +108,7 @@ class Part:
 
     def ring(self, c, r, thick, m, axis='Y', seg=16):
         """A smooth torus around `axis`."""
-        self._set(self._torus_mesh(c, r, thick, max(seg, 28), 'Y' if axis == 'Y' else 'Z', 1.0, 8), m)
+        self._set(self._torus_mesh(c, r, thick, 12 if LOD else max(seg, 28), 'Y' if axis == 'Y' else 'Z', 1.0, 4 if LOD else 8), m)
 
     def done(self):
         me = bpy.data.meshes.new(self.name)

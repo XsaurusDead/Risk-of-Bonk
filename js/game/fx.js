@@ -5,9 +5,29 @@ import { G } from '../core/state.js';
 import { MAT, GLOW_BOOST } from './models.js';
 
 const MAX_PARTICLES = 900;
-let pMesh, particlesArr = [];
-const pool = { ring: [], tele: [], beam: [] };
-const active = { ring: [], tele: [], beam: [] };
+let pMesh, particlesArr = [], pOv = 0;
+// particle colours are shared (no new Color per spark), and a full pool reuses a slot instead of
+// shifting the whole array
+const pColors = new Map();
+const pColor = (c) => {
+  if (typeof c !== 'number') return c instanceof THREE.Color ? c : new THREE.Color(c);
+  let v = pColors.get(c);
+  if (!v) { v = new THREE.Color(c); if (pColors.size < 512) pColors.set(c, v); }
+  return v;
+};
+function pushParticle(o) {
+  if (particlesArr.length < MAX_PARTICLES) particlesArr.push(o);
+  else particlesArr[pOv++ % MAX_PARTICLES] = o;
+}
+// damage numbers are DOM elements: only so many new ones per frame (the biggest hits win)
+const DMG_PER_FRAME = 10;
+let dmgBudget = DMG_PER_FRAME;
+// rings, ground telegraphs and beams are drawn instanced (one draw call per layer), with a
+// colour and an opacity per instance; each kind has a cap (the oldest is replaced when it's full)
+const MAX_RINGS = 400, MAX_TELES = 240, MAX_BEAMS = 700;
+const rings = [], teles = [], beams = [];
+let ringLayer, teleDisc, teleFill, teleEdge, beamLayer;
+let ringOv = 0, teleOv = 0, beamOv = 0;
 let dmgLayer, dmgPool = [], dmgActive = [];
 let hpBg, hpFill, blobs;
 const MAX_BLOBS = 160;
@@ -23,7 +43,60 @@ const ringGeo = new THREE.RingGeometry(0.86, 1, 48);
 const discGeo = new THREE.CircleGeometry(1, 48);
 const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
 
+/** An instanced effect layer: per-instance colour (instanceColor) and opacity (aAlpha). */
+export function fxLayer(geo, cap, opts = {}, renderOrder = 0) {
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, ...opts });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aAlpha;\nvarying float vAlpha;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlpha = aAlpha;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vAlpha;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= vAlpha;');
+  };
+  mat.customProgramCacheKey = () => 'fxlayer';
+  const g = geo.clone();
+  const alpha = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);
+  alpha.setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('aAlpha', alpha);
+  const m = new THREE.InstancedMesh(g, mat, cap);
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  m.setColorAt(0, new THREE.Color(1, 1, 1));
+  m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  m.count = 0;
+  m.frustumCulled = false;
+  m.renderOrder = renderOrder;
+  m.userData.alpha = alpha;
+  return m;
+}
+export function layerSet(m, i, matrix, color, alpha) {
+  m.setMatrixAt(i, matrix);
+  m.setColorAt(i, color);
+  m.userData.alpha.array[i] = alpha;
+}
+export function layerDone(m, n) {
+  m.count = n;
+  if (n) {
+    m.instanceMatrix.needsUpdate = true;
+    m.instanceColor.needsUpdate = true;
+    m.userData.alpha.needsUpdate = true;
+  }
+}
+/** Push into a capped list: when it's full, the oldest-ish slot is reused. */
+function capPush(arr, max, o, ov) {
+  if (arr.length < max) { arr.push(o); return ov; }
+  arr[ov % max] = o;
+  return ov + 1;
+}
+
 export function initFx(scene) {
+  ringLayer = fxLayer(ringGeo, MAX_RINGS);
+  teleDisc = fxLayer(discGeo, MAX_TELES, { depthTest: false }, 5);
+  teleFill = fxLayer(discGeo, MAX_TELES, { depthTest: false }, 5);
+  teleEdge = fxLayer(ringGeo, MAX_TELES, { depthTest: false }, 5);
+  beamLayer = fxLayer(beamGeo, MAX_BEAMS, { blending: THREE.AdditiveBlending, side: THREE.FrontSide });
+  scene.add(ringLayer, teleDisc, teleFill, teleEdge, beamLayer);
+
   const pMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   if (MAT.high) pMat.color.setScalar(1.5); // sparks get a touch of bloom
   pMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), pMat, MAX_PARTICLES);
@@ -79,19 +152,14 @@ export function initFx(scene) {
 
 /** Re-add pooled scene objects after a scene was rebuilt. */
 export function attachFx(scene) {
-  scene.add(pMesh, hpBg, hpFill, blobs);
+  scene.add(pMesh, hpBg, hpFill, blobs, ringLayer, teleDisc, teleFill, teleEdge, beamLayer);
 }
 
 export function clearFx() {
   particlesArr.length = 0;
   if (blobs) blobs.count = 0;
-  for (const k of ['ring', 'tele', 'beam']) {
-    for (const o of active[k]) {
-      o.mesh.visible = false;
-      pool[k].push(o);
-    }
-    active[k].length = 0;
-  }
+  rings.length = teles.length = beams.length = 0;
+  for (const m of [ringLayer, teleDisc, teleFill, teleEdge, beamLayer]) if (m) m.count = 0;
   for (const d of dmgActive) {
     d.el.style.display = 'none';
     dmgPool.push(d.el);
@@ -102,80 +170,46 @@ export function clearFx() {
 export function particles(pos, color, count = 10, speed = 5, life = 0.6, size = 0.3, gravity = 12) {
   if (G.quality === 'low') count = Math.ceil(count * 0.5);
   for (let i = 0; i < count; i++) {
-    if (particlesArr.length >= MAX_PARTICLES) particlesArr.shift();
     const a = Math.random() * Math.PI * 2, u = Math.random() * 2 - 1;
     const r = Math.sqrt(1 - u * u);
     const sp = speed * (0.4 + Math.random() * 0.6);
-    particlesArr.push({
+    pushParticle({
       x: pos.x, y: pos.y + 0.5, z: pos.z,
       vx: Math.cos(a) * r * sp, vy: Math.abs(u) * sp + speed * 0.3, vz: Math.sin(a) * r * sp,
       life: life * (0.6 + Math.random() * 0.4), max: life, size: size * (0.6 + Math.random() * 0.6), g: gravity,
-      c: new THREE.Color(color), rot: Math.random() * 6, spin: Math.random() * 8, rest: false,
+      c: pColor(color), rot: Math.random() * 6, spin: Math.random() * 8, rest: false,
     });
   }
 }
 
-function getPooled(kind, make) {
-  let o = pool[kind].pop();
-  if (!o) {
-    o = make();
-    G.scene.add(o.mesh);
-  } else if (o.mesh.parent !== G.scene) G.scene.add(o.mesh);
-  o.mesh.visible = true;
-  active[kind].push(o);
-  return o;
-}
 
 export function ring(pos, radius, color = 0xffffff, life = 0.4) {
-  const o = getPooled('ring', () => ({
-    mesh: new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false })),
-  }));
-  o.mesh.material.color.set(color);
-  o.mesh.position.set(pos.x, pos.y + 0.3, pos.z);
-  o.mesh.quaternion.copy(flatQ);
-  o.radius = radius;
-  o.t = 0;
-  o.life = life;
+  ringOv = capPush(rings, MAX_RINGS, { x: pos.x, y: pos.y + 0.3, z: pos.z, radius, c: new THREE.Color(color), t: 0, life }, ringOv);
 }
 
 /** Ground warning circle that fills up over `dur` seconds. */
 export function telegraph(pos, radius, color = 0xff3333, dur = 1) {
-  const o = getPooled('tele', () => {
-    const g = new THREE.Group();
-    const disc = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.18, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
-    const fill = new THREE.Mesh(discGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
-    const edge = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
-    g.add(disc, fill, edge);
-    for (const m of [disc, fill, edge]) m.renderOrder = 5;
-    return { mesh: g, disc, fill, edge };
-  });
-  for (const m of [o.disc, o.fill, o.edge]) m.material.color.set(color);
-  o.mesh.position.set(pos.x, pos.y + 0.25, pos.z);
-  o.mesh.quaternion.copy(flatQ);
-  o.mesh.scale.set(radius, radius, 1);
-  o.t = 0;
-  o.life = dur;
+  const o = { x: pos.x, y: pos.y + 0.25, z: pos.z, radius, c: new THREE.Color(color), t: 0, life: dur };
+  teleOv = capPush(teles, MAX_TELES, o, teleOv);
   return o;
 }
 
 export function beam(from, to, color = 0xffffff, width = 0.1, life = 0.1) {
-  const o = getPooled('beam', () => ({
-    mesh: new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })),
-  }));
-  o.mesh.material.color.set(color);
-  if (MAT.high) o.mesh.material.color.multiplyScalar(GLOW_BOOST);
   _v.subVectors(to, from);
   const len = _v.length();
-  o.mesh.position.copy(from).addScaledVector(_v, 0.5);
-  if (len > 0.0001) o.mesh.quaternion.setFromUnitVectors(UPV, _v.normalize());
-  o.mesh.scale.set(width, len, width);
-  o.width = width;
-  o.t = 0;
-  o.life = life;
+  const q = new THREE.Quaternion();
+  if (len > 0.0001) q.setFromUnitVectors(UPV, _v.normalize());
+  const c = new THREE.Color(color);
+  if (MAT.high) c.multiplyScalar(GLOW_BOOST);
+  beamOv = capPush(beams, MAX_BEAMS, {
+    x: (from.x + to.x) / 2, y: (from.y + to.y) / 2, z: (from.z + to.z) / 2, q, len, width, c, t: 0, life,
+  }, beamOv);
 }
 
 export function damageNumber(pos, amount, crit = false, color = null) {
   if (!G.save?.settings.damageNumbers) return;
+  if (dmgBudget <= 0 && !(crit && dmgBudget > -4)) return;
+  dmgBudget--;
   let el = dmgPool.pop();
   if (!el) {
     const old = dmgActive.shift();
@@ -202,13 +236,12 @@ export function floatText(pos, text, color = '#ffffff', big = false) {
 export function gibs(pos, color, count = 8, speed = 7, size = 0.35) {
   if (G.quality === 'low') count = Math.ceil(count * 0.6);
   for (let i = 0; i < count; i++) {
-    if (particlesArr.length >= MAX_PARTICLES) particlesArr.shift();
     const a = Math.random() * Math.PI * 2;
     const sp = speed * (0.4 + Math.random() * 0.6);
-    particlesArr.push({
+    pushParticle({
       x: pos.x, y: pos.y + 0.6, z: pos.z, vx: Math.cos(a) * sp, vy: 4 + Math.random() * speed, vz: Math.sin(a) * sp,
       life: 1.6 + Math.random() * 0.8, max: 2.4, size: size * (0.6 + Math.random() * 0.8), g: 26,
-      c: new THREE.Color(color), rot: Math.random() * 6, spin: 6 + Math.random() * 10, rest: false,
+      c: pColor(color), rot: Math.random() * 6, spin: 6 + Math.random() * 10, rest: false,
     });
   }
 }
@@ -243,6 +276,7 @@ export function shake(amount) {
 }
 
 export function updateFx(dt) {
+  dmgBudget = DMG_PER_FRAME;
   // particles
   let n = 0;
   for (let i = particlesArr.length - 1; i >= 0; i--) {
@@ -288,32 +322,48 @@ export function updateFx(dt) {
   pMesh.instanceMatrix.needsUpdate = true;
   if (pMesh.instanceColor) pMesh.instanceColor.needsUpdate = true;
 
-  for (let i = active.ring.length - 1; i >= 0; i--) {
-    const o = active.ring[i];
+  // rings: expand and fade
+  let nr = 0;
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const o = rings[i];
     o.t += dt;
     const k = o.t / o.life;
+    if (k >= 1) { rings[i] = rings[rings.length - 1]; rings.pop(); continue; }
     const r = o.radius * (0.2 + 0.8 * Math.sqrt(k));
-    o.mesh.scale.set(r, r, 1);
-    o.mesh.material.opacity = Math.max(0, 1 - k);
-    if (k >= 1) release('ring', i);
+    _m.compose(_v.set(o.x, o.y, o.z), flatQ, _s.set(r, r, 1));
+    layerSet(ringLayer, nr++, _m, o.c, 1 - k);
   }
-  for (let i = active.tele.length - 1; i >= 0; i--) {
-    const o = active.tele[i];
+  layerDone(ringLayer, nr);
+  // telegraphs: faint disc, a disc filling up and a pulsing edge
+  let nt = 0;
+  for (let i = teles.length - 1; i >= 0; i--) {
+    const o = teles[i];
     o.t += dt;
+    if (o.t >= o.life) { teles[i] = teles[teles.length - 1]; teles.pop(); continue; }
     const k = Math.min(1, o.t / o.life);
-    o.fill.scale.set(k, k, 1);
-    o.edge.material.opacity = 0.5 + 0.5 * Math.sin(o.t * 20);
-    if (o.t >= o.life) release('tele', i);
+    _v.set(o.x, o.y, o.z);
+    _m.compose(_v, flatQ, _s.set(o.radius, o.radius, 1));
+    layerSet(teleDisc, nt, _m, o.c, 0.18);
+    layerSet(teleEdge, nt, _m, o.c, 0.5 + 0.5 * Math.sin(o.t * 20));
+    _m.compose(_v, flatQ, _s.set(o.radius * k, o.radius * k, 1));
+    layerSet(teleFill, nt, _m, o.c, 0.3);
+    nt++;
   }
-  for (let i = active.beam.length - 1; i >= 0; i--) {
-    const o = active.beam[i];
+  layerDone(teleDisc, nt);
+  layerDone(teleFill, nt);
+  layerDone(teleEdge, nt);
+  // beams: thin out and fade
+  let nb = 0;
+  for (let i = beams.length - 1; i >= 0; i--) {
+    const o = beams[i];
     o.t += dt;
     const k = o.t / o.life;
+    if (k >= 1) { beams[i] = beams[beams.length - 1]; beams.pop(); continue; }
     const w = o.width * Math.max(0.05, 1 - k);
-    o.mesh.scale.x = o.mesh.scale.z = w;
-    o.mesh.material.opacity = Math.max(0, 1 - k);
-    if (k >= 1) release('beam', i);
+    _m.compose(_v.set(o.x, o.y, o.z), o.q, _s.set(w, o.len, w));
+    layerSet(beamLayer, nb++, _m, o.c, 1 - k);
   }
+  layerDone(beamLayer, nb);
 
   // damage numbers
   const cam = G.camera;
@@ -339,13 +389,6 @@ export function updateFx(dt) {
   }
 }
 
-function release(kind, i) {
-  const o = active[kind][i];
-  o.mesh.visible = false;
-  active[kind][i] = active[kind][active[kind].length - 1];
-  active[kind].pop();
-  pool[kind].push(o);
-}
 
 /** Billboard HP bars over damaged, non-boss enemies. */
 export function updateHpBars() {

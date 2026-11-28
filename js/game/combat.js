@@ -4,12 +4,13 @@ import * as THREE from 'three';
 import { G } from '../core/state.js';
 const slowmo = () => (G.run?.powers?.slowmo > 0 ? 0.35 : 1); // Time Warp power-up
 import { ITEMS } from '../data/items.js';
-import { particles, ring, beam, damageNumber, floatText } from './fx.js';
+import { particles, ring, beam, damageNumber, floatText, fxLayer, layerSet, layerDone } from './fx.js';
 import { sfx } from '../core/audio.js';
 import { track, trackMax } from '../core/save.js';
 import { killEnemy, hitReact } from './enemies.js';
 import { glowMaterial } from './models.js';
-import { weaponModel, hasWeaponModel, MODEL_SCALE } from './weaponmodels.js';
+import { weaponTemplate, hasWeaponModel, hasWeaponLod, weaponNames, MODEL_SCALE } from './weaponmodels.js';
+import { Batcher, modelParts } from './instbatch.js';
 
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
@@ -285,27 +286,24 @@ export function hitscan(from, to, range, damage, o = {}) {
 const tracers = [];
 const tracerPool = {};
 function spawnTracer(from, to, model, scale = 1) {
-  const m = tracerPool[model]?.pop() || weaponModel(model);
-  if (!m) return;
+  if (!hasWeaponModel(model)) return;
+  const m = tracerPool[model]?.pop() || new THREE.Object3D(); // transform only: drawn instanced
   const dist = from.distanceTo(to);
   m.scale.setScalar((MODEL_SCALE[model] ?? 4) * 0.12 * scale * (model === 'bullet' ? 2.2 : 1));
   m.position.copy(from);
   m.quaternion.setFromUnitVectors(FWD, _v2.copy(to).sub(from).normalize());
-  m.visible = true;
-  G.scene.add(m);
   tracers.push({ m, model, from: from.clone(), to: to.clone(), t: 0, dur: Math.min(0.16, Math.max(0.035, dist / 260)) });
 }
 
 /** A short-lived 3D prop: earth spikes bursting up, a void orb hovering, a falling hammer… */
 export function propFx(model, pos, o = {}) {
-  const m = weaponModel(model);
-  if (!m) return null;
+  if (!hasWeaponModel(model)) return null;
+  const m = new THREE.Object3D(); // transform only: drawn instanced
   const s = o.scale ?? 1;
   m.scale.setScalar(s);
   m.position.copy(pos);
   if (o.yaw !== undefined) m.rotation.y = o.yaw;
   if (o.tilt) m.rotation.x = o.tilt;
-  G.scene.add(m);
   tracers.push({ m, prop: true, model, pos: pos.clone(), t: 0, life: o.life ?? 0.8, rise: o.rise ?? 0, drop: o.drop ?? 0, spin: o.spin ?? 0, s });
   return m;
 }
@@ -323,7 +321,6 @@ function updateTracers(dt) {
       tr.m.position.y += -tr.rise * (1 - inK) + tr.drop * Math.pow(1 - Math.min(1, tr.t / 0.18), 2) - tr.rise * outK;
       if (tr.spin) tr.m.rotation.y += dt * tr.spin;
       if (k >= 1) {
-        G.scene.remove(tr.m);
         tracers[i] = tracers[tracers.length - 1];
         tracers.pop();
       }
@@ -332,8 +329,6 @@ function updateTracers(dt) {
     const k = Math.min(1, tr.t / tr.dur);
     tr.m.position.lerpVectors(tr.from, tr.to, k);
     if (k >= 1) {
-      tr.m.visible = false;
-      G.scene.remove(tr.m);
       (tracerPool[tr.model] ||= []).push(tr.m);
       tracers[i] = tracers[tracers.length - 1];
       tracers.pop();
@@ -406,20 +401,17 @@ function projMat(color) {
 export function spawnProjectile(o) {
   const shape = o.shape || 'sphere';
   const size = o.size ?? 0.3;
-  let key = shape, mesh;
+  // drawn instanced (js/game/instbatch.js): a Blender-made 3D model (arrow, knife, fireball, flask…)
+  // or a glowing shape, one batch per model / shape + colour
+  let key, scl, model = null;
   if (o.model && hasWeaponModel(o.model)) {
-    // a Blender-made 3D model (arrow, knife, fireball, flask…) instead of a glowing shape
     key = 'm:' + o.model;
-    mesh = projPool[key]?.pop() || weaponModel(o.model);
-    mesh.scale.setScalar(size * (o.modelScale ?? MODEL_SCALE[o.model] ?? 3));
+    model = o.model;
+    scl = size * (o.modelScale ?? MODEL_SCALE[o.model] ?? 3);
   } else {
-    mesh = projPool[key]?.pop();
-    if (!mesh) mesh = new THREE.Mesh(geoms[shape], projMat(o.color ?? 0xffffff));
-    mesh.material = projMat(o.color ?? 0xffffff);
-    mesh.scale.setScalar(size);
+    key = shape + '|' + (o.color ?? 0xffffff);
+    scl = size;
   }
-  mesh.visible = true;
-  G.scene.add(mesh);
   const vel = new THREE.Vector3();
   if (o.vel) vel.copy(o.vel);
   else {
@@ -430,18 +422,19 @@ export function spawnProjectile(o) {
     life: o.life ?? 3, pierce: o.pierce ?? 0, homing: o.homing ?? 0, target: o.target || null, homingPoint: o.homingPoint || null,
     gravity: o.gravity ?? 0, explodeRadius: o.explodeRadius ?? 0, procCoef: o.procCoef ?? 1, crit: o.crit,
     owner: o.owner || 'player', onGround: o.onGround, hitsEnemies: o.hitsEnemies !== false, trail: o.trail,
-    status: o.status, attacker: o.attacker || null, color: o.color ?? 0xffffff, mesh, shape: key, hit: null, age: 0, source: o.source,
-    model: key.startsWith('m:'), spin: o.spin || 0, spinAxis: AXES[o.spinAxis || 'x'], spinA: Math.random() * 6,
+    status: o.status, attacker: o.attacker || null, color: o.color ?? 0xffffff, key, geo: shape, modelName: model, scl, quat: new THREE.Quaternion(),
+    rotY: 0, round: shape === 'sphere' && !model, hit: null, age: 0, source: o.source,
+    model: !!model, spin: o.spin || 0, spinAxis: AXES[o.spinAxis || 'x'], spinA: Math.random() * 6,
   };
-  projectiles.push(pr);
+  // hard cap: past it a new shot replaces an arbitrary older one (only reached by absurd builds)
+  if (projectiles.length >= PROJ_HARD) projectiles[(projOv++) % PROJ_HARD] = pr;
+  else projectiles.push(pr);
   return pr;
 }
+const PROJ_SOFT = 3000, PROJ_HARD = 7000;
+let projOv = 0;
 
 function killProjectile(i) {
-  const pr = projectiles[i];
-  pr.mesh.visible = false;
-  G.scene.remove(pr.mesh);
-  (projPool[pr.shape] ||= []).push(pr.mesh);
   projectiles[i] = projectiles[projectiles.length - 1];
   projectiles.pop();
 }
@@ -459,7 +452,13 @@ function projectileImpact(pr, enemy) {
   return false;
 }
 
+const UPAX = new THREE.Vector3(0, 1, 0);
+let trailChance = 0.5;
 function updateProjectiles(dt0) {
+  trailChance = 0.5 * Math.min(1, 160 / Math.max(1, projectiles.length));
+  // soft cap: with thousands of shots in the air, the ones that have flown a while without hitting
+  // anything (misses heading off into the distance) burn out faster
+  const overflow = projectiles.length > PROJ_SOFT ? (projectiles.length - PROJ_SOFT) / PROJ_SOFT : 0;
   const enemyScale = slowmo();
   const w = G.world;
   const p = G.player;
@@ -468,6 +467,7 @@ function updateProjectiles(dt0) {
     const dt = pr.owner === 'enemy' ? dt0 * enemyScale : dt0;
     pr.life -= dt;
     pr.age += dt;
+    if (overflow > 0 && pr.owner === 'player' && pr.age > 0.6) pr.life -= dt * (1 + overflow * 6);
     // homing
     if (pr.homing > 0 && pr.owner === 'player') {
       if (pr.target && (pr.target.dead || pr.target.spawnT > 0)) pr.target = null;
@@ -486,17 +486,20 @@ function updateProjectiles(dt0) {
     }
     pr.vel.y -= pr.gravity * dt;
     pr.pos.addScaledVector(pr.vel, dt);
-    pr.mesh.position.copy(pr.pos);
-    if (pr.shape !== 'sphere') {
+    if (!pr.round) {
       _v2.copy(pr.vel).normalize();
-      pr.mesh.quaternion.setFromUnitVectors(FWD, _v2);
+      pr.quat.setFromUnitVectors(FWD, _v2);
       // tumbling knives / axes / coins / flasks, spinning gears
       if (pr.spin) {
         pr.spinA += dt * pr.spin;
-        pr.mesh.quaternion.multiply(_qs.setFromAxisAngle(pr.spinAxis, pr.spinA));
+        pr.quat.multiply(_qs.setFromAxisAngle(pr.spinAxis, pr.spinA));
       }
-    } else pr.mesh.rotation.y += dt * 8;
-    if (pr.trail && Math.random() < 0.5) particles(pr.pos, pr.trail, 1, 1, 0.3, pr.size * 0.8, 0);
+    } else {
+      pr.rotY += dt * 8;
+      pr.quat.setFromAxisAngle(UPAX, pr.rotY);
+    }
+    // trails: fewer per projectile the more projectiles there are (thousands in the endgame)
+    if (pr.trail && Math.random() < trailChance) particles(pr.pos, pr.trail, 1, 1, 0.3, pr.size * 0.8, 0);
 
     let dead = pr.life <= 0;
     // collisions
@@ -544,36 +547,54 @@ const zones = [];
 const zoneDisc = new THREE.CircleGeometry(1, 40);
 const zoneCol = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true);
 /** o: pos, radius, duration, tick, onTick(zone), color, kind, hostile */
+// zones are drawn instanced: one layer for the ground discs, one for black-hole cores, one for
+// orbital-strike columns (colour + opacity per instance; js/game/fx.js fxLayer)
+const MAX_ZONE_DRAW = 600;
+let zDisc = null, zHole = null, zCol = null;
+const zColColor = new THREE.Color(0xaaf0ff), zBlack = new THREE.Color(0x000000);
+const _zq = new THREE.Quaternion(), _zflat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+const _zm = new THREE.Matrix4(), _zv = new THREE.Vector3(), _zs = new THREE.Vector3();
+function zoneLayers() {
+  if (zDisc && zDisc.parent === G.scene) return;
+  if (!zDisc) {
+    zDisc = fxLayer(zoneDisc, MAX_ZONE_DRAW, { depthTest: false }, 4);
+    zHole = fxLayer(new THREE.SphereGeometry(1, 16, 12), MAX_ZONE_DRAW, { transparent: false, depthWrite: true });
+    zCol = fxLayer(zoneCol, MAX_ZONE_DRAW, { blending: THREE.AdditiveBlending });
+  }
+  G.scene.add(zDisc, zHole, zCol);
+}
+
 export function spawnZone(o) {
   const r = o.radius * (o.hostile ? 1 : areaMult());
-  const g = new THREE.Group();
-  const disc = new THREE.Mesh(zoneDisc, new THREE.MeshBasicMaterial({ color: o.color ?? 0xffffff, transparent: true, opacity: 0.22, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
-  disc.rotation.x = -Math.PI / 2;
-  disc.renderOrder = 4;
-  g.add(disc);
-  if (o.kind === 'orbital') {
-    const col = new THREE.Mesh(zoneCol, new THREE.MeshBasicMaterial({ color: 0xaaf0ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
-    col.scale.set(0.9, 120, 0.9);
-    col.position.y = 60;
-    g.add(col);
-  } else if (o.kind === 'blackhole') {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-    s.scale.setScalar(1.8 / r);
-    s.position.y = 1.8;
-    g.add(s);
-    g.userData.ownGeo = s.geometry;
-  }
   // zones always sit on the ground, even if triggered by a hit in mid-air
   o.pos = o.pos.clone();
   if (G.world) o.pos.y = G.world.heightAt(o.pos.x, o.pos.z);
-  g.position.copy(o.pos);
-  g.position.y += 0.2;
-  g.scale.set(r, 1, r);
-  if (o.kind === 'blackhole') g.children[1].scale.set(2 / r, 2, 2 / r);
-  G.scene.add(g);
-  const z = { ...o, radius: r, t: 0, acc: 0, mesh: g, wslot: o.hostile ? null : G.weaponSlot };
+  const z = { ...o, radius: r, t: 0, acc: 0, spin: 0, dcol: new THREE.Color(o.color ?? 0xffffff), colAlpha: 0.5, wslot: o.hostile ? null : G.weaponSlot };
   zones.push(z);
   return z;
+}
+
+function drawZones() {
+  zoneLayers();
+  let nd = 0, nh = 0, nc = 0;
+  for (const z of zones) {
+    if (nd >= MAX_ZONE_DRAW) break;
+    const fade = Math.max(0, Math.min(1, (z.duration - z.t) * 2));
+    _zv.set(z.pos.x, z.pos.y + 0.2, z.pos.z);
+    _zm.compose(_zv, _zflat, _zs.set(z.radius, z.radius, 1));
+    layerSet(zDisc, nd++, _zm, z.dcol, 0.22 * fade);
+    if (z.kind === 'blackhole') {
+      _zq.setFromAxisAngle(UPAX, z.spin);
+      _zm.compose(_zv.set(z.pos.x, z.pos.y + 0.2 + 1.8, z.pos.z), _zq, _zs.set(2, 2, 2));
+      layerSet(zHole, nh++, _zm, zBlack, 1);
+    } else if (z.kind === 'orbital') {
+      _zm.compose(_zv.set(z.pos.x, z.pos.y + 0.2 + 60, z.pos.z), _zq.identity(), _zs.set(0.9 * z.radius, 120, 0.9 * z.radius));
+      layerSet(zCol, nc++, _zm, zColColor, z.colAlpha);
+    }
+  }
+  layerDone(zDisc, nd);
+  layerDone(zHole, nh);
+  layerDone(zCol, nc);
 }
 
 function updateZones(dt0) {
@@ -603,7 +624,7 @@ function updateZones(dt0) {
     } else if (z.kind === 'blackhole') {
       const a = Math.random() * 6.28;
       particles(_v.set(z.pos.x + Math.cos(a) * r, z.pos.y + 1, z.pos.z + Math.sin(a) * r), 0xaa66ff, 1, 1, 0.5, 0.25, 0);
-      z.mesh.children[1].rotation.y += dt * 4;
+      z.spin += dt * 4;
     } else if (z.kind === 'fire' && Math.random() < 0.3) {
       particles(_v.set(z.pos.x + (Math.random() - 0.5) * r, z.pos.y, z.pos.z + (Math.random() - 0.5) * r), 0xff6622, 1, 2, 0.5, 0.3, -2);
     } else if (z.kind === 'holy' && Math.random() < 0.5) {
@@ -613,18 +634,15 @@ function updateZones(dt0) {
       const a = Math.random() * 6.28, d = Math.random() * r;
       particles(_v.set(z.pos.x + Math.cos(a) * d, z.pos.y + 1 + Math.random() * 3, z.pos.z + Math.sin(a) * d), 0xfff08a, 1, 4, 0.2, 0.18, 0);
     } else if (z.kind === 'orbital') {
-      z.mesh.children[1].material.opacity = 0.35 + Math.random() * 0.3;
+      z.colAlpha = 0.35 + Math.random() * 0.3;
       if (Math.random() < 0.6) particles(_v.set(z.pos.x + (Math.random() - 0.5) * r, z.pos.y, z.pos.z + (Math.random() - 0.5) * r), 0x88ddff, 2, 8, 0.4, 0.3);
     }
-    const fade = Math.min(1, (z.duration - z.t) * 2);
-    z.mesh.children[0].material.opacity = 0.22 * fade;
     if (z.t >= z.duration) {
-      G.scene.remove(z.mesh);
-      z.mesh.traverse((m) => m.material && m.material.dispose());
-      if (z.mesh.userData.ownGeo) z.mesh.userData.ownGeo.dispose();
-      zones.splice(i, 1);
+      zones[i] = zones[zones.length - 1];
+      zones.pop();
     }
   }
+  drawZones();
 }
 
 // ------------------------------------------------------------------ timers
@@ -651,6 +669,67 @@ export function updateCombat(dt) {
   updateZones(dt);
   updateTracers(dt);
   updateSlashes(dt);
+  drawBatched();
+}
+
+// ---- instanced drawing of projectiles, tracers and weapon props
+let batcher = null;
+const _bm = new THREE.Matrix4(), _bs = new THREE.Vector3();
+const modelPartsFor = (name) => () => modelParts(weaponTemplate(name));
+const lodPartsFor = (name) => () => modelParts(weaponTemplate(name, true));
+// past this distance (shorter when the screen is crowded) projectiles use the low-detail models
+const LOD_NEAR = 16;
+const shapePartsFor = (geo, color) => () => [{ geometry: geoms[geo], material: projMat(color), local: null }];
+const _frustum = new THREE.Frustum(), _pv = new THREE.Matrix4(), _bsph = new THREE.Sphere();
+/**
+ * Compile every projectile / effect / zone shader up front (called while a stage loads): otherwise
+ * the first shot of each kind compiles its instanced shader mid-fight and the game hitches.
+ */
+export function prewarmCombatVisuals() {
+  if (!G.scene || !G.renderer || !G.camera) return;
+  if (!batcher) batcher = new Batcher(G.scene);
+  zoneLayers();
+  batcher.begin();
+  _bm.makeTranslation(0, -5000, 0);
+  for (const name of weaponNames()) {
+    batcher.add('m:' + name, modelPartsFor(name), _bm);
+    if (hasWeaponLod(name)) batcher.add('l:' + name, lodPartsFor(name), _bm);
+  }
+  for (const g of Object.keys(geoms)) batcher.add(g + '|16777215', shapePartsFor(g, 0xffffff), _bm);
+  batcher.end();
+  for (const L of [zDisc, zHole, zCol]) { layerSet(L, 0, _bm, zBlack, 1); layerDone(L, 1); }
+  try { G.renderer.compile(G.scene, G.camera); } catch (_) {}
+  batcher.begin();
+  batcher.end();
+  for (const L of [zDisc, zHole, zCol]) layerDone(L, 0);
+}
+
+function drawBatched() {
+  if (!G.scene) return;
+  if (!batcher) batcher = new Batcher(G.scene);
+  else if (batcher.scene !== G.scene) batcher.attach(G.scene);
+  batcher.begin();
+  // only what the camera can see (instanced meshes skip three's own per-object culling)
+  const cam = G.camera;
+  cam.updateMatrixWorld();
+  _frustum.setFromProjectionMatrix(_pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  const far = (G.scene.fog?.far || 170) + 10, far2 = far * far, cp = cam.position;
+  const lodD = projectiles.length > 1500 ? LOD_NEAR * 0.5 : LOD_NEAR, lod2 = lodD * lodD;
+  for (const pr of projectiles) {
+    const dx = pr.pos.x - cp.x, dy = pr.pos.y - cp.y, dz = pr.pos.z - cp.z;
+    if (dx * dx + dy * dy + dz * dz > far2) continue;
+    _bsph.center.copy(pr.pos);
+    _bsph.radius = pr.scl * 2.5 + 0.5;
+    if (!_frustum.intersectsSphere(_bsph)) continue;
+    _bm.compose(pr.pos, pr.quat, _bs.setScalar(pr.scl));
+    if (pr.model && dx * dx + dy * dy + dz * dz > lod2 && hasWeaponLod(pr.modelName)) batcher.add('l:' + pr.modelName, lodPartsFor(pr.modelName), _bm);
+    else batcher.add(pr.key, pr.model ? modelPartsFor(pr.modelName) : shapePartsFor(pr.geo, pr.color), _bm);
+  }
+  for (const tr of tracers) {
+    tr.m.updateMatrix();
+    batcher.add('m:' + tr.model, modelPartsFor(tr.model), tr.m.matrix);
+  }
+  batcher.end();
 }
 
 // ------------------------------------------------------------------ melee slash arcs
@@ -695,13 +774,13 @@ function updateSlashes(dt) {
 }
 
 export function clearCombat() {
-  while (projectiles.length) killProjectile(projectiles.length - 1);
-  for (const tr of tracers) G.scene.remove(tr.m);
+  projectiles.length = 0;
   tracers.length = 0;
+  if (batcher) { batcher.begin(); batcher.end(); }
   for (const s of slashes) G.scene.remove(s.g);
   slashes.length = 0;
-  for (const z of zones) G.scene.remove(z.mesh);
   zones.length = 0;
+  if (zDisc) drawZones();
   timers.length = 0;
 }
 
