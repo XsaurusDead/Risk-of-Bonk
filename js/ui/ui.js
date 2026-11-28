@@ -1365,6 +1365,12 @@ export const UI = {
         const can = run.coins >= cost;
         const tn = { normal: '', large: 'Large ', epic: '<span class="r-epic">Epic</span> ', legendary: '<span class="r-legendary">Legendary</span> ' }[it.obj.tier] || '';
         text = it.obj.free ? `<span class="k">${key}</span>Open ${tn}Chest — <span style="color:#ffd27a">FREE</span>` : `<span class="k">${key}</span>Open ${tn}Chest — <span class="${can ? '' : 'cant'}">${icon(UI_ICONS.coin)} ${cost}</span>`;
+      } else if (it.kind === 'shopitem') {
+        const o = it.obj.offer, item = ITEMS[o.id], off = run.shopOffer;
+        const full = it.obj.mythic ? off.boughtMythics >= off.maxMythics : off.boughtItems >= off.maxItems;
+        const can = !full && run.coins >= o.price;
+        const left = it.obj.mythic ? `${off.maxMythics - off.boughtMythics} Mythic left` : `${off.maxItems - off.boughtItems} left`;
+        text = `<span class="k">${key}</span>Buy <b style="color:${RARITY[item.rarity].color}">${esc(item.name)}</b> — <span class="${can ? '' : 'cant'}">${icon(UI_ICONS.coin)} ${o.price.toLocaleString('en-US')}</span> <span class="cant" style="color:#9aa0b4">(${full ? 'limit reached' : left})</span>`;
       } else if (it.kind === 'portal') {
         const n = run.bossCount || 1;
         text = it.obj.state === 'idle' ? `<span class="k">${key}</span>Activate portal <span class="cant">(summons ${n > 1 ? n + ' bosses' : 'the boss'}!)</span>` : `<span class="k">${key}</span>Enter portal`;

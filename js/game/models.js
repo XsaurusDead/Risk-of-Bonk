@@ -900,28 +900,102 @@ export function structureParts(kind, tint, rng = Math.random) {
   return parts;
 }
 
+/** Swirling vortex for portal cores: spiral bands + noise, bright centre and rim. */
+export function portalCoreMaterial(color = 0xff3355) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(color) }, uOpacity: { value: 0.9 }, uBoost: { value: MAT.high ? 1.6 : 1.0 } },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform float uTime; uniform vec3 uColor; uniform float uOpacity; uniform float uBoost;
+      varying vec2 vUv;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float r = length(p);
+        if (r > 1.0) discard;
+        float a = atan(p.y, p.x);
+        float sw = a + uTime * 0.9 + (1.0 - r) * 5.0;
+        float n = noise(vec2(sw * 1.6, r * 5.0 - uTime * 1.6));
+        float n2 = noise(vec2(sw * 3.2 + 7.0, r * 9.0 - uTime * 2.4));
+        float bands = 0.5 + 0.5 * sin(sw * 3.0 + n * 3.5);
+        float centre = 1.0 - smoothstep(0.0, 0.55, r);
+        float rim = smoothstep(0.72, 0.97, r);
+        vec3 deep = uColor * 0.18;
+        vec3 col = mix(deep, uColor, bands * (0.55 + 0.6 * n));
+        col += uColor * rim * 1.4 + vec3(1.0) * pow(centre, 2.5) * 0.55 + uColor * n2 * 0.25;
+        col *= uBoost;
+        float alpha = uOpacity * (0.82 + 0.18 * n2) * (1.0 - smoothstep(0.95, 1.0, r));
+        gl_FragColor = vec4(col, alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+}
+
+/**
+ * Stage portal: a stone arch of cut blocks with a keystone on a stepped octagonal dais
+ * (all stone-textured by stoneify), a glowing inner trim and a swirling vortex core.
+ */
 export function buildPortal() {
   const g = new THREE.Group();
-  g.add(mesh('cyl', 0x3a3a4a, [0, 0.25, 0], [7, 0.5, 7]));
-  g.add(mesh('cyl', 0x55556a, [0, 0.55, 0], [5.5, 0.2, 5.5]));
-  const ringM = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.35, 12, 40), litMaterial({ color: 0x55556a, roughness: 0.35, metalness: 0.6 }));
-  ringM.position.y = 3.4;
-  g.add(ringM);
-  for (const sx of [-1, 1]) g.add(mesh('box', 0x44445a, [sx * 2.9, 1.6, 0], [0.7, 3.2, 0.9]));
-  const coreMat = new THREE.MeshBasicMaterial({ color: 0xff3355, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
-  const core = new THREE.Mesh(new THREE.CircleGeometry(2.3, 28), coreMat);
-  core.position.y = 3.4;
+  // stepped dais
+  g.add(mesh('cyl', 0x3e3c48, [0, 0.2, 0], [8.2, 0.4, 8.2]));
+  g.add(mesh('cyl', 0x4a4856, [0, 0.55, 0], [6.6, 0.3, 6.6]));
+  g.add(mesh('cyl', 0x56546a, [0, 0.8, 0], [5.2, 0.2, 5.2]));
+  for (const o of g.children) o.geometry = new THREE.CylinderGeometry(0.5, 0.5, 1, 8);
+  // arch: 16 cut stone blocks around the ring, the top one a bigger keystone
+  const R = 2.75, CY = 3.55;
+  const arch = new THREE.Group();
+  arch.position.y = CY;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + Math.PI / 2;
+    const key = i === 0;
+    const b = mesh('box', i % 2 ? 0x5c5a6c : 0x66647a, [Math.cos(a) * R, Math.sin(a) * R, 0], [key ? 1.35 : 1.12, key ? 1.15 : 0.78, key ? 1.15 : 0.95], [0, 0, a - Math.PI / 2]);
+    arch.add(b);
+  }
+  g.add(arch);
+  // side buttresses with capitals
+  for (const sx of [-1, 1]) {
+    g.add(mesh('box', 0x4e4c5e, [sx * 3.05, 2.0, 0], [0.95, 3.4, 1.15]));
+    g.add(mesh('box', 0x5c5a6c, [sx * 3.05, 3.85, 0], [1.25, 0.35, 1.35]));
+    g.add(mesh('box', 0x46445a, [sx * 3.05, 0.9, 0], [1.25, 0.4, 1.35]));
+  }
+  // glowing inner trim + vortex core
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.09, 8, 64), glowMaterial({ color: 0xff3355 }));
+  trim.position.y = CY;
+  g.add(trim);
+  const core = new THREE.Mesh(new THREE.CircleGeometry(2.3, 48), portalCoreMaterial(0xff3355));
+  core.position.y = CY;
   g.add(core);
+  // a soft light in the portal's colour
+  const light = new THREE.PointLight(0xff3355, MAT.high ? 30 : 18, 16, 2);
+  light.position.y = CY;
+  g.add(light);
   const runes = [];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    const r = mesh('oct', 0xff3355, [Math.cos(a) * 3.2, 0.9, Math.sin(a) * 3.2], [0.35, 0.6, 0.35], null, true);
+    const r = mesh('oct', 0xff3355, [Math.cos(a) * 3.9, 1.4, Math.sin(a) * 3.9], [0.35, 0.6, 0.35], null, true);
     r.material = r.material.clone();
     g.add(r);
     runes.push(r);
   }
-  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  return { group: g, core, ring: ringM, runes };
+  g.traverse((o) => { if (o.isMesh && o !== core && o !== trim) o.castShadow = true; });
+  return { group: g, core, ring: arch, trim, light, runes };
+}
+
+/** Recolour a portal (core vortex, trim, light) — used for state changes and the red portal. */
+export function setPortalColor(P, hex) {
+  if (P.core?.material?.uniforms) P.core.material.uniforms.uColor.value.set(hex);
+  else if (P.core) P.core.material.color.set(hex);
+  if (P.trim) setGlowColor(P.trim.material, hex);
+  if (P.light) P.light.color.set(hex);
 }
 
 export function buildPickupGeo() {

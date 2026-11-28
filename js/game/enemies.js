@@ -14,12 +14,12 @@ import { buildVoxModel, setVoxAnim, updateVox, hasVoxAnim, voxAnimLength, VOX_FA
 import { dropCoins, dropXp, dropHeal, dropItem, rollItem, rollRarity, dropPowerup, enemyTimeScale } from './pickups.js';
 
 // power-up drop chances per kill (elites x8, champions/bosses always drop one)
-const POWERUP_DROP = { magnet: 0.003, slowmo: 0.002 };
+const POWERUP_DROP = { magnet: 0.0008, slowmo: 0.0005 };
 export const COIN_DROP_CHANCE = 0.25;
 import { attachGlyph } from './glyphs.js';
 
-export const ELITE_ITEM_CHANCE = 0.05; // random item, rarity rolled like a small chest (legendary rarest, luck helps)
-export const ELITE_CHEST_CHANCE = 0.01; // a free chest of a random tier
+export const ELITE_ITEM_CHANCE = 0.015; // random item, rarity rolled like a small chest (legendary rarest, luck helps)
+export const ELITE_CHEST_CHANCE = 0.004; // a free chest of a random tier (rarer than an item)
 import { sfx } from '../core/audio.js';
 import { track } from '../core/save.js';
 import { SpatialHash, rand, pick, shuffle, angleDiff, clamp } from '../core/util.js';
@@ -227,7 +227,7 @@ export function killEnemy(e, o = {}) {
     const special = e.elite || e.champion || e.isBoss;
     if (special || Math.random() < COIN_DROP_CHANCE) dropCoins(e.pos, e.def.coins * 0.4 * run.coinScale * (e.elite ? 2.5 : 1) * (e.champion ? 6 : 1) * (1 + Math.random() * 0.3));
     dropXp(e.pos, e.def.xp * run.xpScale * mult);
-    if (Math.random() < (e.elite ? 0.25 : 0.03)) dropHeal(e.pos);
+    if (Math.random() < (e.elite ? 0.08 : 0.008)) dropHeal(e.pos);
     track('kills');
     track(e.isBoss ? 'boss_' + e.id : 'kill_' + e.id);
     if (p) {
@@ -242,9 +242,9 @@ export function killEnemy(e, o = {}) {
       if (!e.isBoss && !e.champion) eliteLoot(e);
     }
     // power-ups
-    // (rare: 0.3% magnet / 0.2% time warp per kill, elites x5; bosses always, mini-bosses half the time)
-    const up = e.isBoss || e.champion ? 1 : e.elite ? 5 : 1;
-    if (e.isBoss || (e.champion && Math.random() < 0.5)) dropPowerup(e.pos.clone().setY(e.pos.y + 1.5), Math.random() < 0.6 ? 'magnet' : 'slowmo');
+    // (very rare: 0.08% magnet / 0.05% time warp per kill, elites x3; bosses always, mini-bosses 30%)
+    const up = e.isBoss || e.champion ? 1 : e.elite ? 3 : 1;
+    if (e.isBoss || (e.champion && Math.random() < 0.3)) dropPowerup(e.pos.clone().setY(e.pos.y + 1.5), Math.random() < 0.6 ? 'magnet' : 'slowmo');
     else if (Math.random() < POWERUP_DROP.magnet * up) dropPowerup(e.pos.clone().setY(e.pos.y + 1.2), 'magnet');
     else if (Math.random() < POWERUP_DROP.slowmo * up) dropPowerup(e.pos.clone().setY(e.pos.y + 1.2), 'slowmo');
     if (p && !p.dead) {

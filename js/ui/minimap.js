@@ -110,7 +110,8 @@ export const Minimap = {
     const out = [];
     for (const it of w.interactables) {
       if (it.used) continue;
-      out.push({ x: it.pos.x, z: it.pos.z, m: MARK[it.kind === 'chest' ? 'chest_' + it.tier : it.kind] });
+      const m = MARK[it.kind === 'chest' ? 'chest_' + it.tier : it.kind];
+      if (m) out.push({ x: it.pos.x, z: it.pos.z, m });
     }
     for (const p of w.jumpPads) out.push({ x: p.x, z: p.z, m: MARK.pad });
     for (const c of w.caves) if (!c.chest?.used) out.push({ x: c.x, z: c.z, m: MARK.cave }); // looted caves vanish

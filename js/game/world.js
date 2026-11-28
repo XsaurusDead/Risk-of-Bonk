@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { G } from '../core/state.js';
 import { makeNoise2D, fbm, smoothstep, mulberry32, SpatialHash, lerp, clamp } from '../core/util.js';
 import {
-  buildMerged, decorParts, MAT, buildChest, buildPortal, litMaterial, swayMaterial, setGlowColor,
+  buildMerged, decorParts, MAT, buildChest, buildPortal, litMaterial, swayMaterial, setGlowColor, setPortalColor,
   buildShrine, buildMoai, buildMagnetStatue, buildPillar, stoneify, prim, buildJumpPad, structureParts,
 } from './models.js';
 import { terrainDetailTexture } from './textures.js';
@@ -13,6 +13,8 @@ import { assetsReady, getModel, desertRockTexture } from './assets.js';
 import { attachGlyph, recolorGlyph } from './glyphs.js';
 import { createLootFx, updateLootFx } from './lootfx.js';
 import { addTriplanar, rockTexFor } from './stone.js';
+import { ring, particles } from './fx.js';
+import { makeWareIcon, makeWareCard } from './shopwares.js';
 
 // animated rune pillars (spell pack) floating above shrines: colour + design per kind
 const SHRINE_GLYPH = { heal: ['D', 17], combat: ['H', 24], boss: ['K', 29], moai: ['E', 10], magnet: ['H', 20] };
@@ -750,6 +752,34 @@ export class World {
     }
   }
 
+  /** Red Market: put the offer on the pedestals (floating icon, info card, buy-on-the-spot interactable). */
+  setupShopWares(offer) {
+    const peds = this.shopPedestals || [];
+    const sets = [[peds.filter((p) => !p.mythic), offer.items, false], [peds.filter((p) => p.mythic), offer.mythics, true]];
+    for (const [list, offers, mythic] of sets) {
+      list.forEach((ped, i) => {
+        const o = offers[i];
+        if (!o) {
+          ped.sold = true;
+          return;
+        }
+        o.ped = ped;
+        ped.offer = o;
+        ped.sold = !!o.sold;
+        ped.icon = makeWareIcon(o.id);
+        ped.icon.position.copy(ped.mesh.position);
+        ped.card = makeWareCard(o, mythic);
+        ped.card.position.set(ped.mesh.position.x, ped.baseY + 1.6 + ped.card.scale.y / 2, ped.mesh.position.z);
+        ped.card.renderOrder = 10;
+        this.group.add(ped.icon, ped.card);
+        this.disposables.push({ dispose: ped.icon.userData.dispose }, { dispose: ped.card.userData.dispose });
+        const it = { kind: 'shopitem', pos: new THREE.Vector3(ped.mesh.position.x, ped.baseY - 2.1, ped.mesh.position.z), used: !!o.sold, mythic, idx: i, offer: o };
+        o.ware = it;
+        this.interactables.push(it);
+      });
+    }
+  }
+
   /** Charge zone of a pillar: an outline ring and a fill disc that hug the terrain. */
   buildPillarZone(it) {
     const SEG = 72, R = PILLAR_RADIUS;
@@ -1026,8 +1056,7 @@ export class World {
     });
     if (p.core) {
       p.core.material = p.core.material.clone();
-      p.core.material.color.setRGB(0.85, 0.02, 0.08);
-      p.core.material.opacity = 0.85;
+      setPortalColor(p, 0xe0102a);
     }
     p.group.position.copy(pos);
     p.group.scale.setScalar(0.85);
@@ -1146,7 +1175,7 @@ export class World {
     for (const it of this.interactables) {
       if (it.used || it.kind === 'pillar') continue; // pillars charge on their own: just stand in the ring
       const d = Math.hypot(it.pos.x - pos.x, it.pos.z - pos.z);
-      const reach = it.kind === 'chest' ? 3.6 : 4.2;
+      const reach = it.kind === 'chest' ? 3.6 : it.kind === 'shopitem' ? 3.0 : 4.2;
       if (d < reach && d < bd && Math.abs(it.pos.y - pos.y) < 3.5) {
         bd = d;
         best = { kind: it.kind, obj: it };
@@ -1226,15 +1255,44 @@ export class World {
     }
     for (const p of this.jumpPads) p.ring.scale.setScalar(1.6 + Math.sin(this.t * 6) * 0.15);
     if (this.redPortal) {
-      const show = (G.run?.devilMarks || 0) > 0;
+      // the red portal only appears once the stage portal is done (and you hold a Devil's Trademark)
+      const show = (G.run?.devilMarks || 0) > 0 && this.portal.state === 'ready';
+      if (show && !this.redPortal.group.visible) {
+        this.redPortal.rise = 0;
+        ring(this.redPortal.pos, 6, 0xff2244, 1);
+        particles(this.redPortal.pos.clone().setY(this.redPortal.pos.y + 3), 0xff2244, 50, 9, 1, 0.6);
+        G.ui?.toastText('A red portal has opened: the Red Market awaits');
+      }
       this.redPortal.group.visible = show;
       this.redPortal.used = !show;
-      if (show && this.redPortal.core) this.redPortal.core.rotation.z += dt * 2;
+      if (show && this.redPortal.rise < 1) {
+        // rises out of the ground
+        this.redPortal.rise = Math.min(1, this.redPortal.rise + dt * 0.8);
+        const k = 1 - Math.pow(1 - this.redPortal.rise, 3);
+        this.redPortal.group.position.y = this.redPortal.pos.y - 7 * (1 - k);
+      }
+      if (show && this.redPortal.core?.material.uniforms) this.redPortal.core.material.uniforms.uTime.value = this.t * 1.6;
     }
-    if (this.shopPedestals) for (const sp of this.shopPedestals) {
-      sp.mesh.rotation.y += dt * 1.5;
-      sp.mesh.position.y = sp.baseY + Math.sin(this.t * 2 + sp.mesh.position.x) * 0.15;
-      sp.mesh.visible = !sp.sold;
+    if (this.shopPedestals) {
+      // the ware nearest to you shows its card
+      const pp = G.player?.pos;
+      let near = null, nd = 5.5;
+      for (const sp of this.shopPedestals) {
+        if (!sp.offer || sp.sold || !pp) continue;
+        const d = Math.hypot(pp.x - sp.mesh.position.x, pp.z - sp.mesh.position.z);
+        if (d < nd) { nd = d; near = sp; }
+      }
+      for (const sp of this.shopPedestals) {
+        sp.mesh.rotation.y += dt * 1.5;
+        const bob = Math.sin(this.t * 2 + sp.mesh.position.x) * 0.15;
+        sp.mesh.position.y = sp.baseY + bob;
+        sp.mesh.visible = !sp.sold && !sp.icon;
+        if (sp.icon) {
+          sp.icon.visible = !sp.sold;
+          sp.icon.position.y = sp.baseY + 0.3 + bob;
+        }
+        if (sp.card) sp.card.visible = sp === near;
+      }
     }
     this.cullChunks();
     // hide cave roofs while the player is inside
@@ -1248,8 +1306,12 @@ export class World {
     }
     const P = this.portal;
     if (P) {
-      P.core.rotation.z += dt * 0.5;
-      P.core.material.opacity = 0.45 + Math.sin(this.t * 3) * 0.15;
+      const cu = P.core.material.uniforms;
+      if (cu) {
+        cu.uTime.value = this.t * (P.state === 'charging' ? 1.8 : P.state === 'ready' ? 1.3 : 0.8);
+        cu.uOpacity.value = 0.8 + Math.sin(this.t * 3) * 0.1;
+      }
+      if (P.light) P.light.intensity = (MAT.high ? 30 : 18) * (0.85 + Math.sin(this.t * 4) * 0.15);
       for (let i = 0; i < P.runes.length; i++) {
         const r = P.runes[i];
         r.position.y = 0.9 + Math.sin(this.t * 2 + i) * 0.25;
@@ -1257,7 +1319,11 @@ export class World {
         const lit = P.state === 'ready' || (P.state === 'charging' && P.charge >= (i + 1) / P.runes.length);
         setGlowColor(r.material, lit ? 0x55ddff : 0xff3355);
       }
-      P.core.material.color.set(P.state === 'ready' ? 0x55ddff : P.state === 'charging' ? 0xffaa33 : 0xff3355);
+      const pc = P.state === 'ready' ? 0x55ddff : P.state === 'charging' ? 0xffaa33 : 0xff3355;
+      if (P.colorNow !== pc) {
+        P.colorNow = pc;
+        setPortalColor(P, pc);
+      }
       P.zone.visible = P.state === 'charging';
       if (P.zone.visible) P.zone.rotation.y += dt * 0.2;
     }

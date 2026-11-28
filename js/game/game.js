@@ -622,6 +622,7 @@ export const Game = {
         else if (o.state === 'ready') this.leaveStage();
         return;
       case 'shop': return this.openShop();
+      case 'shopitem': return this.buyShop(o.mythic, o.idx);
       case 'redportal':
         if (!(G.run.devilMarks > 0)) return;
         if (G.world.portal.state !== 'ready') {
@@ -631,6 +632,7 @@ export const Game = {
         }
         G.run.devilMarks--;
         track('redPortals');
+        floatText(G.player.pos.clone().setY(G.player.pos.y + 2.6), "-1 Devil's Trademark", '#ff3b4f', true);
         return this.leaveStage(true);
       case 'heal': return this.useShrine(o, () => {
         const p = G.player;
@@ -1026,12 +1028,8 @@ export const Game = {
       track('shopVisits');
       run.shopOffer = this.rollShop();
     }
-    // the pedestal crystals show what's on sale
-    const peds = G.world.shopPedestals || [];
-    const normal = peds.filter((p) => !p.mythic), myth = peds.filter((p) => p.mythic);
-    run.shopOffer.items.forEach((o, i) => { if (normal[i]) { normal[i].mesh.material.color.set(RARITY[ITEMS[o.id].rarity].hex); o.ped = normal[i]; } });
-    myth.forEach((p, i) => { const o = run.shopOffer.mythics[i]; if (o) o.ped = p; else p.sold = true; });
-    for (const o of [...run.shopOffer.items, ...run.shopOffer.mythics]) if (o.sold && o.ped) o.ped.sold = true;
+    // the wares float above their pedestals: walk up to one to read it and buy it
+    G.world.setupShopWares(run.shopOffer);
     const p = G.player;
     p.pos.set(0, G.world.heightAt(0, 2) + 4, 2);
     p.vel.set(0, -5, 0);
@@ -1075,27 +1073,38 @@ export const Game = {
     Input.requestLock();
   },
   /** Buy offer `i` of the wares (`mythic` false) or the mythics. */
+  /** Buy offer `i` of the wares (`mythic` false) or the mythics — from the merchant's window or at its pedestal. */
   buyShop(mythic, i) {
     const run = G.run, offer = run.shopOffer;
-    if (!offer || G.mode !== 'shop') return false;
+    if (!offer || !run.inShop) return false;
     const o = (mythic ? offer.mythics : offer.items)[i];
     if (!o || o.sold) return false;
-    if (mythic ? offer.boughtMythics >= offer.maxMythics : offer.boughtItems >= offer.maxItems) return false;
+    if (mythic ? offer.boughtMythics >= offer.maxMythics : offer.boughtItems >= offer.maxItems) {
+      sfx('deny', 0.3);
+      G.ui?.toastText(mythic ? `You can only buy ${offer.maxMythics} Mythic items here` : `You can only buy ${offer.maxItems} items here`);
+      return false;
+    }
     if (run.coins < o.price) {
       sfx('deny', 0.3);
       G.ui?.flashCoins();
+      G.ui?.toastText('Not enough gold');
       return false;
     }
     run.coins -= o.price;
     o.sold = true;
-    if (o.ped) o.ped.sold = true;
+    if (o.ped) {
+      o.ped.sold = true;
+      o.ped.card?.userData.redraw?.();
+      particles(o.ped.mesh.position.clone(), RARITY[ITEMS[o.id].rarity].hex, 30, 6, 0.8, 0.4);
+    }
+    if (o.ware) o.ware.used = true;
     if (mythic) offer.boughtMythics++;
     else offer.boughtItems++;
     track('shopBuys');
     track('coinsSpent', o.price);
     if (mythic) track('mythicsBought');
     this.onItemCollected(o.id);
-    G.ui?.showShop(offer);
+    if (G.mode === 'shop') G.ui?.showShop(offer);
     return true;
   },
   /** Leave the market: on into the next stage. */
