@@ -174,7 +174,7 @@ const list = [
   { id: 'titan_plating', name: 'Titan Plating', rarity: 'epic', icon: '🦾', desc: '+50 armor. Immune to knockback.', mods: (m, n) => { m.armor += 50 * n; m.kbImmune = true; } },
 
   // ======================= LEGENDARY =======================
-  { id: 'phoenix_feather', name: 'Phoenix Feather', rarity: 'legendary', icon: '🐦', desc: 'Upon death, revive with full HP. Consumed on use.' },
+  { id: 'phoenix_feather', name: 'Phoenix Feather', rarity: 'legendary', icon: '🐦', desc: 'Upon death, rise from the ashes with full HP and 3s of immortality. One feather is consumed per death.' },
   { id: 'chrono_crown', name: 'Chrono Crown', rarity: 'legendary', icon: '👑', desc: '-35% ability cooldowns. Your Ultimate recharges twice as fast.', mods: (m, n) => { m.cdr *= Math.pow(0.65, n); m.ultCdr *= Math.pow(0.5, n); } },
   { id: 'godslayer', name: 'Godslayer Blade', rarity: 'legendary', icon: '⚔️', desc: '+60% damage. Critical hits deal +100% more damage.', mods: (m, n) => { m.damage += 0.6 * n; m.critMult += 1 * n; } },
   {

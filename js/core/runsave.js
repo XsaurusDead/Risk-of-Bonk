@@ -54,7 +54,7 @@ function captureStage() {
     portal: { state: w.portal.state, charge: w.portal.charge || 0 },
     its: w.interactables.slice(0, base).map((it) => [it.kind, it.used ? 1 : 0, it.state === 'charging' ? 1 : 0, +(it.charge || 0).toFixed(4), it.woke ? 1 : 0, it.quarter || 0]),
     drops: w.interactables.slice(base).filter((it) => it.kind === 'chest' && !it.used).map((it) => ({ x: it.pos.x, y: it.pos.y, z: it.pos.z, tier: it.tier, free: !!it.free })),
-    hp: p.hp, pos: [p.pos.x, p.pos.y, p.pos.z], yaw: p.camYaw,
+    hp: p.reviveT > 0 ? p.stats.maxHp : p.hp, pos: [p.pos.x, p.pos.y, p.pos.z], yaw: p.camYaw,
   };
 }
 

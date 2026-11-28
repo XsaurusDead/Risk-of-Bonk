@@ -470,22 +470,12 @@ export class Player {
       const it = ITEMS[id];
       if (it.onLethal && it.onLethal(this.items[id], this)) return;
     }
-    if (this.items.phoenix_feather > 0) {
-      this.items.phoenix_feather--;
-      this.itemCount--;
-      if (!this.items.phoenix_feather) {
-        delete this.items.phoenix_feather;
-        this.itemOrder = this.itemOrder.filter((x) => x !== 'phoenix_feather');
-      }
-      this.dirty = true;
-      this.recalcStats();
-      this.hp = this.stats.maxHp;
-      this.invulnT = 2.5;
-      explode(this.pos, 12, this.stats.damage * 10, { color: 0xffaa33, big: true, knockback: 15 });
-      floatText(this.pos.clone().setY(this.pos.y + 2), 'REBORN!', '#ffb22e', true);
-      sfx('legendary');
+    if (this.reviveT > 0) {
+      // already rising from the ashes
+      this.hp = Math.max(this.hp, 1);
       return;
     }
+    if (this.items.phoenix_feather > 0) return this.startRevive();
     this.hp = 0;
     this.dead = true;
     this.model.rotation.x = -Math.PI / 2;
@@ -494,12 +484,83 @@ export class Player {
     if (G.run?.onPlayerDeath) G.run.onPlayerDeath();
   }
 
+  /**
+   * Phoenix Feather: one feather is used up per death. The survivor stops, rises in a ring of
+   * fire for REVIVE_TIME seconds (untouchable), then bursts back to full HP with a fiery
+   * shockwave and stays immortal for 3 more seconds.
+   */
+  startRevive() {
+    const REVIVE_TIME = 1.3;
+    this.items.phoenix_feather--;
+    this.itemCount--;
+    if (!this.items.phoenix_feather) {
+      delete this.items.phoenix_feather;
+      this.itemOrder = this.itemOrder.filter((x) => x !== 'phoenix_feather');
+    }
+    this.dirty = true;
+    track('phoenixRevives');
+    this.reviveT = REVIVE_TIME;
+    this.reviveDur = REVIVE_TIME;
+    this.hp = 1;
+    this.invulnT = REVIVE_TIME + 3;
+    this.burnT = 0;
+    this.slowT = 0;
+    this.vel.set(0, 0, 0);
+    this.knock.set(0, 0, 0);
+    this.dashS = null;
+    this.leapS = null;
+    this.channelS = null;
+    particles(this.pos.clone().setY(this.pos.y + 1), 0xff7a1a, 50, 7, 1, 0.6);
+    ring(this.pos, 4, 0xffaa33, 0.8);
+    glyphRing(this.pos, 8, 3.2, 'A', 29, { height: 3.4, life: REVIVE_TIME + 0.3, rise: 0.6, stagger: 0.04 });
+    floatText(this.pos.clone().setY(this.pos.y + 2.4), 'PHOENIX!', '#ff9a2e', true);
+    shake(0.4);
+    sfx('legendary');
+  }
+
+  finishRevive() {
+    this.reviveT = 0;
+    this.recalcStats();
+    this.hp = this.stats.maxHp;
+    this.invulnT = 3; // immortal for 3 seconds after rising
+    this.model.position.copy(this.pos);
+    this.model.scale.set(1, 1, 1);
+    explode(this.pos, 12, this.stats.damage * 10, { color: 0xffaa33, big: true, knockback: 15 });
+    particles(this.pos.clone().setY(this.pos.y + 1.5), 0xffd060, 70, 12, 1.2, 0.7);
+    ring(this.pos, 12, 0xff7a1a, 1);
+    floatText(this.pos.clone().setY(this.pos.y + 2.6), 'REBORN!', '#ffb22e', true);
+    shake(0.8);
+    sfx('levelup');
+  }
+
+  /** The rising-from-the-ashes animation (the survivor can't act meanwhile). */
+  updateRevive(dt) {
+    this.reviveT -= dt;
+    const t = 1 - Math.max(0, this.reviveT) / this.reviveDur; // 0 -> 1
+    const m = this.model;
+    m.visible = true;
+    m.position.copy(this.pos);
+    m.position.y += Math.sin(t * Math.PI) * 1.6; // lifted up and set back down
+    m.rotation.set(0, (this.yaw || 0) + Math.PI + t * t * Math.PI * 6, 0); // spins faster and faster
+    this.hp = Math.max(1, this.stats.maxHp * t); // the health bar refills while rising
+    const pulse = 1 + Math.sin(t * Math.PI) * 0.25;
+    m.scale.set(pulse, pulse, pulse);
+    // a pillar of flames around the survivor
+    if (Math.random() < 0.9) {
+      const a = Math.random() * Math.PI * 2, r = 0.6 + Math.random() * 1.2;
+      particles(this.pos.clone().add(new THREE.Vector3(Math.cos(a) * r, 0.2 + Math.random() * 2.4, Math.sin(a) * r)), Math.random() < 0.5 ? 0xff7a1a : 0xffd060, 2, 2.5, 0.5, 0.3, -6);
+    }
+    this.updateCamera(dt);
+    if (this.reviveT <= 0) this.finishRevive();
+  }
+
   // ------------------------------------------------------------ per-frame
   update(dt) {
     if (this.dead) {
       this.updateCamera(dt);
       return;
     }
+    if (this.reviveT > 0) return this.updateRevive(dt);
     const s = this.stats;
     // timers
     this.invulnT = Math.max(0, this.invulnT - dt);
