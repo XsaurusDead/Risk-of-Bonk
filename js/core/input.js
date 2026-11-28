@@ -110,14 +110,20 @@ export const Input = {
     }, { passive: true });
     window.addEventListener('mousemove', (e) => {
       if (!this.pointerLocked) return;
+      const dx = e.movementX || 0, dy = e.movementY || 0;
+      if (!this.acceptMouse(dx, dy)) return;
       const s = (G.save?.settings.sensitivity ?? 1) * 0.0022;
       const inv = G.save?.settings.invertY ? -1 : 1;
-      this.look.x -= e.movementX * s;
-      this.look.y -= e.movementY * s * inv;
+      this.look.x -= dx * s;
+      this.look.y -= dy * s * inv;
     });
     document.addEventListener('pointerlockchange', () => {
       const was = this.pointerLocked;
       this.pointerLocked = document.pointerLockElement === canvas;
+      // the first events right after the lock (re)engages often carry a bogus jump
+      this._lockT = performance.now();
+      this._mAvg = 0;
+      this._spikes = 0;
       // a lock that arrives late (requested while playing, granted after pausing / opening a
       // menu or the map) would swallow every menu click: give the mouse straight back
       if (this.pointerLocked && (G.mode !== 'playing' || this.overlayOpen?.())) {
@@ -149,10 +155,43 @@ export const Input = {
 
   requestLock() {
     if (G.isTouch || this.device === 'touch') return;
+    // raw mouse input (no OS acceleration) where supported: it also avoids the sudden
+    // jumps some browsers report under pointer lock; falls back to a normal lock
+    const plain = () => {
+      try {
+        const p = this.canvas.requestPointerLock?.();
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
+    };
     try {
-      const p = this.canvas.requestPointerLock?.();
-      if (p && p.catch) p.catch(() => {});
-    } catch (_) {}
+      const p = this.canvas.requestPointerLock?.({ unadjustedMovement: true });
+      if (p && p.catch) p.catch((err) => { if (err?.name === 'NotSupportedError') plain(); });
+      else if (!p) plain();
+    } catch (_) {
+      plain();
+    }
+  },
+
+  /**
+   * Filter mouse-look spikes: browsers sometimes report a single huge movement under pointer
+   * lock (mouse lifted / re-centred, focus changes, OS quirks) that whips the camera around.
+   * Ignore movement for a moment after the lock engages, and drop a lone event that is far
+   * larger than the recent movement. A real fast flick ramps up (or repeats), so it passes.
+   */
+  acceptMouse(dx, dy) {
+    const now = performance.now();
+    if (now - (this._lockT || 0) < 90) return false;
+    const m = Math.hypot(dx, dy);
+    // the average decays while the mouse rests, so a jump out of standstill is caught
+    const avg = (this._mAvg || 0) * Math.exp(-(now - (this._mT || now)) / 150);
+    this._mT = now;
+    if (m > 140 && m > avg * 6 + 60 && (this._spikes || 0) < 2) {
+      this._spikes = (this._spikes || 0) + 1;
+      return false;
+    }
+    this._spikes = 0;
+    this._mAvg = avg * 0.75 + Math.min(m, 400) * 0.25;
+    return true;
   },
   /** Free the mouse. `quiet`: on purpose (an overlay that keeps the game running), so don't pause. */
   releaseLock(quiet = false) {
