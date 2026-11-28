@@ -19,6 +19,21 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+// Safety net before the bloom: a single NaN / infinite pixel (from any shader, on any GPU) would be
+// blurred by the bloom into a black square. Replace those pixels and cap extreme brightness.
+const SanitizeShader = {
+  name: 'SanitizeShader',
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      if (any(isnan(c)) || any(isinf(c))) c = vec4(0.0, 0.0, 0.0, 1.0);
+      gl_FragColor = vec4(clamp(c.rgb, 0.0, 48.0), clamp(c.a, 0.0, 1.0));
+    }`,
+};
 
 function showError(msg) {
   let box = document.getElementById('err-box');
@@ -66,6 +81,7 @@ async function boot() {
   if (G.quality === 'high') {
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(G.scene, G.camera));
+    composer.addPass(new ShaderPass(SanitizeShader));
     const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), 0.55, 0.45, 1.0);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());

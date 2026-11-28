@@ -163,7 +163,7 @@ export function addRimLight(mat, color, strength = 0.5) {
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         {
-          float rimF = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+          float rimF = max(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 0.0); // NaN-safe for pow()
           totalEmissiveRadiance += uRim * pow(rimF, 2.6);
         }`
       );
@@ -939,7 +939,7 @@ export function portalCoreMaterial(color = 0xff3355) {
         vec2 p = vUv * 2.0 - 1.0;
         float r = length(p);
         if (r > 1.0) discard;
-        float a = atan(p.y, p.x);
+        float a = atan(p.y, abs(p.x) < 1e-5 ? 1e-5 : p.x); // atan(0, 0) is undefined (NaN on some GPUs)
         float sw = a + uTime * 0.9 + (1.0 - r) * 5.0;
         float n = noise(vec2(sw * 1.6, r * 5.0 - uTime * 1.6));
         float n2 = noise(vec2(sw * 3.2 + 7.0, r * 9.0 - uTime * 2.4));

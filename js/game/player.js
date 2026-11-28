@@ -419,6 +419,7 @@ export class Player {
     this.animT = 0;
     this.lastAttackT = 0;
     if (this.rig.anim) this.rig.anim.once('attack', 1.7);
+    this.rig.skin?.onAttack();
   }
 
   // ------------------------------------------------------------ damage intake
@@ -1193,7 +1194,14 @@ export class Player {
     const moving = this.grounded && hs > 0.5;
     if (r.anim) {
       const state = !this.grounded ? (this.vel.y > 1 ? 'jump' : 'fall') : moving ? 'run' : 'idle';
+      // standing still and not fighting for a while: show off the skin's emote
+      this.emoteIdle = state === 'idle' && this.lastAttackT > 3 && !this.dead ? (this.emoteIdle || 0) + dt : 0;
+      if (this.emoteIdle > 7 && r.skin) {
+        this.emoteIdle = -9; // then wait a while before the next one
+        if (r.anim.emote(r.skin.emote)) r.skin.onEmote();
+      }
       r.anim.update(dt, state, Math.max(0.7, Math.min(2.2, hs / 7)));
+      r.skin?.update(dt, { moving, speed: hs, grounded: this.grounded });
       this.animT += dt;
       this.sqv += (-200 * this.sq - 13 * this.sqv) * dt;
       this.sq = Math.max(-0.35, Math.min(0.35, this.sq + this.sqv * dt));

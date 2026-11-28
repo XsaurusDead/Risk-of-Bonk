@@ -242,19 +242,20 @@ const BEAM_FRAG = /* glsl */ `
   uniform vec3 uColor; uniform float uTime; uniform float uAlpha; uniform float uMode;
   varying vec2 vUv; varying vec3 vN; varying vec3 vV;
   void main() {
-    float v = vUv.y, a;
+    // NaN-safe: never take a power of a negative number (real GPUs return NaN, bloom turns it into a black square)
+    float v = clamp(vUv.y, 0.0, 1.0), a;
     if (uMode < 0.5) {            // core column: bright middle, soft edges, light rising up
-      float face = abs(dot(normalize(vN), normalize(vV)));
-      float fade = pow(1.0 - v, 1.7) * smoothstep(0.0, 0.05, v);
+      float face = clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0);
+      float fade = pow(max(1.0 - v, 0.0), 1.7) * smoothstep(0.0, 0.05, v);
       float flow = 0.6 + 0.4 * sin(v * 38.0 - uTime * 5.0 + vUv.x * 12.566);
       a = pow(face, 1.6) * fade * flow;
     } else if (uMode < 1.5) {     // spiral ribbons
-      a = pow(1.0 - v, 1.3) * (0.55 + 0.45 * sin(v * 22.0 - uTime * 7.0));
+      a = pow(max(1.0 - v, 0.0), 1.3) * (0.55 + 0.45 * sin(v * 22.0 - uTime * 7.0));
     } else {                      // rune circle on the ground
       a = 0.75 + 0.25 * sin(uTime * 3.0 + vUv.x * 6.283 * 3.0);
     }
-    a *= uAlpha;
-    gl_FragColor = vec4(uColor * a, a);
+    a = clamp(a * uAlpha, 0.0, 4.0);
+    gl_FragColor = vec4(uColor * a, min(a, 1.0));
   }`;
 function beamMat(color, mode, alpha) {
   return new THREE.ShaderMaterial({

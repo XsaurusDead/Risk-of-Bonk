@@ -182,7 +182,7 @@ All 17 survivors are **modelled for this game in Blender, in one consistent styl
 
 - **Six clips each**: idle (breathing, looking around), run, jump, fall, land and the weapon's attack (above).
 - **"Muzzle" points** on every weapon tip: shots, arrows, fireballs and knives now leave the actual 3D weapon.
-- Costumes recolour the models (Rival = opposite colours, Arctic = white, Inferno = red, Shadow = purple, Golden = gold + crown).
+- Skins (costumes) are far more than a recolour: see *Skins* below. Each skin also has its own emote clip in the GLB (`emote_wave`, `emote_taunt`, `emote_frost`, `emote_power`, `emote_vanish`, `emote_victory`).
 - Models are downloaded when you pick that survivor (`assets/models/game/chars/<id>.glb`, ~350-450 KB each).
 - To change a survivor's look, edit their entry in `SPECS` at the top of `tools/blender/survivors.py` and rebuild.
 
@@ -339,6 +339,10 @@ special, death; the Apex Sovereign also has its "final form" clip). Each clip fi
 Animated models load in the background when a stage starts; if one isn't ready when the enemy spawns, it shows the
 old procedural model for a moment and swaps in the real one as soon as it has loaded.
 
+**No black squares:** every shader is NaN-safe (no `pow` of negative numbers, no `atan(0, 0)`), and a sanitize pass
+before the bloom replaces any invalid (NaN / infinite) pixel and caps extreme brightness: otherwise the bloom blur
+would spread a single bad pixel into a black square (that happened on the epic+ item beams on some GPUs).
+
 **Boss health bar:** the *Pixel Health Bar* art (`assets/textures/ui/bossbar_*.png`), drawn at exactly 3× so the pixels
 stay crisp; the red fill is clipped to the remaining health, a pale trail shows recent damage, plus the percentage.
 
@@ -369,7 +373,28 @@ see each pack's original page for its licence.
 
 The survivor select screen shows one survivor at a time: an animated 3D preview (it shows off its attack every few seconds, drag to rotate), base stats, the passive, auto-attack and all three abilities with cooldowns and keys, its character level and its costumes. Switch with the ‹ › arrows, A/D or the arrow keys, the D-pad, a swipe, or the portrait strip at the top. Q/E or D-pad up/down cycles costumes.
 
-**Character levels & costumes:** every survivor levels up on its own from the XP you collect while playing them. Levels are purely cosmetic: reaching **level 3 / 6 / 10 / 15 / 20** completes an achievement that unlocks that survivor's **Rival / Arctic / Inferno / Shadow / Golden** costume (5 per survivor, 85 in total). Each costume has its own palette and a signature flair (frost crystals, flames, shadow aura, crown).
+**Character levels & costumes:** every survivor levels up on its own from the XP you collect while playing them. Levels are purely cosmetic: reaching **level 3 / 6 / 10 / 15 / 20** completes an achievement that unlocks that survivor's **Rival / Arctic / Inferno / Shadow / Golden** costume (5 per survivor, 85 in total). See *Skins* below for what each one does.
+
+### Skins
+
+Every survivor has the same five unlockable skins, built in `js/game/skinfx.js` on top of the Blender models:
+
+| Skin (level) | Surface | Aura, steps and attacks | Attachment | Emote |
+|---|---|---|---|---|
+| Classic | original colours | – | – | a big wave |
+| Rival (3) | opposite colours, glowing crimson outline | speed streaks when sprinting / bunny hopping | – | turns side-on and beckons "come at me", puffs the chest (shockwave ring) |
+| Arctic (6) | frosted white, glinting ice crystals, icy rim | drifting snow, frosty breath, frost footsteps, ice sparkles on attacks | ice crown | hugs itself and shivers, then throws the arms wide and breathes out a frost cloud |
+| Inferno (10) | charred, split by flowing lava cracks | rising embers, burning footprints, fire bursts on attacks | flickering flame wisps | crouches gathering power, then erupts upward in flames |
+| Shadow (15) | starry void with nebula bands and a violet outline | trailing smoke, shadow footsteps, void sparks on attacks | ring of three orbiting shadow orbs | cloak sweep, spin, sinks into the shadows and rises again |
+| Golden (20) | polished gold with a sweeping shine | glittering sparkles, golden footsteps and attacks | crown with gems and a turning halo | hops and thrusts a fist to the sky, pumps it, the other hand on the hip |
+
+- The surface effects are animated shader layers on the survivor's own materials (fresnel rim, procedural sparkles,
+  noise-driven lava, starfield), so they follow every animation.
+- Emotes are real Blender animations for all 17 survivors (`tools/blender/survivors.py`). The select screen plays the
+  skin's emote when you pick it and alternates it with the attack showcase; in a run your survivor performs it after
+  standing still for a few seconds without fighting. Effects fire in sync with the animation (flame eruption, frost cloud,
+  smoke burst, golden shower).
+- The select screen describes the worn skin (and what a locked one will do).
 
 
 | | Passive | Ability 1 | Ability 2 | Ultimate | Unlock |

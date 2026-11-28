@@ -111,13 +111,13 @@ function flare(pri, sec, amount = 0.5) {
       varying vec2 vUv; varying vec3 vN; varying vec3 vV;
       void main() {
         vec2 d = vUv * 2.0 - 1.0;
-        float ang = atan(d.y, d.x) / 6.2831853 + 0.5;
+        float ang = atan(d.y, abs(d.x) < 1e-5 ? 1e-5 : d.x) / 6.2831853 + 0.5; // atan(0, 0) is undefined
         float r = length(d);
         float g1 = sin(ang * 3.14159 * 8.0 + uTime);
         float g2 = -sin(ang * 3.14159 * 20.0 - uTime);
         float v = clamp(g1 * g2, 0.0, 1.0);
         float mask = pow(max(sin(r * 3.14159), 0.0), 8.0);
-        v = pow(v, r * 2.0);
+        v = pow(max(v, 1e-5), max(r * 2.0, 1e-3)); // pow(0, 0) is undefined (NaN -> black square through bloom)
         v = smoothstep(0.0, 1.0, v) * mask;
         float ring = max(1.0 - abs(r * 2.0 - 1.0), 0.0); ring = ring * ring * ring * ring;
         v += ring * 0.6;

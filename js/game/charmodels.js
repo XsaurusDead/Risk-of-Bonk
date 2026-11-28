@@ -13,6 +13,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { buildCharacter as buildBlockCharacter, COSTUMES } from './models.js';
 import { G } from '../core/state.js';
+import { addSkinShader, createSkinFx } from './skinfx.js';
 
 const D = 'assets/models/game/chars/';
 // All 17 survivors are modelled for the game in Blender in one consistent style
@@ -20,7 +21,11 @@ const D = 'assets/models/game/chars/';
 // fights with, and six clips each — idle, run, jump, fall, land and a weapon-specific attack
 // (swing, thrust, throw, cast, bow, pistols, rifle or minigun). "Muzzle" nodes mark where
 // shots leave the weapon.
-const ANIMS = { idle: 'idle', run: 'run', jump: 'jump', fall: 'fall', attack: 'attack', land: 'land' };
+const ANIMS = {
+  idle: 'idle', run: 'run', jump: 'jump', fall: 'fall', attack: 'attack', land: 'land',
+  // one emote per skin (tools/blender/survivors.py)
+  ...Object.fromEntries(['wave', 'taunt', 'frost', 'power', 'vanish', 'victory'].map((e) => ['emote_' + e, 'emote_' + e])),
+};
 const H = { normal: 2.25, slim: 2.25, heavy: 2.45, small: 1.85 };
 const BUILD = {
   vanguard: 'normal', bonker: 'heavy', pyra: 'slim', glacia: 'slim', kestrel: 'slim', tinker: 'small', kaze: 'slim', morrow: 'slim',
@@ -32,10 +37,10 @@ export const CHAR_MODELS = Object.fromEntries(Object.entries(BUILD).map(([id, b]
 const COSTUME_LOOK = [
   null, // Classic: original colours
   { hue: 0.5, sat: 1.0, bright: 1.0 }, // Rival: opposite colours
-  { hue: 0.0, sat: 0.1, bright: 1.8, tint: 0xeef8ff }, // Arctic: white
-  { hue: -0.03, sat: 1.35, bright: 0.7, emissive: 0x551100 }, // Inferno
-  { hue: 0.72, sat: 0.9, bright: 0.55, emissive: 0x1a0830 }, // Shadow
-  { hue: 0.06, sat: 1.25, bright: 1.25, tint: 0xffe7a0 }, // Golden
+  { hue: 0.0, sat: 0.1, bright: 1.5, tint: 0xeef8ff, lift: 0.3 }, // Arctic: white
+  { hue: -0.03, sat: 1.2, bright: 0.45, emissive: 0x220500 }, // Inferno: charred, the lava glows through (skinfx.js)
+  { hue: 0.72, sat: 0.9, bright: 0.5, emissive: 0x0a0418 }, // Shadow
+  { hue: 0.0, sat: 0.12, bright: 1.25, tint: 0xffc850, emissive: 0x2a1800, lift: 0.42 }, // Golden: every survivor in the same gold
 ];
 
 const templates = {};
@@ -153,14 +158,15 @@ function recolour(mat, look, color) {
   const m = mat.clone();
   if (color != null && m.color) m.color = new THREE.Color(color);
   if (!look) return m;
-  if (look.tint && m.color) m.color.multiply(new THREE.Color(look.tint));
   if (look.emissive) m.emissive = new THREE.Color(look.emissive);
-  const u = { hue: look.hue * Math.PI * 2, sat: look.sat, bright: look.bright };
+  const u = { hue: look.hue * Math.PI * 2, sat: look.sat, bright: look.bright, lift: look.lift || 0 };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uHue = { value: u.hue };
     sh.uniforms.uSat = { value: u.sat };
     sh.uniforms.uBright = { value: u.bright };
-    sh.fragmentShader = 'uniform float uHue; uniform float uSat; uniform float uBright;\n' + sh.fragmentShader.replace(
+    sh.uniforms.uLift = { value: u.lift };
+    sh.uniforms.uTint = { value: new THREE.Color(look.tint ?? 0xffffff) };
+    sh.fragmentShader = 'uniform float uHue; uniform float uSat; uniform float uBright; uniform float uLift; uniform vec3 uTint;\n' + sh.fragmentShader.replace(
       '#include <map_fragment>',
       `#include <map_fragment>
       {
@@ -171,10 +177,11 @@ function recolour(mat, look, color) {
         c = c * ca + cross(k, c) * sa + k * dot(k, c) * (1.0 - ca);
         float l = dot(c, vec3(0.299, 0.587, 0.114));
         diffuseColor.rgb = max(mix(vec3(l), c, uSat) * uBright, 0.0);
+        diffuseColor.rgb = (diffuseColor.rgb * (1.0 - uLift) + uLift) * uTint; // lift dark parts, then tint (gold / ice skins)
       }`,
     );
   };
-  m.customProgramCacheKey = () => `costume${look.hue}_${look.sat}_${look.bright}`;
+  m.customProgramCacheKey = () => `costume${look.hue}_${look.sat}_${look.bright}_${u.lift}_t`;
   return m;
 }
 
@@ -242,7 +249,7 @@ function buildModel(id, costume, t) {
     o.castShadow = true;
     o.frustumCulled = false; // skinned bounds don't follow the animation
     const conv = (mat) => {
-      if (!mats.has(mat)) mats.set(mat, recolour(mat, look, def.matColors?.[mat.name]));
+      if (!mats.has(mat)) mats.set(mat, addSkinShader(recolour(mat, look, def.matColors?.[mat.name]), costume));
       return mats.get(mat);
     };
     o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
@@ -275,16 +282,15 @@ function buildModel(id, costume, t) {
       hand.attach(bow);
     }
   }
-  // Golden costume: a little crown on the head
-  if (COSTUMES[costume]?.flair === 'crown') {
-    const crown = buildCrown();
-    crown.scale.setScalar(1.6 / s);
+  // a node on top of the head that moves with it: skin attachments (crowns, halos, wisps) go here
+  const headAnchor = new THREE.Object3D();
+  {
     const top = new THREE.Vector3(0, def.height * 0.98, 0);
     const headBone = headMesh?.isSkinnedMesh ? mainBone(headMesh) : null;
-    const parent = headBone || model;
-    model.add(crown);
-    crown.position.copy(model.worldToLocal(root.localToWorld(top)));
-    parent.attach(crown);
+    model.add(headAnchor);
+    headAnchor.position.copy(model.worldToLocal(root.localToWorld(top)));
+    headAnchor.scale.setScalar(1 / s);
+    (headBone || model).attach(headAnchor);
   }
 
   // where shots leave the weapon (nodes from the Blender export)
@@ -294,10 +300,12 @@ function buildModel(id, costume, t) {
     else if (o.name === 'MuzzleL') muzzleL = o;
   });
   const anim = new CharAnimator(model, inner, t.clips, def);
+  const _mp = new THREE.Vector3();
+  const skin = createSkinFx(costume, { root, head: headAnchor, muzzle: muzzle ? () => muzzle.getWorldPosition(_mp) : null, height: def.height });
   // the game's block-model animation code drives these; for glTF models they're harmless stand-ins
   const dummy = () => new THREE.Object3D();
   const handR = hand || dummy();
-  const rig = { body: dummy(), head: dummy(), armL: dummy(), armR: dummy(), legL: dummy(), legR: dummy(), handR, handL: handR, anim, muzzle, muzzleL };
+  const rig = { body: dummy(), head: dummy(), armL: dummy(), armR: dummy(), legL: dummy(), legR: dummy(), handR, handL: handR, anim, muzzle, muzzleL, skin };
   return { root, rig, glb: true };
 }
 
@@ -319,7 +327,7 @@ class CharAnimator {
       const clip = clips.find((c) => c.name === n);
       if (!clip) continue;
       const a = this.mixer.clipAction(clip);
-      if (k === 'attack' || k === 'land' || k === 'jump') {
+      if (k === 'attack' || k === 'land' || k === 'jump' || k.startsWith('emote_')) {
         a.setLoop(THREE.LoopOnce, 1);
         a.clampWhenFinished = true;
       }
@@ -363,8 +371,20 @@ class CharAnimator {
     this.base = name;
   }
 
+  /** Play an emote over everything else; returns its length in seconds (0 if the model has none). */
+  emote(name) {
+    const a = this.actions[name];
+    if (!a) return 0;
+    this.once(name, 1);
+    if (this.base) this.actions[this.base].setEffectiveWeight(0);
+    this.emoting = a.getClip().duration;
+    return this.emoting;
+  }
+
   /** One-shot clip (attack / land); models without one get a procedural lunge. */
   once(name, speed = 1) {
+    if (this.emoting > 0 && name !== 'attack' && !name.startsWith('emote_')) return; // let the emote finish
+    if (name === 'attack') this.emoting = 0;
     if (name === 'attack') {
       if (this.t - this.lastAttack < 0.3) return; // don't restart it every shot at high attack speed
       this.lastAttack = this.t;
@@ -386,6 +406,17 @@ class CharAnimator {
   /** state: 'idle' | 'run' | 'jump' | 'fall'; runSpeed scales the run cycle. */
   update(dt, state, runSpeed = 1) {
     this.t += dt;
+    if (this.emoting > 0) {
+      this.emoting -= dt;
+      if (state !== 'idle') this.emoting = 0; // moving / jumping cancels the emote
+      else if (this.emoting > 0) {
+        if (this.base) this.actions[this.base].setEffectiveWeight(0);
+        this.mixer.update(dt);
+        return;
+      }
+      if (this.oneShot) { this.oneShot.fadeOut(0.15); this.oneShot = null; }
+      if (this.base) this.actions[this.base].setEffectiveWeight(1);
+    }
     let clipState = state;
     if (!this.actions[clipState]) clipState = state === 'fall' && this.actions.jump ? 'jump' : state === 'jump' || state === 'fall' ? (this.actions.run ? this.base : 'idle') : clipState;
     this.play(clipState);

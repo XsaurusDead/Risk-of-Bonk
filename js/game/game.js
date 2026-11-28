@@ -182,6 +182,10 @@ export const Game = {
     this.menuSwitchT = 0;
     this.menuSwitchDir = dir || 1;
     this.menuShowT = 1.2; // first showcase attack shortly after switching
+    // picked a new skin: show its emote right away
+    this.menuEmoteNext = !dir && costume > 0 && !locked;
+    if (this.menuEmoteNext) this.menuShowT = 0.35;
+    this.menuShowN = 0;
     this.menuSpin = 0;
     if (!locked && dir) particles(this.menuModel.root.position.clone().setY(h + 1), new THREE.Color(CHARACTERS[id].color).getHex(), 24, 5, 0.7, 0.3);
   },
@@ -247,10 +251,21 @@ export const Game = {
     if (selecting && !this.menuLocked) {
       this.menuShowT -= dt;
       if (this.menuShowT <= 0) {
-        this.menuShowT = 3.2;
-        this.menuAnimT = 0;
-        this.menuAnimType = MENU_ANIM[this.menuChar] || 'shoot';
-        if (r.anim) r.anim.once('attack', 1.2);
+        this.menuShowN = (this.menuShowN || 0) + 1;
+        // alternate the attack showcase with the skin's emote
+        const emote = r.skin && r.anim && (this.menuEmoteNext || this.menuShowN % 2 === 0) ? r.anim.emote(r.skin.emote) : 0;
+        this.menuEmoteNext = false;
+        if (emote) {
+          r.skin.onEmote();
+          this.menuShowT = emote + 1.4;
+          this.menuAnimT = 9; // no attack flourish / hop this time
+        } else {
+          this.menuShowT = 3.2;
+          this.menuAnimT = 0;
+          this.menuAnimType = MENU_ANIM[this.menuChar] || 'shoot';
+          if (r.anim) r.anim.once('attack', 1.2);
+          r.skin?.onAttack();
+        }
       }
       if (this.menuAnimT !== undefined && this.menuAnimT < 1.2) {
         this.menuAnimT += dt;
@@ -284,6 +299,7 @@ export const Game = {
       // rigged model: a little jump at the end of the showcase, otherwise idle
       const a = this.menuAnimT ?? 9;
       r.anim.update(r.anim.frozen ? 0 : dt, selecting && !this.menuLocked && a > 0.75 && a < 1.1 ? 'jump' : 'idle');
+      if (!this.menuLocked) r.skin?.update(dt, { menu: true });
       root.position.y = h + (selecting && a > 0.8 && a < 1.2 ? Math.sin(((a - 0.8) / 0.4) * Math.PI) * 0.35 : 0);
     }
   },

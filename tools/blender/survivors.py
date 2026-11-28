@@ -880,7 +880,78 @@ class Builder:
             ],
         }[attack]
         self.action('attack', A)
+        self.emotes()
         self.arm_obj.animation_data.action = bpy.data.actions['idle']
+
+    def emotes(self):
+        """One showcase emote per skin (character select, and when idling in a run)."""
+        def k(frame, *parts, locs=None):
+            r = {}
+            for p in parts:
+                for bone, rots in p.items():
+                    r.setdefault(bone, []).extend(rots)
+            return (frame, r, locs)
+        # Classic: a big wave
+        up = {'upper_arm.R': [(X, -155), (Y, -15)], 'head': [(Z, -8), (X, -6)], 'chest': [(Z, -4)]}
+        self.action('emote_wave', [
+            k(1), k(8, up, {'forearm.R': [(Y, -15)]}),
+            k(13, up, {'forearm.R': [(Y, 30)]}), k(18, up, {'forearm.R': [(Y, -25)]}),
+            k(23, up, {'forearm.R': [(Y, 30)]}), k(28, up, {'forearm.R': [(Y, -25)]}),
+            k(33, up, {'forearm.R': [(Y, 20)]}), k(42),
+        ])
+        # Rival: turn side-on and beckon "come at me", then puff the chest
+        tw = {'chest': [(Z, 18)], 'spine': [(Z, 6)], 'upper_arm.L': [(X, -78)], 'head': [(Z, 10)]}
+        self.action('emote_taunt', [
+            k(1), k(7, tw, {'forearm.L': [(X, -10)]}), k(12, tw, {'forearm.L': [(X, -75)]}),
+            k(17, tw, {'forearm.L': [(X, -10)]}), k(22, tw, {'forearm.L': [(X, -75)]}), k(27, tw, {'forearm.L': [(X, -10)]}),
+            k(34, {'chest': [(X, -10)], 'head': [(X, -14)], 'upper_arm.R': [(Y, -22)], 'upper_arm.L': [(Y, 22)]}, locs={'hips': (0, 0.03, 0)}),
+            k(44, {'chest': [(X, -10)], 'head': [(X, -14)], 'upper_arm.R': [(Y, -22)], 'upper_arm.L': [(Y, 22)]}), k(52),
+        ])
+        # Arctic: hug yourself and shiver, then throw the arms wide and breathe out frost
+        hug = {'upper_arm.R': [(X, -42), (Y, 28)], 'upper_arm.L': [(X, -42), (Y, -28)], 'forearm.R': [(X, -95), (Y, 30)], 'forearm.L': [(X, -95), (Y, -30)],
+               'spine': [(X, 8)], 'thigh.L': [(Y, -4)], 'thigh.R': [(Y, 4)]}
+        keys = [k(1), k(8, hug, locs={'hips': (0, -0.03, 0)})]
+        for i, f in enumerate(range(10, 34, 3)):
+            sgn = 1 if i % 2 else -1
+            keys.append(k(f, hug, {'chest': [(Z, 3 * sgn)], 'head': [(Z, -4 * sgn), (X, 6)]}, locs={'hips': (0, -0.03, 0)}))
+        wide = {'upper_arm.R': [(Y, -95), (X, -10)], 'upper_arm.L': [(Y, 95), (X, -10)], 'chest': [(X, -12)], 'head': [(X, -18)]}
+        keys += [k(42, wide, locs={'hips': (0, 0.02, 0)}), k(56, wide, {'head': [(X, -6)]}), k(66)]
+        self.action('emote_frost', keys)
+        # Inferno: crouch and gather power, then burst upward with both arms raised
+        crouch = {'thigh.L': [(X, -48)], 'thigh.R': [(X, -48)], 'shin.L': [(X, 85)], 'shin.R': [(X, 85)], 'foot.L': [(X, -37)], 'foot.R': [(X, -37)],
+                  'spine': [(X, 22)], 'chest': [(X, 10)], 'upper_arm.R': [(X, 28)], 'upper_arm.L': [(X, 28)], 'forearm.R': [(X, -45)], 'forearm.L': [(X, -45)], 'head': [(X, 12)]}
+        low = {'hips': (0, -0.22, 0)}
+        burst = {'spine': [(X, -14)], 'chest': [(X, -10)], 'upper_arm.R': [(Y, -145)], 'upper_arm.L': [(Y, 145)], 'head': [(X, -20)], 'thigh.L': [(Y, 6)], 'thigh.R': [(Y, -6)]}
+        self.action('emote_power', [
+            k(1), k(10, crouch, locs=low), k(14, crouch, {'chest': [(Z, 2)]}, locs=low), k(17, crouch, {'chest': [(Z, -2)]}, locs=low),
+            k(20, crouch, {'chest': [(Z, 2)]}, locs=low), k(23, crouch, {'chest': [(Z, -2)]}, locs=low),
+            k(28, burst, locs={'hips': (0, 0.14, 0)}), k(32, burst, locs={'hips': (0, 0.06, 0)}), k(46, burst, {'head': [(X, -8)]}), k(60),
+        ])
+        # Shadow: sweep the cloak, spin, sink low into the shadows and rise again
+        sweep = {'upper_arm.R': [(X, -60), (Y, 50)], 'forearm.R': [(X, -40)], 'chest': [(X, 12)]}
+        bend = {'thigh.L': [(X, -26)], 'thigh.R': [(X, -26)], 'shin.L': [(X, 48)], 'shin.R': [(X, 48)], 'foot.L': [(X, -22)], 'foot.R': [(X, -22)]}
+        sink = {'thigh.L': [(X, -62)], 'thigh.R': [(X, -62)], 'shin.L': [(X, 105)], 'shin.R': [(X, 105)], 'foot.L': [(X, -43)], 'foot.R': [(X, -43)],
+                'chest': [(X, 25)], 'head': [(X, 15)], 'upper_arm.R': [(Y, -40)], 'upper_arm.L': [(Y, 40)]}
+        tall = {'upper_arm.R': [(X, -38), (Y, 30)], 'upper_arm.L': [(X, -38), (Y, -30)], 'forearm.R': [(X, -70)], 'forearm.L': [(X, -70)], 'head': [(X, 4)]}
+        self.action('emote_vanish', [
+            k(1), k(6, sweep, bend, locs={'hips': (0, -0.1, 0)}),
+            k(9, sweep, bend, {'hips': [(Z, 120)]}, locs={'hips': (0, -0.1, 0)}),
+            k(12, bend, {'hips': [(Z, 240)], 'upper_arm.R': [(Y, -80)], 'upper_arm.L': [(Y, 80)]}, locs={'hips': (0, -0.1, 0)}),
+            k(15, bend, {'hips': [(Z, 360)], 'upper_arm.R': [(Y, -80)], 'upper_arm.L': [(Y, 80)]}, locs={'hips': (0, -0.1, 0)}),
+            k(24, sink, {'hips': [(Z, 360)]}, locs={'hips': (0, -0.3, 0)}), k(30, sink, {'hips': [(Z, 360)]}, locs={'hips': (0, -0.3, 0)}),
+            k(40, tall, {'hips': [(Z, 360)]}, locs={'hips': (0, 0.03, 0)}), k(48, tall, {'hips': [(Z, 360)]}), k(58, {'hips': [(Z, 360)]}),
+        ])
+        # Golden: hop and thrust a fist to the sky, other hand on the hip, pump it
+        hand_hip = {'upper_arm.L': [(Y, 38), (X, 12)], 'forearm.L': [(X, -85), (Y, -30)]}
+        fist = {'upper_arm.R': [(X, -168)], 'chest': [(X, -10)], 'head': [(X, -16)]}
+        self.action('emote_victory', [
+            k(1), k(6, {'thigh.L': [(X, -30)], 'thigh.R': [(X, -30)], 'shin.L': [(X, 55)], 'shin.R': [(X, 55)], 'spine': [(X, 12)]}, locs={'hips': (0, -0.12, 0)}),
+            k(12, fist, hand_hip, {'thigh.L': [(X, 6)], 'foot.L': [(X, 20)], 'foot.R': [(X, 20)]}, locs={'hips': (0, 0.24, 0)}),
+            k(19, fist, hand_hip, {'thigh.L': [(X, -20)], 'thigh.R': [(X, -20)], 'shin.L': [(X, 35)], 'shin.R': [(X, 35)]}, locs={'hips': (0, -0.07, 0)}),
+            k(26, fist, hand_hip), k(31, hand_hip, {'upper_arm.R': [(X, -140)], 'forearm.R': [(X, -30)], 'chest': [(X, -6)]}),
+            k(36, fist, hand_hip), k(41, hand_hip, {'upper_arm.R': [(X, -140)], 'forearm.R': [(X, -30)], 'chest': [(X, -6)]}),
+            k(46, fist, hand_hip), k(58, fist, hand_hip), k(68),
+        ])
 
     def export(self, path):
         bpy.ops.object.select_all(action='SELECT')

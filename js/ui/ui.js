@@ -1,6 +1,7 @@
 // All DOM UI: menus, character select, logbook, settings, HUD, level-up,
 // game over, toasts and controller menu navigation.
 import { G } from '../core/state.js';
+import { SKIN_FX } from '../game/skinfx.js';
 import { Input } from '../core/input.js';
 import { sfx, unlockAudio } from '../core/audio.js';
 import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js';
@@ -409,13 +410,11 @@ export const UI = {
   costumeLabel(i) {
     const el = $('#cs-cos-label');
     const id = this.selChar;
-    if (i === null || i === undefined) {
-      el.textContent = '';
-      return;
-    }
+    if (i === null || i === undefined) i = selectedCostume(id); // not hovering: describe the worn skin
     const co = COSTUMES[i];
-    if (isCostumeUnlocked(id, i)) el.textContent = `${co.name} ${CHARACTERS[id].name}${i ? ' — unlocked' : ''}`;
-    else el.textContent = `🔒 ${co.name}: reach character level ${COSTUME_LEVELS[i]} with ${CHARACTERS[id].name} (you are Lv ${charLevelInfo(id).level})`;
+    const desc = SKIN_FX[i]?.desc || '';
+    if (isCostumeUnlocked(id, i)) el.textContent = `${co.name} ${CHARACTERS[id].name}: ${desc}`;
+    else el.textContent = `🔒 ${co.name}: reach character level ${COSTUME_LEVELS[i]} with ${CHARACTERS[id].name} (you are Lv ${charLevelInfo(id).level}). ${desc}`;
   },
 
   setCostume(i) {
