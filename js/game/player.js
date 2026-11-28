@@ -183,7 +183,7 @@ export class Player {
     s.lifeOnHit = m.lifeOnHit;
     // item dodge and tome evasion stack with diminishing returns: no cap, but never 100%
     const itemDodge = m.dodge <= 0.6 ? m.dodge : 1 - 0.4 / (1 + (m.dodge - 0.6) / 0.4);
-    s.dodge = 1 - (1 - Math.max(0, itemDodge)) / (1 + m.tomeDodge);
+    s.dodge = Math.min(0.97, 1 - (1 - Math.max(0, itemDodge)) / (1 + m.tomeDodge)); // never above 97%
     s.projectiles = m.projectiles;
     s.lifesteal = m.lifesteal;
     s.difficulty = m.difficulty;

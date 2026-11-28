@@ -82,9 +82,9 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
 - **Level-ups:** Megabonk-style. Pick 1 of 3 cards. Each level-up randomly offers **only tomes**, **only weapons**, or **a mix of both**.
   Every card is rolled at a rarity (Common ×1, Rare ×1.6, Epic ×2.4, Legendary ×4) that scales how much it gives; luck improves the odds.
   - **Tomes** — pick up to **4 different tomes** per run; each levels up to **Lv 99** (every pick is +1 level). The 17 tomes:
-    Power (damage), Precision (crit chance; above 100% turns into crit damage), Evasion (dodge, diminishing returns — approaches but never reaches 100%), Defense (armor),
+    Power (damage), Precision (crit chance; above 100% turns into crit damage), Evasion (dodge, diminishing returns — maxes out at **97%**), Defense (armor),
     Greed (gold), Multishot (extra primary projectiles; fractions are a chance for one more), Fury (attack speed), the Skies (jumps),
-    Fortune (luck: chests, Moai, items and tome/weapon roll rarity), Wisdom (XP), Blood (life steal), the Aegis (shield),
+    Fortune (luck: chests, Moai, items and tome/weapon roll rarity), Wisdom (XP), Blood (life steal, max **30%** from the tome; items add on top), the Aegis (shield),
     the Giant (size), Attraction (pickup range), Vitality (max HP), Agility (move speed; counts half past +100%) and — unlocked by the achievement *Chaos Seeker* (defeat 2 stage bosses) — the **Tome of Chaos**: +7% / 11.2% / 16.8% / 28% difficulty per pick (common → legendary), no cap. Difficulty makes enemies stronger **and** more numerous (more kills, XP and gold, but much more danger); the HUD stats show your total.
     **No stat has a hard cap:** crit above 100% becomes crit damage (also per weapon), multishot past 16 shots and
     Orbiting Blades / Frost Shards past their visual limit turn the extra count into damage, and life steal, jumps,

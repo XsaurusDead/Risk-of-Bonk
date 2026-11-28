@@ -1136,7 +1136,8 @@ export const Game = {
     // golden pillar: every choice is legendary
     if (force) for (const r in weights) weights[r] = r === force ? 1 : 0;
     const owned = Object.keys(p.tomes);
-    const tomePool = TOMES.filter((t) => isTomeUnlocked(t) && (p.tomes[t.id] ? p.tomes[t.id].level < TOME_MAX : owned.length < TOME_SLOTS));
+    // a tome that has reached its cap (Evasion 97%, Blood 30%) isn't offered any more
+    const tomePool = TOMES.filter((t) => isTomeUnlocked(t) && (p.tomes[t.id] ? p.tomes[t.id].level < TOME_MAX && !(t.cap !== undefined && p.tomes[t.id].value >= t.cap) : owned.length < TOME_SLOTS));
     // weapons: level up one you carry, or (with a free slot) pick up a new one
     const ownedW = p.weaponOrder.filter((id) => p.weapons[id].level < WEAPON_MAX);
     const newW = p.weaponOrder.length < WEAPON_SLOTS ? WEAPON_IDS.filter((id) => !p.weapons[id]) : [];
@@ -1156,7 +1157,7 @@ export const Game = {
       const lv = p.tomes[t.id]?.level || 0;
       choices.push({
         kind: 'tome', id: t.id, rarity, value, name: t.name, icon: icon(t.icon),
-        tag: lv ? `TOME · Lv ${lv} → ${lv + 1}` : `NEW TOME · ${owned.length + 1}/${TOME_SLOTS}`, text: t.fmt(value),
+        tag: lv ? `TOME · Lv ${lv} → ${lv + 1}` : `NEW TOME · ${owned.length + 1}/${TOME_SLOTS}`, text: t.pick ? t.pick(value, p.tomes[t.id]?.value || 0) : t.fmt(value),
       });
     }
     // mix level-ups of carried weapons and new weapons (when a slot is free)

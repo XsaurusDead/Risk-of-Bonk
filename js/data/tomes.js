@@ -20,12 +20,15 @@ export const ROLL_RARITY = {
 };
 
 const pct = (v) => `${Math.round(v * 1000) / 10}%`;
+/** Tome of Evasion: rating -> evasion chance (diminishing returns, max 97%). */
+const evade = (v) => Math.min(0.97, 1 - 1 / (1 + Math.max(0, v)));
 
 // base = value of a common roll. `total` formats the summed value for the HUD/inventory.
 export const TOMES = [
   { id: 'power', name: 'Tome of Power', icon: 1098, base: 0.08, stat: 'damage', fmt: (v) => `+${pct(v)} damage` },
   { id: 'precision', name: 'Tome of Precision', icon: 1173, base: 0.035, stat: 'crit', fmt: (v) => `+${pct(v)} crit chance`, note: 'Crit chance above 100% turns into extra crit damage.' },
-  { id: 'evasion', name: 'Tome of Evasion', icon: 1078, base: 0.05, stat: 'dodge', fmt: (v) => `+${pct(v)} evasion`, note: 'No cap — diminishing returns, so you get close to (but never exactly) 100% dodge.' },
+  // evasion: diminishing returns (1 - 1/(1 + v)), capped at 97% evasion (v = 97/3)
+  { id: 'evasion', name: 'Tome of Evasion', icon: 1078, base: 0.05, stat: 'dodge', cap: 0.97 / 0.03, fmt: (v) => `${pct(evade(v))} evasion`, pick: (v, cur) => `evasion ${pct(evade(cur))} → ${pct(evade(cur + v))}`, note: 'Diminishing returns, maxes out at 97% evasion.' },
   { id: 'bulwark', name: 'Tome of Defense', icon: 1099, base: 5, stat: 'armor', fmt: (v) => `+${Math.round(v * 10) / 10} armor` },
   { id: 'greed', name: 'Tome of Greed', icon: 160, base: 0.1, stat: 'gold', fmt: (v) => `+${pct(v)} gold` },
   { id: 'multishot', name: 'Tome of Multishot', icon: 1134, base: 0.15, stat: 'projectiles', fmt: (v) => `+${Math.round(v * 100) / 100} projectiles`, note: 'Fractions give a chance to fire one more.' },
@@ -33,7 +36,7 @@ export const TOMES = [
   { id: 'skies', name: 'Tome of the Skies', icon: 1144, base: 0.2, stat: 'jumps', fmt: (v) => `+${Math.round(v * 100) / 100} jumps`, note: 'Every full 1.0 is one more jump.' },
   { id: 'fortune', name: 'Tome of Fortune', icon: 114, base: 0.07, stat: 'luck', fmt: (v) => `+${Math.round(v * 100) / 100} luck`, note: 'Better chest, Moai, item and tome/weapon roll odds.' },
   { id: 'wisdom', name: 'Tome of Wisdom', icon: 101, base: 0.08, stat: 'xp', fmt: (v) => `+${pct(v)} experience` },
-  { id: 'vampire', name: 'Tome of Blood', icon: 1064, base: 0.006, stat: 'lifesteal', fmt: (v) => `+${pct(v)} life steal`, note: 'Heals a share of the damage you deal.' },
+  { id: 'vampire', name: 'Tome of Blood', icon: 1064, base: 0.006, stat: 'lifesteal', cap: 0.3, fmt: (v) => `+${pct(Math.min(v, 0.3))} life steal`, pick: (v, cur) => `+${pct(Math.min(v, 0.3 - cur))} life steal (${pct(Math.min(0.3, cur + v))} of max 30%)`, note: 'Heals a share of the damage you deal. Maxes out at 30% life steal.' },
   { id: 'aegis', name: 'Tome of the Aegis', icon: 1043, base: 0.04, stat: 'shield', fmt: (v) => `+${pct(v)} max HP as shield` },
   { id: 'giant', name: 'Tome of the Giant', icon: 1047, base: 0.05, stat: 'area', fmt: (v) => `+${pct(v)} size` },
   { id: 'magnet', name: 'Tome of Attraction', icon: 117, base: 0.6, stat: 'pickup', fmt: (v) => `+${Math.round(v * 10) / 10}m pickup range` },
@@ -50,7 +53,7 @@ export function applyTomes(m, tomes) {
   for (const id in tomes) {
     const t = TOME_BY_ID[id];
     if (!t) continue;
-    const v = tomes[id].value;
+    const v = t.cap !== undefined ? Math.min(tomes[id].value, t.cap) : tomes[id].value;
     switch (t.stat) {
       case 'damage': m.damage += v; break;
       case 'crit': m.crit += v; break;
