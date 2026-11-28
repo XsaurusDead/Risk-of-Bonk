@@ -113,7 +113,8 @@ export function spawnEnemy(id, pos, opts = {}) {
     id, def, isBoss: !!opts.boss, elite, eliteId: opts.elite || null,
     pos: new THREE.Vector3(pos.x, 0, pos.z), vy: 0, knock: new THREE.Vector3(), yaw: Math.random() * 6.28,
     maxHp: def.hp * hpMult, hp: def.hp * hpMult, dmg: def.dmg * dmgMult,
-    speed: def.speed * (elite ? 1.1 : 1), radius: def.radius, height: def.height, scale,
+    // later stages: faster enemies too (+6% per stage cleared, up to +30%)
+    speed: def.speed * (elite ? 1.1 : 1) * (opts.boss ? 1 : 1 + Math.min(0.3, 0.06 * (run.stagesCleared || 0))), radius: def.radius, height: def.height, scale,
     mass: opts.boss ? 99 : Math.max(1, def.radius * def.radius * (elite ? 1.6 : 1)),
     flying: def.ai === 'flyer' || def.ai === 'swooper' || !!def.flying, hover: def.hover || 0,
     ai: def.ai, state: 'chase', t: 0, atkCd: rand(0.5, 2), aux: 0, auxDir: new THREE.Vector3(),

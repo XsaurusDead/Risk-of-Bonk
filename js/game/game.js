@@ -464,7 +464,8 @@ export const Game = {
     // time, so a good build really feels strong). Overtime keeps the old, much harsher curve.
     // the Tome of Chaos (and anything else that adds `difficulty`) turns everything up by its %
     run.diffBonus = G.player?.stats.difficulty || 0;
-    run.diff = Math.pow(1.06, minutes) * Math.pow(1.35, run.stagesCleared) * (1 + run.diffBonus);
+    // every stage cleared makes the next one MUCH harder (x1.5 per stage, was x1.35)
+    run.diff = Math.pow(1.06, minutes) * Math.pow(1.5, run.stagesCleared) * (1 + run.diffBonus);
     run.diffHard = Math.pow(1.055, minutes) * Math.pow(1.3, run.stagesCleared);
     // Enemies keep up with YOU: their health follows your damage per second, their damage
     // follows how much punishment you can take (HP, armor, shield). Updated twice a second.
@@ -483,12 +484,14 @@ export const Game = {
       }
       const dps = Math.max(formula, Math.min(run.dpsAvg || 0, formula * 3));
       run.playerDps = dps;
-      // only a gentle nudge from your build (strong builds should feel strong)...
-      // later stages follow very strong builds a bit more closely (no endless snowball)
-      run.hpScale = Math.pow(Math.max(1, dps / 150), Math.min(0.72, 0.45 + 0.035 * run.stagesCleared));
+      // a gentle nudge from your build on stage 1 (strong builds should feel strong), but every
+      // later stage follows your build much more closely: even a great item / weapon combo
+      // has to fight for every stage (HP exponent 0.45 -> 0.75, damage exponent 0.4 -> 0.6)
+      const sc = run.stagesCleared;
+      run.hpScale = Math.pow(Math.max(1, dps / 150), Math.min(0.75, 0.45 + 0.06 * sc));
       const ehp = s.maxHp * (1 + Math.max(0, s.armor) / 100) + (s.maxShield || 0);
       run.playerEhp = ehp;
-      run.dmgScale = Math.pow(Math.max(1, ehp / 250), 0.4);
+      run.dmgScale = Math.pow(Math.max(1, ehp / 250), Math.min(0.6, 0.4 + 0.04 * sc));
       // ...except in overtime, which still hunts you down whatever you built
       run.hpScaleHard = Math.pow(Math.max(1, dps / 50), 0.75);
       run.dmgScaleHard = Math.pow(Math.max(1, ehp / 110), 0.7);

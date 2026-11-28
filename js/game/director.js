@@ -119,7 +119,7 @@ export class Director {
 
     // --- steady trickle: target population grows each minute
     // more enemies the harder it gets: time, stages, loops and the difficulty bonus all count
-    const target = Math.min(this.cap, Math.round((4 + min * 9 + run.stagesCleared * 6 + run.loop * 12) * this.spawnMult));
+    const target = Math.min(this.cap, Math.round((4 + min * 9 + run.stagesCleared * 14 + run.loop * 12) * this.spawnMult));
     this.target = target;
     this.trickleT -= dt;
     if (this.trickleT <= 0) {
@@ -264,7 +264,7 @@ export class Director {
     const center = o.far ? this.spawnCenter(16, 30, flyer) : this.spawnCenter(13, 24, flyer);
     if (!center) return;
     // elites are rare: ~2.5% of spawns at the start, slowly rising to 12% (+6% in overtime)
-    const eliteChance = Math.min(0.12, 0.025 + (run.diff - 1) * 0.02) + (this.t > STAGE_TIME ? 0.06 : 0);
+    const eliteChance = Math.min(0.12 + run.stagesCleared * 0.04, 0.025 + (run.diff - 1) * 0.02 + run.stagesCleared * 0.02) + (this.t > STAGE_TIME ? 0.06 : 0);
     for (let i = 0; i < count; i++) {
       const elite = Math.random() < (o.elite ? eliteChance * 2 : eliteChance) ? pick(Object.keys(ELITES)) : null;
       spawnEnemy(id, this.jitter(center, 4), { elite, otMult: o.otMult || this.otMult });
