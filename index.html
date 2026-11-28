@@ -271,10 +271,19 @@
     </div>
 
     <div id="screen-levelup" class="screen dim hidden">
+      <div class="lu-bg"><div class="lu-rays"></div></div>
       <div class="levelup-wrap">
-        <h2 class="glow">LEVEL UP! <span id="lvl-num"></span></h2>
-        <p class="sub">Choose an upgrade</p>
+        <div class="lu-head">
+          <div class="lu-glyphs"><i></i><i></i><i></i></div>
+          <div class="lu-title">
+            <div class="lu-badge"><span>LV</span><b id="lvl-num"></b></div>
+            <h2 class="lu-h">LEVEL UP!</h2>
+            <p class="lu-sub" id="lu-sub">Choose an upgrade</p>
+          </div>
+          <div class="lu-glyphs"><i></i><i></i><i></i></div>
+        </div>
         <div id="levelup-cards"></div>
+        <div id="lu-build"></div>
       </div>
     </div>
 

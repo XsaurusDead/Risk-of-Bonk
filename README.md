@@ -62,6 +62,7 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
 - **Power-ups (very rare enemy drops: 0.08% Magnet / 0.05% Time Warp per kill, elites ×3, mini-bosses 30%, bosses always):** **Magnet** — 15 s of pulling all gold and XP from the entire map (everything on the map starts flying at you the moment you pick it up and arrives within ~1.5 s);
   **Time Warp** — 15 s of slow motion for enemies, their shots and their attacks (35% speed). The stage clock, spawns, you and your
   burns/poisons keep running at full speed. Active power-ups show as chips with a countdown under the objective.
+- **Level up:** a full-screen card pick: rotating light rays and animated golden rune pillars around a LEVEL UP! title with your level medallion (plus how many level-ups are still waiting, and a GOLDEN PILLAR note for legendary-only picks). Three tall cards fly in one after another: type ribbon (Tome / Weapon / New Weapon), rarity, the icon in a glowing medallion (spinning rays from Epic up), name, a level badge (Lv 3 → 4, or the free slot a new one takes) and the effect; Legendary cards get a shimmering animated border and drifting sparks. Below, YOUR BUILD shows every weapon and tome with its level — hovering a card lights up the slot it would upgrade. Keys 1-3, click or tap.
 - **Minimap:** top right, square (220 px, ~240 m across), rotates with your camera and shows the portal (and the red portal), all chests by tier, shrines, pillars, Moai, jump pads and caves (no enemies). Click it or press **M** for the full map. Under it, the **last 8 items you picked up** (newest first, stack counts, the newest pops in); every item is listed in the pause menu.
 
 - **Stages:** Verdant Meadows → Scorched Dunes → Frostfang Peaks → Fungal Hollow → Molten Caldera → Void Sanctum → **Celestial Throne** (final). Each stage has its own terrain, palette, hazards (water / toxic sludge / lava / void / starlight) and enemy roster.
@@ -151,7 +152,7 @@ To add a track: upload it to the right folder and add its path to the matching l
 
 ## Character models
 
-Every survivor except Rook uses a 3D model from the uploaded packs. The raw uploads stay in `assets/models/`;
+Every survivor uses a 3D model: most come from the uploaded packs, and **Rook was modelled for this game in Blender** (`tools/blender/rook.py` builds him from scratch with `bpy` — boonie hat, goggles, shemagh, plate carrier with mag pouches and grenades, backpack with bedroll and grapple coil, cargo pants, boots and a suppressed scoped sniper rifle; an 18-bone rig in a rifle-ready rest pose and six clips: idle, run, jump, fall, attack (recoil) and land; run `blender --background --python tools/blender/rook.py -- assets/models/game/rook.glb` or a `bpy` Python to rebuild it). The raw uploads stay in `assets/models/`;
 the game loads optimised copies from `assets/models/game/` (converted with Blender: textures ≤512 px, heavy meshes reduced,
 only the needed animations kept). A model is downloaded when you pick that survivor, not at start-up.
 
@@ -168,7 +169,7 @@ only the needed animations kept). A model is downloaded when you pick that survi
 | Bulwark | Heavy radiation suit (Radiation Workers PSX pack) | idle / run / jump clips |
 | Nyx | PS1 horror killer (machete) | toy-style |
 | Sol | Dead Oath Hunter (PSX bounty hunter) | idle / run / attack clips |
-| Rook | built-in block model | — |
+| Rook | `rook.glb` — made in Blender for the game (`tools/blender/rook.py`) | idle, run, jump, fall, attack, land |
 | Vex | Light hazmat suit (Radiation Workers PSX pack) | idle / run / jump clips |
 | Echo | Vald (suit & sunglasses) | toy-style |
 | Grizzle | Dog | idle (tail wag) / run / bark clips |

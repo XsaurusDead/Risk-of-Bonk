@@ -903,11 +903,55 @@ export const UI = {
   },
 
   showLevelUp(choices, level) {
+    const p = G.player;
     $('#lvl-num').textContent = level;
-    const keys = Input.device === 'pad' ? ['A', 'A', 'A'] : ['1', '2', '3'];
-    $('#levelup-cards').innerHTML = choices.map((c, i) => `<button class="up-card" data-i="${i}" style="--c:${RARITY[c.rarity].color}">
-      <div class="ic">${c.icon}</div><div><div class="rr">${RARITY[c.rarity].name}</div><div class="nm">${c.name}</div>${c.tag ? `<div class="up-tag ${c.kind}">${c.tag}</div>` : ''}<div class="tx">${c.text}</div></div><div class="key">[${keys[i]}]</div></button>`).join('');
-    $$('#levelup-cards .up-card').forEach((b) => b.addEventListener('click', () => Game.chooseUpgrade(+b.dataset.i)));
+    const more = Math.max(0, (p.pendingLevelUps || 1) - 1);
+    const golden = (p.pendingGolden || 0) > 0;
+    $('#lu-sub').innerHTML = (golden ? '<span class="lu-gold">GOLDEN PILLAR · legendary choices</span> · ' : '') + 'Choose one upgrade' + (more ? ` · <b>${more}</b> more waiting` : '');
+    $('#screen-levelup').classList.toggle('golden', golden);
+    const keys = Input.device === 'pad' ? ['A', 'A', 'A'] : Input.device === 'touch' ? ['', '', ''] : ['1', '2', '3'];
+    const kindName = { tome: 'TOME', weapon: 'WEAPON', newWeapon: 'NEW WEAPON' };
+    $('#levelup-cards').innerHTML = choices.map((c, i) => {
+      const r = RARITY[c.rarity];
+      const lv = /Lv (\d+) → (\d+)/.exec(c.tag || '');
+      const slot = /(\d+)\/(\d+)/.exec(c.tag || '');
+      const level = lv
+        ? `<div class="lu-lv">Lv <b>${lv[1]}</b><i>➜</i><b class="up">${lv[2]}</b></div>`
+        : `<div class="lu-lv new">${c.kind === 'newWeapon' ? '' : 'NEW · '}${slot ? `slot ${slot[1]}/${slot[2]}` : 'NEW'}</div>`;
+      const target = c.kind === 'tome' ? 't:' + c.id : c.kind === 'weapon' ? 'w:' + c.slot : 'w:new';
+      return `<button class="lu-card r-${c.rarity} k-${c.kind}" data-i="${i}" data-target="${target}" style="--c:${r.color};--d:${i * 110}ms">
+        <span class="lu-shine"></span>
+        <div class="lu-top"><span class="lu-kind">${kindName[c.kind] || 'UPGRADE'}</span><span class="lu-rar">${r.name}</span></div>
+        <div class="lu-medal"><span class="lu-mrays"></span><span class="lu-ic">${c.icon}</span></div>
+        <div class="lu-name">${esc(c.name)}</div>
+        ${level}
+        <div class="lu-text${c.kind === 'newWeapon' ? ' long' : ''}">${c.text}</div>
+        ${keys[i] ? `<div class="lu-key">${keys[i]}</div>` : ''}
+      </button>`;
+    }).join('');
+    // your build: weapons (gold) | tomes (blue); the slot a card would upgrade lights up
+    const wl = p.weaponOrder.map((id) => {
+      const def = WEAPONS[id];
+      return `<div class="lu-slot weapon" data-key="w:${id}" title="${esc(def ? def.name : p.char.primary.name)}">${def ? icon(def.icon) : p.char.primary.icon}<b>${p.weapons[id].level}</b></div>`;
+    });
+    for (let k = p.weaponOrder.length; k < WEAPON_SLOTS; k++) wl.push(`<div class="lu-slot weapon empty"${k === p.weaponOrder.length ? ' data-key="w:new"' : ''}></div>`);
+    const tids = Object.keys(p.tomes);
+    const tl = tids.map((id) => `<div class="lu-slot" data-key="t:${id}" title="${esc(TOME_BY_ID[id].name)}">${icon(TOME_BY_ID[id].icon)}<b>${p.tomes[id].level}</b></div>`);
+    for (let k = tids.length; k < TOME_SLOTS; k++) tl.push(`<div class="lu-slot empty"${k === tids.length ? ' data-key="t:new"' : ''}></div>`);
+    $('#lu-build').innerHTML = `<span class="lu-build-l">YOUR BUILD</span><div class="lu-row">${wl.join('')}</div><span class="lu-sep"></span><div class="lu-row">${tl.join('')}</div>`;
+    $$('#levelup-cards .lu-card').forEach((b) => {
+      b.addEventListener('click', () => Game.chooseUpgrade(+b.dataset.i));
+      const t = b.dataset.target;
+      const key = t.startsWith('t:') && !p.tomes[t.slice(2)] ? 't:new' : t;
+      const mark = (on) => {
+        const s = document.querySelector(`#lu-build .lu-slot[data-key="${key}"]`);
+        if (s) s.classList.toggle('target', on);
+      };
+      b.addEventListener('mouseenter', () => mark(true));
+      b.addEventListener('mouseleave', () => mark(false));
+      b.addEventListener('focus', () => mark(true));
+      b.addEventListener('blur', () => mark(false));
+    });
     this.showScreen('levelup');
     this.levelOpenT = performance.now();
   },

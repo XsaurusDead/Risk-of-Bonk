@@ -33,6 +33,8 @@ export const CHAR_MODELS = {
   bulwark: { url: D + 'heavy.glb', height: 2.45, anims: { idle: 'idle', run: 'run', jump: 'jump' }, inPlace: true },
   nyx: { url: D + 'killer.glb', height: 2.3, fix: { y: -Math.PI / 2 }, toy: true },
   sol: { url: D + 'hunter.glb', height: 2.3, anims: { idle: 'idle', run: 'run', attack: 'attack' }, inPlace: true },
+  // Rook: modelled for the game in Blender (scratchpad script rook.py): rigged, 6 clips
+  rook: { url: D + 'rook.glb', height: 2.3, anims: { idle: 'idle', run: 'run', jump: 'jump', fall: 'fall', attack: 'attack', land: 'land' } },
   vex: { url: D + 'hazmat.glb', height: 2.25, anims: { idle: 'idle', run: 'run', jump: 'jump' }, inPlace: true },
   echo: { url: D + 'vald.glb', height: 2.3, toy: true },
   grizzle: { url: D + 'dog.glb', height: 1.6, fix: { y: Math.PI }, anims: { idle: 'Dog1_Idle_Tail_Wag', run: 'Dog1_Run', attack: 'Dog1_Bark' } },
