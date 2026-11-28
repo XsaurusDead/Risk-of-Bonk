@@ -73,7 +73,7 @@ class Creature:
     def _fin(self, vs, bone, color, glow=False, bevel=0.0):
         vs = list(vs)
         if bevel > 0:
-            res = bmesh.ops.bevel(self.bm, geom=list({e for v in vs for e in v.link_edges}), offset=bevel, segments=1, affect='EDGES', clamp_overlap=True)
+            res = bmesh.ops.bevel(self.bm, geom=list({e for v in vs for e in v.link_edges}), offset=bevel, segments=3, profile=0.55, affect='EDGES', clamp_overlap=True)
             vs = [v for v in vs if v.is_valid] + list(res['verts'])
         c = lrgb(color if not glow else self.glowcol)
         faces = set()
@@ -91,9 +91,12 @@ class Creature:
         if rot is not None:
             M = (rot if isinstance(rot, Quaternion) else Euler(rot).to_quaternion()).to_matrix().to_4x4() @ M
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ M, verts=r['verts'])
+        if not bevel and min(s) > 0.05:
+            bevel = min(s) * 0.26  # polish: soft, rounded blocks instead of hard boxes
         self._fin(r['verts'], bone, color, glow, bevel)
 
     def cyl(self, a, b, r1, bone, color, r2=None, seg=8, glow=False):
+        seg = seg if seg < 7 else int(round(seg * 1.4))  # polish: rounder (facets below 7 are on purpose)
         a, b = Vector(a), Vector(b)
         d = b - a
         res = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r1, radius2=r1 if r2 is None else r2, depth=max(d.length, 1e-4))
@@ -105,12 +108,15 @@ class Creature:
         self.cyl(a, b, r, bone, color, 0.0, seg, glow)
 
     def sphere(self, c, r, bone, color, s=(1, 1, 1), seg=10, rings=7, glow=False):
+        seg, rings = int(round(seg * 1.5)), int(round(rings * 1.4))
+        if r * max(s) > 0.45:  # big round bodies: smooth silhouette
+            seg, rings = max(seg, 24), max(rings, 14)
         res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=rings, radius=r)
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Diagonal((s[0], s[1], s[2], 1)), verts=res['verts'])
         self._fin(res['verts'], bone, color, glow)
 
     def ico(self, c, r, bone, color, s=(1, 1, 1), glow=False, sub=1):
-        res = bmesh.ops.create_icosphere(self.bm, subdivisions=sub, radius=r)
+        res = bmesh.ops.create_icosphere(self.bm, subdivisions=sub + 1, radius=r)
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Diagonal((s[0], s[1], s[2], 1)), verts=res['verts'])
         self._fin(res['verts'], bone, color, glow)
 
@@ -129,8 +135,8 @@ class Creature:
         self.bm.free()
         for m in self.mats:
             mesh.materials.append(m)
-        for p in mesh.polygons:
-            p.use_smooth = False
+        mesh.shade_smooth()
+        mesh.set_sharp_from_angle(angle=math.radians(50))
         if mesh.color_attributes:
             # make 'Col' both the active and the render colour attribute (exported as COLOR_0)
             mesh.color_attributes.active_color_index = 0

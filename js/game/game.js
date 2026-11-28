@@ -19,6 +19,7 @@ import { initFx, updateFx, updateHpBars, updateBlobShadows, clearFx, particles, 
 import { initPickups, updatePickups, clearPickups, dropItem, rollRarity, rollItem, dropCoins, collectAll, activatePower } from './pickups.js';
 import { updateMinions, clearMinions } from './minions.js';
 import { windUniform } from './models.js';
+import { buildSkyDecor } from './envmodels.js';
 import { buildCharacter, loadCharModel, hasCharModel, placeholderModel } from './charmodels.js';
 import { loadEnemyModel } from './enemymodels.js';
 import { loadVoxModel } from './voxelsprites.js';
@@ -82,7 +83,7 @@ export const Game = {
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
         top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, ground: { value: new THREE.Color() },
-        sunDir: { value: this.sunOffset.clone().normalize() }, sunCol: { value: new THREE.Color() },
+        sunDir: { value: this.sunOffset.clone().normalize() }, sunCol: { value: new THREE.Color() }, uDisc: { value: 1 },
       },
       vertexShader: `varying vec3 vDir;
         void main() {
@@ -91,14 +92,14 @@ export const Game = {
           gl_Position = projectionMatrix * p;
           gl_Position.z = gl_Position.w; // always at the far plane
         }`,
-      fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 ground; uniform vec3 sunDir; uniform vec3 sunCol;
+      fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 ground; uniform vec3 sunDir; uniform vec3 sunCol; uniform float uDisc;
         varying vec3 vDir;
         void main() {
           vec3 d = normalize(vDir);
           float h = d.y;
           vec3 c = h > 0.0 ? mix(horizon, top, pow(clamp(h, 0.0, 1.0), 0.55)) : mix(horizon, ground, clamp(-h * 4.0, 0.0, 1.0));
           float s = max(dot(d, normalize(sunDir)), 0.0);
-          c += sunCol * (pow(s, 900.0) * 2.5 + pow(s, 24.0) * 0.25 + pow(s, 4.0) * 0.06);
+          c += sunCol * (pow(s, 900.0) * 2.5 * uDisc + pow(s, 24.0) * 0.25 + pow(s, 4.0) * 0.06);
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -108,6 +109,15 @@ export const Game = {
     this.sky.frustumCulled = false;
     this.sky.renderOrder = -10;
     G.scene.add(this.sky);
+    this.skyDecor = null;
+  },
+
+  /** Blender sky decoration (sun / moon / stars / clouds / planet), created once env models are in. */
+  ensureSkyDecor() {
+    if (this.skyDecor !== null) return this.skyDecor;
+    this.skyDecor = buildSkyDecor() || false;
+    if (this.skyDecor) this.sky.add(this.skyDecor.group);
+    return this.skyDecor;
   },
 
   applyStageLook(stage) {
@@ -117,6 +127,9 @@ export const Game = {
     u.top.value.set(stage.sky).lerp(new THREE.Color(0x0a1a4a), 0.18);
     u.ground.value.copy(horizon).multiplyScalar(0.8);
     u.sunCol.value.set(stage.sun);
+    const deco = this.ensureSkyDecor();
+    // with a modelled sun / moon on the sky the shader only adds the soft glow around it
+    u.uDisc.value = deco && deco.apply(stage, this.sunOffset) ? 0 : 1;
     G.scene.background = null;
     G.scene.fog.color.set(stage.fog);
     G.scene.fog.near = 30;
@@ -204,6 +217,7 @@ export const Game = {
     this.sun.position.copy(this.sunOffset);
     this.sun.target.position.set(0, 0, 0);
     this.sky.position.copy(G.camera.position);
+    if (this.skyDecor) this.skyDecor.update(dt, G.camera.position);
     updateFx(dt);
     updateGlyphs(dt);
   },
@@ -575,6 +589,7 @@ export const Game = {
     this.sun.position.copy(p.pos).add(this.sunOffset);
     this.sun.target.position.copy(p.pos);
     this.sky.position.copy(G.camera.position);
+    if (this.skyDecor) this.skyDecor.update(dt, G.camera.position);
     windUniform.value += dt;
     updateBlobShadows();
 

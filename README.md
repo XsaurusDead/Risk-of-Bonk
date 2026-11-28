@@ -238,6 +238,34 @@ statue and jump pads (`assets/models/game/props/*.glb`), each with a looping ani
 The character select screen never shows a placeholder block figure: while a survivor's model is still downloading a small
 spinning ring in their colour stands in, and every survivor model is fetched in the background right after start-up.
 
+All Blender models (survivors, weapons, enemies, props) are smooth shaded: rounder cylinders and spheres, softly bevelled
+blocks and welded rings, with only edges sharper than ~40–50° kept crisp (cut stone, crystal facets, armour plates).
+
+### Environment, sky and item beams (made in Blender)
+
+`tools/blender/env.py` builds the world dressing (`assets/models/game/env/`):
+
+- **Rocks and stone** (`env.glb`): boulders, mossy rocks, snow-capped rocks, rock clusters, half-buried stone slabs,
+  pebbles, stacked cliff rocks, banded sandstone hoodoos, basalt columns, magma rocks with glowing cracks, obsidian
+  shards, light / void / ice crystal clusters and floating islands with grassy tops and dangling roots. Rocks are chopped
+  noise spheres (flat cut faces, smooth elsewhere) and get the stage's rock texture as a detail layer in the game.
+- **Plants and ground cover** (`env.glb`): grass tufts, flower patches in three colour sets, ferns, bushes (one in bloom),
+  reeds with cattails (they only grow along the water's edge), toadstools, giant glowing mushrooms, glow-cap clusters,
+  saguaro / barrel / prickly-pear cacti, dead shrubs, a half-buried ribcage with a horned skull, void tendrils, star lilies
+  and moss patches. Leaves and grass sway in the wind.
+- **Sky** (`sky.glb`): a sun with a soft halo and slowly turning rays, a cratered moon with its glow, a twinkling star
+  field, puffy clouds drifting around the horizon and a ringed planet. Each stage picks what hangs in its sky
+  (`skyfx` in `js/data/stages.js`): sunny meadows and dunes with clouds, the peaks under a pale sun and lots of clouds,
+  the hollow under a violet moon and stars, a red ember sun behind smoke over the caldera, the void with its moon,
+  stars and planet, the throne under a small sun, stars and the planet, and a red moon over the Red Market.
+- **Item beams** (`lootbeam.glb`): every dropped item stands in a column of light in its rarity colour that flows upward;
+  the rarer the item, the taller the beam (common ~3.5 m up to legendary 18 m), from rare up with a rotating rune circle
+  on the ground and from epic up with two spiral ribbons winding up the beam.
+
+Everything is vertex coloured, mostly neutral so each stage tints it, and drawn with GPU instancing in map sections like
+the nature pack (`js/game/envmodels.js`, `buildModelDecor` in `js/game/world.js`). Which models a stage uses is in its
+`decor` list (`models: ['B_…']`); without the files the stage falls back to its procedural decoration.
+
 ## Sound effects
 
 35 sound effects picked from the uploaded **400 Sounds Pack** and **96 Extra SFX** (raw packs in `assets/music/Sound effects/`)
@@ -271,12 +299,13 @@ swap an icon (the numbers are the file names).
 
 ## 3D models (asset packs)
 
-Trees, pines, dead and twisted trees, rocks, bushes, flowers, ferns, clover, mushrooms and pebbles come from the
-**Stylized Nature MegaKit by Quaternius** (CC0, `assets/packs/stylized-nature/`).
-The game loads optimised copies from `assets/packs/stylized-nature/web/` (38 models, textures downscaled to 512px, ~13 MB total)
+Trees (broadleaf, pines, dead and twisted trees), the cave rocks and the giant shelf mushrooms come from the
+**Stylized Nature MegaKit by Quaternius** (CC0, `assets/packs/stylized-nature/`); everything else on the ground is the
+Blender environment set above.
+The game loads optimised copies from `assets/packs/stylized-nature/web/` (textures downscaled to 512px)
 while the loading screen is shown; the original upload stays untouched next to it.
 
-- Every stage maps its own models: Meadows gets broadleaf trees, rocks, bushes, flowers, ferns and pebbles; Dunes gets bleached dead trees and desert-textured rocks; Peaks gets pines; Hollow gets giant shelf mushrooms and twisted trees; Caldera gets charred dead trees and dark rocks; Void and the Throne get tinted twisted trees and flowers.
+- Every stage maps its own trees: Meadows gets broadleaf trees, Dunes bleached dead trees, Peaks pines, Hollow giant shelf mushrooms and twisted trees, Caldera charred dead trees, Void and the Throne tinted twisted trees.
 - Models are drawn with GPU instancing and bucketed into map sections: trees and rocks in sections beyond the fog, and small ground cover more than ~55 m away, aren't drawn at all. Phones use fewer variants and about half as many models.
 - If a model fails to load, the stage falls back to the built-in procedural decoration.
 - Which models a stage uses lives in the `decor` lists in `js/data/stages.js` (`models: [...]`); the loading and material set-up is in `js/game/assets.js`.

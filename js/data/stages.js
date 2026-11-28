@@ -2,11 +2,14 @@ const TREES = [1, 2, 3, 4, 5].map((i) => 'CommonTree_' + i);
 const PINES = [1, 2, 3, 4, 5].map((i) => 'Pine_' + i);
 const DEAD = [1, 2, 3, 4, 5].map((i) => 'DeadTree_' + i);
 const TWISTED = [1, 2, 3, 4, 5].map((i) => 'TwistedTree_' + i);
-const ROCKS = ['Rock_Medium_1', 'Rock_Medium_2', 'Rock_Medium_3'];
-const PEBBLES = ['Pebble_Round_1', 'Pebble_Round_2', 'Pebble_Square_3'];
+// Blender environment set (tools/blender/env.py): rocks, plants, ground cover
+const GRASS = ['B_Grass_1', 'B_Grass_2', 'B_Grass_3'];
+const B_PEBBLES = ['B_Pebbles_1', 'B_Pebbles_2'];
 
-// Stage definitions. Decor entries with `models` use the Stylized Nature
-// MegaKit (Quaternius, CC0); `type` is the procedural fallback. Stages are played in order and loop forever afterwards
+// Stage definitions. Decor entries with `models` use the Blender environment set (B_*, made in
+// tools/blender/env.py) or the Stylized Nature MegaKit (Quaternius, CC0); `type` is the procedural
+// fallback. `water`: only along the shore, `float: [min, max]`: hovering that high above the ground.
+// `skyfx`: what hangs in the sky (sun / moon size, star brightness, number of clouds, planet). Stages are played in order and loop forever afterwards
 // (each loop makes everything harder via the difficulty curve).
 
 export const STAGES = [
@@ -20,15 +23,19 @@ export const STAGES = [
     liquid: { level: -3.2, color: 0x3fa9ff, opacity: 0.75, emissive: 0x0a2a55, dps: 0, slow: 0.25 },
     decor: [
       { type: 'tree', models: TREES, count: 75, collide: 0.55, scale: [0.85, 1.35] },
-      { type: 'rock', models: ROCKS, count: 40, collide: 1.2, scale: [0.7, 1.8], tilt: 0.3 },
-      { type: 'bush', models: ['Bush_Common', 'Bush_Common_Flowers'], proc: false, count: 90, collide: 0, scale: [0.9, 1.6] },
-      { type: 'fern', models: ['Fern_1', 'Plant_1_Big'], proc: false, count: 50, collide: 0, scale: [0.4, 0.7] },
-      { type: 'clover', models: ['Clover_1', 'Clover_2', 'Plant_1'], proc: false, count: 150, collide: 0, scale: [0.6, 1.0] },
-      { type: 'pebble', models: PEBBLES, proc: false, count: 120, collide: 0, scale: [1.5, 3] },
-      { type: 'grass', count: 1600, collide: 0, scale: [0.7, 1.4], tint: 0x5fae3f },
-      { type: 'flower', models: ['Flower_3_Group', 'Flower_4_Group'], count: 140, collide: 0, scale: [0.4, 0.65] },
+      { type: 'rock', models: ['B_Boulder_1', 'B_Boulder_2', 'B_MossRock_1', 'B_MossRock_2'], count: 40, collide: 1.1, scale: [0.9, 2.0], tilt: 0.2 },
+      { type: 'rock', models: ['B_RockCluster_1', 'B_RockCluster_2'], proc: false, count: 14, collide: 1.5, scale: [1.0, 1.8] },
+      { type: 'bush', models: ['B_Bush_1', 'B_Bush_2'], proc: false, count: 90, collide: 0, scale: [0.8, 1.4] },
+      { type: 'fern', models: ['B_Fern_1'], proc: false, count: 60, collide: 0, scale: [0.7, 1.1] },
+      { type: 'clover', models: ['B_Moss_1', 'B_Moss_2'], proc: false, count: 120, collide: 0, scale: [0.8, 1.8], tint: 0x6aa83a },
+      { type: 'pebble', models: ['B_Pebbles_1', 'B_Pebbles_2', 'B_Slab_1'], proc: false, count: 90, collide: 0, scale: [0.8, 1.6] },
+      { type: 'grass', models: GRASS, count: 2200, collide: 0, scale: [0.9, 1.7], tint: 0x6cbf45 },
+      { type: 'flower', models: ['B_Flowers_1', 'B_Flowers_2', 'B_Flowers_3'], count: 140, collide: 0, scale: [0.7, 1.1] },
+      { type: 'reeds', models: ['B_Reeds_1'], proc: false, water: true, count: 70, collide: 0, scale: [0.8, 1.3] },
+      { type: 'shroom', models: ['B_Mushrooms_1', 'B_Mushrooms_2'], proc: false, count: 40, collide: 0, scale: [0.8, 1.4] },
       { type: 'ruin_pillar', count: 18, collide: 1.0, scale: [0.8, 1.4] },
     ],
+    skyfx: { sun: 1, clouds: 16 },
     enemies: { slime: 5, goblin_archer: 3, wisp: 3, stone_golem: 1, pumpkin_creeper: 3, reef_lurker: 2, storm_cloud: 2 },
     boss: 'stone_colossus',
   },
@@ -41,14 +48,17 @@ export const STAGES = [
     structures: { ruins: [8, 11], caves: [1, 2] }, ruinTint: 0xd9b07a,
     liquid: null,
     decor: [
-      { type: 'cactus', count: 90, collide: 0.6, scale: [0.8, 1.6] },
-      { type: 'grass', count: 350, collide: 0, scale: [0.6, 1.1], tint: 0xc9a55a },
-      { type: 'bones', count: 30, collide: 0.8, scale: [0.8, 1.5] },
+      { type: 'cactus', models: ['B_Cactus_1', 'B_Cactus_2', 'B_Cactus_3'], count: 90, collide: 0.55, scale: [0.8, 1.5] },
+      { type: 'grass', models: ['B_Grass_1', 'B_Grass_2'], count: 320, collide: 0, scale: [0.6, 1.1], tint: 0xc9a55a },
+      { type: 'bones', models: ['B_Bones_1'], count: 25, collide: 0.8, scale: [0.9, 1.6], walk: false },
+      { type: 'shrub', models: ['B_DeadShrub_1', 'B_DeadShrub_2'], proc: false, count: 50, collide: 0, scale: [0.8, 1.4], tint: 0xd8c0a0 },
+      { type: 'pebble', models: B_PEBBLES, proc: false, count: 60, collide: 0, scale: [1, 2], tint: 0xe0b890 },
       { type: 'dead_tree', models: DEAD, count: 16, collide: 0.6, scale: [0.45, 0.75], tint: 0xd8c0a0 },
-      { type: 'rock', models: ROCKS, tex: 'desertRock', count: 45, collide: 1.3, scale: [0.9, 2.4], tilt: 0.3 },
-      { type: 'sandstone', count: 40, collide: 1.6, scale: [0.8, 2.2] },
+      { type: 'rock', models: ['B_Boulder_1', 'B_Boulder_3', 'B_RockCluster_1'], count: 45, collide: 1.2, scale: [0.9, 2.2], tint: 0xf0c89a, tilt: 0.2 },
+      { type: 'sandstone', models: ['B_Sandstone_1', 'B_Sandstone_2'], count: 40, collide: 0.95, scale: [1.2, 2.6] },
       { type: 'obelisk', count: 10, collide: 1.2, scale: [1, 1.6] },
     ],
+    skyfx: { sun: 1.3, clouds: 5, cloudTint: 0xfff0dc },
     enemies: { scarab: 5, dune_ram: 2, cactus_spitter: 3, sand_wurm: 2, bone_warrior: 4 },
     boss: 'scorpion_king',
   },
@@ -62,10 +72,12 @@ export const STAGES = [
     liquid: { level: -4, color: 0x9fdcff, opacity: 0.9, emissive: 0x1a3a55, dps: 0, slow: 0.4 },
     decor: [
       { type: 'pine', models: PINES, count: 120, collide: 0.55, scale: [0.9, 1.6] },
-      { type: 'grass', count: 300, collide: 0, scale: [0.5, 0.9], tint: 0x8aa38a },
-      { type: 'ice_spike', count: 50, collide: 0.9, scale: [0.7, 2.0] },
-      { type: 'rock', models: ROCKS, count: 35, collide: 1.2, scale: [0.8, 2.0], tint: 0xc8d4e4, tilt: 0.3 },
+      { type: 'grass', models: ['B_Grass_1', 'B_Grass_3'], count: 260, collide: 0, scale: [0.6, 1.0], tint: 0x8aa38a },
+      { type: 'ice_spike', models: ['B_IceCrystal_1', 'B_IceCrystal_2'], count: 50, collide: 0.75, scale: [0.8, 1.8] },
+      { type: 'rock', models: ['B_SnowRock_1', 'B_SnowRock_2', 'B_Cliff_1'], count: 45, collide: 1.15, scale: [0.9, 2.2], tilt: 0.2 },
+      { type: 'pebble', models: ['B_Pebbles_1'], proc: false, count: 50, collide: 0, scale: [1, 2], tint: 0xc8d4e4 },
     ],
+    skyfx: { sun: 0.85, clouds: 18, cloudTint: 0xeef2fa },
     enemies: { snow_slime: 4, ice_imp: 3, yeti: 1, frost_wisp: 3, frost_skeleton: 3, ice_lurker: 2, storm_cloud: 1 },
     boss: 'frost_titan',
     snow: true,
@@ -79,14 +91,17 @@ export const STAGES = [
     structures: { ruins: [4, 6], caves: [4, 5] }, ruinTint: 0x4a3a6a,
     liquid: { level: -2.5, color: 0x7aff3a, opacity: 0.85, emissive: 0x2a7a10, dps: 0.04, slow: 0.3, name: 'toxic sludge' },
     decor: [
-      { type: 'giant_mushroom', count: 70, collide: 1.0, scale: [0.8, 2.0] },
-      { type: 'glow_shroom', count: 200, collide: 0, scale: [0.6, 1.4] },
+      { type: 'giant_mushroom', models: ['B_GiantShroom_1', 'B_GiantShroom_2'], count: 60, collide: 0.6, scale: [0.8, 1.6] },
+      { type: 'glow_shroom', models: ['B_GlowShroom_1', 'B_GlowShroom_2'], count: 200, collide: 0, scale: [0.8, 1.6] },
+      { type: 'rock', models: ['B_MossRock_1', 'B_Boulder_2'], proc: false, count: 25, collide: 1.1, scale: [0.8, 1.8], tint: 0x8a80b0 },
       { type: 'shroom', models: ['Mushroom_Laetiporus', 'Mushroom_Common'], proc: false, count: 90, collide: 0, scale: [2.5, 5.5], tint: 0xd8b8ff },
       { type: 'twisted', models: TWISTED, proc: false, count: 12, collide: 0.7, scale: [0.4, 0.65], tint: 0xd0d8f0 },
-      { type: 'fern', models: ['Fern_1', 'Plant_1_Big'], proc: false, count: 70, collide: 0, scale: [0.45, 0.8], tint: 0x60c0b0 },
-      { type: 'grass', count: 700, collide: 0, scale: [0.6, 1.3], tint: 0x2a6a5a },
-      { type: 'crystal', count: 40, collide: 0.8, scale: [0.6, 1.6], tint: 0x2fffe0 },
+      { type: 'fern', models: ['B_Fern_1'], proc: false, count: 70, collide: 0, scale: [0.7, 1.1], tint: 0x60c0b0 },
+      { type: 'grass', models: GRASS, count: 900, collide: 0, scale: [0.7, 1.4], tint: 0x2a6a5a },
+      { type: 'crystal', models: ['B_Crystal_1', 'B_Crystal_2'], count: 40, collide: 0.7, scale: [0.7, 1.4], tint: 0x2fffe0 },
+      { type: 'reeds', models: ['B_Reeds_1'], proc: false, water: true, count: 50, collide: 0, scale: [0.8, 1.2], tint: 0x70a090 },
     ],
+    skyfx: { moon: 1, moonTint: 0xd8c8ff, stars: 1, clouds: 6, cloudTint: 0x3a2e5e },
     enemies: { sporeling: 4, shroom_shaman: 3, cave_bat: 3, glow_beetle: 2, pumpkin_creeper: 3, cave_lurker: 2 },
     boss: 'spore_mother',
   },
@@ -99,12 +114,14 @@ export const STAGES = [
     structures: { ruins: [5, 7], caves: [2, 3] }, ruinTint: 0x3a3034,
     liquid: { level: -1.8, color: 0xff5a1f, opacity: 1, emissive: 0xff3a0a, dps: 0.12, slow: 0.2, name: 'lava' },
     decor: [
-      { type: 'obsidian_spike', count: 70, collide: 0.9, scale: [0.8, 2.2] },
-      { type: 'lava_rock', count: 60, collide: 1.2, scale: [0.7, 1.8] },
+      { type: 'obsidian_spike', models: ['B_Obsidian_1', 'B_Obsidian_2'], count: 70, collide: 0.75, scale: [0.8, 1.8] },
+      { type: 'lava_rock', models: ['B_LavaRock_1', 'B_LavaRock_2', 'B_Basalt_1'], count: 60, collide: 1.05, scale: [0.8, 1.8] },
       { type: 'dead_tree', models: DEAD, count: 40, collide: 0.6, scale: [0.4, 0.7], tint: 0x4a3434 },
-      { type: 'rock', models: ROCKS, proc: false, count: 25, collide: 1.2, scale: [0.8, 2.0], tint: 0x5a4848, tilt: 0.4 },
-      { type: 'grass', count: 250, collide: 0, scale: [0.5, 0.9], tint: 0x3a2a22 },
+      { type: 'rock', models: ['B_Boulder_3', 'B_Boulder_4', 'B_Cliff_2'], proc: false, count: 25, collide: 1.15, scale: [0.8, 2.0], tint: 0x5a4848, tilt: 0.3 },
+      { type: 'grass', models: ['B_Grass_2'], count: 220, collide: 0, scale: [0.5, 0.9], tint: 0x3a2a22 },
+      { type: 'shrub', models: ['B_DeadShrub_1', 'B_DeadShrub_2'], proc: false, count: 40, collide: 0, scale: [0.8, 1.3], tint: 0x3a2a2a },
     ],
+    skyfx: { sun: 0.75, stars: 0.35, clouds: 12, cloudTint: 0x4a2018 },
     enemies: { magma_hound: 4, fire_imp: 3, obsidian_brute: 1, ember_wisp: 3, cursed_spirit: 3 },
     boss: 'inferno_drake',
     embers: true,
@@ -118,13 +135,15 @@ export const STAGES = [
     structures: { ruins: [5, 7], caves: [2, 3] }, ruinTint: 0x3a2a5a,
     liquid: { level: -2.6, color: 0x7a2aff, opacity: 0.9, emissive: 0x3a0a8a, dps: 0.08, slow: 0.3, name: 'void' },
     decor: [
-      { type: 'void_crystal', count: 70, collide: 0.9, scale: [0.8, 2.2] },
+      { type: 'void_crystal', models: ['B_VoidCrystal_1', 'B_VoidCrystal_2'], count: 70, collide: 0.75, scale: [0.8, 1.8] },
       { type: 'ruin_pillar', count: 30, collide: 1.0, scale: [1, 1.8], tint: 0x3a2a5a },
-      { type: 'floating_rock', count: 40, collide: 0, scale: [0.8, 2.5] },
+      { type: 'floating_rock', models: ['B_FloatRock_1', 'B_FloatRock_2'], count: 40, collide: 0, scale: [1.5, 3.5], float: [10, 30], tint: 0xb090d0 },
+      { type: 'rock', models: ['B_Cliff_1', 'B_Boulder_2'], proc: false, count: 20, collide: 1.15, scale: [0.9, 1.8], tint: 0x6a5a8a },
       { type: 'twisted', models: TWISTED, proc: false, count: 14, collide: 0.7, scale: [0.4, 0.65], tint: 0xf0b0ff },
-      { type: 'plant', models: ['Plant_1_Big', 'Fern_1'], proc: false, count: 60, collide: 0, scale: [0.4, 0.8], tint: 0xb080ff },
-      { type: 'grass', count: 500, collide: 0, scale: [0.6, 1.2], tint: 0x5a2a8a },
+      { type: 'plant', models: ['B_Tendril_1', 'B_Tendril_2'], proc: false, count: 70, collide: 0, scale: [0.8, 1.4] },
+      { type: 'grass', models: ['B_Grass_1', 'B_Grass_3'], count: 450, collide: 0, scale: [0.6, 1.2], tint: 0x5a2a8a },
     ],
+    skyfx: { moon: 1.2, moonTint: 0xe0b0ff, stars: 1, planet: true },
     enemies: { void_reaver: 3, eye_stalker: 3, null_shade: 3, void_bomber: 3, shadow_skeleton: 3, cursed_spirit: 1 },
     boss: 'void_herald',
   },
@@ -138,12 +157,14 @@ export const STAGES = [
     liquid: { level: -3.2, color: 0x6a5aff, opacity: 0.8, emissive: 0x2a1a8a, dps: 0.06, slow: 0.3, name: 'starlight' },
     decor: [
       { type: 'ruin_pillar', count: 45, collide: 1.0, scale: [1.1, 2.0], tint: 0xf2e6c0 },
-      { type: 'crystal', count: 40, collide: 0.8, scale: [0.8, 1.8], tint: 0xffd27a },
+      { type: 'crystal', models: ['B_Crystal_1', 'B_Crystal_2'], count: 40, collide: 0.7, scale: [0.8, 1.6], tint: 0xffd27a },
       { type: 'twisted', models: TWISTED, proc: false, count: 8, collide: 0.7, scale: [0.4, 0.6], tint: 0xfff0c8 },
-      { type: 'flower', models: ['Flower_3_Group', 'Flower_4_Group', 'Bush_Common_Flowers'], proc: false, count: 90, collide: 0, scale: [0.45, 0.8], tint: 0xfff4e0 },
-      { type: 'floating_rock', count: 35, collide: 0, scale: [1, 2.6] },
-      { type: 'grass', count: 400, collide: 0, scale: [0.5, 1.1], tint: 0xcfc6f0 },
+      { type: 'flower', models: ['B_StarLily_1', 'B_Flowers_2'], proc: false, count: 110, collide: 0, scale: [0.8, 1.3], tint: 0xfff4e0 },
+      { type: 'floating_rock', models: ['B_FloatRock_1', 'B_FloatRock_2'], count: 35, collide: 0, scale: [1.5, 3.5], float: [10, 30], tint: 0xf0e8ff },
+      { type: 'grass', models: GRASS, count: 380, collide: 0, scale: [0.5, 1.1], tint: 0xcfc6f0 },
+      { type: 'slab', models: ['B_Slab_1', 'B_Slab_2'], proc: false, count: 40, collide: 0, scale: [1, 2], tint: 0xf2e6c0 },
     ],
+    skyfx: { sun: 0.6, stars: 1, planet: true, clouds: 8, cloudTint: 0x8a7ac8 },
     enemies: { void_reaver: 2, obsidian_brute: 1, yeti: 1, eye_stalker: 2, null_shade: 2, magma_hound: 2, shadow_skeleton: 2, cursed_spirit: 1 },
     boss: 'apex_sovereign',
   },
@@ -155,6 +176,7 @@ export const STAGES = [
 export const SHOP_STAGE = {
   id: 'shop', name: 'The Red Market', subtitle: 'Time stands still. Spend wisely.', shop: true,
   sky: 0x3a0a18, fog: 0x2a0812, fogFar: 95,
+  skyfx: { moon: 1.3, moonTint: 0xff7a7a, stars: 0.6 },
   sun: 0xffb0a0, sunInt: 1.4, hemiSky: 0xff8a8a, hemiGround: 0x2a0a10, hemiInt: 1.0,
   ground: { low: 0x3a2228, mid: 0x4a2a30, high: 0x5a3238, slope: 0x3a1a20, peak: 0x5a2a30 },
   terrain: { amp: 0.4, freq: 0.02, octaves: 2, ridge: 0, edge: 0, bowl: true },

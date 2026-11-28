@@ -55,9 +55,14 @@ class Part:
         if rot is not None:
             M = rot.to_matrix().to_4x4() @ M
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ M, verts=r['verts'])
-        self._set(r['verts'], m)
+        vs = r['verts']
+        if min(s) > 0.02:
+            res = bmesh.ops.bevel(self.bm, geom=list({e for v in vs for e in v.link_edges}), offset=min(s) * 0.15, segments=2, profile=0.6, affect='EDGES', clamp_overlap=True)
+            vs = [v for v in vs if v.is_valid] + list(res['verts'])
+        self._set(vs, m)
 
     def cyl(self, a, b, r1, m, r2=None, seg=10):
+        seg = seg if seg < 7 else int(round(seg * 1.6))
         a, b = Vector(a), Vector(b)
         d = b - a
         res = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r1, radius2=r1 if r2 is None else r2, depth=max(d.length, 1e-4))
@@ -69,22 +74,39 @@ class Part:
         self.cyl(a, b, r, m, 0.0, seg)
 
     def sphere(self, c, r, m, s=(1, 1, 1), seg=10, rings=7):
+        seg, rings = int(round(seg * 1.7)), int(round(rings * 1.6))
         res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=rings, radius=r)
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Diagonal((s[0], s[1], s[2], 1)), verts=res['verts'])
         self._set(res['verts'], m)
 
     def ico(self, c, r, m, s=(1, 1, 1)):
-        res = bmesh.ops.create_icosphere(self.bm, subdivisions=1, radius=r)
+        res = bmesh.ops.create_icosphere(self.bm, subdivisions=2, radius=r)
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Diagonal((s[0], s[1], s[2], 1)), verts=res['verts'])
         self._set(res['verts'], m)
 
+
+    def _torus_mesh(self, c, R, r, seg, axis, arc, rseg=8):
+        """Welded torus (smooth shaded, no seams between segments)."""
+        c = Vector(c)
+        n = seg + (0 if arc >= 1.0 else 1)
+        rings = []
+        for i in range(n):
+            a = i / seg * math.pi * 2 * arc
+            if axis == 'Z':
+                ctr, rad, up = Vector((math.cos(a) * R, math.sin(a) * R, 0)), Vector((math.cos(a), math.sin(a), 0)), Vector((0, 0, 1))
+            else:
+                ctr, rad, up = Vector((math.cos(a) * R, 0, math.sin(a) * R)), Vector((math.cos(a), 0, math.sin(a))), Vector((0, -1, 0))
+            rings.append([self.bm.verts.new(c + ctr + (rad * math.cos(b) + up * math.sin(b)) * r) for b in [k / rseg * math.pi * 2 for k in range(rseg)]])
+        vs = [v for ring in rings for v in ring]
+        for i in range(n if arc >= 1.0 else n - 1):
+            r0, r1 = rings[i], rings[(i + 1) % n]
+            for k in range(rseg):
+                self.bm.faces.new((r0[k], r1[k], r1[(k + 1) % rseg], r0[(k + 1) % rseg]))
+        return vs
+
     def ring(self, c, r, thick, m, axis='Y', seg=16):
-        """A ring of small boxes (torus-like) around `axis`."""
-        for i in range(seg):
-            a0, a1 = i / seg * math.pi * 2, (i + 1) / seg * math.pi * 2
-            p0 = Vector((math.cos(a0) * r, 0, math.sin(a0) * r)) if axis == 'Y' else Vector((math.cos(a0) * r, math.sin(a0) * r, 0))
-            p1 = Vector((math.cos(a1) * r, 0, math.sin(a1) * r)) if axis == 'Y' else Vector((math.cos(a1) * r, math.sin(a1) * r, 0))
-            self.cyl(Vector(c) + p0, Vector(c) + p1, thick, m, seg=5)
+        """A smooth torus around `axis`."""
+        self._set(self._torus_mesh(c, r, thick, max(seg, 28), 'Y' if axis == 'Y' else 'Z', 1.0, 8), m)
 
     def done(self):
         me = bpy.data.meshes.new(self.name)
@@ -92,8 +114,8 @@ class Part:
         self.bm.free()
         for m in self.mats:
             me.materials.append(m)
-        for p in me.polygons:
-            p.use_smooth = False
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=math.radians(45))
         ob = bpy.data.objects.new(self.name, me)
         scene.collection.objects.link(ob)
         return ob

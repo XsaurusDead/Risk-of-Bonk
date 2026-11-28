@@ -8,6 +8,7 @@ import { particles, floatText } from './fx.js';
 import { sfx } from '../core/audio.js';
 import { weightedPick, RARITY, RARITY_ORDER } from '../core/util.js';
 import { createLootFx } from './lootfx.js';
+import { lootBeam } from './envmodels.js';
 import { ITEM_ICONS, iconSrc } from '../data/icons.js';
 
 // the item's pixel-art icon floats inside its loot glow
@@ -253,8 +254,14 @@ export function dropItem(pos, itemId) {
   fx.position.y = -1;
   fx.visible = false;
   group.add(fx, shell, orb);
-  // a tall faint beam so good loot can be spotted from far away
-  if (it.rarity !== 'common') {
+  // a light beam (made in Blender) so loot can be spotted from far away: taller and with
+  // spiral ribbons and a rune circle the rarer the item
+  const lb = lootBeam(it.rarity, col);
+  if (lb) {
+    lb.position.y = -1;
+    lb.visible = false;
+    group.add(lb);
+  } else if (it.rarity !== 'common') {
     const beamM = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending }));
     beamM.position.y = 7;
     group.add(beamM);
@@ -262,7 +269,7 @@ export function dropItem(pos, itemId) {
   group.position.copy(pos);
   G.scene.add(group);
   const a = Math.random() * Math.PI * 2;
-  const rec = { id: itemId, group, orb, shell, fx, pos: group.position, vel: new THREE.Vector3(Math.cos(a) * 3, 9, Math.sin(a) * 3), age: 0, grounded: false };
+  const rec = { id: itemId, group, orb, shell, fx, beam: lb, pos: group.position, vel: new THREE.Vector3(Math.cos(a) * 3, 9, Math.sin(a) * 3), age: 0, grounded: false };
   items.push(rec);
   return rec;
 }
@@ -344,6 +351,10 @@ export function updatePickups(dt) {
     if (it.fx) {
       it.fx.visible = it.grounded;
       if (it.grounded) it.fx.userData.tick(dt);
+      if (it.beam) {
+        it.beam.visible = it.grounded;
+        if (it.grounded) it.beam.userData.tick(dt);
+      }
     }
     if (!it.grounded) {
       it.vel.y -= 20 * dt;

@@ -203,7 +203,7 @@ class Builder:
         vs = list(vs)
         if bevel > 0:
             edges = list({e for v in vs for e in v.link_edges})
-            res = bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=1, affect='EDGES', clamp_overlap=True)
+            res = bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=2 if bevel >= 0.012 else 1, profile=0.6, affect='EDGES', clamp_overlap=True)
             vs = [v for v in vs if v.is_valid] + list(res.get('verts', []))
         faces = set()
         for v in vs:
@@ -222,6 +222,7 @@ class Builder:
         return self._finish(r['verts'], bone, material, bevel)
 
     def cyl(self, a, b, r1, bone, material, r2=None, seg=10, cap=True):
+        seg = seg if seg < 7 else int(round(seg * 1.6))  # polish: rounder (facets below 7 are on purpose)
         a, b = Vector(a), Vector(b)
         d = b - a
         res = bmesh.ops.create_cone(self.bm, cap_ends=cap, cap_tris=False, segments=seg, radius1=r1, radius2=r1 if r2 is None else r2, depth=max(d.length, 1e-4))
@@ -230,6 +231,7 @@ class Builder:
         return self._finish(res['verts'], bone, material)
 
     def sphere(self, c, r, bone, material, s=(1, 1, 1), seg=10, rings=7):
+        seg, rings = int(round(seg * 1.7)), int(round(rings * 1.6))
         res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=rings, radius=r)
         bmesh.ops.transform(self.bm, matrix=Matrix.Translation(Vector(c)) @ Matrix.Diagonal((s[0], s[1], s[2], 1)), verts=res['verts'])
         return self._finish(res['verts'], bone, material)
@@ -693,8 +695,9 @@ class Builder:
         self.bm.free()
         for m in self.mats:
             mesh.materials.append(m)
-        for p in mesh.polygons:
-            p.use_smooth = False
+        # smooth shading; edges sharper than ~48 degrees (box sides, facets) stay crisp
+        mesh.shade_smooth()
+        mesh.set_sharp_from_angle(angle=math.radians(48))
         body = bpy.data.objects.new(self.cid + 'Body', mesh)
         self.scene.collection.objects.link(body)
         for n in self.J:

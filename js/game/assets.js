@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MAT, addSway } from './models.js';
+import { envReady, getEnvModel } from './envmodels.js';
 
 const BASE = 'assets/packs/stylized-nature/web/';
 export const NATURE_MODELS = [
@@ -14,9 +15,8 @@ export const NATURE_MODELS = [
   ...[1, 2, 3, 4, 5].map((i) => 'Pine_' + i),
   ...[1, 2, 3, 4, 5].map((i) => 'DeadTree_' + i),
   ...[1, 2, 3, 4, 5].map((i) => 'TwistedTree_' + i),
-  'Rock_Medium_1', 'Rock_Medium_2', 'Rock_Medium_3', 'Bush_Common', 'Bush_Common_Flowers', 'Flower_3_Group', 'Flower_4_Group',
-  'Fern_1', 'Clover_1', 'Clover_2', 'Plant_1', 'Plant_1_Big', 'Plant_7_Big', 'Mushroom_Common', 'Mushroom_Laetiporus',
-  'Pebble_Round_1', 'Pebble_Round_2', 'Pebble_Square_3',
+  // (bushes, flowers, ferns, pebbles and rocks on the ground now come from the Blender set: envmodels.js)
+  'Rock_Medium_1', 'Rock_Medium_2', 'Rock_Medium_3', 'Mushroom_Common', 'Mushroom_Laetiporus',
 ];
 
 const models = new Map(); // name -> { parts:[{geometry, material, leaf}], height, width }
@@ -24,10 +24,11 @@ const extraTextures = {};
 let ready = false;
 
 export function assetsReady() {
-  return ready;
+  return ready || envReady();
 }
+/** A nature-pack model, or one of the Blender environment models (names starting with B_). */
 export function getModel(name) {
-  return models.get(name) || null;
+  return models.get(name) || getEnvModel(name);
 }
 export function desertRockTexture() {
   return extraTextures.desertRock || null;

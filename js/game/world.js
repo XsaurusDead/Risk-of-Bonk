@@ -10,6 +10,7 @@ import {
 } from './models.js';
 import { terrainDetailTexture } from './textures.js';
 import { assetsReady, getModel, desertRockTexture } from './assets.js';
+import { envMaterial } from './envmodels.js';
 import { attachGlyph, recolorGlyph } from './glyphs.js';
 import { createLootFx, updateLootFx } from './lootfx.js';
 import { addTriplanar, rockTexFor } from './stone.js';
@@ -932,16 +933,20 @@ export class World {
     const tint = new THREE.Color(d.tint ?? 0xffffff);
     const ground = d.collide === 0;
     let placed = 0;
-    for (let k = 0; k < count * 3 && placed < count; k++) {
+    if (d.water && !this.stage.liquid) return true; // waterside plants need water
+    for (let k = 0; k < count * (d.water ? 12 : 3) && placed < count; k++) {
       const x = (this.rng() * 2 - 1) * (this.half - 4);
       const z = (this.rng() * 2 - 1) * (this.half - 4);
       const h = this.heightAt(x, z);
-      if (h < this.liquidLevel + 0.2) continue;
-      if (this.slopeAt(x, z) > (ground ? 0.75 : 0.6)) continue;
+      if (!d.float) {
+        if (h < this.liquidLevel + (d.water ? -0.25 : 0.2)) continue;
+        if (d.water && h > this.liquidLevel + 1.3) continue; // reeds: only along the shore
+        if (this.slopeAt(x, z) > (ground ? 0.75 : 0.6)) continue;
+      }
       if (!ground && avoid.some((a) => Math.hypot(a.x - x, a.z - z) < a.r)) continue;
       const vi = Math.floor(this.rng() * variants.length);
       const s = lerp(d.scale[0], d.scale[1], this.rng());
-      dummy.position.set(x, h - 0.15 * s, z);
+      dummy.position.set(x, d.float ? Math.max(h, this.liquidLevel) + lerp(d.float[0], d.float[1], this.rng()) : h - (variants[vi].env ? 0.05 : 0.15) * s, z);
       dummy.rotation.set(d.tilt ? (this.rng() - 0.5) * d.tilt : 0, this.rng() * Math.PI * 2, d.tilt ? (this.rng() - 0.5) * d.tilt : 0);
       dummy.scale.setScalar(s);
       dummy.updateMatrix();
@@ -953,14 +958,14 @@ export class World {
       b.cols.push(col.copy(tint).multiplyScalar(0.85 + this.rng() * 0.25).clone());
       if (d.collide > 0) {
         const by = h - 0.15 * s;
-        this.addCollider(x, z, d.collide * s, by - 1, by + variants[vi].height * s * 0.95, /Rock/.test(d.models[0]));
+        this.addCollider(x, z, d.collide * s, by - 1, by + variants[vi].height * s * 0.95, d.walk ?? /Rock|Boulder|Slab|Sandstone|Basalt|Cliff/.test(d.models[0]));
       }
       placed++;
     }
     for (const b of buckets.values()) {
       const chunk = this.chunk(b.ci, small);
       for (const part of variants[b.vi].parts) {
-        let mat = part.material;
+        let mat = part.matName ? envMaterial(part.matName, rockTexFor(this.stage.id)) : part.material;
         if (d.tex === 'desertRock' && desertRockTexture()) mat = desertVariant(mat);
         const inst = new THREE.InstancedMesh(part.geometry, mat, b.mats.length);
         b.mats.forEach((m, i) => {
