@@ -199,6 +199,45 @@ orbiting curved blade, throwing axe, earth spike and void orb.
 - Melee swings (Bonker, Kaze, Sol) draw a glowing, slightly tilted crescent across the area they hit.
 - Orbiting Blades are curved swords circling you; Earth Spikes burst out of the ground; a Void Orb hovers over each black hole.
 
+### Enemies and bosses (made in Blender)
+
+`tools/blender/enemies.py` builds **every enemy, the Overtime Wraith, all stage bosses and the Apex Sovereign** in one style
+(`assets/models/game/enemies/<id>.glb`), from nine body plans with their own rigs and animations:
+
+| Body plan | Enemies |
+|---|---|
+| Biped | Goblin Archer (bow), Ice / Fire Imp, Shroom Shaman (staff), Sporeling, Bone / Frost / Shadow Skeleton (sword + shield), Void Reaver (arm blades), Yeti, Stone Golem, Obsidian Brute, Cactus Spitter, Pumpkin Creeper |
+| Quadruped | Dune Ram, Magma Hound |
+| Insect | Scarab, Glow Beetle |
+| Slime | Bouncy Slime, Snowball Slime |
+| Floating orb | Lesser / Frost / Ember Wisp, Eye Stalker, Void Bomber, Storm Cloud |
+| Bat / fish / worm | Cave Bat; Reef, Cave and Ice Lurker; Sand Wurm |
+| Ghost | Cursed Spirit, Null Shade, Overtime Wraith (scythe) |
+| Bosses | Blackhorn (minotaur with a great axe), Cragmaw (giant rock scorpion), Ravenhide (werewolf), King Slime (crowned), Gorehorn (winged demon), Void Herald, Apex Sovereign (winged king) |
+
+- Clips: idle, walk, run, attack and death for everyone; bosses also roar, crouch, leap (slam) and spin. The game picks
+  the clip from what the enemy is doing (wind-up → attack, boss patterns → leap / attack / run / spin / roar).
+- Cheap to draw: a vertex-coloured body plus one shared glowing material (≤ 2 draw calls per enemy), off-screen
+  enemies are culled, only bosses cast shadows. 300 animated enemies run at ~3.6 ms per game update in the test.
+
+### Animated world props (made in Blender)
+
+`tools/blender/props.py` builds the stage portal, charge pillars, the healing / combat / mountain shrines, the Moai, the magnet
+statue and jump pads (`assets/models/game/props/*.glb`), each with a looping animation played in the game:
+
+- **Portal:** stepped octagonal dais, an arch of cut stone blocks with glowing rune grooves and a pulsing keystone gem;
+  six rune stones float around it on a slowly turning ring (faster while charging) and light up one by one as it charges.
+  The swirling vortex core, glowing trim and light sit in its centre (pink idle, gold charging, cyan ready; blood red for the red portal).
+- **Charge pillar:** obelisk with glowing carved runes; the crystal on top spins and bobs inside two orbiting light rings
+  (spins faster while charging; gold on a golden pillar).
+- **Shrines:** a fountain with glowing water and a floating heart (healing), two floating crossed swords over a pedestal
+  (combat), a horned skull over a dark altar with orbiting stones (mountain). **Moai** with glowing eyes and its floating gift,
+  **magnet statue** with a spinning horseshoe magnet and circling sparks, **jump pads** with rising rings.
+- The stone parts get the stage's rock texture in the game.
+
+The character select screen never shows a placeholder block figure: while a survivor's model is still downloading a small
+spinning ring in their colour stands in, and every survivor model is fetched in the background right after start-up.
+
 ## Sound effects
 
 35 sound effects picked from the uploaded **400 Sounds Pack** and **96 Extra SFX** (raw packs in `assets/music/Sound effects/`)

@@ -321,6 +321,11 @@ BOSSES.apex_sovereign = {
   ],
 };
 
+// every enemy, boss and the final boss uses its Blender model (tools/blender/enemies.py,
+// js/game/enemymodels.js); until a model has loaded the procedural / voxel look stands in
+for (const id in ENEMIES) ENEMIES[id].glb = id;
+for (const id in BOSSES) BOSSES[id].glb = id;
+
 export const ELITES = {
   // Elites: bigger, tougher versions of normal enemies with an affix. Rare; they can drop
   // an item (5%) or even a free chest (1%). glyph = rune colour floating above their head.

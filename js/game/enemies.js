@@ -323,6 +323,11 @@ function animateModel(e, dt, moved, held) {
     e.introT -= dt;
     st = 'roar';
     o = { once: true };
+  } else if (!e.isBoss && (e.state === 'windup' || e.state === 'dive' || e.state === 'fuse' || e.state === 'attack')) {
+    // normal enemies: one attack clip per wind-up (restarted for each new attack)
+    st = 'attack';
+    o = { once: true, timeScale: 1.3, fade: 0.08 };
+    if (e.lastAnimState !== e.state && e.state !== 'attack') o.restart = true;
   } else if (e.state === 'attack' || e.landT > 0) {
     ({ st, o } = patternAnim(e, cfg.patterns));
     // a new attack restarts its clip
@@ -337,6 +342,7 @@ function animateModel(e, dt, moved, held) {
     if (st === 'run') o.timeScale = Math.max(0.8, sp / 9);
   }
   if (e.landT > 0) e.landT -= dt;
+  e.lastAnimState = e.state;
   playAnim(a, st, o);
   a.mixer.update(dt);
 }

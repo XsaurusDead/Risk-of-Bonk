@@ -45,6 +45,37 @@ export const ENEMY_MODELS = {
   },
 };
 
+// ---- every enemy and boss, modelled in Blender (tools/blender/enemies.py -> assets/models/game/enemies/)
+const BLENDER_ENEMIES = [
+  'slime', 'snow_slime', 'goblin_archer', 'ice_imp', 'fire_imp', 'shroom_shaman', 'sporeling', 'bone_warrior', 'frost_skeleton', 'shadow_skeleton',
+  'void_reaver', 'null_shade', 'yeti', 'stone_golem', 'obsidian_brute', 'cactus_spitter', 'pumpkin_creeper', 'dune_ram', 'magma_hound', 'scarab',
+  'glow_beetle', 'wisp', 'frost_wisp', 'ember_wisp', 'eye_stalker', 'void_bomber', 'storm_cloud', 'cave_bat', 'reef_lurker', 'cave_lurker',
+  'ice_lurker', 'sand_wurm', 'cursed_spirit', 'reaper',
+];
+const BLENDER_BOSSES = ['stone_colossus', 'scorpion_king', 'frost_titan', 'spore_mother', 'inferno_drake', 'void_herald', 'apex_sovereign'];
+for (const id of BLENDER_ENEMIES) {
+  ENEMY_MODELS[id] = {
+    url: D + 'enemies/' + id + '.glb', blender: true,
+    anims: { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', death: 'death' },
+    patterns: { default: { anim: 'attack', ts: 1.3 } },
+  };
+}
+for (const id of BLENDER_BOSSES) {
+  ENEMY_MODELS[id] = {
+    url: D + 'enemies/' + id + '.glb', blender: true, boss: true,
+    anims: { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', death: 'death', roar: 'roar', leap: 'leap', crouch: 'crouch', spin: 'spin' },
+    speed: { run: 1.1 },
+    patterns: {
+      slam: { windup: 'crouch', windupTs: 1, anim: 'leap', impact: 0.7 },
+      swipe: { anim: 'attack', impact: 0.27 },
+      charge: { windup: 'roar', windupTs: 2, windupUntil: 0.8, anim: 'run', ts: 1.5, loop: true },
+      spin: { anim: 'spin', ts: 1.4, loop: true },
+      default: { anim: 'roar', ts: 1.1 },
+    },
+    runAbove: 6,
+  };
+}
+
 const templates = {};
 const loading = {};
 const loader = new GLTFLoader();
@@ -77,16 +108,26 @@ export function buildEnemyModel(key, height) {
   const k = (height || def.height) / t.height;
   inner.scale.setScalar(k);
   inner.position.y = -t.minY * k;
-  // one material per instance so hit flashes / elite tints don't leak to other copies
+  // one material per instance so hit flashes / elite tints don't leak to other copies.
+  // Blender enemies: the vertex-coloured "body" gets the per-instance copy; the emissive "glow"
+  // material stays shared (it never flashes), so each enemy is at most two draw calls.
   let mat = null;
   inner.traverse((o) => {
     if (!o.isMesh) return;
-    o.castShadow = true;
-    o.frustumCulled = false; // skinned: the bind-pose bounds don't follow the animation
-    const src = Array.isArray(o.material) ? o.material[0] : o.material;
-    mat ||= src.clone();
-    if (!mat.emissive) mat.emissive = new THREE.Color(0);
-    o.material = mat;
+    o.castShadow = !def.blender || !!def.boss;
+    const srcs = Array.isArray(o.material) ? o.material : [o.material];
+    const conv = (src) => {
+      if (def.blender && src.name === 'glow') return src;
+      mat ||= src.clone();
+      if (!mat.emissive) mat.emissive = new THREE.Color(0);
+      return mat;
+    };
+    o.material = Array.isArray(o.material) ? srcs.map(conv) : conv(srcs[0]);
+    if (def.blender && o.isSkinnedMesh) {
+      // cull off-screen enemies: bounds from the posed mesh, padded for the animations
+      o.frustumCulled = true;
+      o.userData.padBounds = true;
+    } else o.frustumCulled = false; // skinned: the bind-pose bounds don't follow the animation
   });
   const group = new THREE.Group();
   group.add(inner);
@@ -96,6 +137,18 @@ export function buildEnemyModel(key, height) {
     const clip = t.clips.find((c) => c.name === name);
     if (clip) actions[state] = mixer.clipAction(clip);
     else console.warn('[enemymodels]', key, 'has no clip', name);
+  }
+  // an all-glow model (no body part) still needs a material for flashes / tints
+  mat ||= new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x000000 });
+  if (def.blender) {
+    // posed bounds for culling (idle pose), padded so swings / leaps stay inside
+    mixer.update(0);
+    inner.updateMatrixWorld(true);
+    inner.traverse((o) => {
+      if (!o.userData.padBounds) return;
+      o.computeBoundingSphere();
+      o.boundingSphere.radius *= 1.7;
+    });
   }
   return { group, mat, anim: { mixer, actions, cur: null, speed: def.speed || {}, cfg: def } };
 }
