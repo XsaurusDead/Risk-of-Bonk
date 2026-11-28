@@ -30,6 +30,7 @@ function preloadStageModels(stage) {
   const boss = BOSSES[stage.boss];
   if (boss?.summon) ids.push(boss.summon);
   ids.push('reaper'); // overtime wraiths
+  if (stage.champion) loadEnemyModel('kit:' + stage.champion.kit); // the stage's mini-boss
   for (const def of [boss, ...ids.map((id) => ENEMIES[id])]) {
     if (def?.glb) loadEnemyModel(def.glb);
     if (def?.vox) loadVoxModel(def.vox);

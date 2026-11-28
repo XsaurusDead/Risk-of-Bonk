@@ -59,7 +59,8 @@ export function spawnEnemy(id, pos, opts = {}) {
   const dmgMult = warmup * Math.pow(d, hard ? 0.8 : 0.78) * (1 + run.loop * 0.25) * (elite ? elite.dmgMult : 1) * (champ ? (hard ? 2.4 : 1.8) : 1) * Math.pow(ot, 0.9) * dmgScale;
 
   // animated GLB model if there is one (and it's loaded), else the procedural model
-  const glb = def.glb ? buildEnemyModel(def.glb, def.height) : null;
+  const glbKey = opts.model || def.glb;
+  const glb = glbKey ? buildEnemyModel(glbKey, opts.modelHeight || def.height) : null;
   const mat = glb ? glb.mat : MAT.vc.clone();
   // 2D sprite art rebuilt as an animated voxel model
   const vox = !glb && def.vox ? buildVoxModel(def.vox, mat) : null;
@@ -125,7 +126,7 @@ export function spawnEnemy(id, pos, opts = {}) {
     sq: 0, sqv: 0, tilt: 0, tiltv: 0, walkPh: Math.random() * 6, lastX: pos.x, lastZ: pos.z, bank: 0, pitch: 0,
     jelly: JELLY.has(id) || def.ai === 'hopper', bodyColor: def.model[0][1],
     rig: roles.length ? rig : null, animT: Math.random() * 10, armX: 0, champion: champ, overtime: ot > 1,
-    anim: glb ? glb.anim : null, introT: glb && opts.boss ? 2.4 : 0, vox: vox ? vox.vox : null, voxMesh: vox ? vox.mesh : null, landT: 0, wasAttacking: false,
+    anim: glb ? glb.anim : null, introT: glb && opts.boss ? 2.4 : glb && opts.model ? 1.6 : 0, vox: vox ? vox.vox : null, voxMesh: vox ? vox.mesh : null, landT: 0, wasAttacking: false,
     mv: new THREE.Vector3(), wantX: 0, wantZ: 0, breathe: Math.random() * 6,
   };
   if (champ) {
@@ -321,8 +322,9 @@ function animateModel(e, dt, moved, held) {
   let st, o = {};
   if (e.introT > 0) {
     e.introT -= dt;
-    st = 'roar';
+    st = e.introClip || 'roar';
     o = { once: true };
+    if (e.introT <= 0) e.introClip = null;
   } else if (!e.isBoss && (e.state === 'windup' || e.state === 'dive' || e.state === 'fuse' || e.state === 'attack')) {
     // normal enemies: one attack clip per wind-up (restarted for each new attack)
     st = 'attack';
@@ -1004,6 +1006,11 @@ function onHopLand(e, p) {
 function bossAI(e, dt, p, dist, dx, dz) {
   if (!e.enraged && e.hp < e.maxHp * 0.5) {
     e.enraged = true;
+    // kit bosses with their own phase-change clip (the Apex Sovereign's "final form") play it now
+    if (e.anim?.actions.enrage) {
+      e.introT = e.anim.actions.enrage.getClip().duration;
+      e.introClip = 'enrage';
+    }
     floatText(e.pos.clone().setY(e.pos.y + e.height), 'ENRAGED!', '#ff3355', true);
     sfx('roar');
   }

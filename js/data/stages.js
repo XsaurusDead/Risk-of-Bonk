@@ -38,6 +38,7 @@ export const STAGES = [
     skyfx: { sun: 1, clouds: 16 },
     enemies: { slime: 5, goblin_archer: 3, wisp: 3, stone_golem: 1, pumpkin_creeper: 3, reef_lurker: 2, storm_cloud: 2 },
     boss: 'stone_colossus',
+    champion: { kit: 'briartusk', name: 'Briar Tusk', height: 2.6 },
   },
   {
     id: 'dunes', name: 'Scorched Dunes', subtitle: 'Stage 2 — the sand remembers',
@@ -61,6 +62,7 @@ export const STAGES = [
     skyfx: { sun: 1.3, clouds: 5, cloudTint: 0xfff0dc },
     enemies: { scarab: 5, dune_ram: 2, cactus_spitter: 3, sand_wurm: 2, bone_warrior: 4 },
     boss: 'scorpion_king',
+    champion: { kit: 'dunereaper', name: 'Dune Reaper', height: 3.0 },
   },
   {
     id: 'peaks', name: 'Frostfang Peaks', subtitle: 'Stage 3 — the cold bites back',
@@ -80,6 +82,7 @@ export const STAGES = [
     skyfx: { sun: 0.85, clouds: 18, cloudTint: 0xeef2fa },
     enemies: { snow_slime: 4, ice_imp: 3, yeti: 1, frost_wisp: 3, frost_skeleton: 3, ice_lurker: 2, storm_cloud: 1 },
     boss: 'frost_titan',
+    champion: { kit: 'rimefang', name: 'Rimefang', height: 2.4 },
     snow: true,
   },
   {
@@ -104,6 +107,7 @@ export const STAGES = [
     skyfx: { moon: 1, moonTint: 0xd8c8ff, stars: 1, clouds: 6, cloudTint: 0x3a2e5e },
     enemies: { sporeling: 4, shroom_shaman: 3, cave_bat: 3, glow_beetle: 2, pumpkin_creeper: 3, cave_lurker: 2 },
     boss: 'spore_mother',
+    champion: { kit: 'glowcap', name: 'Glowcap Brute', height: 2.8 },
   },
   {
     id: 'caldera', name: 'Molten Caldera', subtitle: 'Stage 5 — the floor is lava',
@@ -124,6 +128,7 @@ export const STAGES = [
     skyfx: { sun: 0.75, stars: 0.35, clouds: 12, cloudTint: 0x4a2018 },
     enemies: { magma_hound: 4, fire_imp: 3, obsidian_brute: 1, ember_wisp: 3, cursed_spirit: 3 },
     boss: 'inferno_drake',
+    champion: { kit: 'cinder', name: 'Cinder Golem', height: 3.0 },
     embers: true,
   },
   {
@@ -146,6 +151,7 @@ export const STAGES = [
     skyfx: { moon: 1.2, moonTint: 0xe0b0ff, stars: 1, planet: true },
     enemies: { void_reaver: 3, eye_stalker: 3, null_shade: 3, void_bomber: 3, shadow_skeleton: 3, cursed_spirit: 1 },
     boss: 'void_herald',
+    champion: { kit: 'warden', name: 'Null Warden', height: 3.2 },
   },
   {
     id: 'throne', name: 'Celestial Throne', subtitle: 'Final Stage — the Apex Sovereign awaits', final: true,

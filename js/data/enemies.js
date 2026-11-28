@@ -326,6 +326,28 @@ BOSSES.apex_sovereign = {
 for (const id in ENEMIES) ENEMIES[id].glb = id;
 for (const id in BOSSES) BOSSES[id].glb = id;
 
+// The stage bosses and the Apex Sovereign: procedural BossKit models (js/game/bosskit.js) with their
+// own animations. Ids stay the same so saves and achievements carry over.
+const KIT_BOSSES = {
+  stone_colossus: { kit: 'bramblehorn', name: 'Bramblehorn', title: 'the Ancient Grove Stag', height: 6.5 },
+  scorpion_king: { kit: 'sahrak', name: 'Sahrak', title: 'the Sun Scarab', height: 5.5 },
+  frost_titan: { kit: 'hrimgar', name: 'Hrimgar', title: 'the Frost Giant', height: 6.5, radius: 2.2 },
+  spore_mother: { kit: 'mycelia', name: 'Mycelia', title: 'Bloom of the Hollow', height: 6.5 },
+  inferno_drake: { kit: 'ignivar', name: 'Ignivar', title: 'the Magma Wyrm', height: 7.5 },
+  void_herald: { kit: 'choir', name: 'The Hollow Choir', title: 'Voices of Nothing', height: 7, hover: 1.5 },
+  apex_sovereign: { kit: 'sovereign', name: 'Apex Sovereign', title: 'The Last Risk', height: 11, radius: 3.4, hover: 0.5 },
+};
+for (const [id, k] of Object.entries(KIT_BOSSES)) {
+  const b = BOSSES[id];
+  b.glb = 'kit:' + k.kit;
+  b.name = k.name;
+  b.title = k.title;
+  b.height = k.height;
+  if (k.radius) b.radius = k.radius;
+  if (k.hover != null) b.hover = k.hover;
+  delete b.vox; // the voxel sprite looks are retired for these
+}
+
 export const ELITES = {
   // Elites: bigger, tougher versions of normal enemies with an affix. Rare; they can drop
   // an item (5%) or even a free chest (1%). glyph = rune colour floating above their head.

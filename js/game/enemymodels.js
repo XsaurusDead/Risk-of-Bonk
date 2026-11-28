@@ -3,6 +3,7 @@
 // spawnEnemy() is synchronous, so models are loaded ahead of time (stage start preloads the
 // stage boss). If a model isn't ready yet, the enemy falls back to its procedural model.
 import * as THREE from 'three';
+import { buildKitModel, prewarmKit, KIT_IDS } from './bosskit.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { posedBox } from './charmodels.js';
@@ -76,6 +77,9 @@ for (const id of BLENDER_BOSSES) {
   };
 }
 
+// ---- the procedural BossKit bosses (js/game/bosskit.js): built in code, nothing to download
+for (const id of KIT_IDS) ENEMY_MODELS['kit:' + id] = { kit: id, boss: true };
+
 const templates = {};
 const loading = {};
 const loader = new GLTFLoader();
@@ -83,6 +87,10 @@ const loader = new GLTFLoader();
 export function loadEnemyModel(key) {
   const def = ENEMY_MODELS[key];
   if (!def) return Promise.resolve(false);
+  if (def.kit) {
+    prewarmKit(def.kit); // build one ahead of time so the spawn doesn't hitch
+    return Promise.resolve(true);
+  }
   if (templates[key]) return Promise.resolve(true);
   loading[key] ||= loader.loadAsync(def.url).then((g) => {
     const box = posedBox(g.scene, g.animations.find((c) => c.name === def.anims.idle));
@@ -95,13 +103,14 @@ export function loadEnemyModel(key) {
   return loading[key];
 }
 
-export const hasEnemyModel = (key) => !!templates[key];
+export const hasEnemyModel = (key) => !!templates[key] || !!ENEMY_MODELS[key]?.kit;
 
 /**
  * A fresh animated instance: { group, mat, anim }. The group's origin is at the feet and
  * it's `height` metres tall (before the enemy's own scale).
  */
 export function buildEnemyModel(key, height) {
+  if (ENEMY_MODELS[key]?.kit) return buildKitModel(ENEMY_MODELS[key].kit, height);
   const def = ENEMY_MODELS[key], t = templates[key];
   if (!def || !t) return null;
   const inner = cloneSkinned(t.scene);
@@ -154,7 +163,15 @@ export function buildEnemyModel(key, height) {
 }
 
 /** Cross-fade to `state` (no-op if it's already playing). `once` plays it a single time. */
+// game states a kit boss has no own clip for
+const KIT_ALIAS = { run: 'walk', roar: 'special', leap: 'special', crouch: 'idle', spin: 'attack' };
 export function playAnim(anim, state, { fade = 0.2, timeScale = 1, once = false, restart = false } = {}) {
+  if (anim.kit) {
+    const has = (n) => anim.actions[n];
+    const name = has(state) ? state : has(KIT_ALIAS[state]) ? KIT_ALIAS[state] : 'idle';
+    anim.kit.play(name, { fade, timeScale: timeScale * (state === 'run' ? 1.6 : 1), once, restart });
+    return;
+  }
   const a = anim.actions[state] || anim.actions.idle;
   if (!a) return;
   a.timeScale = timeScale * (anim.speed[state] || 1);

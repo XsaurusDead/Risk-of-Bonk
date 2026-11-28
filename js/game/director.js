@@ -314,9 +314,13 @@ export class Director {
     const id = ids[0];
     const c = this.spawnCenter(15, 26);
     if (!c) return;
-    const e = spawnEnemy(id, c, { champion: true, elite: angry ? pick(Object.keys(ELITES)) : null });
+    // the stage's own mini-boss model and name (js/data/stages.js `champion`), with the stats of
+    // the stage's toughest regular enemy (scaled up as a champion)
+    const mini = this.stage.champion;
+    const e = spawnEnemy(id, c, { champion: true, elite: angry ? pick(Object.keys(ELITES)) : null, model: mini ? 'kit:' + mini.kit : null, modelHeight: mini?.height });
+    if (e && mini) e.displayName = mini.name;
     if (e && !extra) {
-      G.ui?.setBoss(e, `Champion ${ENEMIES[id].name}`);
+      G.ui?.setBoss(e, mini ? `Champion ${mini.name}` : `Champion ${ENEMIES[id].name}`);
       shake(0.5);
       sfx('roar');
     }

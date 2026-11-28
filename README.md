@@ -213,7 +213,7 @@ orbiting curved blade, throwing axe, earth spike and void orb.
 | Floating orb | Lesser / Frost / Ember Wisp, Eye Stalker, Void Bomber, Storm Cloud |
 | Bat / fish / worm | Cave Bat; Reef, Cave and Ice Lurker; Sand Wurm |
 | Ghost | Cursed Spirit, Null Shade, Overtime Wraith (scythe) |
-| Bosses | Blackhorn (minotaur with a great axe), Cragmaw (giant rock scorpion), Ravenhide (werewolf), King Slime (crowned), Gorehorn (winged demon), Void Herald, Apex Sovereign (winged king) |
+| Bosses | (models kept in the files; in the game the bosses now use the BossKit models below) Blackhorn (minotaur with a great axe), Cragmaw (giant rock scorpion), Ravenhide (werewolf), King Slime (crowned), Gorehorn (winged demon), Void Herald, Apex Sovereign (winged king) |
 
 - Clips: idle, walk, run, attack and death for everyone; bosses also roar, crouch, leap (slam) and spin. The game picks
   the clip from what the enemy is doing (wind-up → attack, boss patterns → leap / attack / run / spin / roar).
@@ -310,20 +310,32 @@ while the loading screen is shown; the original upload stays untouched next to i
 - If a model fails to load, the stage falls back to the built-in procedural decoration.
 - Which models a stage uses lives in the `decor` lists in `js/data/stages.js` (`models: [...]`); the loading and material set-up is in `js/game/assets.js`.
 
-### Boss models
+### Boss models (BossKit)
 
-| Stage | Boss (id kept for saves) | Source | How it's made |
+The stage bosses, the Apex Sovereign and the champion mini-bosses are built procedurally in three.js by
+`js/game/bosskit.js` (ported from the "Roguelike Boss Assets" design canvas): rigged models with canvas-generated
+bark / scale / rock / fur / crack textures, glowing parts and pose-function animation clips (idle, walk, attack,
+special, death; the Apex Sovereign also has its "final form" clip). Each clip fires its own effects at the right moment
+(shockwaves, bursts, roars, camera shake), drawn with the game's effects.
+
+| Stage | Boss (id kept for saves) | Look | Champion mini-boss (5:00 / 8:00) |
 |---|---|---|---|
-| 1 Meadows | **Blackhorn** of the Shattered Peaks (`stone_colossus`) | `assets/models/Enemies/Blackhorn…` (FBX) | converted to `assets/models/game/blackhorn.glb`, 6 clips |
-| 2 Dunes | **Cragmaw**, the Crystal-Clawed (`scorpion_king`) | `TopDown_RockBoss_EBrosAssets` (2D sheets) | voxel 3D, idle/walk/stomp/swipe |
-| 3 Peaks | **Ravenhide**, the Frostfang Werewolf (`frost_titan`) | `RAVENHIDE – Retro PSX Werewolf` (GLB) | `assets/models/game/ravenhide.glb`, 12 clips incl. death |
-| 4 Hollow | **King Slime**, Monarch of the Hollow (`spore_mother`) | `KingSlime-CamacebraGames` (2D frames) | voxel 3D, idle/move/attack |
-| 5 Caldera | **Gorehorn**, Butcher of the Caldera (`inferno_drake`) | `boss_demon_slime_FREE_v1.0` (2D sheet) | voxel 3D, idle/walk/cleave/hit/death |
+| 1 Meadows | **Bramblehorn**, the Ancient Grove Stag (`stone_colossus`) | mossy stag with a blossoming antler crown | **Briar Tusk**, a thorn boar |
+| 2 Dunes | **Sahrak**, the Sun Scarab (`scorpion_king`) | gold-plated scarab with a floating sun disc | **Dune Reaper**, a sand mantis |
+| 3 Peaks | **Hrimgar**, the Frost Giant (`frost_titan`) | frost giant with an ice-crystal club | **Rimefang**, a frost wolf |
+| 4 Hollow | **Mycelia**, Bloom of the Hollow (`spore_mother`) | floating mushroom jellyfish with twelve tentacles | **Glowcap Brute**, a mushroom brute |
+| 5 Caldera | **Ignivar**, the Magma Wyrm (`inferno_drake`) | magma worm rising from a lava pool | **Cinder Golem**, a slag golem |
+| 6 Void | **The Hollow Choir**, Voices of Nothing (`void_herald`) | four-armed void being with circling porcelain masks | **Null Warden**, a floating armour with an eye |
+| 7 Throne | **Apex Sovereign**, The Last Risk | four-winged celestial king with a star cloak, crown, halo and star blade | — |
 
-Attacks are synced to the animations: **leap slam** (Blackhorn, Ravenhide, King Slime jump onto where you stand,
-red circle = landing; the King Slime splashes on landing), **swipe** (new: a wide claw/cleaver hit in front, red circle
-— Cragmaw, Ravenhide, Gorehorn), **horn/quadruped charge**, **stomp**, and roars for rock rain, shockwaves and summons.
-Models with a death animation (Ravenhide, Gorehorn, Pumpkin, Cloud, Spirit) play it instead of the tumble.
+- Boss attacks pick the clip: slams and roars play the special attack, swipes and spins the attack clip, charges the
+  walk at double speed; the hit lands on the clip's own impact moment. The Apex Sovereign plays its final-form clip
+  when it becomes enraged.
+- Champions keep the stats of the stage's toughest enemy (scaled up as a champion) but use their stage's mini-boss
+  model and name (`champion` in `js/data/stages.js`).
+- A boss takes 30–260 ms to build, so the stage's boss and champion are built in idle time when the stage loads
+  (and a spare is kept ready): spawning them never stutters.
+
 Animated models load in the background when a stage starts; if one isn't ready when the enemy spawns, it shows the
 old procedural model for a moment and swaps in the real one as soon as it has loaded.
 
