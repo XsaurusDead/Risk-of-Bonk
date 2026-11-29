@@ -1055,6 +1055,10 @@ export const Game = {
     G.mode = 'gameover';
     const s = { ...this.summary(), victory: true };
     s.lbRank = Coop.active ? null : recordRun(s, 'victory');
+    if (Coop.active) {
+      s.coop = Coop.n;
+      s.coopOnline = Coop.submitResult(s, true);
+    }
     Coop.stop();
     if (G.ui) G.ui.showGameOver(s);
   },
@@ -1394,8 +1398,11 @@ export const Game = {
       commitRunBests();
       Input.releaseLock();
       const s = this.summary();
-      s.lbRank = Coop.active ? null : recordRun(s, 'death'); // co-op runs don't go on the solo leaderboard
-      if (Coop.active) s.coop = Coop.n;
+      s.lbRank = Coop.active ? null : recordRun(s, 'death'); // co-op runs go on the co-op board instead
+      if (Coop.active) {
+        s.coop = Coop.n;
+        s.coopOnline = Coop.submitResult(s, false);
+      }
       Coop.stop();
       if (G.ui) G.ui.showGameOver(s);
     }, 2200);

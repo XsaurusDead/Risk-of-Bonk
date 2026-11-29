@@ -62,8 +62,11 @@ export const Net = {
     return code;
   },
 
-  /** Join a friend's room by its code. Resolves true once the host answered. */
-  async join(code, info) {
+  /**
+   * Join a room by its code. `hello` goes along with our info (e.g. the password hash). Resolves
+   * with the host's answer ({ host, players, … } or { denied }) or null if nobody answered.
+   */
+  async join(code, info, hello = {}) {
     this.leave(true);
     this.isHost = false;
     this.hostId = null;
@@ -71,20 +74,22 @@ export const Net = {
     // ask who's there; the host answers with the room state
     return new Promise((res) => {
       const t0 = performance.now();
+      let answered = false;
       const off = this.on('room', (d, from) => {
         if (!d.host) return;
-        this.hostId = from;
+        answered = true;
+        if (!d.denied && !d.full && !d.started) this.hostId = from;
         off();
-        res(true);
+        res(d);
       });
       const ask = () => {
-        if (this.hostId) return;
+        if (answered) return;
         if (performance.now() - t0 > 6000) {
           off();
-          res(false);
+          res(null);
           return;
         }
-        this.send('hello', this.info);
+        this.send('hello', { ...this.info, ...hello });
         setTimeout(ask, 900);
       };
       ask();
@@ -221,3 +226,103 @@ export const Net = {
     this._queue.length = 0;
   },
 };
+
+// ------------------------------------------------------------------ room directory
+// Hosts announce their room every 2 s on one shared channel ('ad': name, host, players, locked,
+// started); the co-op screen lists what it heard in the last few seconds.
+const DIR_TOPIC = 'realtime:rob-rooms';
+const AD_EVERY = 2000, AD_TTL = 7000;
+
+export const Rooms = {
+  ws: null,
+  rooms: new Map(), // code -> { code, name, host, n, max, locked, started, t }
+  listeners: new Set(),
+  ad: null,
+  _adT: 0,
+  _pruneT: 0,
+  ref: 1,
+
+  /** Start listening (and announcing, if we host). Safe to call repeatedly. */
+  open() {
+    if (this.ws && this.ws.readyState <= 1) return;
+    const url = ONLINE.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(ONLINE.key) + '&vsn=1.0.0';
+    const ws = new WebSocket(url);
+    this.ws = ws;
+    ws.onopen = () => ws.send(JSON.stringify({ topic: DIR_TOPIC, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false } } }, ref: String(this.ref++) }));
+    ws.onmessage = (ev) => {
+      let m;
+      try {
+        m = JSON.parse(ev.data);
+      } catch (_) {
+        return;
+      }
+      if (m.event === 'phx_reply' && m.topic === DIR_TOPIC) this.announce();
+      if (m.event !== 'broadcast') return;
+      const p = m.payload?.payload;
+      if (m.payload?.event === 'ad' && p?.code) {
+        this.rooms.set(p.code, { ...p, t: performance.now() });
+        this.changed();
+      } else if (m.payload?.event === 'gone' && p?.code) {
+        if (this.rooms.delete(p.code)) this.changed();
+      }
+    };
+    ws.onclose = () => {
+      if (this.ws === ws) this.ws = null;
+    };
+    clearInterval(this._adT);
+    this._adT = setInterval(() => {
+      this.announce();
+      if (ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(this.ref++) }));
+    }, AD_EVERY);
+    clearInterval(this._pruneT);
+    this._pruneT = setInterval(() => {
+      const now = performance.now();
+      let ch = false;
+      for (const [k, r] of this.rooms) if (now - r.t > AD_TTL) ch = this.rooms.delete(k) || ch;
+      if (ch) this.changed();
+    }, 1000);
+  },
+  close() {
+    this.stopAd();
+    clearInterval(this._adT);
+    clearInterval(this._pruneT);
+    const ws = this.ws;
+    this.ws = null;
+    if (ws) setTimeout(() => ws.close(), 150);
+    this.rooms.clear();
+  },
+  /** Host: announce (and keep announcing) our room. */
+  setAd(ad) {
+    this.ad = ad;
+    this.open();
+    this.announce();
+  },
+  stopAd() {
+    if (this.ad && this.ws?.readyState === 1) this.send('gone', { code: this.ad.code });
+    this.ad = null;
+  },
+  announce() {
+    if (this.ad && this.ws?.readyState === 1) this.send('ad', this.ad);
+  },
+  send(event, payload) {
+    this.ws.send(JSON.stringify({ topic: DIR_TOPIC, event: 'broadcast', ref: String(this.ref++), payload: { type: 'broadcast', event, payload } }));
+  },
+  list() {
+    return [...this.rooms.values()].sort((a, b) => (a.started ? 1 : 0) - (b.started ? 1 : 0) || b.n - a.n || a.name.localeCompare(b.name));
+  },
+  onChange(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  },
+  changed() {
+    for (const fn of this.listeners) fn();
+  },
+};
+
+/** SHA-256 of a room's password (salted with its code): the password itself never goes over the wire. */
+export async function roomPassHash(code, pw) {
+  if (!pw) return null;
+  const data = new TextEncoder().encode('rob|' + code + '|' + pw);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}

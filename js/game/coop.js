@@ -18,7 +18,7 @@
 // spawns per extra player, more elites and a higher enemy cap.
 import * as THREE from 'three';
 import { G } from '../core/state.js';
-import { Net, MAX_PLAYERS } from '../core/net.js';
+import { Net, MAX_PLAYERS, Rooms, roomPassHash } from '../core/net.js';
 import { Input } from '../core/input.js';
 import { buildCharacter, loadCharModel } from './charmodels.js';
 import { spawnEnemy, killEnemy, hitReact } from './enemies.js';
@@ -27,6 +27,8 @@ import { particles, floatText } from './fx.js';
 import { CHARACTERS } from '../data/characters.js';
 import { selectedCostume } from '../core/save.js';
 import { Music } from '../core/music.js';
+import { submitCoopRun } from '../core/online.js';
+import { runScore } from '../core/leaderboard.js';
 
 const SNAP_DT = 0.125, STATE_DT = 0.1, KEY_DT = 2;
 const _v = new THREE.Vector3();
@@ -158,26 +160,31 @@ export const Coop = {
 
   init() {
     G.coop = this;
+    // host: who may join (room password), and the lobby everyone sees
     Net.on('hello', (d, from) => {
       if (!Net.isHost) return;
-      if (this.active || Net.count() > MAX_PLAYERS) {
-        Net.send('room', { host: true, full: true, started: this.active }, from);
+      if (this.members.has(from)) {
+        Net.send('room', { host: true, ...this.lobbyState() }, from);
         return;
       }
-      Net.send('room', { host: true, players: this.lobbyPlayers() }, from);
-      Net.send('info', Net.info); // so the newcomer knows the host's name and survivor
-      G.ui?.renderCoop?.();
+      if (this.active) return Net.send('room', { host: true, started: true }, from);
+      if (this.members.size + 1 >= MAX_PLAYERS) return Net.send('room', { host: true, full: true }, from);
+      if (this.pwHash && d.pwh !== this.pwHash) return Net.send('room', { host: true, denied: 'password' }, from);
+      this.members.set(from, { id: from, name: d.name, char: d.char, costume: d.costume | 0 });
+      Net.send('room', { host: true, ...this.lobbyState() }, from);
+      this.lobbyChanged();
     });
-    Net.on('room', (d) => {
-      if (d.full || d.started) {
-        G.ui?.coopError?.(d.started ? 'That run has already started.' : 'The room is full (4 players).');
-        this.leaveLobby();
-        return;
+    Net.on('info', (d, from) => {
+      if (Net.isHost && this.members.has(from)) {
+        Object.assign(this.members.get(from), { name: d.name, char: d.char, costume: d.costume | 0 });
+        this.lobbyChanged();
       }
+    });
+    Net.on('lobby', (d, from) => {
+      if (from !== Net.hostId) return;
+      this.lobby = d;
       G.ui?.renderCoop?.();
     });
-    Net.on('info', () => G.ui?.renderCoop?.());
-    Net.on('peerJoin', () => G.ui?.renderCoop?.());
     Net.on('peerLeave', (p) => this.onPeerLeave(p));
     Net.on('disconnect', () => {
       if (this.active) this.endSession('Connection lost.');
@@ -235,36 +242,70 @@ export const Coop = {
     const id = G.save.lastChar || 'vanguard';
     return { name: G.save.profile?.name || 'Player', char: id, costume: selectedCostume(id) };
   },
-  async createRoom() {
+  members: new Map(), // host: players let into the lobby (id -> info)
+  lobby: null, // client: the lobby as the host last described it
+  /** Host a room called `name`, optionally with a password. Resolves with its code. */
+  async createRoom(name, password = '') {
     this.lobbyOpen = true;
-    return Net.create(this.info());
+    this.members.clear();
+    const code = await Net.create(this.info());
+    this.roomName = (name || '').trim().slice(0, 24) || `${this.info().name}'s room`;
+    this.pwHash = await roomPassHash(code, password);
+    this.lobbyChanged();
+    return code;
   },
-  async joinRoom(code) {
+  /** Join a room (by its code; the password if it has one). Resolves { ok, reason }. */
+  async joinRoom(code, password = '') {
     this.lobbyOpen = true;
-    const ok = await Net.join(code, this.info());
-    if (!ok) this.leaveLobby();
-    return ok;
+    this.lobby = null;
+    const pwh = await roomPassHash(code, password);
+    const d = await Net.join(code, this.info(), pwh ? { pwh } : {});
+    if (!d || d.denied || d.full || d.started) {
+      this.leaveLobby();
+      return { ok: false, reason: !d ? 'gone' : d.denied ? 'password' : d.full ? 'full' : 'started' };
+    }
+    this.lobby = d;
+    return { ok: true };
   },
   leaveLobby() {
     this.lobbyOpen = false;
+    this.members.clear();
+    this.lobby = null;
+    Rooms.stopAd();
     Net.leave();
+  },
+  /** Host: what the lobby looks like (sent to everyone in it). */
+  lobbyState() {
+    return { name: this.roomName, locked: !!this.pwHash, players: this.lobbyPlayers() };
+  },
+  /** Host: the lobby changed — tell the room and the room list. */
+  lobbyChanged() {
+    if (!Net.isHost || !Net.room) return;
+    Net.send('lobby', this.lobbyState());
+    Rooms.setAd({ code: Net.room, name: this.roomName, host: this.info().name, n: this.members.size + 1, max: MAX_PLAYERS, locked: !!this.pwHash, started: this.active });
+    G.ui?.renderCoop?.();
   },
   /** Everyone in the room (host first), as the lobby shows them. */
   lobbyPlayers() {
-    const me = { id: Net.id, ...Net.info, host: Net.isHost };
-    const others = [...Net.peers.values()].map((p) => ({ id: p.id, name: p.name, char: p.char, costume: p.costume, host: p.id === Net.hostId }));
-    return [me, ...others].sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0));
+    if (!Net.isHost) {
+      const list = this.lobby?.players || [];
+      return list.map((p) => (p.id === Net.id ? { ...p, ...Net.info } : p));
+    }
+    const me = { id: Net.id, ...Net.info, host: true };
+    return [me, ...[...this.members.values()].map((p) => ({ ...p, host: false }))];
   },
   /** Host: start the run for everyone in the room. */
   hostStart() {
     if (!Net.isHost) return;
     const players = this.lobbyPlayers().filter((p) => CHARACTERS[p.char]).slice(0, MAX_PLAYERS);
-    const cfg = { seed: (Math.random() * 1e9) | 0, players };
+    const cfg = { seed: (Math.random() * 1e9) | 0, players, room: this.roomName };
     Net.send('start', cfg);
     this.begin(cfg);
+    this.lobbyChanged(); // listed as "in progress" now
   },
 
   begin(cfg) {
+    if (cfg.room) this.roomName = cfg.room;
     // the host's director announcements are shown to everyone
     if (G.ui && !G.ui._coopBanner) {
       const orig = G.ui.banner.bind(G.ui);
@@ -705,6 +746,7 @@ export const Coop = {
   },
 
   onPeerLeave(peer) {
+    if (Net.isHost && this.members.delete(peer.id)) this.lobbyChanged();
     G.ui?.renderCoop?.();
     if (!this.active) {
       if (this.lobbyOpen && peer.id === Net.hostId) {
@@ -733,6 +775,19 @@ export const Coop = {
       G.game.quitToMenu(false);
     }
   },
+  /** Host: the team's run is over — put it on the online co-op board (solo boards are not touched). */
+  submitResult(s, victory = false) {
+    if (!this.active || !this.isHost || this.n < 2) return null;
+    if ((s.time || 0) < 20 && !s.stagesCleared) return null;
+    const players = this.players.map((pl) => {
+      const r = this.remotes.get(pl.id);
+      return { name: pl.name || 'Player', char: pl.char, costume: pl.costume | 0, level: pl.id === Net.id ? G.player?.level || 1 : r?.lv || 1 };
+    });
+    return submitCoopRun({
+      players, room: this.roomName || '', kills: s.kills | 0, score: runScore({ ...s, victory }), stage: s.stage,
+      stagesCleared: s.stagesCleared | 0, time: Math.round(s.time || 0), victory,
+    });
+  },
   /** Leave co-op (back to the menu, run over, or quitting). */
   stop() {
     this.active = false;
@@ -744,6 +799,9 @@ export const Coop = {
     this.killsOut.length = 0;
     this.epOut.length = 0;
     G.ui?.updateParty?.(this);
+    this.members.clear();
+    this.lobby = null;
+    Rooms.stopAd();
     Net.leave();
   },
 };

@@ -25,12 +25,12 @@ import { WEAPONS } from '../data/weapons.js';
 import { pausePortrait } from './portrait.js';
 import { Coop } from '../game/coop.js';
 const _tagV = new THREE.Vector3();
-import { Net } from '../core/net.js';
+import { Net, Rooms } from '../core/net.js';
 import { recentDps } from '../game/combat.js';
 import { loadCharModel } from '../game/charmodels.js';
 import { POWERUPS } from '../game/pickups.js';
 import { leaderboard } from '../core/leaderboard.js';
-import { onlineEnabled, profile, playerName, needsName, nameError, setName, fetchGlobal, flushRuns, NAME_MAX } from '../core/online.js';
+import { onlineEnabled, profile, playerName, needsName, nameError, setName, fetchGlobal, flushRuns, NAME_MAX, fetchCoop, CoopNotSetUp } from '../core/online.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -100,10 +100,7 @@ export const UI = {
     // online co-op lobby
     $('#coop-body').addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
-      if (b && !b.disabled) this.coopAction(b.dataset.act);
-    });
-    $('#coop-body').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.id === 'coop-code') this.coopAction('join');
+      if (b && !b.disabled) this.coopAction(b.dataset.act, b);
     });
     Net.on('peerJoin', () => this.screen === 'coop' && this.renderCoop());
     $('#btn-resume').addEventListener('click', () => Game.resume());
@@ -292,7 +289,10 @@ export const UI = {
     this.focusEl = null;
     $$('.focus').forEach((f) => f.classList.remove('focus'));
     if (name !== 'pause') pausePortrait($('#pause-portrait')).stop(); // the portrait only draws while visible
-    if (name === 'coop') this.renderCoop();
+    if (name === 'coop') {
+      if (!(Coop.lobbyOpen && Net.room)) $('#coop-body').innerHTML = ''; // fresh room list
+      this.renderCoop();
+    } else if (!Coop.lobbyOpen && !Coop.active) Rooms.close(); // only listen while browsing rooms
     if (name === 'select') {
       this.buildCharGrid();
       this.selectChar(this.selChar || G.save.lastChar);
@@ -553,6 +553,7 @@ export const UI = {
     $$('[data-lbmode]').forEach((b) => b.classList.toggle('on', b.dataset.lbmode === mode));
     this.updateNameUi();
     if (mode === 'global') return this.renderGlobal();
+    if (mode === 'coop') return this.renderCoopBoard();
     $('#lb-sub').textContent = 'Best runs on this device — ranked by kills';
     const all = leaderboard();
     const sel = $('#lb-filter');
@@ -572,6 +573,49 @@ export const UI = {
         <span class="lb-score">${icon(1165)} ${num(e.kills)}</span>
         <span>${e.stage}${outcome}</span><span>${formatTime(e.time)}</span><span>${e.level}</span><span class="lb-sub">${num(e.score)}</span><span>${e.items}</span><span class="lb-date">${date(e.date)}</span></div>`;
     }).join('') : `<p class="lb-empty">No runs yet — finish a run (win, die or abandon it) to get on the board.</p>`;
+  },
+
+  /** Co-op board: each team's best run (a team = the same players), ranked by team kills. */
+  async renderCoopBoard() {
+    const body = $('#lb-body'), sel = $('#lb-filter');
+    $('#lb-sub').textContent = "Every team's best co-op run — ranked by team kills";
+    const cur = ['2', '3', '4'].includes(this.lbCoopSize) ? this.lbCoopSize : 'all';
+    sel.innerHTML = [['all', 'All team sizes'], ['2', '2 players'], ['3', '3 players'], ['4', '4 players']].map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('');
+    sel.onchange = () => { this.lbCoopSize = sel.value; this.renderLeaderboard(); };
+    if (!onlineEnabled()) {
+      body.innerHTML = `<p class="lb-empty">The online leaderboard isn't set up for this copy of the game.</p>`;
+      return;
+    }
+    const token = (this.lbToken = (this.lbToken || 0) + 1);
+    body.innerHTML = `<p class="lb-empty lb-loading">Loading the co-op leaderboard…</p>`;
+    let rows;
+    try {
+      rows = await fetchCoop(cur === 'all' ? null : +cur);
+    } catch (e) {
+      if (token !== this.lbToken) return;
+      body.innerHTML = e instanceof CoopNotSetUp
+        ? `<p class="lb-empty">The co-op leaderboard isn't switched on on the server yet. (Server owner: run <b>supabase/coop.sql</b> once in Supabase → SQL Editor.)</p>`
+        : `<p class="lb-empty">${esc(e.message)}</p><div class="lb-retry"><button class="btn" id="lb-retry">Try again</button></div>`;
+      $('#lb-retry')?.addEventListener('click', () => this.renderLeaderboard());
+      return;
+    }
+    if (token !== this.lbToken || this.screen !== 'leaderboard') return;
+    const myName = (playerName() || '').toLowerCase();
+    const medal = (i) => (i < 3 ? `<span class="lb-medal m${i}">${i + 1}</span>` : `<span class="lb-rank">${i + 1}</span>`);
+    const date = (t) => new Date(t).toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: '2-digit' });
+    body.innerHTML = rows.length ? `<div class="lb-row lb-hd coop"><span>#</span><span>Team</span><span>Kills</span><span>Stage</span><span>Time</span><span>Score</span><span>Date</span></div>` + rows.map((e, i) => {
+      const pls = (e.players || []).map((pl) => {
+        const c = CHARACTERS[pl.char] || { name: pl.char, color: '#ccc' };
+        const me = (pl.name || '').toLowerCase() === myName;
+        return `<span class="lb-mate${me ? ' me' : ''}" title="${esc(c.name)} · Lv ${pl.level}">${characterIcon(pl.char)}<b style="color:${c.color}">${esc(pl.name)}</b></span>`;
+      }).join('');
+      const mine = (e.players || []).some((pl) => (pl.name || '').toLowerCase() === myName);
+      const outcome = e.victory ? `<span class="lb-won" title="Beat the final boss">${icon(UI_ICONS.crown)}</span>` : '';
+      return `<div class="lb-row coop ${e.victory ? 'won' : ''} ${mine ? 'me' : ''}">${medal(i)}
+        <span class="lb-team"><small>${e.team_size}P${e.room_name ? ' · ' + esc(e.room_name) : ''}</small>${pls}</span>
+        <span class="lb-score">${icon(1165)} ${num(e.kills)}</span>
+        <span>${e.stage}${outcome}</span><span>${formatTime(e.time_s)}</span><span class="lb-sub">${num(e.score)}</span><span class="lb-date">${date(e.created_at)}</span></div>`;
+    }).join('') : `<p class="lb-empty">No co-op runs yet — play online with friends and be the first team on the board!</p>`;
   },
 
   /** Global board: each player's best run, ranked by kills. */
@@ -1048,6 +1092,15 @@ export const UI = {
       html = `<div class="go-lb">${medal} New <b>#${s.lbRank}</b> on this device's leaderboard!</div>` + html;
     }
     $('#gameover-body').innerHTML = html;
+    if (s.coopOnline) {
+      s.coopOnline.then((r) => {
+        if (!r || this.screen !== 'gameover') return;
+        const el = document.createElement('div');
+        el.className = 'go-lb go-global';
+        el.innerHTML = `👥 Co-op rank <b>#${r.rank}</b> among ${s.coop}-player teams${r.teamBest ? ' — your team’s best!' : ''}`;
+        $('#gameover-body').prepend(el);
+      });
+    }
     if (s.lbOnline) {
       s.lbOnline.then((r) => {
         if (!r || this.screen !== 'gameover') return;
@@ -1136,23 +1189,41 @@ export const UI = {
     if (!body) return;
     const inRoom = Coop.lobbyOpen && Net.room;
     if (!inRoom) {
-      const name = esc(G.save.profile?.name || 'Player');
-      body.innerHTML = `
-        <div class="coop-who">Playing as <b>${name}</b> with <b>${esc(CHARACTERS[G.save.lastChar || 'vanguard']?.name || '')}</b>
-          <button class="btn small" data-act="pick">Change survivor</button></div>
-        <div class="coop-grid">
-          <div class="coop-card">
-            <h3>Host a game</h3>
-            <p>Make a room and send your friends its 4-letter code.</p>
-            <button class="btn primary" data-act="create">Create room</button>
+      Rooms.open();
+      if (!this._roomsSub) this._roomsSub = Rooms.onChange(() => this.screen === 'coop' && !(Coop.lobbyOpen && Net.room) && this.renderRoomList());
+      const me = G.save.profile?.name || 'Player';
+      if (!body.querySelector('#coop-rooms')) {
+        body.innerHTML = `
+          <div class="coop-who">Playing as <b>${esc(me)}</b> with <b>${esc(CHARACTERS[G.save.lastChar || 'vanguard']?.name || '')}</b>
+            <button class="btn small" data-act="pick">Change survivor</button></div>
+          <div class="coop-grid">
+            <form class="coop-card" id="coop-create" autocomplete="off">
+              <h3>Create a room</h3>
+              <label class="coop-f"><span>Room name</span><input id="coop-rname" maxlength="24" placeholder="${esc(me)}'s room" spellcheck="false"></label>
+              <label class="coop-f"><span>Password <small>(optional)</small></span><input id="coop-rpw" type="password" maxlength="32" placeholder="Leave empty for an open room"></label>
+              <button class="btn primary" type="submit">Create room</button>
+            </form>
+            <div class="coop-card">
+              <h3>Open rooms <small id="coop-rcount"></small></h3>
+              <div class="coop-rooms" id="coop-rooms"></div>
+              <form class="coop-joinname" id="coop-joinname" autocomplete="off">
+                <input id="coop-jname" maxlength="24" placeholder="Room name" spellcheck="false" aria-label="Room name">
+                <input id="coop-jpw" type="password" maxlength="32" placeholder="Password" aria-label="Password">
+                <button class="btn" type="submit">Join</button>
+              </form>
+            </div>
           </div>
-          <div class="coop-card">
-            <h3>Join a game</h3>
-            <p>Enter the code your friend sees in their lobby.</p>
-            <div class="coop-join"><input id="coop-code" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Room code"><button class="btn primary" data-act="join">Join</button></div>
-          </div>
-        </div>
-        <p class="coop-note">2–4 players. Every extra player makes enemies far tougher (≈2.9× HP with 2, 5.2× with 3, 7.8× with 4; bosses even more), hit harder and come in bigger hordes. Chests and shrines are per player; every kill gives everyone XP and gold. The host's world is the one you all play in.</p>`;
+          <p class="coop-note">2–4 players. Every extra player makes enemies far tougher (≈×2.9 HP with 2, ×5.2 with 3, ×7.8 with 4; bosses even more), hit harder and come in bigger hordes. Chests and shrines are per player; every kill gives everyone XP and gold.</p>`;
+        body.querySelector('#coop-create').addEventListener('submit', (e) => {
+          e.preventDefault();
+          this.coopAction('create');
+        });
+        body.querySelector('#coop-joinname').addEventListener('submit', (e) => {
+          e.preventDefault();
+          this.coopAction('joinname');
+        });
+      }
+      this.renderRoomList();
       return;
     }
     const players = Coop.lobbyPlayers();
@@ -1164,16 +1235,50 @@ export const UI = {
         ${p.host ? '<span class="coop-host">HOST</span>' : ''}</div>`;
     });
     for (let k = players.length; k < 4; k++) rows.push('<div class="coop-pl empty"><div class="coop-ic"></div><div class="coop-nm">Waiting for a player…</div></div>');
-    const n = players.length;
+    const n = Math.max(1, players.length);
+    const st = Net.isHost ? Coop.lobbyState() : Coop.lobby || {};
     body.innerHTML = `
-      <div class="coop-code">Room code <b>${esc(Net.room)}</b> <button class="btn small" data-act="copy">Copy</button></div>
+      <div class="coop-code"><span class="coop-rn">${st.locked ? '🔒 ' : ''}${esc(st.name || 'Room')}</span><small>code ${esc(Net.room)}</small></div>
       <div class="coop-list">${rows.join('')}</div>
       <p class="coop-scale">${n} player${n > 1 ? 's' : ''}: enemies have <b>×${Coop.previewHp(n).toFixed(1)}</b> HP, deal <b>+${Math.round((n - 1) * 30)}%</b> damage and come in <b>+${Math.round((n - 1) * 75)}%</b> bigger hordes.</p>
       <div class="coop-actions">
         <button class="btn" data-act="pick">Change survivor</button>
-        ${Net.isHost ? `<button class="btn primary" data-act="start"${n < 1 ? ' disabled' : ''}>Start run ▶</button>` : '<span class="coop-wait">Waiting for the host to start…</span>'}
+        ${Net.isHost ? '<button class="btn primary" data-act="start">Start run ▶</button>' : '<span class="coop-wait">Waiting for the host to start…</span>'}
         <button class="btn danger" data-act="leave">Leave</button>
       </div>`;
+  },
+  /** The live list of rooms (from the hosts' announcements). */
+  renderRoomList() {
+    const box = $('#coop-rooms');
+    if (!box) return;
+    const list = Rooms.list();
+    $('#coop-rcount').textContent = list.length ? `· ${list.length}` : '';
+    if (!list.length) {
+      this._roomSig = '';
+      box.innerHTML = '<p class="coop-wait">No open rooms right now — create one!</p>';
+      return;
+    }
+    const open = this.coopPwFor;
+    // only rebuild when something changed (hosts re-announce every 2 s; a password being typed must survive)
+    const sig = open + '|' + list.map((r) => [r.code, r.name, r.n, r.locked, r.started].join(',')).join(';');
+    if (sig === this._roomSig && box.childElementCount) return;
+    this._roomSig = sig;
+    const typed = box.querySelector('.cr-pw input')?.value || '';
+    box.innerHTML = list.map((r) => `<div class="coop-room${r.started ? ' started' : ''}">
+        <div class="cr-main"><b>${r.locked ? '🔒 ' : ''}${esc(r.name)}</b><small>${esc(r.host)} · ${r.n}/${r.max} players${r.started ? ' · in progress' : ''}</small></div>
+        ${r.started || r.n >= r.max ? `<span class="cr-tag">${r.started ? 'playing' : 'full'}</span>` : open === r.code
+          ? `<form class="cr-pw" data-code="${esc(r.code)}"><input type="password" maxlength="32" placeholder="Password" aria-label="Password for ${esc(r.name)}"><button class="btn small primary" type="submit">Join</button></form>`
+          : `<button class="btn small primary" data-act="joinroom" data-code="${esc(r.code)}">Join</button>`}
+      </div>`).join('');
+    const f = box.querySelector('.cr-pw');
+    if (f) {
+      f.querySelector('input').value = typed;
+      f.querySelector('input').focus();
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this.coopJoin(f.dataset.code, f.querySelector('input').value);
+      });
+    }
   },
   coopError(msg) {
     const el = $('#coop-err');
@@ -1184,27 +1289,48 @@ export const UI = {
     const b = $('#coop-body');
     if (b) b.innerHTML = '<p class="coop-wait">Starting the run…</p>';
   },
-  async coopAction(act) {
+  async coopJoin(code, password = '') {
+    const r = Rooms.rooms.get(code);
+    $('#coop-body').innerHTML = `<p class="coop-wait">Joining ${esc(r?.name || code)}…</p>`;
+    this.coopPwFor = null;
+    const res = await Coop.joinRoom(code, password);
+    if (!res.ok) {
+      this.coopError({ password: 'Wrong password.', full: 'That room is full.', started: 'That run has already started.', gone: 'That room is gone.' }[res.reason] || 'Could not join.');
+      if (res.reason === 'password') this.coopPwFor = code;
+    }
+    this.renderCoop();
+  },
+  async coopAction(act, el) {
     sfx('ui');
     this.coopError('');
     try {
       if (act === 'create') {
-        $('#coop-body').innerHTML = '<p class="coop-wait">Creating a room…</p>';
-        await Coop.createRoom();
-      } else if (act === 'join') {
-        const code = ($('#coop-code')?.value || '').trim().toUpperCase();
-        if (code.length !== 4) return this.coopError('Room codes have 4 letters.');
-        $('#coop-body').innerHTML = `<p class="coop-wait">Joining ${esc(code)}…</p>`;
-        const ok = await Coop.joinRoom(code);
-        if (!ok) this.coopError(`No game found with the code ${code}.`);
+        const name = $('#coop-rname')?.value.trim() || '';
+        const pw = $('#coop-rpw')?.value || '';
+        $('#coop-body').innerHTML = '<p class="coop-wait">Creating the room…</p>';
+        await Coop.createRoom(name, pw);
+      } else if (act === 'joinroom') {
+        const code = el?.dataset.code;
+        const r = Rooms.rooms.get(code);
+        if (!r) return this.renderCoop();
+        if (r.locked) {
+          this.coopPwFor = code;
+          return this.renderRoomList();
+        }
+        return this.coopJoin(code);
+      } else if (act === 'joinname') {
+        const name = ($('#coop-jname')?.value || '').trim().toLowerCase();
+        const pw = $('#coop-jpw')?.value || '';
+        if (!name) return this.coopError('Enter the room name.');
+        const r = Rooms.list().find((x) => x.name.toLowerCase() === name && !x.started);
+        if (!r) return this.coopError('No open room with that name right now.');
+        return this.coopJoin(r.code, pw);
       } else if (act === 'leave') {
         Coop.leaveLobby();
+        $('#coop-body').innerHTML = '';
       } else if (act === 'start') {
         Coop.hostStart();
         return;
-      } else if (act === 'copy') {
-        navigator.clipboard?.writeText(Net.room).catch(() => {});
-        this.toastText('Room code copied');
       } else if (act === 'pick') {
         this.coopPick = true;
         this.showScreen('select');
@@ -1213,6 +1339,7 @@ export const UI = {
     } catch (err) {
       console.warn('[coop]', err);
       Coop.leaveLobby();
+      $('#coop-body').innerHTML = '';
       this.coopError('Could not reach the co-op service. Check your connection and try again.');
     }
     this.renderCoop();

@@ -198,6 +198,56 @@ export function flushRuns() {
 // ------------------------------------------------------------------ board
 const lbCache = new Map(); // charId|'' -> { t, rows }
 
+// ------------------------------------------------------------------ co-op board
+/** The co-op board's functions aren't on the server yet (supabase/coop.sql not run). */
+export class CoopNotSetUp extends Error {}
+const isMissingFn = (e) => e.code === 'PGRST202' || (e.status === 404 && /function|schema cache/i.test(e.message || ''));
+
+/** Host: put the team's finished run on the co-op board. Resolves { rank, teamBest } or null. */
+export async function submitCoopRun(run) {
+  if (!onlineEnabled()) return null;
+  for (let tries = 0; tries < 3; tries++) {
+    try {
+      if (!(await ensureRegistered())) return null;
+      const p = profile();
+      const r = await rpc('submit_coop_run', { p_player: p.id, p_secret: p.secret, p_run: run });
+      coopCache.clear();
+      return r;
+    } catch (e) {
+      if (isMissingFn(e)) return null;
+      if (e.code === 'P0001') {
+        await new Promise((res) => setTimeout(res, 16000)); // rate limit: try again shortly
+        continue;
+      }
+      if (e.code === '28000') {
+        const p = profile();
+        delete p.id;
+        delete p.secret;
+        persist();
+        continue;
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
+const coopCache = new Map();
+/** Best run per team (2-4 players, or every size). Throws CoopNotSetUp / a friendly Error. */
+export async function fetchCoop(size = null, force = false) {
+  const k = String(size || '');
+  const hit = coopCache.get(k);
+  if (!force && hit && performance.now() - hit.t < 30000) return hit.rows;
+  try {
+    const rows = await rpc('get_coop_leaderboard', { p_size: size || null, p_limit: 100 });
+    coopCache.set(k, { t: performance.now(), rows: rows || [] });
+    return rows || [];
+  } catch (e) {
+    if (isMissingFn(e)) throw new CoopNotSetUp('setup');
+    throw new Error(friendly(e));
+  }
+}
+
 /** Top runs (best run per player). Throws a friendly Error when unreachable. */
 export async function fetchGlobal(charId = null, force = false) {
   const k = charId || '';
