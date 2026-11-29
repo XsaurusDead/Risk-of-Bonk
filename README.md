@@ -388,6 +388,11 @@ is drawn instanced (one draw call per kind instead of one per object):
   fifth of the triangles).
 - Shockwave rings, ground telegraphs, beams and every zone (poison pools, burning ground, storms, orbital strikes) are instanced
   layers with a colour and an opacity per instance (`fxLayer` in `js/game/fx.js`), each with a cap.
+- **Damage numbers stack:** hits on the same enemy within half a second add up in one number that grows, pops and
+  follows the enemy (red once a crit is in it), instead of a new number per hit.
+- **Ground zones** you create have their area bonus capped at ×2 and big ones are drawn fainter. The Tempest Core
+  keeps at most 3 small, faint storms (a proc near a running storm extends it) — it used to stack dozens of huge dark
+  blue discs under you late in a run.
 - Projectile trails thin out the more projectiles there are; damage numbers (DOM) are limited per frame; particles
   reuse slots and colours instead of shifting arrays and allocating.
 - **Projectile bundles:** past 700 player projectiles in the air, shots of the same kind are bundled: several shots

@@ -9,7 +9,7 @@
 // Drop odds by rarity live in game/pickups.js (rollRarity).
 import {
   dealDamage, explode, chainLightning, spawnProjectile, nearestEnemy, strongestEnemy,
-  applyBurn, applyFreeze, findTargets, spawnZone, pullEnemies,
+  applyBurn, applyFreeze, findTargets, spawnZone, pullEnemies, activeZones,
 } from '../game/combat.js';
 import { spawnMinion } from '../game/minions.js';
 import { G } from '../core/state.js';
@@ -182,9 +182,17 @@ const list = [
     id: 'singularity', name: 'Tempest Core', rarity: 'legendary', icon: '⛈️', desc: '5% chance on hit to call a thunderstorm for 3.5s: lightning strikes up to 4 enemies inside it 4 times per second for 40% damage each.',
     onHit: (n, h) => {
       if (!chance(0.05 * h.procCoef)) return;
+      // at most 3 storms at once: a proc near a running storm keeps that one going instead
+      // (late-run hit rates used to stack dozens of huge storm discs under you)
+      const near = activeZones().find((z) => z.kind === 'storm' && z.tempest && z.pos.distanceTo(h.pos) < z.radius + 3);
+      if (near) {
+        near.duration = Math.max(near.duration, near.t + 3.5);
+        return;
+      }
+      if (activeZones().filter((z) => z.tempest).length >= 3) return;
       const pos = h.pos.clone();
       spawnZone({
-        pos, radius: 9, duration: 3.5, tick: 0.25, color: 0x3a5a8a, kind: 'storm',
+        pos, radius: 6, duration: 3.5, tick: 0.25, color: 0x3a5a8a, kind: 'storm', tempest: true, faint: true, areaCap: 1.6,
         onTick: (z) => {
           const ts = findTargets(z.pos, z.radius, 40);
           for (let k = 0; k < Math.min(4, ts.length); k++) {

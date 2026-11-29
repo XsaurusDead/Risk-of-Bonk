@@ -165,6 +165,7 @@ export function clearFx() {
     dmgPool.push(d.el);
   }
   dmgActive.length = 0;
+  dmgStack.clear();
 }
 
 export function particles(pos, color, count = 10, speed = 5, life = 0.6, size = 0.3, gravity = 12) {
@@ -206,20 +207,45 @@ export function beam(from, to, color = 0xffffff, width = 0.1, life = 0.1) {
   }, beamOv);
 }
 
-export function damageNumber(pos, amount, crit = false, color = null) {
+// Stacking: hits on the same enemy within STACK_WINDOW add up in one number (it grows, pops and
+// follows the enemy) instead of a new number each — far less clutter with fast weapons and procs.
+const STACK_WINDOW = 0.5;
+const dmgStack = new Map(); // key (enemy) -> active number
+const fmtDmg = (v) => (v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(v >= 1e5 ? 0 : 1) + 'k' : v >= 10 ? Math.round(v).toLocaleString() : v.toFixed(1).replace('.0', ''));
+export function damageNumber(pos, amount, crit = false, color = null, key = null) {
   if (!G.save?.settings.damageNumbers) return;
+  const st = key && dmgStack.get(key);
+  if (st && st.t < STACK_WINDOW) {
+    st.sum += amount;
+    st.n++;
+    if (crit && !st.crit) {
+      st.crit = true;
+      st.el.className = 'dmg crit';
+      st.el.style.color = '#ff5a3a';
+    }
+    st.el.textContent = fmtDmg(st.sum);
+    st.x = pos.x;
+    st.y = pos.y;
+    st.z = pos.z;
+    st.t = Math.min(st.t, 0.05); // pop again and stay a little longer
+    st.big = Math.min(1.6, 1 + Math.log10(st.n) * 0.35);
+    return;
+  }
   if (dmgBudget <= 0 && !(crit && dmgBudget > -4)) return;
   dmgBudget--;
   let el = dmgPool.pop();
   if (!el) {
     const old = dmgActive.shift();
     el = old.el;
+    if (old.key && dmgStack.get(old.key) === old) dmgStack.delete(old.key);
   }
-  el.textContent = amount >= 10 ? Math.round(amount).toLocaleString() : amount.toFixed(1).replace('.0', '');
+  el.textContent = fmtDmg(amount);
   el.className = 'dmg' + (crit ? ' crit' : '');
   el.style.color = color || (crit ? '#ff5a3a' : '#ffffff');
   el.style.display = 'block';
-  dmgActive.push({ el, x: pos.x + (Math.random() - 0.5) * 0.8, y: pos.y, z: pos.z + (Math.random() - 0.5) * 0.8, t: 0, life: crit ? 0.9 : 0.7 });
+  const d = { el, x: pos.x, y: pos.y, z: pos.z, t: 0, life: crit ? 0.9 : 0.7, key, sum: amount, n: 1, crit, big: 1 };
+  dmgActive.push(d);
+  if (key) dmgStack.set(key, d);
 }
 
 export function floatText(pos, text, color = '#ffffff', big = false) {
@@ -389,6 +415,7 @@ export function updateFx(dt) {
       d.el.style.display = 'none';
       dmgPool.push(d.el);
       dmgActive.splice(i, 1);
+      if (d.key && dmgStack.get(d.key) === d) dmgStack.delete(d.key);
       continue;
     }
     _v.set(d.x, d.y + 1.5 + d.t * 2.2, d.z).project(cam);
@@ -397,7 +424,7 @@ export function updateFx(dt) {
       continue;
     }
     const sx = (_v.x * 0.5 + 0.5) * sw, sy = (-_v.y * 0.5 + 0.5) * shh;
-    const pop = d.t < 0.1 ? 1 + (0.1 - d.t) * 5 : 1;
+    const pop = (d.t < 0.1 ? 1 + (0.1 - d.t) * 5 : 1) * (d.big || 1);
     d.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%,-50%) scale(${pop})`;
     d.el.style.opacity = Math.min(1, (d.life - d.t) * 3);
   }

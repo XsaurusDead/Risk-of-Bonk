@@ -165,7 +165,7 @@ export function dealDamage(e, amount, o = {}) {
   e.flash = 0.1;
   e.lastHitT = 0;
   hitReact(e, shown / e.maxHp, (o.knockback || 0) >= 8);
-  damageNumber(_v.set(e.pos.x, e.pos.y + e.height * e.scale * 0.7, e.pos.z), shown, crit, typeof o.color === 'string' && !crit ? o.color : null);
+  damageNumber(_v.set(e.pos.x, e.pos.y + e.height * e.scale * 0.7, e.pos.z), shown, crit, typeof o.color === 'string' && !crit ? o.color : null, e);
   if (G.save && shown > (G.save.stats.maxHit || 0)) trackMax('maxHit', Math.floor(shown));
   if (crit && procCoef > 0) track('crits');
   dmgAcc += shown;
@@ -679,8 +679,12 @@ function zoneLayers() {
   G.scene.add(zDisc, zCol);
 }
 
+/** The zones currently on the map (read only). */
+export const activeZones = () => zones;
+
 export function spawnZone(o) {
-  const r = o.radius * (o.hostile ? 1 : Math.min(o.areaCap ?? Infinity, areaMult()));
+  // your zones: area bonus capped at x2 (late runs used to cover the whole screen)
+  const r = o.radius * (o.hostile ? 1 : Math.min(o.areaCap ?? 2, areaMult()));
   // zones always sit on the ground, even if triggered by a hit in mid-air
   o.pos = o.pos.clone();
   if (G.world) o.pos.y = G.world.heightAt(o.pos.x, o.pos.z);
@@ -700,7 +704,9 @@ function drawZones() {
     const fade = Math.max(0, Math.min(1, (z.duration - z.t) * 2));
     _zv.set(z.pos.x, z.pos.y + 0.2, z.pos.z);
     _zm.compose(_zv, _zflat, _zs.set(z.radius, z.radius, 1));
-    layerSet(zDisc, nd++, _zm, z.dcol, (z.faint ? 0.07 : 0.22) * fade * (z.faint ? 1 : 0.35 + 0.65 * crowd));
+    // big discs are fainter (one huge disc must not hide what's under it)
+    const big = Math.min(1, 9 / Math.max(9, z.radius));
+    layerSet(zDisc, nd++, _zm, z.dcol, (z.faint ? 0.07 : 0.22) * fade * (z.faint ? 1 : 0.35 + 0.65 * crowd) * big);
     if (z.kind === 'orbital') {
       _zm.compose(_zv.set(z.pos.x, z.pos.y + 0.2 + 60, z.pos.z), _zq.identity(), _zs.set(0.9 * z.radius, 120, 0.9 * z.radius));
       layerSet(zCol, nc++, _zm, zColColor, z.colAlpha);
