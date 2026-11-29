@@ -23,8 +23,16 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
 
 ## Online co-op (2–4 players)
 
-*Online Co-op* on the title screen: **Create room** gives you a 4-letter code to send your friends, they **Join**
-with it, everyone picks a survivor (*Change survivor*) and the host starts the run.
+*Online Co-op* on the title screen: **Create a room** with a name and (optionally) a password. Everyone on the co-op
+screen sees the open rooms live (🔒 = password, host, players, in progress) and joins from the list or by typing the
+room's name + password. Everyone picks a survivor (*Change survivor*) and the host starts the run. Rooms are announced
+on a shared Supabase Realtime channel; the password never goes over the wire (the host checks a salted SHA-256 hash)
+and only players the host let in take part.
+
+**Co-op leaderboard:** the host puts the team's finished run on an online co-op board (team = the same players; best
+run per team, ranked by team kills, filterable by 2 / 3 / 4 players) — *Leaderboard → 👥 Co-op*; the game-over screen
+shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Supabase → SQL Editor (after
+`supabase/leaderboard.sql`); until then the tab says it isn't switched on.
 
 - **Much harder:** enemy HP ×n^1.35·1.15 (≈×2.9 with 2 players, ×5.2 with 3, ×7.8 with 4), bosses and champions another
   ×n^0.3, +30% enemy damage and +75% bigger hordes per extra player, more elites, a higher enemy cap — and the adaptive
@@ -38,7 +46,7 @@ with it, everyone picks a survivor (*Change survivor*) and the host starts the r
   challengers in the shared world and rewards you; a Shrine of the Boss doubles the host's portal bosses.
 - **No pauses:** level-ups, chests and the pause menu don't stop the shared world (you can't be hurt while a menu is
   open). If you go down you watch a teammate and come back on the next stage; the run ends when everyone is down.
-- The Red Market is closed in co-op; co-op runs can't be resumed and don't go on the solo leaderboard.
+- The Red Market is closed in co-op; co-op runs can't be resumed and go on the co-op board, not the solo one.
 - Networking: Supabase Realtime broadcast channels (`js/core/net.js`, same project as the online leaderboard, no game
   server); the game side is `js/game/coop.js` (host snapshots of all enemies ~8×/s, player states 10×/s, damage
   reports, kills, enemy shots, stage changes).

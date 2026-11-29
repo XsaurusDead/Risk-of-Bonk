@@ -311,10 +311,27 @@ export const UI = {
       $('#btn-continue').classList.toggle('hidden', !d);
       if (d) $('#continue-info').textContent = `${CHARACTERS[d.charId].name} · Stage ${d.stageNum + 1} · ${formatTime(d.time)} · Lv ${d.level}`;
       $('#title-foot').textContent = `${Object.keys(CHARACTERS).filter(isCharacterUnlocked).length}/${CHARACTER_ORDER.length} survivors · ${Object.keys(G.save.achievements).length}/${ACHIEVEMENTS.length} achievements`;
+      this.renderTitleSide();
     }
     const inMenu = G.mode === 'menu';
     $('#hud').classList.toggle('hidden', inMenu || name === 'gameover');
     this.updateTouchVisibility();
+  },
+
+  /** Title screen, right side: your survivor (skin, character level), your records. */
+  renderTitleSide() {
+    const id = CHARACTERS[G.save.lastChar] ? G.save.lastChar : 'vanguard';
+    const c = CHARACTERS[id], cos = selectedCostume(id), lv = charLevelInfo(id);
+    const frac = lv.max ? 1 : Math.max(0, Math.min(1, lv.into / Math.max(1, lv.need)));
+    $('#tm-hero').innerHTML = `<div class="tm-hero-top" style="--c:${c.color}">${characterIcon(id)}<div><div class="tm-hn">${esc(c.name)}</div>
+        <div class="tm-hs">${esc(skinTitle(id, cos, c.name))}</div></div><button class="btn small" data-go="select">Change</button></div>
+      <div class="tm-lv"><span>Level <b>${lv.level}</b></span><div class="tm-bar"><i style="width:${(frac * 100).toFixed(0)}%"></i></div><span>${lv.max ? 'MAX' : `${formatNum(lv.into)} / ${formatNum(lv.need)} XP`}</span></div>`;
+    const best = leaderboard()[0];
+    const done = Object.keys(G.save.achievements).length;
+    const unlocked = Object.keys(CHARACTERS).filter(isCharacterUnlocked).length;
+    const stat = (v, l) => `<div class="tm-stat"><b>${v}</b><span>${l}</span></div>`;
+    $('#tm-stats').innerHTML = stat(best ? formatNum(best.kills) : '—', 'best run kills') + stat(best ? 'Stage ' + best.stage : '—', 'furthest') +
+      stat(`${done}/${ACHIEVEMENTS.length}`, 'achievements') + stat(`${unlocked}/${CHARACTER_ORDER.length}`, 'survivors');
   },
 
   goBack(target) {

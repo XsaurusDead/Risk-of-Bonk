@@ -82,20 +82,38 @@
 
     <!-- ===================== SCREENS ===================== -->
     <div id="screen-title" class="screen">
-      <div class="title-wrap">
-        <h1 class="logo">RISK<span>of</span>BONK</h1>
-        <p class="tagline">A 3rd-person roguelike. Loot, level, survive. It only gets worse.</p>
-        <button class="title-name hidden" id="title-name" title="Change your name"></button>
-        <div class="menu-col">
-          <button class="btn primary hidden" id="btn-continue"><img class="pxi" src="assets/textures/raven-fantasy/fa11.png" alt=""> Continue Run<small id="continue-info"></small></button>
-          <button class="btn primary" data-go="select"><img class="pxi" src="assets/textures/raven-fantasy/fa1123.png" alt=""> New Run</button>
-          <button class="btn" data-go="coop"><img class="pxi" src="assets/textures/raven-fantasy/fa15.png" alt=""> Online Co-op</button>
-          <button class="btn" data-go="logbook"><img class="pxi" src="assets/textures/raven-fantasy/fa100.png" alt=""> Logbook</button>
-        <button class="btn" data-go="leaderboard"><img class="pxi" src="assets/textures/raven-fantasy/fa15.png" alt=""> Leaderboard</button>
-          <button class="btn" data-go="settings"><img class="pxi" src="assets/textures/raven-fantasy/fa127.png" alt=""> Settings</button>
-          <button class="btn" data-go="help"><img class="pxi" src="assets/textures/raven-fantasy/fa13.png" alt=""> How to Play</button>
+      <div class="tm">
+        <div class="tm-left">
+          <div class="tm-brand">
+            <h1 class="logo">RISK<span>of</span>BONK</h1>
+            <p class="tagline">A 3rd-person roguelike. Loot, level, survive — alone or with friends. It only gets worse.</p>
+            <button class="title-name hidden" id="title-name" title="Change your name"></button>
+          </div>
+          <div class="tm-main">
+            <button class="tm-card tm-continue hidden" id="btn-continue"><span class="tm-ic"><img class="pxi" src="assets/textures/raven-fantasy/fa11.png" alt=""></span><span class="tm-tx"><b>Continue Run</b><small id="continue-info"></small></span><span class="tm-go">▶</span></button>
+            <button class="tm-card tm-solo" data-go="select"><span class="tm-ic"><img class="pxi" src="assets/textures/raven-fantasy/fa1123.png" alt=""></span><span class="tm-tx"><b>New Run</b><small>Solo · pick a survivor and dive in</small></span><span class="tm-go">▶</span></button>
+            <button class="tm-card tm-coop" data-go="coop"><span class="tm-ic"><img class="pxi" src="assets/textures/raven-fantasy/fa15.png" alt=""></span><span class="tm-tx"><b>Online Co-op</b><small>2–4 players · named rooms with passwords</small></span><span class="tm-go">▶</span></button>
+          </div>
+          <div class="tm-grid">
+            <button class="tm-tile" data-go="leaderboard"><img class="pxi" src="assets/textures/raven-fantasy/fa15.png" alt=""><span>Leaderboard</span></button>
+            <button class="tm-tile" data-go="logbook"><img class="pxi" src="assets/textures/raven-fantasy/fa100.png" alt=""><span>Logbook</span></button>
+            <button class="tm-tile" data-go="settings"><img class="pxi" src="assets/textures/raven-fantasy/fa127.png" alt=""><span>Settings</span></button>
+            <button class="tm-tile" data-go="help"><img class="pxi" src="assets/textures/raven-fantasy/fa13.png" alt=""><span>How to Play</span></button>
+          </div>
+          <p class="foot" id="title-foot"></p>
         </div>
-        <p class="foot" id="title-foot"></p>
+        <div class="tm-right">
+          <div class="tm-hero" id="tm-hero"></div>
+          <div class="tm-stats" id="tm-stats"></div>
+          <div class="tm-news">
+            <h3>New</h3>
+            <ul>
+              <li><b>Online co-op</b> — 2–4 players, named rooms with passwords, a team leaderboard</li>
+              <li><b>Pause menu</b> — your top-impact items and weapon stats</li>
+              <li><b>New survivors, skins &amp; enemies</b> — animated skin surfaces, elite forms</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
 
