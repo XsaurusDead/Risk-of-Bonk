@@ -108,6 +108,23 @@ export const UI = {
       sfx('ui');
       Game.quitToMenu(false);
     });
+    // Give Up: ends the run with your death (counts like dying: game-over screen, run on the leaderboard).
+    // Needs a second click so it can't happen by accident.
+    $('#btn-giveup').addEventListener('click', (ev) => {
+      sfx('ui');
+      const b = ev.currentTarget;
+      if (!b.classList.contains('confirm')) {
+        b.classList.add('confirm');
+        b.textContent = '☠ Sure? Click again';
+        clearTimeout(this.giveUpT);
+        this.giveUpT = setTimeout(() => { b.classList.remove('confirm'); b.textContent = '☠ Give Up (die)'; }, 3500);
+        return;
+      }
+      clearTimeout(this.giveUpT);
+      b.classList.remove('confirm');
+      b.textContent = '☠ Give Up (die)';
+      Game.giveUp();
+    });
     $('#btn-savequit').addEventListener('click', () => {
       sfx('ui');
       Game.quitToMenu(true);

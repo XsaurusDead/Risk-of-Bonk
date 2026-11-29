@@ -72,6 +72,8 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
   higher you place. Ties are broken by a score (1000 per stage cleared + 5000 for beating the final boss + kills + 20 per
   level + 15 per minute). A kill counter sits under your coins during a run, and the game-over screen tells you when you made the board.
 - **Saving runs:** your run is checkpointed at every stage start, every 3 s, on *Save & Quit* (pause menu) and when you hide, reload or close the tab (so even a browser crash loses at most a few seconds). *Continue Run* on the title screen puts you back exactly where you stopped: the **same map** (rebuilt from its saved seed), the **stage clock and wave schedule** (quitting at 9:50 resumes at 9:50 — no resetting the timer), the portal / boss state (a boss fight in progress restarts with the bosses at full HP), every opened chest and used shrine / pillar / Moai, pillar charge, dropped chests, your HP and position — plus character, level, items, tomes, weapon levels, coins and run time. Quitting inside the Red Market brings you back to it with the same offer. Dying, abandoning or ending the run clears the save.
+- **Give Up:** the pause menu's *☠ Give Up* button (click twice) ends the run with your death — game-over screen, the
+  run goes on the leaderboard like any other death. *Abandon Run* just quits without recording it.
 - **Enemy limit:** up to 650 living enemies (320 on Low quality, +250/+120 in overtime); huge waves roughly double the normal crowd instead of filling the limit. Bosses and champions that end up more than 55 m away blink back next to you after 3 s. Only enemies within 90 m count
   towards the spawn targets, and enemies stuck more than 85 m away for 5 s are pulled back to a spawn point near you
   (bosses and mini-bosses stay put), so enemies stuck somewhere on the map can never stop the spawns.
@@ -379,14 +381,27 @@ is drawn instanced (one draw call per kind instead of one per object):
   layers with a colour and an opacity per instance (`fxLayer` in `js/game/fx.js`), each with a cap.
 - Projectile trails thin out the more projectiles there are; damage numbers (DOM) are limited per frame; particles
   reuse slots and colours instead of shifting arrays and allocating.
+- **Projectile bundles:** past 700 player projectiles in the air, shots of the same kind are bundled: several shots
+  become one bigger shot that carries their summed damage (up to 8 per bundle, more the fuller the air is; procs and
+  explosion radius grow a little with it). No damage is lost — it lands instead of burning out.
 - Budget: past 3,000 player projectiles, old misses burn out faster; 7,000 is a hard cap.
+- **XP and gold bundles:** with more than ~100 orbs / coins on the map, new drops join one lying nearby and those lying
+  close together merge a few times a second. A bundle holds the summed value and grows with it (8× the value = 2× the size).
+- Enemy queries use a finer spatial grid (4 m) and a small search radius; the few big enemies (bosses, champions) are
+  checked from their own list. Homing shots look for a new target at most ~6× a second, and extra multishot shots pick
+  their targets from the grid instead of sorting the whole map.
+- Big crowds (220+ enemies): enemies more than 45 m away think and move every second frame, and BossKit animation
+  LOD distances shrink with the crowd (enemies behind the camera animate every 4th frame).
+- Water waves are computed in the vertex shader (were 20 CPU rebuilds of the water mesh per second).
 - Shaders for every projectile / effect / zone are compiled while the stage loads, and BossKit bosses upload their
   (now shared) textures while they are prebuilt, so nothing hitches the first time it appears.
 - Adaptive resolution: if the frame rate stays under ~40 FPS, the game renders at a lower resolution (in steps, down
   to 50 %) and goes back up once there's headroom.
 
 In an endgame test (stage 6 loop 2, ~200 items, three max-level weapons, 30× Multishot / Fury / Power tomes) this cut
-the draw calls from ~2,500–2,900 to ~500 per frame and the game logic from ~20 ms to ~9 ms per frame.
+the draw calls from ~2,500–2,900 to ~500 per frame and the game logic from ~20 ms to ~9 ms per frame. In a stage 8
+test (second loop, ~120 items, ~700 enemies) the bundles cut the projectiles in the air from ~5,000 to ~1,400 and the
+game logic per enemy roughly in half (~17 ms for ~690 enemies, was ~32 ms for ~900).
 
 **No black squares:** every shader is NaN-safe (no `pow` of negative numbers, no `atan(0, 0)`), and a sanitize pass
 before the bloom replaces any invalid (NaN / infinite) pixel and caps extreme brightness: otherwise the bloom blur

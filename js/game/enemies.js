@@ -34,7 +34,8 @@ const JELLY = new Set(['slime', 'snow_slime', 'sporeling', 'void_bomber', 'spore
 
 export function initEnemies() {
   G.enemies = [];
-  G.enemyHash = new SpatialHash(8);
+  G.enemyHash = new SpatialHash(4);
+  G.bigEnemies = [];
 }
 
 export function spawnEnemy(id, pos, opts = {}) {
@@ -348,8 +349,10 @@ function animateModel(e, dt, moved, held) {
   playAnim(a, st, o);
   if (a.kit && G.camera) {
     // animation LOD: far-away BossKit enemies pose every 2nd / 4th frame (with the summed time)
+    // the distances shrink with big crowds, and enemies behind the camera count as far away
     const c = G.camera.position, dx = e.pos.x - c.x, dz = e.pos.z - c.z, d2 = dx * dx + dz * dz;
-    const every = e.isBoss ? 1 : d2 > 4900 ? 4 : d2 > 1225 ? 2 : 1;
+    const behind = dx * lod.fx + dz * lod.fz < -6;
+    const every = e.isBoss ? 1 : behind || d2 > lod.r2 ? 4 : d2 > lod.r1 ? 2 : 1;
     e.animAcc = (e.animAcc || 0) + dt;
     e.animTick = ((e.animTick || 0) + 1) % every;
     if (e.animTick !== 0) return;
@@ -473,13 +476,41 @@ function updateSprings(e, dt) {
 }
 
 // ------------------------------------------------------------------ update
+let frameNo = 0;
+const lod = { r1: 1225, r2: 4900, fx: 0, fz: -1 };
+const _lodDir = new THREE.Vector3();
+
+/** Enemies with a hit radius above this are checked separately (G.bigEnemies), not via the hash. */
+export const BIG_HIT_R = 1.8;
+
 export function updateEnemies(dt) {
   const hash = G.enemyHash;
   hash.clear();
-  for (const e of G.enemies) if (!e.dead) hash.insert(e, e.pos.x, e.pos.z);
+  // hit radius for projectiles; the few big ones (bosses, champions, giant elites) are kept in a
+  // separate list so hash queries can use a small radius (dense hordes in the endgame)
+  // animation LOD for this frame (see animateModel)
+  const crowd = Math.sqrt(200 / Math.max(200, G.enemies.length));
+  lod.r1 = (35 * Math.max(0.4, crowd)) ** 2;
+  lod.r2 = (70 * Math.max(0.4, crowd)) ** 2;
+  if (G.camera) {
+    G.camera.getWorldDirection(_lodDir);
+    const l = Math.hypot(_lodDir.x, _lodDir.z) || 1;
+    lod.fx = _lodDir.x / l;
+    lod.fz = _lodDir.z / l;
+  }
+  const big = (G.bigEnemies ||= []);
+  big.length = 0;
+  for (const e of G.enemies) {
+    if (e.dead) continue;
+    e.hitR = Math.max(e.radius, e.height * 0.45) * e.scale;
+    if (e.hitR > BIG_HIT_R) big.push(e);
+    hash.insert(e, e.pos.x, e.pos.z);
+  }
 
   const p = G.player;
   const timeScale = enemyTimeScale(); // Time Warp power-up: enemies in slow motion
+  frameNo++;
+  const farSkip = G.enemies.length > 220;
   for (let i = G.enemies.length - 1; i >= 0; i--) {
     const e = G.enemies[i];
     if (e.dead) {
@@ -525,7 +556,22 @@ export function updateEnemies(dt) {
       }
       continue;
     }
-    updateEnemy(e, dt * timeScale, p, dt);
+    // big crowds: enemies far from you think and move every 2nd frame (with the summed time)
+    if (farSkip && !e.isBoss && p) {
+      const dx = e.pos.x - p.pos.x, dz = e.pos.z - p.pos.z;
+      if (dx * dx + dz * dz > 2025) {
+        e.farAcc = (e.farAcc || 0) + dt;
+        if (((i + frameNo) & 1) === 0) continue;
+        const d = e.farAcc;
+        e.farAcc = 0;
+        updateEnemy(e, d * timeScale, p, d);
+        continue;
+      }
+    }
+    // (just came close: catch up a skipped frame)
+    const d = dt + (e.farAcc || 0);
+    e.farAcc = 0;
+    updateEnemy(e, d * timeScale, p, d);
   }
 }
 

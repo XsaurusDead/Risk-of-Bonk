@@ -1297,6 +1297,17 @@ export const Game = {
     Input.requestLock();
   },
 
+  /** Pause menu "Give Up": the survivor dies on the spot and the run ends as a normal death. */
+  giveUp() {
+    const p = G.player;
+    if (G.mode !== 'paused' || !p || p.dead || G.run?.ended) return;
+    G.mode = 'playing';
+    Music.duck(false);
+    if (G.ui) G.ui.showPause(false);
+    p.reviveT = 0;
+    p.die(true);
+  },
+
   onPlayerDeath() {
     const run = G.run;
     run.deathT = 0;

@@ -292,6 +292,23 @@ export class World {
       color: L.color, emissive: L.emissive, emissiveIntensity: lava ? 1.6 : 1, transparent: L.opacity < 1, opacity: L.opacity,
       roughness: lava ? 0.6 : 0.08, metalness: lava ? 0 : 0.25,
     });
+    if (segs > 1) {
+      // waves in the vertex shader (was: rewriting 9k vertices + recomputing normals on the CPU 20x a second)
+      this.liquidTime = { value: 0 };
+      const prev = mat.onBeforeCompile;
+      mat.onBeforeCompile = (sh, r) => {
+        prev?.call(mat, sh, r);
+        sh.uniforms.uWaveT = this.liquidTime;
+        sh.vertexShader = 'uniform float uWaveT;\n' + sh.vertexShader
+          .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+            float wa = position.x * 0.18 + uWaveT * 1.3, wb = position.z * 0.23 + uWaveT * 0.9;
+            objectNormal = normalize(vec3(-cos(wa) * 0.0216, 1.0, sin(wb) * 0.023));`)
+          .replace('#include <begin_vertex>', `#include <begin_vertex>
+            transformed.y += sin(wa) * 0.12 + cos(wb) * 0.1;`);
+      };
+      const key = mat.customProgramCacheKey?.bind(mat);
+      mat.customProgramCacheKey = () => (key ? key() : '') + '|waves';
+    }
     this.liquid = new THREE.Mesh(geo, mat);
     this.liquid.position.y = L.level;
     this.liquid.receiveShadow = true;
@@ -1370,21 +1387,7 @@ export class World {
     }
     if (this.liquid) {
       this.liquid.position.y = this.liquidLevel + Math.sin(this.t * 0.8) * 0.05;
-      if (this.liquidWaves) {
-        this.waveT = (this.waveT || 0) - dt;
-        if (this.waveT <= 0) {
-          this.waveT = 1 / 20;
-          const a = this.liquid.geometry.attributes.position;
-          const arr = a.array;
-          const tt = this.t;
-          for (let i = 0; i < a.count; i++) {
-            const x = arr[i * 3], z = arr[i * 3 + 2];
-            arr[i * 3 + 1] = Math.sin(x * 0.18 + tt * 1.3) * 0.12 + Math.cos(z * 0.23 + tt * 0.9) * 0.1;
-          }
-          a.needsUpdate = true;
-          this.liquid.geometry.computeVertexNormals();
-        }
-      }
+      if (this.liquidTime) this.liquidTime.value = this.t;
     }
   }
 

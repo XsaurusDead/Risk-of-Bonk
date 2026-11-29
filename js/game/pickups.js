@@ -27,6 +27,15 @@ function itemIconTexture(id) {
 }
 
 const MAX = { coin: 350, xp: 450, heal: 40 };
+// bundling: with more than this many on the map, new drops join a nearby orb / coin (its value adds
+// up and it grows), and lying ones close together are merged a few times a second
+const MERGE_AT = { coin: 90, xp: 110, heal: 1e9 };
+const MERGE_CELL = 5;
+// typical value of one drop (running average) so a bundle's size shows how much it holds
+const baseVal = { coin: 1, xp: 1, heal: 1 };
+const cellMap = { coin: new Map(), xp: new Map() };
+let mergeT = 0;
+const cellKey = (x, z) => (Math.floor(x / MERGE_CELL) + 2000) * 8192 + Math.floor(z / MERGE_CELL) + 2000;
 const list = { coin: [], xp: [], heal: [] };
 const meshes = {};
 let items = [];
@@ -58,6 +67,8 @@ export function initPickups(scene, itemCallback) {
 
 export function clearPickups() {
   for (const k in list) list[k].length = 0;
+  cellMap.coin.clear();
+  cellMap.xp.clear();
   for (const it of items) G.scene.remove(it.group);
   items = [];
   for (const pw of powers) G.scene.remove(pw.group);
@@ -167,6 +178,16 @@ function updatePowers(dt) {
 
 function spawn(kind, pos, value) {
   const arr = list[kind];
+  baseVal[kind] += (value - baseVal[kind]) * 0.02;
+  if (arr.length >= MERGE_AT[kind]) {
+    // join an orb lying (or landing) near the drop
+    const c = cellMap[kind].get(cellKey(pos.x, pos.z));
+    if (c && !c.magnet && c.value > 0) {
+      c.value += value;
+      c.pop = 0.25;
+      return;
+    }
+  }
   if (arr.length >= MAX[kind]) {
     // merge into a random existing one instead of dropping value
     arr[Math.floor(Math.random() * arr.length)].value += value;
@@ -175,8 +196,9 @@ function spawn(kind, pos, value) {
   const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 4;
   arr.push({
     x: pos.x, y: pos.y + 1, z: pos.z, vx: Math.cos(a) * sp, vy: 6 + Math.random() * 4, vz: Math.sin(a) * sp,
-    value, grounded: false, magnet: false, t: Math.random() * 6, age: 0,
+    value, grounded: false, magnet: false, t: Math.random() * 6, age: 0, pop: 0,
   });
+  if (arr.length > MERGE_AT[kind]) cellMap[kind].set(cellKey(pos.x, pos.z), arr[arr.length - 1]);
 }
 
 export function dropCoins(pos, amount) {
@@ -283,6 +305,10 @@ export function updatePickups(dt) {
   updatePowers(dt);
   const globalMagnet = G.run?.powers?.magnet > 0;
   let coinSfx = false, xpSfx = false;
+  mergeT -= dt;
+  const doMerge = mergeT <= 0;
+  if (doMerge) mergeT = 0.4;
+  for (const kind of ['coin', 'xp']) if (doMerge) mergePickups(kind);
   for (const kind of ['coin', 'xp', 'heal']) {
     const arr = list[kind];
     const mesh = meshes[kind];
@@ -332,11 +358,18 @@ export function updatePickups(dt) {
         }
       }
     }
+    const bv = baseVal[kind] || 1;
     for (const c of arr) {
       if (n >= MAX[kind]) break;
       _q.setFromAxisAngle(UP, c.t * 3);
       const bob = c.grounded && !c.magnet ? Math.sin(c.t * 3) * 0.12 : 0;
-      _m.compose(_v.set(c.x, c.y + bob, c.z), _q, _s);
+      // a bundle grows with what it holds (cube root: 8x the value = 2x the size), and pops when it grows
+      let k = c.value > bv * 1.5 ? Math.min(2.6, Math.cbrt(c.value / bv)) : 1;
+      if (c.pop > 0) {
+        c.pop -= dt;
+        k *= 1 + c.pop * 1.2;
+      }
+      _m.compose(_v.set(c.x, c.y + bob + (k - 1) * 0.25, c.z), _q, _s.setScalar(k));
       mesh.setMatrixAt(n++, _m);
     }
     mesh.count = n;
@@ -400,6 +433,37 @@ function collect(kind, value) {
     p.heal(p.stats.maxHp * 0.15 + 10);
     particles(p.pos, 0xff4466, 8, 3, 0.5);
   }
+}
+
+/**
+ * Bundle lying coins / orbs: with many on the map, the ones in the same cell (5 m) become one that
+ * carries their summed value. Also rebuilds the cell map new drops join (see spawn).
+ */
+function mergePickups(kind) {
+  const arr = list[kind], map = cellMap[kind];
+  map.clear();
+  if (arr.length <= MERGE_AT[kind]) return;
+  for (let i = arr.length - 1; i >= 0; i--) {
+    const c = arr[i];
+    if (c.magnet) continue;
+    const key = cellKey(c.x, c.z);
+    const o = map.get(key);
+    if (!o) {
+      map.set(key, c);
+      continue;
+    }
+    if (!c.grounded || !o.grounded) continue;
+    // merge c into o (o's value grows, c disappears)
+    o.value += c.value;
+    o.pop = 0.2;
+    arr[i] = arr[arr.length - 1];
+    arr.pop();
+  }
+}
+
+/** Number of coins / XP orbs / health orbs on the map (tests, debug). */
+export function pickupCounts() {
+  return { coin: list.coin.length, xp: list.xp.length, heal: list.heal.length };
 }
 
 /** Vacuum all remaining coins/xp to the player (used on stage exit). */

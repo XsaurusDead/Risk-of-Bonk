@@ -7,7 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { particles, ring, beam, damageNumber, floatText, fxLayer, layerSet, layerDone } from './fx.js';
 import { sfx } from '../core/audio.js';
 import { track, trackMax } from '../core/save.js';
-import { killEnemy, hitReact } from './enemies.js';
+import { killEnemy, hitReact, BIG_HIT_R } from './enemies.js';
 import { glowMaterial } from './models.js';
 import { weaponTemplate, hasWeaponModel, hasWeaponLod, weaponNames, MODEL_SCALE } from './weaponmodels.js';
 import { Batcher, modelParts } from './instbatch.js';
@@ -19,12 +19,19 @@ const FWD = new THREE.Vector3(0, 0, 1);
 const AXES = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
 const _qs = new THREE.Quaternion();
 const tmp = [];
+const tmpP = [];
 
 // ------------------------------------------------------------------ queries
 export function findTargets(pos, r, max = 99) {
   const out = [];
   if (!G.enemyHash) return out;
-  G.enemyHash.query(pos.x, pos.z, r + 4, tmp);
+  G.enemyHash.query(pos.x, pos.z, r + BIG_HIT_R, tmp);
+  // the hash holds everyone, but only enemies up to BIG_HIT_R are guaranteed in range: the big
+  // ones come from their own list instead
+  let n = 0;
+  for (let i = 0; i < tmp.length; i++) if (!(tmp[i].hitR > BIG_HIT_R)) tmp[n++] = tmp[i];
+  tmp.length = n;
+  if (G.bigEnemies) for (const e of G.bigEnemies) tmp.push(e);
   for (const e of tmp) {
     if (e.dead || e.spawnT > 0) continue;
     const d = Math.hypot(e.pos.x - pos.x, e.pos.z - pos.z) - e.radius * e.scale;
@@ -35,10 +42,20 @@ export function findTargets(pos, r, max = 99) {
   for (let i = 0; i < out.length && i < max; i++) res.push(out[i].e);
   return res;
 }
+const tmpN = [];
+/** Closest living enemy within r (edge distance), not in `exclude`. No sorting / allocation: homing shots call this a lot. */
 export function nearestEnemy(pos, r, exclude) {
-  const list = findTargets(pos, r, 6);
-  for (const e of list) if (!exclude || !exclude.has(e)) return e;
-  return null;
+  if (!G.enemyHash) return null;
+  let best = null, bd = r;
+  const test = (e) => {
+    if (e.dead || e.spawnT > 0 || (exclude && exclude.has(e))) return;
+    const d = Math.hypot(e.pos.x - pos.x, e.pos.z - pos.z) - e.radius * e.scale;
+    if (d <= bd && Math.abs(e.pos.y - pos.y) < r + e.height * e.scale + 4) { bd = d; best = e; }
+  };
+  G.enemyHash.query(pos.x, pos.z, r + BIG_HIT_R, tmpN);
+  for (let i = 0; i < tmpN.length; i++) if (!(tmpN[i].hitR > BIG_HIT_R)) test(tmpN[i]);
+  if (G.bigEnemies) for (const e of G.bigEnemies) test(e);
+  return best;
 }
 export function strongestEnemy(pos, r) {
   let best = null;
@@ -400,7 +417,17 @@ function projMat(color) {
  */
 export function spawnProjectile(o) {
   const shape = o.shape || 'sphere';
-  const size = o.size ?? 0.3;
+  let size = o.size ?? 0.3;
+  // endgame bundling: past PROJ_BUNDLE shots in the air, several shots of the same kind become one
+  // bigger shot that carries their summed damage (see bundleShot)
+  let bundled = 1, damage = o.damage ?? 0;
+  if (o.owner !== 'enemy' && !o.onGround && projectiles.length > PROJ_BUNDLE) {
+    const b = bundleShot(o, damage);
+    if (!b) return null;
+    bundled = b.n;
+    damage = b.dmg;
+    if (bundled > 1) size *= 1 + 0.22 * Math.log2(bundled);
+  }
   // drawn instanced (js/game/instbatch.js): a Blender-made 3D model (arrow, knife, fireball, flask…)
   // or a glowing shape, one batch per model / shape + colour
   let key, scl, model = null;
@@ -418,9 +445,10 @@ export function spawnProjectile(o) {
     vel.set(o.dir.x, o.dir.y, o.dir.z).normalize().multiplyScalar(o.speed ?? 40);
   }
   const pr = {
-    pos: new THREE.Vector3().copy(o.pos), vel, speed: vel.length(), size, damage: o.damage ?? 0,
+    pos: new THREE.Vector3().copy(o.pos), vel, speed: vel.length(), size, damage, bundled,
     life: o.life ?? 3, pierce: o.pierce ?? 0, homing: o.homing ?? 0, target: o.target || null, homingPoint: o.homingPoint || null,
-    gravity: o.gravity ?? 0, explodeRadius: o.explodeRadius ?? 0, procCoef: o.procCoef ?? 1, crit: o.crit,
+    gravity: o.gravity ?? 0, explodeRadius: (o.explodeRadius ?? 0) * (bundled > 1 ? 1 + 0.12 * Math.log2(bundled) : 1),
+    procCoef: (o.procCoef ?? 1) * Math.sqrt(bundled), crit: o.crit,
     owner: o.owner || 'player', onGround: o.onGround, hitsEnemies: o.hitsEnemies !== false, trail: o.trail,
     status: o.status, attacker: o.attacker || null, color: o.color ?? 0xffffff, key, geo: shape, modelName: model, scl, quat: new THREE.Quaternion(),
     rotY: 0, round: shape === 'sphere' && !model, hit: null, age: 0, source: o.source,
@@ -432,6 +460,26 @@ export function spawnProjectile(o) {
   return pr;
 }
 const PROJ_SOFT = 3000, PROJ_HARD = 7000;
+/** From this many shots in the air on, shots get bundled (more shots -> bigger bundles, up to 8). */
+const PROJ_BUNDLE = 700;
+const bundles = new Map(); // shot kind -> { n, dmg }
+/**
+ * Collects a shot into its bundle. Returns null while the bundle is still filling (the shot is not
+ * spawned, its damage is kept for the next one), or { n, dmg } for the shot that carries the bundle.
+ */
+function bundleShot(o, damage) {
+  const f = Math.min(8, 1 + (projectiles.length - PROJ_BUNDLE) / 350);
+  const k = (o.model || o.shape || 'sphere') + '|' + (o.color ?? 0) + '|' + (o.source || '') + '|' + (o.explodeRadius ? 1 : 0);
+  let b = bundles.get(k);
+  if (!b) bundles.set(k, (b = { n: 0, dmg: 0 }));
+  b.n++;
+  b.dmg += damage;
+  if (b.n < f) return null;
+  const out = { n: b.n, dmg: b.dmg };
+  b.n = 0;
+  b.dmg = 0;
+  return out;
+}
 let projOv = 0;
 
 function killProjectile(i) {
@@ -471,7 +519,11 @@ function updateProjectiles(dt0) {
     // homing
     if (pr.homing > 0 && pr.owner === 'player') {
       if (pr.target && (pr.target.dead || pr.target.spawnT > 0)) pr.target = null;
-      if (!pr.target && pr.age > 0.1) pr.target = nearestEnemy(pr.pos, 30, pr.hit);
+      // looking for a new target is a wide search: at most ~6 times a second per shot
+      if (!pr.target && pr.age > 0.1 && (pr.seekT = (pr.seekT || 0) - dt) <= 0) {
+        pr.target = nearestEnemy(pr.pos, 30, pr.hit);
+        pr.seekT = 0.15 + Math.random() * 0.1;
+      }
       let tx = null;
       if (pr.target) tx = _v.set(pr.target.pos.x, pr.target.pos.y + pr.target.height * pr.target.scale * 0.5, pr.target.pos.z);
       else if (pr.homingPoint) tx = _v.copy(pr.homingPoint);
@@ -504,18 +556,22 @@ function updateProjectiles(dt0) {
     let dead = pr.life <= 0;
     // collisions
     if (!dead && pr.owner === 'player' && pr.hitsEnemies) {
-      G.enemyHash.query(pr.pos.x, pr.pos.z, pr.size + 5, tmp);
-      for (const e of tmp) {
+      // small radius: normal enemies from the hash, the few big ones from their own list
+      // (own array: hits can trigger item procs that run findTargets, which uses `tmp`)
+      G.enemyHash.query(pr.pos.x, pr.pos.z, pr.size + BIG_HIT_R, tmpP);
+      const nh = tmpP.length, big = G.bigEnemies, nb = big ? big.length : 0;
+      for (let j = 0; j < nh + nb; j++) {
+        const e = j < nh ? tmpP[j] : big[j - nh];
+        if (j < nh && e.hitR > BIG_HIT_R) continue; // checked from the big list
         if (e.dead || e.spawnT > 0 || (pr.hit && pr.hit.has(e))) continue;
-        const r = Math.max(e.radius, e.height * 0.45) * e.scale + pr.size;
+        const r = (e.hitR ?? Math.max(e.radius, e.height * 0.45) * e.scale) + pr.size;
+        const dx = e.pos.x - pr.pos.x, dz = e.pos.z - pr.pos.z;
+        if (dx * dx + dz * dz >= r * r) continue;
         const cy = e.pos.y + e.height * e.scale * 0.5;
-        const dx = e.pos.x - pr.pos.x, dy = cy - pr.pos.y, dz = e.pos.z - pr.pos.z;
-        const vertOk = Math.abs(dy) < e.height * e.scale * 0.5 + pr.size + 0.4;
-        if (dx * dx + dz * dz < r * r && vertOk) {
-          if (projectileImpact(pr, e)) { dead = true; break; }
-          (pr.hit ||= new Set()).add(e);
-          if (pr.pierce-- <= 0) { dead = true; break; }
-        }
+        if (Math.abs(cy - pr.pos.y) >= e.height * e.scale * 0.5 + pr.size + 0.4) continue;
+        if (projectileImpact(pr, e)) { dead = true; break; }
+        (pr.hit ||= new Set()).add(e);
+        if (pr.pierce-- <= 0) { dead = true; break; }
       }
     } else if (!dead && pr.owner === 'enemy' && p && !p.dead) {
       const dx = p.pos.x - pr.pos.x, dy = p.pos.y + 1 - pr.pos.y, dz = p.pos.z - pr.pos.z;
@@ -764,6 +820,7 @@ function updateSlashes(dt) {
 
 export function clearCombat() {
   projectiles.length = 0;
+  bundles.clear();
   tracers.length = 0;
   if (batcher) { batcher.begin(); batcher.end(); }
   for (const s of slashes) G.scene.remove(s.g);

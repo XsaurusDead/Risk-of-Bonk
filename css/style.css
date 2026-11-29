@@ -59,6 +59,11 @@ h3 { margin: 10px 0 6px; font-size: 18px; color: var(--accent); }
 .btn.primary { background: linear-gradient(180deg, #ffc243, #ff8a1f); color: #2a1300; border-color: #ffd98a; }
 .btn.primary:hover, .btn.primary.focus { background: linear-gradient(180deg, #ffd36a, #ff9a3c); box-shadow: 0 0 0 3px #fff6; }
 .btn.danger { background: #5a1a2a; border-color: #ff5a7a66; }
+.btn-pair { display: flex; gap: 8px; }
+.btn-pair > .btn { flex: 1 1 0; min-width: 0; }
+#screen-pause .panel { max-height: calc(100dvh - 16px); overflow-y: auto; }
+.btn.danger.confirm { background: #a3203c; border-color: #ff8aa0; animation: pulse-danger 0.8s ease-in-out infinite alternate; }
+@keyframes pulse-danger { from { box-shadow: 0 0 0 #ff3a5a00; } to { box-shadow: 0 0 16px #ff3a5acc; } }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .focus { outline: 3px solid var(--accent); outline-offset: 2px; }
 

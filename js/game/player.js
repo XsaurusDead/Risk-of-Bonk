@@ -476,17 +476,19 @@ export class Player {
     if (this.hp <= 0) this.die();
   }
 
-  die() {
-    for (const id in this.items) {
+  /** force: the pause menu's "Give Up" (no Phoenix Feather, no lethal-save items). */
+  die(force = false) {
+    if (this.dead) return;
+    if (!force) for (const id in this.items) {
       const it = ITEMS[id];
       if (it.onLethal && it.onLethal(this.items[id], this)) return;
     }
-    if (this.reviveT > 0) {
+    if (!force && this.reviveT > 0) {
       // already rising from the ashes
       this.hp = Math.max(this.hp, 1);
       return;
     }
-    if (this.items.phoenix_feather > 0) return this.startRevive();
+    if (!force && this.items.phoenix_feather > 0) return this.startRevive();
     this.hp = 0;
     this.dead = true;
     this.model.rotation.x = -Math.PI / 2;
@@ -1119,9 +1121,8 @@ export class Player {
     const over = n > SHOTS ? n / SHOTS : 1;
     n = Math.min(n, SHOTS);
     const range = (prim.range || this.char.primary.range || 45) + 4;
-    const targets = G.enemies
-      .filter((e) => !e.dead && e.spawnT <= 0 && e !== auto && e.pos.distanceTo(this.pos) < range)
-      .sort((a, b) => a.pos.distanceToSquared(this.pos) - b.pos.distanceToSquared(this.pos));
+    // nearest enemies via the spatial hash (was: filter + sort the whole map every volley)
+    const targets = findTargets(this.pos, range, n + 1).filter((e) => e !== auto);
     for (let k = 0; k < n; k++) {
       const tgt = targets[k % Math.max(1, targets.length)] || auto;
       after(0.05 * (k + 1), () => {
