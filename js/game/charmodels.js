@@ -14,6 +14,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { buildCharacter as buildBlockCharacter, COSTUMES } from './models.js';
 import { G } from '../core/state.js';
 import { addSkinShader, createSkinFx } from './skinfx.js';
+import { KIT, makeKitModel } from './bosskit.js';
 
 const D = 'assets/models/game/chars/';
 // All 17 survivors are modelled for the game in Blender in one consistent style
@@ -52,6 +53,7 @@ export function loadCharModel(id) {
   const def = CHAR_MODELS[id];
   if (!def) return Promise.resolve(false);
   if (templates[id]) return Promise.resolve(true);
+  if (hasKitChar(id)) return Promise.resolve(true); // built in code (BossKit), nothing to download
   if (!loading[id]) {
     loading[id] = loader.loadAsync(def.url).then((g) => {
       // orientation fix (some models are authored lying down or facing sideways)
@@ -75,6 +77,10 @@ export function loadCharModel(id) {
 }
 
 /** Boot: the last played survivor (and the default one) so the menu shows them right away. */
+// ---- survivors from BossKit (c_<id>: model, held weapon, 5 skins, idle / run / attack / ultimate /
+// emote clips). Built in code, so there's nothing to download; the Blender GLBs stay as a fallback.
+const hasKitChar = (id) => !!KIT._.B['c_' + id];
+
 export async function preloadCharacterModels() {
   const last = G.save?.lastChar;
   await Promise.all([loadCharModel(last || 'vanguard'), loadCharModel('vanguard')]);
@@ -99,7 +105,7 @@ export function placeholderModel(color = 0xffffff) {
   return { root, rig, placeholder: true, ring };
 }
 
-export const hasCharModel = (id) => !!templates[id];
+export const hasCharModel = (id) => hasKitChar(id) || !!templates[id];
 
 /** Bounding box of the (skinned) vertices with `clip` applied at its first frame. */
 export function posedBox(obj, clip) {
@@ -144,6 +150,13 @@ function inPlace(clip) {
 
 /** Survivor model: the glTF one if it's loaded, otherwise the block model. */
 export function buildCharacter(id, costume = 0) {
+  if (hasKitChar(id)) {
+    try {
+      return buildKitCharacter(id, costume);
+    } catch (e) {
+      console.warn('[charmodels] kit survivor failed, using the GLB', e);
+    }
+  }
   const t = templates[id];
   if (!t) return buildBlockCharacter(id, costume);
   try {
@@ -463,4 +476,83 @@ class CharAnimator {
       }
     }
   }
+}
+
+
+// ---------------------------------------------------------------- BossKit survivors
+/**
+ * Drives a BossKit survivor with the same interface as CharAnimator: idle / run base clips,
+ * attacks and the ultimate on the upper body (the legs keep running), full-body emotes.
+ */
+class KitCharAnimator {
+  constructor(anim) {
+    this.k = anim.kit;
+    this.actions = anim.actions;
+    this.t = 0;
+    this.emoting = 0;
+    this.lastAttack = -9;
+    this.base = 'idle';
+    this.frozen = false;
+    this.k.play('idle', { fade: 0 });
+  }
+  update(dt, state, runSpeed = 1) {
+    this.t += dt;
+    if (this.emoting > 0) {
+      this.emoting -= dt;
+      if (state !== 'idle') this.emoting = 0; // moving cancels the emote
+      else {
+        this.k.update(dt);
+        return;
+      }
+    }
+    const want = state === 'idle' ? 'idle' : 'run';
+    if (this.base !== want) {
+      this.k.play(want, { fade: 0.18 });
+      this.base = want;
+    }
+    // in the air the run cycle slows down to a gentle pedal
+    this.k.state.ts = want === 'run' ? (state === 'run' ? Math.max(0.6, runSpeed) : 0.35) : 1;
+    this.k.update(dt);
+  }
+  /** One-shots: 'attack' and 'ult' play on the upper body; 'land' / 'jump' have no clip here. */
+  once(name, speed = 1) {
+    if (!this.actions[name] || (name !== 'attack' && name !== 'ult')) return;
+    if (name === 'attack') {
+      if (this.t - this.lastAttack < 0.25) return; // don't restart it every shot at high attack speed
+      this.lastAttack = this.t;
+    }
+    if (this.emoting > 0) {
+      this.emoting = 0;
+      this.base = null;
+    }
+    this.k.layer(name, { timeScale: name === 'ult' ? 1 : speed });
+  }
+  /** The skin's emote (full body); returns its length in seconds. */
+  emote() {
+    if (!this.actions.emote) return 0;
+    this.k.play('emote', { once: true, restart: true, fade: 0.15 });
+    this.base = 'emote';
+    this.emoting = this.actions.emote.getClip().duration;
+    return this.emoting;
+  }
+}
+
+function buildKitCharacter(id, costume) {
+  const def = CHAR_MODELS[id];
+  // effects of the survivor's own clips only for the ultimate and the emote (not every shot)
+  const m = makeKitModel('c_' + id, { skin: costume || 0, shadows: true, events: (clip) => clip === 'ult' || clip === 'emote' });
+  m.inner.scale.setScalar((def?.height || 2.2) / m.h0);
+  m.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const R = m.rig;
+  const anim = new KitCharAnimator(m.anim);
+  const dummy = () => new THREE.Object3D();
+  const muzzle = R.j.mzR || R.j.mz || R.j.mzB || R.j.tipW || R.j.hdR || null;
+  const muzzleL = R.j.mzL || R.j.hdL || null;
+  // the skin lives in the model itself (surface, attachments, aura, emote clip)
+  const skin = { emote: 'emote', kit: true, update() {}, onAttack() {}, onEmote() {} };
+  const rig = {
+    body: dummy(), head: dummy(), armL: dummy(), armR: dummy(), legL: dummy(), legR: dummy(),
+    handR: R.j.hdR || dummy(), handL: R.j.hdL || R.j.hdR || dummy(), anim, muzzle, muzzleL, skin,
+  };
+  return { root: m.group, rig, glb: true, kit: true };
 }

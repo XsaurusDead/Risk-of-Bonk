@@ -1,7 +1,7 @@
 // All DOM UI: menus, character select, logbook, settings, HUD, level-up,
 // game over, toasts and controller menu navigation.
 import { G } from '../core/state.js';
-import { SKIN_FX } from '../game/skinfx.js';
+import { skinName, skinSwatch, skinDesc, skinTitle } from '../data/skins.js';
 import { Input } from '../core/input.js';
 import { sfx, unlockAudio } from '../core/audio.js';
 import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js';
@@ -49,7 +49,7 @@ function esc(s) {
 function rewardText(a) {
   if (a.reward.costume) {
     const [cid, i] = a.reward.costume.split(':');
-    return `Unlocks costume <b style="color:${COSTUMES[+i].swatch || CHARACTERS[cid].color}">${COSTUMES[+i].name} ${CHARACTERS[cid].name}</b>`;
+    return `Unlocks skin <b style="color:${skinSwatch(cid, +i, CHARACTERS[cid].color)}">${esc(skinTitle(cid, +i, CHARACTERS[cid].name))}</b> (${esc(CHARACTERS[cid].name)})`;
   }
   if (a.reward.character) return `Unlocks <b style="color:${CHARACTERS[a.reward.character].color}">${CHARACTERS[a.reward.character].name}</b>`;
   if (a.reward.tome) {
@@ -395,15 +395,15 @@ export const UI = {
     const wrap = $('#cs-costumes');
     wrap.innerHTML = COSTUMES.map((co, i) => {
       const un = isCharacterUnlocked(id) && isCostumeUnlocked(id, i);
-      const bg = co.swatch ? co.swatch : c.color;
-      return `<button class="cs-swatch ${i === cur ? 'sel' : ''} ${un ? '' : 'locked'}" data-i="${i}" title="${esc(co.name)}" style="background:${bg}">${i === 0 ? characterIcon(id) : ''}</button>`;
+      const bg = skinSwatch(id, i, c.color);
+      return `<button class="cs-swatch ${i === cur ? 'sel' : ''} ${un ? '' : 'locked'}" data-i="${i}" title="${esc(skinTitle(id, i, c.name))}" style="background:${bg}">${i === 0 ? characterIcon(id) : ''}</button>`;
     }).join('');
     wrap.querySelectorAll('.cs-swatch').forEach((b) => {
       b.addEventListener('click', () => this.setCostume(+b.dataset.i));
       b.addEventListener('mouseenter', () => this.costumeLabel(+b.dataset.i));
       b.addEventListener('mouseleave', () => this.costumeLabel(null));
     });
-    $('#cs-cos-name').textContent = `${COSTUMES[cur].name} ${c.name}`;
+    $('#cs-cos-name').textContent = skinTitle(id, cur, c.name);
     this.costumeLabel(hoverIdx);
   },
 
@@ -411,10 +411,10 @@ export const UI = {
     const el = $('#cs-cos-label');
     const id = this.selChar;
     if (i === null || i === undefined) i = selectedCostume(id); // not hovering: describe the worn skin
-    const co = COSTUMES[i];
-    const desc = SKIN_FX[i]?.desc || '';
-    if (isCostumeUnlocked(id, i)) el.textContent = `${co.name} ${CHARACTERS[id].name}: ${desc}`;
-    else el.textContent = `🔒 ${co.name}: reach character level ${COSTUME_LEVELS[i]} with ${CHARACTERS[id].name} (you are Lv ${charLevelInfo(id).level}). ${desc}`;
+    const name = skinTitle(id, i, CHARACTERS[id].name);
+    const desc = skinDesc(id, i);
+    if (isCostumeUnlocked(id, i)) el.textContent = `${name}: ${desc}`;
+    else el.textContent = `🔒 ${name}: reach character level ${COSTUME_LEVELS[i]} with ${CHARACTERS[id].name} (you are Lv ${charLevelInfo(id).level}). ${desc}`;
   },
 
   setCostume(i) {
@@ -478,7 +478,7 @@ export const UI = {
   charLevelUp(id, lvl) {
     const c = CHARACTERS[id];
     const cos = COSTUME_LEVELS.indexOf(lvl);
-    this.toastText(`⭐ ${c.name} reached character level ${lvl}!${cos > 0 ? ` (unlocks the ${COSTUMES[cos].name} costume)` : ''}`);
+    this.toastText(`⭐ ${c.name} reached character level ${lvl}!${cos > 0 ? ` (unlocks the skin "${skinName(id, cos)}")` : ''}`);
   },
 
   startRun() {
@@ -515,10 +515,10 @@ export const UI = {
     const date = (t) => new Date(t).toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: '2-digit' });
     $('#lb-body').innerHTML = rows.length ? `<div class="lb-row lb-hd"><span>#</span><span>Survivor</span><span>Kills</span><span>Stage</span><span>Time</span><span>Lv</span><span>Score</span><span>Items</span><span>Date</span></div>` + rows.map((e, i) => {
       const c = CHARACTERS[e.charId] || { name: e.charId, color: '#ccc' };
-      const co = COSTUMES[e.costume || 0];
+      const coName = e.costume ? skinName(e.charId, e.costume) : '';
       const outcome = e.victory ? `<span class="lb-won" title="Beat the final boss">${icon(UI_ICONS.crown)}</span>` : e.reason === 'quit' ? '<span class="lb-quit" title="Abandoned">⏏</span>' : '';
       return `<div class="lb-row ${e.victory ? 'won' : ''}">${medal(i)}
-        <span class="lb-char">${characterIcon(e.charId)}<b style="color:${c.color}">${esc(c.name)}</b>${e.costume ? `<small>${esc(co?.name || '')}</small>` : ''}</span>
+        <span class="lb-char">${characterIcon(e.charId)}<b style="color:${c.color}">${esc(c.name)}</b>${e.costume ? `<small>${esc(coName)}</small>` : ''}</span>
         <span class="lb-score">${icon(1165)} ${num(e.kills)}</span>
         <span>${e.stage}${outcome}</span><span>${formatTime(e.time)}</span><span>${e.level}</span><span class="lb-sub">${num(e.score)}</span><span>${e.items}</span><span class="lb-date">${date(e.date)}</span></div>`;
     }).join('') : `<p class="lb-empty">No runs yet — finish a run (win, die or abandon it) to get on the board.</p>`;
@@ -848,9 +848,9 @@ export const UI = {
       reward = `<div class="ap-reward" style="--c:${c.color}"><div class="ap-ri portrait" style="background:${c.color}">${characterIcon(a.reward.character)}</div><div class="ap-rt"><small>NEW SURVIVOR</small><b style="color:${c.color}">${esc(c.name)}</b><span>${esc(c.title)}</span></div></div>`;
     } else if (a.reward.costume) {
       const [cid, ci] = a.reward.costume.split(':');
-      const co = COSTUMES[+ci];
       const c = CHARACTERS[cid];
-      reward = `<div class="ap-reward" style="--c:${co.swatch}"><div class="ap-ri portrait" style="background:${co.swatch}">${characterIcon(cid)}</div><div class="ap-rt"><small>NEW COSTUME</small><b style="color:${co.swatch}">${esc(co.name)} ${esc(c.name)}</b><span>Equip it on the survivor select screen</span></div></div>`;
+      const sw = skinSwatch(cid, +ci, c.color);
+      reward = `<div class="ap-reward" style="--c:${sw}"><div class="ap-ri portrait" style="background:${sw}">${characterIcon(cid)}</div><div class="ap-rt"><small>NEW SKIN</small><b style="color:${sw}">${esc(skinName(cid, +ci))}</b><span>${esc(c.name)} · equip it on the survivor select screen</span></div></div>`;
     } else if (a.reward.item) {
       const it = ITEMS[a.reward.item];
       const col = RARITY[it.rarity].color;

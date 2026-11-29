@@ -348,6 +348,81 @@ for (const [id, k] of Object.entries(KIT_BOSSES)) {
   delete b.vox; // the voxel sprite looks are retired for these
 }
 
+// ---- regular enemies, their elite forms and the Overtime enemy: BossKit models (js/game/bosskit.js,
+// 6 normal + 6 elite per stage, from the "Roguelike Boss Assets" canvas). The 33 existing ids keep
+// their kill counts and achievements and become one new enemy each (name / model / behaviour); 9
+// enemies are new ids without achievements of their own, so the achievement and unlock list stays
+// exactly the same.
+const KIT_ENEMIES = {
+  // Verdant Meadows
+  goblin_archer: { stage: 'meadows', kit: 'goblin', name: 'Goblin Scrapper', elite: 'Goblin-Kriegsboss', ai: 'melee', height: 1.7, attackRange: 1.9 },
+  pumpkin_creeper: { stage: 'meadows', kit: 'thornling', name: 'Thornling', elite: 'Dornenältester', height: 2.0 },
+  slime: { stage: 'meadows', kit: 'slime_m', name: 'Bouncy Slime', elite: 'Gelee-Monarch', height: 1.4 },
+  storm_cloud: { stage: 'meadows', kit: 'wasp', name: 'Meadow Wasp', elite: 'Wespenkönigin', height: 1.3, projColor: 0xffe84a },
+  wisp: { stage: 'meadows', kit: 'pollen', name: 'Pollen Wisp', elite: 'Blüten-Irrlicht', height: 1.1, projColor: 0xfff0a0 },
+  stone_golem: { stage: 'meadows', kit: 'mossback', name: 'Mossback', elite: 'Moospanzer-Ältester', height: 2.4 },
+  // Scorched Dunes
+  bone_warrior: { stage: 'dunes', kit: 'bonewarrior', name: 'Bone Warrior', elite: 'Grabchampion', height: 2.1 },
+  scarab: { stage: 'dunes', kit: 'scarab', name: 'Scarab', elite: 'Goldskarabäus', height: 1.0 },
+  dune_ram: { stage: 'dunes', kit: 'ram', name: 'Dune Ram', elite: 'Sturmwidder', height: 2.0 },
+  sand_wurm: { stage: 'dunes', kit: 'sandwurm', name: 'Sand Wurm', elite: 'Dünen-Leviathan', height: 2.2 },
+  cactus_spitter: { stage: 'dunes', kit: 'cactus', name: 'Cactus Spitter', elite: 'Saguaro-Koloss', height: 2.4 },
+  reef_lurker: { stage: 'dunes', kit: 'mummy', name: 'Mummy Archer', elite: 'Auge des Pharao', ai: 'ranged', range: 24, projSpeed: 26, projColor: 0x3affe0, hover: 0, height: 2.1 },
+  // Frostfang Peaks
+  ice_imp: { stage: 'peaks', kit: 'frostimp', name: 'Frost Imp', elite: 'Raureif-Teufel', ai: 'ranged', range: 24, projSpeed: 24, projColor: 0x8ae8ff, height: 1.6 },
+  yeti: { stage: 'peaks', kit: 'yeti', name: 'Yeti', elite: 'Yeti-Häuptling', height: 3.0 },
+  ice_lurker: { stage: 'peaks', kit: 'icelurker', name: 'Ice Lurker', elite: 'Gletscherhai', height: 1.6 },
+  snow_slime: { stage: 'peaks', kit: 'snowslime', name: 'Snowball Slime', elite: 'Lawinenschleim', height: 1.5 },
+  frost_skeleton: { stage: 'peaks', kit: 'frostskel', name: 'Frost Skeleton', elite: 'Frostritter', height: 2.1 },
+  frost_wisp: { stage: 'peaks', kit: 'frostwisp', name: 'Frost Wisp', elite: 'Blizzard-Auge', height: 1.1 },
+  // Fungal Hollow
+  sporeling: { stage: 'hollow', kit: 'sporeling', name: 'Sporeling', elite: 'Sporen-Schamane', height: 1.3 },
+  glow_beetle: { stage: 'hollow', kit: 'glowbeetle', name: 'Glow Beetle', elite: 'Laternenkäfer', height: 1.4 },
+  cave_bat: { stage: 'hollow', kit: 'cavebat', name: 'Cave Bat', elite: 'Vampirfürst', height: 1.0 },
+  shroom_shaman: { stage: 'hollow', kit: 'shaman', name: 'Shroom Shaman', elite: 'Myzel-Prophet', height: 2.2 },
+  cave_lurker: { stage: 'hollow', kit: 'spider', name: 'Cave Spider', elite: 'Brutmutter', ai: 'ranged', range: 18, projSpeed: 20, projColor: 0xd8d0e8, hover: 0, height: 1.3 },
+  // Molten Caldera
+  fire_imp: { stage: 'caldera', kit: 'fireimp', name: 'Fire Imp', elite: 'Höllenfeuer-Imp', height: 1.6 },
+  magma_hound: { stage: 'caldera', kit: 'magmahound', name: 'Magma Hound', elite: 'Inferno-Hund', height: 1.5 },
+  obsidian_brute: { stage: 'caldera', kit: 'obsidian', name: 'Obsidian Brute', elite: 'Obsidian-Koloss', height: 3.2 },
+  ember_wisp: { stage: 'caldera', kit: 'emberwisp', name: 'Ember Wisp', elite: 'Sonnen-Irrlicht', height: 1.1 },
+  // Void Sanctum
+  void_reaver: { stage: 'void', kit: 'reaver', name: 'Void Reaver', elite: 'Leeren-Henker', height: 2.4 },
+  null_shade: { stage: 'void', kit: 'nullshade', name: 'Null Shade', elite: 'Abgrundschatten', height: 2.1 },
+  eye_stalker: { stage: 'void', kit: 'eyestalker', name: 'Eye Stalker', elite: 'Gazer-Primus', height: 1.5 },
+  void_bomber: { stage: 'void', kit: 'bomber', name: 'Void Bomber', elite: 'Leerensprenger', height: 1.3 },
+  shadow_skeleton: { stage: 'void', kit: 'shadowskel', name: 'Shadow Skeleton', elite: 'Schattenpaladin', height: 2.1 },
+  // Celestial Throne
+  cursed_spirit: { stage: 'throne', kit: 'seraph', name: 'Seraph Sentinel', elite: 'Archont', ai: 'melee', hp: 180, dmg: 20, speed: 5.5, height: 2.8, radius: 0.9, attackRange: 2.6 },
+};
+// new enemies (cloned from an existing one for their stats and behaviour)
+const NEW_ENEMIES = {
+  toxic_slime: { from: 'slime', stage: 'hollow', kit: 'toxslime', name: 'Toxic Slime', elite: 'Schlamm-Koloss', hp: 95, dmg: 13, height: 1.5 },
+  lava_wurm: { from: 'sand_wurm', stage: 'caldera', kit: 'lavawurm', name: 'Lava Wurm', elite: 'Magma-Leviathan', hp: 160, dmg: 20, height: 2.4, burnOnHit: true },
+  ash_salamander: { from: 'magma_hound', stage: 'caldera', kit: 'salamander', name: 'Ash Salamander', elite: 'Glutdrache', hp: 95, dmg: 15, speed: 10, height: 1.2, burnOnHit: true },
+  rift_crawler: { from: 'null_shade', stage: 'void', kit: 'riftcrawler', name: 'Rift Crawler', elite: 'Riss-Matriarchin', hp: 130, dmg: 18, height: 1.3 },
+  star_wisp: { from: 'ember_wisp', stage: 'throne', kit: 'starwisp', name: 'Star Wisp', elite: 'Nova-Irrlicht', hp: 130, dmg: 18, height: 1.2, projColor: 0xffe08a },
+  astral_lion: { from: 'dune_ram', stage: 'throne', kit: 'astrallion', name: 'Astral Lion', elite: 'Sternbild-Löwe', hp: 380, dmg: 30, speed: 6, height: 2.4, radius: 1.3 },
+  halo_drone: { from: 'eye_stalker', stage: 'throne', kit: 'halodrone', name: 'Halo Drone', elite: 'Halo-Wächter', hp: 150, dmg: 20, height: 1.3, projColor: 0xffe08a },
+  crystal_golem: { from: 'obsidian_brute', stage: 'throne', kit: 'crystalgolem', name: 'Crystal Golem', elite: 'Prisma-Koloss', hp: 520, dmg: 34, height: 3.2 },
+  comet_serpent: { from: 'sand_wurm', stage: 'throne', kit: 'comet', name: 'Comet Serpent', elite: 'Sternenfall-Wyrm', hp: 260, dmg: 26, height: 2.6 },
+};
+for (const [id, k] of Object.entries(NEW_ENEMIES)) {
+  const { from, ...rest } = k;
+  ENEMIES[id] = { ...ENEMIES[from], ...rest, noAch: true };
+}
+for (const [id, k] of Object.entries({ ...KIT_ENEMIES, ...NEW_ENEMIES })) {
+  const e = ENEMIES[id];
+  const { stage, kit, elite, from, ...over } = k;
+  Object.assign(e, over);
+  e.glb = 'kit:e_' + stage + '_' + kit;
+  e.eliteName = elite;
+  delete e.vox;
+  if (e.ai !== 'flyer' && e.ai !== 'swooper' && e.ai !== 'homing') delete e.flying;
+}
+// Overtime: the Deathbringer replaces the Overtime Wraith (same id for saves)
+Object.assign(ENEMIES.reaper, { name: 'The Deathbringer', glb: 'kit:deathbringer', height: 5 });
+
 export const ELITES = {
   // Elites: bigger, tougher versions of normal enemies with an affix. Rare; they can drop
   // an item (5%) or even a free chest (1%). glyph = rune colour floating above their head.

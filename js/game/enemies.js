@@ -60,7 +60,7 @@ export function spawnEnemy(id, pos, opts = {}) {
 
   // animated GLB model if there is one (and it's loaded), else the procedural model
   const glbKey = opts.model || def.glb;
-  const glb = glbKey ? buildEnemyModel(glbKey, opts.modelHeight || def.height) : null;
+  const glb = glbKey ? buildEnemyModel(glbKey, opts.modelHeight || def.height, { elite: opts.elite || null }) : null;
   const mat = glb ? glb.mat : MAT.vc.clone();
   // 2D sprite art rebuilt as an animated voxel model
   const vox = !glb && def.vox ? buildVoxModel(def.vox, mat) : null;
@@ -166,7 +166,7 @@ export function spawnEnemy(id, pos, opts = {}) {
 /** Replace a fallback (procedural) body with the enemy's real GLB / voxel model. */
 function swapInModel(e) {
   const def = e.def;
-  const glb = def.glb ? buildEnemyModel(def.glb, def.height) : null;
+  const glb = def.glb ? buildEnemyModel(def.glb, def.height, { elite: e.eliteId || null }) : null;
   const mat = glb ? glb.mat : MAT.vc.clone();
   const vox = !glb && def.vox ? buildVoxModel(def.vox, mat) : null;
   if (!glb && !vox) return;
@@ -346,6 +346,17 @@ function animateModel(e, dt, moved, held) {
   if (e.landT > 0) e.landT -= dt;
   e.lastAnimState = e.state;
   playAnim(a, st, o);
+  if (a.kit && G.camera) {
+    // animation LOD: far-away BossKit enemies pose every 2nd / 4th frame (with the summed time)
+    const c = G.camera.position, dx = e.pos.x - c.x, dz = e.pos.z - c.z, d2 = dx * dx + dz * dz;
+    const every = e.isBoss ? 1 : d2 > 4900 ? 4 : d2 > 1225 ? 2 : 1;
+    e.animAcc = (e.animAcc || 0) + dt;
+    e.animTick = ((e.animTick || 0) + 1) % every;
+    if (e.animTick !== 0) return;
+    a.mixer.update(e.animAcc);
+    e.animAcc = 0;
+    return;
+  }
   a.mixer.update(dt);
 }
 

@@ -150,9 +150,17 @@ so the menu song starts on your first input. Music volume has its own slider in 
 
 To add a track: upload it to the right folder and add its path to the matching list in `js/core/music.js`.
 
-## Character models (made in Blender)
+## Character models (BossKit 2.0)
 
-All 17 survivors are **modelled for this game in Blender, in one consistent style** —
+In the game all 17 survivors now use the **BossKit 2.0** models (`js/game/bosskit.js`, `B['c_'+id]`), built in code — nothing
+to download: every survivor holds their own weapon, has idle / run / attack / ultimate / emote clips and **5 skins** each
+(see *Skins* below). Attacks and the ultimate play on the upper body, so the legs keep running; the emote is full body.
+The survivor's own clip effects only fire for the ultimate and the emote (not on every shot). The Blender survivors below
+stay in the repo as the fallback.
+
+### Blender survivors (fallback)
+
+All 17 survivors were also **modelled for this game in Blender, in one consistent style** —
 `tools/blender/survivors.py` builds every one of them from scratch with `bpy`
 (`blender --background --python tools/blender/survivors.py -- assets/models/game/chars [id …]`):
 
@@ -199,7 +207,28 @@ orbiting curved blade, throwing axe and earth spike.
 - Melee swings (Bonker, Kaze, Sol) draw a glowing, slightly tilted crescent across the area they hit.
 - Orbiting Blades are curved swords circling you; Earth Spikes burst out of the ground; the Starfall Rod drops glowing falling stars onto crowds.
 
-### Enemies and bosses (made in Blender)
+### Stage enemies (BossKit 2.0)
+
+Every stage has **6 enemies, each with its own elite form** (`B['e_'+stage+'_'+id]` with `elite` and the elite's affix:
+gear, crown, affix ring and aura), plus **The Deathbringer** as the overtime enemy. Enemy ids from older saves were kept
+(achievements and unlocks stay the same); the 9 new enemies have no kill achievements.
+
+| Stage | Enemies (elite form) |
+|---|---|
+| 1 Meadows | Goblin Scrapper (Goblin-Kriegsboss), Thornling (Dornenältester), Bouncy Slime (Gelee-Monarch), Meadow Wasp (Wespenkönigin), Pollen Wisp (Blüten-Irrlicht), Mossback (Moospanzer-Ältester) |
+| 2 Dunes | Bone Warrior (Grabchampion), Scarab (Goldskarabäus), Dune Ram (Sturmwidder), Sand Wurm (Dünen-Leviathan), Cactus Spitter (Saguaro-Koloss), Mummy Archer (Auge des Pharao) |
+| 3 Peaks | Frost Imp (Raureif-Teufel), Yeti (Yeti-Häuptling), Ice Lurker (Gletscherhai), Snowball Slime (Lawinenschleim), Frost Skeleton (Frostritter), Frost Wisp (Blizzard-Auge) |
+| 4 Hollow | Sporeling (Sporen-Schamane), Glow Beetle (Laternenkäfer), Cave Bat (Vampirfürst), Shroom Shaman (Myzel-Prophet), Cave Spider (Brutmutter), Toxic Slime (Schlamm-Koloss) |
+| 5 Caldera | Fire Imp (Höllenfeuer-Imp), Magma Hound (Inferno-Hund), Obsidian Brute (Obsidian-Koloss), Ember Wisp (Sonnen-Irrlicht), Lava Wurm (Magma-Leviathan), Ash Salamander (Glutdrache) |
+| 6 Void | Void Reaver (Leeren-Henker), Null Shade (Abgrundschatten), Eye Stalker (Gazer-Primus), Void Bomber (Leerensprenger), Shadow Skeleton (Schattenpaladin), Rift Crawler (Riss-Matriarchin) |
+| 7 Throne | Seraph Sentinel (Archont), Star Wisp (Nova-Irrlicht), Astral Lion (Sternbild-Löwe), Halo Drone (Halo-Wächter), Crystal Golem (Prisma-Koloss), Comet Serpent (Sternenfall-Wyrm) |
+
+- Cheap to draw: each enemy type (and each elite / affix variant) is baked once into a single skinned mesh with vertex
+  colours (≤ 3 materials, ~3.4k triangles on average); every enemy on the map is a clone of it. Templates are built while
+  the stage loads and in idle time. Far-away enemies animate every 2nd / 4th frame.
+- The Deathbringer keeps its full detail (it's alone and should look menacing).
+
+### Enemies and bosses (made in Blender, fallback)
 
 `tools/blender/enemies.py` builds **every enemy, the Overtime Wraith, all stage bosses and the Apex Sovereign** in one style
 (`assets/models/game/enemies/<id>.glb`), from nine body plans with their own rigs and animations:
@@ -393,11 +422,38 @@ see each pack's original page for its licence.
 
 The survivor select screen shows one survivor at a time: an animated 3D preview (it shows off its attack every few seconds, drag to rotate), base stats, the passive, auto-attack and all three abilities with cooldowns and keys, its character level and its costumes. Switch with the ‹ › arrows, A/D or the arrow keys, the D-pad, a swipe, or the portrait strip at the top. Q/E or D-pad up/down cycles costumes.
 
-**Character levels & costumes:** every survivor levels up on its own from the XP you collect while playing them. Levels are purely cosmetic: reaching **level 3 / 6 / 10 / 15 / 20** completes an achievement that unlocks that survivor's **Rival / Arctic / Inferno / Shadow / Golden** costume (5 per survivor, 85 in total). See *Skins* below for what each one does.
+**Character levels & costumes:** every survivor levels up on its own from the XP you collect while playing them. Levels are purely cosmetic: reaching **level 3 / 6 / 10 / 15 / 20** completes an achievement that unlocks one of that survivor's five skins (85 in total). See *Skins* below for what each one does.
 
 ### Skins
 
-Every survivor has the same five unlockable skins, built in `js/game/skinfx.js` on top of the Blender models:
+Every survivor has **five own skins** from BossKit 2.0 (85 in total), unlocked at character level 3 / 6 / 10 / 15 / 20.
+Each skin is built on one of eight styles — Rival, Frost, Inferno, Void, Gold, Neon, Bloom, Spectral — with its own
+palette, surface (frost, lava cracks, starfield, gold, neon lines, soft petals, ghostly glow), attachment (ice crown, flames,
+orbiting orbs, crown, hologram rings, flowers, wisps), aura particles, outline and its own emote animation.
+
+| Survivor | Skins (level 3 / 6 / 10 / 15 / 20) |
+|---|---|
+| Vanguard | Crimson Protocol, Neon Vanguard, Polar Unit, Leerenläufer, Goldkommandant |
+| Bonker | Blauer Bonker, Lavafaust, Yeti-Bonker, Blumenkind, Champion des Rings |
+| Pyra | Azurflamme, Eisfeuer, Sternenbrand, Phönixblüte, Sonnenkönigin |
+| Kestrel | Rotfeder, Schneefalke, Geisterjägerin, Hainhüterin, Sonnenpfeil |
+| Tinker | Schrottkönig, Cyber-Tüftler, Dampfkessel, Kühlaggregat, Patent in Gold |
+| Glacia | Glutglacia, Polarnacht, Nordlicht, Kirschfrost, Diamantkrone |
+| Kaze | Schwarzer Gürtel, Windgeist, Drachenfaust, Neon-Dojo, Großmeister |
+| Morrow | Blutmesser, Lich des Nordens, Höllenfürst, Seelenwanderer, Pharaonenfluch |
+| Bulwark | Roter Sturm, Arktis-Panzer, Höllenschmiede, Mech-Protokoll, Goldene Festung |
+| Nyx | Scharlachklinge, Nachtschwinge, Glitch, Phantom, Goldene Viper |
+| Sol | Mondpaladin, Sonnenfinsternis, Wintersonnenwende, Sonnenbrand, Heiliger Geist |
+| Rook | Wüstenfuchs, Schneegeist, Ghost-Ops, Nachtsicht, Goldenes Visier |
+| Vex | Rote Pest, Kältekur, Seuchenfeuer, Totenvogel, Alchemistengold |
+| Echo | Rostzeit, Ereignishorizont, Zeitgeist, Chrono-Glitch, Goldene Stunde |
+| Grizzle | Schwarzbär, Eisbär-Schamane, Waldläufer, Ahnengeist, Goldmähne |
+| Spark | Rote Spannung, Synthwave, Gewitternacht, Polarlicht, Goldener Blitz |
+| Mimic | Pik-Ass, Casino Nights, Falsches Spiel, Gespensterbluff, Jackpot |
+
+The skin names, swatches and descriptions in the menus come from `js/data/skins.js`.
+
+The older skin system (`js/game/skinfx.js`, used only with the Blender fallback models) had these five:
 
 | Skin (level) | Surface | Aura, steps and attacks | Attachment | Emote |
 |---|---|---|---|---|

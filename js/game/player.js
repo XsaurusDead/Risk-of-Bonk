@@ -1170,6 +1170,7 @@ export class Player {
     track('abilitiesUsed');
     if (slot === 'ultimate') {
       track('ultsUsed');
+      this.rig.anim?.once('ult');
       glyphRing(this.pos, 8, 2.4, glyphColorFor(this.char.color), 24, { height: 2.6, life: 0.9, rise: 0.8, follow: this, spin: this.yaw });
     }
     return true;

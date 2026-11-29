@@ -21,7 +21,7 @@ import { updateMinions, clearMinions } from './minions.js';
 import { windUniform } from './models.js';
 import { buildSkyDecor } from './envmodels.js';
 import { buildCharacter, loadCharModel, hasCharModel, placeholderModel } from './charmodels.js';
-import { loadEnemyModel } from './enemymodels.js';
+import { loadEnemyModel, prewarmElites } from './enemymodels.js';
 import { loadVoxModel } from './voxelsprites.js';
 
 /** Start loading every GLB / voxel model this stage can spawn (boss, its minions, the pool). */
@@ -33,6 +33,7 @@ function preloadStageModels(stage) {
   if (stage.champion) loadEnemyModel('kit:' + stage.champion.kit); // the stage's mini-boss
   for (const def of [boss, ...ids.map((id) => ENEMIES[id])]) {
     if (def?.glb) loadEnemyModel(def.glb);
+    if (def?.glb && def !== boss) prewarmElites(def.glb); // their elite forms too (built in idle time)
     if (def?.vox) loadVoxModel(def.vox);
   }
 }
@@ -174,7 +175,10 @@ export const Game = {
     this.menuModel.root.position.set(0, h, 0);
     if (locked) {
       // unknown survivors are shown as a dark silhouette
-      this.menuModel.root.traverse((o) => { if (o.isMesh) o.material = SILHOUETTE; });
+      this.menuModel.root.traverse((o) => {
+        if (o.isMesh) o.material = SILHOUETTE;
+        else if (o.isSprite || o.isPoints || o.isLine) o.visible = false; // glow sprites would give it away
+      });
     }
     G.scene.add(this.menuModel.root);
     this.menuChar = id;

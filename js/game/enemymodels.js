@@ -3,6 +3,7 @@
 // spawnEnemy() is synchronous, so models are loaded ahead of time (stage start preloads the
 // stage boss). If a model isn't ready yet, the enemy falls back to its procedural model.
 import * as THREE from 'three';
+import { G } from '../core/state.js';
 import { buildKitModel, prewarmKit, KIT_IDS } from './bosskit.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -78,7 +79,17 @@ for (const id of BLENDER_BOSSES) {
 }
 
 // ---- the procedural BossKit bosses (js/game/bosskit.js): built in code, nothing to download
-for (const id of KIT_IDS) ENEMY_MODELS['kit:' + id] = { kit: id, boss: true };
+// regular enemies (e_<stage>_<id>) and the Overtime Deathbringer are "baked": one skinned mesh per
+// enemy (2-3 draw calls), cloned from a per-type template; bosses / champions keep full detail
+for (const id of KIT_IDS) {
+  const regular = id.startsWith('e_') || id === 'deathbringer';
+  ENEMY_MODELS['kit:' + id] = { kit: id, boss: !regular, bake: regular, detail: id === 'deathbringer' ? 0.55 : undefined };
+}
+const ELITE_AFFIX = { blazing: 'blazing', glacial: 'glacial', overloading: 'overload', vampiric: 'vampiric' };
+const kitOpts = (def, o = {}) => ({
+  bake: !!def.bake, detail: def.detail, shadows: !def.bake, quality: G.quality,
+  elite: !!o.elite, affix: o.elite ? ELITE_AFFIX[o.elite] : undefined,
+});
 
 const templates = {};
 const loading = {};
@@ -88,7 +99,7 @@ export function loadEnemyModel(key) {
   const def = ENEMY_MODELS[key];
   if (!def) return Promise.resolve(false);
   if (def.kit) {
-    prewarmKit(def.kit); // build one ahead of time so the spawn doesn't hitch
+    prewarmKit(def.kit, kitOpts(def)); // build one ahead of time so the spawn doesn't hitch
     return Promise.resolve(true);
   }
   if (templates[key]) return Promise.resolve(true);
@@ -109,8 +120,15 @@ export const hasEnemyModel = (key) => !!templates[key] || !!ENEMY_MODELS[key]?.k
  * A fresh animated instance: { group, mat, anim }. The group's origin is at the feet and
  * it's `height` metres tall (before the enemy's own scale).
  */
-export function buildEnemyModel(key, height) {
-  if (ENEMY_MODELS[key]?.kit) return buildKitModel(ENEMY_MODELS[key].kit, height);
+/** Prebuild a stage enemy's elite forms in idle time (one per affix). */
+export function prewarmElites(key) {
+  const def = ENEMY_MODELS[key];
+  if (!def?.kit || !def.bake) return;
+  for (const e of Object.keys(ELITE_AFFIX)) prewarmKit(def.kit, kitOpts(def, { elite: e }));
+}
+
+export function buildEnemyModel(key, height, opts = {}) {
+  if (ENEMY_MODELS[key]?.kit) return buildKitModel(ENEMY_MODELS[key].kit, height, kitOpts(ENEMY_MODELS[key], opts));
   const def = ENEMY_MODELS[key], t = templates[key];
   if (!def || !t) return null;
   const inner = cloneSkinned(t.scene);

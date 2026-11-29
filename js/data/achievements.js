@@ -137,6 +137,7 @@ export function buildAchievements({ items, characters, charNames, enemies, bosse
   }
   for (const id in enemies) {
     const e = enemies[id];
+    if (e.noAch) continue; // enemies added later: no achievements (keeps the reward assignment unchanged)
     [250, 1500].forEach((v, i) => add(`kill_${id}_${v}`, `${e.name} ${['Hunter', 'Exterminator'][i]}`, { scope: 'life', stat: 'kill_' + id, value: v }, i + 1, `Defeat ${v} ${e.name}${e.name.endsWith('s') ? '' : 's'}`));
   }
   // --- per survivor ---
