@@ -123,6 +123,10 @@ export function recentDps(src) {
 let hookDepth = 0;
 // damage dealt is batched into the lifetime stat once per second (cheap)
 let dmgAcc = 0, dmgFlushT = 0;
+/** Co-op host: damage the other players dealt also counts for how tough enemies get. */
+export function addTeamDamage(v) {
+  dmgAcc += v;
+}
 export function flushDamageStat(dt) {
   dmgFlushT += dt;
   if (dmgFlushT >= 1 && dmgAcc > 0) {
@@ -162,6 +166,11 @@ export function dealDamage(e, amount, o = {}) {
   e.hp -= dmg;
   const src = curSrc();
   credit(src, Math.min(dmg, hp0), false);
+  // co-op client: the host owns this enemy's HP; report the hit and never kill it here
+  if (e.remote) {
+    G.coop?.reportHit(e, Math.min(dmg, hp0));
+    if (e.hp < 1) e.hp = 1;
+  }
   e.flash = 0.1;
   e.lastHitT = 0;
   hitReact(e, shown / e.maxHp, (o.knockback || 0) >= 8);
@@ -185,7 +194,7 @@ export function dealDamage(e, amount, o = {}) {
   if (procCoef > 0 && p.stats.lifesteal > 0) p.heal(Math.min(shown, e.maxHp) * p.stats.lifesteal * procCoef);
 
   // execute
-  if (!e.isBoss && p.stats.execute > 0 && e.hp > 0 && e.hp / e.maxHp < p.stats.execute) {
+  if (!e.isBoss && !e.remote && p.stats.execute > 0 && e.hp > 0 && e.hp / e.maxHp < p.stats.execute) {
     e.hp = 0;
     track('executes');
     floatText(e.pos, 'EXECUTE', '#d9a0ff');
@@ -217,7 +226,10 @@ export function dealDamage(e, amount, o = {}) {
 }
 
 export function damagePlayer(amount, attacker = null, o = {}) {
-  if (G.player) G.player.takeDamage(amount, attacker, o);
+  // co-op host: an enemy hitting another player (its target) hurts that player
+  const tgt = attacker?.netTgt;
+  if (tgt?.isRemote) tgt.takeDamage(amount, attacker, o);
+  else if (G.player) G.player.takeDamage(amount, attacker, o);
 }
 
 // ------------------------------------------------------------------ status effects
@@ -515,9 +527,11 @@ export function spawnProjectile(o) {
     rotY: 0, round: shape === 'sphere' && !model, hit: null, age: 0, source: o.source, quiet: o.quiet, areaCap: o.areaCap, src: curSrc(),
     model: !!model, spin: o.spin || 0, spinAxis: AXES[o.spinAxis || 'x'], spinA: Math.random() * 6,
   };
+  pr.visual = !!o.visual; // co-op client: an enemy shot drawn for show (the host decides what it hits)
   // hard cap: past it a new shot replaces an arbitrary older one (only reached by absurd builds)
   if (projectiles.length >= PROJ_HARD) projectiles[(projOv++) % PROJ_HARD] = pr;
   else projectiles.push(pr);
+  if (pr.owner === 'enemy' && !pr.visual && G.coop?.active) G.coop.onEnemyShot(pr);
   return pr;
 }
 const PROJ_SOFT = 3000, PROJ_HARD = 7000;
@@ -634,11 +648,24 @@ function updateProjectiles(dt0) {
         (pr.hit ||= new Set()).add(e);
         if (pr.pierce-- <= 0) { dead = true; break; }
       }
-    } else if (!dead && pr.owner === 'enemy' && p && !p.dead) {
+    } else if (!dead && pr.owner === 'enemy' && !pr.visual) {
+      // (co-op host: enemy shots hit any player)
+      const targets = G.coop?.active ? G.coop.alivePlayers() : p && !p.dead ? [p] : [];
+      const r = 0.7 + pr.size;
+      for (const t of targets) {
+        const dx = t.pos.x - pr.pos.x, dy = t.pos.y + 1 - pr.pos.y, dz = t.pos.z - pr.pos.z;
+        if (dx * dx + dy * dy + dz * dz < r * r) {
+          if (t.isRemote) t.takeDamage(pr.damage, pr.attacker, { status: pr.status });
+          else damagePlayer(pr.damage, null, { status: pr.status });
+          particles(pr.pos, pr.color, 5, 4, 0.3, 0.25);
+          dead = true;
+          break;
+        }
+      }
+    } else if (!dead && pr.visual && p && !p.dead) {
       const dx = p.pos.x - pr.pos.x, dy = p.pos.y + 1 - pr.pos.y, dz = p.pos.z - pr.pos.z;
       const r = 0.7 + pr.size;
       if (dx * dx + dy * dy + dz * dz < r * r) {
-        damagePlayer(pr.damage, pr.attacker, { status: pr.status });
         particles(pr.pos, pr.color, 5, 4, 0.3, 0.25);
         dead = true;
       }

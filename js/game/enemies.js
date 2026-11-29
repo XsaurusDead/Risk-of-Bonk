@@ -54,10 +54,12 @@ export function spawnEnemy(id, pos, opts = {}) {
   const hpScale = (hard ? run.hpScaleHard : run.hpScale) || 1, dmgScale = (hard ? run.dmgScaleHard : run.dmgScale) || 1;
   const bossHp = opts.boss ? (hard ? Math.pow(d, 0.08) : 1.5) : 1; // portal bosses: a real fight, not a wall
   const champHp = champ ? (hard ? 32 : 10) : 1;
-  const hpMult = d * bossHp * loopMult * (elite ? elite.hpMult : 1) * champHp * ot * hpScale;
+  // co-op: much tougher (see js/game/coop.js)
+  const co = G.coop?.active ? G.coop : null;
+  const hpMult = d * bossHp * loopMult * (elite ? elite.hpMult : 1) * champHp * ot * hpScale * (co ? co.hpMult * (opts.boss || champ ? co.bossHpMult : 1) : 1);
   // the first minutes of a run (stage 1, first loop) hit softer: 45% -> 100% over 6 minutes
   const warmup = hard || run.stagesCleared || run.loop ? 1 : 0.45 + 0.55 * Math.min(1, run.time / 360);
-  const dmgMult = warmup * Math.pow(d, hard ? 0.8 : 0.78) * (1 + run.loop * 0.25) * (elite ? elite.dmgMult : 1) * (champ ? (hard ? 2.4 : 1.8) : 1) * Math.pow(ot, 0.9) * dmgScale;
+  const dmgMult = warmup * Math.pow(d, hard ? 0.8 : 0.78) * (1 + run.loop * 0.25) * (elite ? elite.dmgMult : 1) * (champ ? (hard ? 2.4 : 1.8) : 1) * Math.pow(ot, 0.9) * dmgScale * (co ? co.dmgMult : 1);
 
   // animated GLB model if there is one (and it's loaded), else the procedural model
   const glbKey = opts.model || def.glb;
@@ -158,6 +160,7 @@ export function spawnEnemy(id, pos, opts = {}) {
   }
   group.position.copy(e.pos);
   G.enemies.push(e);
+  G.coop?.register(e, opts);
   particles(e.pos, elite ? elite.color : 0x553366, opts.boss ? 50 : 10, opts.boss ? 12 : 4, 0.8, opts.boss ? 0.8 : 0.35);
   // summoning circle so close spawns are readable
   if (!opts.instant) telegraph(e.pos.clone().setY(G.world.heightAt(e.pos.x, e.pos.z)), e.radius * e.scale * 1.8, elite ? elite.color : opts.boss ? 0xff3355 : 0x9a5aff, e.spawnT);
@@ -220,6 +223,7 @@ export function killEnemy(e, o = {}) {
   if (e.dead) return;
   e.dead = true;
   e.hp = 0;
+  G.coop?.onKill(e, o);
   const p = G.player;
   const run = G.run;
   const mult = e.elite ? 4 : 1;
@@ -250,7 +254,8 @@ export function killEnemy(e, o = {}) {
     if (e.isBoss || (e.champion && Math.random() < 0.3)) dropPowerup(e.pos.clone().setY(e.pos.y + 1.5), Math.random() < 0.6 ? 'magnet' : 'slowmo');
     else if (Math.random() < POWERUP_DROP.magnet * up) dropPowerup(e.pos.clone().setY(e.pos.y + 1.2), 'magnet');
     else if (Math.random() < POWERUP_DROP.slowmo * up) dropPowerup(e.pos.clone().setY(e.pos.y + 1.2), 'slowmo');
-    if (p && !p.dead) {
+    // your on-kill items: only for your own kills (co-op: the host says who got it)
+    if (p && !p.dead && (!o.net || o.byMe)) {
       const prevSrc = G.dmgSrc;
       try {
         G.dmgSrc = 'p';
@@ -514,6 +519,7 @@ export function updateEnemies(dt) {
   }
 
   const p = G.player;
+  const coopHost = !!(G.coop?.active && G.coop.isHost);
   const timeScale = enemyTimeScale(); // Time Warp power-up: enemies in slow motion
   frameNo++;
   const farSkip = G.enemies.length > 220;
@@ -577,8 +583,71 @@ export function updateEnemies(dt) {
     // (just came close: catch up a skipped frame)
     const d = dt + (e.farAcc || 0);
     e.farAcc = 0;
-    updateEnemy(e, d * timeScale, p, d);
+    if (e.remote) {
+      remoteEnemyUpdate(e, d);
+      continue;
+    }
+    // co-op host: each enemy goes for the nearest living player
+    updateEnemy(e, d * timeScale, coopHost ? G.coop.targetFor(e) : p, d);
   }
+}
+
+/**
+ * Co-op client: a stand-in for an enemy the host runs. It glides to the host's position, plays
+ * its animations, and burn / poison you put on it still tick here (reported to the host).
+ */
+function remoteEnemyUpdate(e, dt) {
+  const k = 1 - Math.exp(-dt * 10);
+  if (e.netX !== undefined) {
+    e.pos.x += (e.netX - e.pos.x) * k;
+    e.pos.y += (e.netY - e.pos.y) * k;
+    e.pos.z += (e.netZ - e.pos.z) * k;
+    let dy = e.netYaw - e.yaw;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    e.yaw += dy * k;
+  }
+  if (e.spawnT > 0) e.spawnT -= dt;
+  e.t += dt;
+  const s = e.status;
+  if (s.burnT > 0) {
+    s.burnT -= dt;
+    s.burnAcc += dt;
+    if (s.burnAcc >= 0.5) {
+      s.burnAcc -= 0.5;
+      withSrc(s.burnSrc, () => dealDamage(e, s.burnDps * 0.5, { procCoef: 0, canCrit: false, color: '#ff8a3a', noHooks: true }));
+    }
+  }
+  if (s.poisonT > 0) {
+    s.poisonT -= dt;
+    s.poisonAcc += dt;
+    if (s.poisonAcc >= 0.5) {
+      s.poisonAcc -= 0.5;
+      withSrc(s.poisonSrc, () => dealDamage(e, s.poison * G.player.stats.damage * 0.15 * 0.5, { procCoef: 0, canCrit: false, color: '#9dff5a', noHooks: true }));
+    }
+  }
+  const attacking = (e.netFlags & 1) !== 0, frozen = (e.netFlags & 4) !== 0;
+  e.state = attacking ? 'windup' : 'chase';
+  const m = e.mesh;
+  updateSprings(e, dt);
+  const moved = Math.hypot(e.pos.x - e.lastX, e.pos.z - e.lastZ);
+  const vx = (e.pos.x - e.lastX) / Math.max(dt, 1e-4), vz = (e.pos.z - e.lastZ) / Math.max(dt, 1e-4);
+  e.lastX = e.pos.x;
+  e.lastZ = e.pos.z;
+  m.position.copy(e.pos);
+  m.rotation.y = e.yaw;
+  m.scale.set(e.scale * (1 - e.sq * 0.45), e.scale * (1 + e.sq), e.scale * (1 - e.sq * 0.45));
+  if (e.rig) animateRig(e, dt, Math.min(1, moved / Math.max(dt, 1e-4) / 4), frozen);
+  if (e.anim) animateModel(e, dt, moved, frozen);
+  if (e.vox) animateVox(e, dt, moved, frozen);
+  if (e.voxMesh) faceCamera(e, vx, vz);
+  if (e.flash > 0) e.flash -= dt;
+  const em = e.mat.emissive;
+  if (e.flash > 0) em.copy(FLASH).multiplyScalar(0.8);
+  else if (frozen) em.copy(FROZEN).multiplyScalar(0.6);
+  else if (s.burnT > 0) em.copy(BURN).multiplyScalar(0.25 + Math.random() * 0.15);
+  else if (s.poisonT > 0) em.setRGB(0.12, 0.35, 0.05);
+  else if (e.elite) em.set(e.elite.color).multiplyScalar(0.35);
+  else em.setRGB(0, 0, 0);
 }
 
 function groundY(e) {

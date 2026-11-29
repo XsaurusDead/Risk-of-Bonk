@@ -23,11 +23,13 @@ function activeCount() {
   const p = G.player?.pos;
   if (!p) return aliveCount();
   let n = 0;
-  for (const e of G.enemies) if (!e.dead && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 90) n++;
+  for (const e of G.enemies) if (!e.dead && playerDist(e.pos, p) < 90) n++;
   return n;
 }
 
 export const STAGE_TIME = 600;
+/** Distance to the nearest player (co-op: any living player; solo: you). */
+const playerDist = (pos, p) => (G.coop?.active ? G.coop.nearestDist(pos) : Math.hypot(pos.x - p.x, pos.z - p.z));
 const _v = new THREE.Vector3();
 
 export class Director {
@@ -46,14 +48,14 @@ export class Director {
 
   /** Hard limit on living enemies (performance safety net; the spawn targets are far below it). */
   get cap() {
-    const base = G.quality === 'low' ? 320 : 650;
+    const base = (G.quality === 'low' ? 320 : 650) + (G.coop?.capBonus || 0);
     return this.t > STAGE_TIME ? base + (G.quality === 'low' ? 120 : 250) : base;
   }
 
   /** Spawn multiplier from difficulty: x(1 + bonus) and a little from the time-based difficulty. */
   get spawnMult() {
     const run = G.run;
-    return Math.pow(1 + (run.diffBonus || 0), 0.8) * Math.pow(Math.max(1, run.diff / (1 + (run.diffBonus || 0))), 0.2);
+    return Math.pow(1 + (run.diffBonus || 0), 0.8) * Math.pow(Math.max(1, run.diff / (1 + (run.diffBonus || 0))), 0.2) * (G.coop?.spawnMult || 1);
   }
 
   /** Seconds spent in overtime (past 10:00). */
@@ -208,7 +210,7 @@ export class Director {
       }
       if (e.isBoss || e.champion) {
         // bosses never get lost: past 55 m for 3 s they blink back next to you
-        const farB = Math.hypot(e.pos.x - p.x, e.pos.z - p.z) > 55 && e.spawnT <= 0 && e.state !== 'attack';
+        const farB = playerDist(e.pos, p) > 55 && e.spawnT <= 0 && e.state !== 'attack';
         e.farT = farB ? (e.farT || 0) + 0.5 : 0;
         if (e.farT >= 3) {
           const c = this.spawnCenter(16, 24, e.flying);
@@ -228,7 +230,7 @@ export class Director {
         }
         continue;
       }
-      const far = Math.hypot(e.pos.x - p.x, e.pos.z - p.z) > LEASH_DIST;
+      const far = playerDist(e.pos, p) > LEASH_DIST;
       e.farT = far ? (e.farT || 0) + 0.5 : 0;
       if (e.farT < 5) continue;
       const flyer = e.flying || e.ai === 'flyer' || e.ai === 'swooper';
@@ -263,7 +265,7 @@ export class Director {
     const center = o.far ? this.spawnCenter(16, 30, flyer) : this.spawnCenter(13, 24, flyer);
     if (!center) return;
     // elites are rare: ~2.5% of spawns at the start, slowly rising to 12% (+6% in overtime)
-    const eliteChance = Math.min(0.12 + run.stagesCleared * 0.04, 0.025 + (run.diff - 1) * 0.02 + run.stagesCleared * 0.02) + (this.t > STAGE_TIME ? 0.06 : 0);
+    const eliteChance = (G.coop?.eliteBonus || 0) + Math.min(0.12 + run.stagesCleared * 0.04, 0.025 + (run.diff - 1) * 0.02 + run.stagesCleared * 0.02) + (this.t > STAGE_TIME ? 0.06 : 0);
     for (let i = 0; i < count; i++) {
       const elite = Math.random() < (o.elite ? eliteChance * 2 : eliteChance) ? pick(Object.keys(ELITES)) : null;
       spawnEnemy(id, this.jitter(center, 4), { elite, otMult: o.otMult || this.otMult });

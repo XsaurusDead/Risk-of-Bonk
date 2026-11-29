@@ -184,8 +184,15 @@ function loop() {
         Game.menuUpdate(dt);
         break;
       case 'playing':
-        // hit-stop: a few frames of near-freeze on huge impacts
-        Game.update(G.hitStop > 0 ? dt * 0.06 : dt);
+        // hit-stop: a few frames of near-freeze on huge impacts (not in co-op: the world is shared)
+        Game.update(G.hitStop > 0 && !G.coop?.active ? dt * 0.06 : dt);
+        break;
+      case 'paused':
+      case 'levelup':
+      case 'chest':
+      case 'moai':
+        // co-op: level-ups, chests and the pause menu don't stop the shared world (you can't be hurt meanwhile)
+        if (G.coop?.active && G.run && G.world) G.coop.menuUpdate(dt);
         break;
     }
     UI.update(dt);

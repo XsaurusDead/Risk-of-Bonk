@@ -47,6 +47,7 @@ import { recordRun } from '../core/leaderboard.js';
 /** Share of Moai that also offer the Devil's Trademark. */
 const MOAI_DEVIL_CHANCE = 0.25;
 import { updateGlyphs, clearGlyphs, glyphRing } from './glyphs.js';
+import { Coop } from './coop.js';
 
 const _v = new THREE.Vector3();
 const SILHOUETTE = new THREE.MeshBasicMaterial({ color: 0x07040c });
@@ -55,6 +56,16 @@ const MENU_ANIM = { bonker: 'swing', sol: 'swing', kaze: 'punch', pyra: 'cast', 
 
 export const Game = {
   init() {
+    G.game = this;
+    Coop.init();
+    // co-op: a combat shrine you started was completed by the team (the host sends the reward)
+    G.coopReward = (d) => {
+      const pos = new THREE.Vector3(d.x, G.world ? G.world.heightAt(d.x, d.z) : 0, d.z);
+      dropItem(pos.clone().setY(pos.y + 3), rollItem(rollRarity('large')));
+      dropCoins(pos, 15 * G.run.coinScale);
+      G.ui?.banner('Challenge complete', 'The shrine rewards you');
+      sfx('item');
+    };
     const scene = G.scene;
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.1);
     scene.add(this.hemi);
@@ -398,7 +409,7 @@ export const Game = {
     this.updateDifficulty();
     run.chestScale = Math.pow(run.diff, 0.85);
     // the seed is saved with the run, so a resumed run rebuilds exactly this map
-    run.stageSeed = restore?.seed ?? ((Math.random() * 1e9) | 0);
+    run.stageSeed = restore?.seed ?? Coop.takeSeed() ?? ((Math.random() * 1e9) | 0);
     G.world = new World(stage, run.stageSeed, run.loop);
     G.world.baseInteractables = G.world.interactables.length;
     G.scene.add(G.world.group);
@@ -446,6 +457,7 @@ export const Game = {
     Music.playStage(!!stage.final);
     if (restore) this.restoreStage(restore);
     saveRun();
+    Coop.onStageLoaded();
   },
 
   /** Put a resumed stage back exactly as it was saved (same map from the same seed). */
@@ -516,7 +528,8 @@ export const Game = {
       const s = p.stats;
       const critF = 1 + Math.min(1, s.crit) * (s.critMult - 1);
       // what your build should deal (main weapon + extra weapons + items)...
-      const formula = s.damage * s.attackSpeed * critF * 4 * (1 + 0.05 * (p.itemCount || 0)) * (1 + 0.35 * ((p.weaponOrder?.length || 1) - 1)) * (1 + (s.projectiles || 0) * 0.5);
+      // (co-op: the whole team's damage counts)
+      const formula = s.damage * s.attackSpeed * critF * 4 * (1 + 0.05 * (p.itemCount || 0)) * (1 + 0.35 * ((p.weaponOrder?.length || 1) - 1)) * (1 + (s.projectiles || 0) * 0.5) * (Coop.active ? Coop.n : 1);
       // ...and what you actually dealt recently (smoothed; capped so one big burst doesn't spike it)
       if (run.dps > 0 && run.dps !== run.lastDpsSample) {
         run.lastDpsSample = run.dps;
@@ -558,6 +571,10 @@ export const Game = {
 
   /** Save & Quit keeps the checkpoint; abandon deletes it. */
   quitToMenu(keepSave = false) {
+    if (Coop.active) {
+      keepSave = false; // co-op runs can't be resumed
+      Coop.stop();
+    }
     if (G.run) {
       if (keepSave && !G.run.ended && !G.player?.dead) saveRun();
       else {
@@ -585,7 +602,20 @@ export const Game = {
     }
 
     p.update(dt);
-    if (!p.dead && !run.inShop) this.director.update(dt);
+    if (Coop.active) {
+      // co-op: only the host runs the director, spawning around one living player after another
+      if (Coop.isHost && !run.inShop && Coop.alivePlayers().length) {
+        const focus = Coop.focusPlayer();
+        G.player = focus;
+        Coop.fwdBanner = true; // its announcements (waves, champions, overtime) go to everyone
+        try {
+          this.director.update(dt);
+        } finally {
+          G.player = p;
+          Coop.fwdBanner = false;
+        }
+      }
+    } else if (!p.dead && !run.inShop) this.director.update(dt);
     updateEnemies(dt);
     updateMinions(dt);
     updateCombat(dt);
@@ -597,12 +627,12 @@ export const Game = {
     this.updatePortal(dt);
     this.updatePillars(dt);
     this.updateShrines();
-    if (run.finalSpawnT > 0) {
+    if (run.finalSpawnT > 0 && (!Coop.active || Coop.isHost)) {
       run.finalSpawnT -= dt;
       if (run.finalSpawnT <= 0) this.spawnFinalBoss();
     }
     if (!run.inShop) run.saveT += dt;
-    if (run.saveT > 3 && !p.dead) {
+    if (run.saveT > 3 && !p.dead && !Coop.active) {
       run.saveT = 0;
       saveRun();
     }
@@ -622,6 +652,7 @@ export const Game = {
 
     // level ups
     if (p.pendingLevelUps > 0 && !p.dead && G.mode === 'playing') this.openLevelUp();
+    Coop.update(dt);
   },
 
   updateAmbient(dt) {
@@ -662,12 +693,23 @@ export const Game = {
       case 'chest': return this.openChest(o);
       case 'portal':
         if (G.world.stage.shop) return this.exitShop();
+        if (Coop.active && !Coop.isHost) {
+          // co-op: the host runs the portal (and takes everyone along)
+          if (o.state === 'idle') Coop.request('portal');
+          else if (o.state === 'ready') Coop.request('leave');
+          return;
+        }
         if (o.state === 'idle') this.activatePortal();
         else if (o.state === 'ready') this.leaveStage();
         return;
       case 'shop': return this.openShop();
       case 'shopitem': return this.buyShop(o.mythic, o.idx);
       case 'redportal':
+        if (Coop.active) {
+          G.ui?.toastText('The Red Market is closed in co-op.');
+          sfx('deny', 0.3);
+          return;
+        }
         if (!(G.run.devilMarks > 0)) return;
         if (G.world.portal.state !== 'ready') {
           G.ui?.toastText('The red portal opens once the stage portal is charged and the boss is dead.');
@@ -690,12 +732,26 @@ export const Game = {
       case 'boss': return this.useShrine(o, () => {
         const run = G.run;
         if (G.world.portal.state !== 'idle') return false;
+        if (Coop.active && !Coop.isHost) {
+          Coop.request('boss');
+          G.ui?.banner('Boss doubled', 'The portal will be guarded by more bosses', true);
+          sfx('roar');
+          return;
+        }
         run.bossCount = Math.min(8, (run.bossCount || 1) * 2);
         const word = { 2: 'DOUBLED', 4: 'QUADRUPLED', 8: 'OCTUPLED' }[run.bossCount];
         G.ui?.banner(`Boss ${word}`, `${run.bossCount} bosses will guard the portal — each drops loot`, true);
         sfx('roar');
       });
-      case 'combat': return this.useShrine(o, () => this.startCombatShrine(o));
+      case 'combat': return this.useShrine(o, () => {
+        if (Coop.active && !Coop.isHost) {
+          Coop.request('combat', { x: o.pos.x, z: o.pos.z });
+          G.ui?.banner('Shrine of Combat', 'Defeat the challengers for a reward', true);
+          sfx('roar');
+          return;
+        }
+        this.startCombatShrine(o);
+      });
       case 'moai': return this.openMoai(o);
       case 'magnet': return this.useShrine(o, () => {
         activatePower('magnet', 20);
@@ -720,6 +776,7 @@ export const Game = {
     const ids = Object.keys(run.stage.enemies);
     const n = 6 + Math.min(10, run.stagesCleared * 2 + Math.floor((run.stageTime || 0) / 120));
     o.wave = [];
+    if (o.coopWave) (this.coopWaves ||= []).push(o); // a teammate's shrine (not one of ours)
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       const pos = o.pos.clone().add(_v.set(Math.cos(a) * 9, 0, Math.sin(a) * 9));
@@ -731,6 +788,12 @@ export const Game = {
   },
 
   updateShrines() {
+    for (const o of this.coopWaves || []) {
+      if (!o.wave || !o.wave.every((e) => e.dead)) continue;
+      o.wave = null;
+      Coop.sendReward(o);
+    }
+    if (this.coopWaves) this.coopWaves = this.coopWaves.filter((o) => o.wave);
     for (const o of G.world.interactables) {
       if (o.kind !== 'combat' || !o.wave) continue;
       if (o.wave.every((e) => e.dead)) {
@@ -868,7 +931,9 @@ export const Game = {
     if (o.woke) return;
     o.woke = true;
     // its glow draws a pack of enemies
-    this.director?.spawnGroup(4 + Math.floor((G.run.stageTime || 0) / 90), { far: true });
+    const n = 4 + Math.floor((G.run.stageTime || 0) / 90);
+    if (Coop.active && !Coop.isHost) Coop.request('pack', { n });
+    else this.director?.spawnGroup(n, { far: true });
   },
 
   updatePillars(dt) {
@@ -922,7 +987,8 @@ export const Game = {
     const P = G.world.portal;
     const p = G.player;
     if (P.state !== 'charging') return;
-    const inZone = Math.hypot(p.pos.x - P.pos.x, p.pos.z - P.pos.z) < G.world.chargeRadius && !p.dead;
+    if (Coop.active && !Coop.isHost) return; // the host's portal (its state comes with the snapshots)
+    const inZone = Coop.active ? Coop.anyPlayerNear(P.pos, G.world.chargeRadius) : Math.hypot(p.pos.x - P.pos.x, p.pos.z - P.pos.z) < G.world.chargeRadius && !p.dead;
     if (inZone) P.charge = Math.min(1, P.charge + dt / 40);
     if (P.charge >= 1 && G.run.bossDead) {
       P.state = 'ready';
@@ -965,7 +1031,9 @@ export const Game = {
     track('runsWon');
     run.won = true;
     setTimeout(() => {
-      if (G.run !== run || G.player.dead) return;
+      if (G.run !== run) return;
+      if (Coop.active) return this.endRunVictory(); // co-op: the run ends in victory for everyone
+      if (G.player.dead) return;
       G.mode = 'victory';
       Input.releaseLock();
       if (G.ui) G.ui.showVictory(this.summary());
@@ -986,7 +1054,8 @@ export const Game = {
     clearRun();
     G.mode = 'gameover';
     const s = { ...this.summary(), victory: true };
-    s.lbRank = recordRun(s, 'victory');
+    s.lbRank = Coop.active ? null : recordRun(s, 'victory');
+    Coop.stop();
     if (G.ui) G.ui.showGameOver(s);
   },
 
@@ -1039,6 +1108,7 @@ export const Game = {
     track('clear_' + run.stage.id);
     run.stageNum++;
     G.mode = 'transition';
+    if (Coop.active) toShop = false;
     const next = () => (toShop ? this.enterShop() : this.loadStage());
     if (G.ui) G.ui.fade(next);
     else next();
@@ -1309,7 +1379,9 @@ export const Game = {
     p.die(true);
   },
 
-  onPlayerDeath() {
+  /** force: co-op says the whole team is down. */
+  onPlayerDeath(force = false) {
+    if (!force && Coop.onLocalDeath()) return; // co-op: teammates still standing, you watch them
     const run = G.run;
     run.deathT = 0;
     run.ended = true;
@@ -1322,7 +1394,9 @@ export const Game = {
       commitRunBests();
       Input.releaseLock();
       const s = this.summary();
-      s.lbRank = recordRun(s, 'death');
+      s.lbRank = Coop.active ? null : recordRun(s, 'death'); // co-op runs don't go on the solo leaderboard
+      if (Coop.active) s.coop = Coop.n;
+      Coop.stop();
       if (G.ui) G.ui.showGameOver(s);
     }, 2200);
   },

@@ -1,0 +1,755 @@
+// Online co-op (2-4 players) on top of js/core/net.js.
+//
+// The host runs the world exactly like a solo run (director, enemies, bosses, portal, stages) and
+//   - aims every enemy at the nearest living player (remote players are stand-ins with the same
+//     fields the enemy AI reads: pos, vel, dead, stealthT, knockback(), takeDamage()),
+//   - forwards the damage enemies deal to a remote player to that player ('hurt'),
+//   - sends a snapshot of every enemy ~8x a second ('snap': position, facing, HP, state, plus who
+//     is new, who died and by whom, enemy shots to draw, and the portal),
+//   - applies the damage the other players report ('st' → hits), and moves on to the next stage
+//     for everyone ('stage').
+// Every client plays its own survivor (weapons, items, procs all run locally) against stand-in
+// enemies built from the snapshots, reports the damage it deals, and gets XP / gold / loot from
+// every kill. Chests, shrines and Moai are per player. Menus (level-ups, chests, pause) don't stop
+// the shared world. If you die you watch a teammate until the next stage; the run ends when
+// everyone is down.
+//
+// Co-op is much harder: enemy HP x n^1.35 * 1.15, bosses another x n^0.3, +30% damage and +75%
+// spawns per extra player, more elites and a higher enemy cap.
+import * as THREE from 'three';
+import { G } from '../core/state.js';
+import { Net, MAX_PLAYERS } from '../core/net.js';
+import { Input } from '../core/input.js';
+import { buildCharacter, loadCharModel } from './charmodels.js';
+import { spawnEnemy, killEnemy, hitReact } from './enemies.js';
+import { spawnProjectile, addTeamDamage } from './combat.js';
+import { particles, floatText } from './fx.js';
+import { CHARACTERS } from '../data/characters.js';
+import { selectedCostume } from '../core/save.js';
+import { Music } from '../core/music.js';
+
+const SNAP_DT = 0.125, STATE_DT = 0.1, KEY_DT = 2;
+const _v = new THREE.Vector3();
+const r1 = (v) => Math.round(v * 10) / 10;
+const r2 = (v) => Math.round(v * 100) / 100;
+const PORTAL_STATES = ['idle', 'charging', 'ready', 'none'];
+
+/** Only plain numbers / flags of an enemy's on-hit status survive the trip (no object references). */
+function plainStatus(s) {
+  if (!s) return null;
+  const o = {};
+  for (const k in s) if (typeof s[k] === 'number' || typeof s[k] === 'boolean') o[k] = s[k];
+  return Object.keys(o).length ? o : null;
+}
+
+// ------------------------------------------------------------------ remote players
+class RemotePlayer {
+  constructor(info) {
+    this.id = info.id;
+    this.name = info.name || 'Player';
+    this.char = CHARACTERS[info.char] ? info.char : 'vanguard';
+    this.costume = info.costume | 0;
+    this.isRemote = true;
+    this.pos = new THREE.Vector3(0, -999, 0);
+    this.tgt = new THREE.Vector3();
+    this.vel = new THREE.Vector3();
+    this.dead = false;
+    this.hp = 100;
+    this.maxHp = 100;
+    this.stealthT = 0;
+    this.ry = 0;
+    this.st = 'idle';
+    this.lastA = 0;
+    this.lastU = 0;
+    this.seen = false;
+    this.lv = 1;
+    this.dps = 0;
+    this.hurt = 0;
+    this.hurtSt = null;
+    this.model = null;
+    this.tag = null;
+  }
+  get stats() {
+    return G.player?.stats; // some enemy code reads stats.damage of its target
+  }
+  knockback() {}
+  /** Host: damage from an enemy aimed at this player goes to its owner (sent in batches). */
+  takeDamage(amount, attacker, o = {}) {
+    if (this.dead || !(amount > 0)) return;
+    this.hurt += amount;
+    const s = plainStatus(o.status);
+    if (s) this.hurtSt = Object.assign(this.hurtSt || {}, s);
+  }
+  apply(d) {
+    if (!this.seen) this.pos.set(d.x, d.y, d.z);
+    this.tgt.set(d.x, d.y, d.z);
+    this.ry = d.ry;
+    this.st = d.st || 'idle';
+    this.hp = d.hp;
+    this.maxHp = d.mh || 1;
+    this.dead = !!d.dd;
+    this.lv = d.lv || 1;
+    this.dps = d.dps || 0;
+    if (this.seen && d.a > this.lastA) this.attackT = 0.01;
+    if (this.seen && d.u > this.lastU) this.ultT = 0.01;
+    this.lastA = d.a | 0;
+    this.lastU = d.u | 0;
+    this.seen = true;
+    this.lastMsg = performance.now();
+  }
+  update(dt) {
+    if (!this.seen) return;
+    const k = 1 - Math.exp(-dt * 14);
+    const px = this.pos.x, pz = this.pos.z;
+    this.pos.lerp(this.tgt, k);
+    if (this.pos.distanceToSquared(this.tgt) > 400) this.pos.copy(this.tgt); // teleports (new stage, revive)
+    this.vel.set((this.pos.x - px) / Math.max(dt, 1e-3), 0, (this.pos.z - pz) / Math.max(dt, 1e-3));
+    if (!this.model && G.scene) {
+      try {
+        this.model = buildCharacter(this.char, this.costume);
+        G.scene.add(this.model.root);
+      } catch (err) {
+        console.warn('[coop] model', err);
+        this.model = { root: new THREE.Group(), rig: {} };
+      }
+    }
+    const m = this.model;
+    if (!m) return;
+    if (m.root.parent !== G.scene) G.scene.add(m.root);
+    m.root.position.copy(this.pos);
+    m.root.rotation.set(this.dead ? -Math.PI / 2 : 0, this.ry, 0);
+    const a = m.rig.anim;
+    if (a) {
+      if (this.attackT) {
+        a.once('attack', 1.5);
+        this.attackT = 0;
+      }
+      if (this.ultT) {
+        a.once('ult');
+        this.ultT = 0;
+      }
+      a.update(dt, this.dead ? 'idle' : this.st, Math.max(0.7, Math.min(2.2, this.vel.length() / 7)));
+    }
+  }
+  dispose() {
+    if (this.model) G.scene?.remove(this.model.root);
+    this.model = null;
+    this.tag?.remove();
+  }
+}
+
+// ------------------------------------------------------------------ co-op session
+export const Coop = {
+  active: false,
+  isHost: false,
+  n: 1,
+  remotes: new Map(),
+  byNid: new Map(),
+  nid: 0,
+  hitsOut: new Map(), // client: nid -> damage to report
+  killsOut: [], // host: [nid, killer id]
+  epOut: [], // host: enemy shots to draw on the clients
+  snapT: 0,
+  stateT: 0,
+  keyT: 0,
+  seed: null,
+  players: [],
+  lobbyOpen: false,
+
+  init() {
+    G.coop = this;
+    Net.on('hello', (d, from) => {
+      if (!Net.isHost) return;
+      if (this.active || Net.count() > MAX_PLAYERS) {
+        Net.send('room', { host: true, full: true, started: this.active }, from);
+        return;
+      }
+      Net.send('room', { host: true, players: this.lobbyPlayers() }, from);
+      Net.send('info', Net.info); // so the newcomer knows the host's name and survivor
+      G.ui?.renderCoop?.();
+    });
+    Net.on('room', (d) => {
+      if (d.full || d.started) {
+        G.ui?.coopError?.(d.started ? 'That run has already started.' : 'The room is full (4 players).');
+        this.leaveLobby();
+        return;
+      }
+      G.ui?.renderCoop?.();
+    });
+    Net.on('info', () => G.ui?.renderCoop?.());
+    Net.on('peerJoin', () => G.ui?.renderCoop?.());
+    Net.on('peerLeave', (p) => this.onPeerLeave(p));
+    Net.on('disconnect', () => {
+      if (this.active) this.endSession('Connection lost.');
+      else if (this.lobbyOpen) {
+        G.ui?.coopError?.('Connection lost.');
+        this.leaveLobby();
+      }
+    });
+    Net.on('start', (d, from) => {
+      if (from !== Net.hostId || this.active) return;
+      this.begin(d);
+    });
+    Net.on('st', (d, from) => {
+      if (!this.active) return;
+      let r = this.remotes.get(from);
+      if (!r) {
+        // a teammate we had lost track of (long load, network hiccup) is back
+        const pl = this.players.find((p) => p.id === from);
+        if (!pl) return;
+        r = new RemotePlayer(pl);
+        this.remotes.set(from, r);
+      }
+      r.apply(d);
+      if (this.isHost && d.h) this.applyHits(d.h, from);
+    });
+    Net.on('snap', (d, from) => {
+      if (!this.active || this.isHost || from !== Net.hostId) return;
+      this.applySnapshot(d);
+    });
+    Net.on('hurt', (d, from) => {
+      if (!this.active || from !== Net.hostId || !G.player) return;
+      const st = d.s || undefined;
+      G.player.takeDamage(d.d, null, st ? { status: st } : {});
+    });
+    Net.on('stage', (d, from) => {
+      if (!this.active || this.isHost || from !== Net.hostId) return;
+      this.followStage(d);
+    });
+    Net.on('act', (d, from) => {
+      if (this.active && this.isHost) this.hostAction(d, from);
+    });
+    Net.on('reward', (d, from) => {
+      if (this.active && from === Net.hostId) G.coopReward?.(d);
+    });
+    Net.on('bn', (d, from) => {
+      if (this.active && from === Net.hostId) G.ui?.banner(d.t, d.s, !!d.b);
+    });
+    Net.on('over', (d, from) => {
+      if (this.active && from === Net.hostId) this.gameOver();
+    });
+  },
+
+  // ---------------------------------------------------------------- lobby
+  info() {
+    const id = G.save.lastChar || 'vanguard';
+    return { name: G.save.profile?.name || 'Player', char: id, costume: selectedCostume(id) };
+  },
+  async createRoom() {
+    this.lobbyOpen = true;
+    return Net.create(this.info());
+  },
+  async joinRoom(code) {
+    this.lobbyOpen = true;
+    const ok = await Net.join(code, this.info());
+    if (!ok) this.leaveLobby();
+    return ok;
+  },
+  leaveLobby() {
+    this.lobbyOpen = false;
+    Net.leave();
+  },
+  /** Everyone in the room (host first), as the lobby shows them. */
+  lobbyPlayers() {
+    const me = { id: Net.id, ...Net.info, host: Net.isHost };
+    const others = [...Net.peers.values()].map((p) => ({ id: p.id, name: p.name, char: p.char, costume: p.costume, host: p.id === Net.hostId }));
+    return [me, ...others].sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0));
+  },
+  /** Host: start the run for everyone in the room. */
+  hostStart() {
+    if (!Net.isHost) return;
+    const players = this.lobbyPlayers().filter((p) => CHARACTERS[p.char]).slice(0, MAX_PLAYERS);
+    const cfg = { seed: (Math.random() * 1e9) | 0, players };
+    Net.send('start', cfg);
+    this.begin(cfg);
+  },
+
+  begin(cfg) {
+    // the host's director announcements are shown to everyone
+    if (G.ui && !G.ui._coopBanner) {
+      const orig = G.ui.banner.bind(G.ui);
+      G.ui._coopBanner = true;
+      G.ui.banner = (t, s, b) => {
+        if (this.active && this.isHost && this.fwdBanner) Net.send('bn', { t, s, b: !!b });
+        return orig(t, s, b);
+      };
+    }
+    this.active = true;
+    this.isHost = Net.isHost;
+    this.n = Math.max(1, cfg.players.length);
+    this.players = cfg.players;
+    this.pendingSeed = cfg.seed;
+    this.byNid.clear();
+    this.nid = 0;
+    this.hitsOut.clear();
+    this.killsOut.length = 0;
+    this.epOut.length = 0;
+    for (const r of this.remotes.values()) r.dispose();
+    this.remotes.clear();
+    for (const pl of cfg.players) if (pl.id !== Net.id) this.remotes.set(pl.id, new RemotePlayer(pl));
+    const me = cfg.players.find((p) => p.id === Net.id) || this.info();
+    const charId = CHARACTERS[me.char] ? me.char : 'vanguard';
+    G.ui?.coopStarting?.();
+    loadCharModel(charId).finally(() => {
+      G.ui?.showScreen('none');
+      document.getElementById('hud')?.classList.remove('hidden');
+      G.game.startRun(charId);
+      G.ui?.toastText(this.isHost ? `Co-op run started — ${this.n} players` : 'Co-op run started — the host leads the way');
+    });
+  },
+
+  /** The seed the next stage must use (both sides build the same map). */
+  takeSeed() {
+    const s = this.pendingSeed;
+    this.pendingSeed = null;
+    return s ?? null;
+  },
+
+  // ---------------------------------------------------------------- scaling
+  /** HP multiplier enemies get with n players (lobby preview). */
+  previewHp(n) {
+    return n > 1 ? Math.pow(n, 1.35) * 1.15 : 1;
+  },
+  get hpMult() {
+    return this.active && this.n > 1 ? Math.pow(this.n, 1.35) * 1.15 : 1;
+  },
+  get bossHpMult() {
+    return this.active && this.n > 1 ? Math.pow(this.n, 0.3) : 1;
+  },
+  get dmgMult() {
+    return this.active ? 1 + 0.3 * (this.n - 1) : 1;
+  },
+  get spawnMult() {
+    return this.active ? 1 + 0.75 * (this.n - 1) : 1;
+  },
+  get eliteBonus() {
+    return this.active ? 0.05 * (this.n - 1) : 0;
+  },
+  get capBonus() {
+    return this.active ? 180 * (this.n - 1) : 0;
+  },
+
+  // ---------------------------------------------------------------- players
+  /** Everyone in the run who's alive: the local player and the remote stand-ins. */
+  alivePlayers() {
+    const out = [];
+    if (G.player && !G.player.dead) out.push(G.player);
+    for (const r of this.remotes.values()) if (r.seen && !r.dead) out.push(r);
+    return out;
+  },
+  /** Host: the player an enemy goes for (nearest living one, re-picked twice a second). */
+  targetFor(e) {
+    if ((e.netTgtT = (e.netTgtT || 0) - G.dt) > 0 && e.netTgt && !e.netTgt.dead) return e.netTgt;
+    e.netTgtT = 0.5 + Math.random() * 0.2;
+    let best = G.player, bd = Infinity;
+    for (const pl of this.alivePlayers()) {
+      const d = (pl.pos.x - e.pos.x) ** 2 + (pl.pos.z - e.pos.z) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = pl;
+      }
+    }
+    e.netTgt = best;
+    return best;
+  },
+  /** Distance from a point to the nearest living player. */
+  nearestDist(pos) {
+    let bd = Infinity;
+    for (const pl of this.alivePlayers()) bd = Math.min(bd, Math.hypot(pl.pos.x - pos.x, pl.pos.z - pos.z));
+    return bd === Infinity && G.player ? Math.hypot(G.player.pos.x - pos.x, G.player.pos.z - pos.z) : bd;
+  },
+  anyPlayerNear(pos, r) {
+    return this.alivePlayers().some((pl) => Math.hypot(pl.pos.x - pos.x, pl.pos.z - pos.z) < r);
+  },
+  /** Host: the player the director spawns around this time (takes turns). */
+  focusPlayer() {
+    const list = this.alivePlayers();
+    if (!list.length) return G.player;
+    this.focusT = (this.focusT || 0) - G.dt;
+    if (this.focusT <= 0 || !list.includes(this.focus)) {
+      this.focusT = 1.5;
+      this.focus = list[Math.floor(Math.random() * list.length)];
+    }
+    return this.focus;
+  },
+
+  // ---------------------------------------------------------------- per frame
+  update(dt) {
+    if (!this.active || !G.run) return;
+    for (const r of this.remotes.values()) r.update(dt);
+    if ((this.stateT -= dt) <= 0) {
+      this.stateT = STATE_DT;
+      this.sendState();
+      if (this.isHost) this.flushHurts();
+    }
+    if (this.isHost) {
+      if ((this.snapT -= dt) <= 0) {
+        this.snapT = SNAP_DT;
+        this.sendSnapshot();
+      }
+      this.checkAllDead(dt);
+    } else this.dropStale();
+    this.spectate();
+    G.ui?.updateParty?.(this);
+  },
+
+  /** Run the shared world while a menu is open (level-up, chest, pause): no input reaches the player. */
+  menuUpdate(dt) {
+    const saved = [Input.move, Input.look, Input.pressed, Input.held];
+    Input.move = { x: 0, y: 0 };
+    Input.look = { x: 0, y: 0 };
+    Input.pressed = {};
+    Input.held = {};
+    try {
+      G.game.update(dt);
+    } finally {
+      [Input.move, Input.look, Input.pressed, Input.held] = saved;
+    }
+  },
+
+  sendState() {
+    const p = G.player;
+    if (!p) return;
+    const d = {
+      x: r1(p.pos.x), y: r1(p.pos.y), z: r1(p.pos.z), ry: r2(p.model.rotation.y), st: p.netSt || 'idle',
+      a: p.netAtk | 0, u: p.netUlt | 0, hp: Math.round(p.hp), mh: Math.round(p.stats.maxHp), dd: p.dead ? 1 : 0,
+      lv: p.level, dps: Math.round(G.run.dps || 0),
+    };
+    if (!this.isHost && this.hitsOut.size) {
+      const h = {};
+      for (const [nid, v] of this.hitsOut) h[nid] = Math.round(v * 10) / 10;
+      d.h = h;
+      this.hitsOut.clear();
+    }
+    Net.send('st', d);
+  },
+
+  flushHurts() {
+    for (const r of this.remotes.values()) {
+      if (r.hurt <= 0) continue;
+      Net.send('hurt', { d: Math.round(r.hurt * 10) / 10, s: r.hurtSt }, r.id);
+      r.hurt = 0;
+      r.hurtSt = null;
+    }
+  },
+
+  // ---------------------------------------------------------------- host: enemies
+  /** Host: every new enemy gets a network id (spawnEnemy). */
+  register(e, opts) {
+    if (!this.active || !this.isHost) return;
+    e.nid = ++this.nid;
+    e.netNew = true;
+    e.netModel = opts.model || 0;
+    e.netModelH = opts.modelHeight || 0;
+    this.byNid.set(e.nid, e);
+  },
+  /** Host: an enemy died (killEnemy); tell the clients who got it. */
+  onKill(e, o) {
+    if (!this.active || !this.isHost || !e.nid) return;
+    this.byNid.delete(e.nid);
+    if (o.noReward) this.killsOut.push([e.nid, 0]);
+    else this.killsOut.push([e.nid, o.by || Net.id]);
+  },
+  /** Host: an enemy shot (drawn on the clients; the host decides who it hits). */
+  onEnemyShot(pr) {
+    if (!this.active || !this.isHost || this.epOut.length > 120) return;
+    this.epOut.push(r1(pr.pos.x), r1(pr.pos.y), r1(pr.pos.z), r1(pr.vel.x), r1(pr.vel.y), r1(pr.vel.z), r2(pr.size), pr.color, r1(pr.life), r1(pr.gravity || 0));
+  },
+  /** Host: damage reported by a client. */
+  applyHits(h, from) {
+    for (const k in h) {
+      const e = this.byNid.get(+k);
+      const dmg = +h[k];
+      if (!e || e.dead || !(dmg > 0)) continue;
+      let left = dmg;
+      if (e.shieldHp > 0) {
+        const a = Math.min(e.shieldHp, left);
+        e.shieldHp -= a;
+        left -= a;
+      }
+      e.hp -= left;
+      e.flash = Math.max(e.flash || 0, 0.06);
+      hitReact(e, dmg / e.maxHp, false);
+      addTeamDamage(dmg);
+      if (e.hp <= 0) killEnemy(e, { net: true, by: from });
+    }
+  },
+
+  sendSnapshot() {
+    const run = G.run;
+    if (!run || G.mode === 'transition') return;
+    const key = (this.keyT -= SNAP_DT) <= 0;
+    if (key) this.keyT = KEY_DT;
+    const e = [], n = [];
+    let count = 0;
+    for (const en of G.enemies) {
+      if (en.dead || !en.nid) continue;
+      if (++count > 360) break;
+      const st = (en.state === 'windup' || en.state === 'attack' || en.state === 'dive' || en.state === 'fuse' ? 1 : 0) | (en.spawnT > 0 ? 2 : 0) | (en.status?.freeze > 0 ? 4 : 0);
+      e.push(en.nid, Math.round(en.pos.x * 10), Math.round(en.pos.y * 10), Math.round(en.pos.z * 10), Math.round(en.yaw * 100), Math.round(255 * Math.max(0, en.hp) / en.maxHp), st);
+      if (en.netNew || key) {
+        en.netNew = false;
+        n.push([en.nid, en.id, (en.isBoss ? 1 : 0) | (en.champion ? 2 : 0) | (en.overtime ? 4 : 0), en.eliteId || 0, en.netModel || 0, en.netModelH || 0, en.displayName || 0]);
+      }
+    }
+    const P = G.world?.portal;
+    const d = { e, t: r1(run.time), s: r1(run.stageTime || 0), P: P ? [PORTAL_STATES.indexOf(P.state), Math.round((P.charge || 0) * 100)] : null };
+    if (n.length) d.n = n;
+    if (this.killsOut.length) d.k = this.killsOut.splice(0);
+    if (this.epOut.length) d.p = this.epOut.splice(0);
+    Net.send('snap', d);
+  },
+
+  checkAllDead(dt) {
+    if (!G.player?.dead) return;
+    if (this.alivePlayers().length) return;
+    this.deadT = (this.deadT || 0) + dt;
+    if (this.deadT < 1.5) return;
+    this.deadT = 0;
+    Net.send('over', {});
+    this.gameOver();
+  },
+
+  // ---------------------------------------------------------------- client: enemies
+  /** Client: damage dealt to a stand-in enemy (combat.js dealDamage). */
+  reportHit(e, dmg) {
+    if (!e.nid || !(dmg > 0)) return;
+    this.hitsOut.set(e.nid, (this.hitsOut.get(e.nid) || 0) + dmg);
+    e.netHitT = performance.now();
+  },
+
+  applySnapshot(d) {
+    const run = G.run;
+    if (!run || !G.world || G.mode === 'transition' || this.loadingStage) return;
+    const now = performance.now();
+    const info = new Map();
+    for (const it of d.n || []) info.set(it[0], it);
+    const e = d.e || [];
+    for (let i = 0; i + 6 < e.length; i += 7) {
+      const nid = e[i];
+      let en = this.byNid.get(nid);
+      if (!en) {
+        const it = info.get(nid);
+        if (!it) continue; // details come with the next keyframe
+        en = this.spawnStandIn(it, e[i + 1] / 10, e[i + 2] / 10, e[i + 3] / 10);
+        if (!en) continue;
+      }
+      en.netX = e[i + 1] / 10;
+      en.netY = e[i + 2] / 10;
+      en.netZ = e[i + 3] / 10;
+      en.netYaw = e[i + 4] / 100;
+      const frac = e[i + 5] / 255;
+      const hp = Math.max(1, frac * en.maxHp);
+      en.hp = now - (en.netHitT || 0) < 450 ? Math.min(en.hp, hp) : hp;
+      en.netFlags = e[i + 6];
+      en.netSeen = now;
+    }
+    for (const [nid, by] of d.k || []) {
+      const en = this.byNid.get(nid);
+      this.byNid.delete(nid);
+      if (!en || en.dead) continue;
+      if (!by) killEnemy(en, { noReward: true });
+      else killEnemy(en, { net: true, byMe: by === Net.id });
+    }
+    const p = d.p || [];
+    for (let i = 0; i + 9 < p.length; i += 10) {
+      spawnProjectile({
+        pos: _v.set(p[i], p[i + 1], p[i + 2]).clone(), vel: new THREE.Vector3(p[i + 3], p[i + 4], p[i + 5]), size: p[i + 6], color: p[i + 7],
+        life: p[i + 8], gravity: p[i + 9], owner: 'enemy', damage: 0, visual: true,
+      });
+    }
+    if (d.P && G.world.portal && G.world.portal.state !== 'none') {
+      const P = G.world.portal, st = PORTAL_STATES[d.P[0]];
+      if (st && P.state !== st) {
+        P.state = st;
+        if (st === 'ready') G.ui?.banner('Portal Charged', 'The host can take everyone onward');
+      }
+      P.charge = d.P[1] / 100;
+    }
+    if (typeof d.t === 'number' && Math.abs(run.time - d.t) > 1.5) run.time = d.t;
+    if (typeof d.s === 'number') run.stageTime = d.s; // the stage clock is the host's (its director)
+  },
+
+  spawnStandIn(it, x, y, z) {
+    const [nid, id, flags, elite, model, modelH, name] = it;
+    const boss = !!(flags & 1), champion = !!(flags & 2);
+    const e = spawnEnemy(id, { x, z }, { instant: true, boss, champion, elite: elite || null, model: model || undefined, modelHeight: modelH || undefined, otMult: flags & 4 ? 2 : 1 });
+    if (!e) return null;
+    e.remote = true;
+    e.nid = nid;
+    e.pos.y = y;
+    e.netX = x;
+    e.netY = y;
+    e.netZ = z;
+    if (name) e.displayName = name;
+    this.byNid.set(nid, e);
+    const run = G.run;
+    if (boss) {
+      run.bossesAlive = (run.bossesAlive || 0) + 1;
+      if (!run.boss || run.boss.dead) {
+        run.boss = e;
+        G.ui?.banner(e.def.name, e.def.title || '', true);
+        G.ui?.setBoss(e);
+        Music.playBoss();
+      }
+    } else if (champion) G.ui?.setBoss(e, `Champion ${name || e.def.name}`);
+    return e;
+  },
+
+  /** Client: enemies the host hasn't mentioned for a while are gone (despawned / lost packets). */
+  dropStale() {
+    const now = performance.now();
+    if ((this.staleT = (this.staleT || 0) - G.dt) > 0) return;
+    this.staleT = 0.5;
+    for (const [nid, e] of this.byNid) {
+      if (e.dead) {
+        this.byNid.delete(nid);
+        continue;
+      }
+      if (now - (e.netSeen || now) > 2500) {
+        this.byNid.delete(nid);
+        killEnemy(e, { noReward: true });
+      }
+    }
+  },
+
+  // ---------------------------------------------------------------- stages & actions
+  /** Host: a stage was built — everyone follows with the same seed. */
+  onStageLoaded() {
+    if (!this.active) return;
+    this.byNid.clear();
+    this.loadingStage = false;
+    if (!this.isHost) return;
+    const run = G.run;
+    this.nid = this.nid || 0;
+    Net.send('stage', { n: run.stageNum, seed: run.stageSeed, sc: run.stagesCleared, t: r1(run.time) });
+  },
+  followStage(d) {
+    const run = G.run;
+    if (!run) return;
+    run.stageNum = d.n;
+    run.stagesCleared = d.sc;
+    run.time = d.t;
+    this.pendingSeed = d.seed;
+    this.loadingStage = true;
+    G.mode = 'transition';
+    const go = () => G.game.loadStage();
+    if (G.ui) G.ui.fade(go);
+    else go();
+  },
+  /** Host: a teammate's combat shrine was cleared — the reward drops at their shrine, in their world. */
+  sendReward(o) {
+    if (o.owner) Net.send('reward', { x: r1(o.pos.x), z: r1(o.pos.z) }, o.owner);
+  },
+  /** Client: ask the host to do something only the host can (portal, boss / combat shrine, a pillar's pack). */
+  request(kind, extra = {}) {
+    Net.send('act', { k: kind, ...extra }, Net.hostId);
+  },
+  hostAction(d, from) {
+    const game = G.game, run = G.run, w = G.world;
+    if (!run || !w) return;
+    const P = w.portal;
+    if (d.k === 'portal' && P.state === 'idle') game.activatePortal();
+    else if (d.k === 'leave' && P.state === 'ready') game.leaveStage();
+    else if (d.k === 'boss' && P.state === 'idle') {
+      run.bossCount = Math.min(8, (run.bossCount || 1) * 2);
+      G.ui?.banner(`Boss x${run.bossCount}`, `A teammate used a Shrine of the Boss`, true);
+    } else if (d.k === 'combat') game.startCombatShrine({ pos: new THREE.Vector3(d.x, 0, d.z), owner: from, coopWave: true });
+    else if (d.k === 'pack') {
+      const r = this.remotes.get(from);
+      if (!r) return;
+      const saved = G.player;
+      G.player = r;
+      try {
+        game.director?.spawnGroup(d.n || 4, { far: true });
+      } finally {
+        G.player = saved;
+      }
+    }
+  },
+
+  // ---------------------------------------------------------------- death
+  /** Local death: watch a teammate while anyone is alive (true) — the run only ends when all are down. */
+  onLocalDeath() {
+    if (!this.active) return false;
+    if (!this.alivePlayers().length) {
+      if (this.isHost) {
+        Net.send('over', {});
+        return false;
+      }
+      return true; // the host announces the end
+    }
+    G.ui?.banner('You are down', 'Watching your team — you come back on the next stage', true);
+    return true;
+  },
+  spectate() {
+    const p = G.player;
+    if (!p?.dead) {
+      if (p?.model && this.spectating) {
+        this.spectating = false;
+        p.model.visible = true;
+      }
+      return;
+    }
+    const alive = [...this.remotes.values()].filter((r) => r.seen && !r.dead);
+    if (!alive.length) return;
+    const r = alive[0];
+    this.spectating = true;
+    p.model.visible = false;
+    p.pos.lerp(r.pos, 0.2);
+  },
+  gameOver() {
+    if (!G.run || G.run.ended) return;
+    this.overSent = true;
+    G.game.onPlayerDeath(true);
+  },
+
+  onPeerLeave(peer) {
+    G.ui?.renderCoop?.();
+    if (!this.active) {
+      if (this.lobbyOpen && peer.id === Net.hostId) {
+        G.ui?.coopError?.('The host closed the room.');
+        this.leaveLobby();
+        G.ui?.showScreen('coop');
+      }
+      return;
+    }
+    if (peer.id === Net.hostId) {
+      this.endSession('The host left the game.');
+      return;
+    }
+    const r = this.remotes.get(peer.id);
+    if (r) {
+      r.dispose();
+      this.remotes.delete(peer.id);
+      G.ui?.toastText(`${r.name} left the game`);
+    }
+  },
+  endSession(msg) {
+    const was = this.active;
+    this.stop();
+    if (was && G.run && !G.run.ended) {
+      G.ui?.toastText(msg);
+      G.game.quitToMenu(false);
+    }
+  },
+  /** Leave co-op (back to the menu, run over, or quitting). */
+  stop() {
+    this.active = false;
+    this.lobbyOpen = false;
+    for (const r of this.remotes.values()) r.dispose();
+    this.remotes.clear();
+    this.byNid.clear();
+    this.hitsOut.clear();
+    this.killsOut.length = 0;
+    this.epOut.length = 0;
+    G.ui?.updateParty?.(this);
+    Net.leave();
+  },
+};
+
+/** Client: rewards the host hands out (e.g. a combat shrine you started). */
+export function coopParticles(pos, color) {
+  particles(pos, color, 30, 7, 0.9, 0.4);
+  floatText(pos.clone().setY(pos.y + 2.5), 'REWARD', '#ffd27a', true);
+}

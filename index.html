@@ -89,12 +89,22 @@
         <div class="menu-col">
           <button class="btn primary hidden" id="btn-continue"><img class="pxi" src="assets/textures/raven-fantasy/fa11.png" alt=""> Continue Run<small id="continue-info"></small></button>
           <button class="btn primary" data-go="select"><img class="pxi" src="assets/textures/raven-fantasy/fa1123.png" alt=""> New Run</button>
+          <button class="btn" data-go="coop"><img class="pxi" src="assets/textures/raven-fantasy/fa15.png" alt=""> Online Co-op</button>
           <button class="btn" data-go="logbook"><img class="pxi" src="assets/textures/raven-fantasy/fa100.png" alt=""> Logbook</button>
         <button class="btn" data-go="leaderboard"><img class="pxi" src="assets/textures/raven-fantasy/fa15.png" alt=""> Leaderboard</button>
           <button class="btn" data-go="settings"><img class="pxi" src="assets/textures/raven-fantasy/fa127.png" alt=""> Settings</button>
           <button class="btn" data-go="help"><img class="pxi" src="assets/textures/raven-fantasy/fa13.png" alt=""> How to Play</button>
         </div>
         <p class="foot" id="title-foot"></p>
+      </div>
+    </div>
+
+    <div id="screen-coop" class="screen dim hidden">
+      <div class="panel coop-panel">
+        <h2>Online Co-op</h2>
+        <div id="coop-body"></div>
+        <div class="coop-err" id="coop-err" aria-live="polite"></div>
+        <button class="btn" data-back="title">← Back</button>
       </div>
     </div>
 

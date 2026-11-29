@@ -23,6 +23,9 @@ import { icon, achievementIcon, characterIcon, UI_ICONS } from '../data/icons.js
 import { TOME_BY_ID, TOME_SLOTS, TOME_MAX, WEAPON_MAX, WEAPON_SLOTS, chaosMult } from '../data/tomes.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pausePortrait } from './portrait.js';
+import { Coop } from '../game/coop.js';
+const _tagV = new THREE.Vector3();
+import { Net } from '../core/net.js';
 import { recentDps } from '../game/combat.js';
 import { loadCharModel } from '../game/charmodels.js';
 import { POWERUPS } from '../game/pickups.js';
@@ -94,6 +97,15 @@ export const UI = {
     document.addEventListener('pointerdown', () => unlockAudio(), { once: false, passive: true });
 
     $('#btn-start').addEventListener('click', () => this.startRun());
+    // online co-op lobby
+    $('#coop-body').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (b && !b.disabled) this.coopAction(b.dataset.act);
+    });
+    $('#coop-body').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.id === 'coop-code') this.coopAction('join');
+    });
+    Net.on('peerJoin', () => this.screen === 'coop' && this.renderCoop());
     $('#btn-resume').addEventListener('click', () => Game.resume());
     $('#btn-items-resume').addEventListener('click', () => Game.resume());
     $('#btn-shop-close').addEventListener('click', () => Game.closeShop());
@@ -280,6 +292,7 @@ export const UI = {
     this.focusEl = null;
     $$('.focus').forEach((f) => f.classList.remove('focus'));
     if (name !== 'pause') pausePortrait($('#pause-portrait')).stop(); // the portrait only draws while visible
+    if (name === 'coop') this.renderCoop();
     if (name === 'select') {
       this.buildCharGrid();
       this.selectChar(this.selChar || G.save.lastChar);
@@ -305,6 +318,13 @@ export const UI = {
   },
 
   goBack(target) {
+    // the survivor picker opened from the co-op lobby goes back there
+    if (this.coopPick && this.screen === 'select') {
+      this.coopPick = false;
+      return this.showScreen('coop');
+    }
+    // leaving the lobby screen leaves the room
+    if (this.screen === 'coop' && Coop.lobbyOpen && !Coop.active) Coop.leaveLobby();
     if (target === '__prev') {
       if (G.mode === 'paused') return this.showScreen('pause');
       return this.showScreen(this.prevScreen === 'settings' ? 'title' : this.prevScreen || 'title');
@@ -504,6 +524,16 @@ export const UI = {
   startRun() {
     if (!isCharacterUnlocked(this.selChar)) {
       sfx('deny');
+      return;
+    }
+    if (this.coopPick) {
+      // picked a survivor for the co-op lobby
+      this.coopPick = false;
+      G.save.lastChar = this.selChar;
+      persist();
+      if (Net.room) Net.setInfo(Coop.info());
+      sfx('ui');
+      this.showScreen('coop');
       return;
     }
     unlockAudio();
@@ -1099,6 +1129,140 @@ export const UI = {
   },
 
   /** The pieces of the stats overlay (HTML strings). */
+  // ------------------------------------------------------------ online co-op (lobby, team HUD, name tags)
+  /** The co-op screen: create / join a room, then the lobby (players, survivors, start). */
+  renderCoop() {
+    const body = $('#coop-body');
+    if (!body) return;
+    const inRoom = Coop.lobbyOpen && Net.room;
+    if (!inRoom) {
+      const name = esc(G.save.profile?.name || 'Player');
+      body.innerHTML = `
+        <div class="coop-who">Playing as <b>${name}</b> with <b>${esc(CHARACTERS[G.save.lastChar || 'vanguard']?.name || '')}</b>
+          <button class="btn small" data-act="pick">Change survivor</button></div>
+        <div class="coop-grid">
+          <div class="coop-card">
+            <h3>Host a game</h3>
+            <p>Make a room and send your friends its 4-letter code.</p>
+            <button class="btn primary" data-act="create">Create room</button>
+          </div>
+          <div class="coop-card">
+            <h3>Join a game</h3>
+            <p>Enter the code your friend sees in their lobby.</p>
+            <div class="coop-join"><input id="coop-code" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" aria-label="Room code"><button class="btn primary" data-act="join">Join</button></div>
+          </div>
+        </div>
+        <p class="coop-note">2–4 players. Every extra player makes enemies far tougher (≈2.9× HP with 2, 5.2× with 3, 7.8× with 4; bosses even more), hit harder and come in bigger hordes. Chests and shrines are per player; every kill gives everyone XP and gold. The host's world is the one you all play in.</p>`;
+      return;
+    }
+    const players = Coop.lobbyPlayers();
+    const rows = players.map((p) => {
+      const c = CHARACTERS[p.char] || CHARACTERS.vanguard;
+      return `<div class="coop-pl" style="--c:${c.color}"><div class="coop-ic">${characterIcon(p.char)}</div>
+        <div><div class="coop-nm">${esc(p.name || 'Player')}${p.id === Net.id ? ' <small>(you)</small>' : ''}</div>
+        <div class="coop-ch">${esc(c.name)} · ${esc(skinTitle(p.char, p.costume | 0, c.name))}</div></div>
+        ${p.host ? '<span class="coop-host">HOST</span>' : ''}</div>`;
+    });
+    for (let k = players.length; k < 4; k++) rows.push('<div class="coop-pl empty"><div class="coop-ic"></div><div class="coop-nm">Waiting for a player…</div></div>');
+    const n = players.length;
+    body.innerHTML = `
+      <div class="coop-code">Room code <b>${esc(Net.room)}</b> <button class="btn small" data-act="copy">Copy</button></div>
+      <div class="coop-list">${rows.join('')}</div>
+      <p class="coop-scale">${n} player${n > 1 ? 's' : ''}: enemies have <b>×${Coop.previewHp(n).toFixed(1)}</b> HP, deal <b>+${Math.round((n - 1) * 30)}%</b> damage and come in <b>+${Math.round((n - 1) * 75)}%</b> bigger hordes.</p>
+      <div class="coop-actions">
+        <button class="btn" data-act="pick">Change survivor</button>
+        ${Net.isHost ? `<button class="btn primary" data-act="start"${n < 1 ? ' disabled' : ''}>Start run ▶</button>` : '<span class="coop-wait">Waiting for the host to start…</span>'}
+        <button class="btn danger" data-act="leave">Leave</button>
+      </div>`;
+  },
+  coopError(msg) {
+    const el = $('#coop-err');
+    if (el) el.textContent = msg || '';
+  },
+  coopStarting() {
+    this.coopError('');
+    const b = $('#coop-body');
+    if (b) b.innerHTML = '<p class="coop-wait">Starting the run…</p>';
+  },
+  async coopAction(act) {
+    sfx('ui');
+    this.coopError('');
+    try {
+      if (act === 'create') {
+        $('#coop-body').innerHTML = '<p class="coop-wait">Creating a room…</p>';
+        await Coop.createRoom();
+      } else if (act === 'join') {
+        const code = ($('#coop-code')?.value || '').trim().toUpperCase();
+        if (code.length !== 4) return this.coopError('Room codes have 4 letters.');
+        $('#coop-body').innerHTML = `<p class="coop-wait">Joining ${esc(code)}…</p>`;
+        const ok = await Coop.joinRoom(code);
+        if (!ok) this.coopError(`No game found with the code ${code}.`);
+      } else if (act === 'leave') {
+        Coop.leaveLobby();
+      } else if (act === 'start') {
+        Coop.hostStart();
+        return;
+      } else if (act === 'copy') {
+        navigator.clipboard?.writeText(Net.room).catch(() => {});
+        this.toastText('Room code copied');
+      } else if (act === 'pick') {
+        this.coopPick = true;
+        this.showScreen('select');
+        return;
+      }
+    } catch (err) {
+      console.warn('[coop]', err);
+      Coop.leaveLobby();
+      this.coopError('Could not reach the co-op service. Check your connection and try again.');
+    }
+    this.renderCoop();
+  },
+
+  /** Team HP bars (top left) and name tags over your teammates. */
+  updateParty(coop) {
+    let box = $('#coop-party');
+    if (!coop.active) {
+      if (box) box.innerHTML = '';
+      for (const r of coop.remotes.values()) r.tag?.remove();
+      return;
+    }
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'coop-party';
+      $('#hud-tl')?.appendChild(box);
+    }
+    this.partyT = (this.partyT || 0) - G.dt;
+    if (this.partyT <= 0) {
+      this.partyT = 0.2;
+      box.innerHTML = [...coop.remotes.values()].map((r) => {
+        const c = CHARACTERS[r.char];
+        const f = r.dead ? 0 : Math.max(0, Math.min(1, r.hp / (r.maxHp || 1)));
+        return `<div class="cp-row${r.dead ? ' dead' : ''}" style="--c:${c?.color || '#fff'}"><span class="cp-nm">${esc(r.name)}</span><span class="cp-lv">Lv ${r.lv}</span>
+          <div class="cp-bar"><i style="width:${(f * 100).toFixed(0)}%"></i></div></div>`;
+      }).join('');
+    }
+    const cam = G.camera;
+    if (!cam) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    for (const r of coop.remotes.values()) {
+      if (!r.seen) continue;
+      if (!r.tag) {
+        r.tag = document.createElement('div');
+        r.tag.className = 'coop-tag';
+        r.tag.style.setProperty('--c', CHARACTERS[r.char]?.color || '#fff');
+        r.tag.innerHTML = `<span>${esc(r.name)}</span><i><b></b></i>`;
+        $('#ui').appendChild(r.tag);
+      }
+      _tagV.set(r.pos.x, r.pos.y + 3.1, r.pos.z).project(cam);
+      const on = _tagV.z < 1 && Math.abs(_tagV.x) < 1.1 && Math.abs(_tagV.y) < 1.1 && G.mode !== 'menu';
+      r.tag.style.display = on ? 'block' : 'none';
+      if (!on) continue;
+      r.tag.style.transform = `translate(${((_tagV.x * 0.5 + 0.5) * w).toFixed(0)}px, ${((-_tagV.y * 0.5 + 0.5) * h).toFixed(0)}px) translate(-50%, -100%)`;
+      r.tag.querySelector('b').style.width = (r.dead ? 0 : Math.max(0, Math.min(1, r.hp / (r.maxHp || 1))) * 100).toFixed(0) + '%';
+      r.tag.classList.toggle('dead', r.dead);
+    }
+  },
+
   /** Pause menu: run header, survivor card, top-impact items, weapons with their stats, all stats. */
   renderPause() {
     const p = G.player, run = G.run;
@@ -1112,6 +1276,7 @@ export const UI = {
       `<span class="pz-diff" style="--c:${lbl.color}">${esc(lbl.name)}</span>`,
       `<span><b>${formatNum(runKills)}</b> kills</span>`,
       `<span><b>${formatNum(run.dps || 0)}</b> DPS</span>`,
+      Coop.active ? `<span class="pz-diff" style="--c:#5fd4ff">Online co-op · ${Coop.n} players · the world keeps running</span>` : '',
     ].join('');
     const c = p.char, cid = run.charId, cos = selectedCostume(cid);
     $('#pause-hero').innerHTML = `<div class="pz-name" style="--c:${c.color}">${esc(c.name)}</div>

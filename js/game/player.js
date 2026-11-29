@@ -422,6 +422,7 @@ export class Player {
     this.animT = 0;
     this.lastAttackT = 0;
     if (this.rig.anim) this.rig.anim.once('attack', 1.7);
+    this.netAtk = (this.netAtk || 0) + 1; // co-op: teammates play the attack too
     this.rig.skin?.onAttack();
   }
 
@@ -1174,6 +1175,7 @@ export class Player {
     if (slot === 'ultimate') {
       track('ultsUsed');
       this.rig.anim?.once('ult');
+      this.netUlt = (this.netUlt || 0) + 1;
       glyphRing(this.pos, 8, 2.4, glyphColorFor(this.char.color), 24, { height: 2.6, life: 0.9, rise: 0.8, follow: this, spin: this.yaw });
     }
     return true;
@@ -1198,6 +1200,7 @@ export class Player {
     const moving = this.grounded && hs > 0.5;
     if (r.anim) {
       const state = !this.grounded ? (this.vel.y > 1 ? 'jump' : 'fall') : moving ? 'run' : 'idle';
+      this.netSt = state;
       // standing still and not fighting for a while: show off the skin's emote
       this.emoteIdle = state === 'idle' && this.lastAttackT > 3 && !this.dead ? (this.emoteIdle || 0) + dt : 0;
       if (this.emoteIdle > 7 && r.skin) {

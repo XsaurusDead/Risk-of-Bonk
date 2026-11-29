@@ -21,6 +21,28 @@ Then open <http://localhost:8000>.
 GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys automatically once you set
 **Settings → Pages → Source: GitHub Actions**. Add it to your home screen for fullscreen play.
 
+## Online co-op (2–4 players)
+
+*Online Co-op* on the title screen: **Create room** gives you a 4-letter code to send your friends, they **Join**
+with it, everyone picks a survivor (*Change survivor*) and the host starts the run.
+
+- **Much harder:** enemy HP ×n^1.35·1.15 (≈×2.9 with 2 players, ×5.2 with 3, ×7.8 with 4), bosses and champions another
+  ×n^0.3, +30% enemy damage and +75% bigger hordes per extra player, more elites, a higher enemy cap — and the adaptive
+  enemy toughness follows the whole team's damage.
+- **The host runs the world** (director, enemies, bosses, portal, stages); enemies go for the nearest living player.
+  Everyone else plays their own survivor — weapons, items, procs all work — against the host's enemies.
+- **Shared:** every kill gives every player XP and gold (and the kill's on-kill items fire for whoever got it); boss and
+  champion loot drops for everyone; the stage clock, waves, champion / overtime announcements and the portal are the
+  host's. Anyone can start the portal or charge it by standing in it; the host takes everyone to the next stage.
+- **Per player:** chests, Moai, healing and magnet shrines are in your own world. A Shrine of Combat you use spawns its
+  challengers in the shared world and rewards you; a Shrine of the Boss doubles the host's portal bosses.
+- **No pauses:** level-ups, chests and the pause menu don't stop the shared world (you can't be hurt while a menu is
+  open). If you go down you watch a teammate and come back on the next stage; the run ends when everyone is down.
+- The Red Market is closed in co-op; co-op runs can't be resumed and don't go on the solo leaderboard.
+- Networking: Supabase Realtime broadcast channels (`js/core/net.js`, same project as the online leaderboard, no game
+  server); the game side is `js/game/coop.js` (host snapshots of all enemies ~8×/s, player states 10×/s, damage
+  reports, kills, enemy shots, stage changes).
+
 ## Controls
 
 | Action | Mouse & Keyboard | Controller | Touch |

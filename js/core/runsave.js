@@ -13,7 +13,7 @@ const KEY = 'riskofbonk_run_v1';
 
 export function saveRun() {
   const r = G.run, p = G.player;
-  if (!r || !p || p.dead || r.ended) return;
+  if (!r || !p || p.dead || r.ended || G.coop?.active) return;
   const data = {
     v: 1, savedAt: Date.now(), charId: r.charId, stageNum: r.stageNum, stagesCleared: r.stagesCleared, time: r.time, coins: r.coins,
     stats: r.stats, killsThisRun: (G.save.stats.kills || 0) - r.kills0,
