@@ -6,7 +6,7 @@ import { ENEMIES, BOSSES, ELITES } from '../data/enemies.js';
 import { ITEMS } from '../data/items.js';
 import { enemyGeometry, MAT } from './models.js';
 import { skinTexture } from './textures.js';
-import { spawnProjectile, damagePlayer, dealDamage, spawnZone, findTargets } from './combat.js';
+import { spawnProjectile, damagePlayer, dealDamage, spawnZone, findTargets, withSrc, itemSrc } from './combat.js';
 import { particles, ring, telegraph, shake, floatText, gibs } from './fx.js';
 import { addRimLight } from './models.js';
 import { buildEnemyModel, playAnim, loadEnemyModel } from './enemymodels.js';
@@ -251,14 +251,20 @@ export function killEnemy(e, o = {}) {
     else if (Math.random() < POWERUP_DROP.magnet * up) dropPowerup(e.pos.clone().setY(e.pos.y + 1.2), 'magnet');
     else if (Math.random() < POWERUP_DROP.slowmo * up) dropPowerup(e.pos.clone().setY(e.pos.y + 1.2), 'slowmo');
     if (p && !p.dead) {
+      const prevSrc = G.dmgSrc;
       try {
+        G.dmgSrc = 'p';
         if (p.char.passive.onKill) p.char.passive.onKill(e, p);
         for (const id in p.items) {
           const it = ITEMS[id];
-          if (it.onKill) it.onKill(p.items[id], e);
+          if (!it.onKill) continue;
+          G.dmgSrc = itemSrc(id);
+          it.onKill(p.items[id], e);
         }
       } catch (err) {
         console.error(err);
+      } finally {
+        G.dmgSrc = prevSrc;
       }
     }
   }
@@ -603,7 +609,7 @@ function updateEnemy(e, dt, p, rdt = dt) {
     s.burnAcc += rdt;
     if (s.burnAcc >= 0.5) {
       s.burnAcc -= 0.5;
-      dealDamage(e, s.burnDps * 0.5, { procCoef: 0, canCrit: false, color: '#ff8a3a', noHooks: true });
+      withSrc(s.burnSrc, () => dealDamage(e, s.burnDps * 0.5, { procCoef: 0, canCrit: false, color: '#ff8a3a', noHooks: true }));
       if (e.dead) return;
       if (Math.random() < 0.7) particles(e.pos, 0xff6622, 2, 2, 0.4, 0.25, -3);
     }
@@ -613,7 +619,7 @@ function updateEnemy(e, dt, p, rdt = dt) {
     s.poisonAcc += rdt;
     if (s.poisonAcc >= 0.5) {
       s.poisonAcc -= 0.5;
-      dealDamage(e, s.poison * G.player.stats.damage * 0.15 * 0.5, { procCoef: 0, canCrit: false, color: '#9dff5a', noHooks: true });
+      withSrc(s.poisonSrc, () => dealDamage(e, s.poison * G.player.stats.damage * 0.15 * 0.5, { procCoef: 0, canCrit: false, color: '#9dff5a', noHooks: true }));
       if (e.dead) return;
       if (Math.random() < 0.6) particles(e.pos, 0x88ff44, 1, 1.5, 0.5, 0.22, -2);
     }

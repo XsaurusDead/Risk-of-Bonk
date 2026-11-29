@@ -333,6 +333,7 @@ export const Game = {
     run.kills0 = (G.save.stats.kills || 0) - (d.killsThisRun || 0);
     run.chestsOpened = d.chestsOpened || 0;
     run.devilMarks = d.devilMarks || 0;
+    if (d.impact) Object.assign(run, d.impact);
     p.level = d.level;
     p.xp = d.xp;
     p.xpNext = xpFor(p.level);

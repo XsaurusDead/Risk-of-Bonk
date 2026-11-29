@@ -149,10 +149,11 @@ function inPlace(clip) {
 }
 
 /** Survivor model: the glTF one if it's loaded, otherwise the block model. */
-export function buildCharacter(id, costume = 0) {
+/** opts.renderer: the renderer the model is drawn with (for its environment map; default the game's). */
+export function buildCharacter(id, costume = 0, opts = {}) {
   if (hasKitChar(id)) {
     try {
-      return buildKitCharacter(id, costume);
+      return buildKitCharacter(id, costume, opts);
     } catch (e) {
       console.warn('[charmodels] kit survivor failed, using the GLB', e);
     }
@@ -541,11 +542,14 @@ class KitCharAnimator {
 // the skin theme's colours, PMREM-filtered): that is what makes gold, diamond, ice, clearcoat and metal
 // shine and lets highlights glide over the surface as the survivor moves. The game world has no
 // environment map, so survivors get the viewer's one on their own materials (nothing else changes).
-const kitEnvs = new Map();
-function kitEnvMap(theme) {
+// (one set per renderer: the pause menu's portrait has its own WebGL context)
+const kitEnvsBy = new WeakMap();
+function kitEnvMap(theme, renderer = G.renderer) {
   const THEMES = KIT._.THEMES;
   const th = THEMES[theme] || THEMES.studio || THEMES.meadows;
-  if (!G.renderer || !th) return null;
+  if (!renderer || !th) return null;
+  let kitEnvs = kitEnvsBy.get(renderer);
+  if (!kitEnvs) kitEnvsBy.set(renderer, (kitEnvs = new Map()));
   if (kitEnvs.has(th)) return kitEnvs.get(th);
   const es = new THREE.Scene();
   const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({
@@ -563,7 +567,7 @@ function kitEnvMap(theme) {
   pan2.position.set(-80, 40, -90);
   pan2.lookAt(0, 0, 0);
   es.add(pan2);
-  const pm = new THREE.PMREMGenerator(G.renderer);
+  const pm = new THREE.PMREMGenerator(renderer);
   const tex = pm.fromScene(es, 0.03).texture;
   pm.dispose();
   es.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
@@ -571,12 +575,12 @@ function kitEnvMap(theme) {
   return tex;
 }
 
-function buildKitCharacter(id, costume) {
+function buildKitCharacter(id, costume, opts = {}) {
   const def = CHAR_MODELS[id];
   // effects of the survivor's own clips only for the ultimate and the emote (not every shot)
   const m = makeKitModel('c_' + id, { skin: costume || 0, shadows: true, events: (clip) => clip === 'ult' || clip === 'emote' });
   m.inner.scale.setScalar((def?.height || 2.2) / m.h0);
-  const env = kitEnvMap(m.boss?.theme);
+  const env = kitEnvMap(m.boss?.theme, opts.renderer);
   m.group.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true;

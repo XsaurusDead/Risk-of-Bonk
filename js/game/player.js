@@ -10,7 +10,7 @@ import { UPGRADES } from '../data/upgrades.js';
 import { applyTomes, newWeapon, weaponMods, WEAPON_SLOTS, TOME_MAX, WEAPON_MAX } from '../data/tomes.js';
 import { WEAPONS } from '../data/weapons.js';
 import { buildCharacter } from './charmodels.js';
-import { targetNearAim, nearestEnemy, applyFreeze, dealDamage, findTargets, explode, after } from './combat.js';
+import { targetNearAim, nearestEnemy, applyFreeze, dealDamage, findTargets, explode, after, withSrc, itemSrc } from './combat.js';
 import { particles, shake, floatText, ring } from './fx.js';
 import { glyphRing, glyphColorFor } from './glyphs.js';
 import { sfx } from '../core/audio.js';
@@ -296,10 +296,13 @@ export class Player {
     s.crit = Math.min(1, raw);
     s.critMult = (s.critMultBase ?? cm) + Math.max(0, raw - 1); // weapon crit overflow counts too
     G.weaponSlot = slot;
+    const prevSrc = G.dmgSrc;
+    if (!prevSrc) G.dmgSrc = 'w:' + slot; // damage attribution (an item using a weapon keeps its own)
     try {
       return fn();
     } finally {
       G.weaponSlot = null;
+      G.dmgSrc = prevSrc;
       s.damage = d;
       s.area = a;
       s.crit = c;
@@ -470,7 +473,7 @@ export class Player {
       if (this.buffs.glacial_armor && attacker && !attacker.dead) applyFreeze(attacker, 1.5);
       for (const id in this.items) {
         const it = ITEMS[id];
-        if (it.onDamaged) it.onDamaged(this.items[id], total, attacker);
+        if (it.onDamaged) withSrc('i:' + id, () => it.onDamaged(this.items[id], total, attacker));
       }
     }
     if (this.hp <= 0) this.die();
@@ -623,10 +626,10 @@ export class Player {
     this.updateCombat(dt);
 
     // item & passive ticks
-    if (this.char.passive.onTick) this.char.passive.onTick(dt, this);
+    if (this.char.passive.onTick) withSrc('p', () => this.char.passive.onTick(dt, this));
     for (const id in this.items) {
       const it = ITEMS[id];
-      if (it.onTick) it.onTick(this.items[id], dt, this);
+      if (it.onTick) withSrc(itemSrc(id), () => it.onTick(this.items[id], dt, this));
     }
     this.updateModel(dt);
   }
@@ -994,7 +997,7 @@ export class Player {
         this.hopReady = true;
         for (const id in this.items) {
           const it = ITEMS[id];
-          if (it.onLand) it.onLand(this.items[id], impact, this);
+          if (it.onLand) withSrc('i:' + id, () => it.onLand(this.items[id], impact, this));
         }
         if (impact > 14) {
           this.camDipV -= Math.min(6, impact * 0.18);
@@ -1153,7 +1156,7 @@ export class Player {
     if (this.charges[slot] <= 0) return false;
     const ab = this.char.abilities[i];
     this.aimYaw = this.aim.target ? this.aimYaw : this.camYaw;
-    const res = ab.cast(this, this.aim);
+    const res = withSrc('a:' + slot, () => ab.cast(this, this.aim));
     if (res === false) return false;
     let refund = !!(this.char.passive.onCast && this.char.passive.onCast(slot, this) === 'refund');
     for (const id in this.items) {

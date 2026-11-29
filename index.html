@@ -225,20 +225,35 @@
     </div>
 
     <div id="screen-pause" class="screen dim hidden">
-      <div class="panel">
-        <h2>Paused</h2>
-        <div class="menu-col">
+      <div class="panel pause-panel">
+        <div class="pz-head">
+          <h2>Paused</h2>
+          <div class="pz-run" id="pause-run"></div>
+        </div>
+        <div class="pz-body">
+        <div class="pz-left">
+          <div class="pz-hero" id="pause-hero-box">
+            <canvas id="pause-portrait" aria-label="Your survivor in its current skin (drag to turn)"></canvas>
+            <div class="pz-hero-info" id="pause-hero"></div>
+          </div>
+        <div class="menu-col pz-menu">
           <button class="btn primary" id="btn-resume">Resume</button>
           <button class="btn" id="btn-abilities"><img class="pxi" src="assets/textures/raven-fantasy/fa1123.png" alt=""> Survivor &amp; Abilities</button>
           <button class="btn" data-go="items"><img class="pxi" src="assets/textures/raven-fantasy/fa158.png" alt=""> Items &amp; Effects <small class="key-hint">[I]</small></button>
           <button class="btn" data-go="settings"><img class="pxi" src="assets/textures/raven-fantasy/fa127.png" alt=""> Settings</button>
           <button class="btn" id="btn-savequit"><img class="pxi" src="assets/textures/raven-fantasy/fa10.png" alt=""> Save &amp; Quit</button>
           <div class="btn-pair">
-            <button class="btn danger" id="btn-giveup">☠ Give Up (die)</button>
+            <button class="btn danger" id="btn-giveup" title="Die now and end the run (click twice)">☠ Give Up</button>
             <button class="btn danger" id="btn-quit">Abandon Run</button>
           </div>
         </div>
-        <div id="pause-stats"></div>
+        </div>
+        <div class="pz-right">
+          <section class="pz-sec"><h3><span>Top impact</span><small>items that dealt the most damage this run</small></h3><div class="pz-cards" id="pause-items"></div></section>
+          <section class="pz-sec"><h3><span>Weapons</span><small id="pause-wsum"></small></h3><div class="pz-cards" id="pause-weapons"></div></section>
+          <section class="pz-sec pz-stats"><div id="pause-stats"></div></section>
+        </div>
+        </div>
       </div>
     </div>
 

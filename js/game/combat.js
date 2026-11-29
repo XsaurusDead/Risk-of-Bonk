@@ -82,6 +82,43 @@ export function targetNearAim(maxDist = 60, coneDeg = 20) {
   return best;
 }
 
+// ------------------------------------------------------------------ damage attribution
+// Which weapon / item / ability dealt the damage (pause menu "impact" tracker). The source is whatever
+// code is running: "w:<weapon id>" (inside withWeapon; "w:primary" = the survivor's main weapon),
+// "i:<item id>" (item hooks), "a:<ability slot>", "p" (passive). Timers, projectiles, zones and
+// burn / poison remember the source they were started from.
+export function curSrc() {
+  return G.dmgSrc || (G.weaponSlot ? 'w:' + G.weaponSlot : null);
+}
+export function withSrc(src, fn) {
+  if (!src || src === G.dmgSrc) return fn();
+  const prev = G.dmgSrc;
+  G.dmgSrc = src;
+  try {
+    return fn();
+  } finally {
+    G.dmgSrc = prev;
+  }
+}
+const ITEM_SRC = {};
+/** "i:<id>" without building a new string every hit. */
+export const itemSrc = (id) => ITEM_SRC[id] || (ITEM_SRC[id] = 'i:' + id);
+function credit(src, dmg, kill) {
+  const run = G.run;
+  if (!run) return;
+  src = src || 'other';
+  const by = (run.dmgBy ||= {}), rec = (run.dmgRecent ||= {}), t0 = (run.srcT0 ||= {});
+  if (t0[src] === undefined) t0[src] = run.time;
+  by[src] = (by[src] || 0) + dmg;
+  rec[src] = (rec[src] || 0) + dmg;
+  run.dmgTotal = (run.dmgTotal || 0) + dmg;
+  if (kill) (run.killsBy ||= {})[src] = (run.killsBy[src] || 0) + 1;
+}
+/** Damage per second of a source over roughly the last 10 s. */
+export function recentDps(src) {
+  return (G.run?.dmgRecent?.[src] || 0) / 10;
+}
+
 // ------------------------------------------------------------------ damage
 let hookDepth = 0;
 // damage dealt is batched into the lifetime stat once per second (cheap)
@@ -93,6 +130,12 @@ export function flushDamageStat(dt) {
     track('damageDealt', Math.round(dmgAcc));
     if (G.run) G.run.dps = dmgAcc;
     dmgAcc = 0;
+  }
+  // per-source recent damage decays over ~10 s (recentDps)
+  const rec = G.run?.dmgRecent;
+  if (rec) {
+    const k = Math.exp(-dt / 10);
+    for (const s in rec) rec[s] *= k;
   }
 }
 export function dealDamage(e, amount, o = {}) {
@@ -115,7 +158,10 @@ export function dealDamage(e, amount, o = {}) {
     e.shieldHp -= absorbed;
     dmg -= absorbed;
   }
+  const hp0 = Math.max(0, e.hp);
   e.hp -= dmg;
+  const src = curSrc();
+  credit(src, Math.min(dmg, hp0), false);
   e.flash = 0.1;
   e.lastHitT = 0;
   hitReact(e, shown / e.maxHp, (o.knockback || 0) >= 8);
@@ -148,17 +194,25 @@ export function dealDamage(e, amount, o = {}) {
   if (procCoef > 0 && !o.noHooks && hookDepth < 3) {
     hookDepth++;
     const hit = { enemy: e, damage: shown, crit, procCoef, pos: _v.set(e.pos.x, e.pos.y + e.height * e.scale * 0.5, e.pos.z).clone(), source: o.source };
+    const prevSrc = G.dmgSrc;
     try {
+      G.dmgSrc = 'p';
       if (p.char.passive.onHit) p.char.passive.onHit(hit, p);
       for (const id in p.items) {
         const it = ITEMS[id];
-        if (it.onHit) it.onHit(p.items[id], hit);
+        if (!it.onHit) continue;
+        G.dmgSrc = itemSrc(id);
+        it.onHit(p.items[id], hit);
       }
     } finally {
+      G.dmgSrc = prevSrc;
       hookDepth--;
     }
   }
-  if (e.hp <= 0 && !e.dead) killEnemy(e, o);
+  if (e.hp <= 0 && !e.dead) {
+    credit(src, 0, true);
+    withSrc(src, () => killEnemy(e, o));
+  }
   return shown;
 }
 
@@ -173,6 +227,7 @@ export function applyBurn(e, dps, dur) {
   const cap = G.player.stats.damage * 4 + dps;
   s.burnDps = Math.min(cap, (s.burnT > 0 ? s.burnDps : 0) + dps);
   s.burnT = Math.max(s.burnT, dur);
+  s.burnSrc = curSrc() || s.burnSrc;
 }
 export function applyPoison(e, stacks = 1) {
   if (!e || e.dead) return;
@@ -180,6 +235,7 @@ export function applyPoison(e, stacks = 1) {
   const capN = G.player?.stats.poisonCap || 10;
   s.poison = Math.min(capN, (s.poisonT > 0 ? s.poison : 0) + stacks);
   s.poisonT = 4;
+  s.poisonSrc = curSrc() || s.poisonSrc;
 }
 export function applySlow(e, amt, dur) {
   if (!e || e.dead) return;
@@ -456,7 +512,7 @@ export function spawnProjectile(o) {
     procCoef: (o.procCoef ?? 1) * Math.sqrt(bundled), crit: o.crit,
     owner: o.owner || 'player', onGround: o.onGround, hitsEnemies: o.hitsEnemies !== false, trail: o.trail,
     status: o.status, attacker: o.attacker || null, color: o.color ?? 0xffffff, key, geo: shape, modelName: model, scl, quat: new THREE.Quaternion(),
-    rotY: 0, round: shape === 'sphere' && !model, hit: null, age: 0, source: o.source, quiet: o.quiet, areaCap: o.areaCap,
+    rotY: 0, round: shape === 'sphere' && !model, hit: null, age: 0, source: o.source, quiet: o.quiet, areaCap: o.areaCap, src: curSrc(),
     model: !!model, spin: o.spin || 0, spinAxis: AXES[o.spinAxis || 'x'], spinA: Math.random() * 6,
   };
   // hard cap: past it a new shot replaces an arbitrary older one (only reached by absurd builds)
@@ -574,7 +630,7 @@ function updateProjectiles(dt0) {
         if (dx * dx + dz * dz >= r * r) continue;
         const cy = e.pos.y + e.height * e.scale * 0.5;
         if (Math.abs(cy - pr.pos.y) >= e.height * e.scale * 0.5 + pr.size + 0.4) continue;
-        if (projectileImpact(pr, e)) { dead = true; break; }
+        if (withSrc(pr.src, () => projectileImpact(pr, e))) { dead = true; break; }
         (pr.hit ||= new Set()).add(e);
         if (pr.pierce-- <= 0) { dead = true; break; }
       }
@@ -592,8 +648,8 @@ function updateProjectiles(dt0) {
       const h = w.heightAt(pr.pos.x, pr.pos.z);
       if (pr.pos.y < h) {
         pr.pos.y = h;
-        if (pr.onGround) pr.onGround(pr.pos.clone());
-        if (pr.owner === 'player') projectileImpact(pr, null);
+        if (pr.onGround) withSrc(pr.src, () => pr.onGround(pr.pos.clone()));
+        if (pr.owner === 'player') withSrc(pr.src, () => projectileImpact(pr, null));
         else particles(pr.pos, pr.color, 4, 3, 0.3, 0.2);
         dead = true;
       }
@@ -628,7 +684,7 @@ export function spawnZone(o) {
   // zones always sit on the ground, even if triggered by a hit in mid-air
   o.pos = o.pos.clone();
   if (G.world) o.pos.y = G.world.heightAt(o.pos.x, o.pos.z);
-  const z = { ...o, radius: r, t: 0, acc: 0, spin: 0, dcol: new THREE.Color(o.color ?? 0xffffff), colAlpha: 0.5, wslot: o.hostile ? null : G.weaponSlot };
+  const z = { ...o, radius: r, t: 0, acc: 0, spin: 0, dcol: new THREE.Color(o.color ?? 0xffffff), colAlpha: 0.5, wslot: o.hostile ? null : G.weaponSlot, src: o.hostile ? null : curSrc() };
   zones.push(z);
   return z;
 }
@@ -664,7 +720,7 @@ function updateZones(dt0) {
     while (z.acc >= z.tick && z.t <= z.duration) {
       z.acc -= z.tick;
       try {
-        if (z.onTick) z.wslot && G.player ? G.player.withWeapon(z.wslot, () => z.onTick(z)) : z.onTick(z);
+        if (z.onTick) withSrc(z.src, () => (z.wslot && G.player ? G.player.withWeapon(z.wslot, () => z.onTick(z)) : z.onTick(z)));
       } catch (err) { console.error(err); }
     }
     // ambient visuals
@@ -702,7 +758,9 @@ function updateZones(dt0) {
 const timers = [];
 export function after(delay, fn) {
   const slot = G.weaponSlot; // keep the weapon's bonuses for delayed hits
-  timers.push({ t: delay, fn: slot ? () => (G.player ? G.player.withWeapon(slot, fn) : fn()) : fn });
+  const src = G.dmgSrc; // … and who started it (damage attribution)
+  const run = slot ? () => (G.player ? G.player.withWeapon(slot, fn) : fn()) : fn;
+  timers.push({ t: delay, fn: src ? () => withSrc(src, run) : run });
 }
 function updateTimers(dt) {
   for (let i = timers.length - 1; i >= 0; i--) {

@@ -72,6 +72,13 @@ GitHub Pages: the included workflow (`.github/workflows/pages.yml`) deploys auto
   higher you place. Ties are broken by a score (1000 per stage cleared + 5000 for beating the final boss + kills + 20 per
   level + 15 per minute). A kill counter sits under your coins during a run, and the game-over screen tells you when you made the board.
 - **Saving runs:** your run is checkpointed at every stage start, every 3 s, on *Save & Quit* (pause menu) and when you hide, reload or close the tab (so even a browser crash loses at most a few seconds). *Continue Run* on the title screen puts you back exactly where you stopped: the **same map** (rebuilt from its saved seed), the **stage clock and wave schedule** (quitting at 9:50 resumes at 9:50 — no resetting the timer), the portal / boss state (a boss fight in progress restarts with the bosses at full HP), every opened chest and used shrine / pillar / Moai, pillar charge, dropped chests, your HP and position — plus character, level, items, tomes, weapon levels, coins and run time. Quitting inside the Red Market brings you back to it with the same offer. Dying, abandoning or ending the run clears the save.
+- **Pause menu:** a live 3D portrait of your survivor in its current skin (drag to turn), the run at a glance (stage, run
+  time, difficulty, kills, DPS), a **Top impact** tracker with the 4 items that dealt the most damage this run (share
+  of all your damage, total, DPS over the last ~10 s, kills; items without damage fill up the rest as *utility*), your
+  **4 weapon slots** with the same numbers plus their upgrades (damage, fire rate, size, projectiles, crit), and all
+  stats. Damage is credited to whatever started it — a weapon, an item proc, an ability or the passive — including
+  delayed hits, projectiles, ground zones and burn / poison (`curSrc` / `withSrc` in `js/game/combat.js`); the numbers
+  are saved with the run.
 - **Give Up:** the pause menu's *☠ Give Up* button (click twice) ends the run with your death — game-over screen, the
   run goes on the leaderboard like any other death. *Abandon Run* just quits without recording it.
 - **Enemy limit:** up to 650 living enemies (320 on Low quality, +250/+120 in overtime); huge waves roughly double the normal crowd instead of filling the limit. Bosses and champions that end up more than 55 m away blink back next to you after 3 s. Only enemies within 90 m count

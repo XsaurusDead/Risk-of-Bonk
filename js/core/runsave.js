@@ -19,6 +19,7 @@ export function saveRun() {
     stats: r.stats, killsThisRun: (G.save.stats.kills || 0) - r.kills0,
     level: p.level, xp: p.xp, pendingLevelUps: p.pendingLevelUps, items: p.items, itemOrder: p.itemOrder, upgrades: p.upgrades,
     tomes: p.tomes, weapons: p.weapons, weaponOrder: p.weaponOrder,
+    impact: { dmgBy: r.dmgBy || {}, killsBy: r.killsBy || {}, srcT0: r.srcT0 || {}, dmgTotal: r.dmgTotal || 0 },
     infusionHp: p.infusionHp, eaterDmg: p.eaterDmg || 0, chestsOpened: r.chestsOpened || 0, devilMarks: r.devilMarks || 0,
     stage: captureStage(),
   };

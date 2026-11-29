@@ -22,6 +22,8 @@ import * as THREE from 'three';
 import { icon, achievementIcon, characterIcon, UI_ICONS } from '../data/icons.js';
 import { TOME_BY_ID, TOME_SLOTS, TOME_MAX, WEAPON_MAX, WEAPON_SLOTS, chaosMult } from '../data/tomes.js';
 import { WEAPONS } from '../data/weapons.js';
+import { pausePortrait } from './portrait.js';
+import { recentDps } from '../game/combat.js';
 import { loadCharModel } from '../game/charmodels.js';
 import { POWERUPS } from '../game/pickups.js';
 import { leaderboard } from '../core/leaderboard.js';
@@ -117,12 +119,12 @@ export const UI = {
         b.classList.add('confirm');
         b.textContent = '☠ Sure? Click again';
         clearTimeout(this.giveUpT);
-        this.giveUpT = setTimeout(() => { b.classList.remove('confirm'); b.textContent = '☠ Give Up (die)'; }, 3500);
+        this.giveUpT = setTimeout(() => { b.classList.remove('confirm'); b.textContent = '☠ Give Up'; }, 3500);
         return;
       }
       clearTimeout(this.giveUpT);
       b.classList.remove('confirm');
-      b.textContent = '☠ Give Up (die)';
+      b.textContent = '☠ Give Up';
       Game.giveUp();
     });
     $('#btn-savequit').addEventListener('click', () => {
@@ -277,6 +279,7 @@ export const UI = {
     if (el) el.classList.remove('hidden');
     this.focusEl = null;
     $$('.focus').forEach((f) => f.classList.remove('focus'));
+    if (name !== 'pause') pausePortrait($('#pause-portrait')).stop(); // the portrait only draws while visible
     if (name === 'select') {
       this.buildCharGrid();
       this.selectChar(this.selChar || G.save.lastChar);
@@ -913,8 +916,9 @@ export const UI = {
   showPause(on) {
     if (on) {
       // the pause menu shows your stats; items, tomes and weapons have their own screen (Items & Effects)
-      $('#pause-stats').innerHTML = this.statsParts().stats;
+      this.renderPause();
       this.showScreen('pause');
+      if (G.player && G.run) pausePortrait($('#pause-portrait')).show(G.run.charId, selectedCostume(G.run.charId));
     } else this.showScreen('none');
   },
 
@@ -1095,6 +1099,71 @@ export const UI = {
   },
 
   /** The pieces of the stats overlay (HTML strings). */
+  /** Pause menu: run header, survivor card, top-impact items, weapons with their stats, all stats. */
+  renderPause() {
+    const p = G.player, run = G.run;
+    if (!p || !run) return;
+    const by = run.dmgBy || {}, kills = run.killsBy || {}, total = Math.max(1, run.dmgTotal || 0);
+    const lbl = diffLabel(run.diff);
+    const runKills = (G.save.stats.kills || 0) - run.kills0;
+    $('#pause-run').innerHTML = [
+      `<span>${esc(run.stage?.name || '')} · Stage ${run.stageNum + 1}</span>`,
+      `<span>Run <b>${formatTime(run.time)}</b></span>`,
+      `<span class="pz-diff" style="--c:${lbl.color}">${esc(lbl.name)}</span>`,
+      `<span><b>${formatNum(runKills)}</b> kills</span>`,
+      `<span><b>${formatNum(run.dps || 0)}</b> DPS</span>`,
+    ].join('');
+    const c = p.char, cid = run.charId, cos = selectedCostume(cid);
+    $('#pause-hero').innerHTML = `<div class="pz-name" style="--c:${c.color}">${esc(c.name)}</div>
+      <div class="pz-skin">${esc(skinTitle(cid, cos, c.name))} · Lv ${p.level}</div>
+      <div class="pz-total"><b>${formatNum(run.dmgTotal || 0)}</b> damage this run</div>`;
+    const card = (o) => `<div class="pz-card${o.empty ? ' empty' : ''}" style="--c:${o.color};--share:${(o.share * 100).toFixed(1)}%">
+        <div class="pz-ic">${o.icon}${o.badge ? `<b>${o.badge}</b>` : ''}</div>
+        <div class="pz-main">
+          <div class="pz-top"><span class="pz-nm">${o.name}</span><span class="pz-tag">${o.tag}</span></div>
+          ${o.empty ? '' : `<div class="pz-bar"><i></i><span>${(o.share * 100).toFixed(o.share < 0.1 ? 1 : 0)}%</span></div>`}
+          <div class="pz-nums">${o.nums}</div>
+          ${o.chips ? `<div class="pz-chips">${o.chips}</div>` : ''}
+        </div>
+      </div>`;
+    const nums = (src) => (by[src]
+      ? `<span><b>${formatNum(by[src])}</b> dmg</span><span><b>${formatNum(recentDps(src))}</b> DPS</span><span><b>${formatNum(kills[src] || 0)}</b> kills</span>`
+      : '<span class="pz-none">no damage yet</span>');
+    // items: the 4 with the most damage; items without damage (stats / utility) fill up the rest
+    const dmgOf = (id) => by['i:' + id] || 0;
+    const ids = p.itemOrder.slice().sort((a, b) => dmgOf(b) - dmgOf(a) || (RARITY[ITEMS[b].rarity]?.order ?? 0) - (RARITY[ITEMS[a].rarity]?.order ?? 0));
+    const top = ids.slice(0, 4);
+    let ih = top.map((id) => {
+      const it = ITEMS[id], r = RARITY[it.rarity], src = 'i:' + id;
+      return card({
+        icon: it.icon, badge: p.items[id] > 1 ? '×' + p.items[id] : '', name: esc(it.name), color: r.color, tag: dmgOf(id) ? r.name : 'utility',
+        share: (by[src] || 0) / total, nums: by[src] ? nums(src) : `<span class="pz-none">${it.desc}</span>`,
+      });
+    }).join('');
+    for (let k = top.length; k < 4; k++) ih += card({ empty: true, icon: '', name: 'Empty', color: '#4a3f62', tag: '', share: 0, nums: '<span class="pz-none">open chests to find items</span>' });
+    $('#pause-items').innerHTML = ih;
+    // weapons: every slot, with its upgrade stats
+    const pct = (v) => `${Math.round(v * 100)}%`;
+    let wh = p.weaponOrder.map((id) => {
+      const w = p.weapons[id], m = p.weaponMods(id), def = WEAPONS[id], src = 'w:' + id;
+      const chips = [`<span>DMG <b>+${pct(m.dmg - 1)}</b></span>`];
+      if (w.rate) chips.push(`<span>RATE <b>+${pct(w.rate)}</b></span>`);
+      if (w.area) chips.push(`<span>SIZE <b>+${pct(w.area)}</b></span>`);
+      if (w.proj) chips.push(`<span>PROJ <b>+${Math.round(w.proj * 100) / 100}</b></span>`);
+      if (m.crit) chips.push(`<span>CRIT <b>+${pct(m.crit)}</b></span>`);
+      return card({
+        icon: def ? icon(def.icon) : c.primary.icon, badge: w.level, name: esc(def ? def.name : c.primary.name), color: id === 'primary' ? c.color : '#ffb22e',
+        tag: (id === 'primary' ? 'MAIN · ' : '') + (w.level >= WEAPON_MAX ? 'MAX' : `Lv ${w.level}/${WEAPON_MAX}`),
+        share: (by[src] || 0) / total, nums: nums(src), chips: chips.join(''),
+      });
+    }).join('');
+    for (let k = p.weaponOrder.length; k < WEAPON_SLOTS; k++) wh += card({ empty: true, icon: '', name: 'Free slot', color: '#4a3f62', tag: '', share: 0, nums: '<span class="pz-none">pick a new weapon when you level up</span>' });
+    $('#pause-weapons').innerHTML = wh;
+    const wShare = p.weaponOrder.reduce((a, id) => a + (by['w:' + id] || 0), 0) / total;
+    $('#pause-wsum').textContent = `${p.weaponOrder.length}/${WEAPON_SLOTS} slots · ${Math.round(wShare * 100)}% of your damage`;
+    $('#pause-stats').innerHTML = this.statsParts().stats;
+  },
+
   statsParts() {
     const p = G.player;
     if (!p) return { stats: '', tomes: '', weapons: '', items: '' };
