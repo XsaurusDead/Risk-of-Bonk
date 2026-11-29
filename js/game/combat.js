@@ -302,7 +302,7 @@ function areaMult() {
  */
 export function explode(pos, radius, damage, o = {}) {
   const r = radius * (o.noArea ? 1 : Math.min(o.areaCap ?? Infinity, areaMult()));
-  const hits = findTargets(pos, r, 200);
+  const hits = findTargets(pos, r, o.maxHit || 200);
   for (const e of hits) {
     if (o.exclude && o.exclude === e) continue;
     _v2.copy(e.pos).sub(pos).setY(0);

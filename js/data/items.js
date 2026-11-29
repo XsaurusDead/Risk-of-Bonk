@@ -126,10 +126,12 @@ const list = [
     },
   },
   {
-    id: 'behemoth', name: 'Brilliant Behemoth', rarity: 'epic', icon: '💣', desc: 'All direct hits explode for 60% damage in a small area.',
+    // (nerfed: every hit used to blow up for 60% on everything around it, with an uncapped radius)
+    id: 'behemoth', name: 'Brilliant Behemoth', rarity: 'epic', icon: '💣', desc: 'Direct hits have a 35% chance (+15% per stack, up to 80%) to explode for 50% damage on up to 10 enemies nearby.',
     onHit: (n, h) => {
       if (h.procCoef < 0.5) return;
-      explode(h.pos, 2.5 + 1.2 * n, h.damage * 0.6, { color: 0xffaa33, procCoef: 0, small: true, exclude: null });
+      if (!chance(Math.min(0.8, 0.35 + 0.15 * (n - 1)) * Math.min(1, h.procCoef))) return;
+      explode(h.pos, 2.2 + 0.5 * n, h.damage * 0.5, { color: 0xffaa33, procCoef: 0, small: true, exclude: h.enemy, areaCap: 1.5, maxHit: 10 });
     },
   },
   { id: 'clock_of_ages', name: 'Clock of Ages', rarity: 'epic', icon: '🕰️', desc: '-25% ability cooldowns.', mods: (m, n) => (m.cdr *= Math.pow(0.75, n)) },
