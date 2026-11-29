@@ -10,9 +10,10 @@
 //     for everyone ('stage').
 // Every client plays its own survivor (weapons, items, procs all run locally) against stand-in
 // enemies built from the snapshots, reports the damage it deals, and gets XP / gold / loot from
-// every kill. Chests, shrines and Moai are per player. Menus (level-ups, chests, pause) don't stop
-// the shared world. If you die you watch a teammate until the next stage; the run ends when
-// everyone is down.
+// every kill. Menus (level-ups, chests, pause) don't stop the shared world. If you die you watch a
+// teammate until the next stage — or until someone revives you (hold E at your body); the run ends
+// when everyone is down. After the run the room stays open: the host's "New run" takes everyone
+// along into a fresh co-op run.
 //
 // Co-op is much harder: enemy HP x n^1.35 * 1.15, bosses another x n^0.3, +30% damage and +75%
 // spawns per extra player, more elites and a higher enemy cap.
@@ -31,6 +32,9 @@ import { submitCoopRun } from '../core/online.js';
 import { runScore } from '../core/leaderboard.js';
 
 const SNAP_DT = 0.125, STATE_DT = 0.1, KEY_DT = 2;
+/** Reviving a teammate: stand at their body and hold interact this long. */
+export const REVIVE_TIME = 1.5;
+const REVIVE_RANGE = 3.2;
 const _v = new THREE.Vector3();
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -267,6 +271,12 @@ export const Coop = {
     Net.on('over', (d, from) => {
       if (this.active && from === Net.hostId) this.gameOver();
     });
+    // a teammate held E at our body: back on our feet
+    Net.on('revive', (d, from) => {
+      if (!this.active) return;
+      const r = this.remotes.get(from);
+      this.revivedBy(r?.name || 'A teammate');
+    });
   },
 
   // ---------------------------------------------------------------- lobby
@@ -301,6 +311,7 @@ export const Coop = {
   },
   leaveLobby() {
     this.lobbyOpen = false;
+    this.afterRun = false;
     this.members.clear();
     this.lobby = null;
     Rooms.stopAd();
@@ -362,6 +373,10 @@ export const Coop = {
     for (const pl of cfg.players) if (pl.id !== Net.id) this.remotes.set(pl.id, new RemotePlayer(pl));
     const me = cfg.players.find((p) => p.id === Net.id) || this.info();
     const charId = CHARACTERS[me.char] ? me.char : 'vanguard';
+    this.afterRun = false;
+    this.deathPos = null;
+    this.revive = null;
+    if (G.run) G.game.cleanupRun(); // the last run's game-over screen
     G.ui?.coopStarting?.();
     loadCharModel(charId).finally(() => {
       G.ui?.showScreen('none');
@@ -518,6 +533,7 @@ export const Coop = {
       }
       this.checkAllDead(dt);
     } else this.dropStale();
+    this.updateRevive(dt);
     this.spectate();
     G.ui?.updateParty?.(this);
   },
@@ -539,8 +555,9 @@ export const Coop = {
   sendState() {
     const p = G.player;
     if (!p) return;
+    const bp = p.dead && this.deathPos ? this.deathPos : p.pos;
     const d = {
-      x: r1(p.pos.x), y: r1(p.pos.y), z: r1(p.pos.z), ry: r2(p.model.rotation.y), st: p.netSt || 'idle',
+      x: r1(bp.x), y: r1(bp.y), z: r1(bp.z), ry: r2(p.model.rotation.y), st: p.netSt || 'idle',
       a: p.netAtk | 0, u: p.netUlt | 0, hp: Math.round(p.hp), mh: Math.round(p.stats.maxHp), dd: p.dead ? 1 : 0,
       lv: p.level, dps: Math.round(G.run.dps || 0),
     };
@@ -831,6 +848,7 @@ export const Coop = {
   /** Local death: watch a teammate while anyone is alive (true) — the run only ends when all are down. */
   onLocalDeath() {
     if (!this.active) return false;
+    this.deathPos = G.player.pos.clone();
     if (!this.alivePlayers().length) {
       if (this.isHost) {
         Net.send('over', {});
@@ -838,8 +856,65 @@ export const Coop = {
       }
       return true; // the host announces the end
     }
-    G.ui?.banner('You are down', 'Watching your team — you come back on the next stage', true);
+    G.ui?.banner('You are down', 'A teammate can revive you (hold E at your body) — or you come back next stage', true);
     return true;
+  },
+
+  /** The dead teammate we could revive right now (alive, standing at their body), or null. */
+  reviveTarget() {
+    const p = G.player;
+    if (!this.active || !p || p.dead || G.mode !== 'playing') return null;
+    let best = null, bd = REVIVE_RANGE;
+    for (const r of this.remotes.values()) {
+      if (!r.seen || !r.dead) continue;
+      const d = Math.hypot(r.tgt.x - p.pos.x, r.tgt.z - p.pos.z);
+      if (d < bd && Math.abs(r.tgt.y - p.pos.y) < 4) {
+        bd = d;
+        best = r;
+      }
+    }
+    return best;
+  },
+  /** Hold interact at a teammate's body to revive them (the progress shows in the prompt). */
+  updateRevive(dt) {
+    const r = this.reviveTarget();
+    if (!r) {
+      this.revive = null;
+      return;
+    }
+    if (!this.revive || this.revive.r !== r) this.revive = { r, t: 0 };
+    if (!Input.held.interact) {
+      this.revive.t = Math.max(0, this.revive.t - dt * 2);
+      return;
+    }
+    this.revive.t += dt;
+    if (this.revive.t < REVIVE_TIME) return;
+    Net.send('revive', {}, r.id);
+    r.dead = false; // until their next state message says so
+    r.hp = r.maxHp * 0.5;
+    particles(r.pos.clone().setY(r.pos.y + 1), 0x7dffb0, 30, 6, 0.8, 0.5);
+    floatText(r.pos.clone().setY(r.pos.y + 2.6), 'REVIVED!', '#7dffb0', true);
+    G.ui?.toastText(`You revived ${r.name}`);
+    this.revive = null;
+  },
+  /** We were revived: up again at our body with half HP and a moment of safety. */
+  revivedBy(name) {
+    const p = G.player;
+    if (!p?.dead || !G.run || G.run.ended) return;
+    p.dead = false;
+    if (this.deathPos) p.pos.copy(this.deathPos);
+    p.pos.y += 0.5;
+    p.vel.set(0, 0, 0);
+    p.recalcStats();
+    p.hp = p.stats.maxHp * 0.5;
+    p.invulnT = 3;
+    p.model.rotation.x = 0;
+    p.model.visible = true;
+    this.spectating = false;
+    this.deathPos = null;
+    particles(p.pos.clone().setY(p.pos.y + 1), 0x7dffb0, 40, 7, 1, 0.6);
+    floatText(p.pos.clone().setY(p.pos.y + 2.6), 'REVIVED!', '#7dffb0', true);
+    G.ui?.banner('Revived', `${name} got you back on your feet`, false);
   },
   spectate() {
     const p = G.player;
@@ -869,8 +944,10 @@ export const Coop = {
     if (!this.active) {
       if (this.lobbyOpen && peer.id === Net.hostId) {
         G.ui?.coopError?.('The host closed the room.');
+        const after = this.afterRun;
         this.leaveLobby();
-        G.ui?.showScreen('coop');
+        if (after) G.ui?.updateRetry?.(); // still on the game-over screen
+        else G.ui?.showScreen('coop');
       }
       return;
     }
@@ -906,8 +983,37 @@ export const Coop = {
       stagesCleared: s.stagesCleared | 0, time: Math.round(s.time || 0), victory,
     });
   },
+  /**
+   * The team's run is over (everyone down, or the final boss beaten): the run ends for everyone but
+   * the room stays open, so the host's "New run" on the game-over screen starts the next co-op run
+   * with the same team. Leaving to the menu closes it (quitToMenu → leaveLobby).
+   */
+  runEnded() {
+    if (!this.active) return;
+    if (!Net.active) return this.stop();
+    this.active = false;
+    for (const r of this.remotes.values()) r.dispose();
+    this.remotes.clear();
+    this.byNid.clear();
+    this.hitsOut.clear();
+    this.killsOut.length = 0;
+    this.epOut.length = 0;
+    this.revive = null;
+    this.deathPos = null;
+    G.ui?.updateParty?.(this);
+    this.lobbyOpen = true;
+    this.afterRun = true;
+    if (Net.isHost) this.lobbyChanged(); // listed as open again
+  },
+  /** Host, on the game-over screen: a new run for the whole room. */
+  restartTeam() {
+    if (!this.afterRun || !Net.isHost || !Net.active) return false;
+    this.hostStart();
+    return true;
+  },
   /** Leave co-op (back to the menu, run over, or quitting). */
   stop() {
+    this.afterRun = false;
     this.active = false;
     this.lobbyOpen = false;
     for (const r of this.remotes.values()) r.dispose();

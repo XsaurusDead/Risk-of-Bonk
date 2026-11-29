@@ -23,7 +23,7 @@ import { icon, achievementIcon, characterIcon, UI_ICONS } from '../data/icons.js
 import { TOME_BY_ID, TOME_SLOTS, TOME_MAX, WEAPON_MAX, WEAPON_SLOTS, chaosMult } from '../data/tomes.js';
 import { WEAPONS } from '../data/weapons.js';
 import { pausePortrait } from './portrait.js';
-import { Coop } from '../game/coop.js';
+import { Coop, REVIVE_TIME } from '../game/coop.js';
 const _tagV = new THREE.Vector3();
 import { Net, Rooms } from '../core/net.js';
 import { recentDps } from '../game/combat.js';
@@ -159,6 +159,14 @@ export const UI = {
       Game.endRunVictory();
     });
     $('#btn-retry').addEventListener('click', () => {
+      // co-op: the host starts a new run for the whole room; teammates wait for it
+      if (Coop.afterRun) {
+        if (Net.isHost) {
+          sfx('portal');
+          Coop.restartTeam();
+        }
+        return;
+      }
       const id = G.run?.charId || G.save.lastChar;
       Game.cleanupRun();
       this.showScreen('none');
@@ -1082,6 +1090,15 @@ export const UI = {
     this.showScreen('victory');
   },
 
+  /** The game-over screen's first button: Try Again (solo), New run for the team (co-op host) or a wait note. */
+  updateRetry() {
+    const b = $('#btn-retry');
+    if (!b) return;
+    const img = '<img class="pxi" src="assets/textures/raven-fantasy/fa1164.png" alt="">';
+    const team = Coop.afterRun && Net.active;
+    b.disabled = team && !Net.isHost;
+    b.innerHTML = !team ? `${img} Try Again` : Net.isHost ? `${img} New co-op run (${Net.count()} player${Net.count() > 1 ? 's' : ''})` : 'Waiting for the host to start a new run…';
+  },
   showGameOver(s) {
     const c = CHARACTERS[s.charId];
     const lbl = diffLabel(s.diff);
@@ -1127,6 +1144,7 @@ export const UI = {
         $('#gameover-body').prepend(el);
       });
     }
+    this.updateRetry();
     const t = $('#screen-gameover .dead');
     t.textContent = s.victory ? 'RUN COMPLETE' : 'YOU DIED';
     t.classList.toggle('won', !!s.victory);
@@ -1804,7 +1822,13 @@ export const UI = {
     const it = Game.interactable;
     const prompt = $('#hud-prompt');
     const key = Input.device === 'pad' ? 'X' : Input.device === 'touch' ? '✋' : 'E';
-    if (it) {
+    const rv = Coop.revive;
+    if (rv) {
+      const pct = Math.round((rv.t / REVIVE_TIME) * 100);
+      const text = `<span class="k">${key}</span>Hold to revive <b>${esc(rv.r.name)}</b>${pct > 0 ? ` <span class="rv-bar"><i style="width:${pct}%"></i></span>` : ''}`;
+      if (prompt.innerHTML !== text) prompt.innerHTML = text;
+      prompt.classList.remove('hidden');
+    } else if (it) {
       let text = '';
       if (it.kind === 'chest') {
         const cost = Game.chestCost(it.obj);
@@ -1834,7 +1858,7 @@ export const UI = {
       if (prompt.innerHTML !== text) prompt.innerHTML = text;
       prompt.classList.remove('hidden');
     } else prompt.classList.add('hidden');
-    $('#tb-interact').classList.toggle('hidden', !it);
+    $('#tb-interact').classList.toggle('hidden', !it && !rv);
 
     $('#crosshair').classList.toggle('target', !!p.aim.target);
 

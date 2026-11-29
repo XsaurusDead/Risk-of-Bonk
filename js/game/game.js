@@ -573,7 +573,7 @@ export const Game = {
     if (Coop.active) {
       keepSave = false; // co-op runs can't be resumed
       Coop.stop();
-    }
+    } else if (Coop.afterRun) Coop.leaveLobby(); // leaving the finished co-op run's room
     if (G.run) {
       if (keepSave && !G.run.ended && !G.player?.dead) saveRun();
       else {
@@ -646,7 +646,7 @@ export const Game = {
     updateBlobShadows();
 
     // interaction
-    this.interactable = p.dead ? null : G.world.findInteractable(p.pos);
+    this.interactable = p.dead || Coop.revive ? null : G.world.findInteractable(p.pos);
     if (Input.pressed.interact && this.interactable) this.interact(this.interactable);
 
     // level ups
@@ -1081,7 +1081,7 @@ export const Game = {
       s.coop = Coop.n;
       s.coopOnline = Coop.submitResult(s, true);
     }
-    Coop.stop();
+    Coop.runEnded();
     if (G.ui) G.ui.showGameOver(s);
   },
 
@@ -1425,7 +1425,7 @@ export const Game = {
         s.coop = Coop.n;
         s.coopOnline = Coop.submitResult(s, false);
       }
-      Coop.stop();
+      Coop.runEnded(); // co-op: the room stays open for the host's "New run"
       if (G.ui) G.ui.showGameOver(s);
     }, 2200);
   },

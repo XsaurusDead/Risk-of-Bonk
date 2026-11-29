@@ -1,10 +1,30 @@
 // Minimap (rotates with the camera) and a full-screen map (M / tap).
 // Shows terrain, the portal and every goodie: chests by tier, shrines, Moai,
-// jump pads and caves. Enemies are deliberately not shown.
+// jump pads and caves, plus your co-op teammates. Enemies are deliberately not shown.
 import { G } from '../core/state.js';
 import { Input } from '../core/input.js';
 import { SIZE } from '../game/world.js';
 import { MAP_ICONS, iconImage, icon } from '../data/icons.js';
+import { CHARACTERS } from '../data/characters.js';
+
+/** Co-op teammates (seen ones): a dot in their survivor's colour with their initial; a grey ✖ when down. */
+function teammates() {
+  const c = G.coop;
+  if (!c?.active) return [];
+  return [...c.remotes.values()].filter((r) => r.seen);
+}
+function drawMate(ctx, r, x, y, rad) {
+  ctx.beginPath();
+  ctx.arc(x, y, rad, 0, Math.PI * 2);
+  ctx.fillStyle = r.dead ? '#777' : CHARACTERS[r.char]?.color || '#fff';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = r.dead ? '#ff4455' : '#000';
+  ctx.stroke();
+  ctx.fillStyle = r.dead ? '#ff4455' : '#000';
+  ctx.font = `bold ${Math.round(rad * 1.3)}px sans-serif`;
+  ctx.fillText(r.dead ? '✖' : (r.name || '?')[0].toUpperCase(), x, y + 1);
+}
 
 const MARK = {
   chest_normal: { icon: '📦', col: '#d8a050', label: 'Chest' },
@@ -160,6 +180,17 @@ export const Minimap = {
       }
       drawIcon(ctx, mk.m, c + px, c + py, ICON_PX);
     }
+    // co-op teammates (off-map ones stick to the edge, like the portal)
+    for (const r of teammates()) {
+      const dx = r.pos.x - p.pos.x, dz = r.pos.z - p.pos.z;
+      let px = (dx * cs - dz * sn) * scale, py = (dx * sn + dz * cs) * scale;
+      const d = Math.max(Math.abs(px), Math.abs(py)), lim = c - 10;
+      if (d > lim) {
+        px *= lim / d;
+        py *= lim / d;
+      }
+      drawMate(ctx, r, c + px, c + py, 8);
+    }
     // player arrow
     ctx.translate(c, c);
     ctx.fillStyle = '#ffffff';
@@ -199,6 +230,7 @@ export const Minimap = {
     for (const mk of this.markers()) {
       drawIcon(ctx, mk.m, (mk.x + SIZE / 2) * k, (mk.z + SIZE / 2) * k, ICON_PX_BIG);
     }
+    for (const r of teammates()) drawMate(ctx, r, (r.pos.x + SIZE / 2) * k, (r.pos.z + SIZE / 2) * k, 10);
     const p = G.player;
     if (p) {
       ctx.save();
