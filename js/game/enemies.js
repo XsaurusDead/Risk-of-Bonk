@@ -174,7 +174,10 @@ function swapInModel(e) {
   const mat = glb ? glb.mat : MAT.vc.clone();
   const vox = !glb && def.vox ? buildVoxModel(def.vox, mat) : null;
   if (!glb && !vox) return;
-  for (const o of e.bodyParts) e.mesh.remove(o);
+  for (const o of e.bodyParts) {
+    e.mesh.remove(o);
+    disposeModel(o);
+  }
   const body = glb ? glb.group : vox.mesh;
   e.mesh.add(body);
   e.bodyParts = [body];
@@ -193,9 +196,19 @@ function swapInModel(e) {
   }
 }
 
+/**
+ * Free what an enemy model owns on the GPU: its material and, for animated (skinned) models, the
+ * skeleton's bone texture — one per enemy, which used to pile up by the thousand over a long run.
+ */
+function disposeModel(obj) {
+  obj.traverse((o) => {
+    if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
+  });
+}
 export function clearEnemies() {
   for (const e of G.enemies) {
     G.scene.remove(e.mesh);
+    disposeModel(e.mesh);
     e.mat.dispose();
   }
   G.enemies.length = 0;
@@ -563,6 +576,7 @@ export function updateEnemies(dt) {
       e.mat.emissive.setScalar(e.flash > 0 ? 0.9 : 0);
       if (e.deathT <= 0) {
         G.scene.remove(e.mesh);
+        disposeModel(e.mesh);
         e.mat.dispose();
         G.enemies.splice(i, 1);
       }
