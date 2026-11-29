@@ -393,6 +393,11 @@ is drawn instanced (one draw call per kind instead of one per object):
 - Big crowds (220+ enemies): enemies more than 45 m away think and move every second frame, and BossKit animation
   LOD distances shrink with the crowd (enemies behind the camera animate every 4th frame).
 - Water waves are computed in the vertex shader (were 20 CPU rebuilds of the water mesh per second).
+- **Falling meteors / stars** (Meteor Shard, Horn of Ragnarok, Starfall, Starfall Rod): smaller blasts (the area bonus is
+  capped at ×1.6 — the Starfall Rod also applied it twice), no ground circle and no blast ring any more, and the Starfall
+  Rod's burning ground is only a faint glow. At most ~10 meteors per second: extra ones add their damage to the next
+  one (no damage lost). Ground zones get fainter the more of them lie on the map, so dozens of them can no longer turn
+  the whole screen yellow. Meteor Shower and Jackpot keep their warning circles but with the area bonus capped too.
 - **Screen shake only for big moments** (`shake(amount, kind)` in `js/game/fx.js`): boss / champion spawns, final
   form, boss kills and the overtime stages always shake; a really heavy hit (huge ultimates, a hit taking 30%+ of your
   HP, a boss slam near you, Phoenix rebirth) shakes softly at most once every 5 s; everything else (abilities, normal
@@ -473,18 +478,12 @@ orbiting orbs, crown, hologram rings, flowers, wisps), aura particles, outline a
 
 The skin names, swatches and descriptions in the menus come from `js/data/skins.js`.
 
-**Animated skin surfaces** (`js/game/kitskinfx.js`): every skin's surface is alive, as its description says — a shader
-layer on the survivor's own materials, running seamlessly over all body parts and following every animation:
-
-| Style | Surface animation |
-|---|---|
-| Inferno | bright waves of lava flow through the cracks, turning yellow-hot at their crest |
-| Void | the starry skin shimmers like a nebula, with twinkling stars |
-| Frost | ice glitter: points flash up all over the frosted surface, cold rim |
-| Gold | a shine sweeps up the body every few seconds, plus sparkles |
-| Neon | scan pulses run up through the circuit lines, with a faint flicker |
-| Spectral | the ghost body shimmers in waves (transparency and glow), cold rim |
-| Bloom / Rival | a soft pastel / a pulsing red rim |
+**Animated skin surfaces** come from the BossKit itself (the artist's update): its materials carry shader effects —
+flowing lava in cracks and molten cores, glitter on gold, diamond and crystal, twinkling starry skin, scan pulses in
+neon circuits and a glowing ghost rim — driven by one shared clock the game advances every frame. Bosses and survivors
+also dissolve on death (with a flash and a rising soul) and flash white when hit, as in the viewer; swings draw a slash
+arc. On the hundreds of normal enemies (baked into one mesh each) these extras are left out for speed, as are their
+footstep dust clouds.
 
 Survivors are also lit like in the BossKit viewer: an environment map (sky gradient + two light panels in the skin
 theme's colours) on their materials makes gold, diamond, ice, clearcoat and metal reflect and glint as they move.

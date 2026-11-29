@@ -205,10 +205,10 @@ export const CHARACTERS = {
               const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 10;
               const pos = center.clone().add(_a.set(Math.cos(a) * r, 0, Math.sin(a) * r));
               pos.y = G.world.heightAt(pos.x, pos.z);
-              telegraph(pos, 4.5 * p.stats.area, 0xff5522, 0.6);
+              telegraph(pos, 4.5 * Math.min(1.4, p.stats.area), 0xff5522, 0.6);
               after(0.6, () => {
-                beam(pos.clone().setY(pos.y + 30), pos, 0xff7733, 0.9, 0.2);
-                explode(pos, 4.5, p.stats.damage * 3.8, { color: 0xff5522, big: true });
+                beam(pos.clone().setY(pos.y + 30), pos, 0xff7733, 0.6, 0.2);
+                explode(pos, 4.5, p.stats.damage * 3.8, { color: 0xff5522, areaCap: 1.4 });
                 sfx('boom', 0.06);
               });
             });
@@ -1127,8 +1127,8 @@ Object.assign(CHARACTERS, {
                 const t = ts[i % Math.max(1, ts.length)];
                 const pos = t ? t.pos.clone() : p.pos.clone().add(_a.set((Math.random() - 0.5) * 20, 0, (Math.random() - 0.5) * 20));
                 pos.y = G.world.heightAt(pos.x, pos.z);
-                telegraph(pos, 4, 0xffd23c, 0.45);
-                after(0.45, () => explode(pos, 4, p.stats.damage * 4, { color: 0xffd23c, big: true }));
+                telegraph(pos, 4 * Math.min(1.4, p.stats.area), 0xffd23c, 0.45);
+                after(0.45, () => explode(pos, 4, p.stats.damage * 4, { color: 0xffd23c, areaCap: 1.4 }));
               });
             }
             G.run.coins += 20 * G.run.coinScale;

@@ -224,8 +224,12 @@ function areaMult() {
   return G.player?.stats.area || 1;
 }
 
+/**
+ * o: color, big, small, quiet (no ring, a few sparks: for things that rain down by the dozen),
+ *    areaCap (max area multiplier), noArea, procCoef, … (passed on to dealDamage)
+ */
 export function explode(pos, radius, damage, o = {}) {
-  const r = radius * (o.noArea ? 1 : areaMult());
+  const r = radius * (o.noArea ? 1 : Math.min(o.areaCap ?? Infinity, areaMult()));
   const hits = findTargets(pos, r, 200);
   for (const e of hits) {
     if (o.exclude && o.exclude === e) continue;
@@ -234,7 +238,9 @@ export function explode(pos, radius, damage, o = {}) {
     dealDamage(e, damage, { ...o, dir: _v2.normalize().clone(), procCoef: o.procCoef ?? 1 });
   }
   const col = o.color ?? 0xffaa33;
-  if (o.small) {
+  if (o.quiet) {
+    particles(pos, col, 5, 4, 0.35, 0.3);
+  } else if (o.small) {
     if (Math.random() < 0.4) particles(pos, col, 4, 4, 0.3, 0.25);
   } else {
     ring(pos, r, col, o.big ? 0.5 : 0.3);
@@ -450,7 +456,7 @@ export function spawnProjectile(o) {
     procCoef: (o.procCoef ?? 1) * Math.sqrt(bundled), crit: o.crit,
     owner: o.owner || 'player', onGround: o.onGround, hitsEnemies: o.hitsEnemies !== false, trail: o.trail,
     status: o.status, attacker: o.attacker || null, color: o.color ?? 0xffffff, key, geo: shape, modelName: model, scl, quat: new THREE.Quaternion(),
-    rotY: 0, round: shape === 'sphere' && !model, hit: null, age: 0, source: o.source,
+    rotY: 0, round: shape === 'sphere' && !model, hit: null, age: 0, source: o.source, quiet: o.quiet, areaCap: o.areaCap,
     model: !!model, spin: o.spin || 0, spinAxis: AXES[o.spinAxis || 'x'], spinA: Math.random() * 6,
   };
   // hard cap: past it a new shot replaces an arbitrary older one (only reached by absurd builds)
@@ -488,7 +494,7 @@ function killProjectile(i) {
 
 function projectileImpact(pr, enemy) {
   if (pr.explodeRadius > 0) {
-    explode(pr.pos, pr.explodeRadius, pr.damage, { procCoef: pr.procCoef, crit: pr.crit, color: pr.color, source: pr.source });
+    explode(pr.pos, pr.explodeRadius, pr.damage, { procCoef: pr.procCoef, crit: pr.crit, color: pr.color, source: pr.source, quiet: pr.quiet, areaCap: pr.areaCap });
     sfx('boom', 0.08);
     return true;
   }
@@ -618,7 +624,7 @@ function zoneLayers() {
 }
 
 export function spawnZone(o) {
-  const r = o.radius * (o.hostile ? 1 : areaMult());
+  const r = o.radius * (o.hostile ? 1 : Math.min(o.areaCap ?? Infinity, areaMult()));
   // zones always sit on the ground, even if triggered by a hit in mid-air
   o.pos = o.pos.clone();
   if (G.world) o.pos.y = G.world.heightAt(o.pos.x, o.pos.z);
@@ -630,12 +636,15 @@ export function spawnZone(o) {
 function drawZones() {
   zoneLayers();
   let nd = 0, nc = 0;
+  // the discs are additive and drawn on top: with dozens overlapping they used to turn the whole screen
+  // yellow, so the more zones there are, the fainter each one gets
+  const crowd = Math.min(1, 12 / Math.max(12, zones.length));
   for (const z of zones) {
     if (nd >= MAX_ZONE_DRAW) break;
     const fade = Math.max(0, Math.min(1, (z.duration - z.t) * 2));
     _zv.set(z.pos.x, z.pos.y + 0.2, z.pos.z);
     _zm.compose(_zv, _zflat, _zs.set(z.radius, z.radius, 1));
-    layerSet(zDisc, nd++, _zm, z.dcol, 0.22 * fade);
+    layerSet(zDisc, nd++, _zm, z.dcol, (z.faint ? 0.07 : 0.22) * fade * (z.faint ? 1 : 0.35 + 0.65 * crowd));
     if (z.kind === 'orbital') {
       _zm.compose(_zv.set(z.pos.x, z.pos.y + 0.2 + 60, z.pos.z), _zq.identity(), _zs.set(0.9 * z.radius, 120, 0.9 * z.radius));
       layerSet(zCol, nc++, _zm, zColColor, z.colAlpha);

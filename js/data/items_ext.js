@@ -48,14 +48,28 @@ function homers(pos, count, coef, color, target = null, shape = 'sphere') {
     spawnProjectile({ pos: _v.copy(pos).setY(pos.y + 1.2), dir: { x: Math.cos(a), y: 0.9, z: Math.sin(a) }, speed: 26, damage: D() * coef, homing: 8, target, color, size: 0.22, life: 3, procCoef: 0.3, shape });
   }
 }
+// Meteors rain down by the dozen in late runs (on-hit / on-kill items): no ground circle and no blast
+// ring any more (they flooded the screen), a small radius (area bonus capped at x1.6), and at most ~10 per
+// second — extra ones add their damage to the next meteor instead of spawning their own.
+let meteorBudget = 10, meteorT = 0, meteorPending = null;
 function meteor(pos, r, coef, color = 0xff7733) {
+  const now = G.run?.time ?? 0;
+  meteorBudget = Math.min(10, meteorBudget + (now - meteorT) * 10);
+  meteorT = now;
+  if (meteorBudget < 1) {
+    if (meteorPending) meteorPending.coef += coef;
+    return;
+  }
+  meteorBudget -= 1;
   const p = pos.clone();
   p.y = G.world.heightAt(p.x, p.z);
-  telegraph(p, r * G.player.stats.area, color, 0.55);
-  after(0.55, () => {
-    beam(p.clone().setY(p.y + 25), p, color, 0.7, 0.18);
-    explode(p, r, D() * coef, { color, procCoef: 0, big: true });
-    sfx('boom', 0.06);
+  const m = { coef };
+  meteorPending = m;
+  after(0.45, () => {
+    if (meteorPending === m) meteorPending = null;
+    beam(p.clone().setY(p.y + 25), p, color, 0.35, 0.14);
+    explode(p, r, D() * m.coef, { color, procCoef: 0, quiet: true, areaCap: 1.6 });
+    sfx('boom', 0.04);
   });
 }
 function smite(e, coef, color = 0xfff2a0) {
@@ -473,7 +487,7 @@ export const EXT_ITEMS = [
     onCast: (n) => (Math.random() < hyper(0.35, n) ? 'refund' : null),
   }, { cdr: 0.15 }),
   X('ragnarok_horn', 'Horn of Ragnarok', 'legendary', '🎺', 'Kills have a 20% chance to unleash an inferno for 600% damage.', {
-    onKill: (n, e) => { if (Math.random() < 0.2 * n) meteor(e.pos, 8, 6, 0xff4411); },
+    onKill: (n, e) => { if (Math.random() < 0.2 * n) meteor(e.pos, 6, 6, 0xff4411); },
   }),
   X('gods_eye', "God's Eye", 'legendary', '👁️', '+25% crit chance. Hits against enemies below 50% HP always crit.', {
     dmgMod: (n, e, dmg, p) => (e.hp / e.maxHp < 0.5 ? dmg * Math.max(1, p.stats.critMult * 0.5) : dmg),

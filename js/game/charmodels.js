@@ -15,8 +15,6 @@ import { buildCharacter as buildBlockCharacter, COSTUMES } from './models.js';
 import { G } from '../core/state.js';
 import { addSkinShader, createSkinFx } from './skinfx.js';
 import { KIT, makeKitModel } from './bosskit.js';
-import { addKitSkinFx, updateKitSkinFx } from './kitskinfx.js';
-import { skinStyle } from '../data/skins.js';
 
 const D = 'assets/models/game/chars/';
 // All 17 survivors are modelled for the game in Blender in one consistent style
@@ -487,10 +485,8 @@ class CharAnimator {
  * attacks and the ultimate on the upper body (the legs keep running), full-body emotes.
  */
 class KitCharAnimator {
-  constructor(anim, root = null, fx = null) {
+  constructor(anim) {
     this.k = anim.kit;
-    this.root = root;
-    this.fx = fx; // animated skin surface (kitskinfx.js)
     this.actions = anim.actions;
     this.t = 0;
     this.emoting = 0;
@@ -501,7 +497,6 @@ class KitCharAnimator {
   }
   update(dt, state, runSpeed = 1) {
     this.t += dt;
-    if (this.fx && this.root) updateKitSkinFx(this.fx, dt, this.root);
     if (this.emoting > 0) {
       this.emoting -= dt;
       if (state !== 'idle') this.emoting = 0; // moving cancels the emote
@@ -594,9 +589,8 @@ function buildKitCharacter(id, costume) {
     }
   });
   const R = m.rig;
-  // the skin's animated surface (flowing lava, glittering ice, gold shine, …)
-  const fx = addKitSkinFx(m.group, skinStyle(id, costume || 0), def?.height || 2.2);
-  const anim = new KitCharAnimator(m.anim, m.group, fx);
+  // (the skins' animated surfaces — flowing lava, sparkle, stars, neon, ghost — are the kit's own shaders)
+  const anim = new KitCharAnimator(m.anim);
   const dummy = () => new THREE.Object3D();
   const muzzle = R.j.mzR || R.j.mz || R.j.mzB || R.j.tipW || R.j.hdR || null;
   const muzzleL = R.j.mzL || R.j.hdL || null;

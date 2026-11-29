@@ -261,16 +261,16 @@ export const WEAPONS = {
       ts.forEach((e, i) => {
         const at = e.pos.clone();
         const from = at.clone().add(V().set((Math.random() - 0.5) * 8, 22, (Math.random() - 0.5) * 8));
-        const r = 3.2 * p.stats.area;
-        telegraph(at.clone().setY(at.y + 0.05), r, 0xffd27a, 0.45);
+        // small blasts (area bonus capped at x1.6; explode / spawnZone apply it — it used to be applied twice),
+        // no ground circle or blast ring, and the burning ground is only a faint glow
+        const r = 3.2;
         spawnProjectile({
           pos: from, vel: at.clone().sub(from).normalize().multiplyScalar(48), size: 0.55, color: 0xfff2b0, shape: 'sphere',
-          trail: 0xffe08a, damage: p.stats.damage * 2.5, explodeRadius: r, procCoef: 0.6, hitsEnemies: false, life: 3,
+          trail: 0xffe08a, damage: p.stats.damage * 2.5, explodeRadius: r, procCoef: 0.6, hitsEnemies: false, life: 3, quiet: true, areaCap: 1.6,
           onGround: (g) => {
-            ring(g, r * 1.3, 0xffe08a, 0.45);
-            particles(g, 0xfff2b0, 14, 7, 0.5, 0.25);
+            particles(g, 0xfff2b0, 6, 5, 0.4, 0.25);
             spawnZone({
-              pos: g, radius: r, duration: 3, tick: 0.25, color: 0xffd27a, kind: 'holy',
+              pos: g, radius: r, duration: 3, tick: 0.25, color: 0xffd27a, kind: 'holy', faint: true, areaCap: 1.6,
               onTick: (z) => { for (const t of findTargets(z.pos, z.radius, 40)) dealDamage(t, p.stats.damage * 0.4, { procCoef: 0.15, canCrit: true, color: '#ffe680' }); },
             });
           },
