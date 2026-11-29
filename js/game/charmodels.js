@@ -15,6 +15,8 @@ import { buildCharacter as buildBlockCharacter, COSTUMES } from './models.js';
 import { G } from '../core/state.js';
 import { addSkinShader, createSkinFx } from './skinfx.js';
 import { KIT, makeKitModel } from './bosskit.js';
+import { addKitSkinFx, updateKitSkinFx } from './kitskinfx.js';
+import { skinStyle } from '../data/skins.js';
 
 const D = 'assets/models/game/chars/';
 // All 17 survivors are modelled for the game in Blender in one consistent style
@@ -485,8 +487,10 @@ class CharAnimator {
  * attacks and the ultimate on the upper body (the legs keep running), full-body emotes.
  */
 class KitCharAnimator {
-  constructor(anim) {
+  constructor(anim, root = null, fx = null) {
     this.k = anim.kit;
+    this.root = root;
+    this.fx = fx; // animated skin surface (kitskinfx.js)
     this.actions = anim.actions;
     this.t = 0;
     this.emoting = 0;
@@ -497,6 +501,7 @@ class KitCharAnimator {
   }
   update(dt, state, runSpeed = 1) {
     this.t += dt;
+    if (this.fx && this.root) updateKitSkinFx(this.fx, dt, this.root);
     if (this.emoting > 0) {
       this.emoting -= dt;
       if (state !== 'idle') this.emoting = 0; // moving cancels the emote
@@ -537,14 +542,61 @@ class KitCharAnimator {
   }
 }
 
+// The BossKit viewer lights its models with an environment map (a sky gradient plus two light panels in
+// the skin theme's colours, PMREM-filtered): that is what makes gold, diamond, ice, clearcoat and metal
+// shine and lets highlights glide over the surface as the survivor moves. The game world has no
+// environment map, so survivors get the viewer's one on their own materials (nothing else changes).
+const kitEnvs = new Map();
+function kitEnvMap(theme) {
+  const THEMES = KIT._.THEMES;
+  const th = THEMES[theme] || THEMES.studio || THEMES.meadows;
+  if (!G.renderer || !th) return null;
+  if (kitEnvs.has(th)) return kitEnvs.get(th);
+  const es = new THREE.Scene();
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { a: { value: new THREE.Color(th.top) }, b: { value: new THREE.Color(th.bot) } },
+    vertexShader: 'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform vec3 a;uniform vec3 b;varying vec3 vp;void main(){float h=clamp(vp.y*1.4+.25,0.,1.);gl_FragColor=vec4(mix(b,a,pow(h,.8)),1.);}',
+  }));
+  es.add(sky);
+  const pan = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+  pan.position.set(60, 90, 80);
+  pan.lookAt(0, 0, 0);
+  es.add(pan);
+  const pan2 = new THREE.Mesh(new THREE.PlaneGeometry(40, 60), new THREE.MeshBasicMaterial({ color: th.rim, side: THREE.DoubleSide }));
+  pan2.position.set(-80, 40, -90);
+  pan2.lookAt(0, 0, 0);
+  es.add(pan2);
+  const pm = new THREE.PMREMGenerator(G.renderer);
+  const tex = pm.fromScene(es, 0.03).texture;
+  pm.dispose();
+  es.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  kitEnvs.set(th, tex);
+  return tex;
+}
+
 function buildKitCharacter(id, costume) {
   const def = CHAR_MODELS[id];
   // effects of the survivor's own clips only for the ultimate and the emote (not every shot)
   const m = makeKitModel('c_' + id, { skin: costume || 0, shadows: true, events: (clip) => clip === 'ult' || clip === 'emote' });
   m.inner.scale.setScalar((def?.height || 2.2) / m.h0);
-  m.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const env = kitEnvMap(m.boss?.theme);
+  m.group.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    for (const mt of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!env || !mt?.isMeshStandardMaterial || mt.userData.kitEnv) continue;
+      mt.userData.kitEnv = true;
+      mt.envMap = env;
+      mt.envMapIntensity = (mt.envMapIntensity ?? 1) * 0.75; // the viewer's scene.environmentIntensity
+      mt.needsUpdate = true;
+    }
+  });
   const R = m.rig;
-  const anim = new KitCharAnimator(m.anim);
+  // the skin's animated surface (flowing lava, glittering ice, gold shine, …)
+  const fx = addKitSkinFx(m.group, skinStyle(id, costume || 0), def?.height || 2.2);
+  const anim = new KitCharAnimator(m.anim, m.group, fx);
   const dummy = () => new THREE.Object3D();
   const muzzle = R.j.mzR || R.j.mz || R.j.mzB || R.j.tipW || R.j.hdR || null;
   const muzzleL = R.j.mzL || R.j.hdL || null;

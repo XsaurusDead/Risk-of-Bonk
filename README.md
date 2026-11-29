@@ -468,6 +468,22 @@ orbiting orbs, crown, hologram rings, flowers, wisps), aura particles, outline a
 
 The skin names, swatches and descriptions in the menus come from `js/data/skins.js`.
 
+**Animated skin surfaces** (`js/game/kitskinfx.js`): every skin's surface is alive, as its description says — a shader
+layer on the survivor's own materials, running seamlessly over all body parts and following every animation:
+
+| Style | Surface animation |
+|---|---|
+| Inferno | bright waves of lava flow through the cracks, turning yellow-hot at their crest |
+| Void | the starry skin shimmers like a nebula, with twinkling stars |
+| Frost | ice glitter: points flash up all over the frosted surface, cold rim |
+| Gold | a shine sweeps up the body every few seconds, plus sparkles |
+| Neon | scan pulses run up through the circuit lines, with a faint flicker |
+| Spectral | the ghost body shimmers in waves (transparency and glow), cold rim |
+| Bloom / Rival | a soft pastel / a pulsing red rim |
+
+Survivors are also lit like in the BossKit viewer: an environment map (sky gradient + two light panels in the skin
+theme's colours) on their materials makes gold, diamond, ice, clearcoat and metal reflect and glint as they move.
+
 The older skin system (`js/game/skinfx.js`, used only with the Blender fallback models) had these five:
 
 | Skin (level) | Surface | Aura, steps and attacks | Attachment | Emote |
