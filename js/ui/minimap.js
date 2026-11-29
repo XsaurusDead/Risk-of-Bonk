@@ -1,11 +1,47 @@
 // Minimap (rotates with the camera) and a full-screen map (M / tap).
 // Shows terrain, the portal and every goodie: chests by tier, shrines, Moai,
-// jump pads and caves, plus your co-op teammates. Enemies are deliberately not shown.
+// jump pads and caves, dropped items (rarity colours) and power-ups, plus your co-op teammates.
+// Enemies are deliberately not shown.
 import { G } from '../core/state.js';
 import { Input } from '../core/input.js';
 import { SIZE } from '../game/world.js';
 import { MAP_ICONS, iconImage, icon } from '../data/icons.js';
 import { CHARACTERS } from '../data/characters.js';
+import { ITEMS } from '../data/items.js';
+import { RARITY } from '../core/util.js';
+import { itemsOnGround, powerupsOnGround, POWERUPS } from '../game/pickups.js';
+
+/** Loot lying around: items as diamonds in their rarity colour, power-ups as dots (the rare item magnet in rainbow). */
+function drawLoot(ctx, toXY, size, time) {
+  for (const it of itemsOnGround()) {
+    const xy = toXY(it.pos.x, it.pos.z);
+    if (!xy) continue;
+    const [x, y] = xy;
+    ctx.beginPath();
+    ctx.moveTo(x, y - size);
+    ctx.lineTo(x + size * 0.8, y);
+    ctx.lineTo(x, y + size);
+    ctx.lineTo(x - size * 0.8, y);
+    ctx.closePath();
+    ctx.fillStyle = RARITY[ITEMS[it.id]?.rarity]?.color || '#fff';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#000';
+    ctx.stroke();
+  }
+  for (const pw of powerupsOnGround()) {
+    const xy = toXY(pw.pos.x, pw.pos.z);
+    if (!xy) continue;
+    const P = POWERUPS[pw.type];
+    ctx.beginPath();
+    ctx.arc(xy[0], xy[1], size * 0.8, 0, Math.PI * 2);
+    ctx.fillStyle = P?.rainbow ? `hsl(${(time * 120) % 360}, 100%, 60%)` : P?.css || '#fff';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#000';
+    ctx.stroke();
+  }
+}
 
 /** Co-op teammates (seen ones): a dot in their survivor's colour with their initial; a grey ✖ when down. */
 function teammates() {
@@ -180,6 +216,12 @@ export const Minimap = {
       }
       drawIcon(ctx, mk.m, c + px, c + py, ICON_PX);
     }
+    // dropped items and power-ups in view
+    drawLoot(ctx, (x, z) => {
+      const dx = x - p.pos.x, dz = z - p.pos.z;
+      const px = (dx * cs - dz * sn) * scale, py = (dx * sn + dz * cs) * scale;
+      return Math.max(Math.abs(px), Math.abs(py)) > c - 8 ? null : [c + px, c + py];
+    }, 6, G.realTime || 0);
     // co-op teammates (off-map ones stick to the edge, like the portal)
     for (const r of teammates()) {
       const dx = r.pos.x - p.pos.x, dz = r.pos.z - p.pos.z;
@@ -230,6 +272,7 @@ export const Minimap = {
     for (const mk of this.markers()) {
       drawIcon(ctx, mk.m, (mk.x + SIZE / 2) * k, (mk.z + SIZE / 2) * k, ICON_PX_BIG);
     }
+    drawLoot(ctx, (x, z) => [(x + SIZE / 2) * k, (z + SIZE / 2) * k], 7, G.realTime || 0);
     for (const r of teammates()) drawMate(ctx, r, (r.pos.x + SIZE / 2) * k, (r.pos.z + SIZE / 2) * k, 10);
     const p = G.player;
     if (p) {

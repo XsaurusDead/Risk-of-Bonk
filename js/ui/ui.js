@@ -173,6 +173,13 @@ export const UI = {
       Game.startRun(id);
     });
     $('#btn-menu').addEventListener('click', () => Game.quitToMenu());
+    // co-op, after the run: pick another survivor (the room's lobby shows it; the host starts from there or here)
+    $('#btn-coop-char').addEventListener('click', () => {
+      if (!Coop.afterRun) return;
+      sfx('ui');
+      this.coopPick = true;
+      this.showScreen('select');
+    });
     $$('.tab').forEach((t) =>
       t.addEventListener('click', () => {
         $$('.tab').forEach((x) => x.classList.toggle('active', x === t));
@@ -348,7 +355,8 @@ export const UI = {
       this.coopPick = false;
       return this.showScreen('coop');
     }
-    // leaving the lobby screen leaves the room
+    // leaving the lobby screen leaves the room (after a co-op run: back to the menu, the old run is cleaned up)
+    if (this.screen === 'coop' && Coop.afterRun) return Game.quitToMenu();
     if (this.screen === 'coop' && Coop.lobbyOpen && !Coop.active) Coop.leaveLobby();
     if (target === '__prev') {
       if (G.mode === 'paused') return this.showScreen('pause');
@@ -1097,6 +1105,7 @@ export const UI = {
     const img = '<img class="pxi" src="assets/textures/raven-fantasy/fa1164.png" alt="">';
     const team = Coop.afterRun && Net.active;
     b.disabled = team && !Net.isHost;
+    $('#btn-coop-char')?.classList.toggle('hidden', !team);
     b.innerHTML = !team ? `${img} Try Again` : Net.isHost ? `${img} New co-op run (${Net.count()} player${Net.count() > 1 ? 's' : ''})` : 'Waiting for the host to start a new run…';
   },
   showGameOver(s) {

@@ -14,7 +14,7 @@ import { buildVoxModel, setVoxAnim, updateVox, hasVoxAnim, voxAnimLength, VOX_FA
 import { dropCoins, dropXp, dropHeal, dropItem, rollItem, rollRarity, dropPowerup, enemyTimeScale } from './pickups.js';
 
 // power-up drop chances per kill (elites x8, champions/bosses always drop one)
-const POWERUP_DROP = { magnet: 0.0008, slowmo: 0.0005 };
+const POWERUP_DROP = { magnet: 0.0008, slowmo: 0.0005, itemmagnet: 0.0001 }; // item magnet: 0.01% (elites x3, bosses 2%)
 export const COIN_DROP_CHANCE = 0.3; // (was 0.25; co-op: x1.2)
 import { attachGlyph } from './glyphs.js';
 
@@ -264,6 +264,7 @@ export function killEnemy(e, o = {}) {
     // power-ups
     // (very rare: 0.08% magnet / 0.05% time warp per kill, elites x3; bosses always, mini-bosses 30%)
     const up = e.isBoss || e.champion ? 1 : e.elite ? 3 : 1;
+    if (Math.random() < (e.isBoss ? 0.02 : POWERUP_DROP.itemmagnet * up)) dropPowerup(e.pos.clone().setY(e.pos.y + 1.8), 'itemmagnet');
     if (e.isBoss || (e.champion && Math.random() < 0.3)) dropPowerup(e.pos.clone().setY(e.pos.y + 1.5), Math.random() < 0.6 ? 'magnet' : 'slowmo');
     else if (Math.random() < POWERUP_DROP.magnet * up) dropPowerup(e.pos.clone().setY(e.pos.y + 1.2), 'magnet');
     else if (Math.random() < POWERUP_DROP.slowmo * up) dropPowerup(e.pos.clone().setY(e.pos.y + 1.2), 'slowmo');

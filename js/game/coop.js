@@ -35,6 +35,8 @@ const SNAP_DT = 0.125, STATE_DT = 0.1, KEY_DT = 2;
 /** Reviving a teammate: stand at their body and hold interact this long. */
 export const REVIVE_TIME = 1.5;
 const REVIVE_RANGE = 3.2;
+/** Co-op: seconds of invulnerability after closing a menu (the world kept running meanwhile). */
+const MENU_IFRAMES = 1.5;
 const _v = new THREE.Vector3();
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -534,21 +536,42 @@ export const Coop = {
       this.checkAllDead(dt);
     } else this.dropStale();
     this.updateRevive(dt);
+    // back from a menu (level-up, chest, Moai, pause): a moment of safety so the crowd that gathered
+    // meanwhile can't land fifteen hits at once
+    if (G.mode === 'playing' && this.inMenu && G.player && !G.player.dead) {
+      this.inMenu = false;
+      G.player.invulnT = Math.max(G.player.invulnT, MENU_IFRAMES);
+    }
     this.spectate();
     G.ui?.updateParty?.(this);
   },
 
-  /** Run the shared world while a menu is open (level-up, chest, pause): no input reaches the player. */
+  /**
+   * Run the shared world while a menu is open (level-up, chest, pause): no input reaches the player,
+   * and the survivor is held exactly where they were — speed and bunny-hop momentum included — so
+   * closing the menu carries on mid-hop. Their weapons keep firing.
+   */
   menuUpdate(dt) {
     const saved = [Input.move, Input.look, Input.pressed, Input.held];
     Input.move = { x: 0, y: 0 };
     Input.look = { x: 0, y: 0 };
     Input.pressed = {};
     Input.held = {};
+    const p = G.player;
+    const hold = p && !p.dead ? { pos: p.pos.clone(), vel: p.vel.clone(), grounded: p.grounded, bhop: p.bhop, hops: p.hops, yaw: p.camYaw } : null;
+    this.inMenu = true;
     try {
       G.game.update(dt);
     } finally {
       [Input.move, Input.look, Input.pressed, Input.held] = saved;
+      if (hold && !p.dead) {
+        p.pos.copy(hold.pos);
+        p.vel.copy(hold.vel);
+        p.grounded = hold.grounded;
+        p.bhop = hold.bhop;
+        p.hops = hold.hops;
+        p.camYaw = hold.yaw;
+      }
     }
   },
 

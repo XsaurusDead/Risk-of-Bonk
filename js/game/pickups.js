@@ -77,11 +77,22 @@ export function clearPickups() {
 
 // ---------------- power-ups (temporary buffs dropped by enemies) ----------------
 // magnet: every coin and XP orb on the map flies to you; slowmo: enemies, their shots
-// and their attacks move in slow motion (the clock, spawns and you stay at full speed)
+// and their attacks move in slow motion (the clock, spawns and you stay at full speed);
+// itemmagnet (extremely rare, rainbow): every item lying on the map flies to you
 export const POWERUPS = {
   magnet: { name: 'Magnet', icon: 117, color: 0xff5566, css: '#ff6677', dur: 15, desc: 'All gold & XP fly to you' },
   slowmo: { name: 'Time Warp', icon: 1089, color: 0x66ccff, css: '#7fd6ff', dur: 15, desc: 'Enemies in slow motion' },
+  itemmagnet: { name: 'Item Magnet', icon: 1344, color: 0xff66ff, css: '#ff8cff', dur: 20, desc: 'Every item on the map flies to you', rainbow: true },
 };
+const _col = new THREE.Color();
+/** Power-ups lying on the ground (for the minimap). */
+export function powerupsOnGround() {
+  return powers;
+}
+/** Items lying on the ground (for the minimap). */
+export function itemsOnGround() {
+  return items;
+}
 export const SLOWMO_FACTOR = 0.35;
 let powers = [];
 
@@ -99,10 +110,21 @@ export function dropPowerup(pos, type) {
   const ringM = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.06, 6, 32), new THREE.MeshBasicMaterial({ color: P.color, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
   ringM.rotation.x = Math.PI / 2;
   group.add(halo, icon, ringM);
+  let ring2 = null, beamR = null;
+  if (P.rainbow) {
+    // the item magnet: bigger, with a second ring and a light beam, all cycling through the rainbow
+    icon.scale.setScalar(1.6);
+    ringM.scale.setScalar(1.3);
+    ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.1, 6, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    ring2.rotation.x = Math.PI / 2;
+    beamR = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
+    beamR.position.y = 7;
+    group.add(ring2, beamR);
+  }
   group.position.copy(pos);
   G.scene.add(group);
   const a = Math.random() * Math.PI * 2;
-  powers.push({ type, group, icon, halo, ring: ringM, pos: group.position, vel: new THREE.Vector3(Math.cos(a) * 2, 8, Math.sin(a) * 2), age: 0, grounded: false });
+  powers.push({ type, group, icon, halo, ring: ringM, ring2, beam: beamR, pos: group.position, vel: new THREE.Vector3(Math.cos(a) * 2, 8, Math.sin(a) * 2), age: 0, grounded: false });
 }
 
 const powerTex = {};
@@ -129,9 +151,13 @@ export function activatePower(type, dur) {
     c.magnet = true;
     c.age = Math.max(c.age, 0.5);
   }
+  if (type === 'itemmagnet') track('itemMagnets');
   const P = POWERUPS[type];
   sfx(type === 'slowmo' ? 'freeze' : 'item');
-  if (G.player) {
+  if (G.player && P.rainbow) {
+    for (let k = 0; k < 6; k++) particles(G.player.pos, _col.setHSL(k / 6, 1, 0.6).getHex(), 10, 7, 0.9, 0.4);
+    floatText(G.player.pos.clone().setY(G.player.pos.y + 2.6), P.name.toUpperCase() + '!', P.css, true);
+  } else if (G.player) {
     particles(G.player.pos, P.color, 30, 7, 0.8, 0.4);
     floatText(G.player.pos.clone().setY(G.player.pos.y + 2.6), P.name.toUpperCase() + '!', P.css, true);
   }
@@ -164,6 +190,25 @@ function updatePowers(dt) {
     pw.halo.material.opacity = 0.7 + Math.sin(pw.age * 5) * 0.25;
     pw.ring.rotation.z += dt * 2;
     pw.ring.position.y = -0.6 + Math.sin(pw.age * 2) * 0.1;
+    if (POWERUPS[pw.type].rainbow) {
+      // rainbow: halo, ring and a second ring cycle through the hues; sparkles in every colour
+      const h = (pw.age * 0.35) % 1;
+      pw.halo.material.color.setHSL(h, 1, 0.5);
+      if (pw.beam) pw.beam.material.color.setHSL((h + 0.15) % 1, 1, 0.5);
+      pw.ring.material.color.setHSL((h + 0.5) % 1, 1, 0.6);
+      pw.icon.material.color.setHSL(h, 0.6, 0.85);
+      if (pw.ring2) {
+        pw.ring2.rotation.z -= dt * 3;
+        pw.ring2.material.color.setHSL((h + 0.25) % 1, 1, 0.6);
+        pw.ring2.position.y = -0.2 + Math.sin(pw.age * 2.6) * 0.15;
+      }
+      pw.halo.scale.setScalar(4 + Math.sin(pw.age * 4) * 0.5);
+      pw.sparkT = (pw.sparkT || 0) - dt;
+      if (pw.grounded && pw.sparkT <= 0) {
+        pw.sparkT = 0.12;
+        particles(pw.pos, _col.setHSL(Math.random(), 1, 0.6).getHex(), 2, 2.5, 0.7, 0.2, -2);
+      }
+    }
     // despawn after a minute (blink for the last 5 s)
     if (pw.age > 55) pw.group.visible = Math.sin(pw.age * 20) > 0;
     const range = Math.max(2.4, Math.min(p ? p.stats.pickup : 3, 6));
@@ -378,6 +423,7 @@ export function updatePickups(dt) {
   if (coinSfx) sfx('coin', 0.06);
   if (xpSfx) sfx('xp', 0.05);
 
+  const itemPull = G.run?.powers?.itemmagnet > 0;
   for (let i = items.length - 1; i >= 0; i--) {
     const it = items[i];
     it.age += dt;
@@ -401,6 +447,15 @@ export function updatePickups(dt) {
           it.vel.z *= 0.5;
         } else it.grounded = true;
       }
+    }
+    if (itemPull && it.age > 0.6 && !p.dead) {
+      // item magnet: fly to the player (speeding up), straight through anything
+      it.pull = Math.min(60, (it.pull || 12) + dt * 40);
+      _v.set(p.pos.x - it.pos.x, p.pos.y + 1 - it.pos.y, p.pos.z - it.pos.z);
+      const d = _v.length();
+      if (d > 0.01) it.pos.addScaledVector(_v, Math.min(1, (it.pull * dt) / d));
+      it.grounded = true;
+      it.vel.set(0, 0, 0);
     }
     it.orb.position.y = it.grounded ? 0.1 + Math.sin(it.age * 3) * 0.18 : 0;
     it.shell.position.y = it.orb.position.y;

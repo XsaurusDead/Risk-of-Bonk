@@ -60,6 +60,10 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
   they're down; off-map teammates stick to the edge.
 - **Play again together:** after a co-op run the room stays open — the host's **New co-op run** on the game-over
   screen pulls every teammate straight into a fresh run (teammates see "Waiting for the host…"; Main Menu leaves).
+  Everyone can **Change survivor** there first (it opens the room's lobby; the host can start from either screen).
+- **Menus in co-op:** while a level-up / chest / Moai / pause menu is open your survivor is held exactly where they
+  were — speed and bunny-hop momentum included — so you carry on mid-hop, and closing it gives **1.5 s of
+  invulnerability** so the crowd that gathered can't land a dozen hits at once.
 - The Red Market is closed in co-op; co-op runs can't be resumed and go on the co-op board, not the solo one.
 - Networking: Supabase Realtime broadcast channels (`js/core/net.js`, same project as the online leaderboard, no game
   server); the game side is `js/game/coop.js` (host snapshots of all enemies ~8×/s, player states 10×/s, damage
@@ -106,6 +110,10 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
 - **Power-ups (very rare enemy drops: 0.08% Magnet / 0.05% Time Warp per kill, elites ×3, mini-bosses 30%, bosses always):** **Magnet** — 15 s of pulling all gold and XP from the entire map (everything on the map starts flying at you the moment you pick it up and arrives within ~1.5 s);
   **Time Warp** — 15 s of slow motion for enemies, their shots and their attacks (35% speed). The stage clock, spawns, you and your
   burns/poisons keep running at full speed. Active power-ups show as chips with a countdown under the objective.
+  **Item Magnet** (extremely rare: 0.01% per kill, elites ×3, bosses 2%) — lies on the ground in a cycling rainbow
+  (halo, two rings, a light beam, sparkles) and for 20 s pulls **every item lying on the map** to you (solo and co-op).
+- **Minimap loot:** items lying on the ground show on the minimap and the big map as diamonds in their rarity colour,
+  power-ups as dots (the Item Magnet in rainbow).
 - **Level up:** a full-screen card pick: rotating light rays and animated golden rune pillars around a LEVEL UP! title with your level medallion (plus how many level-ups are still waiting, and a GOLDEN PILLAR note for legendary-only picks). Three tall cards fly in one after another: type ribbon (Tome / Weapon / New Weapon), rarity, the icon in a glowing medallion (spinning rays from Epic up), name, a level badge (Lv 3 → 4, or the free slot a new one takes) and the effect; Legendary cards get a shimmering animated border and drifting sparks. Below, YOUR BUILD shows every weapon and tome with its level — hovering a card lights up the slot it would upgrade. Keys 1-3, click or tap.
 - **Minimap:** top right, square (220 px, ~240 m across), rotates with your camera and shows the portal (and the red portal), all chests by tier, shrines, pillars, Moai, jump pads and caves (no enemies). Click it or press **M** for the full map. Under it, the **last 8 items you picked up** (newest first, stack counts, the newest pops in); every item is listed in the pause menu.
 
