@@ -882,12 +882,16 @@ export const Coop = {
       this.revive = null;
       return;
     }
-    if (!this.revive || this.revive.r !== r) this.revive = { r, t: 0 };
+    // progress in real seconds (the game clock can be slowed: low frame rates, time warp)
+    const now = performance.now();
+    if (!this.revive || this.revive.r !== r) this.revive = { r, t: 0, last: now };
+    const rdt = Math.min(0.25, (now - this.revive.last) / 1000);
+    this.revive.last = now;
     if (!Input.held.interact) {
-      this.revive.t = Math.max(0, this.revive.t - dt * 2);
+      this.revive.t = Math.max(0, this.revive.t - rdt * 2);
       return;
     }
-    this.revive.t += dt;
+    this.revive.t += rdt;
     if (this.revive.t < REVIVE_TIME) return;
     Net.send('revive', {}, r.id);
     r.dead = false; // until their next state message says so

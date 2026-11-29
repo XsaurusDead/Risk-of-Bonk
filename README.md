@@ -54,7 +54,12 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
 - A Shrine of Combat spawns its challengers in the shared world and rewards whoever used it; a Shrine of the Boss
   doubles the host's portal bosses.
 - **No pauses:** level-ups, chests and the pause menu don't stop the shared world (you can't be hurt while a menu is
-  open). If you go down you watch a teammate and come back on the next stage; the run ends when everyone is down.
+  open). If you go down you watch a teammate and come back on the next stage — or a teammate **revives** you: stand at
+  your body and **hold E** for 1.5 s (you get up with half HP and 3 s of safety). The run ends when everyone is down.
+- **Teammates on the minimap** (and the big map): a dot in their survivor's colour with their initial, a grey ✖ when
+  they're down; off-map teammates stick to the edge.
+- **Play again together:** after a co-op run the room stays open — the host's **New co-op run** on the game-over
+  screen pulls every teammate straight into a fresh run (teammates see "Waiting for the host…"; Main Menu leaves).
 - The Red Market is closed in co-op; co-op runs can't be resumed and go on the co-op board, not the solo one.
 - Networking: Supabase Realtime broadcast channels (`js/core/net.js`, same project as the online leaderboard, no game
   server); the game side is `js/game/coop.js` (host snapshots of all enemies ~8×/s, player states 10×/s, damage
