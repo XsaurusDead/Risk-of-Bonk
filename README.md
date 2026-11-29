@@ -393,6 +393,11 @@ is drawn instanced (one draw call per kind instead of one per object):
 - Big crowds (220+ enemies): enemies more than 45 m away think and move every second frame, and BossKit animation
   LOD distances shrink with the crowd (enemies behind the camera animate every 4th frame).
 - Water waves are computed in the vertex shader (were 20 CPU rebuilds of the water mesh per second).
+- **Screen shake only for big moments** (`shake(amount, kind)` in `js/game/fx.js`): boss / champion spawns, final
+  form, boss kills and the overtime stages always shake; a really heavy hit (huge ultimates, a hit taking 30%+ of your
+  HP, a boss slam near you, Phoenix rebirth) shakes softly at most once every 5 s; everything else (abilities, normal
+  enemy attacks and their animations, wave spawns) no longer shakes. Big explosions no longer freeze the game for a
+  moment (hit-stop) — that only happens on boss kills and heavy hits on you. Settings › Screen shake still turns it off.
 - Shaders for every projectile / effect / zone are compiled while the stage loads, and BossKit bosses upload their
   (now shared) textures while they are prebuilt, so nothing hitches the first time it appears.
 - Adaptive resolution: if the frame rate stays under ~40 FPS, the game renders at a lower resolution (in steps, down

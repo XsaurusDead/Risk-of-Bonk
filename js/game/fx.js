@@ -270,9 +270,23 @@ export function updateBlobShadows() {
   blobs.instanceMatrix.needsUpdate = true;
 }
 
-export function shake(amount) {
-  if (G.save?.settings.screenShake === false) return;
-  G.shake = Math.min(1.5, G.shake + amount);
+/**
+ * Screen shake is kept for big moments only (it was firing on almost every attack in big fights):
+ *   'boss'  - boss / champion spawns, final form, boss kills, overtime stages: always
+ *   'heavy' - a really heavy hit (huge ultimates, a hit taking 30%+ of your HP, boss slams):
+ *             at most once every 5 s, and softer
+ * Calls without a kind do nothing.
+ */
+let lastHeavy = -99;
+export function shake(amount, kind = null) {
+  if (!kind || G.save?.settings.screenShake === false) return;
+  if (kind === 'heavy') {
+    const now = performance.now() / 1000;
+    if (now - lastHeavy < 5) return;
+    lastHeavy = now;
+    amount = Math.min(0.6, amount);
+  }
+  G.shake = Math.min(1.5, Math.max(G.shake, amount));
 }
 
 export function updateFx(dt) {

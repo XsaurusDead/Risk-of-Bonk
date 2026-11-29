@@ -850,7 +850,8 @@ function makeKitModel(id, opts) {
     var p = at(o).clone();
     if (type === 'shock') api.shock(p, o);
     else if (type === 'burst') api.burst(p, o);
-    else if (type === 'shake') { if (!opts.noShake) camShake(Math.min(0.5, (o.a || 0.2) * 1.2)); }
+    // animation shakes: bosses only, as a rate-limited heavy hit (hundreds of normal enemies attacking used to shake nonstop)
+    else if (type === 'shake') { if (opts.boss && !opts.noShake) camShake(Math.min(0.5, (o.a || 0.2) * 1.2), 'heavy'); }
     else if (type === 'roar') {
       var c = o.color || theme.acc;
       [0, 0.18, 0.36].forEach(function (dl, i) { setTimeout(function () { api.shock(p, { color: c, r: 1.4 + i * 0.5 }); }, dl * 1000); });

@@ -455,7 +455,7 @@ export class Player {
     this.sqv -= 2;
     if (G.ui) G.ui.hurt(total / this.stats.maxHp);
     sfx('hurt', 0.12);
-    shake(Math.min(0.4, (total / this.stats.maxHp) * 2));
+    if (total >= this.stats.maxHp * 0.3) shake(0.4, 'heavy'); // only a really heavy hit shakes the screen
     const st = o.status;
     if (st) {
       if (st.slow) this.slowT = Math.max(this.slowT, 1.5);
@@ -527,7 +527,6 @@ export class Player {
     ring(this.pos, 4, 0xffaa33, 0.8);
     glyphRing(this.pos, 8, 3.2, 'A', 29, { height: 3.4, life: REVIVE_TIME + 0.3, rise: 0.6, stagger: 0.04 });
     floatText(this.pos.clone().setY(this.pos.y + 2.4), 'PHOENIX!', '#ff9a2e', true);
-    shake(0.4);
     sfx('legendary');
   }
 
@@ -542,7 +541,7 @@ export class Player {
     particles(this.pos.clone().setY(this.pos.y + 1.5), 0xffd060, 70, 12, 1.2, 0.7);
     ring(this.pos, 12, 0xff7a1a, 1);
     floatText(this.pos.clone().setY(this.pos.y + 2.6), 'REBORN!', '#ffb22e', true);
-    shake(0.8);
+    shake(0.8, 'heavy');
     sfx('levelup');
   }
 

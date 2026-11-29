@@ -88,7 +88,7 @@ for (const id of KIT_IDS) {
 const ELITE_AFFIX = { blazing: 'blazing', glacial: 'glacial', overloading: 'overload', vampiric: 'vampiric' };
 const kitOpts = (def, o = {}) => ({
   bake: !!def.bake, detail: def.detail, shadows: !def.bake, quality: G.quality,
-  elite: !!o.elite, affix: o.elite ? ELITE_AFFIX[o.elite] : undefined,
+  elite: !!o.elite, affix: o.elite ? ELITE_AFFIX[o.elite] : undefined, boss: !!def.boss,
 });
 
 const templates = {};

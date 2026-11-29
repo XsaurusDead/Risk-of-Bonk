@@ -900,7 +900,6 @@ function runAI(e, dt, p) {
             ring(c, e.def.slamRadius, 0xffaa66, 0.3);
             particles(c, 0x998877, 14, 6, 0.5, 0.5);
             if (p.pos.distanceTo(c) < e.def.slamRadius + 0.5) damagePlayer(e.dmg, e, enemyStatus(e));
-            shake(0.15);
             sfx('boom', 0.1);
           } else hitPlayerMelee(e, p, range + 0.6);
           e.state = 'recover';
@@ -1077,7 +1076,7 @@ function bossAI(e, dt, p, dist, dx, dz) {
     e.speed *= 1.3;
     floatText(e.pos.clone().setY(e.pos.y + e.height), 'FINAL FORM', '#ffd27a', true);
     ring(e.pos, 20, 0xffd27a, 1);
-    shake(0.8);
+    shake(0.8, 'boss');
     sfx('roar');
     e.atkCd = 0;
     e.patternQueue = ['summon'];
@@ -1188,7 +1187,7 @@ function runPattern(e, dt, p, dist) {
         e.landT = 0.55; // landing animation (e.g. the King Slime's splash)
         ring(e.pos, e.slamR, 0xffaa66, 0.5);
         particles(e.pos, 0x998877, 40, 12, 0.8, 0.7);
-        shake(0.6);
+        if (e.isBoss && G.player && G.player.pos.distanceTo(e.pos) < e.slamR + 12) shake(0.6, 'heavy');
         sfx('bigboom');
         if (Math.hypot(p.pos.x - e.pos.x, p.pos.z - e.pos.z) < e.slamR && p.pos.y - e.pos.y < 3) {
           damagePlayer(e.dmg * 1.6, e, enemyStatus(e));
@@ -1206,7 +1205,6 @@ function runPattern(e, dt, p, dist) {
         const at = e.swipeAt;
         particles(at, def.projColor, 26, 10, 0.5, 0.5);
         ring(at, 6, def.projColor, 0.35);
-        shake(0.35);
         sfx('swing');
         sfx('boom', 0.5);
         if (Math.hypot(p.pos.x - at.x, p.pos.z - at.z) < 6.4 && Math.abs(p.pos.y - at.y) < 3.5) {
@@ -1290,7 +1288,6 @@ function runPattern(e, dt, p, dist) {
           if (Math.hypot(p.pos.x - pt.x, p.pos.z - pt.z) < 4 && p.pos.y - pt.y < 3) damagePlayer(e.dmg * 1.1, e, enemyStatus(e));
         }
         sfx('boom');
-        shake(0.25);
       }
       return e.t > 1.5;
     }

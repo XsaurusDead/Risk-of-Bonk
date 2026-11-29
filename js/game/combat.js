@@ -233,7 +233,6 @@ export function explode(pos, radius, damage, o = {}) {
     if (_v2.lengthSq() < 0.01) _v2.set(Math.random() - 0.5, 0, Math.random() - 0.5);
     dealDamage(e, damage, { ...o, dir: _v2.normalize().clone(), procCoef: o.procCoef ?? 1 });
   }
-  if (o.big && hits.length >= 3) G.hitStop = Math.max(G.hitStop || 0, 0.05);
   const col = o.color ?? 0xffaa33;
   if (o.small) {
     if (Math.random() < 0.4) particles(pos, col, 4, 4, 0.3, 0.25);

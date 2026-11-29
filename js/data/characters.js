@@ -64,7 +64,6 @@ export const CHARACTERS = {
         cast(p, aim) {
           hitscan(p.muzzle(0), aim.point, 160, p.stats.damage * 5, { pierce: true, color: 0x66ccff, width: 0.4, knockback: 6, life: 0.25, tracer: 'bolt', tracerScale: 2.5 });
           sfx('laser');
-          shake(0.15);
           p.anim('shoot');
         },
       },
@@ -120,7 +119,6 @@ export const CHARACTERS = {
           const f = moveOrAim(p).multiplyScalar(9);
           p.leap(15, f, () => {
             explode(p.pos, 7, p.stats.damage * 4.5, { stun: 1.2, knockback: 10, color: 0xffb060, big: true });
-            shake(0.5);
             sfx('boom');
           });
           sfx('jump');
@@ -148,7 +146,7 @@ export const CHARACTERS = {
             explode(c, 9, p.stats.damage * 22, { stun: 3, knockback: 18, color: 0xffcc55, big: true });
             ring(c, 14 * p.stats.area, 0xffffff, 0.6);
             p.anim('slam');
-            shake(1.2);
+            shake(1.2, 'heavy');
             sfx('bigboom');
           });
         },
@@ -211,7 +209,6 @@ export const CHARACTERS = {
               after(0.6, () => {
                 beam(pos.clone().setY(pos.y + 30), pos, 0xff7733, 0.9, 0.2);
                 explode(pos, 4.5, p.stats.damage * 3.8, { color: 0xff5522, big: true });
-                shake(0.15);
                 sfx('boom', 0.06);
               });
             });
@@ -403,7 +400,6 @@ export const CHARACTERS = {
               pos, radius: 9, duration: 3, tick: 0.15, color: 0x55ccff, kind: 'orbital',
               onTick: (z) => {
                 for (const e of findTargets(z.pos, z.radius, 60)) dealDamage(e, p.stats.damage * 2, { procCoef: 0.3, color: '#88ddff', source: 'deploy' });
-                shake(0.05);
               },
             });
           });
@@ -610,7 +606,7 @@ export const CHARACTERS = {
             explode(pos, 20, p.stats.damage * 35, { color: 0xffaa33, big: true, knockback: 20 });
             ring(pos, 30, 0xffffff, 1);
             particles(pos, 0xff7722, 80, 22, 1.5, 1.2);
-            shake(1.6);
+            shake(1.6, 'heavy');
             sfx('bigboom');
           });
         },
@@ -746,7 +742,7 @@ Object.assign(CHARACTERS, {
           explode(p.pos, 14, p.stats.damage * 15, { stun: 2, knockback: 14, color: 0xffd45a, big: true });
           ring(p.pos, 20, 0xffffff, 0.8);
           particles(p.pos, 0xffe08a, 50, 16, 1.2, 0.6);
-          shake(1);
+          shake(1, 'heavy');
           sfx('bigboom');
           p.anim('slam');
         },
@@ -769,7 +765,6 @@ Object.assign(CHARACTERS, {
       fire(p, aim) {
         hitscan(p.muzzle(0.3), aim.point, 180, p.stats.damage * 2.6, { pierce: true, color: 0xeaffc0, width: 0.1, knockback: 3, tracer: 'bullet', tracerScale: 1.5 });
         sfx('laser', 0.05);
-        shake(0.05);
         p.anim('shoot');
       },
     },
@@ -801,7 +796,6 @@ Object.assign(CHARACTERS, {
         name: 'Execution Round', icon: '🎖️', cd: 45, ult: true, desc: 'A guaranteed-critical shot that pierces everything for 4000% damage.',
         cast(p, aim) {
           hitscan(p.muzzle(0.3), aim.point, 220, p.stats.damage * 40, { pierce: true, crit: true, color: 0xff4444, width: 0.6, knockback: 12, life: 0.4, tracer: 'bullet', tracerScale: 3 });
-          shake(0.6);
           sfx('bigboom');
           p.anim('shoot');
         },
@@ -936,7 +930,6 @@ Object.assign(CHARACTERS, {
             e.vulnT = Math.max(e.vulnT, 4);
           }
           ring(p.pos, 40, 0x9ffff0, 1);
-          shake(0.4);
           sfx('freeze');
         },
       },
@@ -1003,7 +996,6 @@ Object.assign(CHARACTERS, {
               spawnProjectile({ pos, dir: d, speed: 26, damage: p.stats.damage * 5, pierce: 99, color: 0xffcc88, size: 1.1, life: 2.2, procCoef: 0.6, trail: 0xffaa66, status: { knockback: 10 } });
             });
           }
-          shake(0.5);
           sfx('roar');
         },
       },
@@ -1074,7 +1066,6 @@ Object.assign(CHARACTERS, {
               sfx('zap', 0.05);
             },
           });
-          shake(0.3);
         },
       },
     ],
@@ -1149,7 +1140,7 @@ Object.assign(CHARACTERS, {
           } else {
             floatText(p.pos.clone().setY(p.pos.y + 3), '7 7 7', '#ff4466', true);
             explode(p.pos, 15, p.stats.damage * 25, { color: 0xff4466, big: true, knockback: 15 });
-            shake(1);
+            shake(1, 'heavy');
           }
           sfx('legendary');
         },

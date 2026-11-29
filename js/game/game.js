@@ -852,7 +852,7 @@ export const Game = {
       G.ui.setBoss(run.boss);
     }
     Music.playBoss();
-    shake(0.6);
+    shake(0.6, 'boss');
     sfx('roar');
   },
 
@@ -954,7 +954,7 @@ export const Game = {
       G.ui.banner(e.def.name, e.def.title, true);
       G.ui.setBoss(e);
     }
-    shake(1);
+    shake(1, 'boss');
     sfx('roar');
   },
 
@@ -1004,7 +1004,7 @@ export const Game = {
     dropItem(e.pos.clone().setY(e.pos.y + 2), rollItem(rarity));
     if (run.loop > 0) dropItem(e.pos.clone().setY(e.pos.y + 2), rollItem(rollRarity('boss')));
     dropCoins(e.pos, e.def.coins * run.coinScale);
-    shake(1);
+    shake(1, 'boss');
     sfx('bigboom');
     if (e.def.final) {
       if (G.ui) {

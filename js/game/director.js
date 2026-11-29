@@ -102,18 +102,18 @@ export class Director {
       this.event(STAGE_TIME, 'ot', () => {
         G.ui?.banner('OVERTIME', 'The dead are coming for you — reach the portal!', true);
         sfx('roar');
-        shake(0.6);
+        shake(0.6, 'boss');
         track('overtimes');
       });
       this.event(STAGE_TIME + 60, 'ot2', () => {
         G.ui?.banner('OVERTIME II', 'They double in strength every 12 seconds', true);
         sfx('roar');
-        shake(0.8);
+        shake(0.8, 'boss');
       });
       this.event(STAGE_TIME + 180, 'ot3', () => {
         G.ui?.banner('OVERTIME III', 'RUN.', true);
         sfx('roar');
-        shake(1.2);
+        shake(1.2, 'boss');
       });
     }
 
@@ -223,7 +223,6 @@ export class Director {
             e.lastZ = e.pos.z;
             ring(e.pos, 6, 0xff3355, 0.5);
             particles(e.pos, 0xff3355, 40, 10, 0.8, 0.7);
-            shake(0.3);
             sfx('portal');
           }
         }
@@ -296,7 +295,6 @@ export class Director {
       const id = ids[d % ids.length];
       for (let i = 0; i < Math.ceil(n / dirs); i++) spawnEnemy(id, this.jitter(c, 6), { elite: Math.random() < 0.03 ? pick(Object.keys(ELITES)) : null });
     }
-    shake(0.4);
     sfx('roar');
     track('hugeWaves');
   }
@@ -321,7 +319,7 @@ export class Director {
     if (e && mini) e.displayName = mini.name;
     if (e && !extra) {
       G.ui?.setBoss(e, mini ? `Champion ${mini.name}` : `Champion ${ENEMIES[id].name}`);
-      shake(0.5);
+      shake(0.5, 'boss');
       sfx('roar');
     }
   }
