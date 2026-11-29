@@ -528,8 +528,7 @@ export const Game = {
       const s = p.stats;
       const critF = 1 + Math.min(1, s.crit) * (s.critMult - 1);
       // what your build should deal (main weapon + extra weapons + items)...
-      // (co-op: the whole team's damage counts)
-      const formula = s.damage * s.attackSpeed * critF * 4 * (1 + 0.05 * (p.itemCount || 0)) * (1 + 0.35 * ((p.weaponOrder?.length || 1) - 1)) * (1 + (s.projectiles || 0) * 0.5) * (Coop.active ? Coop.n : 1);
+      const formula = s.damage * s.attackSpeed * critF * 4 * (1 + 0.05 * (p.itemCount || 0)) * (1 + 0.35 * ((p.weaponOrder?.length || 1) - 1)) * (1 + (s.projectiles || 0) * 0.5);
       // ...and what you actually dealt recently (smoothed; capped so one big burst doesn't spike it)
       if (run.dps > 0 && run.dps !== run.lastDpsSample) {
         run.lastDpsSample = run.dps;

@@ -15,7 +15,7 @@ import { dropCoins, dropXp, dropHeal, dropItem, rollItem, rollRarity, dropPoweru
 
 // power-up drop chances per kill (elites x8, champions/bosses always drop one)
 const POWERUP_DROP = { magnet: 0.0008, slowmo: 0.0005 };
-export const COIN_DROP_CHANCE = 0.25;
+export const COIN_DROP_CHANCE = 0.3; // (was 0.25; co-op: x1.2)
 import { attachGlyph } from './glyphs.js';
 
 export const ELITE_ITEM_CHANCE = 0.015; // random item, rarity rolled like a small chest (legendary rarest, luck helps)
@@ -232,7 +232,7 @@ export function killEnemy(e, o = {}) {
     // gold is scarcer than XP: normal enemies drop coins a quarter of the time
     // (elites, champions and bosses always do), so chests stay a real choice
     const special = e.elite || e.champion || e.isBoss;
-    if (special || Math.random() < COIN_DROP_CHANCE) dropCoins(e.pos, e.def.coins * 0.4 * run.coinScale * (e.elite ? 2.5 : 1) * (e.champion ? 6 : 1) * (1 + Math.random() * 0.3));
+    if (special || Math.random() < COIN_DROP_CHANCE * (G.coop?.coinDropMult || 1)) dropCoins(e.pos, e.def.coins * 0.4 * run.coinScale * (e.elite ? 2.5 : 1) * (e.champion ? 6 : 1) * (1 + Math.random() * 0.3));
     dropXp(e.pos, e.def.xp * run.xpScale * mult);
     if (Math.random() < (e.elite ? 0.08 : 0.008)) dropHeal(e.pos);
     track('kills');

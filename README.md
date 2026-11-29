@@ -34,16 +34,18 @@ run per team, ranked by team kills, filterable by 2 / 3 / 4 players) — *Leader
 shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Supabase → SQL Editor (after
 `supabase/leaderboard.sql`); until then the tab says it isn't switched on.
 
-- **Much harder:** enemy HP ×n^1.35·1.15 (≈×2.9 with 2 players, ×5.2 with 3, ×7.8 with 4), bosses and champions another
-  ×n^0.3, +30% enemy damage and +75% bigger hordes per extra player, more elites, a higher enemy cap — and the adaptive
-  enemy toughness follows the whole team's damage.
+- **Harder, but fair:** enemy HP ×(1 + 0.6 per extra player) (×1.6 with 2 players, ×2.2 with 3, ×2.8 with 4), bosses
+  and champions another ×n^0.2, +15% enemy damage and +50% bigger hordes per extra player, slightly more elites, a
+  higher enemy cap. The adaptive enemy toughness follows the host's own build, as in solo (it used to follow the whole
+  team's damage on top of the co-op multiplier, which made 2-player runs far too tanky).
 - **The host runs the world** (director, enemies, bosses, portal, stages); enemies go for the nearest living player.
   Everyone else plays their own survivor — weapons, items, procs all work — against the host's enemies.
 - **Shared:** every kill gives every player XP and gold (and the kill's on-kill items fire for whoever got it); boss and
   champion loot drops for everyone; the stage clock, waves, champion / overtime announcements and the portal are the
   host's. Anyone can start the portal or charge it by standing in it; the host takes everyone to the next stage.
 - **Team gold:** one shared purse — every player sees the same gold, and chests are paid from it. Everyone collects
-  their own coin drops; each coin counts 1/√n of its value for the team (so the purse grows ~√n× as fast as solo).
+  their own coin drops; each coin counts 75% for the team and normal enemies drop gold 20% more often (with 2 players
+  the purse fills ~1.8× as fast per kill as solo, plus the bigger hordes).
   The purse lives with the host; clients send their running totals of gold gained / spent, so nothing is counted twice.
 - **Shared world objects:** a chest one player opens is opened for everyone (prices rise for the team), and healing,
   magnet, combat and boss shrines are used up for everyone. **Pillars** charge in the host's world while *any* player
@@ -123,7 +125,7 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
 - **Enemy limit:** up to 650 living enemies (320 on Low quality, +250/+120 in overtime); huge waves roughly double the normal crowd instead of filling the limit. Bosses and champions that end up more than 55 m away blink back next to you after 3 s. Only enemies within 90 m count
   towards the spawn targets, and enemies stuck more than 85 m away for 5 s are pulled back to a spawn point near you
   (bosses and mini-bosses stay put), so enemies stuck somewhere on the map can never stop the spawns.
-- **Coins & chests:** enemies always drop XP, but **coins only about a quarter of the time** (elites, mini-bosses and bosses always drop them). Elites rarely drop more: an item 1.5% of the time and a free chest only 0.4%. Healing hearts drop from 0.8% of kills (elites 8%). A good stage 1 earns roughly enough for 12-15 chests, so you can't open everything without the Tome of Greed or gold items. Opening a chest freezes the game and spins a CS:GO-style item roulette that lands on your prize (skip with E / Space / A / tap).
+- **Coins & chests:** enemies always drop XP, but **coins only about 30% of the time** (co-op: 36%; elites, mini-bosses and bosses always drop them). Elites rarely drop more: an item 1.5% of the time and a free chest only 0.4%. Healing hearts drop from 0.8% of kills (elites 8%). A good stage 1 earns roughly enough for 12-15 chests, so you can't open everything without the Tome of Greed or gold items. Opening a chest freezes the game and spins a CS:GO-style item roulette that lands on your prize (skip with E / Space / A / tap).
   - Small chest: Common 70% · Rare 23% · Epic 6% · Legendary 1%
   - Large chest: Common 15% · Rare 55% · Epic 24% · Legendary 6%
   - Boss drop: Rare 55% · Epic 33% · Legendary 12%

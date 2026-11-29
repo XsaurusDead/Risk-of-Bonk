@@ -375,7 +375,11 @@ export const Coop = {
   gold: { host: 0, gt: 0, gs: 0, ackGt: 0, ackGs: 0 },
   /** Each picked-up coin counts this much for the team's shared purse (everyone collects their own drops). */
   get goldShare() {
-    return this.active && this.n > 1 ? 1 / Math.sqrt(this.n) : 1;
+    return this.active && this.n > 1 ? 0.75 : 1;
+  },
+  /** Co-op: normal enemies drop gold a bit more often. */
+  get coinDropMult() {
+    return this.active && this.n > 1 ? 1.2 : 1;
   },
   /**
    * Client: run.coins becomes the team's purse — the host's balance plus our own gains / spending the
@@ -432,25 +436,26 @@ export const Coop = {
   // ---------------------------------------------------------------- scaling
   /** HP multiplier enemies get with n players (lobby preview). */
   previewHp(n) {
-    return n > 1 ? Math.pow(n, 1.35) * 1.15 : 1;
+    return n > 1 ? 1 + 0.6 * (n - 1) : 1;
   },
+  // (tuned down after playtesting: 2 players couldn't clear groups or afford chests)
   get hpMult() {
-    return this.active && this.n > 1 ? Math.pow(this.n, 1.35) * 1.15 : 1;
+    return this.active && this.n > 1 ? 1 + 0.6 * (this.n - 1) : 1;
   },
   get bossHpMult() {
-    return this.active && this.n > 1 ? Math.pow(this.n, 0.3) : 1;
+    return this.active && this.n > 1 ? Math.pow(this.n, 0.2) : 1;
   },
   get dmgMult() {
-    return this.active ? 1 + 0.3 * (this.n - 1) : 1;
+    return this.active ? 1 + 0.15 * (this.n - 1) : 1;
   },
   get spawnMult() {
-    return this.active ? 1 + 0.75 * (this.n - 1) : 1;
+    return this.active ? 1 + 0.5 * (this.n - 1) : 1;
   },
   get eliteBonus() {
-    return this.active ? 0.05 * (this.n - 1) : 0;
+    return this.active ? 0.03 * (this.n - 1) : 0;
   },
   get capBonus() {
-    return this.active ? 180 * (this.n - 1) : 0;
+    return this.active ? 120 * (this.n - 1) : 0;
   },
 
   // ---------------------------------------------------------------- players

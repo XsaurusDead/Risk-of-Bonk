@@ -1230,7 +1230,7 @@ export const UI = {
               </form>
             </div>
           </div>
-          <p class="coop-note">2–4 players. Every extra player makes enemies far tougher (≈×2.9 HP with 2, ×5.2 with 3, ×7.8 with 4; bosses even more), hit harder and come in bigger hordes. Chests and shrines are per player; every kill gives everyone XP and gold.</p>`;
+          <p class="coop-note">2–4 players. Every extra player makes enemies tougher (×1.6 HP with 2, ×2.2 with 3, ×2.8 with 4; bosses a bit more), hit a little harder and come in bigger hordes — with more gold for the team. Gold, chests, shrines and pillars are shared; Moai are your own.</p>`;
         body.querySelector('#coop-create').addEventListener('submit', (e) => {
           e.preventDefault();
           this.coopAction('create');
@@ -1257,7 +1257,7 @@ export const UI = {
     body.innerHTML = `
       <div class="coop-code"><span class="coop-rn">${st.locked ? '🔒 ' : ''}${esc(st.name || 'Room')}</span><small>code ${esc(Net.room)}</small></div>
       <div class="coop-list">${rows.join('')}</div>
-      <p class="coop-scale">${n} player${n > 1 ? 's' : ''}: enemies have <b>×${Coop.previewHp(n).toFixed(1)}</b> HP, deal <b>+${Math.round((n - 1) * 30)}%</b> damage and come in <b>+${Math.round((n - 1) * 75)}%</b> bigger hordes.</p>
+      <p class="coop-scale">${n} player${n > 1 ? 's' : ''}: enemies have <b>×${Coop.previewHp(n).toFixed(1)}</b> HP, deal <b>+${Math.round((n - 1) * 15)}%</b> damage and come in <b>+${Math.round((n - 1) * 50)}%</b> bigger hordes.</p>
       <div class="coop-actions">
         <button class="btn" data-act="pick">Change survivor</button>
         ${Net.isHost ? '<button class="btn primary" data-act="start">Start run ▶</button>' : '<span class="coop-wait">Waiting for the host to start…</span>'}

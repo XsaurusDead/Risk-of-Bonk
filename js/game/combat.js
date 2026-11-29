@@ -123,9 +123,13 @@ export function recentDps(src) {
 let hookDepth = 0;
 // damage dealt is batched into the lifetime stat once per second (cheap)
 let dmgAcc = 0, dmgFlushT = 0;
-/** Co-op host: damage the other players dealt also counts for how tough enemies get. */
+/**
+ * Co-op host: damage the other players dealt. It no longer feeds the adaptive enemy toughness (that
+ * follows the host's own build, like solo; the co-op HP multiplier covers the team) — scaling both made
+ * 2-player runs far too tanky.
+ */
 export function addTeamDamage(v) {
-  dmgAcc += v;
+  void v;
 }
 export function flushDamageStat(dt) {
   dmgFlushT += dt;
