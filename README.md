@@ -42,8 +42,15 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
 - **Shared:** every kill gives every player XP and gold (and the kill's on-kill items fire for whoever got it); boss and
   champion loot drops for everyone; the stage clock, waves, champion / overtime announcements and the portal are the
   host's. Anyone can start the portal or charge it by standing in it; the host takes everyone to the next stage.
-- **Per player:** chests, Moai, healing and magnet shrines are in your own world. A Shrine of Combat you use spawns its
-  challengers in the shared world and rewards you; a Shrine of the Boss doubles the host's portal bosses.
+- **Team gold:** one shared purse — every player sees the same gold, and chests are paid from it. Everyone collects
+  their own coin drops; each coin counts 1/√n of its value for the team (so the purse grows ~√n× as fast as solo).
+  The purse lives with the host; clients send their running totals of gold gained / spent, so nothing is counted twice.
+- **Shared world objects:** a chest one player opens is opened for everyone (prices rise for the team), and healing,
+  magnet, combat and boss shrines are used up for everyone. **Pillars** charge in the host's world while *any* player
+  stands in the ring — everyone sees the same charge — and when one is full **every player gets the level-up** (the
+  golden pillar's legendary choice too). **Moai stay per player:** everyone picks their own.
+- A Shrine of Combat spawns its challengers in the shared world and rewards whoever used it; a Shrine of the Boss
+  doubles the host's portal bosses.
 - **No pauses:** level-ups, chests and the pause menu don't stop the shared world (you can't be hurt while a menu is
   open). If you go down you watch a teammate and come back on the next stage; the run ends when everyone is down.
 - The Red Market is closed in co-op; co-op runs can't be resumed and go on the co-op board, not the solo one.

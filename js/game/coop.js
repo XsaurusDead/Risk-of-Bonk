@@ -35,6 +35,9 @@ const _v = new THREE.Vector3();
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
 const PORTAL_STATES = ['idle', 'charging', 'ready', 'none'];
+const PILLAR_STATES = ['idle', 'charging', 'done'];
+/** World objects whose use is shared by the team (Moai stay per player: everyone picks their own). */
+const SHARED_KINDS = new Set(['chest', 'heal', 'magnet', 'combat', 'boss']);
 
 /** Only plain numbers / flags of an enemy's on-hit status survive the trip (no object references). */
 function plainStatus(s) {
@@ -209,6 +212,15 @@ export const Coop = {
       }
       r.apply(d);
       if (this.isHost && d.h) this.applyHits(d.h, from);
+      if (this.isHost && typeof d.gt === 'number' && G.run) {
+        // the team's gold lives with the host: add what they picked up, take what they spent
+        const dg = d.gt - (r.gt || 0), ds = d.gs - (r.gs || 0);
+        if (dg > 0 || ds > 0) {
+          G.run.coins = Math.max(0, G.run.coins + Math.max(0, dg) - Math.max(0, ds));
+          r.gt = Math.max(r.gt || 0, d.gt);
+          r.gs = Math.max(r.gs || 0, d.gs);
+        }
+      }
     });
     Net.on('snap', (d, from) => {
       if (!this.active || this.isHost || from !== Net.hostId) return;
@@ -228,6 +240,26 @@ export const Coop = {
     });
     Net.on('reward', (d, from) => {
       if (this.active && from === Net.hostId) G.coopReward?.(d);
+    });
+    // a teammate used a chest / shrine: it's used for everyone
+    Net.on('use', (d) => {
+      if (!this.active || !G.world || !G.run || d.s !== G.run.stageNum) return;
+      const it = G.world.interactables[d.i];
+      if (!it || it.kind !== d.k || it.used) return;
+      it.used = true;
+      if (it.kind === 'chest' && !it.free) G.run.chestsOpened = (G.run.chestsOpened || 0) + 1; // prices rise for the team
+      if (it.group) particles(it.pos, 0xffe680, 10, 4, 0.5);
+    });
+    // a pillar was charged: everyone gets its level-up
+    Net.on('pillar', (d, from) => {
+      if (!this.active || from !== Net.hostId || !G.player || !G.run || d.s !== G.run.stageNum) return;
+      const o = G.world?.interactables[d.i];
+      if (o) {
+        o.used = true;
+        o.state = 'done';
+        o.charge = 1;
+      }
+      G.game.pillarReward(o, !!d.g);
     });
     Net.on('bn', (d, from) => {
       if (this.active && from === Net.hostId) G.ui?.banner(d.t, d.s, !!d.b);
@@ -335,8 +367,59 @@ export const Coop = {
       G.ui?.showScreen('none');
       document.getElementById('hud')?.classList.remove('hidden');
       G.game.startRun(charId);
+      this.installWallet(G.run);
       G.ui?.toastText(this.isHost ? `Co-op run started — ${this.n} players` : 'Co-op run started — the host leads the way');
     });
+  },
+
+  gold: { host: 0, gt: 0, gs: 0, ackGt: 0, ackGs: 0 },
+  /** Each picked-up coin counts this much for the team's shared purse (everyone collects their own drops). */
+  get goldShare() {
+    return this.active && this.n > 1 ? 1 / Math.sqrt(this.n) : 1;
+  },
+  /**
+   * Client: run.coins becomes the team's purse — the host's balance plus our own gains / spending the
+   * host hasn't confirmed yet (cumulative totals go out with every state message), so every player
+   * sees the same gold and chests are paid from it. Any code that adds or spends coins just works.
+   */
+  installWallet(run) {
+    if (this.isHost || !run || run._coopWallet) return;
+    const g = (this.gold = { host: run.coins || 0, gt: 0, gs: 0, ackGt: 0, ackGs: 0 });
+    run._coopWallet = true;
+    Object.defineProperty(run, 'coins', {
+      configurable: true,
+      enumerable: true,
+      get: () => Math.max(0, g.host + (g.gt - g.ackGt) - (g.gs - g.ackGs)),
+      set: (v) => {
+        const cur = Math.max(0, g.host + (g.gt - g.ackGt) - (g.gs - g.ackGs));
+        if (v > cur) g.gt += v - cur;
+        else if (v < cur) g.gs += cur - v;
+      },
+    });
+  },
+  /** A chest or shrine of the shared world was used here: it's used for everyone. */
+  markUsed(it) {
+    if (!this.active || !G.world || !it || !SHARED_KINDS.has(it.kind)) return;
+    const i = G.world.interactables.indexOf(it);
+    if (i < 0 || i >= (G.world.baseInteractables ?? Infinity)) return; // dropped chests are your own
+    Net.send('use', { i, k: it.kind, s: G.run.stageNum });
+  },
+  /** Host: a pillar finished charging — everyone gets the level-up. */
+  pillarDone(o, golden) {
+    if (!this.active || !this.isHost || !G.world) return;
+    Net.send('pillar', { i: G.world.interactables.indexOf(o), g: golden ? 1 : 0, s: G.run.stageNum });
+  },
+  /** The living player nearest to a point (for spawns that belong to whoever is there). */
+  nearestPlayer(pos) {
+    let best = G.player, bd = Infinity;
+    for (const pl of this.alivePlayers()) {
+      const d = Math.hypot(pl.pos.x - pos.x, pl.pos.z - pos.z);
+      if (d < bd) {
+        bd = d;
+        best = pl;
+      }
+    }
+    return best;
   },
 
   /** The seed the next stage must use (both sides build the same map). */
@@ -456,6 +539,10 @@ export const Coop = {
       a: p.netAtk | 0, u: p.netUlt | 0, hp: Math.round(p.hp), mh: Math.round(p.stats.maxHp), dd: p.dead ? 1 : 0,
       lv: p.level, dps: Math.round(G.run.dps || 0),
     };
+    if (!this.isHost) {
+      d.gt = r2(this.gold.gt);
+      d.gs = r2(this.gold.gs);
+    }
     if (!this.isHost && this.hitsOut.size) {
       const h = {};
       for (const [nid, v] of this.hitsOut) h[nid] = Math.round(v * 10) / 10;
@@ -534,7 +621,13 @@ export const Coop = {
       }
     }
     const P = G.world?.portal;
-    const d = { e, t: r1(run.time), s: r1(run.stageTime || 0), P: P ? [PORTAL_STATES.indexOf(P.state), Math.round((P.charge || 0) * 100)] : null };
+    const acks = {};
+    for (const r of this.remotes.values()) acks[r.id] = [r2(r.gt || 0), r2(r.gs || 0)];
+    const pil = [];
+    G.world?.interactables.forEach((o, i) => {
+      if (o.kind === 'pillar' && (o.state !== 'idle' || o.used || o.charge > 0)) pil.push(i, Math.round((o.charge || 0) * 100), PILLAR_STATES.indexOf(o.used ? 'done' : o.state || 'idle'), o.woke ? 1 : 0);
+    });
+    const d = { e, w: [r2(run.coins), acks], pl: pil, sn: run.stageNum, t: r1(run.time), s: r1(run.stageTime || 0), P: P ? [PORTAL_STATES.indexOf(P.state), Math.round((P.charge || 0) * 100)] : null };
     if (n.length) d.n = n;
     if (this.killsOut.length) d.k = this.killsOut.splice(0);
     if (this.epOut.length) d.p = this.epOut.splice(0);
@@ -609,6 +702,26 @@ export const Coop = {
     }
     if (typeof d.t === 'number' && Math.abs(run.time - d.t) > 1.5) run.time = d.t;
     if (typeof d.s === 'number') run.stageTime = d.s; // the stage clock is the host's (its director)
+    // the team's gold: the host's balance plus what we gained / spent that it hasn't seen yet
+    if (d.w) {
+      this.gold.host = d.w[0];
+      const ack = d.w[1]?.[Net.id];
+      if (ack) {
+        this.gold.ackGt = ack[0];
+        this.gold.ackGs = ack[1];
+      }
+    }
+    // pillars charge in the host's world (anyone standing in the ring)
+    if (d.pl && d.sn === run.stageNum) {
+      for (let i = 0; i + 3 < d.pl.length; i += 4) {
+        const o = G.world.interactables[d.pl[i]];
+        if (!o || o.kind !== 'pillar') continue;
+        o.charge = d.pl[i + 1] / 100;
+        o.state = PILLAR_STATES[d.pl[i + 2]] || 'idle';
+        o.woke = !!d.pl[i + 3];
+        if (o.state === 'done') o.used = true;
+      }
+    }
   },
 
   spawnStandIn(it, x, y, z) {

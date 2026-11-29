@@ -421,7 +421,7 @@ function collect(kind, value) {
   const p = G.player;
   if (kind === 'coin') {
     const v = value * p.stats.coinMult;
-    G.run.coins += v;
+    G.run.coins += v * (G.coop?.goldShare || 1); // co-op: everyone collects their own drops into one purse
     G.run.coinsRunAcc = (G.run.coinsRunAcc || 0) + v;
     if (G.run.coinsRunAcc >= 10) {
       track('coinsRun', Math.floor(G.run.coinsRunAcc));

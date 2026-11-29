@@ -768,6 +768,7 @@ export const Game = {
       return;
     }
     o.used = true;
+    Coop.markUsed(o);
     track('shrinesUsed');
   },
 
@@ -856,6 +857,7 @@ export const Game = {
     run.coins -= cost;
     if (!c.free) run.chestsOpened = (run.chestsOpened || 0) + 1; // dropped free chests don't raise prices
     c.used = true;
+    Coop.markUsed(c); // co-op: gone for the whole team
     track('chests');
     if (c.tier === 'large') track('largeChests');
     if (c.tier === 'epic' || c.tier === 'legendary') track('specialChests');
@@ -932,15 +934,26 @@ export const Game = {
     o.woke = true;
     // its glow draws a pack of enemies
     const n = 4 + Math.floor((G.run.stageTime || 0) / 90);
-    if (Coop.active && !Coop.isHost) Coop.request('pack', { n });
-    else this.director?.spawnGroup(n, { far: true });
+    if (Coop.active) {
+      // co-op host: the pack comes for whoever woke the pillar
+      const me = G.player;
+      G.player = Coop.nearestPlayer(o.pos);
+      try {
+        this.director?.spawnGroup(n, { far: true });
+      } finally {
+        G.player = me;
+      }
+    } else this.director?.spawnGroup(n, { far: true });
   },
 
   updatePillars(dt) {
     const p = G.player;
+    if (Coop.active && !Coop.isHost) return; // co-op: the host's pillars (anyone charges them; the state comes with the snapshots)
     for (const o of G.world.interactables) {
       if (o.kind !== 'pillar' || o.used) continue;
-      const inZone = !p.dead && Math.hypot(p.pos.x - o.pos.x, p.pos.z - o.pos.z) < PILLAR_RADIUS && Math.abs(p.pos.y - o.pos.y) < 8;
+      const inZone = Coop.active
+        ? Coop.anyPlayerNear(o.pos, PILLAR_RADIUS)
+        : !p.dead && Math.hypot(p.pos.x - o.pos.x, p.pos.z - o.pos.z) < PILLAR_RADIUS && Math.abs(p.pos.y - o.pos.y) < 8;
       // charging starts by itself as soon as you step into the ring
       if (o.state !== 'charging') {
         if (!inZone) continue;
@@ -966,21 +979,31 @@ export const Game = {
       if (o.charge >= 1) {
         o.used = true;
         o.state = 'done';
-        track('shrinesUsed');
-        track('pillarsCharged');
-        p.pendingLevelUps++;
-        if (o.golden) {
-          // golden pillar: this level-up offers only legendary choices
-          p.pendingGolden = (p.pendingGolden || 0) + 1;
-          track('goldenPillars');
-          G.ui?.banner('Golden Pillar', 'A legendary choice awaits', true);
-        }
-        particles(o.pos.clone().setY(o.pos.y + 5), 0xffd060, 50, 10, 1, 0.6);
-        ring(o.pos, PILLAR_RADIUS, 0x55ff99, 0.8);
-        floatText(p.pos.clone().setY(p.pos.y + 2.6), 'UPGRADE!', '#ffd060', true);
-        sfx('levelup');
+        Coop.pillarDone(o, o.golden); // co-op: every teammate gets this level-up too
+        this.pillarReward(o, o.golden);
       }
     }
+  },
+
+  /** A charged pillar's reward: a level-up (golden: a legendary choice). */
+  pillarReward(o, golden) {
+    const p = G.player;
+    if (!p) return;
+    track('shrinesUsed');
+    track('pillarsCharged');
+    p.pendingLevelUps++;
+    if (golden) {
+      // golden pillar: this level-up offers only legendary choices
+      p.pendingGolden = (p.pendingGolden || 0) + 1;
+      track('goldenPillars');
+      G.ui?.banner('Golden Pillar', 'A legendary choice awaits', true);
+    }
+    if (o) {
+      particles(o.pos.clone().setY(o.pos.y + 5), 0xffd060, 50, 10, 1, 0.6);
+      ring(o.pos, PILLAR_RADIUS, 0x55ff99, 0.8);
+    }
+    floatText(p.pos.clone().setY(p.pos.y + 2.6), 'UPGRADE!', '#ffd060', true);
+    sfx('levelup');
   },
 
   updatePortal(dt) {
