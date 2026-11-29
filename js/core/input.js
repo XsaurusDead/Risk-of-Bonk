@@ -70,6 +70,10 @@ export const Input = {
       if (tag === 'INPUT' || tag === 'TEXTAREA') return; // typing in a text field
       if (e.code === 'Tab') e.preventDefault();
       if (e.code === 'Space' && G.mode === 'playing') e.preventDefault();
+      // Browsers only grant the pointer lock after a real user action, and Escape doesn't count:
+      // resuming from the pause menu with Escape leaves the mouse free. Any other key does count,
+      // so the first key you press in the game (moving, jumping, …) locks the mouse again.
+      if (e.code !== 'Escape') this.relockFromKey();
       if (!this.keys.has(e.code)) {
         const a = KEYMAP[e.code];
         if (a) this.pressed[a] = true;
@@ -109,7 +113,11 @@ export const Input = {
       if (e.deltaY < 0) this.pressed.jumpWheel = true;
     }, { passive: true });
     window.addEventListener('mousemove', (e) => {
-      if (!this.pointerLocked) return;
+      // until the lock is back (see relockFromKey), moving the mouse over the game still turns the camera
+      const soft = !this.pointerLocked && this.softLook();
+      const cur = soft ? 'none' : '';
+      if (canvas.style.cursor !== cur) canvas.style.cursor = cur; // hidden while it steers the camera
+      if (!this.pointerLocked && !soft) return;
       const dx = e.movementX || 0, dy = e.movementY || 0;
       if (!this.acceptMouse(dx, dy)) return;
       const s = (G.save?.settings.sensitivity ?? 1) * 0.0022;
@@ -151,6 +159,20 @@ export const Input = {
       },
       { passive: true }
     );
+  },
+
+  /** Playing on mouse + keyboard without the lock (after Escape-resume): the camera follows the mouse anyway. */
+  softLook() {
+    return G.mode === 'playing' && this.device === 'kbm' && !G.isTouch && !this.overlayOpen?.();
+  },
+
+  /** A key press is a user action: use it to get the pointer lock back while playing. */
+  relockFromKey() {
+    if (this.pointerLocked || G.mode !== 'playing' || G.isTouch || this.device === 'touch' || this.overlayOpen?.()) return;
+    const now = performance.now();
+    if (now - (this._relockT || 0) < 250) return; // one request at a time (Chrome refuses some right after Escape: retried on the next key)
+    this._relockT = now;
+    this.requestLock();
   },
 
   requestLock() {
