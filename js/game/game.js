@@ -443,6 +443,10 @@ export const Game = {
     for (const m of G.minions) m.pos.copy(p.pos);
 
     trackMax('stageReached', run.stageNum + 1);
+    run.stageHurt = false;
+    if (!(run.stats.chests > 0)) trackMax('noChestStage', run.stageNum + 1);
+    if (p.itemCount <= 10) trackMax('minimalistStage', run.stageNum + 1);
+    if (Coop.active) trackMax('coopStage', run.stageNum + 1);
     // animated / voxel models of this stage's enemies and boss build in the background
     preloadStageModels(stage);
     prewarmCombatVisuals(); // compile projectile / effect shaders now, not at the first shot
@@ -598,6 +602,9 @@ export const Game = {
     if (run.secT >= 1) {
       run.secT = 0;
       trackMax('runTime', Math.floor(run.time));
+      if (run.dps > 0) trackMax('dps', Math.round(run.dps));
+      const ot = this.director?.otT || 0;
+      if (ot > 0) trackMax('overtimeTime', Math.floor(ot));
     }
 
     p.update(dt);
@@ -1051,6 +1058,10 @@ export const Game = {
     const run = G.run;
     track('finalBossKills');
     track('runsWon');
+    if (run.time < 3000) track('fastWin50');
+    if (run.time < 2400) track('fastWin40');
+    if ((G.player?.stats.maxHp || 0) < 200) track('glassWin');
+    if (Coop.active) track('coopWins');
     run.won = true;
     setTimeout(() => {
       if (G.run !== run) return;
@@ -1096,6 +1107,13 @@ export const Game = {
     }
     G.hitStop = 0.35;
     track('bossKills');
+    if (run.time - (e.spawnAt ?? run.time) <= 30) {
+      track('quickBosses');
+      track('quick_' + e.id);
+    }
+    if (!((run.lastHurtT ?? -1) >= (e.spawnAt ?? 0))) track('flawlessBosses');
+    if (run.loop > 0) track('bossLoop_' + e.id);
+    if (Coop.active) track('coopBossKills');
     const rarity = rollRarity('boss');
     dropItem(e.pos.clone().setY(e.pos.y + 2), rollItem(rarity));
     if (run.loop > 0) dropItem(e.pos.clone().setY(e.pos.y + 2), rollItem(rollRarity('boss')));
@@ -1132,6 +1150,20 @@ export const Game = {
     run.stagesCleared++;
     track('stagesCleared');
     track('clear_' + run.stage.id);
+    if (!run.inShop) {
+      if (!run.stageHurt) {
+        track('flawlessStages');
+        track('flawless_' + run.stage.id);
+        run.flawlessRow = (run.flawlessRow || 0) + 1;
+        trackMax('flawlessStreak', run.flawlessRow);
+      } else run.flawlessRow = 0;
+      if ((run.stageTime || 0) < 300) {
+        track('speedClears');
+        track('fast_' + run.stage.id);
+      }
+      if (run.loop > 0) track('clearLoop_' + run.stage.id);
+      if (Coop.active) track('coopStages');
+    }
     run.stageNum++;
     G.mode = 'transition';
     if (Coop.active) toShop = false;

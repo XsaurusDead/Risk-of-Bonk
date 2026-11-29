@@ -1,4 +1,4 @@
-// Survivor skins: 5 unlockable skins per survivor (character levels 3 / 6 / 10 / 15 / 20), each with
+// Survivor skins: 5 unlockable skins per survivor (each one a survivor achievement, Easy → Extreme), each with
 // its own name and style (surface, attachments, aura and emote) from the BossKit survivor models
 // (js/game/bosskit.js, `KIT.chars[id].skins`: [style, name]).
 import { KIT } from '../game/bosskit.js';

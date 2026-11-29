@@ -6,7 +6,7 @@ import { Input } from '../core/input.js';
 import { sfx, unlockAudio } from '../core/audio.js';
 import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js';
 import { ITEMS, ITEM_LIST } from '../data/items.js';
-import { ACHIEVEMENTS } from '../data/achievements.js';
+import { ACHIEVEMENTS, ACH_TIERS, ACH_CATS, nameSkinAchievements } from '../data/achievements.js';
 import {
   isCharacterUnlocked, isItemUnlocked, isCostumeUnlocked, selectedCostume, unlockSourceFor, achievementProgress, persist, resetSave, setAchievementHandler, DEFAULT_SETTINGS,
 } from '../core/save.js';
@@ -15,7 +15,7 @@ import { loadRunData } from '../core/runsave.js';
 import { diffLabel, DIFF_LABELS, STAGE_TIME } from '../game/director.js';
 import { Minimap } from './minimap.js';
 import { Music } from '../core/music.js';
-import { COSTUMES, COSTUME_LEVELS } from '../game/models.js';
+import { COSTUMES } from '../game/models.js';
 import { charLevelInfo } from '../core/charlevel.js';
 import { formatTime, formatNum, RARITY, RARITY_ORDER } from '../core/util.js';
 import * as THREE from 'three';
@@ -80,6 +80,7 @@ export const UI = {
 
   init() {
     G.ui = this;
+    nameSkinAchievements(skinName); // skin achievements carry the skin's name
     setAchievementHandler((a) => this.toastAchievement(a));
 
     document.addEventListener('click', (e) => {
@@ -411,9 +412,9 @@ export const UI = {
     let hero = `<div class="nm" style="color:${c.color}">${esc(c.name)}</div><div class="tt">${esc(c.title)}</div>`;
     if (unlocked) {
       const pct = lv.max ? 100 : Math.min(100, (lv.into / lv.need) * 100);
-      const nextCos = COSTUME_LEVELS.find((l) => l > lv.level);
+      const skins = [1, 2, 3, 4, 5].filter((i) => isCostumeUnlocked(id, i)).length;
       hero += `<div class="cs-lvl" style="--c:${c.color}"><span class="badge">Lv ${lv.level}</span><div class="bar"><i style="width:${pct}%"></i></div>
-        <small>${lv.max ? 'Max level' : `${formatNum(lv.into)} / ${formatNum(lv.need)} XP`}${nextCos ? ` · next costume at Lv ${nextCos}` : ''}</small></div>`;
+        <small>${lv.max ? 'Max level' : `${formatNum(lv.into)} / ${formatNum(lv.need)} XP`} · skins ${skins}/5</small></div>`;
     } else if (src) {
       const prog = achievementProgress(src);
       hero += `<div class="cs-lock">🔒 <b>${esc(src.name)}</b> — ${esc(src.desc)}<div class="bar"><i style="width:${Math.min(100, (prog / src.cond.value) * 100)}%"></i></div><small>${formatNum(prog)} / ${formatNum(src.cond.value)}</small></div>`;
@@ -487,7 +488,12 @@ export const UI = {
     const name = skinTitle(id, i, CHARACTERS[id].name);
     const desc = skinDesc(id, i);
     if (isCostumeUnlocked(id, i)) el.textContent = `${name}: ${desc}`;
-    else el.textContent = `🔒 ${name}: reach character level ${COSTUME_LEVELS[i]} with ${CHARACTERS[id].name} (you are Lv ${charLevelInfo(id).level}). ${desc}`;
+    else {
+      // skins are survivor achievements (Easy → Extreme): show the requirement and the progress
+      const src = unlockSourceFor('costume', `${id}:${i}`);
+      const prog = src ? achievementProgress(src) : 0;
+      el.textContent = src ? `🔒 ${name} — ${ACH_TIERS[src.diff].name}: ${src.desc} (${formatNum(prog)} / ${formatNum(src.cond.value)}) ${desc}` : `🔒 ${name}. ${desc}`;
+    }
   },
 
   setCostume(i) {
@@ -550,8 +556,7 @@ export const UI = {
 
   charLevelUp(id, lvl) {
     const c = CHARACTERS[id];
-    const cos = COSTUME_LEVELS.indexOf(lvl);
-    this.toastText(`⭐ ${c.name} reached character level ${lvl}!${cos > 0 ? ` (unlocks the skin "${skinName(id, cos)}")` : ''}`);
+    this.toastText(`⭐ ${c.name} reached character level ${lvl}!`);
   },
 
   startRun() {
@@ -693,33 +698,52 @@ export const UI = {
   renderLogbook(tab) {
     const body = $('#logbook-body');
     if (tab === 'ach') {
-      const f = (this.achFilter ||= { mode: 'all', q: '' });
-      const done = ACHIEVEMENTS.filter((a) => G.save.achievements[a.id]).length;
-      body.innerHTML = `<div class="lb-bar"><input id="lb-q" placeholder="Search achievements…" value="${esc(f.q)}">
+      // five difficulty sections (tabs), each grouped into categories; search looks through all of them
+      const f = (this.achFilter ||= { mode: 'all', q: '', tier: 0 });
+      const isDone = (a) => !!G.save.achievements[a.id];
+      const done = ACHIEVEMENTS.filter(isDone).length;
+      const tabs = ACH_TIERS.map((t, i) => {
+        const all = ACHIEVEMENTS.filter((a) => a.diff === i);
+        const d = all.filter(isDone).length;
+        return `<button class="ach-tab ${f.tier === i ? 'on' : ''}" data-tier="${i}" style="--tc:${t.color}"><b>${t.name}</b><small>${d} / ${all.length}</small><i style="width:${((d / Math.max(1, all.length)) * 100).toFixed(1)}%"></i></button>`;
+      }).join('');
+      body.innerHTML = `<div class="lb-bar"><input id="lb-q" placeholder="Search all achievements…" value="${esc(f.q)}">
         ${[['all', 'All'], ['todo', 'In progress'], ['done', 'Completed'], ['reward', 'Unlocks something']].map(([k, t]) => `<button class="chip ${f.mode === k ? 'on' : ''}" data-mode="${k}">${t}</button>`).join('')}
-        <div class="lb-count">${done} / ${ACHIEVEMENTS.length} completed</div></div><div id="lb-list"></div>`;
+        <div class="lb-count">${done} / ${ACHIEVEMENTS.length} completed</div></div>
+        <div class="ach-tabs">${tabs}</div><div id="lb-list"></div>`;
+      const row = (a) => {
+        const dn = isDone(a);
+        const prog = dn ? a.cond.value : achievementProgress(a);
+        const pct = Math.min(100, (prog / a.cond.value) * 100);
+        const t = ACH_TIERS[a.diff];
+        return `<div class="ach ${dn ? 'done' : ''}"><div class="ach-ic">${achievementIcon(a)}</div><div><div class="nm">${esc(a.name)} <span class="ach-diff" style="--tc:${t.color}">${t.name}</span></div><div class="ds">${esc(a.desc)}</div></div>
+          <div class="rw">${rewardText(a)}<br><small>${formatNum(prog)} / ${formatNum(a.cond.value)}</small></div>
+          <div class="prog"><i style="width:${pct}%"></i></div></div>`;
+      };
       const draw = () => {
         const q = f.q.trim().toLowerCase();
         const rows = ACHIEVEMENTS.filter((a) => {
-          const isDone = !!G.save.achievements[a.id];
-          if (f.mode === 'todo' && isDone) return false;
-          if (f.mode === 'done' && !isDone) return false;
-          if (f.mode === 'reward' && !a.reward.item && !a.reward.character && !a.reward.tome) return false;
+          if (!q && a.diff !== f.tier) return false;
+          const dn = isDone(a);
+          if (f.mode === 'todo' && dn) return false;
+          if (f.mode === 'done' && !dn) return false;
+          if (f.mode === 'reward' && !Object.keys(a.reward).length) return false;
           if (q && !(a.name + ' ' + a.desc + ' ' + rewardText(a)).toLowerCase().includes(q)) return false;
           return true;
         });
-        $('#lb-list').innerHTML = rows.map((a) => {
-          const isDone = !!G.save.achievements[a.id];
-          const prog = isDone ? a.cond.value : achievementProgress(a);
-          const pct = Math.min(100, (prog / a.cond.value) * 100);
-          return `<div class="ach ${isDone ? 'done' : ''}"><div class="ach-ic">${achievementIcon(a)}</div><div><div class="nm">${esc(a.name)}</div><div class="ds">${esc(a.desc)}</div></div>
-            <div class="rw">${rewardText(a)}<br><small>${formatNum(prog)} / ${formatNum(a.cond.value)}</small></div>
-            <div class="prog"><i style="width:${pct}%"></i></div></div>`;
-        }).join('') || '<p style="color:var(--muted)">Nothing here.</p>';
+        let html = '';
+        for (const [cat, title] of Object.entries(ACH_CATS)) {
+          const list = rows.filter((a) => a.cat === cat);
+          if (!list.length) continue;
+          const all = ACHIEVEMENTS.filter((a) => a.cat === cat && (q || a.diff === f.tier));
+          html += `<h3 class="ach-cat">${title} <small>${all.filter(isDone).length} / ${all.length}</small></h3>` + list.map(row).join('');
+        }
+        $('#lb-list').innerHTML = html || '<p style="color:var(--muted)">Nothing here.</p>';
       };
       draw();
       $('#lb-q').addEventListener('input', (e) => { f.q = e.target.value; draw(); });
       body.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => { f.mode = c.dataset.mode; this.renderLogbook('ach'); }));
+      body.querySelectorAll('.ach-tab').forEach((c) => c.addEventListener('click', () => { f.tier = +c.dataset.tier; f.q = ''; this.renderLogbook('ach'); }));
     } else if (tab === 'items') {
       let html = '';
       for (const r of [...RARITY_ORDER, 'mythic']) {
@@ -986,7 +1010,7 @@ export const UI = {
     const el = document.createElement('div');
     el.className = 'ach-pop';
     el.style.setProperty('--dur', dur + 'ms');
-    el.innerHTML = `<div class="ap-shine"></div><div class="ap-main"><div class="ap-icon">${achievementIcon(a)}</div><div class="ap-text"><div class="ap-k">ACHIEVEMENT UNLOCKED</div><div class="ap-n">${esc(a.name)}</div><div class="ap-d">${esc(a.desc)}</div></div></div>${reward}`;
+    el.innerHTML = `<div class="ap-shine"></div><div class="ap-main"><div class="ap-icon">${achievementIcon(a)}</div><div class="ap-text"><div class="ap-k">ACHIEVEMENT UNLOCKED · <span style="color:${ACH_TIERS[a.diff]?.color || '#fff'}">${(ACH_TIERS[a.diff]?.name || '').toUpperCase()}</span></div><div class="ap-n">${esc(a.name)}</div><div class="ap-d">${esc(a.desc)}</div></div></div>${reward}`;
     const root = $('#ach-toasts');
     root.innerHTML = '';
     root.appendChild(el);

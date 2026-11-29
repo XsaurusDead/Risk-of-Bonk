@@ -152,6 +152,7 @@ export function activatePower(type, dur) {
     c.age = Math.max(c.age, 0.5);
   }
   if (type === 'itemmagnet') track('itemMagnets');
+  track('powerups');
   const P = POWERUPS[type];
   sfx(type === 'slowmo' ? 'freeze' : 'item');
   if (G.player && P.rainbow) {

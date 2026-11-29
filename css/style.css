@@ -1050,3 +1050,14 @@ body.touch #hud-buffs { top: 92px; }
 .rv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #3fd47a, #9dffc4); }
 #btn-retry:disabled { opacity: 0.75; cursor: default; }
 .coop-tag.dead span::after { content: ' ✚ hold E to revive'; color: #7dffb0; font-size: 11px; }
+/* achievements: difficulty sections + categories */
+.ach-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 2px 0 10px; }
+.ach-tab { pointer-events: auto; cursor: pointer; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; }
+.ach-tab b { color: var(--tc); font-size: 14px; letter-spacing: 0.02em; }
+.ach-tab small { color: var(--muted); font-size: 11px; font-weight: 700; }
+.ach-tab i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--tc); }
+.ach-tab.on { border-color: var(--tc); box-shadow: 0 0 0 1px var(--tc) inset, 0 0 14px color-mix(in srgb, var(--tc) 35%, transparent); }
+.ach-cat { margin: 14px 0 2px; font-size: 15px; display: flex; align-items: baseline; gap: 8px; }
+.ach-cat small { color: var(--muted); font-size: 12px; font-weight: 700; }
+.ach-diff { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--tc); border: 1px solid var(--tc); border-radius: 999px; padding: 0 6px; margin-left: 4px; vertical-align: 2px; opacity: 0.85; }
+@media (max-width: 560px) { .ach-tabs { grid-template-columns: repeat(3, 1fr); } }

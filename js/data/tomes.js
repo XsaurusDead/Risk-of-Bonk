@@ -49,7 +49,7 @@ export const TOMES = [
   { id: 'vitality', name: 'Tome of Vitality', icon: 1042, base: 0.08, stat: 'maxHp', fmt: (v) => `+${pct(v)} max HP` },
   // unlockable (achievement "Chaos Seeker"): turns the whole game up. Common 7%, rare 11.2%,
   // epic 16.8%, legendary 28% per pick; no cap.
-  { id: 'chaos', name: 'Tome of Chaos', icon: 1049, base: 0.07, stat: 'difficulty', fmt: (v) => `+${pct(chaosMult(v) - 1)} difficulty`, pick: (v, cur) => `difficulty +${pct(chaosMult(cur) - 1)} → +${pct(chaosMult(cur + v) - 1)}`, note: 'Stronger AND more enemies — more kills, more XP, more gold. Each pick adds a bit less, so it gets clearly harder without becoming hopeless.', unlock: 'chaos_seeker' },
+  { id: 'chaos', name: 'Tome of Chaos', icon: 1049, base: 0.07, stat: 'difficulty', fmt: (v) => `+${pct(chaosMult(v) - 1)} difficulty`, pick: (v, cur) => `difficulty +${pct(chaosMult(cur) - 1)} → +${pct(chaosMult(cur + v) - 1)}`, note: 'Stronger AND more enemies — more kills, more XP, more gold. Each pick adds a bit less, so it gets clearly harder without becoming hopeless.' },
   { id: 'agility', name: 'Tome of Agility', icon: 1170, base: 0.04, stat: 'moveSpeed', fmt: (v) => `+${pct(v)} movement speed`, note: 'Counts half past +100%.' },
 ];
 export const TOME_BY_ID = Object.fromEntries(TOMES.map((t) => [t.id, t]));

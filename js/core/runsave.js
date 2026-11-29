@@ -8,12 +8,14 @@ import { G } from './state.js';
 import { CHARACTERS } from '../data/characters.js';
 import { ITEMS } from '../data/items.js';
 import { TOME_BY_ID } from '../data/tomes.js';
+import { commitRunBests } from './save.js';
 
 const KEY = 'riskofbonk_run_v1';
 
 export function saveRun() {
   const r = G.run, p = G.player;
   if (!r || !p || p.dead || r.ended || G.coop?.active) return;
+  commitRunBests(); // single-run records count for achievements even if the run is never finished
   const data = {
     v: 1, savedAt: Date.now(), charId: r.charId, stageNum: r.stageNum, stagesCleared: r.stagesCleared, time: r.time, coins: r.coins,
     stats: r.stats, killsThisRun: (G.save.stats.kills || 0) - r.kills0,

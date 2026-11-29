@@ -112,7 +112,13 @@ function credit(src, dmg, kill) {
   by[src] = (by[src] || 0) + dmg;
   rec[src] = (rec[src] || 0) + dmg;
   run.dmgTotal = (run.dmgTotal || 0) + dmg;
-  if (kill) (run.killsBy ||= {})[src] = (run.killsBy[src] || 0) + 1;
+  if (kill) {
+    (run.killsBy ||= {})[src] = (run.killsBy[src] || 0) + 1;
+    // achievement counters: kills by abilities / the Ultimate / items / each weapon
+    if (src.startsWith('a:')) track(src === 'a:ultimate' ? 'ultKills' : 'abilityKills');
+    else if (src.startsWith('i:')) track('itemKills');
+    else if (src.startsWith('w:') && src !== 'w:primary') track('wk_' + src.slice(2));
+  }
 }
 /** Damage per second of a source over roughly the last 10 s. */
 export function recentDps(src) {

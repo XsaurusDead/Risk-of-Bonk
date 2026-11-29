@@ -1,4 +1,4 @@
-// Survivor skins: every survivor has the same five unlockable skins (character levels 3 / 6 / 10 / 15 / 20).
+// Survivor skins: every survivor has five unlockable skins (survivor achievements, Easy → Extreme).
 // A skin is more than a recolour:
 //   - an animated surface effect in the material shader (rim glow, frost sparkle, flowing lava
 //     cracks, a starry void, a sweeping gold shine)

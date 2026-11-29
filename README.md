@@ -149,7 +149,7 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
     Power (damage), Precision (crit chance; above 100% turns into crit damage), Evasion (dodge, diminishing returns — maxes out at **97%**), Defense (armor),
     Greed (gold), Multishot (extra primary projectiles; fractions are a chance for one more), Fury (attack speed), the Skies (jumps),
     Fortune (luck: chests, Moai, items and tome/weapon roll rarity), Wisdom (XP), Blood (life steal, max **30%** from the tome; items add on top), the Aegis (shield),
-    the Giant (size), Attraction (pickup range), Vitality (max HP), Agility (move speed; counts half past +100%) and — unlocked by the achievement *Chaos Seeker* (defeat 2 stage bosses) — the **Tome of Chaos**: +7% / 11.2% / 16.8% / 28% chaos per pick (common → legendary), no cap, with diminishing returns (each pick adds a bit less: ~5 picks ≈ +40% difficulty, ~10 picks ≈ +60%), so it gets clearly harder without becoming hopeless. Difficulty makes enemies stronger **and** more numerous (more kills, XP and gold, but much more danger); the HUD stats show your total.
+    the Giant (size), Attraction (pickup range), Vitality (max HP), Agility (move speed; counts half past +100%) and — unlocked by the achievement *Champion Slayer* (defeat 5 Champions) — the **Tome of Chaos**: +7% / 11.2% / 16.8% / 28% chaos per pick (common → legendary), no cap, with diminishing returns (each pick adds a bit less: ~5 picks ≈ +40% difficulty, ~10 picks ≈ +60%), so it gets clearly harder without becoming hopeless. Difficulty makes enemies stronger **and** more numerous (more kills, XP and gold, but much more danger); the HUD stats show your total.
     **No stat has a hard cap:** crit above 100% becomes crit damage (also per weapon), multishot past 16 shots and
     Orbiting Blades / Frost Shards past their visual limit turn the extra count into damage, and life steal, jumps,
     size, luck and projectiles grow without limit. Common roll per pick: +8% damage, +3.5% crit, +5% evasion, +5 armor,
@@ -513,7 +513,7 @@ see each pack's original page for its licence.
 
 The survivor select screen shows one survivor at a time: an animated 3D preview (it shows off its attack every few seconds, drag to rotate), base stats, the passive, auto-attack and all three abilities with cooldowns and keys, its character level and its costumes. Switch with the ‹ › arrows, A/D or the arrow keys, the D-pad, a swipe, or the portrait strip at the top. Q/E or D-pad up/down cycles costumes.
 
-**Character levels & costumes:** every survivor levels up on its own from the XP you collect while playing them. Levels are purely cosmetic: reaching **level 3 / 6 / 10 / 15 / 20** completes an achievement that unlocks one of that survivor's five skins (85 in total). See *Skins* below for what each one does.
+**Character levels & skins:** every survivor levels up on its own from the XP you collect while playing them (purely cosmetic). Each survivor's **five skins (85 in total)** are unlocked by five achievements tailored to that survivor, one per difficulty from Easy to Extreme — e.g. Pyra's skins want burning kills, Ultimate kills and Phoenix revives, Kaze's want bunny hops, top bunny-hop speed and flawless stages, Mimic's want chests, Devil's Trademarks and a 2-million-coin run. The survivor select screen shows each locked skin's requirement and progress. See *Skins* below for what each one does.
 
 ### Skins
 
@@ -602,8 +602,23 @@ The older skin system (`js/game/skinfx.js`, used only with the Blender fallback 
 
 ## Achievements & the "can't brick your save" guarantee
 
-**425 achievements**: lifetime milestones, single-run feats, per-stage, per-boss, per-enemy and per-survivor goals. 294 of them unlock something: 15 survivors, 198 items (20 of them Mythic), 80 costumes and the Chaos tome. Unlocks pop up as an animated card showing what you did and what you got. The Logbook has search and filters.
-
+**808 achievements in five difficulty sections — Easy (158), Normal (160), Hard (238), Brutal (156), Extreme (96)** —
+each split into categories: Combat, Bosses & Elites, Stages & Exploration, Loot & Gold, Power & Build, Survivors, Skins,
+Weapons & Tomes, Co-op and Feats. The Logbook shows one section at a time (tabs with progress bars, search across all of
+them, filters). 299 unlock something: 15 survivors, 85 skins, 198 items (20 Mythic) and the Tome of Chaos. Items follow the
+difficulty — commons on easy achievements, the best legendaries (Avatar of War, Divine Wrath, Godslayer Blade, Starfall,
+Infinity Loop, World Eater, God's Eye…) only on Extreme ones. Co-op achievements and skins never hand out items.
+- **No copy-paste ladders:** every threshold has its own name, and no two achievements share the same requirement.
+- **New feats tracked for them:** kills by abilities / your Ultimate / items / each weapon, top damage per second, top
+  bunny-hop speed, time survived in Overtime, flawless stages (no damage) and flawless streaks, stages cleared in under
+  5 minutes (per stage too), bosses killed within 30 s of the summon or without being hit, bosses and stages in Loop 2+,
+  weapon and tome levels (per weapon / tome), elite kills per elite type, power-ups and Item Magnets, items discovered,
+  stacks of one item, different items held, Mythics held, wins under 50 / 40 minutes, a win with under 200 max HP,
+  reaching stages without opening a chest or with ≤ 10 items, and co-op runs, stages, bosses, wins, revives and full teams.
+- **Re-locking:** on every load each completed achievement is checked against the saved counters; anything that isn't
+  actually met is locked again — and with it the survivor, skin or item it unlocks (a locked worn skin falls back to
+  Classic, a locked last survivor to Vanguard). Single-run records are committed whenever the run is checkpointed, so an
+  unfinished run never loses what it earned.
 - Unlocks are never stored directly. The save only records **completed achievements** and **lifetime counters**, and the unlocked characters/items are derived from those every time. A save can't end up in a state that disagrees with itself.
 - Every character unlock is achievable with the two starters. Character-mastery achievements only need that character, which is always unlocked earlier in the chain.
 - On every boot, `validateUnlockGraph()` (in `js/core/save.js`) simulates progression from a blank save. Any achievement it finds unreachable is auto-granted, so a future data edit can't lock content forever either.

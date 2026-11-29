@@ -212,6 +212,9 @@ export class Player {
     this.recentItems = [id, ...(this.recentItems || []).filter((x) => x !== id)].slice(0, 8);
     discover(id);
     trackMax('itemsHeld', this.itemCount);
+    trackMax('uniqueItems', this.itemOrder.length);
+    trackMax('stackMax', this.items[id]);
+    if (ITEMS[id].rarity === 'mythic') trackMax('mythicHeld', this.itemOrder.filter((x) => ITEMS[x].rarity === 'mythic').reduce((a, x) => a + this.items[x], 0));
     const rar = ITEMS[id].rarity;
     track('items_' + rar);
     if (rar === 'legendary') trackMax('legendaryHeld', this.itemOrder.filter((x) => ITEMS[x].rarity === 'legendary').reduce((a, x) => a + this.items[x], 0));
@@ -230,6 +233,8 @@ export class Player {
     t.level++;
     t.value += value;
     this.dirty = true;
+    trackMax('tome_' + id, t.level);
+    trackMax('tomeLevel', t.level);
   }
 
   /** +1 weapon level, improving one stat by `value`. */
@@ -239,6 +244,8 @@ export class Player {
     w.level++;
     w[stat] = (w[stat] || 0) + value;
     this.dirty = true;
+    if (id !== 'primary') trackMax('wlv_' + id, w.level);
+    trackMax('weaponLevel', w.level);
   }
 
   /** Equip a new weapon in a free slot (max 4 including the main weapon). */
@@ -247,6 +254,7 @@ export class Player {
     this.weapons[id] = newWeapon();
     this.weapons[id].dmg = bonusDmg;
     this.weaponOrder.push(id);
+    trackMax('weapons', this.weaponOrder.length);
     this.weaponT[id] = 0.3;
     return true;
   }
@@ -453,6 +461,11 @@ export class Player {
       dmg -= t;
     }
     this.hp -= dmg;
+    // achievements: flawless stages / boss fights
+    if (G.run && total > 0) {
+      G.run.stageHurt = true;
+      G.run.lastHurtT = G.run.time;
+    }
     this.shieldDelay = 4;
     this.hurtT = 0.25;
     if (total > this.stats.maxHp * 0.25) G.hitStop = Math.max(G.hitStop || 0, 0.07);
@@ -879,6 +892,7 @@ export class Player {
         this.vel.z *= nv / hv;
         this.hops = (this.hops || 0) + 1;
         if (this.hops % 5 === 0) track('bhops', 5);
+        trackMax('bhopMax', Math.round((nv / base) * 100));
         particles(this.pos, 0x9ff5ff, 6, 4, 0.3, 0.22);
         sfx('dash', 0.08);
       } else this.hops = 0;

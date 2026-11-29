@@ -116,7 +116,7 @@ export function spawnEnemy(id, pos, opts = {}) {
   const e = {
     id, def, isBoss: !!opts.boss, elite, eliteId: opts.elite || null,
     pos: new THREE.Vector3(pos.x, 0, pos.z), vy: 0, knock: new THREE.Vector3(), yaw: Math.random() * 6.28,
-    maxHp: def.hp * hpMult, hp: def.hp * hpMult, dmg: def.dmg * dmgMult,
+    maxHp: def.hp * hpMult, hp: def.hp * hpMult, dmg: def.dmg * dmgMult, spawnAt: run.time,
     // later stages: faster enemies too (+6% per stage cleared, up to +30%)
     speed: def.speed * (elite ? 1.1 : 1) * (opts.boss ? 1 : 1 + Math.min(0.3, 0.06 * (run.stagesCleared || 0))), radius: def.radius, height: def.height, scale,
     mass: opts.boss ? 99 : Math.max(1, def.radius * def.radius * (elite ? 1.6 : 1)),
@@ -259,6 +259,7 @@ export function killEnemy(e, o = {}) {
     if (o.source === 'deploy') track('deployKills');
     if (e.elite) {
       track('eliteKills');
+      if (e.eliteId) track('elite_' + e.eliteId);
       if (!e.isBoss && !e.champion) eliteLoot(e);
     }
     // power-ups

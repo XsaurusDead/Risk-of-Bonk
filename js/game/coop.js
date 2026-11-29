@@ -26,7 +26,7 @@ import { spawnEnemy, killEnemy, hitReact } from './enemies.js';
 import { spawnProjectile, addTeamDamage } from './combat.js';
 import { particles, floatText } from './fx.js';
 import { CHARACTERS } from '../data/characters.js';
-import { selectedCostume } from '../core/save.js';
+import { selectedCostume, track } from '../core/save.js';
 import { Music } from '../core/music.js';
 import { submitCoopRun } from '../core/online.js';
 import { runScore } from '../core/leaderboard.js';
@@ -385,6 +385,8 @@ export const Coop = {
       document.getElementById('hud')?.classList.remove('hidden');
       G.game.startRun(charId);
       this.installWallet(G.run);
+      track('coopRuns');
+      if (this.n >= 4) track('coop4Runs');
       G.ui?.toastText(this.isHost ? `Co-op run started — ${this.n} players` : 'Co-op run started — the host leads the way');
     });
   },
@@ -917,6 +919,7 @@ export const Coop = {
     this.revive.t += rdt;
     if (this.revive.t < REVIVE_TIME) return;
     Net.send('revive', {}, r.id);
+    track('revives');
     r.dead = false; // until their next state message says so
     r.hp = r.maxHp * 0.5;
     particles(r.pos.clone().setY(r.pos.y + 1), 0x7dffb0, 30, 6, 0.8, 0.5);
@@ -942,6 +945,7 @@ export const Coop = {
     particles(p.pos.clone().setY(p.pos.y + 1), 0x7dffb0, 40, 7, 1, 0.6);
     floatText(p.pos.clone().setY(p.pos.y + 2.6), 'REVIVED!', '#7dffb0', true);
     G.ui?.banner('Revived', `${name} got you back on your feet`, false);
+    track('revived');
   },
   spectate() {
     const p = G.player;

@@ -64,5 +64,5 @@ export const MYTHIC_UNLOCKS = [
   ['myth_demon_horn', 'Cursed Collection', 'Buy 8 Mythic items (all runs).', { scope: 'life', stat: 'mythicsBought', value: 8 }, 'demon_horn'],
   ['myth_soul_battery', 'Power Grid', 'Charge 40 pillars (all runs).', { scope: 'life', stat: 'pillarsCharged', value: 40 }, 'soul_battery'],
   ['myth_golden_shackles', 'Hoarder', 'Open 300 chests (all runs).', { scope: 'life', stat: 'chests', value: 300 }, 'golden_shackles'],
-  ['myth_abyssal_core', 'Beyond the Apex', 'Defeat the Apex Sovereign.', { scope: 'life', stat: 'finalBossKills', value: 1 }, 'abyssal_core'],
+  ['myth_abyssal_core', 'Beyond the Apex', 'Defeat the Apex Sovereign 3 times (all runs).', { scope: 'life', stat: 'finalBossKills', value: 3 }, 'abyssal_core'],
 ];

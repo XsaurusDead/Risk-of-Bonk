@@ -10,10 +10,12 @@
 //    shipped data, but protects against future data edits).
 //  * Every counter is cumulative, so progress is never lost by dying.
 import { G } from './state.js';
-import { ACHIEVEMENTS, DEFAULT_CHARACTERS, buildAchievements } from '../data/achievements.js';
+import { ACHIEVEMENTS, DEFAULT_CHARACTERS, buildAchievements, assignItemRewards } from '../data/achievements.js';
 import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js';
 import { ITEMS, ITEM_LIST } from '../data/items.js';
-import { ENEMIES, BOSSES } from '../data/enemies.js';
+import { ENEMIES, BOSSES, ELITES } from '../data/enemies.js';
+import { WEAPONS } from '../data/weapons.js';
+import { TOMES } from '../data/tomes.js';
 import { STAGES } from '../data/stages.js';
 import { RARITY_ORDER } from './util.js';
 
@@ -52,7 +54,8 @@ export function initAchievements() {
   if (achIndex) return;
   const charNames = {};
   for (const id of CHARACTER_ORDER) charNames[id] = CHARACTERS[id].name;
-  buildAchievements({ items: ITEM_LIST, characters: CHARACTER_ORDER, charNames, enemies: ENEMIES, bosses: BOSSES, stages: STAGES });
+  buildAchievements({ characters: CHARACTER_ORDER, charNames, enemies: ENEMIES, bosses: BOSSES, stages: STAGES, weapons: WEAPONS, tomes: TOMES, elites: ELITES });
+  assignItemRewards(ITEM_LIST);
   achIndex = new Map();
   for (const a of ACHIEVEMENTS) {
     if (a.reward.item) rewardedItems.add(a.reward.item);
@@ -84,6 +87,11 @@ export function loadSave() {
   for (const id in s.achievements) if (!known.has(id)) delete s.achievements[id];
   G.save = s;
 
+  // Re-lock what isn't actually met (requirements changed, or old saves): completed achievements are
+  // checked against the saved counters until nothing changes (a re-locked survivor can drop "unlock N
+  // survivors" with it). Their survivors / skins / items lock again with them, since unlocks are derived.
+  const relocked = relockUnmet(s);
+  if (relocked.length) console.info('[save] re-locked achievements no longer met:', relocked.length);
   // Safety net: auto-grant anything the unlock graph says is unreachable.
   const unreachable = validateUnlockGraph();
   if (unreachable.length) {
@@ -94,8 +102,26 @@ export function loadSave() {
   silent = true;
   try { checkAchievements(); } finally { silent = false; }
   if (!isCharacterUnlocked(s.lastChar)) s.lastChar = DEFAULT_CHARACTERS[0];
+  for (const c in s.costumes) if (!isCostumeUnlocked(c, s.costumes[c])) s.costumes[c] = 0;
   persist();
   return s;
+}
+
+/** Remove completed achievements whose requirement the saved counters don't meet. */
+function relockUnmet(s) {
+  const out = [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const a of ACHIEVEMENTS) {
+      if (!s.achievements[a.id]) continue;
+      if (achievementProgress(a) >= a.cond.value) continue;
+      delete s.achievements[a.id];
+      out.push(a.id);
+      changed = true;
+    }
+  }
+  return out;
 }
 
 let persistTimer = null;
@@ -128,9 +154,10 @@ let achIndex = null;
 const itemUnlockedBy = new Map();
 const charUnlockedBy = new Map();
 const costumeUnlockedBy = new Map();
+const tomeUnlockedBy = new Map();
 
 function sourceMap(kind) {
-  const m = kind === 'item' ? itemUnlockedBy : kind === 'costume' ? costumeUnlockedBy : charUnlockedBy;
+  const m = kind === 'item' ? itemUnlockedBy : kind === 'costume' ? costumeUnlockedBy : kind === 'tome' ? tomeUnlockedBy : charUnlockedBy;
   if (!m.size) for (const a of ACHIEVEMENTS) if (a.reward[kind]) m.set(a.reward[kind], a);
   return m;
 }
@@ -141,8 +168,9 @@ export function isCharacterUnlocked(id) {
 }
 /** Tomes with an `unlock` achievement only show up in level-ups once it's done. */
 export function isTomeUnlocked(tome) {
-  if (!tome.unlock) return true;
-  return !!G.save?.achievements[tome.unlock];
+  const a = sourceMap('tome').get(tome.id);
+  if (!a) return true;
+  return !!G.save?.achievements[a.id];
 }
 export function isCostumeUnlocked(charId, idx) {
   if (!idx) return true;
@@ -289,6 +317,7 @@ export function commitRunBests() {
 export function discover(itemId) {
   if (!G.save.discovered[itemId]) {
     G.save.discovered[itemId] = 1;
+    trackMax('discovered', Object.keys(G.save.discovered).length);
     persist(false);
   }
 }
