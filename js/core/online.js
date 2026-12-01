@@ -261,3 +261,48 @@ export async function fetchGlobal(charId = null, force = false) {
     throw new Error(friendly(e));
   }
 }
+
+// ------------------------------------------------------------------ ranked 1v1
+/** The ranked functions aren't on the server yet (supabase/ranked.sql not run). */
+export class RankedNotSetUp extends Error {}
+/** Our online player id (registers the name first if needed), or null offline / without a name. */
+export async function onlineId() {
+  if (!onlineEnabled()) return null;
+  try {
+    return (await ensureRegistered()) ? profile().id : null;
+  } catch (_) {
+    return null;
+  }
+}
+async function rankedCall(fn, args, auth = true) {
+  if (!onlineEnabled()) throw new Error('offline');
+  if (auth && !(await ensureRegistered())) throw new Error('Pick a username first.');
+  const p = profile();
+  try {
+    return await rpc(fn, auth ? { p_player: p.id, p_secret: p.secret, ...args } : args);
+  } catch (e) {
+    if (isMissingFn(e)) throw new RankedNotSetUp('setup');
+    if (e.code === '28000') {
+      delete p.id;
+      delete p.secret;
+      persist();
+    }
+    throw new Error(e.code === 'P0001' ? 'Too many ranked matches in the last hour — take a break.' : friendly(e));
+  }
+}
+/** Both players register the match when it begins. */
+export const rankedStart = (match, opponent) => rankedCall('ranked_start', { p_match: match, p_opponent: opponent });
+/** How the match ended for us: { won, games_won, games_lost, forfeit, kills }. Resolves the match state. */
+export const rankedReport = (match, result) => rankedCall('ranked_report', { p_match: match, p_result: result });
+/** The match's outcome once the server has settled it ({ status, winner, delta_a, … }). */
+export const rankedMatch = (match) => rankedCall('get_ranked_match', { p_match: match }, false);
+/** A player's rating card ({ elo, trophies, wins, losses, place, … }). */
+export const rankedProfile = (id) => rankedCall('get_ranked_profile', { p_player: id }, false);
+let rankedCache = null;
+/** The ranked board (top 100 by Elo). */
+export async function fetchRanked(force = false) {
+  if (!force && rankedCache && performance.now() - rankedCache.t < 20000) return rankedCache.rows;
+  const rows = (await rankedCall('get_ranked_leaderboard', { p_limit: 100 }, false)) || [];
+  rankedCache = { t: performance.now(), rows };
+  return rows;
+}

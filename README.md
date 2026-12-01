@@ -69,6 +69,32 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
   server); the game side is `js/game/coop.js` (host snapshots of all enemies ~8×/s, player states 10×/s, damage
   reports, kills, enemy shots, stage changes).
 
+## Ranked 1v1
+
+**Ranked 1v1** (title screen) puts you against another player online, matched by Elo.
+
+- **Matchmaking:** everyone searching announces their rating on one channel; the search window starts at ±100 Elo and
+  widens by 50 every 5 s. The pairing is proposed → accepted → confirmed, so nobody ends up in two matches.
+- **Best of 3:** every game both players play their own run of **the same map** for **5 minutes of their own game time**
+  (menus and pauses stop only your own clock). The player with **more kills** wins the game (tie: more damage dealt);
+  dying ends your game early, your kills still count. The first to win 2 games wins the match.
+- **Fair builds:** every item and tome is unlocked for both players in ranked, whatever their save has unlocked.
+- **Live score tracker** at the top: game number, series score (pips), both kill counts with a tug-of-war bar, who
+  leads, and both clocks. Between games a card shows who won the game; at the end Victory / Defeat with every game's
+  score, the Elo change, the new rank and the trophies won.
+- **Elo** (everyone starts at 1000; K = 40 for the first 10 matches, 32 after; a 2-0 moves 15% more) and **ranks**:
+  Bronze, Silver, Gold, Platinum, Diamond, Master (III / II / I each) and Grandmaster (1900+). Your ranked card shows
+  the rank emblem, Elo, progress to the next division, record, ladder place and streak.
+- **Trophies** are the reward and never go down: a win gives 25 (+10 for a 2-0, +2 per win in a row up to +10); a loss
+  that took a game gives 5.
+- **Leaving forfeits** (the menu, closing the game, losing connection). If the opponent leaves you win.
+- **Server-side results:** both players report the result to Supabase (`supabase/ranked.sql`); Elo and trophies are
+  computed there from the stored ratings once both reports agree (a lone report — the other player left — counts after
+  4 minutes; contradicting reports void the match). The **Ranked** tab of the leaderboard shows the ladder.
+- Setup: run `supabase/ranked.sql` once in Supabase → SQL Editor (after `leaderboard.sql`). Until then ranked matches
+  still play, they just don't count (the ranked screen says so).
+- Ranked has its own achievements (matches played, matches won).
+
 ## Controls
 
 | Action | Mouse & Keyboard | Controller | Touch |

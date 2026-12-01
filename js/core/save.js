@@ -168,6 +168,7 @@ export function isCharacterUnlocked(id) {
 }
 /** Tomes with an `unlock` achievement only show up in level-ups once it's done. */
 export function isTomeUnlocked(tome) {
+  if (G.ranked?.fair) return true;
   const a = sourceMap('tome').get(tome.id);
   if (!a) return true;
   return !!G.save?.achievements[a.id];
@@ -183,6 +184,7 @@ export function selectedCostume(charId) {
 }
 export function isItemUnlocked(id) {
   if (!rewardedItems.has(id)) return true;
+  if (G.ranked?.fair && ITEMS[id]?.rarity !== 'mythic') return true; // ranked: every item for both players
   const a = sourceMap('item').get(id);
   return !!(a && G.save?.achievements[a.id]);
 }

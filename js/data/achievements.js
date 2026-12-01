@@ -33,6 +33,7 @@ export const ACH_CATS = {
   skins: 'Skins',
   weapons: 'Weapons & Tomes',
   coop: 'Co-op',
+  ranked: 'Ranked',
   feats: 'Feats',
 };
 
@@ -73,7 +74,8 @@ const LABEL = {
   flawlessStreak: (v) => `Clear ${v} stages in a row without taking damage`, fastWin50: () => 'Win a run in under 50 minutes', fastWin40: () => 'Win a run in under 40 minutes',
   stackMax: (v) => `Hold ${v} copies of the same item`, uniqueItems: (v) => `Hold ${v} different items`, mythicHeld: (v) => `Hold ${v} Mythic ${plural(v, 'item')}`,
   glassWin: () => 'Win a run with less than 200 max HP', noChestStage: (v) => `Reach stage ${v} without opening a single chest`, minimalistStage: (v) => `Reach stage ${v} holding 10 items or fewer`,
-  deployKills: (v) => `Let your deployables defeat ${fmtN(v)} enemies`, raised: (v) => `Raise ${fmtN(v)} undead`,
+  deployKills: (v) => `Let your deployables defeat ${fmtN(v)} enemies`,
+  rankedMatches: (v) => (v > 1 ? `Play ${fmtN(v)} ranked matches` : 'Play a ranked match'), rankedWins: (v) => (v > 1 ? `Win ${fmtN(v)} ranked matches` : 'Win a ranked match'), raised: (v) => `Raise ${fmtN(v)} undead`,
 };
 /** Counters that are a best-of-one-run (shown "in a single run" when used with scope 'run'). */
 const RUNLIKE = new Set(['stageReached', 'runTime', 'level', 'itemsHeld', 'legendaryHeld', 'coinsRun', 'dps', 'bhopMax', 'overtimeTime', 'weaponLevel', 'tomeLevel', 'tome_chaos', 'weapons',
@@ -241,6 +243,10 @@ export function buildAchievements({ characters, charNames, enemies, bosses, stag
   fam('coop4Runs', 'life', 'coop', [[1, N, 'Full Party'], [10, H, 'Four Horsemen']]);
   fam('coopStage', 'run', 'coop', [[3, N, 'Duo Diver'], [7, H, 'Throne Together'], [10, B, 'Second Lap Squad'], [14, X, 'Brothers in Bonk']]);
 
+  // ================================================================== RANKED
+  fam('rankedMatches', 'life', 'ranked', [[1, E, 'Into the Arena'], [25, N, 'Arena Regular'], [100, H, 'Gladiator']]);
+  fam('rankedWins', 'life', 'ranked', [[1, N, 'First Victory'], [10, H, 'Contender'], [50, B, 'Champion of the Arena'], [150, X, 'Arena Legend']]);
+
   // ================================================================== FEATS
   fam('flawlessStreak', 'run', 'feats', [[2, B, 'Perfect Pair'], [5, X, 'Flawless Five']]);
   fam('fastWin50', 'life', 'feats', [[1, B, 'Speedrunner’s Crown']]);
@@ -347,7 +353,7 @@ export function assignItemRewards(items) {
   const pool = items.filter((it) => (it.ext || BASE_LOCKED.includes(it.id)) && it.rarity !== 'mythic' && !given.has(it.id));
   const top = (id) => (TOP_LEGENDARIES.includes(id) ? TOP_LEGENDARIES.length - TOP_LEGENDARIES.indexOf(id) : 0);
   pool.sort((a, b) => RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity] || top(b.id) - top(a.id));
-  const slots = ACHIEVEMENTS.filter((a) => !Object.keys(a.reward).length && a.cat !== 'coop' && a.cat !== 'skins')
+  const slots = ACHIEVEMENTS.filter((a) => !Object.keys(a.reward).length && a.cat !== 'coop' && a.cat !== 'ranked' && a.cat !== 'skins')
     .map((a, i) => ({ a, i })).sort((x, y) => y.a.diff - x.a.diff || x.i - y.i).map((x) => x.a);
   const step = slots.length / Math.max(1, pool.length);
   pool.forEach((it, i) => { slots[Math.min(slots.length - 1, Math.floor(i * step))].reward.item = it.id; });

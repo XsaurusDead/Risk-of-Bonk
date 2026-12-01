@@ -40,6 +40,7 @@
         <div class="pbar" id="hud-boss-bar"><div class="pbar-trail" id="hud-boss-trail"></div><div class="pbar-fill" id="hud-boss-fill"></div><span class="pbar-pct" id="hud-boss-pct"></span></div>
       </div>
       <div id="hud-objective"></div>
+      <div id="ranked-hud" class="hidden"></div>
       <div id="hud-buffs"></div>
       <div id="slowmo-tint"></div>
       <div id="crosshair"><div></div></div>
@@ -63,6 +64,7 @@
 
     <div id="toasts"></div>
     <div id="ach-toasts"></div>
+    <div id="ranked-overlay" class="hidden"></div>
 
     <!-- ===================== TOUCH ===================== -->
     <div id="touch-controls" class="hidden">
@@ -92,6 +94,7 @@
           <div class="tm-main">
             <button class="tm-card tm-continue hidden" id="btn-continue"><span class="tm-ic"><img class="pxi" src="assets/textures/raven-fantasy/fa11.png" alt=""></span><span class="tm-tx"><b>Continue Run</b><small id="continue-info"></small></span><span class="tm-go">▶</span></button>
             <button class="tm-card tm-solo" data-go="select"><span class="tm-ic"><img class="pxi" src="assets/textures/raven-fantasy/fa1123.png" alt=""></span><span class="tm-tx"><b>New Run</b><small>Solo · pick a survivor and dive in</small></span><span class="tm-go">▶</span></button>
+            <button class="tm-card tm-ranked" data-go="ranked"><span class="tm-ic"><img class="pxi" src="assets/textures/raven-fantasy/fa140.png" alt=""></span><span class="tm-tx"><b>Ranked 1v1</b><small>Best of 3 · most kills wins · climb the Elo ladder</small></span><span class="tm-go">▶</span></button>
             <button class="tm-card tm-coop" data-go="coop"><span class="tm-ic"><img class="pxi" src="assets/textures/raven-fantasy/fa15.png" alt=""></span><span class="tm-tx"><b>Online Co-op</b><small>2–4 players · named rooms with passwords</small></span><span class="tm-go">▶</span></button>
           </div>
           <div class="tm-grid">
@@ -114,6 +117,15 @@
             </ul>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div id="screen-ranked" class="screen dim hidden">
+      <div class="panel rk-panel">
+        <h2 class="glow"><img class="pxi" src="assets/textures/raven-fantasy/fa140.png" alt=""> Ranked 1v1</h2>
+        <div id="ranked-body"></div>
+        <div class="coop-err" id="ranked-err" aria-live="polite"></div>
+        <button class="btn" data-back="title">← Back</button>
       </div>
     </div>
 
@@ -167,6 +179,7 @@
         <div class="lb-modes">
           <button class="chip on" data-lbmode="global">🌍 Global</button>
           <button class="chip" data-lbmode="coop">👥 Co-op</button>
+          <button class="chip" data-lbmode="ranked">🏆 Ranked</button>
           <button class="chip" data-lbmode="local">This device</button>
           <button class="chip lb-me" id="lb-me" title="Change your name"></button>
         </div>

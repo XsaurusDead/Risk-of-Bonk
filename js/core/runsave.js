@@ -14,7 +14,7 @@ const KEY = 'riskofbonk_run_v1';
 
 export function saveRun() {
   const r = G.run, p = G.player;
-  if (!r || !p || p.dead || r.ended || G.coop?.active) return;
+  if (!r || !p || p.dead || r.ended || G.coop?.active || G.ranked?.active) return; // online runs can't be resumed
   commitRunBests(); // single-run records count for achievements even if the run is never finished
   const data = {
     v: 1, savedAt: Date.now(), charId: r.charId, stageNum: r.stageNum, stagesCleared: r.stagesCleared, time: r.time, coins: r.coins,

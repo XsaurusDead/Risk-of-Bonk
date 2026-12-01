@@ -96,6 +96,17 @@ export const Net = {
     });
   },
 
+  /**
+   * Enter a room whose host is already known (ranked matches: the matchmaker decided who hosts).
+   * No lobby handshake; the players greet each other with their own messages.
+   */
+  async enter(code, info, hostId) {
+    this.leave(true);
+    this.isHost = hostId === this.id;
+    this.hostId = hostId;
+    await this.connect(code, info);
+  },
+
   connect(code, info) {
     this.room = code;
     this.info = { ...info };

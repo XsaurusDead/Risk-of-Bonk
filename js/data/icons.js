@@ -126,7 +126,7 @@ export function achievementIconId(a) {
     abilityKills: 1132, ultKills: 1172, itemKills: 14, dps: 1136, hugeWaves: 1186, bhopMax: 1077, jumpPads: 1039, overtimeTime: 1186, flawlessStages: 1131,
     speedClears: 1164, redPortals: 1221, powerups: 117, itemMagnets: 1344, discovered: 100, quickBosses: 1160, flawlessBosses: 1190, flawlessStreak: 1131,
     fastWin50: 140, fastWin40: 140, glassWin: 1108, noChestStage: 1270, minimalistStage: 14, stackMax: 14, uniqueItems: 158, mythicHeld: 1226,
-    coopRuns: 1170, coopStages: 1151, coopBossKills: 1160, coopWins: 140, revives: 1073, revived: 1073, coop4Runs: 1170, coopStage: 107,
+    rankedMatches: 140, rankedWins: 15, coopRuns: 1170, coopStages: 1151, coopBossKills: 1160, coopWins: 140, revives: 1073, revived: 1073, coop4Runs: 1170, coopStage: 107,
     goldenPillars: 1144, pillarsCharged: 1144, phoenixRevives: 1080, shopVisits: 131, shopBuys: 131, mythicsBought: 1226,
   };
   return NEW[s] || 12;

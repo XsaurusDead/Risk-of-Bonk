@@ -48,6 +48,7 @@ import { recordRun } from '../core/leaderboard.js';
 const MOAI_DEVIL_CHANCE = 0.25;
 import { updateGlyphs, clearGlyphs, glyphRing } from './glyphs.js';
 import { Coop } from './coop.js';
+import { Ranked } from './ranked.js';
 
 const _v = new THREE.Vector3();
 const SILHOUETTE = new THREE.MeshBasicMaterial({ color: 0x07040c });
@@ -320,10 +321,11 @@ export const Game = {
   },
 
   // ------------------------------------------------------------ run lifecycle
-  startRun(charId) {
+  /** keepCheckpoint: an online game (ranked) leaves your saved solo run alone. */
+  startRun(charId, keepCheckpoint = false) {
     G.save.lastChar = charId;
     persist();
-    clearRun();
+    if (!keepCheckpoint) clearRun();
     this.startRunBase(charId);
     G.time = 0;
     track('runs');
@@ -409,7 +411,7 @@ export const Game = {
     this.updateDifficulty();
     run.chestScale = Math.pow(run.diff, 0.85);
     // the seed is saved with the run, so a resumed run rebuilds exactly this map
-    run.stageSeed = restore?.seed ?? Coop.takeSeed() ?? ((Math.random() * 1e9) | 0);
+    run.stageSeed = restore?.seed ?? Coop.takeSeed() ?? Ranked.takeSeed() ?? ((Math.random() * 1e9) | 0);
     G.world = new World(stage, run.stageSeed, run.loop);
     G.world.baseInteractables = G.world.interactables.length;
     G.scene.add(G.world.group);
@@ -578,7 +580,14 @@ export const Game = {
       keepSave = false; // co-op runs can't be resumed
       Coop.stop();
     } else if (Coop.afterRun) Coop.leaveLobby(); // leaving the finished co-op run's room
-    if (G.run) {
+    if (Ranked.active) {
+      keepSave = false;
+      Ranked.forfeit(); // leaving a ranked match forfeits it
+      Ranked.reset();
+    }
+    if (G.run?.ranked) {
+      // a ranked game: nothing to save or put on the solo board
+    } else if (G.run) {
       if (keepSave && !G.run.ended && !G.player?.dead) saveRun();
       else {
         clearRun();
@@ -659,6 +668,7 @@ export const Game = {
     // level ups
     if (p.pendingLevelUps > 0 && !p.dead && G.mode === 'playing') this.openLevelUp();
     Coop.update(dt);
+    Ranked.update(dt); // ranked: the game ends when your clock runs out
   },
 
   updateAmbient(dt) {
@@ -1166,7 +1176,7 @@ export const Game = {
     }
     run.stageNum++;
     G.mode = 'transition';
-    if (Coop.active) toShop = false;
+    if (Coop.active || Ranked.active) toShop = false;
     const next = () => (toShop ? this.enterShop() : this.loadStage());
     if (G.ui) G.ui.fade(next);
     else next();
@@ -1439,6 +1449,7 @@ export const Game = {
 
   /** force: co-op says the whole team is down. */
   onPlayerDeath(force = false) {
+    if (Ranked.onLocalDeath()) return; // ranked: your game ends, your kills count
     if (!force && Coop.onLocalDeath()) return; // co-op: teammates still standing, you watch them
     const run = G.run;
     run.deathT = 0;
