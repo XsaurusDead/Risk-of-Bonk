@@ -6,6 +6,9 @@
 // confirms ('go') — so nobody ends up in two matches — and both enter a private room; the proposer
 // hosts it.
 //
+// Once both are in the room: a READY check (the match only goes on when both clicked Ready — 60 s, else
+// it's called off and nothing counts), then a SURVIVOR DRAFT: both get the same 5 random survivors and
+// pick one each (20 s, else a random one of the five; they don't have to match).
 // A match is a BEST OF 3. Every game both players play their own run of the same map (same seed)
 // for GAME_TIME seconds of game time — menus and pauses stop your own clock, so they never cost
 // you anything — and whoever has more KILLS wins the game (tie: more damage dealt). Dying ends your
@@ -20,7 +23,7 @@ import { G } from '../core/state.js';
 import { Net } from '../core/net.js';
 import { Input } from '../core/input.js';
 import { ONLINE } from '../config/online.js';
-import { CHARACTERS } from '../data/characters.js';
+import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js';
 import { selectedCostume, track } from '../core/save.js';
 import { loadCharModel } from './charmodels.js';
 import { Music } from '../core/music.js';
@@ -29,6 +32,9 @@ import { onlineId, rankedStart, rankedReport, rankedMatch, rankedProfile, Ranked
 
 export const GAME_TIME = 300; // seconds of (your own) game time per game
 export const WINS_NEEDED = 2;
+export const READY_TIME = 60000; // both must click Ready within this, or the match is called off
+export const DRAFT_TIME = 20000; // survivor pick (a random one of the five when it runs out)
+export const DRAFT_SIZE = 5;
 const Q_TOPIC = 'realtime:rob-rq';
 const Q_EVERY = 1500, Q_TTL = 4500;
 const WAIT_MAX = 8 * 60 * 1000; // an opponent who doesn't finish their game within 8 minutes of you loses it
@@ -36,7 +42,7 @@ const now = () => performance.now();
 
 export const Ranked = {
   // (G.ranked: lets core modules ask without importing the game side)
-  state: 'idle', // idle | searching | matched | countdown | playing | waiting | round | done
+  state: 'idle', // idle | searching | matched | ready | draft | countdown | playing | waiting | round | done
   me: null, // { pid, name, elo, char, costume }
   opp: null, // { id (net), pid, name, elo, char, costume }
   match: null, // match id
@@ -209,8 +215,11 @@ export const Ranked = {
       Net.on('rf', (d, from) => this.onFinal(d, from)),
       Net.on('rg', (d, from) => from === Net.hostId && this.beginGame(d)),
       Net.on('rr', (d, from) => from === Net.hostId && this.onRound(d)),
-      // guest -> host: "I'm in the room" / "I got game g" / "I got the result of game g"
-      Net.on('rhi', (d, from) => { if (Net.isHost && from === this.opp?.id) this.guestHere = true; }),
+      // both, ~1.5x a second before the games: am I ready, what did I pick, did I get the draft
+      Net.on('rst', (d, from) => this.onStatus(d, from)),
+      Net.on('rdraft', (d, from) => from === Net.hostId && this.enterDraft(d)),
+      Net.on('rcancel', (d, from) => from === this.opp?.id && this.cancelMatch(d.msg || 'The match was called off.')),
+      // guest -> host: "I got game g" / "I got the result of game g"
       Net.on('rack', (d, from) => { if (Net.isHost && from === this.opp?.id) this.acked = Math.max(this.acked || 0, d.g | 0); }),
       Net.on('rrack', (d, from) => { if (Net.isHost && from === this.opp?.id) this.rrAcked = Math.max(this.rrAcked || 0, d.g | 0); }),
       Net.on('peerLeave', (p) => p.id === this.opp?.id && this.oppLeft()),
@@ -222,15 +231,13 @@ export const Ranked = {
       this.error = 'Could not open the match room.';
       return this.reset();
     }
-    // register the match on the server (both players); without the server it still plays
-    if (!this.offline) {
-      try {
-        await rankedStart(this.match, this.opp.pid);
-      } catch (e) {
-        if (e instanceof RankedNotSetUp) this.offline = true;
-        else this.startErr = e.message;
-      }
-    }
+    this.state = 'ready';
+    this.readyMe = false;
+    this.oppSt = {};
+    this.draft = null;
+    this.myPick = null;
+    this.readyT0 = now();
+    this.changed();
     this.guestHere = false;
     this.acked = 0;
     this.rrAcked = 0;
@@ -239,10 +246,80 @@ export const Ranked = {
     clearInterval(this.tickT);
     this.tickT = setInterval(() => this.tick(), 250);
   },
+  /** Click on Ready. */
+  setReady() {
+    if (this.state !== 'ready' || this.readyMe) return;
+    this.readyMe = true;
+    sfx('ui');
+    this.sendStatus(true);
+    this.changed();
+  },
+  sendStatus(force = false) {
+    const t = now();
+    if (!force && t - (this.stT || 0) < 650) return;
+    this.stT = t;
+    Net.send('rst', { ready: this.readyMe ? 1 : 0, pick: this.myPick || 0, draft: this.draft ? 1 : 0 });
+  },
+  onStatus(d, from) {
+    if (from !== this.opp?.id) return;
+    const was = this.oppSt || {};
+    this.oppSt = d;
+    if (Net.isHost) this.guestHere = true;
+    if (d.pick && CHARACTERS[d.pick]) this.opp.char = d.pick;
+    if (was.ready !== d.ready || was.pick !== d.pick) this.changed();
+  },
+  /** Host: both are ready — roll the five survivors and the match seed, open the draft. */
+  hostStartDraft() {
+    const pool = CHARACTER_ORDER.filter((id) => CHARACTERS[id]);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const d = { opts: pool.slice(0, DRAFT_SIZE), seed: (Math.random() * 1e9) | 0, ms: DRAFT_TIME };
+    this.lastDraft = d;
+    this.draftT = now();
+    Net.send('rdraft', d);
+    this.enterDraft(d);
+  },
+  /** Both: the draft opens (and the match now counts: it's registered on the server). */
+  enterDraft(d) {
+    if (this.state !== 'ready') return;
+    this.state = 'draft';
+    this.draft = d;
+    this.matchSeed = d.seed >>> 0;
+    this.draftEnd = now() + (d.ms || DRAFT_TIME);
+    this.myPick = null;
+    this.sendStatus(true);
+    sfx('portal');
+    this.changed();
+    if (!this.offline) {
+      rankedStart(this.match, this.opp.pid).catch((e) => {
+        if (e instanceof RankedNotSetUp) this.offline = true;
+        else this.startErr = e.message;
+      });
+    }
+  },
+  /** Pick one of the five (locks in). */
+  pick(id) {
+    if (this.state !== 'draft' || this.myPick || !this.draft.opts.includes(id)) return;
+    this.myPick = id;
+    this.me.char = id;
+    this.me.costume = selectedCostume(id);
+    sfx('ui');
+    this.sendStatus(true);
+    this.changed();
+  },
+  /** Called off before it counted (someone wasn't ready / never showed up): back to the menu, no Elo. */
+  cancelMatch(msg) {
+    if (!['matched', 'ready'].includes(this.state)) return;
+    if (Net.active) Net.send('rcancel', { msg });
+    this.error = msg;
+    this.reset();
+  },
   hostNextGame() {
     if (!Net.isHost || this.state === 'done' || this.state === 'idle') return;
     const g = this.results.length + 1;
-    const d = { g, seed: (Math.random() * 1e9) | 0 };
+    const d = { g, seed: ((this.matchSeed || 1) * 31 + g * 7919) >>> 0 };
     this.lastRg = d;
     this.rgT = now();
     Net.send('rg', d);
@@ -252,6 +329,7 @@ export const Ranked = {
   beginGame(d) {
     if (!Net.isHost) Net.send('rack', { g: d.g });
     if (d.g <= this.game) return;
+    if (this.oppSt?.pick && CHARACTERS[this.oppSt.pick]) this.opp.char = this.oppSt.pick;
     this.game = d.g;
     this.seed = d.seed;
     this.final = this.oppFinal = null;
@@ -277,12 +355,10 @@ export const Ranked = {
       this.changed();
     });
   },
-  /** The seed of the map we're about to build (game.loadStage). */
+  /** The seed of the map we're about to build (game.loadStage): the same for both players on every stage. */
   takeSeed() {
     if (this.state !== 'playing' || this.seed == null) return null;
-    const s = this.seed;
-    this.seed = null;
-    return s;
+    return (this.seed + (G.run?.stageNum || 0) * 104729) >>> 0;
   },
   kills() {
     const run = G.run;
@@ -317,10 +393,24 @@ export const Ranked = {
     if (!Net.active) return;
     const t = now();
     // messages that must arrive are repeated until the other side confirms them
+    if (this.state === 'ready' || this.state === 'draft') this.sendStatus();
+    if (this.state === 'ready' && t - this.readyT0 > READY_TIME) {
+      return this.cancelMatch(this.readyMe ? `${this.opp.name} wasn't ready — the match was called off.` : 'You weren\'t ready — the match was called off.');
+    }
+    if (this.state === 'draft' && !this.myPick && t > this.draftEnd) this.pick(this.draft.opts[Math.floor(Math.random() * this.draft.opts.length)]);
     if (Net.isHost) {
-      if (this.state === 'matched' && (this.guestHere || t - this.matchT0 > 15000) && !this.lastRg) {
-        if (this.guestHere) this.hostNextGame();
-        else return this.oppLeft(); // the opponent never showed up
+      if (this.state === 'ready' && !this.guestHere && t - this.matchT0 > 15000) return this.cancelMatch(`${this.opp.name} never showed up.`);
+      if (this.state === 'ready' && this.readyMe && this.oppSt?.ready) this.hostStartDraft();
+      if (this.state === 'draft' && !this.oppSt?.draft && t - (this.draftT || 0) > 1000) {
+        this.draftT = t;
+        Net.send('rdraft', this.lastDraft);
+      }
+      // both picked (or the time ran out for both): reveal, then game 1
+      if (this.state === 'draft' && this.myPick && this.oppSt?.pick && !this.lastRg && !this.revealT) {
+        this.revealT = setTimeout(() => {
+          this.revealT = null;
+          this.hostNextGame();
+        }, 2500);
       }
       if (this.lastRg && this.acked < this.lastRg.g && t - (this.rgT || 0) > 1000) {
         this.rgT = t;
@@ -331,10 +421,6 @@ export const Ranked = {
         Net.send('rr', this.lastRr);
       }
     } else {
-      if (this.state === 'matched' && t - (this.hiT || 0) > 800) {
-        this.hiT = t;
-        Net.send('rhi', {});
-      }
       if (this.state === 'waiting' && this.final && t - (this.rfT || 0) > 2000) {
         this.rfT = t;
         Net.send('rf', this.final);
@@ -388,6 +474,7 @@ export const Ranked = {
   },
   oppLeft() {
     if (!this.active || this.state === 'done') return;
+    if (this.state === 'matched' || this.state === 'ready') return this.cancelMatch(`${this.opp.name} left before the match began.`);
     G.ui?.toastText?.(`${this.opp.name} left the match — you win`);
     this.endMatch(true, true);
   },
@@ -398,6 +485,7 @@ export const Ranked = {
   /** We leave on purpose (menu / quit): that forfeits the match. */
   forfeit() {
     if (!this.active || this.state === 'done') return;
+    if (this.state === 'matched' || this.state === 'ready') return this.cancelMatch('You left before the match began.');
     this.endMatch(true, false);
   },
   async endMatch(forfeit = false, iWin = null) {
@@ -443,6 +531,9 @@ export const Ranked = {
   /** Back to the ranked screen after a match (or a failed start). */
   reset() {
     clearInterval(this.tickT);
+    clearTimeout(this.revealT);
+    this.revealT = null;
+    this.lastDraft = null;
     this.queueClose();
     this.unsub?.forEach((f) => f());
     this.unsub = null;

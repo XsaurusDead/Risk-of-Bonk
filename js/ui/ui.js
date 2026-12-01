@@ -24,7 +24,7 @@ import { TOME_BY_ID, TOME_SLOTS, TOME_MAX, WEAPON_MAX, WEAPON_SLOTS, chaosMult }
 import { WEAPONS } from '../data/weapons.js';
 import { pausePortrait } from './portrait.js';
 import { Coop, REVIVE_TIME } from '../game/coop.js';
-import { Ranked, GAME_TIME, WINS_NEEDED } from '../game/ranked.js';
+import { Ranked, GAME_TIME, WINS_NEEDED, READY_TIME } from '../game/ranked.js';
 import { rankOf, rankEmblem, RANK_TIERS } from '../data/ranks.js';
 const _tagV = new THREE.Vector3();
 import { Net, Rooms } from '../core/net.js';
@@ -796,7 +796,7 @@ export const UI = {
     const el = $('#ranked-overlay');
     if (!el) return;
     const R = Ranked;
-    const show = ['matched', 'countdown', 'waiting', 'round', 'done'].includes(R.state);
+    const show = ['matched', 'ready', 'draft', 'countdown', 'waiting', 'round', 'done'].includes(R.state);
     el.classList.toggle('hidden', !show);
     this.updateRankedHud(R);
     if (!show) return;
@@ -806,6 +806,36 @@ export const UI = {
     const series = `<div class="rko-series">${R.wins.me} – ${R.wins.opp}</div>`;
     let html = '';
     if (R.state === 'matched') html = `<div class="rko-k">OPPONENT FOUND</div>${vs}<div class="rko-sub">Connecting…</div>`;
+    else if (R.state === 'ready') {
+      // both have to click Ready before anything starts
+      const left = Math.max(0, Math.ceil((READY_TIME - (performance.now() - R.readyT0)) / 1000));
+      const opReady = !!R.oppSt?.ready;
+      html = `<div class="rko-k">OPPONENT FOUND · BEST OF 3</div>
+        <div class="rko-vs"><div class="rko-p ${R.readyMe ? 'rdy' : ''}">${rankEmblem(me.elo, 44)}<b>${esc(me.name)}</b><small>${me.elo} Elo</small><span class="rko-rd">${R.readyMe ? '✔ READY' : 'not ready'}</span></div><span class="rko-x">VS</span>
+        <div class="rko-p ${opReady ? 'rdy' : ''}">${rankEmblem(op.elo, 44)}<b>${esc(op.name)}</b><small>${op.elo} Elo</small><span class="rko-rd">${opReady ? '✔ READY' : 'not ready'}</span></div></div>
+        <button class="btn primary rko-ready" id="rko-ready" ${R.readyMe ? 'disabled' : ''}>${R.readyMe ? (opReady ? 'Starting…' : `Waiting for ${esc(op.name)}…`) : '✔ READY'}</button>
+        <div class="rko-sub">The match begins when both players are ready · called off in <span id="rko-left">${left}</span>s otherwise</div>
+        <div class="rko-btns"><button class="btn small danger" id="rko-leave">Leave</button></div>`;
+      this.rkTick();
+    } else if (R.state === 'draft') {
+      // pick one of the same five random survivors (20 s)
+      const left = Math.max(0, Math.ceil((R.draftEnd - performance.now()) / 1000));
+      const opPick = R.oppSt?.pick;
+      const both = R.myPick && opPick;
+      const cards = R.draft.opts.map((id) => {
+        const c = CHARACTERS[id];
+        const mine = R.myPick === id;
+        return `<button class="rko-ch ${mine ? 'on' : ''} ${R.myPick && !mine ? 'off' : ''}" data-pick="${id}" style="--c:${c.color}" ${R.myPick ? 'disabled' : ''}>
+          <span class="rko-chi">${characterIcon(id)}</span><b>${esc(c.name)}</b><small>${esc(c.title)}</small><i>${'★'.repeat(c.difficulty || 1)}${'☆'.repeat(3 - (c.difficulty || 1))}</i></button>`;
+      }).join('');
+      html = `<div class="rko-k">CHOOSE YOUR SURVIVOR</div>
+        <div class="rko-sub">Both of you get the same five — pick one (it doesn't have to match). Then you both start on the <b>same map</b>.</div>
+        <div class="rko-draft">${cards}</div>
+        <div class="rko-dbar"><i id="rko-dbar" style="width:${((left * 1000) / 20000) * 100}%"></i></div>
+        <div class="rko-sub">${both ? `<b style="color:${CHARACTERS[R.myPick].color}">${esc(CHARACTERS[R.myPick].name)}</b> vs <b style="color:${CHARACTERS[opPick].color}">${esc(CHARACTERS[opPick].name)}</b> — get ready!`
+          : R.myPick ? `Locked in. Waiting for ${esc(op.name)}… (<span id="rko-left">${left}</span>s)` : `<span id="rko-left">${left}</span>s left — otherwise one is picked for you${opPick ? ` · ${esc(op.name)} has picked` : ''}`}</div>`;
+      this.rkTick();
+    }
     else if (R.state === 'countdown') {
       const n = Math.max(1, Math.ceil((R.countdownEnd - performance.now()) / 1000));
       html = `<div class="rko-k">GAME ${R.game} · BEST OF 3</div>${vs}${R.game > 1 ? series : ''}<div class="rko-count">${n}</div><div class="rko-sub">${GAME_TIME / 60} minutes · most kills wins</div>`;
@@ -845,7 +875,24 @@ export const UI = {
       this.loadRankedProfile();
     };
     $('#rko-back')?.addEventListener('click', () => { sfx('ui'); leave(); });
+    $('#rko-ready')?.addEventListener('click', () => R.setReady());
+    $('#rko-leave')?.addEventListener('click', () => { sfx('ui'); R.cancelMatch('You left before the match began.'); });
+    el.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => R.pick(b.dataset.pick)));
     $('#rko-again')?.addEventListener('click', () => { sfx('ui'); leave(); Ranked.search(); });
+  },
+  /** Ready / draft countdowns tick in place (the buttons aren't rebuilt, so clicks always land). */
+  rkTick() {
+    clearTimeout(this.rkCdT);
+    const R = Ranked;
+    if (R.state !== 'ready' && R.state !== 'draft') return;
+    this.rkCdT = setTimeout(() => {
+      const ms = R.state === 'ready' ? READY_TIME - (performance.now() - R.readyT0) : R.draftEnd - performance.now();
+      const el = $('#rko-left');
+      if (el) el.textContent = Math.max(0, Math.ceil(ms / 1000));
+      const bar = $('#rko-dbar');
+      if (bar) bar.style.width = (Math.max(0, ms) / 200).toFixed(1) + '%';
+      this.rkTick();
+    }, 500);
   },
   /** Ranked board: the best Elo ratings. */
   async renderRankedBoard() {

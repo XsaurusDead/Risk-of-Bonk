@@ -75,9 +75,15 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
 
 - **Matchmaking:** everyone searching announces their rating on one channel; the search window starts at ±100 Elo and
   widens by 50 every 5 s. The pairing is proposed → accepted → confirmed, so nobody ends up in two matches.
+- **Ready check:** once both players are in the match, a card shows both of you — the match only begins when **both
+  clicked Ready** (60 s, otherwise it's called off and nothing counts; leaving here costs nothing).
+- **Survivor draft:** both get the **same 5 random survivors** and each picks one (20 s, otherwise a random one of the
+  five); your picks don't have to match. Then the picks are revealed and you both start on the same seed.
 - **Best of 3:** every game both players play their own run of **the same map** for **5 minutes of their own game time**
   (menus and pauses stop only your own clock). The player with **more kills** wins the game (tie: more damage dealt);
   dying ends your game early, your kills still count. The first to win 2 games wins the match.
+- **Same seed for both:** every stage of a game is built from the same seed for both players (game 1, 2, 3 each get
+  their own), so you both face the same map and the same difficulty.
 - **Fair builds:** every item and tome is unlocked for both players in ranked, whatever their save has unlocked.
 - **Live score tracker** at the top: game number, series score (pips), both kill counts with a tug-of-war bar, who
   leads, and both clocks. Between games a card shows who won the game; at the end Victory / Defeat with every game's
