@@ -15,6 +15,11 @@
 // when everyone is down. After the run the room stays open: the host's "New run" takes everyone
 // along into a fresh co-op run.
 //
+// VERSUS (ranked 1v1, js/game/ranked.js) runs on the same engine: one shared world, but every player keeps
+// their own gold, XP and kills (only the killer gets the drops — steal kills!), a chest / shrine / pillar
+// one player uses is gone for the other (loot them first!), nobody can revive anybody, a dead player
+// respawns after a few seconds, and the host counts everyone's kills for the live score.
+//
 // Co-op is much harder: enemy HP x n^1.35 * 1.15, bosses another x n^0.3, +30% damage and +75%
 // spawns per extra player, more elites and a higher enemy cap.
 import * as THREE from 'three';
@@ -44,6 +49,10 @@ const PORTAL_STATES = ['idle', 'charging', 'ready', 'none'];
 const PILLAR_STATES = ['idle', 'charging', 'done'];
 /** World objects whose use is shared by the team (Moai stay per player: everyone picks their own). */
 const SHARED_KINDS = new Set(['chest', 'heal', 'magnet', 'combat', 'boss']);
+/** Versus: pillars are first come, first served too. */
+const VERSUS_KINDS = new Set(['chest', 'heal', 'magnet', 'combat', 'boss', 'pillar']);
+/** Versus: seconds until a dead player is back in the fight. */
+export const VERSUS_RESPAWN = 6;
 
 /** Only plain numbers / flags of an enemy's on-hit status survive the trip (no object references). */
 function plainStatus(s) {
@@ -196,6 +205,7 @@ export const Coop = {
     });
     Net.on('peerLeave', (p) => this.onPeerLeave(p));
     Net.on('disconnect', () => {
+      if (this.versus) return; // ranked handles it
       if (this.active) this.endSession('Connection lost.');
       else if (this.lobbyOpen) {
         G.ui?.coopError?.('Connection lost.');
@@ -253,12 +263,16 @@ export const Coop = {
       const it = G.world.interactables[d.i];
       if (!it || it.kind !== d.k || it.used) return;
       it.used = true;
-      if (it.kind === 'chest' && !it.free) G.run.chestsOpened = (G.run.chestsOpened || 0) + 1; // prices rise for the team
+      if (it.kind === 'chest' && !it.free && !this.versus) G.run.chestsOpened = (G.run.chestsOpened || 0) + 1; // prices rise for the team
+      if (this.versus && it.kind === 'pillar') {
+        it.state = 'done';
+        it.charge = 1;
+      }
       if (it.group) particles(it.pos, 0xffe680, 10, 4, 0.5);
     });
     // a pillar was charged: everyone gets its level-up
     Net.on('pillar', (d, from) => {
-      if (!this.active || from !== Net.hostId || !G.player || !G.run || d.s !== G.run.stageNum) return;
+      if (!this.active || this.versus || from !== Net.hostId || !G.player || !G.run || d.s !== G.run.stageNum) return;
       const o = G.world?.interactables[d.i];
       if (o) {
         o.used = true;
@@ -361,6 +375,9 @@ export const Coop = {
       };
     }
     this.active = true;
+    this.versus = !!cfg.versus;
+    this.vKills = {};
+    this.respawnT = 0;
     this.isHost = Net.isHost;
     this.n = Math.max(1, cfg.players.length);
     this.players = cfg.players;
@@ -383,7 +400,12 @@ export const Coop = {
     loadCharModel(charId).finally(() => {
       G.ui?.showScreen('none');
       document.getElementById('hud')?.classList.remove('hidden');
-      G.game.startRun(charId);
+      G.game.startRun(charId, this.versus);
+      if (this.versus) {
+        G.run.ranked = { versus: true };
+        cfg.onStart?.();
+        return;
+      }
       this.installWallet(G.run);
       track('coopRuns');
       if (this.n >= 4) track('coop4Runs');
@@ -394,11 +416,11 @@ export const Coop = {
   gold: { host: 0, gt: 0, gs: 0, ackGt: 0, ackGs: 0 },
   /** Each picked-up coin counts this much for the team's shared purse (everyone collects their own drops). */
   get goldShare() {
-    return this.active && this.n > 1 ? 0.75 : 1;
+    return this.active && this.n > 1 && !this.versus ? 0.75 : 1;
   },
   /** Co-op: normal enemies drop gold a bit more often. */
   get coinDropMult() {
-    return this.active && this.n > 1 ? 1.2 : 1;
+    return this.active && this.n > 1 && !this.versus ? 1.2 : 1;
   },
   /**
    * Client: run.coins becomes the team's purse — the host's balance plus our own gains / spending the
@@ -422,14 +444,14 @@ export const Coop = {
   },
   /** A chest or shrine of the shared world was used here: it's used for everyone. */
   markUsed(it) {
-    if (!this.active || !G.world || !it || !SHARED_KINDS.has(it.kind)) return;
+    if (!this.active || !G.world || !it || !(this.versus ? VERSUS_KINDS : SHARED_KINDS).has(it.kind)) return;
     const i = G.world.interactables.indexOf(it);
     if (i < 0 || i >= (G.world.baseInteractables ?? Infinity)) return; // dropped chests are your own
     Net.send('use', { i, k: it.kind, s: G.run.stageNum });
   },
   /** Host: a pillar finished charging — everyone gets the level-up. */
   pillarDone(o, golden) {
-    if (!this.active || !this.isHost || !G.world) return;
+    if (!this.active || !this.isHost || !G.world || this.versus) return;
     Net.send('pillar', { i: G.world.interactables.indexOf(o), g: golden ? 1 : 0, s: G.run.stageNum });
   },
   /** The living player nearest to a point (for spawns that belong to whoever is there). */
@@ -459,15 +481,19 @@ export const Coop = {
   },
   // (tuned down after playtesting: 2 players couldn't clear groups or afford chests)
   get hpMult() {
+    if (this.versus) return 1.2;
     return this.active && this.n > 1 ? 1 + 0.6 * (this.n - 1) : 1;
   },
   get bossHpMult() {
+    if (this.versus) return 1;
     return this.active && this.n > 1 ? Math.pow(this.n, 0.2) : 1;
   },
   get dmgMult() {
+    if (this.versus) return 1;
     return this.active ? 1 + 0.15 * (this.n - 1) : 1;
   },
   get spawnMult() {
+    if (this.versus) return 1.7;
     return this.active ? 1 + 0.5 * (this.n - 1) : 1;
   },
   get eliteBonus() {
@@ -538,6 +564,8 @@ export const Coop = {
       this.checkAllDead(dt);
     } else this.dropStale();
     this.updateRevive(dt);
+    // versus: a dead player comes back where they fell, with full HP and a moment of safety
+    if (this.versus && G.player?.dead && this.respawnT > 0 && (this.respawnT -= dt) <= 0) this.revivedBy(null);
     // back from a menu (level-up, chest, Moai, pause): a moment of safety so the crowd that gathered
     // meanwhile can't land fifteen hits at once
     if (G.mode === 'playing' && this.inMenu && G.player && !G.player.dead) {
@@ -586,7 +614,7 @@ export const Coop = {
       a: p.netAtk | 0, u: p.netUlt | 0, hp: Math.round(p.hp), mh: Math.round(p.stats.maxHp), dd: p.dead ? 1 : 0,
       lv: p.level, dps: Math.round(G.run.dps || 0),
     };
-    if (!this.isHost) {
+    if (!this.isHost && !this.versus) {
       d.gt = r2(this.gold.gt);
       d.gs = r2(this.gold.gs);
     }
@@ -623,7 +651,11 @@ export const Coop = {
     if (!this.active || !this.isHost || !e.nid) return;
     this.byNid.delete(e.nid);
     if (o.noReward) this.killsOut.push([e.nid, 0]);
-    else this.killsOut.push([e.nid, o.by || Net.id]);
+    else {
+      const by = o.by || Net.id;
+      this.killsOut.push([e.nid, by]);
+      if (this.versus) this.vKills[by] = (this.vKills[by] || 0) + 1;
+    }
   },
   /** Host: an enemy shot (drawn on the clients; the host decides who it hits). */
   onEnemyShot(pr) {
@@ -674,7 +706,7 @@ export const Coop = {
     G.world?.interactables.forEach((o, i) => {
       if (o.kind === 'pillar' && (o.state !== 'idle' || o.used || o.charge > 0)) pil.push(i, Math.round((o.charge || 0) * 100), PILLAR_STATES.indexOf(o.used ? 'done' : o.state || 'idle'), o.woke ? 1 : 0);
     });
-    const d = { e, w: [r2(run.coins), acks], pl: pil, sn: run.stageNum, t: r1(run.time), s: r1(run.stageTime || 0), P: P ? [PORTAL_STATES.indexOf(P.state), Math.round((P.charge || 0) * 100)] : null };
+    const d = this.versus ? { e, vk: this.vKills, sn: run.stageNum, t: r1(run.time), s: r1(run.stageTime || 0), P: null } : { e, w: [r2(run.coins), acks], pl: pil, sn: run.stageNum, t: r1(run.time), s: r1(run.stageTime || 0), P: P ? [PORTAL_STATES.indexOf(P.state), Math.round((P.charge || 0) * 100)] : null };
     if (n.length) d.n = n;
     if (this.killsOut.length) d.k = this.killsOut.splice(0);
     if (this.epOut.length) d.p = this.epOut.splice(0);
@@ -682,7 +714,7 @@ export const Coop = {
   },
 
   checkAllDead(dt) {
-    if (!G.player?.dead) return;
+    if (this.versus || !G.player?.dead) return;
     if (this.alivePlayers().length) return;
     this.deadT = (this.deadT || 0) + dt;
     if (this.deadT < 1.5) return;
@@ -749,6 +781,7 @@ export const Coop = {
     }
     if (typeof d.t === 'number' && Math.abs(run.time - d.t) > 1.5) run.time = d.t;
     if (typeof d.s === 'number') run.stageTime = d.s; // the stage clock is the host's (its director)
+    if (d.vk) this.vKills = d.vk; // versus: the live kill score
     // the team's gold: the host's balance plus what we gained / spent that it hasn't seen yet
     if (d.w) {
       this.gold.host = d.w[0];
@@ -874,6 +907,11 @@ export const Coop = {
   onLocalDeath() {
     if (!this.active) return false;
     this.deathPos = G.player.pos.clone();
+    if (this.versus) {
+      this.respawnT = VERSUS_RESPAWN;
+      G.ui?.banner('You died', `Back in ${VERSUS_RESPAWN} seconds — every second costs you kills`, true);
+      return true;
+    }
     if (!this.alivePlayers().length) {
       if (this.isHost) {
         Net.send('over', {});
@@ -888,7 +926,7 @@ export const Coop = {
   /** The dead teammate we could revive right now (alive, standing at their body), or null. */
   reviveTarget() {
     const p = G.player;
-    if (!this.active || !p || p.dead || G.mode !== 'playing') return null;
+    if (!this.active || this.versus || !p || p.dead || G.mode !== 'playing') return null;
     let best = null, bd = REVIVE_RANGE;
     for (const r of this.remotes.values()) {
       if (!r.seen || !r.dead) continue;
@@ -943,7 +981,11 @@ export const Coop = {
     this.spectating = false;
     this.deathPos = null;
     particles(p.pos.clone().setY(p.pos.y + 1), 0x7dffb0, 40, 7, 1, 0.6);
-    floatText(p.pos.clone().setY(p.pos.y + 2.6), 'REVIVED!', '#7dffb0', true);
+    floatText(p.pos.clone().setY(p.pos.y + 2.6), name ? 'REVIVED!' : 'BACK IN!', '#7dffb0', true);
+    if (!name) {
+      p.hp = p.stats.maxHp;
+      return;
+    }
     G.ui?.banner('Revived', `${name} got you back on your feet`, false);
     track('revived');
   },
@@ -970,6 +1012,7 @@ export const Coop = {
   },
 
   onPeerLeave(peer) {
+    if (this.versus) return; // ranked handles a leaving opponent
     if (Net.isHost && this.members.delete(peer.id)) this.lobbyChanged();
     G.ui?.renderCoop?.();
     if (!this.active) {
@@ -1036,6 +1079,22 @@ export const Coop = {
     this.afterRun = true;
     if (Net.isHost) this.lobbyChanged(); // listed as open again
   },
+  /** Versus: the round is over — the shared world stops, the room (and ranked) carry on. */
+  endVersus() {
+    if (!this.versus) return;
+    this.active = false;
+    this.versus = false;
+    for (const r of this.remotes.values()) r.dispose();
+    this.remotes.clear();
+    this.byNid.clear();
+    this.hitsOut.clear();
+    this.killsOut.length = 0;
+    this.epOut.length = 0;
+    this.revive = null;
+    this.deathPos = null;
+    this.respawnT = 0;
+    G.ui?.updateParty?.(this);
+  },
   /** Host, on the game-over screen: a new run for the whole room. */
   restartTeam() {
     if (!this.afterRun || !Net.isHost || !Net.active) return false;
@@ -1045,6 +1104,7 @@ export const Coop = {
   /** Leave co-op (back to the menu, run over, or quitting). */
   stop() {
     this.afterRun = false;
+    this.versus = false;
     this.active = false;
     this.lobbyOpen = false;
     for (const r of this.remotes.values()) r.dispose();

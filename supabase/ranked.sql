@@ -16,14 +16,18 @@
 -- player reports (the other left / closed the game), that report counts 4 minutes after the match
 -- started for both. Contradicting reports (both claim the win) void the match.
 --
--- Elo: everyone starts at 1000. K = 40 for the first 10 matches, 32 after that; a 2-0 sweep moves
--- 15% more. Trophies (the reward, they never go down): a win gives 25 (+10 for a 2-0 sweep, +2 per
--- win in a row up to +10); a loss that took a game gives 5.
+-- Rating: everyone starts at 0 (Bronze). A win is +100, a loss -100 (never below 0). The ranks are
+-- 1000 points each: Bronze 0, Silver 1000, Gold 2000, Platinum 3000, Diamond 4000, Champion 5000,
+-- Ultimate Bonker 6000+. Trophies (the reward, they never go down): a win gives 25 (+10 for a 2-0,
+-- +2 per win in a row up to +10); a loss that took a round gives 5.
+--
+-- Re-running this file over the first version is fine: it switches to the new rules (players without a
+-- match yet move to 0; ratings of players who already played are kept).
 
 create table if not exists public.ranked_players (
   player_id  uuid primary key references public.players (id) on delete cascade,
-  elo        integer not null default 1000,
-  peak_elo   integer not null default 1000,
+  elo        integer not null default 0,
+  peak_elo   integer not null default 0,
   trophies   integer not null default 0,
   wins       integer not null default 0,
   losses     integer not null default 0,
@@ -32,6 +36,9 @@ create table if not exists public.ranked_players (
   streak     integer not null default 0,
   updated_at timestamptz not null default now()
 );
+alter table public.ranked_players alter column elo set default 0;
+alter table public.ranked_players alter column peak_elo set default 0;
+update public.ranked_players set elo = 0, peak_elo = 0 where wins + losses = 0 and elo <> 0;
 create index if not exists ranked_players_elo_idx on public.ranked_players (elo desc, trophies desc);
 
 create table if not exists public.ranked_matches (
@@ -83,13 +90,8 @@ begin
   ra := _ranked_row(m.player_a);
   rb := _ranked_row(m.player_b);
   wa := p_winner = m.player_a;
-  ka := case when ra.wins + ra.losses < 10 then 40 else 32 end;
-  kb := case when rb.wins + rb.losses < 10 then 40 else 32 end;
-  mult := case when p_sweep then 1.15 else 1 end;
-  ea := 1 / (1 + power(10, (rb.elo - ra.elo) / 400.0));
-  da := round(ka * mult * ((case when wa then 1 else 0 end) - ea));
-  db := round(kb * mult * ((case when wa then 0 else 1 end) - (1 - ea)));
-  if wa then da := greatest(da, 1); db := least(db, -1); else da := least(da, -1); db := greatest(db, 1); end if;
+  -- +100 for the winner, -100 for the loser (a rating never drops below 0)
+  if wa then da := 100; db := -least(100, rb.elo); else da := -least(100, ra.elo); db := 100; end if;
   -- trophies: the winner's reward (+ sweep and streak bonus); a loser who took a game gets a little
   if wa then
     ta := 25 + (case when p_sweep then 10 else 0 end) + least(greatest(ra.streak, 0), 5) * 2;
@@ -227,7 +229,7 @@ begin
   perform _ranked_settle_stale();
   select * into r from ranked_players where player_id = p_player;
   if not found then
-    return json_build_object('elo', 1000, 'peak_elo', 1000, 'trophies', 0, 'wins', 0, 'losses', 0, 'games_won', 0, 'games_lost', 0, 'streak', 0, 'place', null);
+    return json_build_object('elo', 0, 'peak_elo', 0, 'trophies', 0, 'wins', 0, 'losses', 0, 'games_won', 0, 'games_lost', 0, 'streak', 0, 'place', null);
   end if;
   select 1 + count(*) into place from ranked_players where (wins + losses) > 0 and (elo > r.elo or (elo = r.elo and trophies > r.trophies));
   return json_build_object('elo', r.elo, 'peak_elo', r.peak_elo, 'trophies', r.trophies, 'wins', r.wins, 'losses', r.losses,

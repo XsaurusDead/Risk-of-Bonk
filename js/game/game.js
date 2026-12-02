@@ -709,6 +709,10 @@ export const Game = {
       case 'chest': return this.openChest(o);
       case 'portal':
         if (G.world.stage.shop) return this.exitShop();
+        if (Coop.versus && o.state === 'ready') {
+          G.ui?.toastText('Ranked: the round ends at 10:00 — keep killing!');
+          return;
+        }
         if (Coop.active && !Coop.isHost) {
           // co-op: the host runs the portal (and takes everyone along)
           if (o.state === 'idle') Coop.request('portal');
@@ -964,10 +968,10 @@ export const Game = {
 
   updatePillars(dt) {
     const p = G.player;
-    if (Coop.active && !Coop.isHost) return; // co-op: the host's pillars (anyone charges them; the state comes with the snapshots)
+    if (Coop.active && !Coop.isHost && !Coop.versus) return; // co-op: the host's pillars (anyone charges them; the state comes with the snapshots)
     for (const o of G.world.interactables) {
       if (o.kind !== 'pillar' || o.used) continue;
-      const inZone = Coop.active
+      const inZone = Coop.active && !Coop.versus
         ? Coop.anyPlayerNear(o.pos, PILLAR_RADIUS)
         : !p.dead && Math.hypot(p.pos.x - o.pos.x, p.pos.z - o.pos.z) < PILLAR_RADIUS && Math.abs(p.pos.y - o.pos.y) < 8;
       // charging starts by itself as soon as you step into the ring
@@ -996,6 +1000,7 @@ export const Game = {
         o.used = true;
         o.state = 'done';
         Coop.pillarDone(o, o.golden); // co-op: every teammate gets this level-up too
+        if (Coop.versus) Coop.markUsed(o); // versus: gone for the opponent
         this.pillarReward(o, o.golden);
       }
     }
@@ -1108,6 +1113,13 @@ export const Game = {
 
   onBossKilled(e) {
     const run = G.run;
+    if (e.theirs) {
+      // versus: the opponent got it — no loot for us
+      run.bossesAlive = Math.max(0, (run.bossesAlive || 1) - 1);
+      run.bossDead = run.bossesAlive === 0;
+      if (run.bossDead) G.ui?.setBoss(null);
+      return;
+    }
     run.bossesAlive = Math.max(0, (run.bossesAlive || 1) - 1);
     run.bossDead = run.bossesAlive === 0;
     if (!run.bossDead) {
@@ -1146,6 +1158,7 @@ export const Game = {
   },
 
   onChampionKilled(e) {
+    if (e.theirs) return;
     track('championKills');
     dropItem(e.pos.clone().setY(e.pos.y + 2), rollItem(rollRarity('large')));
     dropCoins(e.pos, 20 * G.run.coinScale);

@@ -9,12 +9,12 @@
 // Once both are in the room: a READY check (the match only goes on when both clicked Ready — 60 s, else
 // it's called off and nothing counts), then a SURVIVOR DRAFT: both get the same 5 random survivors and
 // pick one each (20 s, else a random one of the five; they don't have to match).
-// A match is a BEST OF 3. Every game both players play their own run of the same map (same seed)
-// for GAME_TIME seconds of game time — menus and pauses stop your own clock, so they never cost
-// you anything — and whoever has more KILLS wins the game (tie: more damage dealt). Dying ends your
-// game early (your kills still count). A live score tracker shows both kill counts. All items are
-// unlocked for both players in ranked so neither has an edge from their save. The host decides
-// every game; the first to win 2 games wins the match.
+// A match is a BEST OF 3 ROUNDS. In every round both players are in ONE shared world (the co-op engine
+// in versus mode, js/game/coop.js: same seed, the host runs it) for 10 minutes: whoever has more KILLS
+// when the clock hits 10:00 wins the point (only the killer gets a kill — steal them!; chests, shrines
+// and pillars one player uses are gone for the other; a dead player respawns after a few seconds).
+// The host counts the kills (live score tracker) and awards the point; first to 2 points wins. All
+// items are unlocked for both players in ranked so neither has an edge from their save.
 //
 // At the end both players report the result to the server, which moves Elo and hands out trophies
 // once both reports agree (a lone report counts after a few minutes — e.g. when the opponent left).
@@ -25,24 +25,24 @@ import { Input } from '../core/input.js';
 import { ONLINE } from '../config/online.js';
 import { CHARACTERS, CHARACTER_ORDER } from '../data/characters.js';
 import { selectedCostume, track } from '../core/save.js';
-import { loadCharModel } from './charmodels.js';
+import { Coop } from './coop.js';
 import { Music } from '../core/music.js';
 import { sfx } from '../core/audio.js';
 import { onlineId, rankedStart, rankedReport, rankedMatch, rankedProfile, RankedNotSetUp, playerName } from '../core/online.js';
 
-export const GAME_TIME = 300; // seconds of (your own) game time per game
+export const ROUND_TIME = 600; // seconds per round (the shared clock)
+export const GAME_TIME = ROUND_TIME;
 export const WINS_NEEDED = 2;
 export const READY_TIME = 60000; // both must click Ready within this, or the match is called off
 export const DRAFT_TIME = 20000; // survivor pick (a random one of the five when it runs out)
 export const DRAFT_SIZE = 5;
 const Q_TOPIC = 'realtime:rob-rq';
 const Q_EVERY = 1500, Q_TTL = 4500;
-const WAIT_MAX = 8 * 60 * 1000; // an opponent who doesn't finish their game within 8 minutes of you loses it
 const now = () => performance.now();
 
 export const Ranked = {
   // (G.ranked: lets core modules ask without importing the game side)
-  state: 'idle', // idle | searching | matched | ready | draft | countdown | playing | waiting | round | done
+  state: 'idle', // idle | searching | matched | ready | draft | countdown | playing | round | done
   me: null, // { pid, name, elo, char, costume }
   opp: null, // { id (net), pid, name, elo, char, costume }
   match: null, // match id
@@ -93,7 +93,7 @@ export const Ranked = {
       this.offline = true; // matches still play, they just can't count yet
     }
     const char = G.save.lastChar || 'vanguard';
-    this.me = { pid, name: playerName() || 'Player', elo: prof?.elo ?? 1000, char, costume: selectedCostume(char) };
+    this.me = { pid, name: playerName() || 'Player', elo: prof?.elo ?? 0, char, costume: selectedCostume(char) };
     this.profile = prof;
     this.state = 'searching';
     this.searchT0 = Date.now();
@@ -108,9 +108,9 @@ export const Ranked = {
     this.state = 'idle';
     this.changed();
   },
-  /** Elo window: ±100, +50 every 5 s of searching. */
+  /** Rating window: ±300 (three wins), +100 every 5 s of searching. */
   window(sinceMs) {
-    return Math.min(1500, 100 + 50 * Math.floor(sinceMs / 5000));
+    return Math.min(3000, 300 + 100 * Math.floor(sinceMs / 5000));
   },
   queueOpen() {
     const url = ONLINE.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(ONLINE.key) + '&vsn=1.0.0';
@@ -200,7 +200,7 @@ export const Ranked = {
   async startMatch(code, hostId, opp) {
     this.queueClose();
     this.state = 'matched';
-    this.opp = { id: opp.id, pid: opp.pid, name: opp.name || 'Opponent', elo: opp.elo ?? 1000, char: CHARACTERS[opp.char] ? opp.char : 'vanguard', costume: opp.costume | 0 };
+    this.opp = { id: opp.id, pid: opp.pid, name: opp.name || 'Opponent', elo: opp.elo ?? 0, char: CHARACTERS[opp.char] ? opp.char : 'vanguard', costume: opp.costume | 0 };
     this.match = `rk-${code}`;
     this.game = 0;
     this.wins = { me: 0, opp: 0 };
@@ -211,8 +211,6 @@ export const Ranked = {
     sfx('portal');
     this.unsub?.forEach((f) => f());
     this.unsub = [
-      Net.on('rs', (d, from) => this.onLive(d, from)),
-      Net.on('rf', (d, from) => this.onFinal(d, from)),
       Net.on('rg', (d, from) => from === Net.hostId && this.beginGame(d)),
       Net.on('rr', (d, from) => from === Net.hostId && this.onRound(d)),
       // both, ~1.5x a second before the games: am I ready, what did I pick, did I get the draft
@@ -325,15 +323,13 @@ export const Ranked = {
     Net.send('rg', d);
     this.beginGame(d);
   },
-  /** Both: a game starts after a 3 s countdown (the same map for both). */
+  /** Both: a round starts after a 3 s countdown — both players in ONE world (same seed). */
   beginGame(d) {
     if (!Net.isHost) Net.send('rack', { g: d.g });
     if (d.g <= this.game) return;
     if (this.oppSt?.pick && CHARACTERS[this.oppSt.pick]) this.opp.char = this.oppSt.pick;
     this.game = d.g;
-    this.seed = d.seed;
-    this.final = this.oppFinal = null;
-    this.live = { k: 0, t: 0, dead: false, done: false };
+    this.roundSeed = d.seed;
     this.state = 'countdown';
     this.countdownEnd = now() + 3200;
     this.changed();
@@ -341,63 +337,73 @@ export const Ranked = {
   },
   launch() {
     if (this.state !== 'countdown') return;
-    const charId = CHARACTERS[this.me.char] ? this.me.char : 'vanguard';
-    loadCharModel(charId).finally(() => {
-      if (this.state !== 'countdown') return;
-      if (G.run) G.game.cleanupRun();
-      this.state = 'playing';
-      this.gameT0 = now();
-      G.ui?.showScreen('none');
-      document.getElementById('hud')?.classList.remove('hidden');
-      G.game.startRun(charId, true);
-      G.run.ranked = { g: this.game };
-      Input.requestLock();
-      this.changed();
+    const mine = { id: Net.id, name: this.me.name, char: CHARACTERS[this.me.char] ? this.me.char : 'vanguard', costume: this.me.costume | 0 };
+    const theirs = { id: this.opp.id, name: this.opp.name, char: this.opp.char, costume: this.opp.costume | 0 };
+    // the co-op engine in versus mode: the host runs the world, both fight in it
+    Coop.begin({
+      seed: this.roundSeed, versus: true, room: 'Ranked',
+      players: Net.isHost ? [mine, theirs] : [theirs, mine],
+      onStart: () => {
+        if (this.state !== 'countdown') return;
+        this.state = 'playing';
+        this.gameT0 = now();
+        Input.requestLock();
+        G.ui?.toastText(`Round ${this.game} — most kills in ${ROUND_TIME / 60} minutes wins the point!`);
+        this.changed();
+      },
     });
   },
-  /** The seed of the map we're about to build (game.loadStage): the same for both players on every stage. */
+  /** (ranked rounds share one world now: the co-op seed builds it) */
   takeSeed() {
-    if (this.state !== 'playing' || this.seed == null) return null;
-    return (this.seed + (G.run?.stageNum || 0) * 104729) >>> 0;
+    return null;
   },
+  /** Our kills this round (the host counts them for both). */
   kills() {
-    const run = G.run;
-    return run ? Math.max(0, (G.save.stats.kills || 0) - (run.kills0 || 0)) : 0;
+    return Coop.vKills?.[Net.id] | 0;
   },
-  /** Called from the game loop: the game ends when your clock runs out. */
+  oppKills() {
+    return Coop.vKills?.[this.opp?.id] | 0;
+  },
+  /** Called from the game loop: the host ends the round when the shared clock hits 10:00. */
   update() {
-    if (this.state !== 'playing' || !G.run) return;
-    if (G.run.time >= GAME_TIME) this.finishGame('time');
+    if (this.state !== 'playing' || !G.run || !Net.isHost || !Coop.versus) return;
+    if (G.run.time >= ROUND_TIME) this.hostEndRound();
   },
-  /** Our survivor died: the game is over for us (the kills count). */
+  /** Deaths are handled by the versus world (respawn after a few seconds). */
   onLocalDeath() {
-    if (this.state !== 'playing') return false;
-    setTimeout(() => this.finishGame('death'), 1300);
-    return true;
+    return false;
   },
-  finishGame(reason) {
+  /** Host: the round is over — the point goes to whoever has more kills. */
+  hostEndRound() {
     if (this.state !== 'playing') return;
-    const run = G.run;
-    this.final = { g: this.game, k: this.kills(), dmg: Math.round(run?.dmgTotal || 0), t: Math.round(run?.time || 0), dead: reason === 'death' };
-    this.finishedAt = now();
-    this.state = 'waiting';
-    G.mode = 'rankedwait'; // the world stops; the overlay shows the live score
+    const km = this.kills(), ko = this.oppKills();
+    const tie = km === ko;
+    const winMe = tie ? Math.random() < 0.5 : km > ko;
+    const r = { g: this.game, w: winMe ? Net.id : this.opp.id, tie: tie ? 1 : 0, k: { [Net.id]: km, [this.opp.id]: ko } };
+    this.lastRr = r;
+    this.rrT = now();
+    Net.send('rr', r);
+    this.onRound(r);
+  },
+  /** Stop the shared world (round over / match over) and freeze the view behind the cards. */
+  stopWorld() {
+    if (Coop.versus) Coop.endVersus();
+    if (G.run && (G.mode === 'playing' || G.mode === 'levelup' || G.mode === 'chest' || G.mode === 'moai' || G.mode === 'paused')) {
+      G.ui?.showScreen('none');
+      G.mode = 'rankedwait';
+    }
     Input.releaseLock();
     Music.stop?.(1.5);
-    Net.send('rf', this.final);
-    sfx(reason === 'death' ? 'death' : 'portal');
-    this.changed();
-    this.decide();
   },
   tick() {
     if (!Net.active) return;
     const t = now();
-    // messages that must arrive are repeated until the other side confirms them
     if (this.state === 'ready' || this.state === 'draft') this.sendStatus();
     if (this.state === 'ready' && t - this.readyT0 > READY_TIME) {
       return this.cancelMatch(this.readyMe ? `${this.opp.name} wasn't ready — the match was called off.` : 'You weren\'t ready — the match was called off.');
     }
     if (this.state === 'draft' && !this.myPick && t > this.draftEnd) this.pick(this.draft.opts[Math.floor(Math.random() * this.draft.opts.length)]);
+    // messages that must arrive are repeated until the other side confirms them
     if (Net.isHost) {
       if (this.state === 'ready' && !this.guestHere && t - this.matchT0 > 15000) return this.cancelMatch(`${this.opp.name} never showed up.`);
       if (this.state === 'ready' && this.readyMe && this.oppSt?.ready) this.hostStartDraft();
@@ -405,7 +411,7 @@ export const Ranked = {
         this.draftT = t;
         Net.send('rdraft', this.lastDraft);
       }
-      // both picked (or the time ran out for both): reveal, then game 1
+      // both picked (or the time ran out for both): reveal, then round 1
       if (this.state === 'draft' && this.myPick && this.oppSt?.pick && !this.lastRg && !this.revealT) {
         this.revealT = setTimeout(() => {
           this.revealT = null;
@@ -420,61 +426,28 @@ export const Ranked = {
         this.rrT = t;
         Net.send('rr', this.lastRr);
       }
-    } else {
-      if (this.state === 'waiting' && this.final && t - (this.rfT || 0) > 2000) {
-        this.rfT = t;
-        Net.send('rf', this.final);
-      }
     }
-    if (this.state === 'playing' && G.run) Net.send('rs', { g: this.game, k: this.kills(), t: Math.round(G.run.time), dead: G.player?.dead ? 1 : 0 });
-    if (this.state === 'waiting' && Net.isHost) this.decide();
-    if (this.state === 'playing' || this.state === 'waiting') G.ui?.updateRankedHud?.(this);
-  },
-  onLive(d, from) {
-    if (from !== this.opp?.id || d.g !== this.game) return;
-    this.live = { ...this.live, k: d.k | 0, t: d.t | 0, dead: !!d.dead };
-  },
-  onFinal(d, from) {
-    if (from !== this.opp?.id || d.g !== this.game || this.oppFinal) return;
-    this.oppFinal = d;
-    this.live = { k: d.k | 0, t: d.t | 0, dead: !!d.dead, done: true };
-    if (!this.oppFinalAt) this.oppFinalAt = now();
-    this.changed();
-    this.decide();
-  },
-  /** Host: both games of this round are in (or the slow one ran out of time) — who won it? */
-  decide() {
-    if (!Net.isHost || this.state === 'round' || this.state === 'done') return;
-    const a = this.final, b = this.oppFinal;
-    let winMe = null;
-    if (a && b) winMe = a.k !== b.k ? a.k > b.k : a.dmg !== b.dmg ? a.dmg > b.dmg : Math.random() < 0.5;
-    else if (a && now() - this.finishedAt > WAIT_MAX) winMe = true; // they never finished
-    else if (b && this.oppFinalAt && now() - this.oppFinalAt > WAIT_MAX && this.state === 'playing') winMe = false;
-    if (winMe === null) return;
-    const r = { g: this.game, w: winMe ? Net.id : this.opp.id, k: { [Net.id]: a?.k ?? this.kills(), [this.opp.id]: b?.k ?? this.live.k } };
-    this.lastRr = r;
-    this.rrT = now();
-    Net.send('rr', r);
-    this.onRound(r);
+    if (this.state === 'playing') G.ui?.updateRankedHud?.(this);
   },
   onRound(r) {
     if (!Net.isHost) Net.send('rrack', { g: r.g });
     if (this.results.length >= r.g) return;
     const won = r.w === Net.id;
-    this.results.push({ g: r.g, me: r.k[Net.id] | 0, opp: r.k[this.opp.id] | 0, won });
+    this.results.push({ g: r.g, me: r.k[Net.id] | 0, opp: r.k[this.opp.id] | 0, won, tie: !!r.tie });
     if (won) this.wins.me++;
     else this.wins.opp++;
-    if (this.state === 'playing') this.finishGame('time'); // decided without us (we were far too slow)
+    this.stopWorld();
     this.state = 'round';
-    this.oppFinalAt = 0;
+    this.roundAt = now();
     sfx(won ? 'levelup' : 'deny');
     this.changed();
-    if (this.wins.me >= WINS_NEEDED || this.wins.opp >= WINS_NEEDED) setTimeout(() => this.endMatch(false), 4500);
-    else if (Net.isHost) setTimeout(() => this.hostNextGame(), 6500);
+    if (this.wins.me >= WINS_NEEDED || this.wins.opp >= WINS_NEEDED) setTimeout(() => this.endMatch(false), 7000);
+    else if (Net.isHost) setTimeout(() => this.hostNextGame(), 8000);
   },
   oppLeft() {
     if (!this.active || this.state === 'done') return;
     if (this.state === 'matched' || this.state === 'ready') return this.cancelMatch(`${this.opp.name} left before the match began.`);
+    this.stopWorld();
     G.ui?.toastText?.(`${this.opp.name} left the match — you win`);
     this.endMatch(true, true);
   },
@@ -491,10 +464,7 @@ export const Ranked = {
   async endMatch(forfeit = false, iWin = null) {
     if (this.state === 'done') return;
     const won = iWin !== null ? iWin : this.wins.me > this.wins.opp;
-    if (this.state === 'playing' && G.run) {
-      G.mode = 'rankedwait';
-      Input.releaseLock();
-    }
+    this.stopWorld();
     this.state = 'done';
     clearInterval(this.tickT);
     const kills = this.results.reduce((a, r) => a + r.me, 0);
@@ -530,6 +500,7 @@ export const Ranked = {
   },
   /** Back to the ranked screen after a match (or a failed start). */
   reset() {
+    if (Coop.versus) Coop.endVersus();
     clearInterval(this.tickT);
     clearTimeout(this.revealT);
     this.revealT = null;

@@ -1,32 +1,33 @@
-// Ranked tiers by Elo (everyone starts at 1000 = Silver II, the middle of the ladder).
-// Each tier has three divisions (III → II → I); Grandmaster has none.
+// Ranked tiers: every rank is 1000 points wide; a win is +100, a loss -100 (never below 0).
+// Everyone starts at 0 (Bronze). Ultimate Bonker (6000+) is the top and has no ceiling.
+//
+// Each rank has its own emblem: assets/ranks/<id>.svg (placeholders — drop in your own art with the
+// same file name, or change `img` below to point at a PNG).
+export const RANK_STEP = 1000;
 export const RANK_TIERS = [
-  { id: 'bronze', name: 'Bronze', min: 0, color: '#c07a45', glow: '#ff9d5c', icon: '🥉' },
-  { id: 'silver', name: 'Silver', min: 850, color: '#b9c4d0', glow: '#e4eef8', icon: '🥈' },
-  { id: 'gold', name: 'Gold', min: 1100, color: '#ffc93c', glow: '#ffe28a', icon: '🥇' },
-  { id: 'platinum', name: 'Platinum', min: 1300, color: '#4fe0c8', glow: '#9fffee', icon: '💠' },
-  { id: 'diamond', name: 'Diamond', min: 1500, color: '#6cb2ff', glow: '#b8dcff', icon: '💎' },
-  { id: 'master', name: 'Master', min: 1700, color: '#c46bff', glow: '#e3b5ff', icon: '👑' },
-  { id: 'grandmaster', name: 'Grandmaster', min: 1900, color: '#ff4f6d', glow: '#ffa3b3', icon: '🔥' },
+  { id: 'bronze', name: 'Bronze', min: 0, color: '#d08a52', glow: '#ffb27a' },
+  { id: 'silver', name: 'Silver', min: 1000, color: '#c3ccd8', glow: '#eef4fb' },
+  { id: 'gold', name: 'Gold', min: 2000, color: '#ffc93c', glow: '#ffe590' },
+  { id: 'platinum', name: 'Platinum', min: 3000, color: '#4fe0c8', glow: '#a8fff0' },
+  { id: 'diamond', name: 'Diamond', min: 4000, color: '#6cb2ff', glow: '#bfe0ff' },
+  { id: 'champion', name: 'Champion', min: 5000, color: '#c46bff', glow: '#e6b9ff' },
+  { id: 'ultimate', name: 'Ultimate Bonker', min: 6000, color: '#ff4f6d', glow: '#ffb0bf' },
 ];
-const ROMAN = ['III', 'II', 'I'];
+for (const t of RANK_TIERS) t.img = `assets/ranks/${t.id}.svg`;
 
-/** The tier and division of an Elo rating: { tier, div ('III' | 'II' | 'I' | ''), label, progress 0..1 to the next step }. */
+/** The rank of a rating: { tier, label, into (points into the rank), progress 0..1, next (points of the next rank) }. */
 export function rankOf(elo) {
+  const e = Math.max(0, elo | 0);
   let i = RANK_TIERS.length - 1;
-  while (i > 0 && elo < RANK_TIERS[i].min) i--;
+  while (i > 0 && e < RANK_TIERS[i].min) i--;
   const tier = RANK_TIERS[i];
   const next = RANK_TIERS[i + 1];
-  if (!next) return { tier, div: '', label: tier.name, progress: 1, next: null };
-  const span = next.min - tier.min;
-  const step = span / 3;
-  const d = Math.min(2, Math.floor((elo - tier.min) / step));
-  const lo = tier.min + d * step;
-  return { tier, div: ROMAN[d], label: `${tier.name} ${ROMAN[d]}`, progress: Math.max(0, Math.min(1, (elo - lo) / step)), next: lo + step };
+  const into = e - tier.min;
+  return { tier, label: tier.name, into, progress: next ? Math.min(1, into / RANK_STEP) : 1, next: next ? next.min : null };
 }
 
-/** A small emblem (shield + icon) as HTML. */
+/** The rank emblem as an <img> (falls back to a coloured badge if the file is missing). */
 export function rankEmblem(elo, size = 34) {
   const r = rankOf(elo);
-  return `<span class="rk-emblem" style="--rc:${r.tier.color};--rg:${r.tier.glow};--sz:${size}px" title="${r.label}"><i>${r.tier.icon}</i>${r.div ? `<b>${r.div}</b>` : ''}</span>`;
+  return `<img class="rk-emblem" src="${r.tier.img}" alt="${r.label}" title="${r.label}" style="width:${size}px;height:${size}px;--rc:${r.tier.color};--rg:${r.tier.glow}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'rk-emblem-fb',textContent:'${r.label[0]}',style:'width:${size}px;height:${size}px;background:${r.tier.color}'}))">`;
 }

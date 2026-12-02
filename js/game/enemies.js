@@ -241,7 +241,10 @@ export function killEnemy(e, o = {}) {
   const run = G.run;
   const mult = e.elite ? 4 : 1;
   particles(_v.copy(e.pos).setY(e.pos.y + e.height * 0.4), e.elite ? e.elite.color : 0xffffff, e.isBoss ? 60 : 10, e.isBoss ? 14 : 6, 0.7, e.isBoss ? 0.8 : 0.4);
-  if (!o.noReward) {
+  // versus: a kill by the opponent gives you nothing (no gold, XP, loot or kill count)
+  const theirs = G.coop?.versus && o.net && !o.byMe;
+  e.theirs = theirs;
+  if (!o.noReward && !theirs) {
     // gold is scarcer than XP: normal enemies drop coins a quarter of the time
     // (elites, champions and bosses always do), so chests stay a real choice
     const special = e.elite || e.champion || e.isBoss;

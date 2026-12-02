@@ -25,7 +25,8 @@ import { WEAPONS } from '../data/weapons.js';
 import { pausePortrait } from './portrait.js';
 import { Coop, REVIVE_TIME } from '../game/coop.js';
 import { Ranked, GAME_TIME, WINS_NEEDED, READY_TIME } from '../game/ranked.js';
-import { rankOf, rankEmblem, RANK_TIERS } from '../data/ranks.js';
+import { VERSUS_RESPAWN } from '../game/coop.js';
+import { rankOf, rankEmblem, RANK_TIERS, RANK_STEP } from '../data/ranks.js';
 const _tagV = new THREE.Vector3();
 import { Net, Rooms } from '../core/net.js';
 import { recentDps } from '../game/combat.js';
@@ -724,7 +725,7 @@ export const UI = {
     if (!body) return;
     $('#ranked-err').textContent = Ranked.error || '';
     const pr = this.rkProfile;
-    const elo = Ranked.me?.elo ?? pr?.elo ?? 1000;
+    const elo = Ranked.me?.elo ?? pr?.elo ?? 0;
     const r = rankOf(elo);
     const c = CHARACTERS[G.save.lastChar] || CHARACTERS.vanguard;
     const games = (pr?.wins || 0) + (pr?.losses || 0);
@@ -735,24 +736,24 @@ export const UI = {
       <div class="rk-card" style="--rc:${r.tier.color};--rg:${r.tier.glow}">
         ${rankEmblem(elo, 64)}
         <div class="rk-main"><b class="rk-tier">${r.label}</b>
-          <div class="rk-elo">${elo} Elo${r.next ? ` · next division at ${Math.ceil(r.next)}` : ' · top of the ladder'}${pr?.peak_elo > elo ? ` · peak ${pr.peak_elo}` : ''}</div>
+          <div class="rk-elo">${elo} points${r.next ? ` · ${r.into} / ${RANK_STEP} to ${RANK_TIERS.find((t) => t.min === r.next)?.name}` : ' · the top rank'}${pr?.peak_elo > elo ? ` · peak ${pr.peak_elo}` : ''}</div>
           <div class="rk-prog"><i style="width:${(r.progress * 100).toFixed(0)}%"></i></div>
-          <div class="rk-rec">${games ? `${pr.wins} W · ${pr.losses} L · ${Math.round((pr.wins / games) * 100)}% wins${pr.place ? ` · #${pr.place} on the ladder` : ''}${pr.streak > 1 ? ` · ${pr.streak} win streak 🔥` : ''}` : 'No ranked matches yet — your first ten move your rating faster.'}</div></div>
+          <div class="rk-rec">${games ? `${pr.wins} W · ${pr.losses} L · ${Math.round((pr.wins / games) * 100)}% wins${pr.place ? ` · #${pr.place} on the ladder` : ''}${pr.streak > 1 ? ` · ${pr.streak} win streak 🔥` : ''}` : 'No ranked matches yet — every win is +100 points, every loss −100.'}</div></div>
         <div class="rk-tro" title="Trophies: won in ranked, never lost">🏆<b>${num(pr?.trophies || 0)}</b><small>trophies</small></div>
       </div>
-      ${this.rkSetup ? '<p class="rk-note">⚠ Ranked isn’t switched on on the server yet — matches play, but Elo and trophies only count once the server owner runs <b>supabase/ranked.sql</b> in Supabase.</p>' : ''}
+      ${this.rkSetup ? '<p class="rk-note">⚠ Ranked isn’t switched on on the server yet — matches play, but points and trophies only count once the server owner runs <b>supabase/ranked.sql</b> in Supabase.</p>' : ''}
       <div class="rk-surv"><div class="coop-ic">${characterIcon(c.id || G.save.lastChar)}</div><div><small>Your survivor</small><b style="color:${c.color}">${esc(c.name)}</b></div>
         <button class="btn small" id="rk-pick" ${searching ? 'disabled' : ''}>Change survivor</button></div>
       ${searching
-        ? `<div class="rk-search"><div class="rk-spin"></div><div><b>Searching for an opponent… ${formatTime(since / 1000)}</b><small>Elo range ±${Ranked.window(since)} · ${others} other player${others === 1 ? '' : 's'} searching</small></div><button class="btn danger" id="rk-cancel">Cancel</button></div>`
+        ? `<div class="rk-search"><div class="rk-spin"></div><div><b>Searching for an opponent… ${formatTime(since / 1000)}</b><small>range ±${Ranked.window(since)} points · ${others} other player${others === 1 ? '' : 's'} searching</small></div><button class="btn danger" id="rk-cancel">Cancel</button></div>`
         : `<button class="btn primary rk-find" id="rk-find" ${Ranked.active ? 'disabled' : ''}>⚔ Find match</button>`}
       <div class="rk-rules"><b>How ranked works</b>
-        <span>⚔ Best of 3 — the first to win 2 games wins the match.</span>
-        <span>💀 Each game: ${GAME_TIME / 60} minutes of your own game time on the same map — the player with <b>more kills</b> wins it (tie: more damage).</span>
-        <span>⏸ Menus and pauses stop only your own clock. Dying ends your game early — your kills still count.</span>
-        <span>🎁 Every item is unlocked for both players. Leaving a match forfeits it.</span>
-        <span>🏆 Win: Elo up and +25 trophies (+10 for a 2-0, + streak bonus). Trophies never go down.</span></div>
-      <div class="rk-ladder">${RANK_TIERS.map((t) => `<span style="--rc:${t.color}">${rankEmblem(t.min || 1, 26)}<small>${t.name}<br>${t.min}+</small></span>`).join('')}</div>`;
+        <span>✔ Both click Ready, then both pick from the same 5 random survivors.</span>
+        <span>🗺 You both play in <b>one world</b> — same map, same enemies, ${GAME_TIME / 60}-minute rounds.</span>
+        <span>💀 Most <b>kills</b> at ${GAME_TIME / 60}:00 wins the point — steal kills, loot the chests and shrines before they do. Only the killer gets gold and XP.</span>
+        <span>⚔ Best of 3: first to 2 points. Dying costs you ${VERSUS_RESPAWN} seconds. Every item is unlocked for both. Leaving forfeits.</span>
+        <span>🏆 Win: <b>+100 points</b> and +25 trophies (+10 for a 2-0, + streak bonus). Loss: −100 points. Trophies never go down.</span></div>
+      <div class="rk-ladder">${RANK_TIERS.map((t) => `<span style="--rc:${t.color}">${rankEmblem(t.min, 44)}<small>${t.name}<br>${t.min}${t.id === 'ultimate' ? '+' : '–' + (t.min + RANK_STEP - 1)}</small></span>`).join('')}</div>`;
     $('#rk-find')?.addEventListener('click', () => { sfx('ui'); unlockAudio(); Ranked.search(); });
     $('#rk-cancel')?.addEventListener('click', () => { sfx('ui'); Ranked.cancelSearch(); });
     $('#rk-pick')?.addEventListener('click', () => { sfx('ui'); this.rankedPick = true; this.showScreen('select'); });
@@ -775,20 +776,19 @@ export const UI = {
   updateRankedHud(R) {
     const el = $('#ranked-hud');
     if (!el) return;
-    const on = R.state === 'playing' || R.state === 'waiting';
+    const on = R.state === 'playing';
     el.classList.toggle('hidden', !on);
     document.body.classList.toggle('ranked-on', on);
     if (!on) return;
-    const myK = R.final ? R.final.k : R.kills();
-    const opK = R.live.k;
-    const left = Math.max(0, GAME_TIME - (R.final ? R.final.t : G.run?.time || 0));
-    const oLeft = Math.max(0, GAME_TIME - (R.live.t || 0));
+    const myK = R.kills(), opK = R.oppKills();
+    const left = Math.max(0, GAME_TIME - (G.run?.time || 0));
     const lead = myK === opK ? 'tie' : myK > opK ? 'me' : 'opp';
     const pips = (w) => [0, 1].map((i) => `<i class="${i < w ? 'on' : ''}"></i>`).join('');
-    const html = `<div class="rkh-top">GAME ${R.game} · BEST OF 3 <span class="rkh-series"><span class="rkh-pips me">${pips(R.wins.me)}</span> ${R.wins.me} – ${R.wins.opp} <span class="rkh-pips opp">${pips(R.wins.opp)}</span></span></div>
-      <div class="rkh-score ${lead}"><span class="rkh-me"><small>YOU</small><b>${num(myK)}</b></span><span class="rkh-vs">⚔</span><span class="rkh-opp"><b>${num(opK)}</b><small>${esc(R.opp?.name || '')}${R.live.dead ? ' 💀' : R.live.done ? ' ✔' : ''}</small></span></div>
+    const oppDead = [...(Coop.remotes?.values() || [])].some((r) => r.dead);
+    const html = `<div class="rkh-top">ROUND ${R.game} · BEST OF 3 <span class="rkh-series"><span class="rkh-pips me">${pips(R.wins.me)}</span> ${R.wins.me} – ${R.wins.opp} <span class="rkh-pips opp">${pips(R.wins.opp)}</span></span></div>
+      <div class="rkh-score ${lead}"><span class="rkh-me"><small>YOU${G.player?.dead ? ' 💀' : ''}</small><b>${num(myK)}</b></span><span class="rkh-vs">⚔</span><span class="rkh-opp"><b>${num(opK)}</b><small>${esc(R.opp?.name || '')}${oppDead ? ' 💀' : ''}</small></span></div>
       <div class="rkh-bar"><i style="width:${((myK / Math.max(1, myK + opK)) * 100).toFixed(1)}%"></i></div>
-      <div class="rkh-time">${R.final ? 'finished' : formatTime(left) + ' left'} · ${R.live.done ? 'opponent finished' : 'opponent ' + formatTime(oLeft) + ' left'}</div>`;
+      <div class="rkh-time ${left < 30 ? 'hot' : ''}">${formatTime(left)} left${lead === 'tie' ? ' · tied' : lead === 'me' ? ` · you lead by ${myK - opK}` : ` · ${esc(R.opp?.name || '')} leads by ${opK - myK}`}</div>`;
     if (el.innerHTML !== html) el.innerHTML = html;
   },
   /** Countdown, waiting, game result and match result cards. */
@@ -796,7 +796,7 @@ export const UI = {
     const el = $('#ranked-overlay');
     if (!el) return;
     const R = Ranked;
-    const show = ['matched', 'ready', 'draft', 'countdown', 'waiting', 'round', 'done'].includes(R.state);
+    const show = ['matched', 'ready', 'draft', 'countdown', 'round', 'done'].includes(R.state);
     el.classList.toggle('hidden', !show);
     this.updateRankedHud(R);
     if (!show) return;
@@ -811,8 +811,8 @@ export const UI = {
       const left = Math.max(0, Math.ceil((READY_TIME - (performance.now() - R.readyT0)) / 1000));
       const opReady = !!R.oppSt?.ready;
       html = `<div class="rko-k">OPPONENT FOUND · BEST OF 3</div>
-        <div class="rko-vs"><div class="rko-p ${R.readyMe ? 'rdy' : ''}">${rankEmblem(me.elo, 44)}<b>${esc(me.name)}</b><small>${me.elo} Elo</small><span class="rko-rd">${R.readyMe ? '✔ READY' : 'not ready'}</span></div><span class="rko-x">VS</span>
-        <div class="rko-p ${opReady ? 'rdy' : ''}">${rankEmblem(op.elo, 44)}<b>${esc(op.name)}</b><small>${op.elo} Elo</small><span class="rko-rd">${opReady ? '✔ READY' : 'not ready'}</span></div></div>
+        <div class="rko-vs"><div class="rko-p ${R.readyMe ? 'rdy' : ''}">${rankEmblem(me.elo, 44)}<b>${esc(me.name)}</b><small>${me.elo} points</small><span class="rko-rd">${R.readyMe ? '✔ READY' : 'not ready'}</span></div><span class="rko-x">VS</span>
+        <div class="rko-p ${opReady ? 'rdy' : ''}">${rankEmblem(op.elo, 44)}<b>${esc(op.name)}</b><small>${op.elo} points</small><span class="rko-rd">${opReady ? '✔ READY' : 'not ready'}</span></div></div>
         <button class="btn primary rko-ready" id="rko-ready" ${R.readyMe ? 'disabled' : ''}>${R.readyMe ? (opReady ? 'Starting…' : `Waiting for ${esc(op.name)}…`) : '✔ READY'}</button>
         <div class="rko-sub">The match begins when both players are ready · called off in <span id="rko-left">${left}</span>s otherwise</div>
         <div class="rko-btns"><button class="btn small danger" id="rko-leave">Leave</button></div>`;
@@ -838,26 +838,26 @@ export const UI = {
     }
     else if (R.state === 'countdown') {
       const n = Math.max(1, Math.ceil((R.countdownEnd - performance.now()) / 1000));
-      html = `<div class="rko-k">GAME ${R.game} · BEST OF 3</div>${vs}${R.game > 1 ? series : ''}<div class="rko-count">${n}</div><div class="rko-sub">${GAME_TIME / 60} minutes · most kills wins</div>`;
+      html = `<div class="rko-k">ROUND ${R.game} · BEST OF 3</div>${vs}${R.game > 1 ? series : ''}<div class="rko-count">${n}</div><div class="rko-sub">One world, ${GAME_TIME / 60} minutes · most kills takes the point</div>`;
       clearTimeout(this.rkCdT);
       this.rkCdT = setTimeout(() => R.state === 'countdown' && this.renderRankedOverlay(), 250);
-    } else if (R.state === 'waiting') {
-      const myK = R.final?.k || 0;
-      html = `<div class="rko-k">GAME ${R.game} — ${R.final?.dead ? 'YOU DIED' : 'TIME!'}</div><div class="rko-big">${num(myK)} <small>kills</small></div>
-        <div class="rko-sub">Waiting for ${esc(op.name)}… they have <b>${num(R.live.k)}</b> kills${R.live.done ? ' (finished)' : ` · ${formatTime(Math.max(0, GAME_TIME - R.live.t))} left`}</div>`;
-      clearTimeout(this.rkCdT);
-      this.rkCdT = setTimeout(() => R.state === 'waiting' && this.renderRankedOverlay(), 500);
     } else if (R.state === 'round') {
+      // the point goes to the player with more kills: counters roll up, then the point flies onto the board
       const g = R.results[R.results.length - 1];
-      html = `<div class="rko-k">GAME ${g.g}</div><div class="rko-res ${g.won ? 'win' : 'loss'}">${g.won ? 'YOU WIN THE GAME' : `${esc(op.name)} WINS THE GAME`}</div>
-        <div class="rko-kills"><span><small>YOU</small>${num(g.me)}</span><small>kills</small><span>${num(g.opp)}<small>${esc(op.name)}</small></span></div>${series}
-        <div class="rko-sub">${R.wins.me >= WINS_NEEDED || R.wins.opp >= WINS_NEEDED ? 'Match point decided…' : 'Next game starts in a moment…'}</div>`;
+      const pips = (w, side, fresh) => [0, 1].map((i) => `<i class="${i < w ? 'on' : ''} ${fresh && i === w - 1 ? 'fresh' : ''}"></i>`).join('');
+      const over = R.wins.me >= WINS_NEEDED || R.wins.opp >= WINS_NEEDED;
+      html = `<div class="rko-k">ROUND ${g.g} · TIME!</div>
+        <div class="rko-duel"><div class="rko-side me ${g.won ? 'win' : ''}"><small>YOU</small><b data-count="${g.me}">0</b></div><span class="rko-x">VS</span>
+          <div class="rko-side opp ${g.won ? '' : 'win'}"><small>${esc(op.name)}</small><b data-count="${g.opp}">0</b></div></div>
+        <div class="rko-point ${g.won ? 'me' : 'opp'}">+1 POINT <span>${g.won ? 'YOU' : esc(op.name)}</span>${g.tie ? '<small>tied on kills — decided by a coin flip</small>' : ''}</div>
+        <div class="rko-board"><span class="rkh-pips me big">${pips(R.wins.me, 'me', g.won)}</span><b>${R.wins.me} – ${R.wins.opp}</b><span class="rkh-pips opp big">${pips(R.wins.opp, 'opp', !g.won)}</span></div>
+        <div class="rko-sub">${over ? (R.wins.me > R.wins.opp ? 'Match point — you win the match!' : `${esc(op.name)} takes the match…`) : 'Next round starts in a moment…'}</div>`;
     } else if (R.state === 'done') {
       const o = R.outcome || {};
       const rk = rankOf(me.elo);
-      const games = R.results.map((g) => `<span class="${g.won ? 'w' : 'l'}">G${g.g}: ${num(g.me)} – ${num(g.opp)}</span>`).join('');
+      const games = R.results.map((g) => `<span class="${g.won ? 'w' : 'l'}">R${g.g}: ${num(g.me)} – ${num(g.opp)}</span>`).join('');
       const elo = o.status === 'done'
-        ? `<div class="rko-elo ${o.delta >= 0 ? 'up' : 'down'}">${o.delta >= 0 ? '+' : ''}${o.delta} Elo <small>→ ${me.elo} · ${rk.label}</small></div>${o.trophies ? `<div class="rko-tro">🏆 +${o.trophies} trophies</div>` : ''}`
+        ? `<div class="rko-elo ${o.delta >= 0 ? 'up' : 'down'}">${rankEmblem(me.elo, 40)} ${o.delta >= 0 ? '+' : ''}${o.delta} points <small>→ ${me.elo} · ${rk.label}</small></div>${o.trophies ? `<div class="rko-tro">🏆 +${o.trophies} trophies</div>` : ''}`
         : o.status === 'offline' ? '<div class="rko-sub">This match didn’t count — ranked isn’t set up on the server yet.</div>'
         : o.status === 'void' ? '<div class="rko-sub">The reports didn’t match — this match doesn’t count.</div>'
         : o.status === 'error' ? `<div class="rko-sub">Couldn’t report the result: ${esc(o.err || '')}</div>`
@@ -866,7 +866,8 @@ export const UI = {
         ${o.forfeit ? `<div class="rko-sub">${o.won ? `${esc(op.name)} left the match.` : 'You left the match.'}</div>` : ''}<div class="rko-games">${games}</div>${elo}
         <div class="rko-btns"><button class="btn primary" id="rko-again">⚔ Find another match</button><button class="btn" id="rko-back">Ranked menu</button></div>`;
     }
-    el.innerHTML = `<div class="rko-card">${html}</div>`;
+    el.innerHTML = `<div class="rko-card ${R.state}">${html}</div>`;
+    if (R.state === 'round') this.animateRound(el);
     const leave = () => {
       Ranked.reset();
       G.game.enterMenu();
@@ -879,6 +880,23 @@ export const UI = {
     $('#rko-leave')?.addEventListener('click', () => { sfx('ui'); R.cancelMatch('You left before the match began.'); });
     el.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => R.pick(b.dataset.pick)));
     $('#rko-again')?.addEventListener('click', () => { sfx('ui'); leave(); Ranked.search(); });
+  },
+  /** Round card: roll the kill counters up, then reveal who got the point. */
+  animateRound(el) {
+    const nums = [...el.querySelectorAll('[data-count]')];
+    const card = el.querySelector('.rko-card');
+    const t0 = performance.now(), dur = 1400;
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      for (const n of nums) n.textContent = num(Math.round(+n.dataset.count * e));
+      if (k < 1) requestAnimationFrame(step);
+      else {
+        card?.classList.add('reveal');
+        sfx(el.querySelector('.rko-point.me') ? 'levelup' : 'hit');
+      }
+    };
+    requestAnimationFrame(step);
   },
   /** Ready / draft countdowns tick in place (the buttons aren't rebuilt, so clicks always land). */
   rkTick() {
@@ -894,10 +912,10 @@ export const UI = {
       this.rkTick();
     }, 500);
   },
-  /** Ranked board: the best Elo ratings. */
+  /** Ranked board: the highest ratings. */
   async renderRankedBoard() {
     const body = $('#lb-body'), sel = $('#lb-filter');
-    $('#lb-sub').textContent = 'The ranked ladder — highest Elo first';
+    $('#lb-sub').textContent = 'The ranked ladder — most points first';
     sel.innerHTML = '<option>All players</option>';
     sel.onchange = null;
     if (!onlineEnabled()) {
@@ -920,7 +938,7 @@ export const UI = {
     if (token !== this.lbToken || this.screen !== 'leaderboard') return;
     const me = profile().id;
     const medal = (i) => (i < 3 ? `<span class="lb-medal m${i}">${i + 1}</span>` : `<span class="lb-rank">${i + 1}</span>`);
-    body.innerHTML = rows.length ? `<div class="lb-row lb-hd ranked"><span>#</span><span>Player</span><span>Rank</span><span>Elo</span><span>Trophies</span><span>W – L</span><span>Streak</span></div>` + rows.map((e, i) => {
+    body.innerHTML = rows.length ? `<div class="lb-row lb-hd ranked"><span>#</span><span>Player</span><span>Rank</span><span>Points</span><span>Trophies</span><span>W – L</span><span>Streak</span></div>` + rows.map((e, i) => {
       const r = rankOf(e.elo);
       return `<div class="lb-row ranked ${e.player_id === me ? 'me' : ''}">${medal(i)}
         <span class="lb-player">${esc(e.name)}${e.player_id === me ? ' <small>(you)</small>' : ''}</span>

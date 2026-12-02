@@ -71,34 +71,40 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
 
 ## Ranked 1v1
 
-**Ranked 1v1** (title screen) puts you against another player online, matched by Elo.
+**Ranked 1v1** (title screen) puts you against another player online, matched by rating.
 
-- **Matchmaking:** everyone searching announces their rating on one channel; the search window starts at ±100 Elo and
-  widens by 50 every 5 s. The pairing is proposed → accepted → confirmed, so nobody ends up in two matches.
+- **Matchmaking:** everyone searching announces their rating on one channel; the search window starts at ±300 points
+  and widens by 100 every 5 s. The pairing is proposed → accepted → confirmed, so nobody ends up in two matches.
 - **Ready check:** once both players are in the match, a card shows both of you — the match only begins when **both
   clicked Ready** (60 s, otherwise it's called off and nothing counts; leaving here costs nothing).
 - **Survivor draft:** both get the **same 5 random survivors** and each picks one (20 s, otherwise a random one of the
-  five); your picks don't have to match. Then the picks are revealed and you both start on the same seed.
-- **Best of 3:** every game both players play their own run of **the same map** for **5 minutes of their own game time**
-  (menus and pauses stop only your own clock). The player with **more kills** wins the game (tie: more damage dealt);
-  dying ends your game early, your kills still count. The first to win 2 games wins the match.
-- **Same seed for both:** every stage of a game is built from the same seed for both players (game 1, 2, 3 each get
-  their own), so you both face the same map and the same difficulty.
-- **Fair builds:** every item and tome is unlocked for both players in ranked, whatever their save has unlocked.
-- **Live score tracker** at the top: game number, series score (pips), both kill counts with a tug-of-war bar, who
-  leads, and both clocks. Between games a card shows who won the game; at the end Victory / Defeat with every game's
-  score, the Elo change, the new rank and the trophies won.
-- **Elo** (everyone starts at 1000; K = 40 for the first 10 matches, 32 after; a 2-0 moves 15% more) and **ranks**:
-  Bronze, Silver, Gold, Platinum, Diamond, Master (III / II / I each) and Grandmaster (1900+). Your ranked card shows
-  the rank emblem, Elo, progress to the next division, record, ladder place and streak.
-- **Trophies** are the reward and never go down: a win gives 25 (+10 for a 2-0, +2 per win in a row up to +10); a loss
-  that took a game gives 5.
-- **Leaving forfeits** (the menu, closing the game, losing connection). If the opponent leaves you win.
-- **Server-side results:** both players report the result to Supabase (`supabase/ranked.sql`); Elo and trophies are
+  five); your picks don't have to match.
+- **One shared world:** both players are ported into **the same map (same seed) and play in it together, against each
+  other** (the co-op engine in versus mode — the host runs the world). Every player keeps their own gold, XP and items.
+  - **Only the killer gets the kill** — and its gold, XP and loot. Steal kills!
+  - A **chest, shrine or pillar** one player uses is **gone for the other** — loot them first.
+  - Nobody can revive anybody; a dead player **respawns after 6 seconds** where they fell (with full HP).
+  - Every item and tome is unlocked for both players in ranked, whatever their save has unlocked. The portal can be
+    charged (its boss counts) but not taken — the round always ends at 10:00. More enemies than solo (×1.7).
+- **Rounds of 10 minutes, best of 3:** when the shared clock hits 10:00 the player with **more kills wins the point**
+  (an exact tie is a coin flip). The point is awarded with an animation — both kill counters roll up, the winner's
+  number grows and glows, "+1 POINT" slams in and the point pip pops onto the board. The next round starts in a fresh
+  world; the first to 2 points wins the match.
+- **Live score tracker** at the top: round, series score (pips), both kill counts with a tug-of-war bar, who leads by
+  how much, and the time left (turns red in the last 30 s).
+- **Points and ranks:** a win is **+100 points**, a loss **−100** (never below 0). Everyone starts at 0. Every rank is
+  **1000 points**: Bronze (0), Silver (1000), Gold (2000), Platinum (3000), Diamond (4000), Champion (5000) and the top,
+  **Ultimate Bonker** (6000+). Each rank has its own emblem — placeholders in `assets/ranks/<rank>.svg`
+  (`bronze`, `silver`, `gold`, `platinum`, `diamond`, `champion`, `ultimate`); replace the files with your own art
+  (same names) or point `img` in `js/data/ranks.js` at PNGs.
+- **Trophies** are the extra reward and never go down: a win gives 25 (+10 for a 2-0, +2 per win in a row up to +10); a
+  loss that took a round gives 5.
+- **Leaving forfeits** (once the draft has started). If the opponent leaves you win.
+- **Server-side results:** both players report the result to Supabase (`supabase/ranked.sql`); points and trophies are
   computed there from the stored ratings once both reports agree (a lone report — the other player left — counts after
   4 minutes; contradicting reports void the match). The **Ranked** tab of the leaderboard shows the ladder.
-- Setup: run `supabase/ranked.sql` once in Supabase → SQL Editor (after `leaderboard.sql`). Until then ranked matches
-  still play, they just don't count (the ranked screen says so).
+- Setup: run `supabase/ranked.sql` in Supabase → SQL Editor (after `leaderboard.sql`; re-run it after updates — it
+  migrates the old version). Until then ranked matches still play, they just don't count.
 - Ranked has its own achievements (matches played, matches won).
 
 ## Controls
