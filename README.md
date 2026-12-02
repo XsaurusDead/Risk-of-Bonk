@@ -93,10 +93,11 @@ shows the team's rank. **One-time server setup:** run `supabase/coop.sql` in Sup
 - **Live score tracker** at the top: round, series score (pips), both kill counts with a tug-of-war bar, who leads by
   how much, and the time left (turns red in the last 30 s).
 - **Points and ranks:** a win is **+100 points**, a loss **−100** (never below 0). Everyone starts at 0. Every rank is
-  **1000 points**: Bronze (0), Silver (1000), Gold (2000), Platinum (3000), Diamond (4000), Champion (5000) and the top,
-  **Ultimate Bonker** (6000+). Each rank has its own emblem — placeholders in `assets/ranks/<rank>.svg`
-  (`bronze`, `silver`, `gold`, `platinum`, `diamond`, `champion`, `ultimate`); replace the files with your own art
-  (same names) or point `img` in `js/data/ranks.js` at PNGs.
+  **1000 points**: Bronze (0), Silber (1000), Gold (2000), Platin (3000), Diamant (4000), Champion (5000) and the top,
+  **Ultimate Bonker** (6000+). Each rank has its own animated emblem from the artist's rank designs (shield, club,
+  wings, crown, gems, glints and a light sweep; the name on a curved banner) in `assets/ranks/<rank>.svg`
+  (`bronze`, `silver`, `gold`, `platinum`, `diamond`, `champion`, `ultimate`) — standalone SVGs with the banner font
+  (a Cinzel subset, SIL OFL) embedded. Replace a file with new art under the same name to change it.
 - **Trophies** are the extra reward and never go down: a win gives 25 (+10 for a 2-0, +2 per win in a row up to +10); a
   loss that took a round gives 5.
 - **Leaving forfeits** (once the draft has started). If the opponent leaves you win.

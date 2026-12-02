@@ -734,7 +734,7 @@ export const UI = {
     const others = searching ? Ranked.seen?.size || 0 : 0;
     body.innerHTML = `
       <div class="rk-card" style="--rc:${r.tier.color};--rg:${r.tier.glow}">
-        ${rankEmblem(elo, 64)}
+        ${rankEmblem(elo, 104)}
         <div class="rk-main"><b class="rk-tier">${r.label}</b>
           <div class="rk-elo">${elo} points${r.next ? ` · ${r.into} / ${RANK_STEP} to ${RANK_TIERS.find((t) => t.min === r.next)?.name}` : ' · the top rank'}${pr?.peak_elo > elo ? ` · peak ${pr.peak_elo}` : ''}</div>
           <div class="rk-prog"><i style="width:${(r.progress * 100).toFixed(0)}%"></i></div>
@@ -801,8 +801,8 @@ export const UI = {
     this.updateRankedHud(R);
     if (!show) return;
     const me = R.me, op = R.opp;
-    const vs = `<div class="rko-vs"><div class="rko-p">${rankEmblem(me.elo, 44)}<b>${esc(me.name)}</b><small>${esc(CHARACTERS[me.char]?.name || '')} · ${me.elo}</small></div><span class="rko-x">VS</span>
-      <div class="rko-p">${rankEmblem(op.elo, 44)}<b>${esc(op.name)}</b><small>${esc(CHARACTERS[op.char]?.name || '')} · ${op.elo}</small></div></div>`;
+    const vs = `<div class="rko-vs"><div class="rko-p">${rankEmblem(me.elo, 64)}<b>${esc(me.name)}</b><small>${esc(CHARACTERS[me.char]?.name || '')} · ${me.elo}</small></div><span class="rko-x">VS</span>
+      <div class="rko-p">${rankEmblem(op.elo, 64)}<b>${esc(op.name)}</b><small>${esc(CHARACTERS[op.char]?.name || '')} · ${op.elo}</small></div></div>`;
     const series = `<div class="rko-series">${R.wins.me} – ${R.wins.opp}</div>`;
     let html = '';
     if (R.state === 'matched') html = `<div class="rko-k">OPPONENT FOUND</div>${vs}<div class="rko-sub">Connecting…</div>`;
