@@ -1344,17 +1344,34 @@ export const UI = {
     for (let k = tids.length; k < TOME_SLOTS; k++) tl.push(`<div class="lu-slot empty"${k === tids.length ? ' data-key="t:new"' : ''}></div>`);
     $('#lu-build').innerHTML = `<span class="lu-build-l">YOUR BUILD</span><div class="lu-row">${wl.join('')}</div><span class="lu-sep"></span><div class="lu-row">${tl.join('')}</div>`;
     $$('#levelup-cards .lu-card').forEach((b) => {
-      b.addEventListener('click', () => Game.chooseUpgrade(+b.dataset.i));
+      // Phones: pick on the tap itself (pointerup). A plain 'click' only arrived on the SECOND tap there,
+      // because the first tap was taken as a hover (the card highlights a slot of your build on hover).
+      // Taps that land right after the cards appeared are ignored, so one tap never picks two level-ups.
+      const pick = () => {
+        if (performance.now() - (this.levelOpenT || 0) < 300) return;
+        Game.chooseUpgrade(+b.dataset.i);
+      };
+      b.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse') return;
+        e.preventDefault();
+        pick();
+      });
+      b.addEventListener('click', (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse') return; // already picked on pointerup
+        pick();
+      });
       const t = b.dataset.target;
       const key = t.startsWith('t:') && !p.tomes[t.slice(2)] ? 't:new' : t;
       const mark = (on) => {
         const s = document.querySelector(`#lu-build .lu-slot[data-key="${key}"]`);
         if (s) s.classList.toggle('target', on);
       };
-      b.addEventListener('mouseenter', () => mark(true));
-      b.addEventListener('mouseleave', () => mark(false));
-      b.addEventListener('focus', () => mark(true));
-      b.addEventListener('blur', () => mark(false));
+      if (!G.isTouch && Input.device !== 'touch') {
+        b.addEventListener('mouseenter', () => mark(true));
+        b.addEventListener('mouseleave', () => mark(false));
+        b.addEventListener('focus', () => mark(true));
+        b.addEventListener('blur', () => mark(false));
+      }
     });
     this.showScreen('levelup');
     this.levelOpenT = performance.now();

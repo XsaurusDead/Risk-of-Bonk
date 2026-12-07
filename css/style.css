@@ -1196,3 +1196,6 @@ body.ranked-on #hud-boss { top: calc(124px + var(--safe-t)); }
 @keyframes rkshake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .rko-elo .rk-emblem { margin-right: 6px; vertical-align: -10px; }
 .rk-ladder span small { white-space: nowrap; }
+/* text fields must stay typeable on phones: the page itself disables selection and touch gestures, which
+   (on iOS / some Android browsers) also stopped a tap from focusing a field and opening the keyboard */
+input, textarea, select, [contenteditable] { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; pointer-events: auto; touch-action: manipulation; }
