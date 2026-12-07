@@ -7,6 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <title>Risk of Bonk</title>
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
@@ -17,6 +19,7 @@
   <canvas id="game"></canvas>
 
   <div id="ui">
+    <button id="fs-btn" class="fs-btn hidden" aria-label="Fullscreen" title="Fullscreen">⛶</button>
     <div id="dmg-layer"></div>
     <div id="hurt-vignette"></div>
 
@@ -79,6 +82,7 @@
         <button class="tbtn hidden" id="tb-interact" data-action="interact"><span class="ic">✋</span></button>
       </div>
       <button class="tbtn small" id="tb-pause" data-action="pause"><span class="ic">⏸</span></button>
+      <button class="tbtn small fs-btn" id="tb-fs" aria-label="Fullscreen"><span class="ic">⛶</span></button>
       <button class="tbtn small" id="tb-inv" data-action="inventory"><span class="ic"><img class="pxi" src="assets/textures/raven-fantasy/fa158.png" alt=""></span></button>
     </div>
 

@@ -34,6 +34,7 @@ jobs:
           cp -r assets/sfx _site/assets/
           cp -r assets/sprites _site/assets/
           cp -r assets/ranks _site/assets/
+          cp manifest.webmanifest _site/ && cp assets/icon-192.png assets/icon-512.png _site/assets/
           cp -r assets/textures/raven-fantasy assets/textures/weapons assets/textures/glyphs assets/textures/ui _site/assets/textures/
           cp -r assets/packs/stylized-nature/web _site/assets/packs/stylized-nature/
           cp -r assets/models/game _site/assets/models/

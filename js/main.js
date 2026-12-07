@@ -66,7 +66,7 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: G.quality === 'high', powerPreference: 'high-performance' });
   G.basePixelRatio = Math.min(window.devicePixelRatio || 1, G.quality === 'high' ? 2 : 1.25);
   renderer.setPixelRatio(G.basePixelRatio);
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight, false); // the canvas fills the screen by CSS
   renderer.shadowMap.enabled = G.quality === 'high';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -90,12 +90,16 @@ async function boot() {
     G.bloom = bloom;
   }
 
-  window.addEventListener('resize', () => {
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    if (G.composer) G.composer.setSize(window.innerWidth, window.innerHeight);
-    G.camera.aspect = window.innerWidth / window.innerHeight;
-    G.camera.updateProjectionMatrix();
-  });
+  // Fit the view to the screen. Phones change their visible size all the time (address bar sliding in
+  // and out, rotation, the keyboard, entering fullscreen) and don't always send a 'resize' for it — the
+  // picture used to end up stretched or shifted. So: every size event plus a check twice a second.
+  window.addEventListener('resize', () => fitView());
+  window.addEventListener('orientationchange', () => [0, 150, 400, 900].forEach((t) => setTimeout(() => fitView(true), t)));
+  window.visualViewport?.addEventListener('resize', () => fitView());
+  document.addEventListener('fullscreenchange', () => [0, 200, 600].forEach((t) => setTimeout(() => fitView(true), t)));
+  document.addEventListener('webkitfullscreenchange', () => [0, 200, 600].forEach((t) => setTimeout(() => fitView(true), t)));
+  // a focused text field can scroll the page on phones; the game never scrolls
+  document.addEventListener('focusout', () => setTimeout(() => window.scrollTo(0, 0), 50));
   // closing / hiding the tab saves the run at this exact moment (stage clock included)
   const saveNow = () => {
     if (G.run && G.player && ['playing', 'paused', 'levelup', 'shop'].includes(G.mode)) saveRun();
@@ -142,7 +146,7 @@ function adaptResolution() {
   adapt.scale = s;
   const pr = G.basePixelRatio * s;
   G.renderer.setPixelRatio(pr);
-  G.renderer.setSize(window.innerWidth, window.innerHeight);
+  G.renderer.setSize(window.innerWidth, window.innerHeight, false);
   if (G.composer) {
     G.composer.setPixelRatio(pr);
     G.composer.setSize(window.innerWidth, window.innerHeight);
@@ -150,8 +154,26 @@ function adaptResolution() {
   G.renderScale = s;
 }
 
+/** Match the renderer, post-processing and camera to the current screen size (no-op if unchanged). */
+let viewW = 0, viewH = 0, fitT = 0;
+function fitView(force = false) {
+  const w = Math.max(1, Math.round(window.innerWidth)), h = Math.max(1, Math.round(window.innerHeight));
+  if (!force && w === viewW && h === viewH) return;
+  viewW = w;
+  viewH = h;
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  G.renderer.setSize(w, h, false);
+  if (G.composer) G.composer.setSize(w, h);
+  G.camera.aspect = w / h;
+  G.camera.updateProjectionMatrix();
+}
+
 function loop() {
   requestAnimationFrame(loop);
+  if ((fitT -= G.dt || 0) <= 0) {
+    fitT = 0.5;
+    fitView();
+  }
   adaptResolution();
   const dt = Math.min(0.05, G.clock.getDelta());
   G.dt = dt;

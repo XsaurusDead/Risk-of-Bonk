@@ -84,6 +84,7 @@ export const UI = {
   init() {
     G.ui = this;
     nameSkinAchievements(skinName); // skin achievements carry the skin's name
+    this.initFullscreen();
     setAchievementHandler((a) => this.toastAchievement(a));
 
     document.addEventListener('click', (e) => {
@@ -292,7 +293,55 @@ export const UI = {
     this.updateTouchVisibility();
   },
 
+  // ------------------------------------------------------------ fullscreen (phones / tablets)
+  /** A ⛶ button on touch devices: real fullscreen (+ landscape lock) where the browser allows it. */
+  initFullscreen() {
+    const el = document.documentElement;
+    this.fsSupported = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+    const toggle = (e) => {
+      e?.preventDefault();
+      e?.stopPropagation();
+      sfx('ui');
+      this.toggleFullscreen();
+    };
+    $('#fs-btn').addEventListener('click', toggle);
+    $('#tb-fs').addEventListener('pointerdown', (e) => e.stopPropagation()); // not a look / move touch
+    $('#tb-fs').addEventListener('click', toggle);
+    const sync = () => this.updateFullscreenUi();
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+    window.addEventListener('resize', sync);
+    this.updateFullscreenUi();
+  },
+  isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement) || window.matchMedia?.('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+  },
+  toggleFullscreen() {
+    const el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      return;
+    }
+    if (!this.fsSupported) {
+      // iPhone Safari has no fullscreen for web pages: installing the page to the home screen does it
+      this.toastText('iPhone: tap Share → “Add to Home Screen”, then start Risk of Bonk from there — it runs in fullscreen.');
+      return;
+    }
+    const req = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen();
+    Promise.resolve(req)
+      .then(() => screen.orientation?.lock?.('landscape').catch(() => {}))
+      .catch(() => this.toastText('Fullscreen was blocked by the browser.'));
+  },
+  updateFullscreenUi() {
+    const touch = G.isTouch || Input.device === 'touch' || document.body.classList.contains('touch');
+    const fs = this.isFullscreen();
+    $('#fs-btn')?.classList.toggle('hidden', !touch || fs || G.mode === 'playing' || this.screen === 'none');
+    const tb = $('#tb-fs');
+    if (tb) tb.classList.toggle('hidden', fs);
+  },
+
   updateTouchVisibility() {
+    this.updateFullscreenUi();
     const show = G.isTouch && (G.mode === 'playing' || G.mode === 'transition');
     if (G.mode === 'chest') return;
     $('#touch-controls').classList.toggle('hidden', !show);
