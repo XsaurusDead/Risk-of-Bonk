@@ -609,7 +609,7 @@ body.touch #hud-buffs { top: 92px; }
 .title-name b { color: #ffd36b; }
 .title-name span { opacity: 0.6; margin-left: 4px; }
 .title-name:hover { border-color: #ffd36b; }
-.name-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 16, 0.72); backdrop-filter: blur(4px); }
+.name-modal { pointer-events: auto; position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 16, 0.72); backdrop-filter: blur(4px); }
 .name-modal.hidden { display: none; }
 .name-panel { width: min(420px, 100%); text-align: center; display: flex; flex-direction: column; gap: 10px; }
 .name-panel h2 { margin: 0; }
