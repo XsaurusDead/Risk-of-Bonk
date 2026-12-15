@@ -8,10 +8,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const MODEL_URLS = {
+  nico: new URL('../assets/models/nico.glb', import.meta.url).href,
   eileen: new URL('../assets/models/eileen.glb', import.meta.url).href,
+  // the companions (tools/blender/pets.py); story/companions.js animates their bones itself
+  klopsi: new URL('../assets/models/klopsi.glb', import.meta.url).href,
+  nanami: new URL('../assets/models/nanami.glb', import.meta.url).href,
 };
 // Bones the upper-body clips (notice, wave) own; the legs keep walking underneath them.
-// Must match OVERLAY_BONES in tools/blender/eileen.py.
+// Must match OVERLAY_BONES in tools/blender/eileen.py (nico.py shares it).
 const OVERLAY_BONES = new Set(['shoulder_R', 'upper_arm_R', 'forearm_R', 'hand_R', 'neck', 'head']);
 const BASE_CLIPS = ['idle', 'walk', 'run', 'jump', 'fall'];
 const OVERLAY_CLIPS = ['notice', 'wave'];
@@ -21,7 +25,8 @@ const FADE = 0.16; // s cross-fade between clips
 const AIR_GRACE = 0.08; // s off the ground before the air clips start (steps, tiny drops)
 
 const assets = {};
-function loadAsset(who) {
+/** The loaded glTF of a model (a promise; null when it has none or loading failed). */
+export function loadAsset(who) {
   if (!MODEL_URLS[who]) return null;
   assets[who] ??= new GLTFLoader().loadAsync(MODEL_URLS[who]).catch((e) => {
     console.warn(`[models] could not load ${who}'s model, keeping the placeholder`, e);

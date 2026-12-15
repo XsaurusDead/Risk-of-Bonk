@@ -31,6 +31,7 @@ from math import sin, cos, pi, radians, exp, acos, asin, copysign
 from mathutils import Vector, Matrix, Quaternion, Euler
 from mathutils.bvhtree import BVHTree
 
+NAME = 'eileen'  # file names: NAME.glb / NAME.blend, preview sheets NAME_*.png
 HEIGHT = 1.55  # m, sole to top of hair
 FPS = 30
 OVERLAY_BONES = ('shoulder_R', 'upper_arm_R', 'forearm_R', 'hand_R', 'neck', 'head')
@@ -412,21 +413,28 @@ def build_joints():
         J['foot' + sfx] = (A, V(s * 0.080, -0.125, 0.045), 'shin' + sfx)
 
 
-build_joints()
-BONES = list(J.keys())
-REST = {b: (J[b][1] - J[b][0]).normalized() for b in BONES}
-ARM_DIR = {sfx: REST['upper_arm' + sfx] for sfx in ('_L', '_R')}
-PALM_REST = {'_L': V(-cos(radians(SHOULDER_ANGLE)), 0, -sin(radians(SHOULDER_ANGLE))),
-             '_R': V(cos(radians(SHOULDER_ANGLE)), 0, -sin(radians(SHOULDER_ANGLE)))}
+def init_skeleton():
+    """(Re)build the joint table and the tables derived from it (other characters override build_joints)."""
+    global BONES, REST, ARM_DIR, PALM_REST
+    J.clear()
+    build_joints()
+    BONES = list(J.keys())
+    REST = {b: (J[b][1] - J[b][0]).normalized() for b in BONES}
+    ARM_DIR = {sfx: REST['upper_arm' + sfx] for sfx in ('_L', '_R')}
+    PALM_REST = {'_L': V(-cos(radians(SHOULDER_ANGLE)), 0, -sin(radians(SHOULDER_ANGLE))),
+                 '_R': V(cos(radians(SHOULDER_ANGLE)), 0, -sin(radians(SHOULDER_ANGLE)))}
+
+
+init_skeleton()
 
 # shirt: (z, half depth, half width, y offset) - oversized and boxy, dropped shoulders
 SHIRT_T = [
-    (0.640, 0.136, 0.212, 0.000),
-    (0.740, 0.136, 0.212, 0.000),
-    (0.850, 0.130, 0.204, 0.000),
-    (0.950, 0.128, 0.194, -0.002),
-    (1.030, 0.140, 0.195, -0.010),
-    (1.100, 0.146, 0.196, -0.013),
+    (0.640, 0.136, 0.212, -0.006),
+    (0.740, 0.136, 0.212, -0.007),
+    (0.850, 0.134, 0.204, -0.009),
+    (0.950, 0.134, 0.196, -0.011),
+    (1.030, 0.139, 0.195, -0.012),
+    (1.100, 0.142, 0.196, -0.013),
     (1.160, 0.134, 0.196, -0.008),
     (1.215, 0.115, 0.192, -0.002),
     (1.245, 0.096, 0.180, 0.000),
@@ -459,7 +467,9 @@ def head_base(u):
     t = sstep(0.1, -1.0, z)
     sx = 0.074 * (1 - 0.25 * t ** 1.6) * (1 + 0.04 * (1 - z * z))
     if y < 0:
-        sy = 0.089 * (1 - 0.10 * t) * (1 + 0.12 * x * x)
+        # lower face: keep the front full down to the chin instead of the ellipsoid falling away
+        fz = float(np.interp(z, [-1.0, -0.97, -0.90, -0.75, -0.58, -0.25], [2.4, 2.4, 2.02, 1.45, 1.165, 1.0]))
+        sy = 0.089 * (1 - 0.10 * t) * (1 + 0.12 * x * x) * (1 + (fz - 1) * max(0.0, 1 - 1.6 * x * x))
     else:
         sy = 0.099 * (1 - 0.50 * t ** 1.1)
     return HC + V(x * sx, y * sy, z * (0.116 if z > 0 else 0.107))
@@ -470,7 +480,7 @@ def face_disp(xw, zw):
     carries the big forms: a small nose, soft sockets with the eyeball bulge, full cheeks, lips."""
     ax = abs(xw)
     s = clamp((1.436 - zw) / (1.436 - NOSE_Z), 0, 1)
-    amt = (0.0022 + 0.0100 * s ** 1.6) * sstep(1.446, 1.432, zw) if zw > NOSE_Z else 0.0122 * exp(-((NOSE_Z - zw) / 0.0060) ** 2)
+    amt = (0.0032 + 0.0130 * s ** 1.5) * sstep(1.446, 1.430, zw) if zw > NOSE_Z else 0.0158 * exp(-((NOSE_Z - zw) / 0.0060) ** 2)
     sig = 0.0046 + 0.0044 * s
     dy = -amt * exp(-(xw / sig) ** 2)
     dy -= 0.0024 * g2(ax - 0.0098, 0.0040, zw - (NOSE_Z + 0.002), 0.0040)   # nostril wings
@@ -478,13 +488,13 @@ def face_disp(xw, zw):
     dy -= 0.0022 * g2(ax - 0.0326, 0.0115, zw - 1.4262, 0.0056)              # eyeball under the lids
     dy -= 0.0018 * g2(ax - 0.030, 0.020, zw - (EYE_Z + 0.022), 0.006)        # brow ridge
     dy -= 0.0040 * g2(ax - 0.041, 0.016, zw - 1.397, 0.015)                  # cheeks
-    dy -= 0.0040 * g2(xw, 0.024, zw - (MOUTH_Z + 0.002), 0.017)              # mouth area
-    dy -= 0.0018 * g2(xw, 0.0115, zw - (MOUTH_Z + 0.0032), 0.0030)           # upper lip
-    dy -= 0.0030 * g2(xw, 0.0110, zw - (MOUTH_Z - 0.0043), 0.0036)           # lower lip
+    dy -= 0.0030 * g2(xw, 0.024, zw - (MOUTH_Z + 0.002), 0.016)              # mouth area (muzzle)
+    dy -= 0.0013 * g2(xw, 0.0110, zw - (MOUTH_Z + 0.0032), 0.0030)           # upper lip
+    dy -= 0.0020 * g2(xw, 0.0105, zw - (MOUTH_Z - 0.0043), 0.0034)           # lower lip
     dy += 0.0006 * g2(xw, 0.0140, zw - MOUTH_Z, 0.0008)                      # lip line
-    dy -= 0.0072 * g2(xw, 0.013, zw - (CHIN_Z + 0.002), 0.010)               # chin
+    dy -= 0.0085 * g2(xw, 0.015, zw - (CHIN_Z + 0.001), 0.011)               # chin
     dy += 0.0006 * g2(xw, 0.0028, zw - 1.371, 0.006)                         # philtrum
-    dy += 0.0012 * g2(xw, 0.010, zw - (MOUTH_Z - 0.012), 0.004)              # under-lip crease
+    dy += 0.0022 * g2(xw, 0.012, zw - (MOUTH_Z - 0.0115), 0.0040)            # under-lip crease
     return dy
 
 
@@ -1068,7 +1078,7 @@ def build_head(M):
             p = head_base(u)
             p.y += face_disp(p.x, p.z) * sstep(0.15, 0.55, -u.y)
             r.append(p)
-            vuv.append(face_uv_of(p) if u.y < 0.35 else (0.02, 0.35))
+            vuv.append(face_uv_of(p) if u.y < 0.35 else (0.5, 0.015))
         rings.append(r)
     head = build_mesh('head', rings, True, True, True, vuv=vuv, mat=M['face'])
     part(head, ('rigid', 'head'))
@@ -1683,8 +1693,8 @@ ACTIONS = [('idle', 2.4, a_idle, True), ('walk', 1.0, a_walk, True), ('run', 0.6
 
 
 def build_rig(scale):
-    arm = bpy.data.armatures.new('EileenRig')
-    rig = bpy.data.objects.new('Eileen', arm)
+    arm = bpy.data.armatures.new(NAME.capitalize() + 'Rig')
+    rig = bpy.data.objects.new(NAME.capitalize(), arm)
     bpy.context.scene.collection.objects.link(rig)
     bpy.context.view_layer.objects.active = rig
     rig.select_set(True)
@@ -1755,11 +1765,8 @@ def clear_scene():
     PARTS.clear()
 
 
-def build():
-    clear_scene()
-    sc = bpy.context.scene
-    sc.render.fps = FPS
-    M = {
+def make_materials():
+    return {
         'skin': material('skin', SKIN, 0.7),
         'face': material('face', None, 0.62, image=tex_face(), spec=0.35),
         'legs': material('legs', None, 0.7, image=tex_legs()),
@@ -1772,11 +1779,21 @@ def build():
         'sole': material('soles', 0x17171a, 0.8),
         'beads': material('beads', None, 0.3, image=tex_palette(BEAD_COLS), spec=0.5),
     }
+
+
+HAIR_ON_BODY = ('hair_back', 'hair_front', 'hair_side')  # hair parts that rest on the shoulders: not lowered with the head
+
+
+def build():
+    clear_scene()
+    sc = bpy.context.scene
+    sc.render.fps = FPS
+    M = make_materials()
     hit = build_head(M)
     build_hair(M, hit)
     # sit the head a little lower on the neck (hair that rests on the shoulders stays put)
     for ob, _ in PARTS:
-        if ob.name.startswith(('hair_back', 'hair_front', 'hair_side')):
+        if ob.name.startswith(HAIR_ON_BODY):
             for v in ob.data.vertices:
                 v.co.z -= HEAD_DROP * sstep(1.25, 1.36, v.co.z)
         else:
@@ -1789,7 +1806,7 @@ def build():
     zmax = max(float(vco(ob)[:, 2].max()) for ob, _ in PARTS)
     zmin = min(float(vco(ob)[:, 2].min()) for ob, _ in PARTS)
     scale = HEIGHT / (zmax - zmin)
-    print(f'[eileen] design height {zmax - zmin:.4f} m (min z {zmin:.4f}) -> scale {scale:.4f}')
+    print(f'[{NAME}] design height {zmax - zmin:.4f} m (min z {zmin:.4f}) -> scale {scale:.4f}')
     for ob, _ in PARTS:
         ob.data.transform(Matrix.Translation(V(0, 0, -zmin * scale)) @ Matrix.Scale(scale, 4))
 
@@ -1802,7 +1819,7 @@ def build():
     bpy.context.view_layer.objects.active = obs[0]
     bpy.ops.object.join()
     body = bpy.context.view_layer.objects.active
-    body.name = body.data.name = 'Eileen_Body'
+    body.name = body.data.name = NAME.capitalize() + '_Body'
     # merge duplicate material slots
     seen, remap = {}, []
     for i, slot in enumerate(body.material_slots):
@@ -1822,7 +1839,7 @@ def build():
     md = body.modifiers.new('Armature', 'ARMATURE')
     md.object = rig
     acts = bake_actions(rig, scale)
-    print(f'[eileen] mesh: {len(body.data.vertices)} verts, {len(body.data.polygons)} faces, {len(body.data.materials)} materials')
+    print(f'[{NAME}] mesh: {len(body.data.vertices)} verts, {len(body.data.polygons)} faces, {len(body.data.materials)} materials')
     return rig, body, acts
 
 
@@ -1833,7 +1850,7 @@ def tex_face_placeholder():
 # ============================================================================================ export
 def export(rig, body):
     os.makedirs(OUT, exist_ok=True)
-    glb = os.path.join(OUT, 'eileen.glb')
+    glb = os.path.join(OUT, NAME + '.glb')
     for o in bpy.context.view_layer.objects:
         o.select_set(False)
     bpy.ops.export_scene.gltf(
@@ -1841,8 +1858,8 @@ def export(rig, body):
         export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True,
         export_skins=True, export_def_bones=False, export_reset_pose_bones=True, export_frame_range=False,
         export_anim_single_armature=True, export_cameras=False, export_lights=False, export_image_format='AUTO')
-    bpy.context.preferences.filepaths.save_version = 0  # no eileen.blend1 backups next to it
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'eileen.blend'), compress=True)
+    bpy.context.preferences.filepaths.save_version = 0  # no .blend1 backups next to it
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, NAME + '.blend'), compress=True)
     check_glb(glb)
 
 
@@ -1857,9 +1874,9 @@ def check_glb(path):
             acc = g['accessors'][p['attributes']['POSITION']]
             lo = [min(a, b) for a, b in zip(lo, acc['min'])]
             hi = [max(a, b) for a, b in zip(hi, acc['max'])]
-    print(f'[eileen] glb {len(data) / 1e6:.2f} MB, bounds min {[round(v, 3) for v in lo]} max {[round(v, 3) for v in hi]}')
-    print('[eileen] animations:', [(a['name'], len(a['channels'])) for a in g.get('animations', [])])
-    print('[eileen] joints:', len(g['skins'][0]['joints']), 'materials:', [m['name'] for m in g['materials']])
+    print(f'[{NAME}] glb {len(data) / 1e6:.2f} MB, bounds min {[round(v, 3) for v in lo]} max {[round(v, 3) for v in hi]}')
+    print(f'[{NAME}] animations:', [(a['name'], len(a['channels'])) for a in g.get('animations', [])])
+    print(f'[{NAME}] joints:', len(g['skins'][0]['joints']), 'materials:', [m['name'] for m in g['materials']])
 
 
 # ============================================================================================ previews
@@ -1925,16 +1942,22 @@ def render_previews(rig, acts, outdir):
     pose('idle', 0.0)
     for az in (0, 35, 90, 180):
         tiles.append(shoot(os.path.join(tmp, f'turn_{az}.png'), az, (0, 0, H * 0.5), H * 1.12))
-    sheet(tiles, 4, os.path.join(outdir, 'eileen_turnaround.png'))
+    sheet(tiles, 4, os.path.join(outdir, NAME + '_turnaround.png'))
     tiles = []
     for az in (0, 30, 75):
         tiles.append(shoot(os.path.join(tmp, f'face_{az}.png'), az, (0, 0, H * 0.912), 0.36, 700, 800, 0.0))
-    sheet(tiles, 3, os.path.join(outdir, 'eileen_face.png'))
+    sheet(tiles, 3, os.path.join(outdir, NAME + '_face.png'))
+    tiles = []
+    for az in (90, -90):
+        tiles.append(shoot(os.path.join(tmp, f'prof_head_{az}.png'), az, (0, 0, H * 0.905), 0.30, 600, 800, 0.0))
+    for az in (90, -90):
+        tiles.append(shoot(os.path.join(tmp, f'prof_body_{az}.png'), az, (0, 0, H * 0.5), H * 1.08, 600, 800, 0.0))
+    sheet(tiles, 4, os.path.join(outdir, NAME + '_profile.png'))
     tiles = []
     for name, p in (('idle', 0.25), ('walk', 0.25), ('run', 0.2), ('jump', 1.0), ('fall', 0.3), ('notice', 0.25), ('wave', 0.25)):
         pose(name, p)
         tiles.append(shoot(os.path.join(tmp, f'pose_{name}.png'), 35, (0, 0, H * 0.55), H * 1.25, 480, 720))
-    sheet(tiles, 4, os.path.join(outdir, 'eileen_poses.png'))
+    sheet(tiles, 4, os.path.join(outdir, NAME + '_poses.png'))
     tiles = []
     for p in (0.0, 0.25, 0.5, 0.75):
         pose('walk', p)
@@ -1942,7 +1965,7 @@ def render_previews(rig, acts, outdir):
     for p in (0.0, 0.25, 0.5, 0.75):
         pose('run', p)
         tiles.append(shoot(os.path.join(tmp, f'run_{p}.png'), 90, (0, 0, H * 0.5), H * 1.15, 420, 640))
-    sheet(tiles, 4, os.path.join(outdir, 'eileen_cycles.png'))
+    sheet(tiles, 4, os.path.join(outdir, NAME + '_cycles.png'))
     rig.animation_data.action = None
 
 
@@ -1967,23 +1990,28 @@ def sheet(paths, cols, out):
     img.file_format = 'PNG'
     img.save()
     bpy.data.images.remove(img)
-    print('[eileen] wrote', out)
+    print(f'[{NAME}] wrote', out)
 
 
 # ============================================================================================ main
-rig, body, acts = build()
-if OPTS['export']:
-    export(rig, body)
-if OPTS['render']:
-    render_previews(rig, acts, os.path.abspath(OPTS['render']))
-if OPTS['probe']:
-    # sanity check of the cycles: which foot / hand is in front (-Y) at a few phases
-    sc = bpy.context.scene
-    for name, p in (('walk', 0.25), ('walk', 0.75), ('run', 0.25)):
-        act = acts[name]
-        rig.animation_data.action = act
-        sc.frame_set(round(act.frame_end * p))
-        y = {b: round((rig.matrix_world @ rig.pose.bones[b].tail).y, 3) for b in ('foot_L', 'foot_R', 'hand_L', 'hand_R')}
-        z = {b: round((rig.matrix_world @ rig.pose.bones[b].tail).z, 3) for b in ('foot_L', 'foot_R')}
-        print('[probe]', name, p, 'y', y, 'toe z', z)
-print('[eileen] done')
+def main():
+    rig, body, acts = build()
+    if OPTS['export']:
+        export(rig, body)
+    if OPTS['render']:
+        render_previews(rig, acts, os.path.abspath(OPTS['render']))
+    if OPTS['probe']:
+        # sanity check of the cycles: which foot / hand is in front (-Y) at a few phases
+        sc = bpy.context.scene
+        for name, p in (('walk', 0.25), ('walk', 0.75), ('run', 0.25)):
+            act = acts[name]
+            rig.animation_data.action = act
+            sc.frame_set(round(act.frame_end * p))
+            y = {b: round((rig.matrix_world @ rig.pose.bones[b].tail).y, 3) for b in ('foot_L', 'foot_R', 'hand_L', 'hand_R')}
+            z = {b: round((rig.matrix_world @ rig.pose.bones[b].tail).z, 3) for b in ('foot_L', 'foot_R')}
+            print('[probe]', name, p, 'y', y, 'toe z', z)
+    print(f'[{NAME}] done')
+
+
+if not globals().get('AS_LIBRARY'):  # other characters exec() this file with AS_LIBRARY = True, then override
+    main()
