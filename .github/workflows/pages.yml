@@ -45,6 +45,12 @@ jobs:
           mv _site/js _site/js-$V
           sed -i "s#src=\"js/main.js\"#src=\"js-$V/main.js\"#; s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#" _site/index.html
           grep -n "js-$V/main.js" _site/index.html
+          # the co-op story game lives in /duo/ (same cache busting for its code)
+          cp -r duo _site/duo
+          rm -f _site/duo/story-test.html
+          mv _site/duo/js _site/duo/js-$V
+          sed -i "s#\"js/#\"js-$V/#g" _site/duo/index.html
+          grep -n "js-$V/main.js" _site/duo/index.html
           du -sh _site
       - uses: actions/upload-pages-artifact@v3
         with:

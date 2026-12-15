@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140c1c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="robots" content="noindex" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Reel of Us</title>
+  <link rel="stylesheet" href="css/duo.css" />
+  <link rel="stylesheet" href="js/story/story.css" />
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three.module.min.js", "three/addons/": "../vendor/addons/" } }
+  </script>
+</head>
+<body data-device="kbm">
+  <canvas id="game"></canvas>
+
+  <!-- story overlay: subtitles, barks, cutscene bars, QTEs (filled by js/story/*) -->
+  <div id="story"></div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div id="partner-tag"><span class="arrow">➤</span><span class="name"></span><span class="dist"></span></div>
+    <div id="prompt" class="hidden"></div>
+    <div id="hint"></div>
+    <div id="toast"></div>
+    <button id="pause-btn" aria-label="Menu">☰</button>
+    <button id="swap-btn" class="hidden">⇄ Switch</button>
+    <div id="keys-help" class="kbm-only"></div>
+  </div>
+
+  <div id="title-card" class="hidden"><h1></h1><p></p></div>
+
+  <!-- touch controls -->
+  <div id="touch" class="hidden">
+    <div class="stick"><div class="knob"></div></div>
+    <div class="buttons">
+      <button data-act="interact" class="b-int">Use</button>
+      <button data-act="ability" class="b-ab">Ability</button>
+      <button data-act="dash" class="b-dash">Dash</button>
+      <button data-act="jump" class="b-jump">Jump</button>
+    </div>
+  </div>
+
+  <div id="pause" class="hidden panel-wrap">
+    <div class="panel">
+      <h2>Paused</h2>
+      <p class="small online-only">Online the world keeps going: your partner can still play.</p>
+      <label class="check"><input type="checkbox" id="pause-voice" /> Placeholder voices (text-to-speech)</label>
+      <button id="pause-resume" class="btn">Resume</button>
+      <button id="pause-quit" class="btn ghost">Back to the menu</button>
+      <div class="controls-help">
+        <p class="kbm-only"><b>WASD</b> move · <b>Mouse</b> look · <b>Space</b> jump (twice: double jump) · <b>Shift</b> dash · <b>E</b> use · <b>Q / RMB</b> ability · <b>Esc</b> menu</p>
+        <p class="pad-only"><b>L-stick</b> move · <b>R-stick</b> look · <b>A</b> jump · <b>B</b> dash · <b>X</b> use · <b>Y / triggers</b> ability</p>
+        <p class="touch-only"><b>Left thumb</b> move · <b>right thumb</b> drag to look · buttons on the right</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="complete" class="hidden panel-wrap">
+    <div class="panel">
+      <h2>Piece of the reel recovered</h2>
+      <p>Chapter complete. ♥</p>
+      <button id="complete-menu" class="btn">Back to the menu</button>
+    </div>
+  </div>
+
+  <!-- ===================== MENUS ===================== -->
+  <div id="menu" class="panel-wrap">
+    <section id="scr-title" class="screen">
+      <div class="logo">
+        <div class="reel">🎞️</div>
+        <h1>Reel of Us</h1>
+        <p class="tag">a co-op story for two</p>
+      </div>
+      <button class="btn" id="btn-create">Create a room</button>
+      <button class="btn" id="btn-join">Join a room</button>
+      <button class="btn ghost" id="btn-solo">Practice alone</button>
+      <p class="small" id="build-note">Test build · Chapter 0 only</p>
+    </section>
+
+    <section id="scr-join" class="screen hidden">
+      <h2>Join a room</h2>
+      <input id="join-code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+      <button class="btn" id="btn-join-go">Join</button>
+      <button class="btn ghost back">Back</button>
+      <p class="err" id="join-err"></p>
+    </section>
+
+    <section id="scr-lobby" class="screen hidden">
+      <h2 id="lobby-title">Room</h2>
+      <div id="lobby-code-box">
+        <div class="code" id="lobby-code">····</div>
+        <button class="btn small-btn" id="btn-copy">Copy invite link</button>
+      </div>
+      <p class="small" id="lobby-status">Connecting…</p>
+      <div class="pick">
+        <button class="card" data-char="nico"><span class="swatch nico"></span><b>Nico</b><small>clumsy · breaks things<br>Bonk</small><em></em></button>
+        <button class="card" data-char="eileen"><span class="swatch eileen"></span><b>Eileen</b><small>attentive · notices things<br>Notice</small><em></em></button>
+      </div>
+      <button class="btn" id="btn-start" disabled>Start</button>
+      <button class="btn ghost back">Leave</button>
+    </section>
+
+    <section id="scr-solo" class="screen hidden">
+      <h2>Practice alone</h2>
+      <p class="small">Play both characters yourself: <b>Tab</b> switches between Nico and Eileen (the other one waits where you left them).</p>
+      <div class="pick">
+        <button class="card" data-solo="nico"><span class="swatch nico"></span><b>Start as Nico</b></button>
+        <button class="card" data-solo="eileen"><span class="swatch eileen"></span><b>Start as Eileen</b></button>
+      </div>
+      <button class="btn ghost back">Back</button>
+    </section>
+  </div>
+
+  <button id="fs-btn" aria-label="Fullscreen">⛶</button>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

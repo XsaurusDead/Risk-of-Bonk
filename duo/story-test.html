@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Duo – story systems test</title>
+  <link rel="stylesheet" href="js/story/story.css" />
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0814; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #story-root { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #panel {
+      position: absolute; left: 8px; top: 8px; z-index: 50;
+      display: flex; flex-wrap: wrap; gap: 5px; max-width: 46vw;
+      font: 12px system-ui, sans-serif;
+    }
+    #panel button, #panel select {
+      background: #2a1c3a; color: #eee; border: 1px solid #5b4475; border-radius: 6px;
+      padding: 4px 8px; font: inherit; cursor: pointer;
+    }
+    #panel button:hover { background: #3c2852; }
+    #log { position: absolute; right: 8px; top: 8px; z-index: 50; color: #cbb8e6; font: 12px monospace; text-align: right; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three.module.min.js", "three/addons/": "../vendor/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="story-root"></div>
+  <div id="panel">
+    <button id="b-cut">▶ Cutscene</button>
+    <button id="b-skip">Hold: skip</button>
+    <button id="b-say">Say lines</button>
+    <button id="b-bark">Bark Klopsi</button>
+    <button id="b-bark2">Bark Nanami</button>
+    <button id="b-bark3">Bark (no pos)</button>
+    <button id="b-press">QTE press</button>
+    <button id="b-mash">QTE mash</button>
+    <button id="b-hold">QTE hold</button>
+    <button id="b-wait">Waiting…</button>
+    <select id="dev"><option>kbm</option><option>pad</option><option>touch</option></select>
+    <button id="b-voice">Voice: off</button>
+  </div>
+  <div id="log">WASD: move Nico · hold K: skip cutscene<br>QTE keys: E / Space / Q (RMB) / Shift</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { Dialogue } from './js/story/dialogue.js';
+    import { Cutscene } from './js/story/cutscene.js';
+    import { QTE } from './js/story/qte.js';
+    import { buildKlopsi, CompanionFollower } from './js/story/companions.js';
+
+    // ---- scene ----
+    const canvas = document.getElementById('c');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#1b1226');
+    scene.fog = new THREE.Fog('#1b1226', 12, 40);
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 200);
+    camera.position.set(0, 2.6, 6);
+
+    scene.add(new THREE.HemisphereLight('#cdb8ff', '#2a1d22', 1.3));
+    const sun = new THREE.DirectionalLight('#ffe2c0', 2.2);
+    sun.position.set(4, 8, 5);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+    scene.add(sun);
+
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#3d3550', roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    for (let i = 0; i < 14; i++) {  // a few props for orientation
+      const a = i * 2.4, r = 5 + (i % 4) * 2;
+      const tree = new THREE.Mesh(new THREE.ConeGeometry(0.6, 2.2, 7), new THREE.MeshStandardMaterial({ color: '#2e4a3a', flatShading: true }));
+      tree.position.set(Math.cos(a) * r, 1.1, Math.sin(a) * r - 2);
+      tree.castShadow = true;
+      scene.add(tree);
+    }
+
+    function person(height, color, hair) {
+      const g = new THREE.Group();
+      const r = 0.2;
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(r, height - 2 * r - 0.3, 6, 12), new THREE.MeshStandardMaterial({ color }));
+      body.position.y = (height - 0.3) / 2;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), new THREE.MeshStandardMaterial({ color: '#f1d3c2' }));
+      head.position.y = height - 0.15;
+      const hairM = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: hair }));
+      hairM.position.y = height - 0.14; hairM.rotation.x = -0.35;
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03), head.material);
+      nose.position.set(0, height - 0.16, 0.15);
+      for (const m of [body, head, hairM]) m.castShadow = true;
+      g.add(body, head, hairM, nose);
+      return g;
+    }
+    const nico = person(1.70, '#2b2f45', '#1c1820');
+    const eileen = person(1.55, '#2a1730', '#050307');
+    nico.position.set(-0.8, 0, 0); eileen.position.set(0.8, 0, 0);
+    scene.add(nico, eileen);
+
+    const klopsi = buildKlopsi();
+    klopsi.position.set(1.4, 0, -1.2);
+    scene.add(klopsi);
+    const follower = new CompanionFollower(klopsi);
+
+    // ---- story systems ----
+    const root = document.getElementById('story-root');
+    const dialogue = new Dialogue(root);
+    const qte = new QTE(root);
+    const cutscene = new Cutscene({
+      camera, dialogue, actors: { nico, eileen, klopsi }, letterbox: root,
+      onStart: () => log('cutscene start'), onEnd: () => log('cutscene end'),
+    });
+
+    // ---- tiny keyboard input shim ----
+    const KEYMAP = { KeyE: 'interact', Space: 'jump', KeyQ: 'ability', ShiftLeft: 'dash', ShiftRight: 'dash' };
+    const held = new Set(), pressedNow = new Set(), keys = new Set();
+    addEventListener('keydown', (e) => {
+      keys.add(e.code);
+      const a = KEYMAP[e.code];
+      if (a && !e.repeat) { pressedNow.add(a); held.add(a); }
+      if (e.code === 'Space') e.preventDefault();
+    });
+    addEventListener('keyup', (e) => { keys.delete(e.code); const a = KEYMAP[e.code]; if (a) held.delete(a); });
+    addEventListener('mousedown', (e) => { if (e.button === 2) { pressedNow.add('ability'); held.add('ability'); } });
+    addEventListener('mouseup', (e) => { if (e.button === 2) held.delete('ability'); });
+    addEventListener('contextmenu', (e) => e.preventDefault());
+    const input = { pressed: (a) => pressedNow.has(a), down: (a) => held.has(a) };
+
+    // ---- UI wiring ----
+    const $ = (id) => document.getElementById(id);
+    const logEl = $('log'), logBase = logEl.innerHTML;
+    const lines = [];
+    function log(s) { lines.push(s); logEl.innerHTML = logBase + '<br>' + lines.slice(-6).join('<br>'); console.log('[test]', s); }
+
+    const screenPos = (obj, h) => () => {
+      const v = obj.getWorldPosition(new THREE.Vector3()); v.y += h;
+      v.project(camera);
+      return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight, visible: v.z < 1 };
+    };
+
+    // Nico & Eileen stand at z=0 facing +Z; Klopsi hops in from +Z and faces them (-Z).
+    const SCRIPT = [
+      { fade: 'out', dur: 0 },
+      { call: () => { klopsi.position.set(0, 0, 4.5); klopsi.rotation.y = Math.PI; nico.rotation.y = 0; eileen.rotation.y = 0; } },
+      { cam: { pos: [0, 1.0, -1.4], look: [0, 0.4, 3], dur: 0 } },
+      { parallel: [
+        { fade: 'in', dur: 0.8 },
+        { move: { actor: 'klopsi', to: [0, 0, 1.6], dur: 2.2, face: true } },
+        { cam: { pos: [0.5, 0.9, 0.2], look: [0, 0.4, 1.6], dur: 2.4 } },
+      ] },
+      { cam: { pos: [0.25, 0.65, 0.55], look: [0, 0.4, 1.6], dur: 0.6 } },
+      { say: ['klopsi', 'Okay. Okay okay okay. Before anyone panics: I have news. Good news, and... less good news.'] },
+      { parallel: [
+        { cam: { pos: [0.2, 1.55, 2.6], look: [0.8, 1.35, 0], dur: 0.5 } },
+        { face: { actor: 'eileen', target: 'klopsi' } },
+        { face: { actor: 'nico', target: 'klopsi' } },
+      ] },
+      { say: ['eileen', 'Klopsi. Where is the film reel?'] },
+      { cam: { pos: [-0.3, 0.7, 0.6], look: [0, 0.42, 1.6], dur: 0.4 } },
+      { say: ['klopsi', 'That\'s the less good news. I may have... eaten it. A little. Mostly.'] },
+      { cam: { pos: [0.1, 1.65, 2.7], look: [-0.8, 1.45, 0], dur: 0 } },  // hard cut
+      { say: ['nico', 'You ATE a film reel? How?! It\'s bigger than you!'] },
+      { parallel: [
+        { cam: { orbit: 'klopsi', radius: 1.3, height: 0.55, lookHeight: 0.38, angleFrom: 150, angleTo: 210, dur: 7 } },
+        { steps: [
+          { say: ['klopsi', 'It smelled like popcorn! Do you know how hard it is to be a hamster in a cinema?!'] },
+          { say: ['nanami', 'He ate the credits first. Saved the ending for later.'] },
+        ] },
+      ] },
+      { cam: { pos: [0.2, 1.5, 2.8], look: [0.8, 1.3, 0], dur: 0.5 } },
+      { say: ['eileen', '...So the ending is still in there.'] },
+      { parallel: [
+        { cam: { pos: [0, 1.2, -0.8], look: [0, 0.3, 1.5], dur: 0.8 } },
+        { move: { actor: 'klopsi', to: [0, 0, 1.2], dur: 0.8 } },
+      ] },
+      { say: ['klopsi', 'Please don\'t look at me like that. I am very small and very sorry.'] },
+      { fade: 'out', dur: 0.6 },
+      { call: () => { klopsi.position.set(1.4, 0, -1.2); } },
+      { fade: 'in', dur: 0.6 },
+    ];
+
+    $('b-cut').onclick = () => cutscene.play(SCRIPT).then(() => log('cutscene promise resolved'));
+    // hold-to-skip: button or K key
+    let skipHeld = false, skipT = 0;
+    $('b-skip').onpointerdown = () => (skipHeld = true);
+    addEventListener('pointerup', () => (skipHeld = false));
+    $('b-say').onclick = async () => {
+      dialogue.say('narrator', 'Somewhere under the cinema, something is chewing.');
+      dialogue.say('both', 'Klopsi!');
+      await dialogue.say('nanami', 'Called it.');
+      log('say lines done');
+    };
+    $('b-bark').onclick = () => dialogue.bark('klopsi', 'Is that a crumb? That\'s a crumb.', screenPos(klopsi, 0.7));
+    $('b-bark2').onclick = () => dialogue.bark('nanami', 'No.', screenPos(klopsi, 0.7));
+    $('b-bark3').onclick = () => dialogue.bark('eileen', 'Nico, your shoelace.');
+    const runQ = async (o) => log(`QTE ${o.type}: ${(await qte.run(o)) ? 'SUCCESS' : 'fail'}`);
+    $('b-press').onclick = () => runQ({ type: 'press', action: 'interact', label: 'Catch Klopsi!', duration: 2.5 });
+    $('b-mash').onclick = () => runQ({ type: 'mash', action: 'jump', label: 'Pull!', duration: 4, target: 10 });
+    $('b-hold').onclick = () => {
+      // fake partner progress for the co-op ring
+      let p = 0;
+      const iv = setInterval(() => { p = Math.min(1, p + 0.05); qte.setPartnerProgress(p, 'Eileen'); if (p >= 1) clearInterval(iv); }, 150);
+      runQ({ type: 'hold', action: 'ability', label: 'Hold the door', duration: 4, target: 1.5 }).then(() => { clearInterval(iv); qte.setPartnerProgress(null); });
+    };
+    let waiting = false;
+    $('b-wait').onclick = () => { waiting = !waiting; waiting ? qte.showWaiting('Waiting for Eileen…') : qte.hideWaiting(); };
+    $('dev').onchange = (e) => qte.setDevice(e.target.value);
+    let voice = false;
+    $('b-voice').onclick = (e) => { voice = dialogue.setVoice(!voice); e.target.textContent = 'Voice: ' + (voice ? 'on' : 'off'); };
+
+    // ---- loop ----
+    function resize() {
+      renderer.setSize(innerWidth, innerHeight, false);
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    }
+    addEventListener('resize', resize); resize();
+
+    const clock = new THREE.Clock();
+    const camTarget = new THREE.Vector3();
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.1);
+
+      // hold-to-skip
+      if (cutscene.active && (skipHeld || keys.has('KeyK'))) {
+        skipT += dt / 0.8;
+        if (skipT >= 1) { skipT = 0; cutscene.skip(); }
+      } else skipT = 0;
+      cutscene.skipProgress(skipT);
+
+      if (!cutscene.active) {
+        // walk Nico with WASD, camera follows
+        const mx = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+        const mz = (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0);
+        if (mx || mz) {
+          const l = Math.hypot(mx, mz);
+          nico.position.x += mx / l * 4 * dt; nico.position.z += mz / l * 4 * dt;
+          nico.rotation.y = Math.atan2(mx, mz);
+        }
+        follower.update(dt, nico.position, nico.position);
+        camTarget.lerp(nico.position, 1 - Math.exp(-5 * dt));
+        camera.position.set(camTarget.x, camTarget.y + 2.4, camTarget.z + 5.5);
+        camera.lookAt(camTarget.x, camTarget.y + 0.9, camTarget.z);
+      }
+      klopsi.userData.update(dt, {
+        moving: cutscene.active ? !!klopsi.userData.cutsceneMoving : follower.moving,
+        talking: dialogue.speaker === 'klopsi',
+      });
+
+      cutscene.update(dt);
+      dialogue.update(dt);
+      qte.update(dt, input);
+      pressedNow.clear();
+      renderer.render(scene, camera);
+    });
+
+    window.__test = { THREE, scene, camera, dialogue, cutscene, qte, klopsi, follower, nico, eileen, input, held, pressedNow, lines, SCRIPT };
+  </script>
+</body>
+</html>

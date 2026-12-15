@@ -1,0 +1,286 @@
+// Placeholder characters until the real Blender models arrive (assets/nico.glb, assets/eileen.glb).
+// Built from simple shapes, to scale (Nico 1.70 m, Eileen 1.55 m) and dressed in their styles, with a
+// small procedural animation rig (legs, arms, head, hair) driven by `animate()`.
+import * as THREE from 'three';
+
+// very dark clothes get a faint purple self-glow so they still read in shadow
+const toon = (color, extra = {}) => {
+  const c = new THREE.Color(color);
+  const dark = c.r + c.g + c.b < 0.25;
+  return new THREE.MeshToonMaterial({ color, emissive: dark ? 0x1c1428 : 0x000000, ...extra });
+};
+
+function capsule(r, len, mat) {
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat);
+  m.castShadow = true;
+  return m;
+}
+function ball(r, mat, ws = 14, hs = 10) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, ws, hs), mat);
+  m.castShadow = true;
+  return m;
+}
+function box(w, h, d, mat) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.castShadow = true;
+  return m;
+}
+/** A limb that hangs from a joint: pivot group at the joint, mesh below it. */
+function limb(r, len, mat) {
+  const pivot = new THREE.Group();
+  const m = capsule(r, len, mat);
+  m.position.y = -(len / 2 + r * 0.6);
+  pivot.add(m);
+  pivot.userData.mesh = m;
+  return pivot;
+}
+
+export const LOOKS = {
+  nico: {
+    height: 1.7,
+    skin: 0xf1c9a5,
+    hair: 0x1d1a22,
+    eyes: 0x3d8bff,
+    top: 0x17161c, // black jacket
+    accent: 0xc0202a, // red punk details
+    pants: 0x222634,
+    shoes: 0x0c0c0e,
+    style: 'punk',
+  },
+  eileen: {
+    height: 1.55,
+    skin: 0xf6d6c3,
+    hair: 0x07060a, // very black
+    eyes: 0x5a3416, // brown
+    top: 0x121016,
+    accent: 0x7b3fb8, // purple goth details
+    pants: 0x121016,
+    shoes: 0x0a0a0c,
+    style: 'goth',
+  },
+};
+
+export function buildCharacter(who) {
+  const L = LOOKS[who];
+  const s = L.height / 1.7; // everything is designed for 1.70 m and scaled
+  const root = new THREE.Group();
+  const rig = new THREE.Group();
+  rig.scale.setScalar(s);
+  root.add(rig);
+
+  const skin = toon(L.skin), hair = toon(L.hair), top = toon(L.top), pants = toon(L.pants), shoes = toon(L.shoes), acc = toon(L.accent);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xc9ccd6, metalness: 0.9, roughness: 0.3 });
+
+  // hips are the pivot of the whole upper body
+  const hips = new THREE.Group();
+  hips.position.y = 0.86;
+  rig.add(hips);
+
+  // legs
+  const legs = [];
+  for (const side of [-1, 1]) {
+    const leg = limb(0.075, 0.62, pants);
+    leg.position.set(side * 0.1, 0, 0);
+    const shoe = box(0.13, 0.1, 0.24, shoes);
+    shoe.position.set(0, -0.83, 0.04);
+    if (L.style === 'goth') {
+      // chunky platform boots
+      shoe.scale.set(1.05, 1.6, 1.05);
+      shoe.position.y = -0.81;
+    }
+    leg.add(shoe);
+    hips.add(leg);
+    legs.push(leg);
+  }
+
+  // torso
+  const chest = new THREE.Group();
+  hips.add(chest);
+  const torso = capsule(0.17, 0.34, top);
+  torso.scale.set(1, 1, 0.72);
+  torso.position.y = 0.3;
+  chest.add(torso);
+
+  if (L.style === 'goth') {
+    // flared black skirt with a purple trim, corset lacing
+    const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.42, 14, 1, true), toon(0x0d0b10, { side: THREE.DoubleSide }));
+    skirt.position.y = -0.04;
+    skirt.castShadow = true;
+    hips.add(skirt);
+    const trim = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.015, 6, 20), acc);
+    trim.rotation.x = Math.PI / 2;
+    trim.position.y = -0.24;
+    hips.add(trim);
+    const lace = box(0.05, 0.28, 0.02, acc);
+    lace.position.set(0, 0.3, 0.125);
+    chest.add(lace);
+    const choker = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.012, 6, 16), acc);
+    choker.rotation.x = Math.PI / 2;
+    choker.position.y = 0.565;
+    chest.add(choker);
+  } else {
+    // open jacket with red lining, belt with chain, a few studs
+    const shirt = box(0.14, 0.34, 0.02, acc);
+    shirt.position.set(0, 0.3, 0.12);
+    chest.add(shirt);
+    const belt = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.02, 6, 18), toon(0x09090b));
+    belt.rotation.x = Math.PI / 2;
+    belt.scale.set(1, 0.75, 1);
+    hips.add(belt);
+    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.008, 5, 16, Math.PI), metal);
+    chain.position.set(0.15, -0.05, 0.03);
+    chain.rotation.set(0, Math.PI / 2, Math.PI);
+    hips.add(chain);
+    for (const [x, y] of [[-0.12, 0.45], [-0.13, 0.35], [0.12, 0.45], [0.13, 0.35]]) {
+      const stud = ball(0.014, metal, 6, 4);
+      stud.position.set(x, y, 0.105);
+      chest.add(stud);
+    }
+  }
+
+  // arms
+  const arms = [];
+  for (const side of [-1, 1]) {
+    const arm = limb(0.058, 0.5, top);
+    arm.position.set(side * 0.235, 0.5, 0);
+    const hand = ball(0.055, skin);
+    hand.position.y = -0.66;
+    arm.add(hand);
+    chest.add(arm);
+    arms.push(arm);
+  }
+
+  // head
+  const head = new THREE.Group();
+  head.position.y = 0.58;
+  chest.add(head);
+  const neck = capsule(0.05, 0.05, skin);
+  neck.position.y = -0.02;
+  head.add(neck);
+  const skull = ball(0.12, skin, 18, 14);
+  skull.scale.set(0.95, 1.08, 1);
+  skull.position.y = 0.13;
+  head.add(skull);
+  for (const side of [-1, 1]) {
+    const white = ball(0.024, toon(0xffffff), 10, 8);
+    white.position.set(side * 0.045, 0.145, 0.105);
+    white.scale.z = 0.5;
+    head.add(white);
+    const iris = ball(0.014, toon(L.eyes), 8, 6);
+    iris.position.set(side * 0.045, 0.145, 0.117);
+    head.add(iris);
+    if (L.style === 'goth') {
+      // winged eyeliner
+      const wing = box(0.035, 0.006, 0.005, toon(0x000000));
+      wing.position.set(side * 0.072, 0.155, 0.1);
+      wing.rotation.z = side * 0.4;
+      head.add(wing);
+    }
+  }
+  const mouth = box(0.04, 0.008, 0.01, toon(L.style === 'goth' ? 0x3a1530 : 0x8a4b4b));
+  mouth.position.set(0, 0.075, 0.112);
+  head.add(mouth);
+
+  // hair
+  const hairGroup = new THREE.Group();
+  head.add(hairGroup);
+  const cap = ball(0.128, hair, 16, 10);
+  cap.scale.set(1, 0.85, 1.05);
+  cap.position.set(0, 0.18, -0.01);
+  hairGroup.add(cap);
+  const hairBack = []; // parts that swing
+  if (L.style === 'goth') {
+    // long straight black hair with a fringe
+    const fringe = box(0.22, 0.06, 0.04, hair);
+    fringe.position.set(0, 0.215, 0.1);
+    hairGroup.add(fringe);
+    const back = new THREE.Group();
+    back.position.set(0, 0.2, -0.04);
+    const strand = box(0.26, 0.5, 0.07, hair);
+    strand.position.y = -0.25;
+    back.add(strand);
+    for (const side of [-1, 1]) {
+      const s2 = box(0.05, 0.42, 0.06, hair);
+      s2.position.set(side * 0.12, -0.2, 0.08);
+      back.add(s2);
+    }
+    hairGroup.add(back);
+    hairBack.push(back);
+  } else {
+    // messy spiky punk hair
+    for (let i = 0; i < 9; i++) {
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.13, 5), hair);
+      const a = (i / 9) * Math.PI * 2;
+      spike.position.set(Math.sin(a) * 0.06, 0.27, Math.cos(a) * 0.06 - 0.01);
+      spike.rotation.set(Math.cos(a) * 0.6, 0, -Math.sin(a) * 0.6);
+      spike.castShadow = true;
+      hairGroup.add(spike);
+    }
+    const fringe = box(0.2, 0.05, 0.05, hair);
+    fringe.position.set(0.02, 0.22, 0.1);
+    fringe.rotation.z = -0.25;
+    hairGroup.add(fringe);
+  }
+
+  // soft blob shadow helps judging jumps
+  const blob = new THREE.Mesh(new THREE.CircleGeometry(0.32, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2;
+  blob.renderOrder = 1;
+
+  root.userData = { rig, hips, chest, legs, arms, head, hairBack, blob, phase: 0, look: L };
+  return root;
+}
+
+/**
+ * Procedural animation. state: { speed (m/s), grounded, vy, action: null|'bonk'|'notice'|'dash'|'wave', t }
+ */
+export function animate(model, dt, st) {
+  const u = model.userData;
+  const k = Math.min(1, dt * 14);
+  const run = Math.min(1, st.speed / 5);
+  u.phase += dt * (3 + st.speed * 1.9);
+  const sw = Math.sin(u.phase);
+  const lerp = (o, key, v) => (o[key] += (v - o[key]) * k);
+
+  let legA = sw * 0.75 * run, armA = -sw * 0.65 * run, lean = run * 0.12, bob = Math.abs(Math.cos(u.phase)) * 0.04 * run;
+  let armOut = 0.08, headTilt = 0;
+  if (!st.grounded) {
+    // tuck when jumping, spread when falling
+    legA = st.vy > 0 ? 0.55 : -0.25;
+    armA = st.vy > 0 ? -2.4 : -1.2;
+    armOut = 0.35;
+    bob = 0;
+  }
+  if (st.action === 'dash') {
+    lean = 0.5;
+    armA = 1.1;
+    legA = -0.4;
+  }
+  lerp(u.legs[0].rotation, 'x', legA);
+  lerp(u.legs[1].rotation, 'x', -legA);
+  lerp(u.arms[0].rotation, 'x', armA);
+  lerp(u.arms[1].rotation, 'x', -armA * (st.grounded ? 1 : -1) * (st.action === 'dash' ? -1 : 1));
+  lerp(u.arms[0].rotation, 'z', -armOut);
+  lerp(u.arms[1].rotation, 'z', armOut);
+  lerp(u.chest.rotation, 'x', lean);
+  u.hips.position.y = 0.86 + bob;
+
+  // ability poses override the right arm (and the head)
+  if (st.action === 'bonk') {
+    // big overhead swing: wind-up then slam
+    const t = Math.min(1, st.t / 0.32);
+    u.arms[1].rotation.x = t < 0.4 ? -2.8 * (t / 0.4) : -2.8 + (t - 0.4) / 0.6 * 3.6;
+    u.arms[0].rotation.x = u.arms[1].rotation.x * 0.8;
+    u.chest.rotation.x = t < 0.4 ? -0.15 : 0.35;
+  } else if (st.action === 'notice') {
+    // hand over the eyes, scanning around
+    u.arms[1].rotation.x = -2.3;
+    u.arms[1].rotation.z = 0.9;
+    headTilt = Math.sin(performance.now() / 300) * 0.5;
+  } else if (st.action === 'wave') {
+    u.arms[1].rotation.x = -2.9;
+    u.arms[1].rotation.z = 0.4 + Math.sin(performance.now() / 110) * 0.35;
+  }
+  lerp(u.head.rotation, 'y', headTilt);
+  for (const h of u.hairBack) lerp(h.rotation, 'x', 0.15 + run * 0.35 + (st.grounded ? 0 : Math.max(-0.2, Math.min(0.6, -st.vy * 0.06))));
+}

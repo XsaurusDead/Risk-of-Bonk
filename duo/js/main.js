@@ -1,0 +1,218 @@
+// Menus and lobby: create / join a room, pick Nico or Eileen, start the chapter on both screens.
+// An invite link (…/duo/?room=K7QF) joins straight away.
+import { Input } from './input.js';
+import { Net } from './net.js';
+import { Game } from './game.js';
+import * as testChapter from './chapters/test.js';
+
+const CHAPTERS = { test: testChapter };
+const $ = (id) => document.getElementById(id);
+const canvas = $('game');
+Input.init(canvas);
+
+let game = null;
+let myChar = null;
+
+const SAVE_KEY = 'reel-of-us';
+const save = JSON.parse(localStorage.getItem(SAVE_KEY) || '{"done":[],"photos":[]}');
+const store = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+
+// ------------------------------------------------------------------ screens
+function show(id) {
+  $('menu').classList.remove('hidden');
+  for (const s of document.querySelectorAll('#menu .screen')) s.classList.toggle('hidden', s.id !== id);
+}
+for (const b of document.querySelectorAll('#menu .back')) {
+  b.onclick = () => {
+    if (Net.room) Net.leave();
+    history.replaceState(null, '', location.pathname);
+    show('scr-title');
+  };
+}
+$('btn-join').onclick = () => {
+  show('scr-join');
+  $('join-code').focus();
+};
+$('btn-solo').onclick = () => show('scr-solo');
+for (const c of document.querySelectorAll('[data-solo]')) c.onclick = () => startGame({ me: c.dataset.solo, solo: true, chapter: 'test' });
+
+// ------------------------------------------------------------------ lobby
+function renderLobby() {
+  const theirs = Net.partner?.char || null;
+  for (const card of document.querySelectorAll('#scr-lobby .card')) {
+    const ch = card.dataset.char;
+    card.classList.toggle('mine', ch === myChar);
+    card.classList.toggle('taken', ch === theirs && ch !== myChar);
+    card.querySelector('em').textContent = ch === myChar ? 'you' : ch === theirs ? 'your partner' : '';
+  }
+  const ready = Net.partner && myChar && theirs && myChar !== theirs;
+  $('btn-start').disabled = !(Net.isHost && ready);
+  $('btn-start').textContent = Net.isHost ? 'Start' : 'Waiting for the host to start…';
+  $('lobby-status').textContent = !Net.connected
+    ? 'Connecting…'
+    : !Net.partner
+      ? 'Waiting for your partner to join…'
+      : !myChar || !theirs
+        ? 'Pick who you play.'
+        : myChar === theirs
+          ? 'You both picked the same one: one of you switch!'
+          : Net.isHost
+            ? 'Ready!'
+            : 'Ready! Waiting for the host…';
+}
+for (const card of document.querySelectorAll('#scr-lobby .card')) {
+  card.onclick = () => {
+    if (Net.partner?.char === card.dataset.char) return; // taken
+    myChar = card.dataset.char;
+    Net.setInfo({ char: myChar });
+    renderLobby();
+  };
+}
+Net.on('info', renderLobby);
+Net.on('partnerJoin', () => {
+  if (!game) renderLobby();
+});
+Net.on('partnerLeave', () => {
+  if (!game) renderLobby();
+});
+// the host lets the second player in and tells them what's picked
+Net.on('hello', (d, from) => {
+  if (!Net.isHost) return;
+  Net.send('welcome', { char: myChar, inGame: !!game, chapter: game?.opts.chapterId }, from);
+  Net.send('info', Net.info); // so the newcomer's lobby shows what we picked
+  if (game) Net.send('start', { chapter: game.opts.chapterId, chars: { [Net.id]: myChar } }, from);
+  renderLobby();
+});
+Net.on('start', (d) => {
+  if (Net.isHost) return;
+  // take whatever the host didn't
+  const hostChar = Object.values(d.chars)[0];
+  myChar = hostChar === 'nico' ? 'eileen' : 'nico';
+  if (!game) startGame({ me: myChar, chapter: d.chapter });
+});
+
+$('btn-create').onclick = async () => {
+  show('scr-lobby');
+  $('lobby-title').textContent = 'Your room';
+  $('lobby-code').textContent = '····';
+  myChar = null;
+  renderLobby();
+  try {
+    const code = await Net.create({ char: null });
+    $('lobby-code').textContent = code;
+    history.replaceState(null, '', '?room=' + code);
+    renderLobby();
+  } catch (e) {
+    $('lobby-status').textContent = 'Could not connect: ' + e.message;
+  }
+};
+$('btn-copy').onclick = async () => {
+  const url = location.origin + location.pathname + '?room=' + Net.room;
+  try {
+    if (navigator.share && Input.device === 'touch') await navigator.share({ title: 'Reel of Us', url });
+    else await navigator.clipboard.writeText(url);
+    $('btn-copy').textContent = 'Copied ✓';
+  } catch (_) {
+    $('btn-copy').textContent = url;
+  }
+  setTimeout(() => ($('btn-copy').textContent = 'Copy invite link'), 2500);
+};
+
+async function join(code) {
+  code = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 4) {
+    $('join-err').textContent = 'The code has 4 characters.';
+    return;
+  }
+  $('join-err').textContent = 'Connecting…';
+  try {
+    const w = await Net.join(code, { char: null });
+    if (!w) {
+      $('join-err').textContent = 'Nobody answered in that room. Check the code (and that the room is still open).';
+      Net.leave(true);
+      show('scr-join');
+      return;
+    }
+    if (w.full) {
+      $('join-err').textContent = 'That room already has two players.';
+      Net.leave(true);
+      return;
+    }
+    $('join-err').textContent = '';
+    history.replaceState(null, '', '?room=' + code);
+    show('scr-lobby');
+    $('lobby-title').textContent = 'Joined room';
+    $('lobby-code').textContent = code;
+    if (Net.partner && w.char) Net.partner.char = w.char;
+    // pick whatever the host hasn't
+    myChar = w.char === 'nico' ? 'eileen' : w.char === 'eileen' ? 'nico' : null;
+    if (myChar) Net.setInfo({ char: myChar });
+    renderLobby();
+  } catch (e) {
+    $('join-err').textContent = 'Could not connect: ' + e.message;
+  }
+}
+$('btn-join-go').onclick = () => join($('join-code').value);
+$('join-code').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') join($('join-code').value);
+});
+
+$('btn-start').onclick = () => {
+  if (!Net.isHost || $('btn-start').disabled) return;
+  Net.send('start', { chapter: 'test', chars: { [Net.id]: myChar } });
+  startGame({ me: myChar, chapter: 'test' });
+};
+
+// ------------------------------------------------------------------ game
+function startGame({ me, solo = false, chapter }) {
+  $('menu').classList.add('hidden');
+  tryFullscreen();
+  game = new Game({
+    canvas,
+    chapter: CHAPTERS[chapter],
+    chapterId: chapter,
+    me,
+    solo,
+    onCollect: (f) => {
+      if (!save.photos.includes(f)) save.photos.push(f);
+      store();
+    },
+    onComplete: (id) => {
+      if (!save.done.includes(id)) save.done.push(id);
+      store();
+    },
+    onExit: () => {
+      game = null;
+      if (!solo && Net.room) {
+        Net.leave();
+        history.replaceState(null, '', location.pathname);
+      }
+      show('scr-title');
+    },
+  });
+  window.game = game; // handy for debugging in the console
+}
+
+// ------------------------------------------------------------------ fullscreen (phones)
+function tryFullscreen() {
+  if (Input.device !== 'touch' || document.fullscreenElement) return;
+  const el = document.documentElement;
+  (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch?.(() => {});
+}
+$('fs-btn').onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else {
+    const el = document.documentElement;
+    (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch?.(() => {});
+  }
+};
+if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) $('fs-btn').classList.add('hidden');
+
+// ------------------------------------------------------------------ boot
+const params = new URLSearchParams(location.search);
+if (params.get('room')) {
+  show('scr-join');
+  $('join-code').value = params.get('room');
+  join(params.get('room'));
+} else show('scr-title');
+addEventListener('beforeunload', () => Net.room && Net.leave());
