@@ -254,8 +254,8 @@ export class Player {
   syncModel(dt) {
     const m = this.model;
     if (this.cine) {
-      // a cutscene moves the model itself; just keep the limbs alive
-      animate(m, dt, { speed: 0, grounded: true, vy: 0, action: null, t: 0 });
+      // a cutscene moves the model itself; walk while it does, otherwise just keep the limbs alive
+      animate(m, dt, { speed: m.userData.cutsceneMoving ? 1.3 : 0, grounded: true, vy: 0, action: null, t: 0 });
       return;
     }
     m.position.copy(this.body.pos);

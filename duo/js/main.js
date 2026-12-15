@@ -4,11 +4,13 @@ import { Input } from './input.js';
 import { Net } from './net.js';
 import { Game } from './game.js';
 import * as testChapter from './chapters/test.js';
+import { preloadModels } from './models.js';
 
 const CHAPTERS = { test: testChapter };
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
 Input.init(canvas);
+preloadModels(); // the character models download while the menu is open
 
 let game = null;
 let myChar = null;
