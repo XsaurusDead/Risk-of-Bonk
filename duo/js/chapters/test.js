@@ -194,7 +194,7 @@ export function build(L, G) {
     await G.cutscene('cut:outro', [
       {
         parallel: [
-          { cam: { orbit: 'reel', radius: 6, height: 1.8, angleFrom: 0, angleTo: 1.4, dur: 12 } },
+          { cam: { orbit: 'reel', radius: 6, height: 1.8, angleFrom: 0, angleTo: 80, dur: 12 } },
           {
             steps: [
               { say: ['klopsi', 'You did it! One piece back. Only… a whole life to go.'] },

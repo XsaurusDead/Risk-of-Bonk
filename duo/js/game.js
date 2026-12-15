@@ -294,7 +294,7 @@ export class Game {
     const mid = this.players.nico.pos.clone().add(this.players.eileen.pos).multiplyScalar(0.5);
     const far = this.players.nico.pos.distanceTo(this.players.eileen.pos) > 10;
     if (!this.cutscene.active) this.follower.update(dt, far ? this.local.pos : mid, this.local.pos);
-    this.klopsi.userData.update?.(dt, { moving: this.follower.moving ?? false, talking: this.dialogue.speaker === 'klopsi' });
+    this.klopsi.userData.update?.(dt, { moving: this.cutscene.active ? !!this.klopsi.userData.cutsceneMoving : !!this.follower.moving, talking: this.dialogue.speaker === 'klopsi' });
 
     // story systems
     this.dialogue.update(dt);
