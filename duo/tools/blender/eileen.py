@@ -27,7 +27,7 @@ import sys
 import json
 import struct
 import numpy as np
-from math import sin, cos, pi, radians, exp, acos
+from math import sin, cos, pi, radians, exp, acos, asin, copysign
 from mathutils import Vector, Matrix, Quaternion, Euler
 from mathutils.bvhtree import BVHTree
 
@@ -57,6 +57,10 @@ def _args():
 
 
 OPTS = _args()
+if not bpy.app.background:
+    # run from inside an open Blender (Text editor / Python console): exec() this file with
+    # GUI_OPTS = {...} in its globals; by default it only builds, it doesn't export
+    OPTS.update({'export': False}, **globals().get('GUI_OPTS', {}))
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(OPTS['out'] or os.path.join(HERE, '..', '..', 'assets', 'models'))
 
@@ -72,6 +76,12 @@ def clamp(x, a, b):
 
 def sstep(e0, e1, x):
     t = clamp((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def ssa(e0, e1, x):
+    """smoothstep for numpy arrays"""
+    t = np.clip((np.asarray(x) - e0) / (e1 - e0), 0.0, 1.0)
     return t * t * (3 - 2 * t)
 
 
@@ -111,14 +121,16 @@ def lin(h):
     return (c[0], c[1], c[2], 1.0)
 
 
-SKIN = 0xebb9a1
+SKIN = 0xdeae92
 HAIR = 0x0b0a0d
-SHIRT = 0x121116
-LIPS = 0xa3141f
-IRIS = 0x5a3418
+SHIRT = 0x141317
+LIPS = 0xc23a30  # coral red
+IRIS = 0x3d2617
 
 
-def material(name, col=None, rough=0.6, metal=0.0, image=None, spec=None):
+def material(name, col=None, rough=0.75, metal=0.0, image=None, spec=0.3, clip=False):
+    """clip: alpha-tested cut-outs (hair cards). Image alpha -> Math Round -> Alpha, which the glTF
+    exporter writes as alphaMode MASK (cutoff 0.5); materials stay double-sided."""
     m = bpy.data.materials.new(name)
     if m.node_tree is None:
         m.use_nodes = True
@@ -136,6 +148,16 @@ def material(name, col=None, rough=0.6, metal=0.0, image=None, spec=None):
         t.image = image
         t.location = (-420, 260)
         m.node_tree.links.new(t.outputs['Color'], p.inputs['Base Color'])
+        if clip:
+            r = nodes.new('ShaderNodeMath')
+            r.operation = 'ROUND'
+            r.location = (-200, 0)
+            m.node_tree.links.new(t.outputs['Alpha'], r.inputs[0])
+            m.node_tree.links.new(r.outputs[0], p.inputs['Alpha'])
+            try:
+                m.surface_render_method = 'DITHERED'
+            except Exception:
+                pass
     return m
 
 
@@ -176,11 +198,51 @@ class Paint:
     def gauss(self, cx, cy, sx, sy, rgb, alpha):
         self.blend(np.exp(-(((self.xx - cx) / sx) ** 2 + ((self.yy - cy) / sy) ** 2)), rgb, alpha)
 
-    def image(self, name):
-        img = bpy.data.images.new(name, self.w, self.h, alpha=False)
-        img.pixels.foreach_set(np.clip(self.a, 0, 1).ravel())
+    def image(self, name, alpha=False):
+        img = bpy.data.images.new(name, self.w, self.h, alpha=alpha)
+        a = np.clip(self.a, 0, 1)
+        if not alpha:
+            a[..., 3] = 1
+        img.pixels.foreach_set(a.ravel())
         img.pack()
         return img
+
+    def poly(self, pts, ss=3):
+        """Anti-aliased fill of a closed polygon [(x, y)] in px (even-odd, ss x ss supersampling)."""
+        pts = np.array(pts, np.float32)
+        xa, ya = np.floor(pts.min(0)).astype(int) - 1
+        xb, yb = np.ceil(pts.max(0)).astype(int) + 2
+        xa, ya, xb, yb = max(xa, 0), max(ya, 0), min(xb, self.w), min(yb, self.h)
+        m = np.zeros((self.h, self.w), np.float32)
+        if xa >= xb or ya >= yb:
+            return m
+        acc = np.zeros((yb - ya, xb - xa), np.float32)
+        x1, y1 = pts[:, 0], pts[:, 1]
+        x2, y2 = np.roll(x1, -1), np.roll(y1, -1)
+        for oy in range(ss):
+            for ox in range(ss):
+                X = self.xx[ya:yb, xa:xb] - 0.5 + (ox + 0.5) / ss
+                Y = self.yy[ya:yb, xa:xb] - 0.5 + (oy + 0.5) / ss
+                inside = np.zeros(X.shape, bool)
+                for k in range(len(pts)):
+                    if y1[k] == y2[k]:
+                        continue
+                    c = ((y1[k] > Y) != (y2[k] > Y)) & (X < (x2[k] - x1[k]) * (Y - y1[k]) / (y2[k] - y1[k]) + x1[k])
+                    inside ^= c
+                acc += inside
+        m[ya:yb, xa:xb] = acc / (ss * ss)
+        return m
+
+    def soften(self, m, r):
+        """Cheap separable box blur (r px, 2 passes) of a mask."""
+        for _ in range(2):
+            for ax in (0, 1):
+                c = np.cumsum(np.pad(m, [(r + 1, r) if a == ax else (0, 0) for a in (0, 1)], mode='edge'), axis=ax)
+                if ax == 0:
+                    m = (c[2 * r + 1:] - c[:-2 * r - 1]) / (2 * r + 1)
+                else:
+                    m = (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+        return m
 
 
 def poly_segs(pts, r):
@@ -344,7 +406,7 @@ def build_joints():
         J['upper_arm' + sfx] = (S, E, 'shoulder' + sfx)
         J['forearm' + sfx] = (E, W, 'upper_arm' + sfx)
         J['hand' + sfx] = (W, T, 'forearm' + sfx)
-        H, K, A = V(s * 0.09, 0.0, 0.80), V(s * 0.084, -0.004, 0.46), V(s * 0.079, 0.014, 0.125)
+        H, K, A = V(s * 0.094, 0.0, 0.80), V(s * 0.086, -0.004, 0.46), V(s * 0.079, 0.014, 0.125)
         J['thigh' + sfx] = (H, K, 'hips')
         J['shin' + sfx] = (K, A, 'thigh' + sfx)
         J['foot' + sfx] = (A, V(s * 0.080, -0.125, 0.045), 'shin' + sfx)
@@ -359,17 +421,17 @@ PALM_REST = {'_L': V(-cos(radians(SHOULDER_ANGLE)), 0, -sin(radians(SHOULDER_ANG
 
 # shirt: (z, half depth, half width, y offset) - oversized and boxy, dropped shoulders
 SHIRT_T = [
-    (0.665, 0.130, 0.200, 0.000),
-    (0.740, 0.129, 0.198, 0.000),
-    (0.850, 0.126, 0.195, 0.000),
+    (0.640, 0.136, 0.212, 0.000),
+    (0.740, 0.136, 0.212, 0.000),
+    (0.850, 0.130, 0.204, 0.000),
     (0.950, 0.128, 0.194, -0.002),
     (1.030, 0.140, 0.195, -0.010),
     (1.100, 0.146, 0.196, -0.013),
     (1.160, 0.134, 0.196, -0.008),
     (1.215, 0.115, 0.192, -0.002),
     (1.245, 0.096, 0.180, 0.000),
-    (1.266, 0.074, 0.128, 0.004),
-    (1.280, 0.060, 0.074, 0.008),
+    (1.266, 0.068, 0.108, 0.004),
+    (1.280, 0.054, 0.062, 0.008),
 ]
 SHIRT_EX = 2.6
 
@@ -389,13 +451,13 @@ def shirt_y(x, z, front=True):
 HC = V(0, 0.004, 1.418)
 EYE_X, EYE_Z, NOSE_Z, MOUTH_Z, CHIN_Z = 0.0330, 1.426, 1.386, 1.356, 1.322
 ER = 0.0133  # eyeball radius
-HEAD_DROP = 0.012  # the head is modelled at HC and then lowered by this much
+HEAD_DROP = 0.019  # the head is modelled at HC and then lowered by this much
 
 
 def head_base(u):
     x, y, z = u
     t = sstep(0.1, -1.0, z)
-    sx = 0.074 * (1 - 0.15 * t ** 1.6) * (1 + 0.04 * (1 - z * z))
+    sx = 0.074 * (1 - 0.25 * t ** 1.6) * (1 + 0.04 * (1 - z * z))
     if y < 0:
         sy = 0.089 * (1 - 0.10 * t) * (1 + 0.12 * x * x)
     else:
@@ -404,20 +466,56 @@ def head_base(u):
 
 
 def face_disp(xw, zw):
+    """Relief of the face (negative = forwards). Eyes, brows and lips are painted, so this only
+    carries the big forms: a small nose, soft sockets with the eyeball bulge, full cheeks, lips."""
     ax = abs(xw)
     s = clamp((1.436 - zw) / (1.436 - NOSE_Z), 0, 1)
-    amt = (0.0009 + 0.0095 * s ** 2.0) * sstep(1.446, 1.434, zw) if zw > NOSE_Z else 0.0115 * exp(-((NOSE_Z - zw) / 0.0065) ** 2)
-    sig = 0.0055 + 0.0055 * s
+    amt = (0.0022 + 0.0100 * s ** 1.6) * sstep(1.446, 1.432, zw) if zw > NOSE_Z else 0.0122 * exp(-((NOSE_Z - zw) / 0.0060) ** 2)
+    sig = 0.0046 + 0.0044 * s
     dy = -amt * exp(-(xw / sig) ** 2)
-    dy -= 0.0030 * g2(ax - 0.0105, 0.0045, zw - (NOSE_Z + 0.002), 0.0045)   # nostril wings
-    dy += 0.0058 * g2(ax - EYE_X, 0.0150, zw - EYE_Z, 0.0105)                # eye sockets
-    dy -= 0.0020 * g2(ax - 0.030, 0.020, zw - (EYE_Z + 0.022), 0.006)        # brow ridge
-    dy -= 0.0040 * g2(ax - 0.042, 0.016, zw - 1.392, 0.016)                  # cheeks
-    dy -= 0.0042 * g2(xw, 0.024, zw - (MOUTH_Z + 0.002), 0.017)              # mouth area
-    dy -= 0.0060 * g2(xw, 0.015, zw - CHIN_Z, 0.010)                         # chin
-    dy += 0.0007 * g2(xw, 0.0028, zw - 1.371, 0.006)                         # philtrum
+    dy -= 0.0024 * g2(ax - 0.0098, 0.0040, zw - (NOSE_Z + 0.002), 0.0040)   # nostril wings
+    dy += 0.0045 * g2(ax - EYE_X, 0.0150, zw - EYE_Z, 0.0100)                # eye sockets
+    dy -= 0.0022 * g2(ax - 0.0326, 0.0115, zw - 1.4262, 0.0056)              # eyeball under the lids
+    dy -= 0.0018 * g2(ax - 0.030, 0.020, zw - (EYE_Z + 0.022), 0.006)        # brow ridge
+    dy -= 0.0040 * g2(ax - 0.041, 0.016, zw - 1.397, 0.015)                  # cheeks
+    dy -= 0.0040 * g2(xw, 0.024, zw - (MOUTH_Z + 0.002), 0.017)              # mouth area
+    dy -= 0.0018 * g2(xw, 0.0115, zw - (MOUTH_Z + 0.0032), 0.0030)           # upper lip
+    dy -= 0.0030 * g2(xw, 0.0110, zw - (MOUTH_Z - 0.0043), 0.0036)           # lower lip
+    dy += 0.0006 * g2(xw, 0.0140, zw - MOUTH_Z, 0.0008)                      # lip line
+    dy -= 0.0072 * g2(xw, 0.013, zw - (CHIN_Z + 0.002), 0.010)               # chin
+    dy += 0.0006 * g2(xw, 0.0028, zw - 1.371, 0.006)                         # philtrum
     dy += 0.0012 * g2(xw, 0.010, zw - (MOUTH_Z - 0.012), 0.004)              # under-lip crease
     return dy
+
+
+# painted eyes (design units): inner / outer corner, iris; s = +1 her left
+EYE_IN = (0.0158, 1.4242)
+EYE_OUT = (0.0490, 1.4280)
+IRIS_C = (0.0326, 1.4266)
+IRIS_R = 0.0064
+
+
+def eye_lids(xl):
+    """Upper and lower lid z at |x| = xl (almond, a little upturned: fox-eye liner shape)."""
+    t = np.clip((xl - EYE_IN[0]) / (EYE_OUT[0] - EYE_IN[0]), 0, 1)
+    base = EYE_IN[1] + (EYE_OUT[1] - EYE_IN[1]) * t
+    up = base + 0.0056 * np.clip(np.sin(pi * t ** 0.85), 0, 1) ** 0.85
+    lo = base - 0.0036 * np.clip(np.sin(pi * t ** 1.1), 0, 1)
+    return t, up, lo
+
+
+def brow_line(b):
+    """Brow centre z and half thickness along b in [0, 1] (inner -> tail): high, defined arch."""
+    b = np.asarray(b, np.float32)
+    rise = 1.4412 + 0.0042 * np.sin(pi / 2 * np.clip(b / 0.70, 0, 1)) ** 1.2
+    fall = 1.4454 - 0.0034 * np.clip((b - 0.70) / 0.30, 0, 1) ** 1.3
+    zc = np.where(b < 0.70, rise, fall)
+    h = np.interp(b, [0, 0.12, 0.6, 0.85, 1.0], [0.0027, 0.0029, 0.0025, 0.0016, 0.0005])
+    return zc, h
+
+
+BROW_X = (0.0120, 0.0550)
+FRINGE_Z = 1.461  # where the micro fringe ends (mid forehead, well above the brows)
 
 
 def face_uv_of(p):
@@ -448,9 +546,9 @@ def sph_dir(s, th, ph):
 
 
 # legs: (z, half depth, half width)
-LEG_T = [(0.88, 0.080, 0.088), (0.80, 0.086, 0.094), (0.72, 0.083, 0.090), (0.64, 0.077, 0.083),
-         (0.57, 0.068, 0.072), (0.51, 0.058, 0.060), (0.465, 0.051, 0.053), (0.43, 0.050, 0.050),
-         (0.38, 0.054, 0.051), (0.33, 0.055, 0.050), (0.27, 0.047, 0.043), (0.21, 0.039, 0.037),
+LEG_T = [(0.88, 0.084, 0.094), (0.80, 0.092, 0.101), (0.72, 0.090, 0.098), (0.64, 0.083, 0.090),
+         (0.57, 0.073, 0.078), (0.51, 0.062, 0.064), (0.465, 0.054, 0.056), (0.43, 0.053, 0.053),
+         (0.38, 0.057, 0.054), (0.33, 0.057, 0.052), (0.27, 0.048, 0.044), (0.21, 0.039, 0.037),
          (0.16, 0.033, 0.031), (0.125, 0.031, 0.030), (0.10, 0.030, 0.030)]
 LEG_TOP, LEG_BOT = 0.88, 0.10
 
@@ -471,56 +569,91 @@ def leg_center(s, z):
 
 
 # ============================================================================================ textures
+# Late-PS2 look: low-ish poly forms, everything else (eyes, make-up, lips, strands, prints, ink)
+# hand-painted into the textures, with soft shading baked in.
+SHIRT_TEX = (1024, 1600, 2400.0, 0.2133, 0.62)  # w, h, px per metre, half width, z of row 0
+
+
+def mix(a, b, t):
+    t = np.clip(t, 0, 1)
+    if np.ndim(t) == 2:
+        t = t[..., None]
+    return a * (1 - t) + np.asarray(b, np.float32) * t
+
+
 def tex_shirt():
-    W, H, S = 512, 820, 1280.0
+    """Washed black tee with a grey-white x-ray skeleton: spine, ribcage, collarbones, pelvis."""
+    W, H, S, X0, Z0 = SHIRT_TEX
     P = Paint(W, H, hex_srgb(SHIRT))
     rng = np.random.default_rng(3)
-    P.a[..., :3] *= (0.93 + 0.07 * rng.random((H, W, 1))).astype(np.float32)
-    segs = []
+    n = np.kron(rng.random((H // 8 + 1, W // 8 + 1)).astype(np.float32), np.ones((8, 8), np.float32))[:H, :W]
+    P.a[..., :3] *= (0.88 + 0.20 * P.soften(n, 6))[..., None]
+    bones = []
 
     def px(x, z):
-        return ((x + 0.20) * S, (z - 0.64) * S)
+        return ((x + X0) * S, (z - Z0) * S)
 
     def cap(x0, z0, x1, z1, r):
         a, b = px(x0, z0), px(x1, z1)
-        segs.append((a[0], a[1], b[0], b[1], r * S))
+        bones.append((a[0], a[1], b[0], b[1], r * S))
 
     def poly(pts, r, mirror=True):
-        for sgn in ((1, -1) if mirror else (1,)):
-            for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
-                cap(sgn * x0, z0, sgn * x1, z1, r)
+        for sg in ((1, -1) if mirror else (1,)):
+            for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+                cap(sg * xa, za, sg * xb, zb, r)
 
-    z = 1.215
-    while z > 0.70:  # vertebrae + processes
-        k = sstep(1.0, 0.84, z)
-        w, h = 0.015 + 0.011 * k, 0.0105 + 0.002 * k
+    # spine: small cervical, then thoracic, big lumbar vertebrae; bodies + transverse processes
+    z = 1.235
+    while z > 0.76:
+        k = sstep(1.18, 0.86, z)
+        w, h = 0.010 + 0.013 * k, 0.0075 + 0.0035 * k
         cap(-w + h, z, w - h, z, h)
-        cap(-w - 0.012, z + 0.002, w + 0.012, z + 0.002, 0.0032)
-        z -= 0.031 + 0.004 * k
-    for k in range(9):  # ribs
-        zs = 1.180 - k * 0.036
-        spread = sin(pi * (k + 1.5) / 11.5)
-        Wk, Dk = 0.055 + 0.085 * spread, 0.035 + 0.035 * k / 8
-        pts = [(0.022 + Wk * sin(s * pi / 2) ** 0.85, zs - 0.006 - Dk * s ** 1.7 + 0.005 * sin(s * pi))
-               for s in np.linspace(0, 1, 14)]
-        poly(pts, 0.0046 - 0.0010 * k / 8)
-    cap(0, 1.205, 0, 1.07, 0.010)  # sternum
-    cap(0, 1.07, 0, 1.045, 0.006)
-    poly([(0.018, 1.222), (0.06, 1.228), (0.10, 1.236), (0.135, 1.243)], 0.0065)  # collarbones
-    m = P.mask(segs, soft=1.2)
-    glow = P.mask([(a, b, c, d, r * 2.6) for a, b, c, d, r in segs], soft=7)
-    P.blend(glow, (0.55, 0.60, 0.68), 0.14)
-    grit = (0.72 + 0.28 * rng.random((H, W))).astype(np.float32)
-    P.blend(m * grit, (0.80, 0.80, 0.79), 0.88)
+        cap(-w - 0.010 - 0.008 * k, z + 0.002, w + 0.010 + 0.008 * k, z + 0.002, 0.0028 + 0.0008 * k)
+        z -= 0.026 + 0.012 * k
+    # ribcage: 10 pairs curving out and down, getting longer then shorter
+    for k in range(10):
+        zs = 1.190 - k * 0.030
+        spread = sin(pi * (k + 1.8) / 12.5)
+        Wk, Dk = 0.060 + 0.120 * spread, 0.045 + 0.060 * k / 9
+        pts = [(0.020 + Wk * s ** 0.85, zs + 0.008 * sin(min(s / 0.22, 1) * pi / 2) - Dk * max(s - 0.12, 0) ** 1.4)
+               for s in np.linspace(0, 1, 16)]
+        poly(pts, 0.0036 - 0.0010 * k / 9)
+    cap(0, 1.215, 0, 1.06, 0.0095)  # sternum
+    cap(0, 1.06, 0, 1.035, 0.0055)
+    poly([(0.016, 1.232), (0.06, 1.240), (0.105, 1.246), (0.15, 1.252)], 0.0068)  # collarbones
+    m_bones = P.mask(bones, soft=1.4)
+    inner = P.mask([(a, b, c, d, max(r - 2.2, 0.6)) for a, b, c, d, r in bones], soft=1.4)
+    edge = np.clip(m_bones - inner * 0.75, 0, 1)
+    # pelvis: two iliac wings (outlined, translucent), sacrum, the tops of the hip joints
+    pel = np.zeros((H, W), np.float32)
+    rim = []
+    for sg in (1, -1):
+        wing = [(sg * (0.030 + 0.092 * (0.5 + 0.5 * cos(a))), 0.735 + 0.050 * sin(a) + 0.012 * cos(a)) for a in np.linspace(-0.3, pi + 0.4, 26)]
+        pel = np.maximum(pel, P.poly([px(x, z) for x, z in wing]))
+        rim += poly_segs([px(x, z) for x, z in wing], 0.0032 * S)
+        cx, cz = sg * 0.112, 0.655
+    sac = [(-0.030, 0.775), (0.030, 0.775), (0.012, 0.700), (-0.012, 0.700)]
+    pel = np.maximum(pel, P.poly([px(x, z) for x, z in sac]))
+    rim += poly_segs([px(x, z) for x, z in sac + sac[:1]], 0.0026 * S)
+    m_rim = P.mask(rim, soft=1.4)
+    allm = np.maximum(m_bones, pel * 0.15)
+    streak = np.clip(0.5 + 0.9 * (P.soften(rng.random((H, W)).astype(np.float32), 3) - 0.5) * 6, 0, 1)
+    grit = np.clip(0.45 + 0.35 * rng.random((H, W)).astype(np.float32) + 0.35 * streak, 0, 1)
+    P.blend(P.soften(allm, 16), (0.62, 0.70, 0.78), 0.20)                   # wide x-ray haze
+    P.blend(P.soften(allm, 5), (0.75, 0.79, 0.84), 0.22)                    # soft glow around the bones
+    P.blend(m_bones * grit, (0.82, 0.84, 0.86), 0.34)                       # translucent bone
+    P.blend(m_rim * grit, (0.85, 0.87, 0.90), 0.45)                         # faint pelvis outline
+    P.blend(edge * grit, (0.96, 0.96, 0.94), 0.88)                          # bright cortical edges
     return P.image('shirt_print')
 
 
 def shirt_print_uv(pts):
+    W, H, S, X0, Z0 = SHIRT_TEX
     c = sum(pts, Vector()) / len(pts)
     hd, hw, yo = shirt_dims(c.z)
     if c.y < yo - 0.03 and abs(c.x) < hw * 0.97:
-        return tuple(((p.x + 0.20) * 1280 / 512, (p.z - 0.64) * 1280 / 820) for p in pts)
-    return tuple((0.003, 0.003) for _ in pts)
+        return tuple(((p.x + X0) * S / W, (p.z - Z0) * S / H) for p in pts)
+    return tuple((0.002, 0.002) for _ in pts)
 
 
 def leg_circ(z):
@@ -528,130 +661,377 @@ def leg_circ(z):
     return pi * (rx + ry)
 
 
-def tex_legs():
-    W, H = 1024, 1024
-    P = Paint(W, H, hex_srgb(SKIN))
-    ink = (0.17, 0.17, 0.22)
-    segs = []
+INK = (0.15, 0.15, 0.19)
+BEAD_COLS = [0xf7a8c8, 0xa8e6cf, 0xc9b6f0, 0xfbe7a1, 0xa8d8f0, 0xffc8a8, 0xfafafa, 0xff7eb6, 0x9c9ca3, 0x6a6a72, 0xb9533a]
 
-    def place(leg, u0, z0, pts, r=1.25):
+
+def cursive(w, h, n_loops, seed, slant=0.25):
+    """A scribbled script word, centred, w x h metres."""
+    rng = np.random.default_rng(seed)
+    t = np.linspace(0, 1, 40 * n_loops)
+    ph = t * 2 * pi * n_loops
+    amp = 0.5 + 0.5 * np.interp(t, np.linspace(0, 1, n_loops + 1), rng.random(n_loops + 1))
+    a = -w / 2 + w * t + 0.22 * w / n_loops * np.sin(ph)
+    b = h * 0.5 * amp * np.sin(ph + 1.2)
+    a = a + slant * b
+    return list(zip(a, b))
+
+
+def tex_legs():
+    """Both legs side by side (her left = left half). u: 0.5 front of each half, v: hip -> ankle."""
+    W, H = 2048, 2048
+    P = Paint(W, H, hex_srgb(SKIN))
+    rng = np.random.default_rng(8)
+    n = np.kron(rng.random((H // 16 + 1, W // 16 + 1)).astype(np.float32), np.ones((16, 16), np.float32))[:H, :W]
+    P.a[..., :3] *= (0.96 + 0.06 * P.soften(n, 10))[..., None]
+    U = P.xx / W
+    Vv = P.yy / H
+    zz = LEG_TOP - Vv * (LEG_TOP - LEG_BOT)
+    for half in (0, 1):
+        uu = (U - half * 0.5) * 2
+        ok = (uu >= 0) & (uu < 1)
+        knee = np.exp(-(((uu - 0.5) / 0.10) ** 2 + ((zz - 0.475) / 0.025) ** 2)) * ok
+        P.blend(knee, (0.93, 0.62, 0.58), 0.30)
+        inner = np.exp(-(((uu - (0.75 if half == 0 else 0.25)) / 0.12) ** 2)) * ok * ssa(0.60, 0.80, zz)
+        P.blend(inner, (0.80, 0.58, 0.52), 0.25)  # shade where the thighs meet
+        under = ok * np.exp(-((zz - 0.635) / 0.025) ** 2)
+        P.blend(under, (0.70, 0.50, 0.45), 0.30)  # shadow of the shirt hem
+    lines, fills = [], []
+
+    def place(leg, u0, z0, pts, r=0.00075, fill=False, closed=False):
         out = []
         for a, b in pts:
             z = z0 + b
-            u = (u0 + a / leg_circ(z)) % 1.0
+            u = (u0 - a / leg_circ(z)) % 1.0
             v = (LEG_TOP - z) / (LEG_TOP - LEG_BOT)
             out.append(((leg * 0.5 + 0.5 * u) * W, v * H))
-        segs.extend(poly_segs(out, r))
+        if closed:
+            out.append(out[0])
+        if fill:
+            fills.append(out)
+        lines.extend(poly_segs(out, r * W / 1.16))
 
-    def mirror(pts):
+    def mir(pts):
         return [(-a, b) for a, b in pts]
 
-    # her left leg (+X, index 0; u 0 front, 0.75 outer): bat, little star
-    wing = [(0.004, 0.004), (0.016, 0.012), (0.03, 0.017), (0.043, 0.012), (0.037, 0.005), (0.031, 0.0),
-            (0.025, 0.004), (0.019, -0.002), (0.012, 0.002), (0.004, -0.004)]
-    for w in (wing, mirror(wing)):
-        place(0, 0.37, 0.585, w)
-    place(0, 0.37, 0.585, [(0.004 * cos(a), 0.006 * sin(a)) for a in np.linspace(0, 2 * pi, 12)])
-    place(0, 0.37, 0.585, [(-0.003, 0.006), (-0.002, 0.011), (0.0, 0.007), (0.002, 0.011), (0.003, 0.006)])
-    for a in (0, pi / 2):
-        place(0, 0.55, 0.52, [(0.008 * cos(a), 0.008 * sin(a)), (-0.008 * cos(a), -0.008 * sin(a))])
-    place(0, 0.55, 0.52, [(0.004, 0.004), (-0.004, -0.004)], 0.9)
-    place(0, 0.55, 0.52, [(0.004, -0.004), (-0.004, 0.004)], 0.9)
-    # her right leg (-X, index 1; u 0 front, 0.25 outer): fanged lips, script, moth, heart
-    upper = [(a, 0.006 * (1 - (a / 0.025) ** 2) - 0.0015 * exp(-(a / 0.006) ** 2)) for a in np.linspace(-0.025, 0.025, 15)]
-    lower = [(a, -0.008 * (1 - (a / 0.025) ** 2)) for a in np.linspace(-0.025, 0.025, 15)]
-    place(1, 0.52, 0.548, upper)
-    place(1, 0.52, 0.548, lower)
-    place(1, 0.52, 0.548, [(-0.025, 0), (0.025, 0)], 0.9)
+    # her LEFT thigh: a little dragon / bat creature with big scalloped wings, tail and a zigzag
+    L, uL, zL = 0, 0.47, 0.598
+    for sg, size in ((1, 1.0), (-1, 1.15)):
+        k = size
+        top = [(sg * 0.002, 0.006), (sg * 0.018 * k, 0.016 * k), (sg * 0.034 * k, 0.024 * k), (sg * 0.048 * k, 0.020 * k)]
+        bot = [(sg * 0.048 * k, 0.020 * k), (sg * 0.044 * k, 0.006 * k), (sg * 0.036 * k, 0.011 * k), (sg * 0.030 * k, -0.002 * k),
+               (sg * 0.022 * k, 0.006 * k), (sg * 0.015 * k, -0.006 * k), (sg * 0.004, -0.004)]
+        place(L, uL, zL, top)
+        place(L, uL, zL, bot)
+        for fx, fz in ((0.036, 0.011), (0.022, 0.006)):
+            place(L, uL, zL, [(sg * 0.004, 0.004), (sg * fx * k, fz * k + 0.012 * k)], 0.0006)
+    body = [(0.002 * cos(a) - 0.002 * sin(a), 0.0005 + 0.010 * sin(a)) for a in np.linspace(0, 2 * pi, 16)]
+    place(L, uL, zL, body, fill=True)
+    place(L, uL, zL, [(0.0, 0.010), (0.004, 0.016), (0.0, 0.020), (-0.004, 0.016), (0.0, 0.010)], fill=True)
+    place(L, uL, zL, [(-0.001, 0.019), (-0.003, 0.024)], 0.0005)
+    place(L, uL, zL, [(0.001, 0.019), (0.003, 0.024)], 0.0005)
+    place(L, uL, zL, [(0.0, -0.010), (-0.004, -0.020), (0.002, -0.030), (0.012, -0.032), (0.016, -0.026), (0.010, -0.022)])
+    place(L, uL, zL, [(-0.020, -0.022), (-0.012, -0.030), (-0.020, -0.036), (-0.010, -0.046), (-0.016, -0.052)], 0.0006)
+    # left knee, inner side: two tiny figures (a little ghost and a heart)
+    place(L, 0.68, 0.505, [(0.004 * cos(a), 0.003 + 0.004 * sin(a)) for a in np.linspace(0, pi, 10)] +
+          [(-0.004, -0.004), (-0.002, -0.002), (0.0, -0.004), (0.002, -0.002), (0.004, -0.004), (0.004, 0.003)])
+    place(L, 0.68, 0.505, [(-0.0015, 0.004), (-0.0012, 0.0035)], 0.0007)
+    place(L, 0.68, 0.505, [(0.0015, 0.004), (0.0012, 0.0035)], 0.0007)
+    heart = [(0.00035 * 16 * sin(t) ** 3, 0.00035 * (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t))) for t in np.linspace(0, 2 * pi, 30)]
+    place(L, 0.70, 0.475, heart)
+    # her RIGHT thigh: big vampire mouth with fangs, a script word under it
+    R, uR, zR = 1, 0.50, 0.570
+    w = 0.043
+    xs = np.linspace(-w, w, 31)
+    top = [(a, 0.012 * (1 - (a / w) ** 2) ** 0.6 + 0.004 * exp(-((abs(a) - 0.012) / 0.007) ** 2) - 0.004 * exp(-(a / 0.005) ** 2)) for a in xs]
+    lip_in_u = [(a, 0.003 * (1 - (a / w) ** 2) ** 0.5) for a in xs]
+    lip_in_l = [(a, -0.008 * (1 - (a / w) ** 2) ** 0.6) for a in xs]
+    bot = [(a, -0.020 * (1 - (a / w) ** 2) ** 0.7) for a in xs]
+    place(R, uR, zR, top + bot[::-1], fill=True)          # lips (shaded)
+    for c in (top, lip_in_u, lip_in_l, bot):
+        place(R, uR, zR, c)
+    place(R, uR, zR, lip_in_u + lip_in_l[::-1])
     for sg in (1, -1):
-        place(1, 0.52, 0.548, [(sg * 0.010, 0), (sg * 0.008, -0.008), (sg * 0.006, 0)], 1.0)
-    script = [(a, 0.0035 * sin(a * 700) + 0.0015 * sin(a * 1900)) for a in np.linspace(-0.032, 0.032, 60)]
-    place(1, 0.52, 0.508, script, 0.95)
-    place(1, 0.5, 0.36, [(0, -0.012), (0, 0.012)], 1.4)
+        place(R, uR, zR, [(sg * 0.012, 0.0028), (sg * 0.0145, -0.0075), (sg * 0.019, 0.0024)])  # fangs
+    for a in np.linspace(-0.026, 0.026, 7):
+        place(R, uR, zR, [(a, 0.0026 * (1 - (a / w) ** 2) ** 0.5), (a, -0.002)], 0.0005)  # teeth
+    place(R, uR, zR - 0.004, cursive(0.010, 0.004, 3, 5), 0.0005)  # tiny word inside the mouth
+    place(R, uR, 0.522, cursive(0.074, 0.011, 9, 2), 0.0008)
+    # right shin below the knee: a moth with eared head; three dots beside it
+    M, zM = 0.50, 0.385
     for sg in (1, -1):
-        place(1, 0.5, 0.36, [(sg * (0.012 + 0.012 * cos(a)), 0.004 + 0.008 * sin(a)) for a in np.linspace(0, 2 * pi, 20)])
-        place(1, 0.5, 0.36, [(sg * (0.009 + 0.008 * cos(a)), -0.008 + 0.006 * sin(a)) for a in np.linspace(0, 2 * pi, 16)])
-        place(1, 0.5, 0.36, [(0, 0.012), (sg * 0.006, 0.019)], 0.9)
-    heart = [(0.0005 * 16 * sin(t) ** 3, 0.0005 * (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)))
-             for t in np.linspace(0, 2 * pi, 30)]
-    place(1, 0.71, 0.60, heart)
-    m = P.mask(segs, soft=0.9)
-    P.blend(m, ink, 0.62)
+        wing = [(sg * 0.003, 0.006), (sg * 0.016, 0.016), (sg * 0.024, 0.010), (sg * 0.020, 0.000), (sg * 0.004, -0.002)]
+        low = [(sg * 0.004, -0.002), (sg * 0.016, -0.006), (sg * 0.017, -0.014), (sg * 0.009, -0.016), (sg * 0.002, -0.010)]
+        place(R, M, zM, wing, closed=True)
+        place(R, M, zM, low, closed=True)
+        place(R, M, zM, [(sg * 0.006, 0.004), (sg * 0.014, 0.010)], 0.0005)
+        place(R, M, zM, [(sg * 0.0012, 0.010), (sg * 0.0035, 0.016), (sg * 0.004, 0.009)], 0.0006)  # ears
+    place(R, M, zM, [(0.003 * cos(a), 0.002 + 0.009 * sin(a)) for a in np.linspace(0, 2 * pi, 14)], fill=True)
+    for a, b in ((0.030, 0.012), (0.036, 0.004), (0.033, -0.004)):
+        place(R, M, zM, [(a, b), (a + 0.0004, b)], 0.0010)
+    # right thigh, outer top: a little teddy
+    T, zT = 0.66, 0.665
+    place(R, T, zT, [(0.006 * cos(a), 0.006 * sin(a)) for a in np.linspace(0, 2 * pi, 16)])
+    place(R, T, zT, [(0.008 * cos(a), -0.012 + 0.008 * sin(a)) for a in np.linspace(0, 2 * pi, 18)])
+    for sg in (1, -1):
+        place(R, T, zT, [(sg * 0.005 + 0.002 * cos(a), 0.006 + 0.002 * sin(a)) for a in np.linspace(0, 2 * pi, 10)])
+    for m_pts in fills:
+        P.blend(P.poly(m_pts), INK, 0.35)
+    P.blend(P.mask(lines, soft=1.0), INK, 0.80)
     return P.image('legs_skin')
 
 
+ARM_PROF = [(0.015, 0.042, 0.040), (0.04, 0.048, 0.046), (0.08, 0.047, 0.045), (0.17, 0.042, 0.041),
+            (0.255, 0.036, 0.035), (0.285, 0.037, 0.035), (0.33, 0.040, 0.038), (0.42, 0.033, 0.031),
+            (0.49, 0.028, 0.023), (0.505, 0.027, 0.021), (0.52, 0.027, 0.019)]
+ARM_L0, ARM_L1 = 0.015, 0.52
+
+
+def arm_circ(l):
+    t = np.array(ARM_PROF)
+    return pi * (float(np.interp(l, t[:, 0], t[:, 1])) + float(np.interp(l, t[:, 0], t[:, 2])))
+
+
+def tex_arms():
+    """Both arms (her left = left half); u around (0 / 1 = front), v: shoulder (top) -> wrist."""
+    W, H = 1024, 1024
+    P = Paint(W, H, hex_srgb(SKIN))
+    Vv = P.yy / H
+    ll = ARM_L0 + (1 - Vv) * (ARM_L1 - ARM_L0)
+    P.blend(np.exp(-((ll - 0.285) / 0.02) ** 2), (0.90, 0.62, 0.58), 0.18)  # elbows
+    lines, fills = [], []
+
+    def place(sfx, u0, l0, pts, r=0.0006, fill=False):
+        half = 0 if sfx == '_L' else 1
+        out = []
+        for a, b in pts:
+            l = l0 - b
+            u = (u0 + a / arm_circ(l)) % 1.0
+            out.append(((half * 0.5 + 0.5 * u) * W, (1 - (l - ARM_L0) / (ARM_L1 - ARM_L0)) * H))
+        if fill:
+            fills.append(out)
+        lines.extend(poly_segs(out, r * W / 0.5))
+
+    # her left forearm, inner side (u 0.25): a sun with a face near the elbow, a script line, wrist flash
+    place('_L', 0.25, 0.325, [(0.009 * cos(a), 0.009 * sin(a)) for a in np.linspace(0, 2 * pi, 22)])
+    for a in np.linspace(0, 2 * pi, 12, endpoint=False):
+        place('_L', 0.25, 0.325, [(0.011 * cos(a), 0.011 * sin(a)), (0.016 * cos(a + 0.13), 0.016 * sin(a + 0.13)),
+                                  (0.011 * cos(a + 0.26), 0.011 * sin(a + 0.26))])
+    for sg in (1, -1):
+        place('_L', 0.25, 0.325, [(sg * 0.003, 0.002), (sg * 0.003, 0.0025)], 0.0009)
+    place('_L', 0.25, 0.325, [(0.004 * cos(a), -0.002 + 0.003 * sin(a)) for a in np.linspace(pi + 0.3, 2 * pi - 0.3, 8)])
+    script = [(b, a) for a, b in cursive(0.060, 0.006, 8, 9)]
+    place('_L', 0.25, 0.405, script, 0.0005)
+    place('_L', 0.75, 0.488, [(-0.004, 0.0), (0.004, 0.0)], 0.0006)
+    place('_L', 0.75, 0.488, [(0.0, -0.004), (0.0, 0.004)], 0.0006)
+    place('_L', 0.70, 0.470, [(0.0, -0.003), (0.003, 0.0), (0.0, 0.003), (-0.003, 0.0), (0.0, -0.003)], 0.0005)
+    # her left upper arm, inner: a few words
+    place('_L', 0.30, 0.180, [(b, a) for a, b in cursive(0.040, 0.005, 6, 4)], 0.0005)
+    # her right inner wrist: a small heart
+    heart = [(0.00028 * 16 * sin(t) ** 3, -0.00028 * (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t))) for t in np.linspace(0, 2 * pi, 30)]
+    place('_R', 0.75, 0.455, heart)
+    for f in fills:
+        P.blend(P.poly(f), INK, 0.35)
+    P.blend(P.mask(lines, soft=1.0), INK, 0.80)
+    return P.image('arms_skin')
+
+
+FACE_W, FACE_H = 1024, 1664  # face atlas covers x [-0.08, 0.08], z [1.29, 1.55] (square pixels)
+
+
 def tex_face():
-    W = H = 1024
+    """The whole face is painted: skin shading, blush, fox-eye liner, lashes, brows, mole, nose, lips."""
+    W, H = FACE_W, FACE_H
+    P = Paint(W, H, hex_srgb(SKIN))
+    X = P.xx / W * 0.16 - 0.08
+    Z = P.yy / H * 0.26 + 1.29
+    k = W / 0.16
+    AX = np.abs(X)
 
     def px(x, z):
         return ((x + 0.08) / 0.16 * W, (z - 1.29) / 0.26 * H)
 
-    k = W / 0.16
-    P = Paint(W, H, hex_srgb(SKIN))
+    def g(cx, cz, sx, sz):
+        return np.exp(-(((X - cx) / sx) ** 2 + ((Z - cz) / sz) ** 2))
+
+    def aa(d, w=1.0):  # signed distance (metres, + inside) -> anti-aliased mask
+        return np.clip(d * k / w + 0.5, 0, 1)
+
+    rng = np.random.default_rng(21)
+    n = np.kron(rng.random((H // 4 + 1, W // 4 + 1)).astype(np.float32), np.ones((4, 4), np.float32))[:H, :W]
+    P.a[..., :3] *= (0.975 + 0.05 * P.soften(n, 2))[..., None]
+    # ---- skin shading (baked light from the front-top)
+    P.blend(g(0, 1.47, 0.05, 0.03), (0.96, 0.82, 0.72), 0.25)
+    P.blend(np.clip((AX - 0.050) / 0.025, 0, 1), (0.74, 0.52, 0.45), 0.40)
     for s in (1, -1):
-        cx, cy = px(s * 0.043, 1.398)
-        P.gauss(cx, cy, 0.013 * k, 0.010 * k, (0.93, 0.55, 0.56), 0.22)
-        cx, cy = px(s * 0.034, EYE_Z + 0.009)
-        P.gauss(cx, cy, 0.016 * k, 0.0065 * k, (0.40, 0.28, 0.31), 0.38)
-    cx, cy = px(0, MOUTH_Z - 0.014)
-    P.gauss(cx, cy, 0.010 * k, 0.003 * k, (0.75, 0.52, 0.48), 0.25)
-    segs, soft_segs, brow = [], [], []
-    R = ER + 0.0008
+        P.blend(g(s * 0.041, 1.397, 0.0145, 0.0105), (0.93, 0.55, 0.54), 0.34)   # blush
+        P.blend(g(s * 0.033, 1.4380, 0.016, 0.0040), (0.80, 0.58, 0.52), 0.16)   # under the brow bone
+        P.blend(g(s * 0.034, 1.4195, 0.012, 0.0032), (0.80, 0.56, 0.52), 0.18)   # under the eyes
+        P.blend(g(s * 0.0085, 1.403, 0.0028, 0.013), (0.74, 0.51, 0.45), 0.22)   # nose sides
+    P.blend(g(0, 1.392, 0.006, 0.006), (0.93, 0.58, 0.56), 0.25)                 # pink nose tip
+    P.blend(g(0, 1.410, 0.0018, 0.016), (1.0, 0.92, 0.86), 0.22)                 # bridge highlight
+    P.blend(g(-0.001, 1.3905, 0.0028, 0.0024), (1.0, 0.95, 0.92), 0.38)         # tip highlight
+    P.blend(g(0, 1.3793, 0.0065, 0.0016), (0.62, 0.40, 0.36), 0.32)             # under the nose
+    P.blend(g(0, MOUTH_Z - 0.0108, 0.010, 0.0025), (0.70, 0.47, 0.42), 0.26)    # under the lip
+    P.blend(g(0, CHIN_Z + 0.004, 0.008, 0.005), (0.98, 0.85, 0.77), 0.22)       # chin highlight
+    P.blend(np.clip((1.336 - Z) / 0.012, 0, 1) * np.clip((AX - 0.018) / 0.03, 0, 1), (0.68, 0.47, 0.42), 0.32)
+    # shadow of the fringe on the forehead, darker skin between the fringe pieces
+    P.blend(np.exp(-((Z - (FRINGE_Z - 0.0030)) / 0.0040) ** 2) * (AX < 0.060), (0.62, 0.44, 0.38), 0.30)
+    P.blend(np.clip((Z - FRINGE_Z) / 0.008, 0, 1), (0.60, 0.43, 0.38), 0.40)
+    # nostrils
     for s in (1, -1):
-        c = EYE_CENTERS[s]
-        # upper lash line, getting thicker towards the outer corner
-        pts, rr = [], []
-        for th in np.linspace(TH_IN + 2, TH_OUT, 24):
-            f = (th - TH_IN) / (TH_OUT - TH_IN)
-            r = 0.00045 + 0.0009 * f ** 1.5
-            p = c + sph_dir(s, th, upper_edge(th)) * R
-            pts.append(px(p.x, p.z + r * 0.6))
-            rr.append(r * k)
-        segs += poly_segs(pts, rr)
-        # the wing: from the outer corner out and up, filled towards the lash line
-        pc = c + sph_dir(s, TH_OUT, upper_edge(TH_OUT)) * R
-        tip = V(pc.x + s * 0.0115, 0, pc.z + 0.0060)
-        wing = [px(lerp(pc.x, tip.x, t), lerp(pc.z, tip.z, t) + 0.0004) for t in np.linspace(0, 1, 10)]
-        segs += poly_segs(wing, [lerp(0.0012, 0.00022, t) * k for t in np.linspace(0, 1, 10)])
-        for th in np.linspace(TH_OUT - 22, TH_OUT - 2, 8):
-            p = c + sph_dir(s, th, upper_edge(th)) * R
-            segs += poly_segs([px(p.x, p.z + 0.0008), px(tip.x, tip.z)], [0.0008 * k, 0.0002 * k])
-        # soft lower lash line
-        pts = []
-        for th in np.linspace(-5, TH_OUT - 3, 14):
-            p = c + sph_dir(s, th, lower_edge(th)) * R
-            pts.append(px(p.x, p.z - 0.0005))
-        soft_segs += poly_segs(pts, 0.00045 * k)
-        # brows (mostly under the fringe)
-        pts = [px(s * lerp(0.012, 0.050, t), 1.444 + 0.006 * sin(pi * t ** 0.8)) for t in np.linspace(0, 1, 12)]
-        brow += poly_segs(pts, [lerp(0.0016, 0.0007, t) * k for t in np.linspace(0, 1, 12)])
-    P.blend(P.mask(brow, soft=1.5), (0.10, 0.08, 0.08), 0.85)
-    P.blend(P.mask(soft_segs, soft=1.5), (0.22, 0.15, 0.15), 0.55)
-    P.blend(P.mask(segs, soft=1.0), (0.02, 0.02, 0.025), 1.0)
+        dx, dz = X - s * 0.0061, Z - 1.3818
+        a = s * 0.35
+        u, v = dx * cos(a) + dz * sin(a), -dx * sin(a) + dz * cos(a)
+        m = np.clip((1 - (u / 0.0020) ** 2 - (v / 0.0009) ** 2) * 4, 0, 1)
+        P.blend(P.soften(m, 2), (0.50, 0.30, 0.27), 0.55)
+    # ---- eyes
+    for s in (1, -1):
+        xl = s * X
+        t, up, lo = eye_lids(xl)
+        inx = (xl > EYE_IN[0]) & (xl < EYE_OUT[0])
+        crease = up + 0.0042 + 0.0010 * np.sin(pi * t)
+        zone = ssa(0.0150, 0.0185, xl) * ssa(0.0560, 0.0500, xl)
+        lid = np.clip((Z - up) * k / 2, 0, 1) * np.clip((crease + 0.0012 - Z) * k / 6, 0, 1) * zone
+        P.blend(lid * (0.45 + 0.55 * t), (0.60, 0.40, 0.36), 0.42)                          # eyeshadow
+        P.blend(np.exp(-((Z - crease) / 0.0009) ** 2) * zone, (0.48, 0.31, 0.28), 0.38)       # crease
+        P.blend(g(s * 0.0465, 1.4318, 0.0060, 0.0038), (0.42, 0.27, 0.25), 0.28)               # outer V
+        P.blend(g(s * 0.0190, 1.4262, 0.0020, 0.0020), (1.0, 0.92, 0.86), 0.25)                # inner-corner light
+        # the opening: sclera, iris, pupil, lid shadow, catch-lights
+        open_m = aa(up - Z, 0.9) * aa(Z - lo, 0.9) * inx
+        E = np.empty((H, W, 3), np.float32)
+        E[:] = (0.93, 0.89, 0.86)
+        E = mix(E, (0.80, 0.70, 0.68), (np.abs(t - 0.5) * 2) ** 2 * 0.7)
+        ix, iz = s * IRIS_C[0], IRIS_C[1]
+        d = np.hypot(X - ix, Z - iz)
+        ang = np.arctan2(Z - iz, X - ix)
+        r = d / IRIS_R
+        streak = np.interp(ang, np.linspace(-pi, pi, 64), 0.75 + 0.5 * rng.random(64))
+        col = np.empty((H, W, 3), np.float32)
+        col[:] = hex_srgb(IRIS)
+        col *= (0.80 + 0.30 * streak * np.sin(ang * 29) ** 2)[..., None]
+        col = mix(col, (0.47, 0.31, 0.19), np.exp(-((r - 0.55) / 0.18) ** 2) * 0.55)
+        col = mix(col, (0.52, 0.36, 0.22), np.clip((iz - Z) / IRIS_R, 0, 1) * 0.35)
+        col = mix(col, (0.06, 0.04, 0.035), np.clip((r - 0.78) / 0.22, 0, 1))
+        E = mix(E, col, aa(IRIS_R - d, 1.0))
+        E = mix(E, (0.02, 0.015, 0.015), aa(0.0021 - d, 0.8))
+        E = mix(E, (0.16, 0.10, 0.09), np.exp(-(up - Z) / 0.0016) * 0.60)
+        E = mix(E, (0.84, 0.50, 0.48), g(s * 0.0183, 1.4247, 0.0014, 0.0010) * 0.7)
+        E = mix(E, (1, 1, 1), aa(0.00095 - np.hypot(X - (ix - 0.0017), Z - (iz + 0.0015)), 0.7) * 0.95)
+        E = mix(E, (1, 1, 1), aa(0.00045 - np.hypot(X - (ix + 0.0016), Z - (iz - 0.0018)), 0.7) * 0.6)
+        P.blend(open_m, E)
+        # upper liner: thin at the inner corner, thicker outwards, then the sharp wing
+        ts = np.linspace(0.03, 1.0, 44)
+        xs = EYE_IN[0] + ts * (EYE_OUT[0] - EYE_IN[0])
+        _t, ups, los = eye_lids(xs)
+        rr = 0.00050 + 0.00120 * ts ** 1.3
+        liner = poly_segs([px(s * x, z + 0.00025 + r * 0.55) for x, z, r in zip(xs, ups, rr)], list(rr * k))
+        tip = (0.0618, 1.4362)
+        top = [(x, z + 0.0002 + 2 * r) for x, z, r in zip(xs[ts >= 0.60], ups[ts >= 0.60], rr[ts >= 0.60])]
+        lower = [(lerp(EYE_OUT[0], tip[0], q), lerp(EYE_OUT[1] - 0.0002, tip[1], q) - 0.0007 * sin(pi * q)) for q in np.linspace(0, 1, 10)]
+        wing = top + [tip] + lower[::-1][1:] + [(x, z) for x, z in zip(xs[ts >= 0.60][::-1], ups[ts >= 0.60][::-1])]
+        wing_m = P.poly([px(s * x, z) for x, z in wing])
+        # lashes on the outer two thirds, flicking up and out
+        lash = []
+        for q in np.linspace(0.40, 0.99, 11):
+            x0 = EYE_IN[0] + q * (EYE_OUT[0] - EYE_IN[0])
+            _q, u0, _l = eye_lids(np.array([x0]))
+            z0 = float(u0[0]) + 0.0002 + 1.6 * (0.00050 + 0.00120 * q ** 1.3)
+            ang_l = radians(lerp(30, 72, q))
+            L = lerp(0.0010, 0.0021, q)
+            p0 = (x0, z0)
+            p1 = (x0 + sin(ang_l) * L * 0.5, z0 + cos(ang_l) * L * 0.55)
+            p2 = (x0 + sin(ang_l + 0.35) * L, z0 + cos(ang_l + 0.35) * L * 0.9)
+            lash += poly_segs([px(s * a, b) for a, b in (p0, p1, p2)], [0.00024 * k, 0.00016 * k, 0.00006 * k])
+        P.blend(np.maximum(np.maximum(P.mask(liner, 1.0), wing_m), P.mask(lash, 0.9)), (0.015, 0.012, 0.015), 1.0)
+        # lower lash line: soft and smudged, outer two thirds
+        lowl = poly_segs([px(s * x, z - 0.00030) for x, z, q in zip(xs, los, ts) if q > 0.30],
+                         [0.00042 * (0.5 + 0.5 * q) * k for q in ts if q > 0.30])
+        P.blend(P.soften(P.mask(lowl, 1.5), 2), (0.10, 0.07, 0.07), 0.82)
+        P.blend(g(s * 0.044, 1.4246, 0.0045, 0.0011), (0.35, 0.24, 0.22), 0.22)
+        # brows: a soft fill plus drawn hairs, high defined arch
+        b = (xl - BROW_X[0]) / (BROW_X[1] - BROW_X[0])
+        zc, hh = brow_line(np.clip(b, 0, 1))
+        bm = aa(hh - np.abs(Z - zc), 0.8) * np.clip(b * 10, 0, 1) ** 1.5 * (b <= 1.0)
+        P.blend(bm, (0.20, 0.14, 0.12), 0.62)
+        hairs = []
+        for _ in range(230):
+            bb = rng.uniform(0.0, 1.0)
+            zc1, h1 = brow_line(bb)
+            x0 = BROW_X[0] + bb * (BROW_X[1] - BROW_X[0])
+            z0 = float(zc1) + rng.uniform(-0.9, 0.7) * float(h1)
+            ang_h = radians(72 if bb < 0.13 else (32 if bb < 0.62 else -22)) + rng.normal(0, 0.12)
+            L = rng.uniform(0.0022, 0.0034) * (0.6 if bb > 0.85 else 1.0)
+            hairs += poly_segs([px(s * x0, z0), px(s * (x0 + cos(ang_h) * L), z0 + sin(ang_h) * L)], [0.00017 * k, 0.00007 * k])
+        hm = P.mask(hairs, 0.8) * np.clip(P.soften(bm, 3) * 1.6, 0, 1)
+        P.blend(hm, (0.08, 0.055, 0.05), 0.85)
+    # beauty mark above her left eye
+    P.blend(aa(0.00075 - np.hypot(X - 0.0245, Z - 1.4386), 0.8), (0.33, 0.21, 0.18), 0.85)
+    # ---- lips: coral red, full lower lip, defined cupid's bow
+    w = 0.0158
+    xn = X / w
+    inl = np.abs(xn) < 1
+    q = np.clip(1 - xn ** 2, 0, 1)
+    mid = MOUTH_Z + 0.0003 * q
+    top = MOUTH_Z + 0.0004 + 0.0062 * q ** 0.65 + 0.0009 * np.exp(-((AX - 0.0048) / 0.0030) ** 2) - 0.0011 * np.exp(-(X / 0.0020) ** 2)
+    bot = MOUTH_Z - 0.0002 - 0.0086 * q ** 0.55
+    upm = aa(top - Z, 0.8) * aa(Z - mid, 0.6) * inl
+    lom = aa(mid - Z, 0.6) * aa(Z - bot, 0.8) * inl
+    Lc = np.empty((H, W, 3), np.float32)
+    Lc[:] = (0.80, 0.25, 0.21)
+    Lc = mix(Lc, (0.69, 0.18, 0.16), (Z > mid).astype(np.float32))
+    Lc = mix(Lc, (0.90, 0.38, 0.32), g(0, MOUTH_Z - 0.0040, 0.008, 0.0025) * 0.6)
+    Lc = mix(Lc, (0.55, 0.13, 0.12), np.exp(-((top - Z) / 0.0004) ** 2) * 0.4 + np.exp(-((Z - bot) / 0.0004) ** 2) * 0.35)
+    for s in (1, -1):
+        Lc = mix(Lc, (1.0, 0.80, 0.74), g(s * 0.0045, MOUTH_Z - 0.0036, 0.0022, 0.0009) * 0.45)
+        Lc = mix(Lc, (1.0, 0.75, 0.70), g(s * 0.0042, MOUTH_Z + 0.0040, 0.0020, 0.0006) * 0.25)
+    P.blend(np.maximum(upm, lom), Lc, 0.96)
+    P.blend(np.exp(-((Z - mid) / 0.00030) ** 2) * inl * np.clip(q * 4, 0, 1), (0.42, 0.09, 0.09), 0.55)
+    for s in (1, -1):
+        P.blend(g(s * w, MOUTH_Z, 0.0014, 0.0010), (0.45, 0.25, 0.22), 0.35)
     return P.image('face_skin')
 
 
-def tex_iris():
-    W = 256
-    P = Paint(W, W, hex_srgb(0xf2ece6))
-    x = (P.xx / W - 0.5) * 2
-    y = (P.yy / W - 0.5) * 2
-    r = np.hypot(x, y)
-    ang = np.arctan2(y, x)
-    base = np.array(hex_srgb(IRIS), np.float32)
-    rng = np.random.default_rng(5)
-    noise = np.interp(ang, np.linspace(-pi, pi, 90), rng.random(90)).astype(np.float32)
-    streak = 0.82 + 0.18 * np.sin(ang * 37 + noise * 6) * (0.5 + 0.5 * noise)
-    inner = np.clip(1 - (r - 0.30) / 0.25, 0, 1)[..., None]
-    col = base[None, None, :] * streak[..., None] * (1 + 0.45 * inner)
-    iris = np.clip((0.86 - r) / 0.03 + 0.5, 0, 1)
-    P.a[..., :3] = P.a[..., :3] * (1 - iris[..., None]) + col * iris[..., None]
-    limbal = np.exp(-((r - 0.83) / 0.06) ** 2)
-    P.blend(limbal * iris, (0.12, 0.07, 0.04), 0.7)
-    pupil = np.clip((0.30 - r) / 0.02 + 0.5, 0, 1)
-    P.blend(pupil, (0.02, 0.015, 0.015), 1.0)
-    P.gauss(W * 0.40, W * 0.62, W * 0.035, W * 0.035, (1, 1, 1), 0.85)  # catch light
-    return P.image('iris')
+def tex_hair():
+    """Strand atlas with alpha. Left half: long hair (ragged tips), right half: the micro fringe
+    (blunt, piecey ends with a few gaps). v = 1 at the roots, 0 at the tips."""
+    W = H = 1024
+    P = Paint(W, H, (0.030, 0.027, 0.035))
+    rng = np.random.default_rng(13)
+    V_ = P.yy / H
+    alpha = np.ones((H, W), np.float32)
+    col = np.zeros((H, W, 3), np.float32)
+    for x0, x1, long_hair in ((0, 512, True), (512, 1024, False)):
+        x = x0
+        while x < x1:
+            cw = int(rng.integers(7, 20) if long_hair else rng.integers(12, 30))
+            xb = min(x + cw, x1)
+            shade = rng.uniform(0.80, 1.25)
+            if long_hair:
+                end = rng.uniform(0.01, 0.06)
+                gap_top = rng.uniform(0.08, 0.30) if rng.random() < 0.45 else 0
+                sheen_c = 0.74 + rng.uniform(-0.06, 0.06)
+            else:
+                end = 0.200 + rng.uniform(-0.012, 0.012) + (rng.uniform(-0.03, 0.03) if rng.random() < 0.2 else 0)
+                gap_top = rng.uniform(0.30, 0.40) if rng.random() < 0.12 else 0
+                sheen_c = 0.55 + rng.uniform(-0.03, 0.03)
+            for c in range(x, xb):
+                f = abs((c - x + 0.5) / max(xb - x, 1) * 2 - 1)       # 0 centre .. 1 edge of the clump
+                strand = rng.random()
+                e = end + (0.010 * f ** 2 if not long_hair else 0.03 * f ** 1.5 + 0.02 * rng.random() * (strand > 0.6))
+                a = np.clip((V_[:, c] - e) * H / 2.5, 0, 1)
+                if gap_top and c - x < (1 if long_hair else 2):
+                    a = a * (V_[:, c] > gap_top)
+                alpha[:, c] = a
+                base = np.array((0.030, 0.027, 0.035)) * shade * (0.75 + 0.5 * strand)
+                hi = np.array((0.11, 0.11, 0.14)) * strand ** 2
+                sheen = (0.55 * np.exp(-((V_[:, c] - sheen_c) / 0.07) ** 2) + 0.25 * np.exp(-((V_[:, c] - 0.42) / 0.10) ** 2)) * (0.3 + 0.7 * strand) ** 2
+                col[:, c] = base + hi * 0.7 + np.outer(sheen, (0.20, 0.22, 0.28)) * (0.6 if long_hair else 0.45)
+            x = xb
+    col *= (0.85 + 0.15 * (1 - np.abs(np.sin(P.xx / W * pi * 90))))[..., None]  # fine strand lines
+    P.a[..., :3] = col
+    P.a[..., 3] = alpha
+    return P.image('hair_strands', alpha=True)
 
 
 def tex_palette(cols):
@@ -674,19 +1054,21 @@ def part(ob, spec):
 
 
 def build_head(M):
-    nlon, nlat = 120, 84
+    """Head with the vertex density where it matters (face) and little elsewhere (under the hair)."""
+    nlon, nlat = 80, 60
     rings, vuv = [], []
     for j in range(nlat):
-        la = radians(-88 + 176 * j / (nlat - 1))
+        q = -1 + 2 * j / (nlat - 1)
+        la = radians(88 * math.copysign(abs(q) ** 1.25, q))
         r = []
         for i in range(nlon):
-            th = 2 * pi * i / nlon
+            q2 = -1 + 2 * i / nlon
+            th = pi * math.copysign(abs(q2) ** 1.6, q2)
             u = V(sin(th) * cos(la), -cos(th) * cos(la), sin(la))
             p = head_base(u)
-            w = sstep(0.15, 0.55, -u.y)
-            p.y += face_disp(p.x, p.z) * w
+            p.y += face_disp(p.x, p.z) * sstep(0.15, 0.55, -u.y)
             r.append(p)
-            vuv.append(face_uv_of(p))
+            vuv.append(face_uv_of(p) if u.y < 0.35 else (0.02, 0.35))
         rings.append(r)
     head = build_mesh('head', rings, True, True, True, vuv=vuv, mat=M['face'])
     part(head, ('rigid', 'head'))
@@ -696,184 +1078,150 @@ def build_head(M):
     def hit(x, z):
         # straight from the front; near the silhouette fall back to rays aimed at the head's axis
         loc, nor, _i, _d = bvh.ray_cast(V(x, -1.0, z), V(0, 1, 0))
-        k = 0
-        while loc is None and k < 40:
-            k += 1
-            start = V(x * (1 + 0.05 * k), -1.0, z)
-            loc, nor, _i, _d = bvh.ray_cast(start, (V(0, HC.y, z) - start).normalized())
+        if loc is None:
+            # from inside the head outwards, at the azimuth this x would have on a ~7.5 cm skull
+            a = asin(min(abs(x) / 0.075, 1.0))
+            d = V(copysign(sin(a), x), -cos(a), 0)
+            loc, nor, _i, _d = bvh.ray_cast(V(0, HC.y, z), d)
+            if nor is not None and nor.dot(d) < 0:
+                nor = -nor
         return loc, nor
 
     return hit
 
 
-def build_eyes(M, hit):
-    R = ER + 0.0008
-    for s in (1, -1):
-        loc, _n = hit(s * EYE_X, EYE_Z)
-        c = V(s * EYE_X, loc.y + ER - 0.0064, EYE_Z)
-        EYE_CENTERS[s] = c
-        # eyeball
-        rings = [[c + sph_dir(s, 360 * i / 24, -86 + 172 * j / 15) * ER for i in range(24)] for j in range(16)]
-        ob = build_mesh('eye', rings, True, True, True, mat=M['eyewhite'])
-        orient_out(ob, c)
-        part(ob, ('rigid', 'head'))
-        # iris + pupil cap (textured)
-        amax = radians(32)
-        rings, vuv = [], []
-        f, o, up = V(0, -1, 0), V(s, 0, 0), V(0, 0, 1)
-        for j in range(7):
-            a = amax * (j + 1) / 7
-            r = []
-            for i in range(32):
-                b = 2 * pi * i / 32
-                d = f * cos(a) + (o * cos(b) + up * sin(b)) * sin(a)
-                r.append(c + d * (ER + 0.00025))
-                vuv.append((0.5 + 0.5 * sin(a) * cos(b) * s / sin(amax), 0.5 + 0.5 * sin(a) * sin(b) / sin(amax)))
-            rings.append(r)
-        ob = build_mesh('iris', rings, True, True, False, vuv=vuv, mat=M['iris'])
-        ob.data.polygons.foreach_set('use_smooth', [True] * len(ob.data.polygons))
-        orient_out(ob, c)
-        part(ob, ('rigid', 'head'))
-        # lids: spherical patches from the lid line to the back of the eye
-        for upper in (True, False):
-            rows, vuv = [], []
-            ths = np.linspace(-72, 72, 37)
-            for r in np.linspace(0, 1, 9):
-                row = []
-                for th in ths:
-                    e = upper_edge(th) if upper else lower_edge(th)
-                    ph = lerp(e, 80, r ** 1.3) if upper else lerp(e, -80, r ** 1.3)
-                    p = c + sph_dir(s, th, ph) * R
-                    row.append(p)
-                    vuv.append(face_uv_of(p))
-                rows.append(row)
-            ob = build_mesh('lid', rows, False, vuv=vuv, mat=M['face'])
-            orient_out(ob, c)
-            part(ob, ('rigid', 'head'))
+def hp(th, el, off):
+    """Point on the (undisplaced) skull: azimuth th (0 front, 90 her left, 180 back), elevation el
+    in degrees, pushed out by off."""
+    th, el = radians(th), radians(el)
+    p = head_base(V(sin(th) * cos(el), -cos(th) * cos(el), sin(el)))
+    return p + (p - HC).normalized() * off
 
 
-def build_lips(M, hit):
-    for upper in (True, False):
-        rows = []
-        us = np.linspace(-1, 1, 27)
-        for vi in np.linspace(0, 1, 9):
-            row = []
-            for u in us:
-                x = u * 0.0195
-                zl = MOUTH_Z + 0.0010 * (1 - u * u) - 0.0003
-                if upper:
-                    top = zl + 0.0062 * (1 - u * u) ** 0.75 - 0.0013 * exp(-(u / 0.13) ** 2) + 0.0006 * exp(-((abs(u) - 0.22) / 0.1) ** 2)
-                    z = lerp(zl, top, vi)
-                    bul = 0.0030 * sin(pi * vi ** 0.85) ** 0.7 * (1 - u * u) ** 0.5
-                else:
-                    z = lerp(zl, zl - 0.0084 * (1 - u * u) ** 0.65, vi)
-                    bul = 0.0040 * sin(pi * vi ** 0.9) ** 0.7 * (1 - u * u) ** 0.5
-                loc, nor = hit(x, z)
-                row.append(loc + nor * (bul + 0.0004))
-            rows.append(row)
-        ob = build_mesh('lip', rows, False, mat=M['lips'])
-        orient_out(ob, HC)
-        part(ob, ('rigid', 'head'))
+def hair_clear(p, front, off):
+    """Keep hair outside the skull and outside the shirt (in front of it or behind it)."""
+    if p.z > 1.30:
+        d = p - HC
+        u = V(d.x / 0.074, d.y / (0.099 if d.y > 0 else 0.089), d.z / (0.116 if d.z > 0 else 0.107))
+        if u.length > 1e-6:
+            rs = (head_base(u.normalized()) - HC).length
+            if d.length < rs + off:
+                p = HC + d.normalized() * (rs + off)
+    if p.z < 1.285:
+        hd, hw, yo = shirt_dims(p.z)
+        if abs(p.x) < hw:
+            if front:
+                p.y = min(p.y, shirt_y(p.x, p.z, True) - off)
+            else:
+                p.y = max(p.y, shirt_y(p.x, p.z, False) + off)
+    return p
+
+
+def hair_sheet(M, name, keys, ncol, nrow, u_rng, chain, front, inner=False):
+    """A card of hair between key curves (root -> tip); strands run along the rows' v."""
+    curves = [catmull([Vector(p) for p in key], nrow) for key in keys]
+    rows, vuv = [], []
+    for j in range(nrow):
+        row = []
+        for c in range(ncol):
+            f = c / (ncol - 1) * (len(keys) - 1)
+            i = min(int(f), len(keys) - 2)
+            t = f - i
+            p = curves[i][j].lerp(curves[i + 1][j], t)
+            if inner:
+                d = V(p.x, p.y - 0.01, 0)
+                if d.length > 1e-6:
+                    p = p - d.normalized() * 0.006
+            p = hair_clear(p, front, 0.006 if inner else 0.011)
+            row.append(p)
+            vuv.append((lerp(u_rng[0], u_rng[1], c / (ncol - 1)), 1 - j / (nrow - 1)))
+        rows.append(row)
+    ob = build_mesh(name, rows, False, vuv=vuv, mat=M['hair'])
+    orient_out(ob, V(0, 0.01, 1.25))
+    part(ob, ('zchain', chain))
+    return ob
 
 
 def build_hair(M, hit):
     mat = M['hair']
 
     def phimin(th):
-        return -45 + 85 * ((1 + cos(th)) / 2) ** 1.5
+        return -45 + 90 * ((1 + cos(th)) / 2)
 
-    # scalp cap
-    rings = []
-    for r in np.linspace(0, 1, 30):
+    # scalp cap (strands radiate from the crown; the centre part is a soft dent)
+    rings, vuv = [], []
+    for r in np.linspace(0, 1, 26):
         row = []
-        for i in range(72):
-            th = 2 * pi * i / 72
-            ph = radians(lerp(phimin(th), 89.0, r ** 0.85))
+        for i in range(64):
+            th = pi + 2 * pi * i / 64  # seam at the back, under the back sheet
+            ph = radians(lerp(phimin(th), 90.0, r ** 0.85))
             u = V(sin(th) * cos(ph), -cos(th) * cos(ph), sin(ph))
             p = head_base(u)
             nrm = p - HC
             nrm.z *= 0.8
             nrm.normalize()
             off = 0.011 + 0.006 * sstep(0, 1.2, ph) + 0.003 * abs(sin(th)) * (1 - sstep(0, 1, ph))
-            off -= 0.0030 * exp(-(wrapa(th) / 0.07) ** 2) * sstep(1.15, 1.35, ph)  # centre part (top only)
+            off -= 0.0000 * exp(-(wrapa(th) / 0.07) ** 2) * sstep(1.15, 1.35, ph) * sstep(1.54, 1.42, ph)
             row.append(p + nrm * off)
+            vuv.append((0.01 + 0.48 * i / 64, 0.86 + 0.13 * r))
         rings.append(row)
-    cap = build_mesh('hair_cap', rings, True, False, True, mat=mat)
+    cap = build_mesh("hair_cap", rings, True, False, False, vuv=vuv, mat=mat)
     solidify(cap, 0.004)
     part(cap, ('rigid', 'head'))
 
-    # blunt fringe, following the forehead
-    rows = []
-    for r in np.linspace(0, 1, 14):
+    # micro fringe: a card over the forehead, ends painted blunt and piecey around FRINGE_Z
+    rows, vuv = [], []
+    nx = 40
+    for r in np.linspace(0, 1, 12):
         row = []
-        for x in np.linspace(-0.062, 0.062, 41):
-            zb = 1.452 + 0.0008 * sin(x * 520 + 0.5) - 0.012 * sstep(0.042, 0.062, abs(x))
-            z = lerp(zb, 1.506, r ** 0.9)
+        for i in range(nx):
+            x = -0.055 + 0.110 * i / (nx - 1)
+            zb = 1.461 - 0.005 * sstep(0.02, 0.055, abs(x)) + 0.0045 * exp(-(x / 0.007) ** 2)  # arched, split in the middle
+            z = lerp(zb, 1.527 - 0.020 * sstep(0.025, 0.055, abs(x)), r)
             loc, nor = hit(x, z)
-            off = 0.0055 + 0.0035 * r + 0.003 * sstep(0.04, 0.062, abs(x)) + 0.0005 * sin(x * 900)
+            off = 0.0045 + 0.0115 * sin(pi * 0.78 * r) + 0.0040 * sstep(0.045, 0.060, abs(x)) * (1 - r) ** 2
             row.append(loc + nor * off)
+            vuv.append((0.505 + 0.49 * i / (nx - 1), 0.222 + 0.778 * r))
         rows.append(row)
-    fr = build_mesh('fringe', rows, False, mat=mat)
+    fr = build_mesh('fringe', rows, False, vuv=vuv, mat=mat)
     orient_out(fr, HC)
-    solidify(fr, 0.0045)
     part(fr, ('rigid', 'head'))
-
-    def strand(name, ctrl, o_top, o_bot, hw, ht, chain, samples=26, n=12, o_mid=(0.25, 0.55), ex=3.0):
-        """A flat lock of hair along a spline; o_* is the outward side (top -> bottom)."""
-        pts = catmull([Vector(c) for c in ctrl], samples)
-        st = []
-        for k, p in enumerate(pts):
-            s = k / (samples - 1)
-            f = 1.0 if s < 0.84 else 1 - 0.82 * ((s - 0.84) / 0.16) ** 1.4
-            st.append((p, lerp(ht[0], ht[1], s) * max(f, 0.35), lerp(hw[0], hw[1], s) * f, ex))
-        ref = lambda s: Vector(o_top).lerp(Vector(o_bot), sstep(o_mid[0], o_mid[1], s)).normalized()
-        ob = tube(name, st, ref=ref, n=n, mat=mat)
-        part(ob, ('zchain', chain))
-
-    def mix(c1, c2, t, dz=0.0, dx=0.0):
-        out = [tuple(lerp(a, b, t) for a, b in zip(p, q)) for p, q in zip(c1, c2)]
-        x, y, z = out[-1]
-        out[-1] = (x + dx, y, z + dz)
-        return out
 
     sf = lambda x, z: shirt_y(x, z, True)
     sb = lambda x, z: shirt_y(x, z, False)
     BACK = [('hair_2', 1.08), ('hair_1', 1.30), ('head', 1.42)]
     FRONT = [('chest', 1.17), ('head', 1.38)]
-    rng = np.random.default_rng(11)
-    # back: a solid under-layer, then 13 locks on top
-    strand('hair_back', [(0, 0.050, 1.47), (0, 0.096, 1.40), (0, 0.104, 1.33), (0, max(0.104, sb(0, 1.25) + 0.006), 1.25),
-                         (0, sb(0, 1.15) + 0.006, 1.15), (0, sb(0, 1.06) + 0.007, 1.06), (0, sb(0, 1.0) + 0.008, 1.0)],
-           (0, 1, 0.5), (0, 1, 0), (0.045, 0.135), (0.006, 0.006), BACK, ex=2.4)
-    for k in range(13):
-        x0 = -0.088 + 0.176 * k / 12
-        ctrl = [(x0 * 0.55, 0.060, 1.50), (x0 * 0.85, 0.104, 1.42), (x0 * 1.0, 0.112, 1.34),
-                (x0 * 1.22, max(0.112, sb(x0 * 1.22, 1.25) + 0.012), 1.25),
-                (x0 * 1.36, sb(x0 * 1.36, 1.15) + 0.012, 1.15),
-                (x0 * 1.38, sb(x0 * 1.38, 1.06) + 0.013, 1.06),
-                (x0 * 1.36 + rng.uniform(-0.006, 0.006), sb(x0 * 1.36, 0.99) + 0.014, 0.985 + rng.uniform(-0.018, 0.018))]
-        strand('hair_back', ctrl, (x0 * 3, 1, 0.5), (x0 * 2, 1, 0), (0.019, 0.021), (0.0048, 0.0042), BACK)
+
+    # back: one wide sheet from behind one ear to behind the other, down to mid back
+    def back_key(th):
+        xl = 0.175 * sin(radians(th))
+        top = [hp(th, 62, 0.008), hp(th, 35, 0.015), hp(th, 5, 0.019), hp(th, -25, 0.020)]
+        x4 = top[-1].x
+        low = []
+        for z, f in ((1.30, 0.25), (1.22, 0.6), (1.14, 0.85), (1.07, 1.0), (1.00, 1.0), (0.94, 1.0), (0.90, 1.0)):
+            x = lerp(x4, xl, f)
+            low.append(V(x, max(sb(x, z) if abs(x) < shirt_dims(z)[1] else 0.0, 0.085 if z > 1.26 else 0) + 0.014, z))
+        return top + low
+
+    keys = [back_key(th) for th in (100, 125, 150, 180, 210, 235, 260)]
+    hair_sheet(M, 'hair_back', keys, 44, 38, (0.005, 0.495), BACK, False)
+    hair_sheet(M, "hair_back", keys,
+               44, 38, (0.495, 0.005), BACK, False, inner=True)
+
+    # front: on each side a sheet from the temple / over the ear, falling in front of the shoulder
     for s in (1, -1):
-        # front: locks that frame the face and fall over the front of the shoulder onto the chest
-        A = [(s * 0.050, -0.036, 1.50), (s * 0.074, -0.042, 1.44), (s * 0.080, -0.040, 1.37), (s * 0.084, -0.042, 1.31),
-             (s * 0.096, -0.060, 1.268), (s * 0.100, sf(0.100, 1.19) - 0.010, 1.19), (s * 0.098, sf(0.098, 1.10) - 0.012, 1.10),
-             (s * 0.093, sf(0.093, 1.03) - 0.012, 1.025)]
-        B = [(s * 0.054, -0.010, 1.50), (s * 0.080, -0.012, 1.43), (s * 0.087, -0.010, 1.36), (s * 0.098, -0.014, 1.30),
-             (s * 0.125, -0.050, 1.272), (s * 0.135, sf(0.135, 1.18) - 0.008, 1.18), (s * 0.132, sf(0.132, 1.10) - 0.010, 1.10),
-             (s * 0.126, sf(0.126, 1.05) - 0.010, 1.045)]
-        for t in (0.0, 0.33, 0.66, 1.0):
-            strand('hair_front', mix(A, B, t, rng.uniform(-0.015, 0.015), rng.uniform(-0.004, 0.004)),
-                   (s, lerp(-0.3, -0.1, t), 0), (lerp(0.25, 0.35, t) * s, -1, 0.05), (0.018, 0.022), (0.0052, 0.0045), FRONT)
-        # side: from the temple over the top of the shoulder / behind the ear, down the back
-        E = [(s * 0.054, 0.002, 1.50), (s * 0.084, 0.012, 1.42), (s * 0.093, 0.020, 1.34), (s * 0.118, 0.030, 1.278),
-             (s * 0.150, 0.075, 1.24), (s * 0.150, sb(0.150, 1.17) + 0.012, 1.17), (s * 0.145, sb(0.145, 1.07) + 0.013, 1.07),
-             (s * 0.140, sb(0.140, 1.01) + 0.013, 1.01)]
-        C = [(s * 0.052, 0.025, 1.50), (s * 0.080, 0.040, 1.42), (s * 0.090, 0.055, 1.34), (s * 0.112, 0.085, 1.27),
-             (s * 0.135, 0.100, 1.22), (s * 0.140, sb(0.140, 1.16) + 0.010, 1.16), (s * 0.135, sb(0.135, 1.08) + 0.012, 1.08),
-             (s * 0.130, sb(0.130, 1.00) + 0.012, 0.995)]
-        for t in (0.0, 0.5, 1.0):
-            strand('hair_side', mix(E, C, t, rng.uniform(-0.015, 0.015)), (s, lerp(0.2, 0.5, t), 0), (0.35 * s, 1, 0.15),
-                   (0.021, 0.025), (0.0052, 0.0045), BACK, o_mid=(0.35, 0.6))
+        F0 = [hp(s * 50, 38, 0.0115), hp(s * 72, 8, 0.017), V(s * 0.085, -0.032, 1.38), V(s * 0.086, -0.030, 1.33),
+              V(s * 0.095, -0.052, 1.275), V(s * 0.094, sf(0.094, 1.20) - 0.012, 1.20), V(s * 0.094, sf(0.094, 1.12) - 0.013, 1.12),
+              V(s * 0.094, sf(0.094, 1.03) - 0.014, 1.03), V(s * 0.093, sf(0.093, 0.96) - 0.015, 0.96), V(s * 0.092, sf(0.092, 0.91) - 0.016, 0.91)]
+        F1 = [hp(s * 85, 40, 0.0115), hp(s * 90, 5, 0.017), V(s * 0.090, -0.005, 1.37), V(s * 0.098, -0.012, 1.32),
+              V(s * 0.118, -0.055, 1.27), V(s * 0.136, sf(0.136, 1.19) - 0.012, 1.19), V(s * 0.138, sf(0.138, 1.11) - 0.013, 1.11),
+              V(s * 0.140, sf(0.140, 1.03) - 0.014, 1.03), V(s * 0.141, sf(0.141, 0.97) - 0.015, 0.97), V(s * 0.141, sf(0.141, 0.925) - 0.016, 0.925)]
+        F2 = [hp(s * 105, 45, 0.010), hp(s * 105, 5, 0.016), V(s * 0.094, 0.025, 1.36), V(s * 0.108, 0.020, 1.31),
+              V(s * 0.140, -0.040, 1.265), V(s * 0.162, sf(0.162, 1.19) - 0.012, 1.19), V(s * 0.170, sf(0.170, 1.11) - 0.013, 1.11),
+              V(s * 0.176, sf(0.176, 1.04) - 0.014, 1.04), V(s * 0.178, sf(0.178, 0.99) - 0.015, 0.99), V(s * 0.178, sf(0.178, 0.945) - 0.016, 0.945)]
+        keys = [F0, F1, F2] if s > 0 else [F2, F1, F0]
+        hair_sheet(M, 'hair_front', keys, 18, 38, (0.02, 0.34) if s > 0 else (0.16, 0.48), FRONT, True)
+        hair_sheet(M, 'hair_front', keys, 18, 38, (0.30, 0.48) if s > 0 else (0.02, 0.20), FRONT, True, inner=True)
 
 
 def build_body(M):
@@ -929,14 +1277,19 @@ def build_arm(M, s, sfx):
     skin = M['skin']
     S, d = J['upper_arm' + sfx][0], ARM_DIR[sfx]
     n_palm = PALM_REST[sfx]
-    prof = [(0.015, 0.040, 0.038), (0.04, 0.045, 0.043), (0.08, 0.043, 0.042), (0.17, 0.039, 0.038),
-            (0.255, 0.034, 0.033), (0.285, 0.035, 0.033), (0.33, 0.038, 0.036), (0.42, 0.032, 0.030),
-            (0.49, 0.027, 0.022), (0.505, 0.026, 0.020), (0.52, 0.026, 0.018)]
-    t = np.array(prof)
+    t = np.array(ARM_PROF)
     st = []
-    for u in np.linspace(0.015, 0.52, 32):
+    nst = 28
+    for u in np.linspace(ARM_L0, ARM_L1, nst):
         st.append((S + d * u, float(np.interp(u, t[:, 0], t[:, 1])), float(np.interp(u, t[:, 0], t[:, 2]))))
-    ob = tube('arm', st, ref=V(0, -1, 0), n=22, mat=skin)
+    ob = tube('arm', st, ref=V(0, -1, 0), n=20, mat=M['arms'])
+    # UVs into this arm's half of the tattoo atlas: u around (from the front), v shoulder (1) -> wrist (0)
+    lo = 0.0 if s > 0 else 0.5
+    uvl = ob.data.uv_layers.active.data
+    for poly in ob.data.polygons:
+        for li in poly.loop_indices:
+            uu, vv = uvl[li].uv
+            uvl[li].uv = (lo + 0.5 * uu, 1 - vv)
     part(ob, ('near', ['shoulder' + sfx, 'upper_arm' + sfx, 'forearm' + sfx, 'hand' + sfx], {'shoulder' + sfx: 0.4}))
     # hand: palm, four fingers, thumb (rigid on the hand bone)
     W = J['hand' + sfx][0]
@@ -974,11 +1327,11 @@ def build_arm(M, s, sfx):
 
 def build_outfit(M):
     # oversized shirt (front print via planar UVs, gentle folds towards the hem)
-    zs = list(np.linspace(0.665, 1.20, 22)) + [1.215, 1.23, 1.245, 1.256, 1.266, 1.274, 1.280]
+    zs = list(np.linspace(0.642, 1.20, 22)) + [1.215, 1.23, 1.245, 1.256, 1.266, 1.274, 1.280]
     rings = []
     for z in zs:
         hd, hw, yo = shirt_dims(z)
-        amp = 0.004 + 0.010 * sstep(0.95, 0.68, z)
+        amp = 0.004 + 0.012 * sstep(0.95, 0.66, z)
 
         def folds(a, x, y, amp=amp):
             m = 1 + amp * (0.6 * sin(5 * a + 0.7) + 0.4 * sin(9 * a + 2.1)) / max(0.15, (abs(x) + abs(y)) * 5)
@@ -1040,7 +1393,7 @@ def build_outfit(M):
         ob = tube('shoe', upper, ref=V(0, 0, 1), n=26, mat=M['shoe'])
         part(ob, ('rigid', 'foot' + sfx))
     # pastel bead bracelet on her right wrist (+ a little pink flower)
-    cols = [0xf7a8c8, 0xa8e6cf, 0xc9b6f0, 0xfbe7a1, 0xa8d8f0, 0xffc8a8, 0xfafafa, 0xff7eb6]
+    cols = BEAD_COLS
     sfx = '_R'
     W, d, n_palm = J['hand' + sfx][0], ARM_DIR[sfx], PALM_REST[sfx]
     c = W - d * 0.014
@@ -1064,6 +1417,18 @@ def build_outfit(M):
         a = 2 * pi * i / 5
         bead(top + (wy * cos(a) + d * sin(a)) * 0.0058 - n_palm * 0.002, 0.0042, 7)
     bead(top - n_palm * 0.003, 0.003, 3)
+    # her left wrist: a grey braided bracelet with a few rust-red beads (two twisted strands)
+    sfx = '_L'
+    W, d, n_palm = J['hand' + sfx][0], ARM_DIR[sfx], PALM_REST[sfx]
+    c = W - d * 0.016
+    nb = 22
+    for strand in (0, 1):
+        for i in range(nb):
+            a = 2 * pi * (i + 0.5 * strand) / nb
+            p = c + wy * cos(a) * 0.0310 + n_palm * sin(a) * 0.0250 + d * 0.0032 * sin(a * 5 + pi * strand)
+            ci = 10 if (i % 7 == 3 and strand == 0) else (8 if (i + strand) % 2 else 9)
+            bead(p, 0.0036, ci)
+    # grey bracelet beads live in the same palette (indices 8-10)
 
 
 # ============================================================================================ weights
@@ -1376,34 +1741,38 @@ def bake_actions(rig, scale):
 
 
 # ============================================================================================ build
+def clear_scene():
+    """Inside an open Blender: empty the current file instead of resetting the whole UI."""
+    if bpy.app.background:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        return
+    if bpy.context.object and bpy.context.object.mode != 'OBJECT':
+        bpy.ops.object.mode_set(mode='OBJECT')
+    for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.images,
+                 bpy.data.actions, bpy.data.lights, bpy.data.cameras, bpy.data.worlds):
+        for item in list(coll):
+            coll.remove(item)
+    PARTS.clear()
+
+
 def build():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    clear_scene()
     sc = bpy.context.scene
     sc.render.fps = FPS
     M = {
-        'skin': material('skin', SKIN, 0.55),
-        'face': material('face', None, 0.5, image=tex_face_placeholder()),
-        'legs': material('legs', None, 0.55, image=tex_legs()),
-        'eyewhite': material('eye_white', 0xe9e3dd, 0.15),
-        'iris': material('iris', None, 0.15, image=tex_iris()),
-        'lips': material('lips', LIPS, 0.42),
-        'hair': material('hair', HAIR, 0.5, spec=0.3),
-        'shirt': material('shirt', None, 0.9, image=tex_shirt()),
-        'shorts': material('shorts', 0x141317, 0.8),
-        'socks': material('socks', 0xf2f2ef, 0.9),
-        'shoe': material('shoes', 0x0d0d10, 0.3),
+        'skin': material('skin', SKIN, 0.7),
+        'face': material('face', None, 0.62, image=tex_face(), spec=0.35),
+        'legs': material('legs', None, 0.7, image=tex_legs()),
+        'arms': material('arms', None, 0.7, image=tex_arms()),
+        'hair': material('hair', None, 0.5, image=tex_hair(), spec=0.35, clip=True),
+        'shirt': material('shirt', None, 0.95, image=tex_shirt(), spec=0.15),
+        'shorts': material('shorts', 0x141317, 0.85),
+        'socks': material('socks', 0xf0f0ec, 0.95, spec=0.1),
+        'shoe': material('shoes', 0x0d0d10, 0.35, spec=0.5),
         'sole': material('soles', 0x17171a, 0.8),
-        'beads': material('beads', None, 0.25, image=tex_palette([0xf7a8c8, 0xa8e6cf, 0xc9b6f0, 0xfbe7a1, 0xa8d8f0, 0xffc8a8, 0xfafafa, 0xff7eb6])),
+        'beads': material('beads', None, 0.3, image=tex_palette(BEAD_COLS), spec=0.5),
     }
     hit = build_head(M)
-    build_eyes(M, hit)
-    # the face texture needs the eye positions (eyeliner follows the lid line)
-    face_img = tex_face()
-    tex_node = next(n for n in M['face'].node_tree.nodes if n.type == 'TEX_IMAGE')
-    old = tex_node.image
-    tex_node.image = face_img
-    bpy.data.images.remove(old)
-    build_lips(M, hit)
     build_hair(M, hit)
     # sit the head a little lower on the neck (hair that rests on the shoulders stays put)
     for ob, _ in PARTS:
