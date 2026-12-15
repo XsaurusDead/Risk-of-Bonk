@@ -48,6 +48,7 @@ jobs:
           # the co-op story game lives in /duo/ (same cache busting for its code)
           cp -r duo _site/duo
           rm -f _site/duo/story-test.html
+          node duo/tools/voice-manifest.mjs && cp duo/voice/manifest.json _site/duo/voice/
           mv _site/duo/js _site/duo/js-$V
           sed -i "s#\"js/#\"js-$V/#g" _site/duo/index.html
           grep -n "js-$V/main.js" _site/duo/index.html

@@ -11,6 +11,8 @@ import { Cutscene } from './story/cutscene.js';
 import { QTE } from './story/qte.js';
 import { buildKlopsi, CompanionFollower } from './story/companions.js';
 import { BANTER, pick } from './banter.js';
+import { LINES } from './story/lines.js';
+import { Voice, expandLines } from './story/voice.js';
 
 const SEND_HZ = 12;
 const OTHER = { nico: 'eileen', eileen: 'nico' };
@@ -69,6 +71,7 @@ export class Game {
       if (f.startsWith('col:')) {
         const c = this.level.collectibles.find((x) => 'col:' + x.id === f);
         this.toast(`📷 ${c?.title || 'Memory found'}`);
+        if (!fromNet && Math.random() < 0.6) this.barkShared(pick(BANTER.photo));
         this.opts.onCollect?.(f);
       }
     });
@@ -148,7 +151,8 @@ export class Game {
     return {
       onStart: (fn) => g.startHooks.push(fn),
       onUpdate: (fn) => g.updateHooks.push(fn),
-      bark: (sp, text) => g.bark(sp, text),
+      /** bark('line_id') — or bark(speaker, 'free text') for quick tests. */
+      bark: (a, b) => g.bark(a, b),
       hint: (text) => g.hint(text),
       toast: (text) => g.toast(text),
       /** Play a cutscene once (both screens: whoever reaches it first sets its flag). */
@@ -202,7 +206,7 @@ export class Game {
       for (const f of list) this.level.setFlag(f, true);
       this.syncing = false;
     });
-    on('bark', (d) => this.dialogue.bark(d.s, d.x, this.screenPosFn(d.s)));
+    on('bark', (d) => (Array.isArray(d) ? this.barkSeq(d) : this.bark(d)));
     on('skip', (d) => {
       if (this.cutscene.active && d === this.curCut) this.cutscene.skip();
     });
@@ -335,13 +339,13 @@ export class Game {
     for (const e of p.events) {
       if (e === 'bonk') {
         const hit = this.level.bonk(p.front(0.85));
-        if (!hit && Math.random() < 0.15) this.barkShared('nico', pick(BANTER.bonkMiss));
+        if (!hit && Math.random() < 0.15) this.barkShared(pick(BANTER.bonkMiss));
       } else if (e === 'landOnPartner') {
-        this.barkShared(p.who, pick(BANTER.landOn[p.who]));
+        this.barkShared(pick(BANTER.landOn[p.who]));
       } else if (e === 'boost') {
-        if (Math.random() < 0.5) this.barkShared('eileen', pick(BANTER.boost));
+        if (Math.random() < 0.5) this.barkShared(pick(BANTER.boost));
       } else if (e === 'fell') {
-        if (Math.random() < 0.5) this.barkShared(OTHER[p.who], pick(BANTER.fell[OTHER[p.who]]));
+        if (Math.random() < 0.5) this.barkShared(pick(BANTER.fell[OTHER[p.who]]));
       }
     }
   }
@@ -386,14 +390,28 @@ export class Game {
       return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight, visible };
     };
   }
-  bark(sp, text) {
+  /** A short floating line: bark('line_id') (with its recording, if there is one) or bark(speaker, text). */
+  bark(idOrSpeaker, text) {
+    let sp = idOrSpeaker;
+    if (text === undefined) {
+      const l = LINES[idOrSpeaker];
+      if (!l) return;
+      sp = l.s;
+      text = l.t;
+      Voice.play(idOrSpeaker);
+    }
     this.dialogue.bark(sp, text, this.screenPosFn(sp));
   }
+  /** Several barks one after another (a tiny exchange). */
+  barkSeq(ids) {
+    ids.forEach((id, i) => setTimeout(() => this.running && this.bark(id), i * 2700));
+  }
   /** A bark only this screen noticed: show it on both. */
-  barkShared(sp, text) {
-    if (!text) return;
-    this.bark(sp, text);
-    Net.send('bark', { s: sp, x: text });
+  barkShared(id) {
+    if (!id) return;
+    if (Array.isArray(id)) this.barkSeq(id);
+    else this.bark(id);
+    Net.send('bark', id);
   }
 
   async playCutscene(flag, steps, actors = {}) {
@@ -403,7 +421,8 @@ export class Game {
     Object.assign(this.cutscene.actors, actors);
     this.curCut = flag;
     Input.setPointerLock(false);
-    await this.cutscene.play(steps);
+    await Voice.ready;
+    await this.cutscene.play(expandLines(steps));
     Input.setPointerLock(true);
     // land the camera behind the player again
     this.camYaw = this.local.yaw + Math.PI;
@@ -450,6 +469,7 @@ export class Game {
     if (r.mine && r.theirs) {
       this.setFrozen(false);
       this.level.setFlag(flag + ':done');
+      if (this.solo || Net.isHost) this.barkShared(pick(BANTER.qteWin));
       q.onSuccess?.();
     } else {
       this.toast(r.mine ? `${NAMES[OTHER[this.me]]} slipped — again!` : 'Again!', 1.6);
@@ -480,7 +500,7 @@ export class Game {
       // only the host decides, so both screens show the same line
       if (this.solo || Net.isHost) {
         const who = Math.random() < 0.5 ? 'nico' : 'eileen';
-        this.barkShared(who, pick(BANTER.reunite[who]));
+        this.barkShared(pick(BANTER.reunite[who]));
       }
     }
     const still = this.players.nico.speed < 0.2 && this.players.eileen.speed < 0.2 && !this.dialogue.busy;
@@ -488,8 +508,7 @@ export class Game {
     if (this.idleT > 28) {
       this.idleT = -30;
       if (this.solo || Net.isHost) {
-        const line = pick(BANTER.idle);
-        this.barkShared(line[0], line[1]);
+        this.barkShared(pick(BANTER.idle));
       }
     }
   }

@@ -1,33 +1,22 @@
-// Ambient lines the two say to each other while playing. Placeholders for now: the real inside jokes
-// and phrases come from Nico later. Each list is picked from at random.
+// Ambient lines the two say to each other while playing, as line ids (texts and recordings in
+// story/lines.js). Placeholders until the real inside jokes arrive.
 
 export const pick = (list) => (list && list.length ? list[Math.floor(Math.random() * list.length)] : null);
 
 export const BANTER = {
   // someone lands on the other's head
-  landOn: {
-    nico: ['Comfy up here.', "Don't move, I'm a hat now.", 'Hi. I live here now.'],
-    eileen: ['Finally, the view tall people get.', 'Hold still, ladder.', 'Hello down there!'],
-  },
+  landOn: { nico: ['b_land_n_01', 'b_land_n_02'], eileen: ['b_land_e_01', 'b_land_e_02', 'b_land_e_03'] },
   // Eileen launched off Nico's head
-  boost: ['Wheee!', 'Thanks for the lift!', 'Best ladder ever.'],
+  boost: ['b_boost_01', 'b_boost_02', 'b_boost_03'],
   // the other one fell (said by the one still standing)
-  fell: {
-    nico: ['Eileen?! …okay, she respawned. All good.', "That wasn't me. I didn't touch anything this time."],
-    eileen: ['Nico. The floor. Remember the floor.', "Did you just… walk off? Of course you did."],
-  },
+  fell: { nico: ['b_fell_n_01', 'b_fell_n_02'], eileen: ['b_fell_e_01', 'b_fell_e_02'] },
   // you find each other again after splitting up
-  reunite: {
-    nico: ['There you are!', 'Missed you. That was like a whole minute.', 'Found you!'],
-    eileen: ['There you are. Did you break anything?', 'Hi, you.', 'Took you long enough.'],
-  },
-  // both standing around for a while: [speaker, line]
-  idle: [
-    ['klopsi', 'Are we… waiting for something? Is there a snack break? I vote snack break.'],
-    ['nanami', '…'],
-    ['eileen', 'Klopsi, did you really eat the WHOLE reel?'],
-    ['nico', 'I could stand here forever. Nice view. And the scenery is okay too.'],
-  ],
+  reunite: { nico: ['b_reunite_n_01', 'b_reunite_n_02', 'b_reunite_n_03'], eileen: ['b_reunite_e_01', 'b_reunite_e_02', 'b_reunite_e_03'] },
+  // both standing around for a while (a little exchange: every id in the list is said in order)
+  idle: [['b_idle_k_01', 'b_idle_na_01'], ['b_idle_e_01'], ['b_idle_n_01', 'b_idle_e_02', 'b_idle_n_02']],
   // Nico bonks thin air
-  bonkMiss: ['Take that, air!', 'Practising.', 'That was on purpose.'],
+  bonkMiss: ['b_miss_01', 'b_miss_02', 'b_miss_03'],
+  photo: ['b_photo_e_01', 'b_photo_n_01'],
+  qteFail: ['b_qtefail_k_01'],
+  qteWin: ['b_qtewin_n_01', 'b_qtewin_e_01'],
 };

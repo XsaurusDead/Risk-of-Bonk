@@ -49,12 +49,12 @@ export function build(L, G) {
           { cam: { pos: [-0.4, 1.4, 5.2], look: [0, 1.0, 1.8], dur: 14, ease: 'sine' } },
           {
             steps: [
-              { say: ['klopsi', "Okay. Okay okay okay. Nobody panic. Especially not me."] },
-              { say: ['nico', 'Klopsi… where are we?'] },
-              { say: ['klopsi', "Inside the film reel. The one I may or may not have… eaten. A little. Mostly."] },
-              { say: ['nanami', '…all of it.'] },
-              { say: ['eileen', 'So how do we get out?'] },
-              { say: ['klopsi', "Easy! We find the pieces and stick them back together. This one's a practice reel. Try not to die. Or do, you just come back. It's a film."] },
+              { line: 'pro_k_08' },
+              { line: 'pro_n_13' },
+              { line: 'pro_k_09' },
+              { line: 'pro_na_03' },
+              { line: 'pro_e_13' },
+              { line: 'rt_k_01' },
             ],
           },
         ],
@@ -62,7 +62,7 @@ export function build(L, G) {
     ]);
     G.hint('Both plates must be pressed at the same time to open the gate.');
   });
-  L.onFlag('door:gate1', (net) => G.bark('klopsi', 'Teamwork! I taught you that.'));
+  L.onFlag('door:gate1', (net) => G.bark('rt_k_02'));
 
   // ------------------------------------------------------------------ B: cracked wall
   L.block([-9, -2, -30], [9, 0, -14], { color: C.ground });
@@ -70,9 +70,12 @@ export function build(L, G) {
   L.block([3, 0, -30], [9, 3.5, -14], { color: C.stone });
   L.breakable('wall1', [-3, 0, -22.5], [3, 3.5, -21.5]);
   L.trigger([-3, 0, -21], [3, 4, -16], 'any', () => {
-    if (!L.has('brk:wall1')) G.bark('klopsi', "Cracked wall. Nico — you break everything anyway. Hit it! (Bonk)");
+    if (!L.has('brk:wall1')) {
+      G.bark('rt_k_03');
+      G.hint('Nico: Bonk (Q / right mouse / Bonk button) breaks cracked things.');
+    }
   });
-  L.onFlag('brk:wall1', () => G.bark('eileen', 'That is the first time your clumsiness helped.'));
+  L.onFlag('brk:wall1', () => G.bark('rt_e_01'));
   // a crate with a photo inside: only a Bonk gets it out
   L.breakable('crate1', [1.3, 0, -27.4], [2.9, 1.3, -25.8], { color: C.wood });
   L.collectible('photo1', [2.1, 0.6, -26.6], 'Practice photo #1', { requires: 'brk:crate1' });
@@ -83,7 +86,10 @@ export function build(L, G) {
   L.hidden('side1', [5, 0.6, -37], [7, 1, -34], { range: 13 }); // an off-path secret
   L.collectible('photo2', [6, 1.6, -35.5], 'Practice photo #2');
   L.trigger([-6, -1, -30], [6, 4, -27], 'any', () => {
-    if (!L.has('cp:bridge')) G.bark('klopsi', "There's no bridge. …Is there? Eileen, you always notice the stuff Nico walks past. Hold Notice!");
+    if (!L.has('cp:bridge')) {
+      G.bark('rt_k_04');
+      G.hint('Eileen: hold Notice (Q / right mouse / Notice button) to reveal hidden things around you.');
+    }
   });
 
   // ------------------------------------------------------------------ D: low tunnel
@@ -96,9 +102,9 @@ export function build(L, G) {
   L.block([-1.6, 3.2, -49], [1.6, 4.5, -47], { color: C.stone });
   L.door('gate2', [-1.6, 0, -48.6], [1.6, 3.2, -47.4], () => L.has('lever:tunnel'));
   L.lever('tunnel', [6.8, 0, -51.5], { label: 'Pull' });
-  L.trigger([3, 0, -47], [6.5, 2, -44], 'nico', () => G.bark('nico', "…I'm exactly fifteen centimetres too cool for this tunnel."), { once: false });
-  L.trigger([3, 0, -47], [6.5, 2, -44], 'eileen', () => G.bark('eileen', 'Finally, being short pays off.'));
-  L.onFlag('lever:tunnel', () => G.bark('klopsi', 'Gate open! Tall people, proceed.'));
+  L.trigger([3, 0, -47], [6.5, 2, -44], 'nico', () => G.bark('rt_n_01'), { once: false });
+  L.trigger([3, 0, -47], [6.5, 2, -44], 'eileen', () => G.bark('rt_e_02'));
+  L.onFlag('lever:tunnel', () => G.bark('rt_k_05'));
 
   // ------------------------------------------------------------------ E: high ledge
   // the ledge top is at 4.4 m: too high for a double jump, easy from Nico's head
@@ -120,9 +126,12 @@ export function build(L, G) {
     lift.mesh.position.set(0, liftY - 0.15, -56.7);
   });
   L.trigger([-9, 0, -58], [9, 3, -52], 'any', () => {
-    if (!L.has('lever:stairs')) G.bark('klopsi', "Too high! Eileen — climb on Nico's head and jump. He's basically a ladder with opinions.");
+    if (!L.has('lever:stairs')) {
+      G.bark('rt_k_06');
+      G.hint("Eileen: stand on Nico's head and jump for a big boost.");
+    }
   });
-  L.onFlag('lever:stairs', () => G.bark('eileen', "Lift's on, Nico. Hop on."));
+  L.onFlag('lever:stairs', () => G.bark('rt_e_03'));
   L.block([-3, 4.0, -66], [3, 4.4, -60], { color: C.stone }); // the ledge's walkway
 
   // ------------------------------------------------------------------ F: moving platforms + seeds
@@ -157,7 +166,7 @@ export function build(L, G) {
       return box;
     });
   }
-  L.trigger([-4, 4, -88], [4, 7, -86], 'any', () => G.bark('klopsi', 'Ah. My snacks. I may have… dropped a few. Dodge!'));
+  L.trigger([-4, 4, -88], [4, 7, -86], 'any', () => G.bark('rt_k_07'));
 
   // ------------------------------------------------------------------ G: the reel fragment + QTE
   L.block([-7, 0, -112], [7, 4.4, -100], { color: C.ground });
@@ -186,7 +195,7 @@ export function build(L, G) {
       L.setFlag('reel:test');
     });
   }, { once: false });
-  L.trigger([-6, 4, -104], [6, 7, -100], 'any', () => G.bark('klopsi', "That's it! A piece of the reel. It's heavy — you'll need to lift it together."));
+  L.trigger([-6, 4, -104], [6, 7, -100], 'any', () => G.bark('rt_k_08'));
 
   L.onFlag('reel:test', async () => {
     reel.position.y = 4.4 + 1.6;
@@ -197,10 +206,10 @@ export function build(L, G) {
           { cam: { orbit: 'reel', radius: 6, height: 1.8, angleFrom: 0, angleTo: 80, dur: 12 } },
           {
             steps: [
-              { say: ['klopsi', 'You did it! One piece back. Only… a whole life to go.'] },
-              { say: ['nico', 'A whole life, huh.'] },
-              { say: ['eileen', 'Good thing we have time.'] },
-              { say: ['nanami', '…cute.'] },
+              { line: 'rt_k_09' },
+              { line: 'rt_n_02' },
+              { line: 'rt_e_04' },
+              { line: 'rt_na_01' },
             ],
           },
         ],
