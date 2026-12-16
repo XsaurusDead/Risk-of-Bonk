@@ -1,2 +1,69 @@
-// Lines for the 'pc' chapter. Ids start with 'pc_' (see ../lines.js for the format).
-export const LINES = {};
+// Lines for the 'pc' chapter ("Player Two" — a memory of their gaming nights). Ids start with 'pc_'.
+// s = speaker, t = English text, d = German direction for the voice actor.
+export const LINES = {
+  // ---------------------------------------------------------------- intro (desk B, the mousepad)
+  pc_k_01: { s: 'klopsi', t: 'Ooh, I know this place. The battle station. The snack zone. The place where nobody sleeps.', d: 'ehrfürchtig, flüsternd' },
+  pc_e_01: { s: 'eileen', t: 'Our gaming nights. You always said "one more round".', d: 'erinnernd, lächelnd' },
+  pc_n_01: { s: 'nico', t: "And it was always one more round. Just… several times.", d: 'verteidigend, grinsend' },
+  pc_e_02: { s: 'eileen', t: 'It was four in the morning. Every time.', d: 'trocken' },
+  pc_n_02: { s: 'nico', t: 'You were winning! I had to stay for the rematch. It is the law.', d: 'empört' },
+  pc_k_02: { s: 'klopsi', t: "The reel piece is inside the PC. Somewhere between the RGB and the cables. We'll need to get in there.", d: 'wichtig' },
+  pc_na_01: { s: 'nanami', t: '…press start.', d: 'trocken, ungeduldig' },
+  // desk B: mouse, can, chip bag, USB
+  pc_k_03: { s: 'klopsi', t: "The USB stick! It's in the chip bag on that can. Up the mouse, across the scroll wheel — it spins, so hop fast.", d: 'zeigt aufgeregt' },
+  pc_n_03: { s: 'nico', t: 'Who puts a USB stick in a bag of chips?', d: 'verwirrt' },
+  pc_e_03: { s: 'eileen', t: "You. You said it was 'safe from dust'.", d: 'trocken, wissend' },
+  pc_n_04: { s: 'nico', t: 'Crunchy. And it has our save file on it. Got it!', d: 'stolz, kauend' },
+  pc_k_04: { s: 'klopsi', t: 'Glitch bugs! Escaped from the PC. Stomp them, bonk them, just do not let them touch you.', d: 'warnend' },
+  pc_e_04: { s: 'eileen', t: "There's a photo on the chip mountain in the bowl. Give me a lift?", d: 'neugierig' },
+  // the headphones bridge
+  pc_k_05: { s: 'klopsi', t: "The cable gap! Don't look down. The floor is a whole other zip code. Walk the headphones!", d: 'nervös' },
+  pc_n_05: { s: 'nico', t: 'These are my good headphones. Try not to step on the… okay, step on them.', d: 'resigniert' },
+  // ---------------------------------------------------------------- desk A: keyboard
+  pc_k_06: { s: 'klopsi', t: "The PC is asleep. Classic wake-up: Control, Alt, Delete. But two keys fell off! Push the loose ones into the holes.", d: 'erklärend' },
+  pc_n_06: { s: 'nico', t: 'They fell off because someone rage-quit.', d: 'schaut Eileen an' },
+  pc_e_05: { s: 'eileen', t: 'You lost to me eleven times in a row. You rage-quit.', d: 'süffisant' },
+  pc_na_02: { s: 'nanami', t: 'Column two. Then push west.', d: 'ruhig, entscheidender Tipp' },
+  pc_k_07: { s: 'klopsi', t: 'Stuck? Stand on Escape. Escape fixes everything. Mostly.', d: 'weise' },
+  pc_k_08: { s: 'klopsi', t: 'Now somebody stand on Delete!', d: 'aufgeregt' },
+  pc_k_09: { s: 'klopsi', t: "It's awake! It wants a password. Check the sticky note on the monitor.", d: 'schnell' },
+  pc_e_06: { s: 'eileen', t: '"PW equals my favourite…" and the rest is in tiny letters. Hamster. With a heart.', d: 'liest, gerührt-amüsiert' },
+  pc_k_10: { s: 'klopsi', t: "It's ME. The password is ME. K, L, O, P, S, I. Jump on the keys in that order. I am honoured. Deeply.", d: 'überwältigt, stolz' },
+  pc_n_07: { s: 'nico', t: 'Every password I have is Klopsi. Do not tell anyone.', d: 'flüsternd, ertappt' },
+  pc_e_07: { s: 'eileen', t: 'Everyone knows, Nico.', d: 'trocken' },
+  pc_k_11: { s: 'klopsi', t: 'Welcome, Player Two! Now plug the USB stick into the hub and hold on to something.', d: 'feierlich, dann hektisch' },
+  // download
+  pc_n_08: { s: 'nico', t: 'Wait. Why are we glowing? Why am I pixelated?', d: 'panisch' },
+  pc_e_08: { s: 'eileen', t: "We're being downloaded. Hold my hand!", d: 'ruft, dann lachend' },
+  // ---------------------------------------------------------------- inside the PC
+  pc_k_12: { s: 'klopsi', t: 'Motherboard City. Population: us, some capacitors, and the bugs. Look at those RAM towers!', d: 'staunend' },
+  pc_e_09: { s: 'eileen', t: "It's beautiful in here. Like a city at night.", d: 'leise, beeindruckt' },
+  pc_n_09: { s: 'nico', t: 'Our city. We built this PC together, remember? You did the cables. I did the… screwing it up.', d: 'warm, lacht über sich selbst' },
+  pc_e_10: { s: 'eileen', t: 'You put the RAM in backwards. Twice.', d: 'liebevoll' },
+  pc_k_13: { s: 'klopsi', t: "Climb the RAM. The top one has a cable you can slide down. Wheee!", d: 'aufgeregt' },
+  pc_e_11: { s: 'eileen', t: "These chips have numbers on them. A four here… and a seven over there.", d: 'konzentriert, bemerkt etwas' },
+  pc_na_03: { s: 'nanami', t: 'Remember them.', d: 'knapp' },
+  pc_k_14: { s: 'klopsi', t: 'The graphics card fans blow upwards! Ride the air up to the big cable.', d: 'zeigt' },
+  pc_n_10: { s: 'nico', t: 'Two hundred frames per second of pure wind!', d: 'begeistert, im Wind' },
+  pc_k_15: { s: 'klopsi', t: 'The power supply. Very hot, very sparky. The light bridges only last a few seconds — one holds the button, the other runs!', d: 'ernst, schnell' },
+  pc_e_12: { s: 'eileen', t: "I'll hold it. Go!", d: 'entschlossen' },
+  pc_n_11: { s: 'nico', t: "Your turn! I've got the button. Run, run, run!", d: 'anfeuernd' },
+  pc_k_16: { s: 'klopsi', t: "That's the antivirus switch! Flip it and the virus loses its shield.", d: 'aufgeregt' },
+  pc_k_17: { s: 'klopsi', t: 'A virus! Guarding the BIOS. It has a shield, nothing gets through. Find a way to drop it.', d: 'panisch' },
+  pc_n_12: { s: 'nico', t: 'Shield is down. Hello, virus. Meet my elbow.', d: 'cool, dann angriffslustig' },
+  pc_k_18: { s: 'klopsi', t: 'The BIOS wants a code. A date and a number. Think: the desk clock, and those chip numbers.', d: 'grübelnd' },
+  pc_e_13: { s: 'eileen', t: "The clock said Saturday, thirteen-twelve. And the chips: four, seven.", d: 'denkt laut' },
+  pc_na_04: { s: 'nanami', t: 'One three one two four seven.', d: 'völlig ruhig, hat es sofort' },
+  pc_k_19: { s: 'klopsi', t: "Boot menu! Game Night dot E X E. Both of you, stand in front of the screen and we'll load the last level!", d: 'feierlich' },
+  // ---------------------------------------------------------------- finale on the controller
+  pc_k_20: { s: 'klopsi', t: "Final boss! Nico on A, Eileen on B — press together, like old times!", d: 'laut, Ansager' },
+  pc_e_14: { s: 'eileen', t: 'Ready, Player One?', d: 'neckend, kampfbereit' },
+  pc_n_13: { s: 'nico', t: 'Always, Player Two.', d: 'weich, grinsend' },
+  // outro
+  pc_k_21: { s: 'klopsi', t: "GG! A reel piece, straight out of the high score table.", d: 'jubelnd' },
+  pc_n_14: { s: 'nico', t: "You know why I liked those nights? Not the games. You, laughing at me at four in the morning.", d: 'ehrlich, leise' },
+  pc_e_15: { s: 'eileen', t: "I wasn't laughing at you. Okay, a bit. Mostly with you.", d: 'lacht, dann weich' },
+  pc_n_15: { s: 'nico', t: 'Rematch tonight?', d: 'hoffnungsvoll' },
+  pc_e_16: { s: 'eileen', t: 'Always. Player One.', d: 'warm, verspielt' },
+  pc_na_05: { s: 'nanami', t: '…GG.', d: 'trocken, leicht gerührt' },
+};

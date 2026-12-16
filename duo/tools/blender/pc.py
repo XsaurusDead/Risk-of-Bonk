@@ -284,17 +284,17 @@ def desk_b():
 
     can((78, 0.4, 6), CAN_A)
     can((90, 0, -18), CAN_B, ylab='HEX')
-    can((70, 0, -20), CAN_A, standing=False)
+    can((64, 0.4, 3.0), CAN_A, standing=False)
     # dented can tab clutter, crumbs, a sticky note with a heart
     for k in range(14):
         K.sphere(0.3, (R.uniform(55, 95), 0.45, R.uniform(0, 26)), CHIP, seg=6, scale=(1, 0.4, 1))
     # chip bag (breakable) lying on the can: the USB stick is inside
     bag = []
-    bag.append(K.box((4.0, 1.6, 3.0), (70, 5.2 + 0.8, -20), M('chipbag', 0xd02a3a, tex='plastic', tile=1, rough=0.3, clearcoat=0.6), bevel=0.6, col=None))
-    bag.append(K.box((4.2, 0.4, 0.4), (70, 5.2 + 0.8, -21.55), CHROME, bevel=0.1, col=None))
-    bag.append(label('CRUNCH', (70, 6.0, -18.45), 0.7, M('bag_txt', 0xffe060, rough=0.5), depth=0.03))
+    bag.append(K.box((3.4, 1.6, 2.6), (64, 5.6 + 0.8, 3.0), M('chipbag', 0xd02a3a, tex='plastic', tile=1, rough=0.3, clearcoat=0.6), bevel=0.6, col=None))
+    bag.append(K.box((3.6, 0.4, 0.4), (64, 5.6 + 0.8, 1.65), CHROME, bevel=0.1, col=None))
+    bag.append(label('CRUNCH', (64, 6.4, 4.32), 0.6, M('bag_txt', 0xffe060, rough=0.5), depth=0.03))
     K.join(bag, dyn='BRK_chips')
-    K.marker('usb', (70, 5.2, -20))
+    K.marker('usb', (64, 5.6, 3.0))
     # snack bowl full of chips (photo 1 is on the chip mountain)
     K.lathe([(0, 0), (4.0, 0), (6.6, 3.2), (7.4, 5.0), (7.0, 5.0), (6.2, 3.4), (3.8, 0.5), (0, 0.5)], (86, 0, 4), BOWL, seg=32, col=None)
     K.col_cyl((86, 0, 4), 7.0, 4.6)
@@ -318,16 +318,16 @@ def desk_b():
     plant((100, 0, -4), 2.6, 3.4, 7, 6)
     # the headphones: ear cups on both desks, the headband arching over the cable gap (the bridge)
     for (cx, side) in ((45, 1), (25, -1)):
-        K.cyl(4.2, 2.6, (cx, 0, 2), LEATHER, seg=24, col=None)
-        K.cyl(3.6, 0.3, (cx, 2.6, 2), FABRIC, seg=24, col=None)
+        K.cyl(4.2, 2.2, (cx, 0, 2), LEATHER, seg=24, col=None)
+        K.cyl(3.6, 0.3, (cx, 2.0, 2), FABRIC, seg=24, col=None)
         K.torus(4.0, 0.25, (cx, 1.4, 2), RGB_M, seg=24, seg2=4)
-        K.col_cyl((cx, 0, 2), 4.2, 2.6)
+        K.col_cyl((cx, 0, 2), 4.2, 2.2)
     arch = [(45 - 4.0 + 0.0, 2.6, 2.0)]
     pts = []
     for i in range(13):
         t = i / 12
         x = 41.0 - t * 12.0
-        y = 2.6 + math.sin(t * PI) * 7.0
+        y = 2.2 + math.sin(t * PI) * 7.0
         pts.append((x, y, 2.0))
     K.tube(pts, 1.0, BLACK, seg=8)
     K.tube([(p[0], p[1] + 0.95, p[2]) for p in pts], 0.25, RGB_M, seg=6)
@@ -336,11 +336,11 @@ def desk_b():
         a, b = pts[i], pts[i + 1]
         lo, hi = min(a[1], b[1]) + 1.0, max(a[1], b[1]) + 1.0
         if abs(a[1] - b[1]) < 0.15:
-            K.col_box((b[0], lo - 0.4, 1.2), (a[0], hi, 2.8))
+            K.col_box((b[0], lo - 1.0, 1.2), (a[0], hi - 0.4, 2.8))
         else:
-            K.col_ramp((b[0], lo - 0.6, 1.2), (a[0], hi, 2.8), axis='x', up=1 if a[1] > b[1] else -1)
-    K.marker('arch_b', (44, 2.6, 2))
-    K.marker('arch_a', (26, 2.6, 2))
+            K.col_ramp((b[0], lo - 1.0, 1.2), (a[0], hi - 0.4, 2.8), axis='x', up=1 if a[1] > b[1] else -1)
+    K.marker('arch_b', (44, 2.2, 2))
+    K.marker('arch_a', (26, 2.2, 2))
 
 
 # ====================================================================== desk A: keyboard, monitors, hub, tower, controller
@@ -355,8 +355,8 @@ ROWS = [
     'CTL WIN ALT SPC SPC SPC SPC SPC SPC SPC AGR FN CTL ← ↓ →',
 ]
 MISSING = {(5, 0), (5, 2)}            # Ctrl and Alt fell off: the two Sokoban targets
-LOOSE = {(3, 3): 'ctl', (1, 5): 'alt'}  # loose keycaps (crates) lying on top of these keys
-ARTISAN = {(2, 3), (4, 5), (2, 7), (4, 1)}  # tall artisan keycaps (walls for the Sokoban)
+LOOSE = {(3, 4): 'alt', (2, 6): 'ctl'}  # loose keycaps (crates) lying on top of these keys
+ARTISAN = {(3, 1), (4, 6), (2, 4), (1, 8)}  # tall artisan keycaps (walls for the Sokoban)
 LETTERS = {'K', 'L', 'O', 'P', 'S', 'I'}   # the password keys are dyn (they sink)
 
 
@@ -492,6 +492,7 @@ def monitors():
     for k in range(4):
         slab((-14 + R.uniform(-0.3, 0.3), k * 1.0, 22 + R.uniform(-0.3, 0.3)), (-6, k * 1.0 + 0.95, 28), [KEY_P, RED, BLACK, CAN_A][k], bevel=0.1)
     K.col_box((-14.3, 0, 21.7), (-5.7, 4.0, 28.3))
+    K.marker('photo2', (-10, 4.6, 25))
     # the PC tower (west end): black case, glass side, RGB fans glowing inside, front panel
     tx0, tx1, tz0, tz1, th = -72.0, -56.0, -30.0, 6.0, 36.0
     slab((tx0, 0, tz0), (tx1 - 0.6, th, tz1), M('case', 0x16161c, tex='metal', tile=4, rough=0.35, metal=0.6), col='box', bevel=0.8)
@@ -601,7 +602,7 @@ def interior():
     # --- RAM skyscrapers (east): four sticks of rising height; jump stick to stick
     ram_h = (8.0, 10.0, 12.0, 14.0)
     for i, h in enumerate(ram_h):
-        x = X0 + 24 + i * 6.0
+        x = X0 + 24 + i * 5.0
         z0, z1 = -24.0, 6.0
         # slot (black, with white latches)
         slab((x - 1.6, 0, z0 - 1.0), (x + 1.6, 1.6, z1 + 1.0), BLACK, col='box', bevel=0.2)
@@ -621,7 +622,7 @@ def interior():
     # the first step: a big capacitor bank beside stick 1
     slab((X0 + 16, 0, -6), (X0 + 20.5, 4.0, 2), CAP, col='box', bevel=0.4)
     slab((X0 + 16, 4.0, -6), (X0 + 20.5, 6.2, -2), CAP, col='box', bevel=0.4)
-    K.marker('ram_top', (X0 + 42, 14.5, -9))
+    K.marker('ram_top', (X0 + 39, 14.5, -9))
 
     # --- the CPU cooler (centre): heatpipes, a tall fin stack, a fan on its side, a brand plate on top
     ccx, ccz = X0 - 2, -6
@@ -649,7 +650,7 @@ def interior():
     fb.append(K.cyl(1.6, 0.8, (ccx, 16, ccz + 7.6), BLACK, axis='z', seg=16, col=None))
     fan = K.join(fb, dyn='COOLER_fan')
     K.origin_to(fan, (ccx, 16, ccz + 7.5))
-    K.marker('photo3', (ccx, 28.6, ccz - 3))
+    K.marker('photo3', (X0 - 50.5, 25.0, -4))
 
     # --- the GPU (west): lying on its back, three fans facing up = updrafts to the cable highway
     gx0, gx1, gz0, gz1 = X0 - 56, X0 - 24, -16, 8
@@ -680,24 +681,17 @@ def interior():
     K.marker('gpu_top', (gx1 - 4, 5.4, -4))
     K.marker('cp_gpu', (gx1 + 6, 0, -2))
 
-    # --- the cable highway: a fat braided 24-pin bundle, high above, from the GPU fans to the PSU
+    # --- the cable highway: a fat braided 24-pin bundle from a bracket beside fan 3 to the PSU lid
     hy = 24.0
-    pts = [(X0 - 40, hy, -4), (X0 - 40, hy, -20), (X0 - 34, hy, -34), (X0 - 20, hy - 2, -40)]
+    slab((X0 - 24, hy - 0.6, -8), (X0 - 16, hy + 0.9, 0), ALU, col='box', bevel=0.2)
+    label('24-PIN', (X0 - 20, hy + 0.92, -4), 1.0, RGB_C, upright=False, depth=0.03)
+    pts = [(X0 - 20, hy, -8), (X0 - 20, hy, -27), (X0 - 14, hy - 1.6, -30), (X0 + 2, 18.0, -30)]
     for k, off in enumerate((-1.2, 0, 1.2)):
         K.tube([(p[0] + off, p[1], p[2]) for p in pts], 0.9, [CABLE, CABLE_R, CABLE][k], seg=8)
-    for p in pts[:-1]:
-        pass
-    K.col_box((X0 - 42.4, hy - 0.4, -22), (X0 - 37.6, hy + 0.9, 2), cam=1)
-    K.col_box((X0 - 42.4, hy - 0.4, -36), (X0 - 31, hy + 0.9, -18))
-    K.col_box((X0 - 36, hy - 2.4, -42), (X0 - 18, hy + 0.9, -32))
-    # a landing platform above the GPU fans: a cable comb bracket, and the zipline down to the PSU
-    slab((X0 - 44, hy - 0.6, 0), (X0 - 36, hy + 0.9, 4), ALU, col='box', bevel=0.2)
-    K.marker('highway_end', (X0 - 22, hy - 1.1, -39))
-    K.marker('zip_start', (X0 - 22, hy - 1.1, -39))
-    K.marker('zip_end', (X0 + 2, 18.4, -40))
-    # zipline cable itself (SATA cable, red)
-    K.tube([(X0 - 22, hy + 1.0, -39.5), (X0 - 10, hy - 2.0, -40), (X0 + 2, 20.4, -40)], 0.18, CABLE_R, seg=6)
-
+    K.col_box((X0 - 22.4, hy - 0.4, -32), (X0 - 17.6, hy + 0.9, -7))
+    K.col_ramp((X0 - 17.6, 18.6, -32), (X0 + 2, hy + 0.9, -28), axis='x', up=-1)
+    K.marker('highway', (X0 - 20, hy + 0.9, -4))
+    K.marker('ram_zip_end', (X0 - 26, 5.4, -4))
     # --- the PSU (north): a box with a grille top; inside the core: timed light bridges over a spark pit
     px0, px1, pz0, pz1, ph = X0 - 6, X0 + 46, -60, -26, 18.0
     shell = M('psu_shell', 0x1e1e24, tex='diamond_plate', tile=3, rough=0.4, metal=0.7)
@@ -707,9 +701,10 @@ def interior():
     slab((px0, 0, pz0), (px0 + 1.2, ph, pz1), shell, col='box', bevel=0.3, shadow=False)
     slab((px1 - 1.2, 0, pz0), (px1, ph, pz1), shell, col='box', bevel=0.3, shadow=False)
     # the lid: grille panels with a hole above the entry, a big stopped fan as decoration
-    for (a, b) in ((px0, X0 - 1), (X0 + 5, px1)):
-        slab((a, ph, pz0), (b, ph + 0.6, pz1), PSU, col='box', bevel=0.2, shadow=False)
-    slab((X0 - 1, ph, pz0), (X0 + 5, ph + 0.6, -46), PSU, col='box', bevel=0.2, shadow=False)
+    for (mn, mx) in (((px0, ph, pz0), (X0 - 1, ph + 0.6, pz1)), ((X0 - 1, ph, pz0), (X0 + 5, ph + 0.6, -46)),
+                     ((X0 + 5, ph, pz0), (X0 + 37, ph + 0.6, pz1)), ((X0 + 43, ph, pz0), (px1, ph + 0.6, pz1)),
+                     ((X0 + 37, ph, pz0), (X0 + 43, ph + 0.6, -49)), ((X0 + 37, ph, -43), (X0 + 43, ph + 0.6, pz1))):
+        slab(mn, mx, PSU, col='box', bevel=0.2, shadow=False)
     K.torus(10, 0.5, (X0 + 26, ph + 0.7, -43), CHROME, seg=36, seg2=6)
     for k in range(6):
         K.box((19, 0.25, 0.4), (X0 + 26, ph + 0.75, -48 + k * 2), CHROME, bevel=0.05, col=None)
@@ -728,8 +723,17 @@ def interior():
     slab((X0 + 35, 2.0, -50), (px1 - 1.2, 8.0, -28), M('coil', 0x2a2a30), col='box', bevel=0.3)  # far ledge
     for (bx, bz) in ((X0 + 7, -42), (X0 + 22, -38), (X0 + 37, -40)):
         K.marker('psu_btn_%d' % int(bx - X0), (bx, 8.0, bz))
-    K.marker('bridge1', (X0 + 14, 8.0, -41))
-    K.marker('bridge2', (X0 + 30, 8.0, -41))
+    holo = M('holo', 0x80d8ff, emit=0x40b0ff, emit_strength=3.0, alpha=0.55, rough=0.1)
+    for (i, bx) in ((1, X0 + 14), (2, X0 + 30)):
+        bp = [K.slab((bx - 5.2, 7.7, -43), (bx + 5.2, 8.0, -39), holo, col=None, bevel=0.05)]
+        for zz in (-43.1, -38.9):
+            bp.append(K.box((10.4, 0.15, 0.15), (bx, 8.9, zz), RGB_C, bevel=0, col=None))
+            for k in range(6):
+                bp.append(K.box((0.1, 0.9, 0.1), (bx - 5 + k * 2, 8.45, zz), RGB_C, bevel=0, col=None))
+        for k in range(5):
+            bp.append(K.box((0.15, 0.05, 3.8), (bx - 4 + k * 2, 8.02, -41), RGB_C, bevel=0, col=None))
+        K.join(bp, dyn='BRIDGE%d' % i)
+        K.marker('bridge%d' % i, (bx, 8.0, -41))
     # tall capacitors and coils in the pit (the sparks jump between them)
     for (x, z) in ((X0 + 12, -52), (X0 + 16, -30), (X0 + 28, -54), (X0 + 31, -30)):
         K.lathe([(0, 0), (2.2, 0), (2.2, 12), (2.05, 12.5), (0, 12.5)], (x, 2.0, z), CAP, seg=18, col=None)
@@ -745,7 +749,6 @@ def interior():
     lp = [K.slab((X0 + 37.5, 7.6, -48.5), (X0 + 42.5, 8.0, -43.5), ALU, col=None, bevel=0.15),
           K.torus(2.2, 0.15, (X0 + 40, 8.05, -46), RGB_C, seg=24, seg2=4)]
     K.join(lp, dyn='PSU_lift')
-    slab((X0 + 37, ph, -49), (X0 + 43, ph + 0.6, -43), INK, bevel=0)   # hole edge look (lid is open there)
 
     # --- the BIOS chip (north-east): a chip building with a door, a terminal inside
     bx0, bx1, bz0, bz1 = X0 + 22, X0 + 46, -22, -8

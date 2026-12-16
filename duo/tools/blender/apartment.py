@@ -33,10 +33,10 @@ R = random.Random(42)
 
 # ====================================================================== budget: cheaper primitives
 _cyl, _sph, _tor, _lat, _box, _tube = K.cyl, K.sphere, K.torus, K.lathe, K.box, K.tube
-K.cyl = lambda *a, seg=16, **kw: _cyl(*a, seg=max(4, min(seg, 18)), **kw)
-K.sphere = lambda *a, seg=12, **kw: _sph(*a, seg=max(6, min(seg, 12)), **kw)
+K.cyl = lambda *a, seg=14, **kw: _cyl(*a, seg=max(4, min(seg, 14)), **kw)
+K.sphere = lambda *a, seg=10, **kw: _sph(*a, seg=max(6, min(seg, 10)), **kw)
 K.torus = lambda *a, seg=16, seg2=6, **kw: _tor(*a, seg=min(seg, 20), seg2=min(seg2, 6), **kw)
-K.lathe = lambda *a, seg=16, **kw: _lat(*a, seg=min(seg, 18), **kw)
+K.lathe = lambda *a, seg=14, **kw: _lat(*a, seg=min(seg, 16), **kw)
 K.box = lambda *a, segments=2, **kw: _box(*a, segments=min(segments, 2), **kw)
 K.tube = lambda *a, seg=8, **kw: _tube(*a, seg=min(seg, 8), **kw)
 
@@ -178,7 +178,7 @@ def label(s, pos, size, m=INK, yaw=0.0, depth=0.04, align='CENTER', upright=True
     cu.extrude = depth / 2
     cu.align_x = align
     cu.align_y = 'CENTER'
-    cu.resolution_u = 2
+    cu.resolution_u = 2 if size >= 0.9 else 1
     f = font()
     if f:
         cu.font = f
@@ -725,15 +725,32 @@ def hallway():
 
     # --- boots by the door: Nico's combat boots, Eileen's platform boots
     def boot(x, z, yaw, h, sole, m_up, m_sole, laces=True):
+        """A chunky boot: rounded toe cap, flared shaft (lathe), thick treaded sole, straps or laces."""
         o = []
-        L = 3.2
-        prof = [(-L / 2, 0), (L / 2 - 0.6, 0), (L / 2, 0.5), (L / 2 - 0.2, 1.3), (0.2, 1.6), (-0.4, h), (-L / 2 + 0.1, h), (-L / 2, 1.0)]
-        o.append(vshape([(px, py + sole) for px, py in prof], -0.75, 0.75, m_up, bevel=0.25))
-        o.append(vshape(rrect(L + 0.2, sole, 0.15, 3, 0, sole / 2), -0.85, 0.85, m_sole, bevel=0.05))
+        L = 3.4
+        # sole with tread grooves
+        o.append(vshape(rrect(L + 0.3, 1.8, 0.8, 4, 0.0, 0.0), 0, 0, m_sole, bevel=0.0) if False else None)
+        sl = K.extrude([(p, q) for (p, q) in rrect(L + 0.3, 1.9, 0.85, 5, 0.0, 0.0)], 0, sole, m_sole, bevel=0.12, col=None)
+        o.append(sl)
+        for k in range(5):
+            o.append(K.box((0.12, 0.1, 1.95), (-1.3 + k * 0.65, sole * 0.25, 0), m_up, bevel=0.0, col=None))
+        # foot: a squashed sphere toe + a block heel, both slightly inset from the sole
+        o.append(K.sphere(1.0, (0.75, sole + 0.55, 0), m_up, seg=12, scale=(1.05, 0.7, 0.85)))
+        o.append(K.box((2.0, 1.2, 1.6), (-0.55, sole + 0.6, 0), m_up, bevel=0.45, col=None))
+        # shaft: a slightly flared tube with a padded collar
+        o.append(K.lathe([(0.82, 0), (0.86, (h - sole) * 0.5), (0.95, h - sole - 0.3), (1.05, h - sole)], (-0.75, sole + 0.6, 0), m_up, seg=14, col=None, cap=False))
+        o.append(K.torus(1.0, 0.16, (-0.75, h + 0.55, 0), m_sole, seg=16, seg2=6))
         if laces:
             for k in range(5):
-                o.append(K.box((0.15, 0.06, 1.3), (0.3 - k * 0.35, sole + 1.6 + k * 0.45, 0), CHROME, bevel=0, col=None))
-        b = K.join(o)
+                o.append(K.box((0.12, 0.08, 1.2), (0.1 - k * 0.12, sole + 1.25 + k * 0.55, 0), CHROME, bevel=0, col=None, yaw=0))
+                o.append(K.sphere(0.09, (0.15 - k * 0.12, sole + 1.25 + k * 0.55, 0.62), CHROME, seg=6))
+                o.append(K.sphere(0.09, (0.15 - k * 0.12, sole + 1.25 + k * 0.55, -0.62), CHROME, seg=6))
+        else:  # buckled straps (platform boots)
+            for k in range(3):
+                yy = sole + 1.3 + k * 0.85
+                o.append(K.torus(0.92, 0.09, (-0.75, yy, 0), INK, seg=16, seg2=4))
+                o.append(K.box((0.12, 0.34, 0.38), (-0.75 + 0.92, yy, 0), CHROME, bevel=0.03, col=None))
+        b = K.join([q for q in o if q])
         b.rotation_euler = (0, 0, yaw)
         b.location = B((x, 0, z))
         K._apply(b)
@@ -757,8 +774,18 @@ def hallway():
     ob = bpy.context.object
     K.lathe([(0, 0), (1.6, 0), (1.8, 5.0), (1.9, 5.2), (0, 5.0)], (24, 0, 24.6), M('umbrella_stand', 0x5a1e2a, tex='concrete', tile=1, rough=0.6), seg=20, col=None)
     K.col_cyl((24, 0, 24.6), 1.8, 5.2)
-    K.tube([(24.3, 3, 24.8), (24.8, 9, 25.2), (24.6, 10.2, 25.8), (24.1, 10.4, 26)], 0.18, INK)
-    K.lathe([(0, 0), (0.9, 0), (0.12, 6.0), (0, 6.2)], (23.6, 3.5, 24.2), INK, seg=10, col=None)
+    umb = []
+    umb.append(K.lathe([(0.05, 0), (0.55, 0.6), (0.9, 2.2), (0.75, 4.6), (0.25, 6.4), (0.06, 7.0)], (0, 0, 0), INK, seg=8, col=None))
+    for k in range(8):
+        a_ = k * PI / 4
+        umb.append(K.tube([(math.cos(a_) * 0.5, 0.6, math.sin(a_) * 0.5), (math.cos(a_) * 0.92, 2.6, math.sin(a_) * 0.92), (math.cos(a_) * 0.3, 6.3, math.sin(a_) * 0.3)], 0.05, CHROME, seg=4))
+    umb.append(K.torus(0.55, 0.06, (0, 3.6, 0), RED, seg=12, seg2=4))
+    umb.append(K.cyl(0.1, 3.2, (0, 7.0, 0), CHROME, seg=6, col=None))
+    umb.append(K.tube([(0, 10.2, 0), (0, 10.9, 0), (0.25, 11.4, 0), (0.75, 11.3, 0), (0.85, 10.8, 0)], 0.17, WOOD_D, seg=6))
+    u = K.join(umb)
+    tilt(u, (0, 0, 0), rz=0.12)
+    u.location = B((24.3, 1.0, 24.7))
+    K._apply(u)
 
     # --- the box canyon (Sokoban plateau). Colliders exact, visuals as box piles.
     # rows 0 and 9: tall stacks along the walls
@@ -1253,16 +1280,16 @@ def kitchen():
     d.append(K.box((0.8, 2.6, 0.12), (31.8, 9.9, -28.7), BRASS, bevel=0.06, col=None))
     d.append(K.box((0.22, 0.6, 0.14), (31.8, 9.4, -28.66), INK, bevel=0.05, col=None))
     # apron hook + apron ("KISS THE COOK (IN BLACK)")
-    d.append(K.box((1.2, 0.4, 1.2), (35.6, 10.7, -28.1), BRASS, bevel=0.12, col=None))
-    d.append(K.box((0.5, 1.0, 0.3), (35.6, 11.2, -28.6), BRASS, bevel=0.1, col=None))
+    d.append(K.box((1.2, 0.4, 1.2), (36.4, 10.5, -28.1), BRASS, bevel=0.12, col=None))
+    d.append(K.box((0.5, 1.0, 0.3), (36.4, 11.0, -28.6), BRASS, bevel=0.1, col=None))
     apron = M('apron', 0x1a1a1e, tex='fabric', tile=1.5, rough=0.9)
     d.append(vshape([(-1.3, 0), (1.3, 0), (1.5, 4.6), (2.4, 6.0), (2.2, 6.6), (1.0, 7.0), (0.8, 8.6), (-0.8, 8.6), (-1.0, 7.0), (-2.2, 6.6), (-2.4, 6.0), (-1.5, 4.6)],
                      -28.55, -28.35, apron, bevel=0.06))
     ob = d[-1]
-    ob.location = B((35.6, 1.6, 0))
+    ob.location = B((36.4, 1.4, 0))
     K._apply(ob)
-    d.append(label('KISS THE COOK', (35.6, 7.0, -28.32), 0.42, M('apron_txt', 0xe8e0d0, rough=0.8), depth=0.02))
-    d.append(label('(in black)', (35.6, 6.3, -28.32), 0.3, M('apron_txt', 0xe8e0d0), depth=0.02))
+    d.append(label('KISS THE COOK', (36.4, 6.8, -28.32), 0.42, M('apron_txt', 0xe8e0d0, rough=0.8), depth=0.02))
+    d.append(label('(in black)', (36.4, 6.1, -28.32), 0.3, M('apron_txt', 0xe8e0d0), depth=0.02))
     # bathroom side: a towel hook and a little "WC" plaque
     d.append(label('BATH', (34.5, 15.6, -29.25), 0.9, BRASS, yaw=PI, depth=0.06))
     door = K.join(d, dyn='DOOR_bath')
@@ -1276,7 +1303,7 @@ def kitchen():
     K.origin_to(hd, (31.8, 10.5, -28.6))
     K.marker('handle_bath', (32.4, 10.72, -28.2))
     K.marker('keyhole', (31.8, 9.6, -28.4))
-    K.marker('apron_hook', (35.6, 10.9, -28.1))
+    K.marker('apron_hook', (36.4, 10.7, -28.1))
 
     # --- corner + east counter: sink (sponge raft) under the window, microwave (photo inside), fridge (code)
     def east_counter(z0, z1):
@@ -2112,7 +2139,7 @@ for o in bpy.data.objects:
         tris += sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('triangles (before AO dicing):', tris, ' materials:', len([m for m in bpy.data.materials if m.users]))
 
-K.finish('apartment', ao_distance=4.0, ao_edge=5.0)
+K.finish('apartment', ao_distance=4.0, ao_edge=8.0)
 print('[time] finish', round(time.time() - T0), flush=True)
 
 if RENDER:

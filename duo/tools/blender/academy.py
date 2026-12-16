@@ -407,7 +407,7 @@ patch_kit()
 
 
 # ================================================================ generic helpers (also used by graveyard.py)
-def bx(size, pos, m, b=0.02, seg=1, col=None, **kw):
+def bx(size, pos, m, b=0.0, seg=1, col=None, **kw):
     """Decorative box (no collider unless col='box'), cheap bevel."""
     return K.box(size, pos, m, bevel=b, segments=seg, col=col, **kw)
 
@@ -559,15 +559,15 @@ def window(axis, face, out, u, yb, w, hs, glass, frame, k=0.8, sill=True, mull=T
     if mull:
         mn = gp(axis, u - 0.06, yb, face + out * 0.02)
         mx = gp(axis, u + 0.06, yb + hs + ah * 0.35, face + out * 0.16)
-        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.02, col=None)
+        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.0, col=None)
         mn = gp(axis, u - w / 2, yb + hs * 0.55 - 0.05, face + out * 0.02)
         mx = gp(axis, u + w / 2, yb + hs * 0.55 + 0.05, face + out * 0.14)
-        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.02, col=None)
+        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.0, col=None)
         K.torus(w * 0.17, 0.05, gp(axis, u, yb + hs + ah * 0.55, face + out * 0.1), frame, seg=16, seg2=6, axis='z' if axis == 'z' else 'x')
     if sill:
         mn = gp(axis, u - w / 2 - 0.25, yb - 0.22, face)
         mx = gp(axis, u + w / 2 + 0.25, yb, face + out * 0.4)
-        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.03, col=None)
+        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.0, col=None)
 
 
 def rose_window(axis, face, out, u, yc, R, glass, frame):
@@ -593,7 +593,7 @@ def portrait(axis, face, out, u, yc, w, h, canvas, frame):
                              (u - w / 2 - t, yc - h / 2, u - w / 2, yc + h / 2), (u + w / 2, yc - h / 2, u + w / 2 + t, yc + h / 2)):
         mn = gp(axis, a0, b0, face)
         mx = gp(axis, a1, b1, face + out * 0.16)
-        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.025, seg=1, col=None)
+        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.0, seg=1, col=None)
     # a little brass name plate
     mn = gp(axis, u - 0.25, yc - h / 2 - t - 0.16, face)
     mx = gp(axis, u + 0.25, yc - h / 2 - t - 0.04, face + out * 0.05)
@@ -656,9 +656,9 @@ def lantern(pos, iron, glow, s=1.0):
     """A hanging/standing iron lantern with a glowing core (pos = bottom centre)."""
     x, y, z = pos
     parts = [
-        K.lathe([(0.16 * s, 0), (0.2 * s, 0.04 * s), (0.2 * s, 0.08 * s), (0, 0.08 * s)], (x, y, z), iron, seg=8, col=None),
-        K.lathe([(0.13 * s, 0), (0.15 * s, 0.25 * s), (0.13 * s, 0.45 * s), (0, 0.46 * s)], (x, y + 0.08 * s, z), glow, seg=8, col=None),
-        K.lathe([(0.24 * s, 0), (0.2 * s, 0.06 * s), (0.04 * s, 0.26 * s), (0.04 * s, 0.32 * s), (0, 0.34 * s)], (x, y + 0.52 * s, z), iron, seg=8, col=None),
+        K.lathe([(0.16 * s, 0), (0.2 * s, 0.04 * s), (0.2 * s, 0.08 * s), (0, 0.08 * s)], (x, y, z), iron, seg=6, col=None),
+        K.lathe([(0.13 * s, 0), (0.15 * s, 0.25 * s), (0.13 * s, 0.45 * s), (0, 0.46 * s)], (x, y + 0.08 * s, z), glow, seg=6, col=None),
+        K.lathe([(0.24 * s, 0), (0.2 * s, 0.06 * s), (0.04 * s, 0.26 * s), (0.04 * s, 0.32 * s), (0, 0.34 * s)], (x, y + 0.52 * s, z), iron, seg=6, col=None),
         K.torus(0.06 * s, 0.015 * s, (x, y + 0.9 * s, z), iron, seg=10, seg2=4, axis='z'),
     ]
     for i in range(3):
@@ -1488,8 +1488,11 @@ def build_hall(M, rnd):
     for k in range(4):
         K.cyl(0.18, 2.6, (-12.1, Y + 0.4 + (k % 2) * 0.2, fz - 1.2 + k * 0.8), M['bark'], seg=8, axis='z', col=None)
     fire = K.mat('fire', 0xffa040, emit=0xff7a20, emit_strength=7.0)
-    for k in range(7):
-        K.lathe([(0.0, 0), (0.25, 0.2), (0.15, 0.7), (0, 1.1 + (k % 3) * 0.3)], (-12.1, Y + 0.6, fz - 1.8 + k * 0.6), fire, seg=6, col=None)
+    ember = K.mat('ember', 0xffd070, emit=0xffc040, emit_strength=9.0)
+    for k in range(9):
+        hh = 0.8 + ((k * 7) % 5) * 0.18
+        K.lathe([(0.0, 0), (0.32, 0.12), (0.34, 0.3), (0.22, hh * 0.65), (0.08, hh * 0.9), (0, hh)], (-12.15 + ((k % 3) - 1) * 0.18, Y + 0.55, fz - 2.0 + k * 0.5), fire, seg=8, col=None)
+        K.lathe([(0.0, 0), (0.16, 0.08), (0.14, 0.3), (0, hh * 0.55)], (-12.0 + ((k % 2) - 0.5) * 0.2, Y + 0.6, fz - 1.8 + k * 0.45), ember, seg=6, col=None)
     light('fire', (-11.0, Y + 1.6, fz), 0xff8a30, 2.2, 18)
     for (dz, nm) in ((-6, 'portrait'), (6, 'portrait2')):
         portrait('x', -13.0, 1, fz + dz, Y + 4.0, 2.0, 2.6, M[nm], M['brass'])
@@ -2182,7 +2185,7 @@ CLOCK_GEARS = [  # (name, centre x, z, radius, top y, spin)
     ('C', 3.2, -210.0, 2.0, 85.1, 0.8),
     ('G', 13.2, -201.0, 2.0, 92.9, 0.75),
     ('H', 13.2, -206.0, 2.0, 94.6, -0.8),
-    ('I', 13.2, -211.0, 2.0, 96.3, 0.85),
+    ('I', 13.2, -210.6, 2.0, 96.3, 0.85),
 ]
 
 
@@ -2454,7 +2457,7 @@ if __name__ == '__main__':
     fast = os.environ.get('FAST')
     tris = sum(len(o.data.loop_triangles) if (o.data.calc_loop_triangles() or True) else 0 for o in bpy.data.objects if o.type == 'MESH' and not o.get('col'))
     print('triangles (before AO dicing):', tris)
-    K.finish('academy', ao=not fast, ao_distance=4.0, ao_edge=5.5)
+    K.finish('academy', ao=not fast, ao_distance=4.0, ao_edge=7.0)
     print('finished in', round(time.time() - t0, 1), 's')
     if 'render' in sys.argv:
         shots = [((0, 26, 95), (0, 30, -60)), ((-4, 10, 70), (0, 8, 20)), ((10, 23.5, -15), (-6, 24, -45)), ((0, 26, -55), (0, 24, -100)),

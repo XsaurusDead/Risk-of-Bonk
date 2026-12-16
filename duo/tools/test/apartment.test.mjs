@@ -79,7 +79,7 @@ const r = await page.evaluate(() => {
   B.walk([23.5, 9, -23.0], { maxSec: 4 }); B.walk([28.7, 9, -23.4], { maxSec: 4 }); B.walk([28.7, 9, -27.4], { maxSec: 3 }); out.counterEnd = B.pos();
   // door handle (locked) -> apron hook -> corner counter
   B.jumpTo([31.8, 10.72, -28.25], { doubleAt: 0.3 }); out.handle = B.pos();
-  B.jumpTo([35.6, 10.9, -28.1], { doubleAt: 0.3 }); out.hook = B.pos();
+  B.jumpTo([36.4, 10.7, -28.1], { doubleAt: 0.3 }); out.hook = B.pos();
   B.jumpTo([40.5, 9, -25], { double: false }); out.corner = B.pos();
   // sink: ride the sponge
   B.walk([41.8, 9, -20.6]); const sp = L.movers.find((m) => m.mesh.name === 'SPONGE');
@@ -101,8 +101,7 @@ const r = await page.evaluate(() => {
   B.walk([42.0, 13, 15.6]); g.local.yaw = 0; B.bonk(); out.ice = B.flag('brk:ice');
   B.walk(P('doorkey'), { maxSec: 2 }); out.takeKey = B.use();
   // back to the door (teleport to the corner, carrying), hook -> handle, key in, both on handle
-  out.dbg = { frozen: g.local.frozen, carry: g.local.carrying?.id, ride: !!g.local.ride, cut: g.cutscene.active, lock: !document.getElementById('lock').classList.contains('hidden') };
-  B.tp([40.0, 9.05, -25]); B.jumpTo([35.6, 10.9, -28.1], { doubleAt: 0.25 }); out.hookBack = B.pos(); B.jumpTo([32.0, 10.72, -28.2], { doubleAt: 0.3 }); out.handleBack = B.pos();
+  B.tp([41.5, 9.05, -23.5]); B.face([36.4, 10.7, -28.1]); out.dbgRun = []; for (let i = 0; i < 21; i++) { B.sim(1 / 60, { move: { x: 0, y: 1 } }); if (i % 5 === 0) out.dbgRun.push(B.pos().join(',') + ' ' + g.local.events.join('|') + ' fr=' + g.local.frozen + ' me=' + g.me + ' ride=' + !!g.local.ride + ' cut=' + g.cutscene.active + ' qte=' + g.qte.active); } B.jumpTo([36.4, 10.7, -28.1], { doubleAt: 0.25 }); out.hookBack = B.pos(); B.jumpTo([32.0, 10.72, -28.2], { doubleAt: 0.3 }); out.handleBack = B.pos();
   out.keyhole = B.use(); B.sim(0.3);
   B.as('eileen'); B.tp([32.6, 10.8, -28.2]); B.sim(0.3); out.bathdoor = B.flag('bathdoor');
   B.sim(3);
@@ -119,7 +118,7 @@ const r = await page.evaluate(() => {
   B.walk([9.3, 9, -50.9], { maxSec: 4 }); B.jumpTo([10.2, 10.72, -48.4], { doubleAt: 0.3 }); out.bedHandle = B.pos(); out.stomp = B.use(); B.sim(2.5); out.bedDoor = B.flag('lever:bedhandle');
   // ---------------- 5/6 bedroom, pets corner
   L.setFlag('en:robot5');
-  both(() => { B.tp([-33.5, 0, -46]); B.jumpTo([-35.7, 1.3, -46], { double: false }); B.jumpTo([-39.5, 2.4, -46]); let maxY = 0, pressed = false; for (let i = 0; i < 150; i++) { B.face([-45.5, 7.4, -43]); const pr = !pressed && g.local.body.vel.y < 0.5 && g.local.pos.y > 4; if (pr) pressed = true; B.sim(1 / 60, { move: { x: 0, y: g.local.pos.y > 5 ? 1 : 0 }, press: pr ? ['jump'] : [], down: ['jump'] }); maxY = Math.max(maxY, g.local.pos.y); if (g.local.body.grounded && g.local.pos.y > 7) break; } B.sim(0.5); out['desk_' + g.me] = B.pos(); out['bbMax_' + g.me] = +maxY.toFixed(2); });
+  both(() => { B.tp([-33.5, 0, -46]); B.jumpTo([-35.7, 1.3, -46], { double: false }); out['plush_' + g.me] = B.pos(); out['bbj_' + g.me] = B.jumpTo([-39.5, 2.4, -46]); let maxY = 0, pressed = false; for (let i = 0; i < 150; i++) { B.face([-45.5, 7.4, -43]); const pr = !pressed && g.local.body.vel.y < 0.5 && g.local.pos.y > 4; if (pr) pressed = true; B.sim(1 / 60, { move: { x: 0, y: g.local.pos.y > 5 ? 1 : 0 }, press: pr ? ['jump'] : [], down: ['jump'] }); maxY = Math.max(maxY, g.local.pos.y); if (g.local.body.grounded && g.local.pos.y > 7) break; } B.sim(0.5); out['desk_' + g.me] = B.pos(); out['bbMax_' + g.me] = +maxY.toFixed(2); });
   both(() => { B.tp([-45.5, 7.45, -43.5]); B.jumpTo([-43, 7.0, -48.5]); out['sideboard_' + g.me] = B.pos(); });
   // Eileen through the tube into the cage, latch
   B.as('eileen'); B.tp([-45.2, 7.05, -57.6]); B.walk([-45.2, 7.35, -62.5], { maxSec: 4 }); out.inCage = B.pos();

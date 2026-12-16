@@ -169,6 +169,7 @@ export async function build(L, G) {
   });
   L.hidden('stone1', null, null, { mesh: L.dyn('hid_stone1'), range: 13 });
   L.hidden('stone2', null, null, { mesh: L.dyn('hid_stone2'), range: 13 });
+  L.hidden('stone3', null, null, { mesh: L.dyn('hid_stone3'), range: 13 });
   L.hidden('plank', null, null, { mesh: L.dyn('hid_plank'), range: 14 });
   L.collectible('photo2', A('photo2'), 'A sea stack at sunset');
   L.zone(A('rock_R4'), 3.2, 3, 'any', () => {
@@ -297,11 +298,12 @@ export async function build(L, G) {
   L.trigger([14.6, 6, -299.5], [17, 12, -290], 'any', () => bark1('beach_k_18'));
   // the rowing boat: a moving floor with low invisible sides, rocking on the waves
   const B0 = P('boat0'), B1 = P('boat1');
-  const path = (dx) => [[B0.x + dx, B0.y, B0.z], [B0.x + dx, B0.y + 0.25, (B0.z + B1.z) / 2], [B1.x + dx, B1.y, B1.z]];
+  // the boat waits a few seconds at the jetty and at the island (repeated end points = a pause)
+  const path = (dx) => [[B0.x + dx, B0.y, B0.z], [B0.x + dx, B0.y, B0.z], [B0.x + dx, B0.y + 0.25, (B0.z + B1.z) / 2], [B1.x + dx, B1.y, B1.z], [B1.x + dx, B1.y, B1.z]];
   const boat = L.dyn('boat');
-  L.moving([B0.x - 1.7, B0.y - 0.15, B0.z - 4], [B0.x + 1.7, B0.y + 0.15, B0.z + 4], path(0), 18, { mesh: boat });
+  L.moving([B0.x - 1.7, B0.y - 0.15, B0.z - 4], [B0.x + 1.7, B0.y + 0.15, B0.z + 4], path(0), 26, { mesh: boat });
   for (const dx of [-1.85, 1.85]) {
-    const side = L.moving([B0.x + dx - 0.15, B0.y + 0.15, B0.z - 4], [B0.x + dx + 0.15, B0.y + 1.2, B0.z + 4], path(dx).map((p) => [p[0], p[1] + 0.525, p[2]]), 18, { mesh: new THREE.Object3D() });
+    const side = L.moving([B0.x + dx - 0.15, B0.y + 0.15, B0.z - 4], [B0.x + dx + 0.15, B0.y + 1.2, B0.z + 4], path(dx).map((p) => [p[0], p[1] + 0.525, p[2]]), 26, { mesh: new THREE.Object3D() });
     side.box.noCam = true;
   }
   G.onUpdate((dt, t) => { boat.rotation.z = Math.sin(t * 1.3) * 0.035; boat.rotation.x = Math.sin(t * 0.9 + 1) * 0.02; });

@@ -295,7 +295,7 @@ export async function build(L, G) {
   // ------------------------------------------------------------------ 1: the lake
   // boats: collider = the deck; paths pause at each end ([a, a, b, b] ping-pong)
   const boatA = L.moving([-0.95, 0.33, 41.2], [0.95, 0.83, 45.2], [[0, 0.58, 43.2], [0, 0.58, 43.2], [0, 0.58, 35.6], [0, 0.58, 35.6]], 22, { mesh: D('BOAT_A') });
-  const boatB = L.moving([-0.95, 0.33, 7.2], [0.95, 0.83, 11.2], [[0, 0.58, 6.4], [0, 0.58, 6.4], [0, 0.58, -5], [0, 0.58, -17.2], [0, 0.58, -17.2]], 34, { mesh: D('BOAT_B'), phase: 6 });
+  const boatB = L.moving([-0.95, 0.33, 7.2], [0.95, 0.83, 11.2], [[0, 0.58, 6.4], [0, 0.58, 6.4], [0, 0.58, -5], [0, 0.58, -17.95], [0, 0.58, -17.95]], 34, { mesh: D('BOAT_B'), phase: 6 });
   G.onUpdate((dt, t) => {
     // a gentle rocking
     for (const [b, k] of [[boatA, 0], [boatB, 1]]) {
@@ -568,13 +568,13 @@ export async function build(L, G) {
     say('academy_e_14', 'academy_n_12', 'academy_k_17');
     G.hint('Every few seconds a gust blows up through the grate. Ride it and steer onto the next perch.');
   });
-  const gustOn = () => ((L.time % 5.5) + 5.5) % 5.5 < 3.0;
-  L.fan([39, 41.5, -205], [49, 96, -195], 46, { active: gustOn, particles: 0xdfe8ff });
+  const gustOn = () => ((L.time % 5.5) + 5.5) % 5.5 < 3.2;
+  L.fan([39, 41.5, -205], [49, 96, -195], 62, { active: gustOn, particles: 0xdfe8ff });
   const gustMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.6, 4.2, 52, 24, 1, true),
+    new THREE.CylinderGeometry(4.6, 4.2, 47, 24, 1, true),
     new THREE.MeshBasicMaterial({ color: 0xc9d8ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }),
   );
-  gustMesh.position.set(44, 68, -200);
+  gustMesh.position.set(44, 65.5, -200);
   L.deco(gustMesh);
   G.onUpdate((dt, t) => {
     gustMesh.material.opacity += ((gustOn() ? 0.07 : 0) - gustMesh.material.opacity) * Math.min(1, dt * 5);
@@ -666,7 +666,7 @@ export async function build(L, G) {
     G.hint('Climb the turning gears. Mind the pendulums and the clockwork beetles.');
   });
   const stopped = () => L.has('reel:academy');
-  const GEARS = [['A', 12.0, -210.0, 2.2, 81.7, 0.6], ['B', 7.6, -211.6, 2.0, 83.4, -0.7], ['C', 3.2, -210.0, 2.0, 85.1, 0.8], ['G', 13.2, -201.0, 2.0, 92.9, 0.75], ['H', 13.2, -206.0, 2.0, 94.6, -0.8], ['I', 13.2, -211.0, 2.0, 96.3, 0.85]];
+  const GEARS = [['A', 12.0, -210.0, 2.2, 81.7, 0.6], ['B', 7.6, -211.6, 2.0, 83.4, -0.7], ['C', 3.2, -210.0, 2.0, 85.1, 0.8], ['G', 13.2, -201.0, 2.0, 92.9, 0.75], ['H', 13.2, -206.0, 2.0, 94.6, -0.8], ['I', 13.2, -210.6, 2.0, 96.3, 0.85]];
   const gearBoxes = [];
   for (const [nm, x, z, r, top, sp] of GEARS) {
     const mesh = D('GEAR_' + nm);

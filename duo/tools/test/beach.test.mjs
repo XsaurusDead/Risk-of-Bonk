@@ -89,16 +89,16 @@ const r = await page.evaluate(() => {
   sec('A3');
   // ---------------- A3 tide pools
   out.crab0 = kill('crab0'); out.crab1 = stomp('crab1'); out.crab2 = stomp('crab2');
-  const R = { R1: [22, 0.7, -49, 2.35], R2: [16, 1.1, -53.5, 2.0], R2b: [12, 1.2, -56.5, 1.5], P1: [7, 1.4, -62, 5.0], R4: [-1, 1.2, -69.5, 1.9], H1: [1, 0.9, -75.5, 1.35], H2: [4.5, 0.9, -80.5, 1.35], R5: [8.5, 1.4, -87.0, 2.5] };
+  const R = { R1: [22, 0.7, -49, 2.35], R2: [16, 1.1, -53.5, 2.0], R2b: [12, 1.2, -56.5, 1.5], P1: [7, 1.4, -62, 5.0], R4: [-1, 1.2, -69.5, 1.9], H1: [0.5, 0.9, -73.6, 1.0], H2: [3.0, 0.9, -77.8, 1.0], H3: [5.8, 0.9, -82.0, 1.0], R5: [8.5, 1.4, -87.0, 2.5] };
   const toR4 = () => { B.tp([22, 0, -43.8]); jump(R.R1); rockHop(R.R1, R.R1[3], R.R2); rockHop(R.R2, R.R2[3], R.R2b); rockHop(R.R2b, R.R2b[3], R.P1); rockHop(R.P1, R.P1[3], R.R4); return B.pos(); };
   B.as('eileen'); out.eileenR4 = toR4();
   const notice = ['ability'];
   B.sim(0.6, { down: notice });
   out.stonesSolid = L.hiddens.filter((h) => h.id.startsWith('stone')).map((h) => h.box.solid);
-  rockHop(R.R4, R.R4[3], R.H1, { down: notice }); rockHop(R.H1, R.H1[3], R.H2, { down: notice }); out.eileenR5 = rockHop(R.H2, R.H2[3], R.R5, { down: notice });
+  rockHop(R.R4, R.R4[3], R.H1, { down: notice }); rockHop(R.H1, R.H1[3], R.H2, { down: notice }); rockHop(R.H2, R.H2[3], R.H3, { down: notice }); out.eileenR5 = rockHop(R.H3, R.H3[3], R.R5, { down: notice });
   B.as('nico'); out.nicoR4 = toR4();
   for (const h of L.hiddens) if (h.id.startsWith('stone')) h.always = true; // Eileen keeps noticing behind him
-  rockHop(R.R4, R.R4[3], R.H1); rockHop(R.H1, R.H1[3], R.H2); out.nicoR5 = rockHop(R.H2, R.H2[3], R.R5);
+  rockHop(R.R4, R.R4[3], R.H1); rockHop(R.H1, R.H1[3], R.H2); rockHop(R.H2, R.H2[3], R.H3); out.nicoR5 = rockHop(R.H3, R.H3[3], R.R5);
   for (const h of L.hiddens) if (h.id.startsWith('stone')) h.always = false;
   // starfish trampoline -> the shelf (both)
   for (const w of ['nico', 'eileen']) {
@@ -150,12 +150,12 @@ const r = await page.evaluate(() => {
   sec('A6');
   // ---------------- A6 pier
   for (const w of ['nico', 'eileen']) { B.as(w); B.tp([17, 0, -202.5]); B.walk([17, 0, -208], { maxSec: 4 }); B.walk([17, 3, -219.5], { maxSec: 6 }); out['pier_' + w] = B.pos(); }
-  B.as('nico'); B.tp([17, 3, -219.5]); B.walk([17, 3, -220.7]); jump([17, 3, -224.3]); B.walk([19.3, 3, -228]); B.walk([19.3, 3, -233]); out.pastHoles = B.pos();
+  B.as('nico'); B.tp([17, 3, -217.5]); B.face([17, 3, -230]); for (let t = 0; t < 1.6; t += 1 / 60) B.sim(1 / 60, { move: { x: 0, y: 1 }, down: ['jump'], press: Math.abs(g.local.pos.z + 220.6) < 0.06 || (t > 0.5 && t < 0.52 && g.local.pos.z > -220.6) ? ['jump'] : [] }); B.sim(0.4); B.walk([19.3, 3, -228]); B.walk([19.3, 3, -233]); out.pastHoles = B.pos();
   out.gull1 = kill('gull1'); B.tp([17, 3, -233]);
   const hooks = L.pendulums;
   for (const [i, z] of [[0, -240], [1, -246], [2, -252]]) {
     B.walk([19.5, 3, z + 2.6]);
-    for (let k = 0; k < 600; k++) { const h = hooks[i]; if (h.tip && h.tip.x < 13.5) break; B.sim(1 / 60); }
+    let px = 99; for (let k = 0; k < 600; k++) { const h = hooks[i]; if (h.tip && px >= 17 && h.tip.x < 17) break; px = h.tip ? h.tip.x : 99; B.sim(1 / 60); }
     B.walk([19.5, 3, z - 2.6], { maxSec: 3 });
   }
   out.pastHooks = B.pos(); out.deathsHooks = deaths.n;
@@ -175,8 +175,9 @@ const r = await page.evaluate(() => {
   // the boat
   for (const w of ['nico', 'eileen']) { B.as(w); B.tp([16 + (w === 'nico' ? -1 : 1), 0.8, -316]); }
   const boat = L.movers[0];
-  for (let i = 0; i < 2400; i++) { if (boat.box.cz > -324.8 && boat.box.cz < -324.2) break; B.sim(1 / 60); }
-  for (const w of ['nico', 'eileen']) { B.as(w); B.walk([16 + (w === 'nico' ? -0.6 : 0.6), 1, -322.6], { maxSec: 2 }); }
+  for (let i = 0; i < 2400; i++) { if (boat.box.cz < -326) break; B.sim(1 / 60); }
+  for (let i = 0; i < 2400; i++) { if (boat.box.cz > -324.6) break; B.sim(1 / 60); }
+  for (const w of ['nico', 'eileen']) { B.as(w); B.tp([16 + (w === 'nico' ? -0.6 : 0.6), 0.8, -319.6]); B.walk([16 + (w === 'nico' ? -0.6 : 0.6), 1, -322.6], { maxSec: 1.2 }); }
   B.as('nico'); B.sim(0.2); out.onBoat = g.local.body.ground === boat.box;
   for (let i = 0; i < 1800; i++) { if (boat.box.cz < -340.2) break; B.sim(1 / 60); }
   out.boatEnd = [B.pos(), P.eileen.pos.toArray().map((v) => +v.toFixed(2))];

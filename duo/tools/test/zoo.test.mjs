@@ -12,8 +12,8 @@ const r = await page.evaluate(() => {
   // ---------------------------------------------------------------- A
   B.as('nico'); B.tp([-12.5, 0, -9]); B.walk([-18, 0.3, -9], { maxSec: 2 }); out.A_nicoHoleX = B.pos()[0];
   B.as('eileen'); B.tp([-12.5, 0, -9]); B.walk([-17, 0.3, -9], { maxSec: 3 }); out.A_eileenHoleX = B.pos()[0];
-  B.walk([-22, 0.3, -12]); B.walk([-25, 0.3, -15.6]); out.A_power = B.use(); B.sim(0.5); out.A_lever = B.flag('lever:power');
-  B.as('nico'); B.tp([10.2, 0, -16.5]); B.walk([10.2, 0, -18.6], { maxSec: 2 }); yaw(Math.PI); B.bonk(); out.A_icecream = B.flag('brk:icecream');
+  B.walk([-21, 0.3, -9.5]); B.walk([-22, 0.3, -14]); B.walk([-25, 0.3, -15.6]); out.A_power = B.use(); B.sim(0.5); out.A_lever = B.flag('lever:power');
+  B.as('nico'); B.tp([10.2, 0, -10]); B.walk([10.2, 0, -20], { maxSec: 3 }); yaw(Math.PI); B.bonk(); out.A_icecream = B.flag('brk:icecream');
   B.sim(1.5); out.A_turnstile = B.flag('door:turnstile');
   B.tp([5, 0, -17]); B.walk([5, 0, -28]); out.A_throughZ = B.pos()[2];
   // photo 1: eileen boosts off nico onto the bench seat
@@ -22,8 +22,8 @@ const r = await page.evaluate(() => {
   B.jumpTo([-15.5, 4.6, 14], { doubleAt: 0.5 }); B.walk([-16, 4.6, 14], { maxSec: 1 }); B.sim(0.2); out.A_photo1 = B.flag('col:photo1');
 
   // ---------------------------------------------------------------- B
-  B.as('nico'); B.tp([-12, 0, -75.6]); B.walk([-6, 0, -75.6], { maxSec: 3 }); out.B_nicoHoleX = B.pos()[0];
-  B.as('eileen'); B.tp([-12, 0, -75.6]); B.walk([-6, 0, -75.6], { maxSec: 3 }); out.B_eileenHoleX = B.pos()[0];
+  B.as('nico'); B.tp([-12, 0, -73]); B.walk([-6, 0, -73], { maxSec: 3 }); out.B_nicoHoleX = B.pos()[0];
+  B.as('eileen'); B.tp([-12, 0, -73]); B.walk([-6, 0, -73], { maxSec: 3 }); out.B_eileenHoleX = B.pos()[0];
   B.walk([-6.3, 0, -71.2]); out.B_bolt = B.use(); B.sim(2.5); out.B_pengate = B.flag('door:pengate');
   B.tp([-20, 0, -60]);
   B.as('nico');
@@ -48,9 +48,9 @@ const r = await page.evaluate(() => {
   // ---------------------------------------------------------------- C
   const hip = mover('HIPPO_1'), log = mover('LOG_1');
   B.tp([-4, 0.3, -109.2]); B.sim(0.2);
-  waitFor(() => hip.box.max.y > 0.25 && ((L.time / 10) % 1) < 0.08);
+  waitFor(() => ((L.time / 10) % 1) > 0.84 && ((L.time / 10) % 1) < 0.86);
   B.jumpTo([0, 0.3, -113.5]); out.C_onHippo = onTopOf('HIPPO_1');
-  B.jumpTo([4.2, 0.5, -118.2]); out.C_stone1 = B.pos();
+  B.walk([1.2, 0.3, -115.6], { maxSec: 1 }); B.jumpTo([4.2, 0.5, -118.2]); out.C_stone1 = B.pos();
   waitFor(() => Math.abs(log.box.cx - 3.2) < 0.4);
   B.jumpTo([log.box.cx - 1.0, 0.25, -122.5], { double: false }); out.C_onLog = onTopOf('LOG_1');
   waitFor(() => log.box.cx < -1.8, 8);
@@ -70,7 +70,7 @@ const r = await page.evaluate(() => {
 
   // ---------------------------------------------------------------- D
   B.as('nico'); B.tp([0, 0.6, -176]); B.walk([0, 0.6, -186]); out.D_enter = B.pos();
-  B.tp([-12, 0.6, -238]); B.walk([-12, 0.6, -244], { maxSec: 3 }); out.D_shelfBlock = B.pos(); yaw(Math.PI); B.bonk(); out.D_shelf = B.flag('brk:shelf');
+  B.tp([-12, 0.6, -238]); B.walk([-12, 0.6, -245.5], { maxSec: 3 }); out.D_shelfBlock = B.pos(); yaw(Math.PI); B.bonk(); out.D_shelf = B.flag('brk:shelf');
   B.as('eileen'); B.tp([20, 0.6, -189.4]); B.sim(0.8, { down: ['ability'] }); out.D_numClown = L.hiddens.find((h) => h.id === 'num_clown').reveal > 0.8;
   out.D_code = L.locks.find((l) => l.id === 'staff').code; L.setFlag('code:staff'); B.sim(3); out.D_door = B.flag('door:staff');
   B.as('nico'); B.tp([0, 0.6, -246]); B.walk([0, 0.6, -256], { maxSec: 4 }); out.D_exitZ = B.pos()[2];
@@ -120,7 +120,7 @@ const r = await page.evaluate(() => {
   B.walk([-16, 4.9, -403]); B.walk([10, 4.6, -415]); B.walk([12, 4.6, -420.6], { maxSec: 3 }); yaw(Math.PI); B.sim(0.2);
   // bonk while carrying? put it down first
   out.F_drop = B.use(); B.sim(0.2); yaw(Math.PI); B.bonk(); out.F_ivy = B.flag('brk:ivy');
-  B.walk([12, 4.6, -419.6], { maxSec: 1 }); out.F_retake = B.use(); B.sim(0.2); B.walk([12, 4.6, -421], { maxSec: 1 }); out.F_place = B.use(); B.sim(3); out.F_doors = B.flag('door:elephantdoor1');
+  B.walk([12, 4.6, -419.6], { maxSec: 1 }); B.sim(0.5); out.F_retake = B.use(); B.sim(0.2); B.walk([12, 4.6, -421], { maxSec: 1 }); out.F_place = B.use(); B.sim(3); out.F_doors = B.flag('door:elephantdoor1');
   B.walk([0, 4.6, -420]); B.walk([0, 4.6, -434], { maxSec: 4 }); out.G_in = B.pos();
 
   // ---------------------------------------------------------------- G

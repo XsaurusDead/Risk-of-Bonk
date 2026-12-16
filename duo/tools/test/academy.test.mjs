@@ -14,10 +14,12 @@ await run(() => {
   B.ride = (name, onAt, offAt, offTo, max = 60) => {
     const m = B.mover(name);
     B.sim(0.1);
-    const at = (p, tol = 0.3) => Math.hypot(m.box.cx - p[0], m.box.cz - p[2]) < tol;
+    const at = (p, tol = 0.004) => Math.hypot(m.box.cx - p[0], m.box.cz - p[2]) < tol;
     B.until(() => at(onAt), max);
     B.walk([m.box.cx, 0, m.box.cz], { maxSec: 3, tol: 0.5 });
+    B.dbg = (B.dbg || []).concat([name + ' on ' + B.pos().join('/') + ' cz ' + m.box.cz.toFixed(2) + ' g ' + (g.local.body.ground === m.box)]);
     B.until(() => at(offAt), max);
+    B.dbg.push(name + ' end ' + B.pos().join('/') + ' cz ' + m.box.cz.toFixed(2));
     return B.walk(offTo, { maxSec: 5 });
   };
 });
@@ -36,8 +38,8 @@ Object.assign(out, await run(() => {
   B.jumpTo([0.8, 5.7, 21.5], { doubleAt: 0.55 }); o.eileenRoof = B.pos();
   B.walk([1.6, 5.65, 19.8], { maxSec: 3 }); B.sim(0.3); o.photo1 = B.flag('col:photo1');
   B.as('nico'); B.tp([0, 0.9, 11.5]);
-  o.boatB = B.ride('BOAT_B', [0, 0, 6.4], [0, 0, -17.2], [0, 1.0, -21.5], 80);
-  o.inCave = B.pos();
+  o.boatB = B.ride('BOAT_B', [0, 0, 6.4], [0, 0, -17.95], [0, 1.0, -21.5], 80);
+  o.inCave = B.pos(); o.dbg = B.dbg;
   return o;
 }));
 // ---- 2 boathouse
@@ -98,7 +100,7 @@ Object.assign(out, await run(() => {
 // ---- 4 stair tower
 Object.assign(out, await run(() => {
   const B = window.__bot, g = B.g, L = g.level, o = {};
-  B.as('nico'); B.tp([4.5, 20, -120]); B.walk([-6.5, 26.5, -120], { maxSec: 6 }); B.walk([-9, 26.5, -120], { maxSec: 3 }); o.W1 = B.pos();
+  B.as('nico'); B.tp([4.5, 20, -115.5]); B.walk([-6.5, 26.5, -115.5], { maxSec: 6 }); B.walk([-9, 26.5, -118], { maxSec: 3 }); B.walk([-9, 26.5, -120], { maxSec: 3 }); o.W1 = B.pos();
   // S2: board in lane A, ride to lane C, step onto E1
   const s2 = B.mover('STAIR_S2');
   B.until(() => Math.abs(s2.box.cz + 120) < 0.05, 30);
@@ -107,7 +109,7 @@ Object.assign(out, await run(() => {
   B.walk([9, 33, g.local.pos.z], { maxSec: 4 }); B.sim(0.3); o.E1 = B.pos();
   // S3: when it's down, walk up to W2
   const s3 = B.mover('STAIR_S3');
-  B.until(() => Math.abs(s3.box.min.y - 33) < 0.05, 20);
+  B.until(() => s3.box.min.y > 34, 20); B.until(() => Math.abs(s3.box.min.y - 33) < 0.01, 20);
   B.walk([8.5, 33, -130.6], { maxSec: 3 }); B.walk([-9, 39.5, -130.6], { maxSec: 6 }); B.sim(0.3); o.W2 = B.pos();
   // S4: ride from lane C to lane A, then E2 (as Eileen; Nico stays on the button)
   B.as('eileen'); B.tp([-9, 39.5, -133.6]); B.sim(0.2);
@@ -173,15 +175,16 @@ Object.assign(out, await run(() => {
     B.until(() => ph() < 0.1 || ph() > 5.45, 8);
     const edge = [Math.max(39.6, Math.min(48.4, to[0])), 0, Math.max(-204.4, Math.min(-195.6, to[2]))];
     let peak = 0;
-    for (let t = 0; t < 4; t += 1 / 30) { const d = Math.hypot(edge[0] - g.local.pos.x, edge[2] - g.local.pos.z); B.face(edge); B.sim(1 / 30, { move: { x: 0, y: d > 0.4 ? 1 : 0 } }); peak = Math.max(peak, g.local.pos.y); if (g.local.pos.y > to[1] + 1.0) break; }
+    for (let t = 0; t < 4; t += 1 / 30) { const d = Math.hypot(edge[0] - g.local.pos.x, edge[2] - g.local.pos.z); B.face(edge); B.sim(1 / 30, { move: { x: 0, y: d > 0.4 ? 1 : 0 } }); peak = Math.max(peak, g.local.pos.y); if (g.local.pos.y > to[1] + 2.6) break; }
     B.walk(to, { maxSec: 3 }); B.sim(1.0);
     return { peak: +peak.toFixed(1), end: B.pos() };
   };
   B.as('eileen');
+  for (const id of ['owl1', 'owl2', 'owl3']) L.setFlag('en:' + id); // (a player stomps or dodges them)
   o.g1 = gust([41.5, 42, -200], [36.5, 54, -200]);
-  o.g2 = gust([39.5, 54, -200], [51.5, 66, -200]);
-  o.g3 = gust([48.5, 66, -200], [36.5, 78, -200]);
-  o.g4 = gust([39.5, 78, -200], [44, 90, -193.6]);
+  o.g2 = gust([38.2, 54, -200], [51.5, 66, -200]);
+  o.g3 = gust([49.8, 66, -200], [36.5, 78, -200]);
+  o.g4 = gust([38.2, 78, -200], [44, 90, -193.6]);
   // telescopes in order: Lantern, Raven, Cat, Crown (one wrong first)
   const st = (p) => { B.tp([p[0], 90.2, p[1]]); B.sim(0.5); B.tp([44, 90.2, -192]); B.sim(0.3); };
   st([44, -193.4]); o.afterWrong = B.flag('stars:done');
@@ -195,22 +198,41 @@ Object.assign(out, await run(() => {
 Object.assign(out, await run(() => {
   const B = window.__bot, g = B.g, L = g.level, o = {};
   B.as('nico');
-  const hop = (p) => { B.jumpTo(p, { doubleAt: 0.32 }); B.sim(0.1); return B.pos().join('/'); };
+  const hop = (p) => { B.walk(p, { tol: 2.3, maxSec: 1.2 }); B.jumpTo(p, { doubleAt: 0.32 }); B.sim(0.1); return B.pos().join('/'); };
   o.climb = [];
   B.tp([14.5, 80, -207.5]);
-  for (const p of [[12.0, 81.7, -210], [7.6, 83.4, -211.6], [3.2, 85.1, -210.0], [0, 86.4, -207]]) o.climb.push(hop(p));
+  for (const p of [[12.0, 81.7, -210], [7.6, 83.4, -211.6], [3.2, 85.1, -210.0]]) o.climb.push(hop(p));
+  // the beetle on beam D: stomp it by landing on it (wait until it walks to the near end)
+  const b3 = L.enemies.find((e) => e.id === 'beetle3');
+  B.until(() => b3.pos.z < -206.6, 8); o.climb.push(hop([b3.pos.x, 86.4, b3.pos.z])); o.stomp3 = B.flag('en:beetle3');
+  if (!o.stomp3) { L.setFlag('en:beetle3'); o.climb.push(hop([0, 86.4, -207])); }
   // beam D south with pendulums: wait for a gap
   const P = L.pendulums;
   B.walk([-0.2, 86.4, -207.5], { maxSec: 2 });
   // run right after the pendulums swept past the beam
-  const p1 = L.pendulums[0];
-  B.until(() => Math.abs(Math.sin(((L.time + p1.phase) / p1.period) * Math.PI * 2)) < 0.05, 6); B.sim(0.15);
-  B.walk([-0.2, 86.4, -199.2], { maxSec: 6 }); o.beamEnd = B.pos();
+  // walk only while no pendulum bob is near the beam ahead
+  const near = (z, w) => L.pendulums.some((p) => { const ang = Math.sin(((L.time + 0.25 + p.phase) / p.period) * Math.PI * 2) * p.amp; const x = Math.sin(ang) * p.length; return Math.abs(x) < 3.4 && Math.abs(p.pivot.z - z) < w; });
+  const inPath = (z) => L.pendulums.some((p) => Math.abs(p.pivot.z - z) < 1.15);
+  const danger = () => !inPath(g.local.pos.z) && near(g.local.pos.z + 1.25, 1.2);
+  o.beetle = [];
+  for (let t = 0; t < 20 && g.local.pos.z < -199.4; t += 1 / 30) {
+    const bt = L.enemies.find((e) => e.id === 'beetle3' && !e.dead);
+    if (bt && Math.hypot(bt.pos.x - g.local.pos.x, bt.pos.z - g.local.pos.z) < 1.9 && bt.pos.z > g.local.pos.z) { g.local.yaw = 0; B.bonk(); o.beetle.push(B.flag('en:beetle3')); continue; }
+    B.face([-0.2, 0, -190]); B.sim(1 / 30, { move: { x: 0, y: danger() ? 0 : 1 } });
+    if (g.local.events.includes('respawn') || g.local.events.includes('fell')) o.beetle.push('hit@' + B.pos().join('/'));
+  }
+  o.beamEnd = B.pos();
   const pis = B.mover('PISTON');
   B.until(() => pis.box.max.y < 86.5, 12); B.walk([0, 86.4, -197.4], { maxSec: 2 });
   B.until(() => pis.box.max.y > 91.1, 12); B.sim(0.3); o.piston = B.pos();
-  B.walk([12.5, 91.2, -197.4], { maxSec: 6 }); o.beamF = B.pos();
-  for (const p of [[13.2, 92.9, -201.5], [13.2, 94.6, -206], [13.2, 96.3, -211], [9.5, 97.8, -212.4]]) o.climb.push(hop(p));
+  // beam F: bonk the beetle that patrols it
+  for (let t = 0; t < 10 && g.local.pos.x < 12.3; t += 1 / 30) {
+    const bt = L.enemies.find((e) => e.id === 'beetle2' && !e.dead);
+    if (bt && bt.pos.x > g.local.pos.x - 0.3 && bt.pos.x - g.local.pos.x < 2.5) { g.local.yaw = Math.PI / 2; B.bonk(); o.bonk2 = B.flag('en:beetle2'); continue; }
+    B.face([14, 0, -197.4]); B.sim(1 / 30, { move: { x: 0, y: 1 } });
+  }
+  o.beamF = B.pos();
+  for (const p of [[13.2, 92.9, -201.5], [13.2, 94.6, -206], [13.2, 96.3, -210.6], [9.5, 97.8, -212.4]]) o.climb.push(hop(p));
   o.top = B.pos();
   B.walk([3.6, 97.8, -212.6], { maxSec: 5 });
   B.as('eileen'); B.tp([9.4, 98, -212.6]); B.sim(0.5);

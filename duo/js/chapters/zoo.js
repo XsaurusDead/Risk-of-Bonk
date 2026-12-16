@@ -391,7 +391,7 @@ export async function build(L, G) {
   });
   L.breakable('ivy', null, null, { mesh: L.dyn('BRK_ivy'), color: 0x3f7434 });
   const fs = M('fuse_socket');
-  L.onFlag('brk:ivy', () => L.socket('fusebox', fs, 'fuse', { label: 'Put the fuse in', snap: [fs.x, fs.y + 3.4, fs.z - 1.2] }));
+  L.onFlag('brk:ivy', () => L.socket('fusebox', fs, 'fuse', { label: 'Put the fuse in', snap: [fs.x, fs.y + 1.4, fs.z - 1.2] }));
   L.onFlag('sock:fusebox', () => G.bark('zoo_e_21'));
   const gd = (k) => L.door('elephantdoor' + k, null, null, () => L.has('sock:fusebox'), { mesh: L.dyn('DOOR_G' + k), slide: [k === 1 ? -6.8 : 6.8, 0, 0], speed: 0.4 });
   gd(1);

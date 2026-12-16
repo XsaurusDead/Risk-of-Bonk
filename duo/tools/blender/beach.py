@@ -996,8 +996,8 @@ for i, (nm, x, z, r, t) in enumerate(ROCKS):
         w = cpy(T_weeds[k % 3], (0, 0, 0), s=1.0)
         tf(w, (x + math.cos(a) * r * 1.0, -1.6, z - math.sin(a) * r * 1.0), yaw=rr.uniform(0, TAU))
 # Eileen's hidden stones (submerged, appear while she notices)
-for nm, (x, z) in (('hid_stone1', (1.0, -75.5)), ('hid_stone2', (4.5, -80.5))):
-    o = lathe2([(1.75, -0.6), (1.7, 0.4), (1.5, 0.82), (0.0, 0.9)], (0, 0, 0), MAT['shellp'], seg=16, fn=noise_fn(len(nm) + int(x * 10), 0.6))
+for nm, (x, z) in (('hid_stone1', (0.5, -73.6)), ('hid_stone2', (3.0, -77.8)), ('hid_stone3', (5.8, -82.0))):
+    o = lathe2([(1.3, -0.6), (1.25, 0.4), (1.1, 0.82), (0.0, 0.9)], (0, 0, 0), MAT['shellp'], seg=16, fn=noise_fn(len(nm) + int(x * 10), 0.6))
     o.location = K.B((x, 0, z))
     o.name = nm
     o['dyn'] = 1
@@ -1808,7 +1808,7 @@ grate = K.join([K.box((0.15, 2.6, 0.12), (VX1 + 0.2, LAND + 1.3, VZ0 + 0.2 + i *
 fan = K.join([K.cyl(0.35, 0.3, (0, 0, 0), MAT['chrome'], seg=12, col=None)] +
              [K.box((1.2, 0.06, 0.45), (math.cos(i * TAU / 5) * 0.75, 0.15, -math.sin(i * TAU / 5) * 0.75), MAT['blackm'], bevel=0.02, segments=1, col=None, yaw=i * TAU / 5 + 0.3) for i in range(5)], dyn='vent_fan')
 fan.location = K.B(((VX0 + VX1) / 2, LAND + 0.05, (VZ0 + VZ1) / 2))
-K.marker('vent_min', (VX0, LAND, VZ0))
+K.marker('vent_min', (VX0, LAND - 0.6, VZ0))
 K.marker('vent_max', (VX1, TOP + 3.2, VZ1))
 # the crawl duct with the vent switch (roof at 1.62 m: only Eileen fits)
 DA_ = 1.22

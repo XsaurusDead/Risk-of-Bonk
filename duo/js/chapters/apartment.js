@@ -342,16 +342,17 @@ export async function build(L, G) {
   const bathHandle = L.dyn('HANDLE_bath');
   const bdBlock = L.block([30.2, 0, -29.3], [38.8, 21, -28.7], { invisible: true });
   const handleBlock = L.block([31.0, 10.3, -28.75], [33.4, 10.72, -27.8], { invisible: true });
-  const hookBlock = L.block([35.0, 10.5, -28.75], [36.2, 10.9, -27.5], { invisible: true });
+  const hookBlock = L.block([35.8, 10.3, -28.75], [37.0, 10.7, -27.5], { invisible: true });
   L.zone(M('counter_end'), 3, 4, 'any', () => {
     if (!L.has('sock:keyhole')) seq(['apartment_k_17', 'apartment_n_13', 'apartment_e_13', 'apartment_n_14']);
   });
   L.socket('keyhole', M('keyhole'), 'doorkey', { label: 'Put the key in the lock', snap: A(M('keyhole')) });
   L.onFlag('sock:keyhole', () => G.bark('apartment_k_21'));
-  L.trigger([30.6, 10.4, -29.2], [33.6, 15, -27.2], 'both', () => {
-    if (!L.has('sock:keyhole') || L.has('bathdoor')) return;
-    L.setFlag('bathdoor');
-  }, { once: false });
+  // both on the handle (polled, so it also works when they were already standing there when the key went in)
+  const onHandle = (p) => p.pos.x > 30.6 && p.pos.x < 33.6 && p.pos.y > 10.4 && p.pos.y < 15 && p.pos.z > -29.2 && p.pos.z < -27.2;
+  G.onUpdate(() => {
+    if (L.has('sock:keyhole') && !L.has('bathdoor') && onHandle(G.players.nico) && onHandle(G.players.eileen)) L.setFlag('bathdoor');
+  });
   let bathT = -1;
   L.onFlag('bathdoor', async () => {
     bathT = 0;
@@ -527,7 +528,7 @@ export async function build(L, G) {
   });
 
   // ================================================================== 5 BEDROOM: vacuum, gaming corner
-  L.enemy('vacuum', { mesh: vacT, path: [[-2, 0, -38], [-2, 0, -60], [-30, 0, -60], [-30, 0, -40]], loop: true, period: 36, radius: 1.85, height: 1.1, stomp: false, bonk: false, wobble: 0.15, color: 0x1c1c22 });
+  L.enemy('vacuum', { mesh: vacT, path: [[-4, 0, -38], [-4, 0, -60], [-26, 0, -60], [-26, 0, -40]], loop: true, period: 32, radius: 1.85, height: 1.1, stomp: false, bonk: false, wobble: 0.15, color: 0x1c1c22 });
   L.zone([-2, 0, -45], 5, 4, 'any', () => G.bark('apartment_k_25'));
   L.enemy('dust4', { mesh: dustT, path: [[-12, 0, -66.5], [-36, 0, -66.5]], period: 10, radius: 0.6, height: 1.2, hop: 0.15, color: 0x8e8a86 });
   L.enemy('dust5', { mesh: dustT, path: [[-38, 0, -52], [-38, 0, -64]], period: 7, phase: 2, radius: 0.6, height: 1.2, hop: 0.15, color: 0x8e8a86 });
@@ -593,11 +594,20 @@ export async function build(L, G) {
   L.zone([-24, 6, -82], 6, 4, 'any', () => {
     if (!L.has('reel:apartment')) G.bark('apartment_k_31');
   });
-  L.trigger([ws.x - 5, ws.y - 0.3, ws.z - 1.2], [ws.x + 5, ws.y + 4, ws.z + 1.4], 'both', () => {
+  const onHead = (p) => Math.abs(p.pos.x - ws.x) < 5 && p.pos.y > ws.y - 0.3 && p.pos.y < ws.y + 4 && p.pos.z > ws.z - 1.2 && p.pos.z < ws.z + 1.4;
+  let qteBark = false;
+  G.onUpdate(() => {
     if (!L.has('sock:hook') || !L.has('sock:framespot') || L.has('reel:apartment')) return;
-    G.bark('apartment_e_22');
+    if (!onHead(G.players.nico) || !onHead(G.players.eileen)) return;
+    if (!qteBark) {
+      qteBark = true;
+      G.bark('apartment_e_22');
+    }
     G.startQTE('qte:apartment_frame', { type: 'hold', action: 'interact', label: 'Hold it straight… together!', duration: 5, target: 1.6 }, () => L.setFlag('reel:apartment'));
-  }, { once: false });
+  });
+  L.zone([ws.x, ws.y, ws.z], 5, 4, 'any', () => {
+    if (!L.has('sock:framespot')) G.hint('Put the hook on the wall first, then hang the photo — then both stand up here.');
+  });
 
   const reel = L.dyn('REEL');
   reel.visible = false;

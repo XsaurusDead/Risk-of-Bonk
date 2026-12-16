@@ -617,11 +617,11 @@ def area_A(M):
         K.box((s * 0.98, 0.08, 0.5), (cx, 0.42 + s * 0.8 + 0.02, cz), M['card'], bevel=0.0, col=None)
     K.text('TICKETS', (-31, 2.0, -5 + 1.71), 0.55, M['black'], depth=0.04)
     # fallen ticket roll with an unrolled ribbon
-    K.cyl(1.6, 1.4, (-18.5, 2.02, -12), M['paper'], seg=24, axis='z')
-    K.cyl(0.5, 1.45, (-18.5, 2.02, -12), M['card'], seg=16, axis='z', col=None)
-    K.slab((-25, 0.42, -12.6), (-18.5, 0.5, -11.4), M['paper'], bevel=0.0, col=None)
+    K.cyl(1.6, 1.4, (-27.5, 2.02, -8.5), M['paper'], seg=24, axis='z')
+    K.cyl(0.5, 1.45, (-27.5, 2.02, -8.5), M['card'], seg=16, axis='z', col=None)
+    K.slab((-27.5, 0.42, -9.1), (-21.0, 0.5, -7.9), M['paper'], bevel=0.0, col=None)
     for i in range(4):
-        K.text('ADMIT ONE', (-24 + i * 1.6, 0.52, -12), 0.3, M['red'], depth=0.02, upright=False)
+        K.text('ADMIT ONE', (-26 + i * 1.6, 0.52, -8.5), 0.3, M['red'], depth=0.02, upright=False)
 
     # ---------------- turnstile barrier along z = -22 (x -14 … 38)
     tz = -22
@@ -663,10 +663,10 @@ def area_A(M):
     ic.append(blob([('s', (0, 6.6, 0), (2.0, 1.6, 2.0)), ('s', (1.2, 6.0, 0.6), (0.6, 0.9, 0.6)), ('s', (-1.0, 5.9, -0.8), (0.5, 1.1, 0.5)), ('s', (0.2, 8.0, 0.1), (1.2, 0.9, 1.2))], K.mat('strawberry', 0xf29bb0, rough=0.35, clearcoat=0.5), voxel=0.14, smooth=4))
     ic.append(K.cyl(0.25, 1.6, (0.2, 8.5, 0.1), K.mat('wafer', 0xc98a3e, tex='bread_crust', tile=1), seg=8, col=None))
     o = place(ic, (0, 0, 0))
-    o.rotation_euler = (math.radians(-35), math.radians(15), 0)
+    o.rotation_euler = (math.radians(32), math.radians(15), 0)
     K._apply(o)
     K._statics.remove(o)
-    o.location = K.B((10.2, 0.6, tz + 1.3))
+    o.location = K.B((10.2, 0.0, tz + 1.1))
     o.name = 'BRK_icecream'
     o['dyn'] = 1
     # melted puddle below it
@@ -792,8 +792,10 @@ def fence_run(a, b, h, M, posts=4.0, rails=(0.35, 0.65, 0.92), col=True, gap=Non
         size = (L, 0.5, 0.35) if ax == 'x' else (0.35, 0.5, L)
         K.box(size, mid, M['wood'], bevel=0.1, col=None)
     if col:
-        lo = (min(a[0], b[0]) - 0.4, a[1], min(a[2], b[2]) - 0.4)
-        hi = (max(a[0], b[0]) + 0.4, a[1] + h + 0.6, max(a[2], b[2]) + 0.4)
+        # thickness ±0.4 across the run; along a z run the collider stops exactly at the ends (gaps stay open)
+        ez = 0.4 if ax == 'x' else 0.0
+        lo = (min(a[0], b[0]) - 0.4, a[1], min(a[2], b[2]) - ez)
+        hi = (max(a[0], b[0]) + 0.4, a[1] + h + 0.6, max(a[2], b[2]) + ez)
         K.col_box(lo, hi)
 
 
@@ -887,15 +889,15 @@ def area_B(M):
     fence_run((x0, 0, z0), (x1, 0, z0), 7, M, posts=3.6)
     fence_run((x1, 0, z0), (x1, 0, z1), 7, M, posts=3.75)
     # west fence: the bottom rail is high on one bay (dug-out hole: only Eileen fits under)
-    fence_run((x0, 0, z0), (x0, 0, -76.6), 7, M, posts=3.6)
-    fence_run((x0, 0, -74.6), (x0, 0, z1), 7, M, posts=3.0)
-    K.box((0.7, 7.6, 0.7), (x0, 3.8, -75.6 - 1.0), M['timber'], bevel=0.12, col=None)
+    HZ = -73.0
+    fence_run((x0, 0, z0), (x0, 0, HZ - 1.0), 7, M, posts=3.7)
+    fence_run((x0, 0, HZ + 1.0), (x0, 0, z1), 7, M, posts=4.1)
     for f in (0.35, 0.65, 0.92):
-        K.box((0.35, 0.5, 2.0), (x0, 7 * f, -75.6), M['wood'], bevel=0.1, col=None)
-    K.col_box((x0 - 0.4, 1.62, -76.6), (x0 + 0.4, 7.6, -74.6))
-    K.cyl(1.4, 0.1, (x0 - 0.6, -0.04, -75.6), K.mat('sand_dark', 0xb3925e), seg=16, col=None)
+        K.box((0.35, 0.5, 2.0), (x0, 7 * f, HZ), M['wood'], bevel=0.1, col=None)
+    K.col_box((x0 - 0.4, 1.62, HZ - 1.0), (x0 + 0.4, 7.6, HZ + 1.0))
+    K.cyl(1.4, 0.04, (x0 - 0.6, 0.0, HZ), K.mat('sand_dark', 0xb3925e), seg=16, col=None)
     for k in range(4):
-        rock((x0 - 2.0 + k * 0.4, 0.2, -75.6 + (k - 1.5) * 0.9), (0.5, 0.35, 0.45), M['sand'], seed=70 + k, col=None)
+        rock((x0 - 2.0 + k * 0.4, 0.2, HZ + (k - 1.5) * 0.9), (0.5, 0.35, 0.45), M['sand'], seed=70 + k, col=None)
     # pen gate (dyn) across x -3 … 3 on the north side
     gp = []
     for sx in (-2.6, 2.6):
@@ -1138,6 +1140,7 @@ def area_C(M):
     sign_board((0, 11, z1 + 0.3), 12, 2.2, 'AQUARIUM ▸', 0, K.mat('navy', 0x1d2d4f, rough=0.5), M['white'], size=1.0)
     for sx in (-4, 4):
         K.box((1.0, 9.5, 1.0), (sx, 4.75 + 0.6, z1 + 0.3), M['sandst'], bevel=0.15, col=None)
+    K.slab((-4, -2, -181), (4, 0.6, -178), M['concrete'], bevel=0.02)
     K.marker('cp_C', (0, 0.1, -100))
     K.marker('cp_C2', (-6, 0.7, -131))
     K.marker('cp_C3', (0, 0.7, -158))
@@ -1549,7 +1552,11 @@ def area_E(M):
             for k in range(4):
                 zz = za - (za - zb) * k / 3
                 K.tube([(sx, 14, zz), (sx, 16.6 - 1.0 * math.sin(math.pi * k / 3), zz)], 0.06, M['twine'])
-        K.col_box((2.6, 14, zb), (3.2, 16.4, za), cam=0)
+        if za == -291:
+            K.col_box((2.6, 14, -298), (3.2, 16.4, za), cam=0)
+            K.col_box((2.6, 14, zb), (3.2, 16.4, -301), cam=0)
+        else:
+            K.col_box((2.6, 14, zb), (3.2, 16.4, za), cam=0)
         K.col_box((8.8, 14, zb), (9.4, 16.4, za), cam=0)
     # hanging basket (dyn): ferries between z -305 and -310
     bk = [K.lathe([(0, 0), (1.6, 0.0), (1.9, 0.9), (1.95, 1.0), (0, 1.0)], (0, -1.0, 0), M['wicker'], seg=16, col=None)]
@@ -1621,6 +1628,7 @@ def area_E(M):
     K.slab((4, -6, z1 - 3), (33, 40, z1), M['green_glass'], bevel=0.05)
     K.slab((-4, 9.6, z1 - 3), (4, 40, z1), M['green_glass'], bevel=0.05)
     sign_board((0, 11.4, z1 + 0.4), 9, 1.8, 'PENGUIN BAY ▸', 0, M['green'], M['white'], size=0.9)
+    K.slab((-4, -2, z1 - 3), (4, Y, z1), M['wood'], bevel=0.02)
     K.marker('zip_start', (6, 16.2, -323.5))
     K.marker('zip_end', (0, 3.0, -336))
     K.marker('cp_E', (0, Y + 0.1, -256))
@@ -1833,12 +1841,12 @@ def area_F(M):
         dd.append(K.torus(0.6, 0.12, (-sxx * 2.6, 7, 0.5), M['brass'], seg=14, seg2=6, axis='z'))
         place(dd, (sxx * 3.5, Y, z1 - 1.5), 0, dyn=f'DOOR_G{k + 1}')
     # fuse box on the wall right of the door
-    K.box((3.4, 4.4, 1.2), (12, Y + 4.5, z1 + 0.6), M['locker'], bevel=0.15, col=None)
-    K.box((2.4, 0.3, 0.3), (12, Y + 6.2, z1 + 1.3), M['yellow'], bevel=0.05, col=None)
-    K.text('⚡ ELEPHANT HOUSE', (12, Y + 7.2, z1 + 1.25), 0.3, M['black'], depth=0.02)
-    K.cyl(0.55, 0.3, (12, Y + 4.0, z1 + 1.25), M['black'], seg=14, axis='z', col=None)
+    K.box((3.4, 4.4, 1.2), (12, Y + 2.6, z1 + 0.6), M['locker'], bevel=0.15, col=None)
+    K.box((2.4, 0.3, 0.3), (12, Y + 4.3, z1 + 1.3), M['yellow'], bevel=0.05, col=None)
+    K.text('ELEPHANT HOUSE', (12, Y + 5.3, z1 + 1.25), 0.3, M['black'], depth=0.02)
+    K.cyl(0.55, 0.3, (12, Y + 2.1, z1 + 1.25), M['black'], seg=14, axis='z', col=None)
     K.marker('fuse_socket', (12, Y, z1 + 2.2))
-    K.tube([(12, Y + 6.8, z1 + 0.8), (10, Y + 10, z1 + 0.6), (8.4, Y + 12, z1 + 0.6)], 0.2, M['black'])
+    K.tube([(12, Y + 4.9, z1 + 0.8), (10, Y + 9, z1 + 0.6), (8.4, Y + 12, z1 + 0.6)], 0.2, M['black'])
     # ivy blanket over it (breakable)
     iv = []
     for k in range(22):
@@ -1850,7 +1858,8 @@ def area_F(M):
     iv.append(blob([('s', (0, 2.6, 0), (2.0, 2.7, 0.35)), ('s', (0.8, 4.2, 0.1), (1.2, 1.2, 0.4)), ('s', (-0.9, 1.2, 0.1), (1.2, 1.2, 0.4))], M['hedge'], voxel=0.15, smooth=3, ratio=0.4))
     for k in range(5):
         iv.append(K.tube([(-2 + k, 5.5, 0.3), (-2.2 + k * 1.1, 2.5, 0.5), (-1.8 + k, -0.2, 0.3)], 0.06, M['liana'], seg=4))
-    place(iv, (12, Y + 2.0, z1 + 1.6), 0, dyn='BRK_ivy')
+    place(iv, (12, Y + 0.1, z1 + 1.6), 0, dyn='BRK_ivy')
+    K.slab((-7, -2, z1 - 3), (7, Y, z1), M['sand'], bevel=0.02)
     K.marker('cp_F', (0, 0.7, -348))
     K.marker('cp_F2', (-10, 1.1, -362))
     K.marker('cp_F3', (0, Y + 0.1, -392))
@@ -1986,7 +1995,7 @@ SHOTS = {
 if __name__ == '__main__':
     build()
     if not FAST:
-        K.finish('zoo', ao_edge=5.0, ao_distance=4.0)
+        K.finish('zoo', ao_edge=7.0, ao_distance=4.0)
     if not os.environ.get('NORENDER'):
         refs = []
         for a in REFS:
