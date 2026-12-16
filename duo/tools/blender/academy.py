@@ -25,6 +25,364 @@ import kit as K  # noqa: E402
 TAU = math.tau
 
 
+# ================================================================ fast primitives (no bpy.ops: the kit's
+# operator-based ones get slower with every object in the scene; these build meshes with bmesh directly).
+# Translation is baked into the mesh (objects sit at the world origin), except where origin_to/tpl moves it.
+from mathutils import Matrix
+
+
+def _new_obj(bm, name, m, col, dyn, shadow=True, smooth=None):
+    me = bpy.data.meshes.new(name or K._name('m'))
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(me.name, me)
+    bpy.context.collection.objects.link(o)
+    return K._finish_obj(o, m, col, dyn, shadow, smooth=False)
+
+
+def _sharp_edges(bm, cos_lim):
+    out = []
+    for e in bm.edges:
+        if len(e.link_faces) == 2 and e.link_faces[0].normal.dot(e.link_faces[1].normal) < cos_lim:
+            out.append(e)
+    return out
+
+
+def _bevel_bm(bm, width, segments, angle=40):
+    if width <= 1e-4:
+        return
+    bm.normal_update()
+    edges = _sharp_edges(bm, math.cos(math.radians(angle)))
+    if not edges:
+        return
+    try:
+        bmesh.ops.bevel(bm, geom=edges, offset=width, offset_type='OFFSET', segments=max(1, segments), profile=0.5, affect='EDGES', clamp_overlap=True)
+    except Exception as ex:  # noqa
+        print('bevel failed', ex)
+    bm.normal_update()
+    for f in bm.faces:
+        n = f.normal
+        f.smooth = max(abs(n.x), abs(n.y), abs(n.z)) < 0.985
+
+
+def f_box(size, pos, m=None, bevel=0.03, yaw=0.0, col='box', dyn=None, name=None, segments=3, shadow=True):
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    s = K.Bsize(size)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * s.x, v.co.y * s.y, v.co.z * s.z))
+    _bevel_bm(bm, min(bevel, min(size) * 0.45), segments)
+    bm.transform(Matrix.Translation(K.B(pos)) @ Matrix.Rotation(yaw, 4, 'Z'))
+    return _new_obj(bm, name or K._name('box'), m, col, dyn, shadow)
+
+
+def f_cyl(r, h, base, m=None, seg=32, bevel=0.02, col='cyl', dyn=None, r2=None, name=None, axis='y', smooth=True, shadow=True):
+    bm = bmesh.new()
+    rr2 = r if r2 is None else max(r2, 1e-3)
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=seg, radius1=max(r, 1e-3), radius2=rr2, depth=h)
+    bm.normal_update()
+    if (r2 is None or r2 > 0.05) and r >= 0.2 and h >= 0.1:
+        _bevel_bm(bm, min(bevel, h * 0.4, r * 0.4, rr2 * 0.4), 1 if r < 1 else 2, 50)
+    for f in bm.faces:
+        f.smooth = smooth and abs(f.normal.z) < 0.95
+    if axis == 'y':
+        M = Matrix.Translation(K.B((base[0], base[1] + h / 2, base[2])))
+    else:
+        M = Matrix.Translation(K.B(base)) @ (Matrix.Rotation(math.pi / 2, 4, 'X') if axis == 'z' else Matrix.Rotation(math.pi / 2, 4, 'Y'))
+        if col == 'cyl':
+            col = 'box'
+    bm.transform(M)
+    return _new_obj(bm, name or K._name('cyl'), m, col, dyn, shadow)
+
+
+def f_sphere(r, pos, m=None, seg=24, scale=(1, 1, 1), col=None, dyn=None, name=None, shadow=True):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(6, seg // 2), radius=r)
+    s = K.Bsize(scale)
+    bm.transform(Matrix.Translation(K.B(pos)) @ Matrix.Diagonal((s.x, s.y, s.z, 1)))
+    for f in bm.faces:
+        f.smooth = True
+    return _new_obj(bm, name or K._name('sph'), m, col, dyn, shadow)
+
+
+def f_torus(R, r, pos, m=None, seg=32, seg2=12, axis='y', col=None, dyn=None, name=None):
+    bm = bmesh.new()
+    vs = []
+    for i in range(seg):
+        a = i / seg * TAU
+        for j in range(seg2):
+            b = j / seg2 * TAU
+            vs.append(bm.verts.new(((R + r * math.cos(b)) * math.cos(a), (R + r * math.cos(b)) * math.sin(a), r * math.sin(b))))
+    for i in range(seg):
+        for j in range(seg2):
+            a, b = i * seg2 + j, i * seg2 + (j + 1) % seg2
+            c, d = ((i + 1) % seg) * seg2 + (j + 1) % seg2, ((i + 1) % seg) * seg2 + j
+            f = bm.faces.new((vs[a], vs[d], vs[c], vs[b]))
+            f.smooth = True
+    rot = Matrix.Identity(4)
+    if axis == 'z':
+        rot = Matrix.Rotation(math.pi / 2, 4, 'X')
+    elif axis == 'x':
+        rot = Matrix.Rotation(math.pi / 2, 4, 'Y')
+    bm.transform(Matrix.Translation(K.B(pos)) @ rot)
+    bm.normal_update()
+    return _new_obj(bm, name or K._name('tor'), m, col, dyn)
+
+
+def f_lathe(profile, base, m=None, seg=32, col='cyl', dyn=None, name=None, smooth=True, cap=True):
+    bm = bmesh.new()
+    rings = []
+    for (rr, hh) in profile:
+        rings.append([bm.verts.new((math.cos(2 * math.pi * i / seg) * rr, math.sin(2 * math.pi * i / seg) * rr, hh)) for i in range(seg)])
+    for k in range(len(rings) - 1):
+        for i in range(seg):
+            j = (i + 1) % seg
+            try:
+                bm.faces.new((rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]))
+            except ValueError:
+                pass
+    if cap:
+        try:
+            if profile[0][0] > 1e-4:
+                bm.faces.new(list(reversed(rings[0])))
+            if profile[-1][0] > 1e-4:
+                bm.faces.new(rings[-1])
+        except ValueError:
+            pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = smooth
+    bm.transform(Matrix.Translation(K.B(base)))
+    if col == 'cyl':
+        col = None
+        K.col_cyl(base, max(p[0] for p in profile), max(p[1] for p in profile))
+    return _new_obj(bm, name or K._name('lathe'), m, col, dyn)
+
+
+def _catmull(P, closed, sub):
+    n = len(P)
+    out = []
+    rng = range(n) if closed else range(n - 1)
+    for i in rng:
+        p0 = P[(i - 1) % n] if closed else P[max(i - 1, 0)]
+        p1, p2 = P[i], P[(i + 1) % n]
+        p3 = P[(i + 2) % n] if closed else P[min(i + 2, n - 1)]
+        for k in range(sub):
+            t = k / sub
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    if not closed:
+        out.append(P[-1])
+    return out
+
+
+def f_tube(points, r, m=None, seg=10, col=None, dyn=None, name=None, closed=False):
+    P = [K.B(p) for p in points]
+    if len(P) >= 3:
+        sub = 4 if len(P) < 6 else (2 if len(P) < 12 else 1)
+        P = _catmull(P, closed, sub)
+    n = max(4, min(seg, 8))
+    bm = bmesh.new()
+    rings = []
+    N = None
+    cnt = len(P)
+    for i in range(cnt):
+        if closed:
+            T = (P[(i + 1) % cnt] - P[(i - 1) % cnt])
+        else:
+            T = (P[min(i + 1, cnt - 1)] - P[max(i - 1, 0)])
+        if T.length < 1e-9:
+            T = Vector((0, 0, 1))
+        T.normalize()
+        if N is None:
+            N = T.orthogonal().normalized()
+        else:
+            N = (N - T * N.dot(T))
+            if N.length < 1e-6:
+                N = T.orthogonal()
+            N.normalize()
+        Bn = T.cross(N)
+        rings.append([bm.verts.new(P[i] + (N * math.cos(a) + Bn * math.sin(a)) * r) for a in [j / n * TAU for j in range(n)]])
+    last = cnt if closed else cnt - 1
+    for i in range(last):
+        A, Bb = rings[i], rings[(i + 1) % cnt]
+        for j in range(n):
+            k = (j + 1) % n
+            try:
+                f = bm.faces.new((A[j], A[k], Bb[k], Bb[j]))
+                f.smooth = True
+            except ValueError:
+                pass
+    if not closed:
+        try:
+            bm.faces.new(list(reversed(rings[0])))
+            bm.faces.new(rings[-1])
+        except ValueError:
+            pass
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _new_obj(bm, name or K._name('tube'), m, col, dyn)
+
+
+def f_extrude(poly, y0, h, m=None, bevel=0.02, col='box', dyn=None, name=None, smooth=False):
+    bm = bmesh.new()
+    vs = [bm.verts.new((x, -z, y0)) for (x, z) in poly]
+    f = bm.faces.new(vs)
+    bmesh.ops.recalc_face_normals(bm, faces=[f])
+    if f.normal.z < 0:
+        f.normal_flip()
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    top = [e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)]
+    bmesh.ops.translate(bm, verts=top, vec=(0, 0, h))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bevel and len(poly) < 24:
+        _bevel_bm(bm, min(bevel, h * 0.4), 2, 35)
+    return _new_obj(bm, name or K._name('ext'), m, col, dyn)
+
+
+def f_plane(size, pos, m=None, yaw=0.0, pitch=0.0, col=None, dyn=None, name=None):
+    bm = bmesh.new()
+    sx, sy = size[0] / 2, size[1] / 2
+    vs = [bm.verts.new(p) for p in ((-sx, -sy, 0), (sx, -sy, 0), (sx, sy, 0), (-sx, sy, 0))]
+    bm.faces.new(vs)
+    bm.transform(Matrix.Translation(K.B(pos)) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(math.radians(pitch), 4, 'X'))
+    return _new_obj(bm, name or K._name('pln'), m, col, dyn)
+
+
+def f_join(objs, name=None, dyn=None, _remove=None):
+    """Join objects into one mesh (bmesh; transforms and materials kept). Removes the parts."""
+    objs = [o for o in objs if o]
+    mats = []
+    bm = bmesh.new()
+    dead = []
+    for o in objs:
+        me = o.data
+        remap = []
+        for s in me.materials:
+            if s not in mats:
+                mats.append(s)
+            remap.append(mats.index(s))
+        nv0, nf0 = len(bm.verts), len(bm.faces)
+        bm.from_mesh(me)
+        bm.verts.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+        mb = o.matrix_basis
+        if mb != Matrix.Identity(4):
+            bmesh.ops.transform(bm, matrix=mb, verts=[bm.verts[i] for i in range(nv0, len(bm.verts))])
+        if remap and any(r != i for i, r in enumerate(remap)):
+            for i in range(nf0, len(bm.faces)):
+                f = bm.faces[i]
+                f.material_index = remap[f.material_index] if f.material_index < len(remap) else 0
+        if o in K._statics:
+            K._statics.remove(o)
+        dead.append(o)
+    me = bpy.data.meshes.new(name or dyn or K._name('join'))
+    bm.to_mesh(me)
+    bm.free()
+    for mm in mats:
+        me.materials.append(mm)
+    o = bpy.data.objects.new(me.name, me)
+    bpy.context.collection.objects.link(o)
+    if _remove is not None:
+        _remove.extend(dead)
+    else:
+        meshes = [d.data for d in dead]
+        bpy.data.batch_remove(dead)
+        bpy.data.batch_remove([m for m in set(meshes) if m.users == 0])
+    if dyn:
+        o.name = dyn
+        o['dyn'] = 1
+    else:
+        K._statics.append(o)
+    return o
+
+
+def f_apply(o):
+    if o.type == 'MESH':
+        o.data.transform(o.matrix_basis)
+        o.matrix_basis = Matrix.Identity(4)
+
+
+def f_origin_to(o, pos):
+    f_apply(o)
+    p = K.B(pos)
+    o.data.transform(Matrix.Translation(-p))
+    o.location = p
+    return o
+
+
+def f_origin_bottom(o):
+    f_apply(o)
+    vs = [v.co for v in o.data.vertices]
+    cx = (min(v.x for v in vs) + max(v.x for v in vs)) / 2
+    cy = (min(v.y for v in vs) + max(v.y for v in vs)) / 2
+    mz = min(v.z for v in vs)
+    p = Vector((cx, cy, mz))
+    o.data.transform(Matrix.Translation(-p))
+    o.location = p
+    return o
+
+
+def f_merge_statics(chunk=40.0):
+    groups = {}
+    for o in list(K._statics):
+        if o.name not in bpy.data.objects or o.type != 'MESH' or not o.data.polygons:
+            continue
+        bb = [o.matrix_basis @ Vector(c) for c in o.bound_box]
+        c = sum(bb, Vector()) / 8
+        key = (int(c.x // chunk), int(c.y // chunk), int(c.z // (chunk * 2)), o.get('shadow', 1))
+        groups.setdefault(key, []).append(o)
+    out = []
+    dead = []
+    for key, objs in groups.items():
+        j = f_join(objs, name='static_%d_%d_%d' % key[:3], _remove=dead)
+        if key[3] == 0:
+            j['shadow'] = 0
+        out.append(j)
+    meshes = set(d.data for d in dead)
+    bpy.data.batch_remove(dead)
+    bpy.data.batch_remove([m for m in meshes if m.users == 0])
+    K._statics[:] = out
+    return out
+
+
+def tpl(o, pivot=(0, -300, 0)):
+    """Make an object a template for K.copy (origin at its pivot, not exported itself until copied)."""
+    f_origin_to(o, pivot)
+    if o in K._statics:
+        K._statics.remove(o)
+    return o
+
+
+def xform(o, pivot, rot=(0, 0, 0), scale=None, move=None):
+    """Rotate (Blender euler) / scale an object around a game-coord pivot, then bake it."""
+    f_origin_to(o, pivot)
+    o.rotation_euler = rot
+    if scale is not None:
+        o.scale = scale
+    if move is not None:
+        o.location = K.B(move)
+    f_apply(o)
+    return o
+
+
+def drop(o):
+    """Remove a template once all its copies are placed."""
+    if o in K._statics:
+        K._statics.remove(o)
+    bpy.data.objects.remove(o)
+
+
+def patch_kit():
+    K.box, K.cyl, K.sphere, K.torus, K.lathe, K.tube = f_box, f_cyl, f_sphere, f_torus, f_lathe, f_tube
+    K.extrude, K.plane, K.join, K._apply = f_extrude, f_plane, f_join, f_apply
+    K.origin_to, K.origin_bottom, K.merge_statics = f_origin_to, f_origin_bottom, f_merge_statics
+
+
+patch_kit()
+
+
+
 # ================================================================ generic helpers (also used by graveyard.py)
 def bx(size, pos, m, b=0.02, seg=1, col=None, **kw):
     """Decorative box (no collider unless col='box'), cheap bevel."""
@@ -251,26 +609,22 @@ def rock_sheet(origin, U, V, nu, nv, Nrm, amp, m, seed=1, skip=None, jitter=0.35
 
 def boulder(pos, size, m, seed=0, col=False):
     """An irregular rock (a displaced icosphere)."""
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=K.B(pos))
-    o = bpy.context.object
-    o.name = K._name('rock')
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
     r = random.Random(seed)
-    for v in o.data.vertices:
+    for v in bm.verts:
         k = 1 + r.uniform(-0.22, 0.22)
         v.co = Vector((v.co.x * k, v.co.y * k, v.co.z * k * 0.8 + 0.1))
-    o.scale = K.Bsize(size)
-    o.rotation_euler = (0, 0, r.uniform(0, TAU))
-    K._apply(o)
-    return K._finish_obj(o, m, 'box' if col else None, None, smooth=False)
+    sz = K.Bsize(size)
+    bm.transform(Matrix.Translation(K.B(pos)) @ Matrix.Rotation(r.uniform(0, TAU), 4, 'Z') @ Matrix.Diagonal((sz.x, sz.y, sz.z, 1)))
+    return _new_obj(bm, K._name('rock'), m, 'box' if col else None, None)
 
 
-def candle(base, m_wax, m_flame, h=0.8, r=0.08, seg=8):
-    """A candle with a drip and a flame, joined."""
-    w = K.lathe([(r, 0), (r, h * 0.92), (r * 0.94, h * 0.96), (r * 0.5, h), (0, h)], base, m_wax, seg=seg, col=None)
-    drip = K.lathe([(r * 1.08, h * 0.7), (r * 1.12, h * 0.88), (r * 0.9, h * 0.96), (0, h * 0.97)], base, m_wax, seg=seg, col=None)
-    fl = K.lathe([(0, 0), (r * 0.45, h * 0.06), (r * 0.35, h * 0.14), (0, h * 0.24)], (base[0], base[1] + h + 0.01, base[2]), m_flame, seg=6, col=None)
-    wick = K.cyl(0.008, 0.05, (base[0], base[1] + h - 0.01, base[2]), m_flame, seg=4, col=None, bevel=0)
-    return K.join([w, drip, fl, wick])
+def candle(base, m_wax, m_flame, h=0.8, r=0.08, seg=7):
+    """A candle with a wax drip collar and a flame, joined."""
+    w = K.lathe([(r, 0), (r * 1.1, h * 0.86), (r * 0.94, h * 0.96), (r * 0.5, h), (0, h)], base, m_wax, seg=seg, col=None)
+    fl = K.lathe([(0, 0), (r * 0.45, h * 0.06), (r * 0.3, h * 0.15), (0, h * 0.26)], (base[0], base[1] + h + 0.02, base[2]), m_flame, seg=5, col=None)
+    return K.join([w, fl])
 
 
 def lantern(pos, iron, glow, s=1.0):
@@ -437,6 +791,9 @@ def build():
     build_skyline(M, rnd)
     build_enemies(M)
     build_reel(M)
+    if _barrel[0] is not None:
+        drop(_barrel[0])
+        _barrel[0] = None
     return M
 
 
@@ -448,7 +805,7 @@ def build_lake(M, rnd):
     for (x0, x1, z0, z1, h) in ((-170, -70, 120, 190, 6), (70, 170, 120, 190, 7), (-170, -95, -10, 120, 9), (95, 170, -10, 120, 8)):
         rock_sheet((x0, -1, z1), (x1 - x0, 0, 0), (0, 0, z0 - z1), 10, 8, (0, 1, 0), 2.5, M['grass'], seed=int(x0) & 255, edge_fix=False)
         bx((x1 - x0, 3, z1 - z0), ((x0 + x1) / 2, -2.4, (z0 + z1) / 2), M['rock'])
-    pine_t = pine((0, -300, 0), 1.0, M['leaf'], M['bark'])
+    pine_t = tpl(pine((0, -300, 0), 1.0, M['leaf'], M['bark']))
     pts = []
     for i in range(70):
         side = rnd.choice((-1, 1))
@@ -461,8 +818,6 @@ def build_lake(M, rnd):
         pts.append((rnd.uniform(-60, 60), rnd.uniform(1.5, 3.5), rnd.uniform(125, 180)))
     for p in pts:
         K.copy(pine_t, pos=p, yaw=rnd.uniform(0, TAU), scale=rnd.uniform(1.3, 2.4))
-    K._statics.remove(pine_t)
-    pine_t.location = K.B((0, -400, 0))
 
     # ---- the near shore: a little cove with the jetty
     rock_sheet((-26, 0.4, 96), (52, 0, 0), (0, 0, -34), 13, 8, (0, 1, 0), 0.6, M['grass'], seed=4)
@@ -472,6 +827,7 @@ def build_lake(M, rnd):
         boulder((x, 0.6, 63 + (i % 3)), (rnd.uniform(1.5, 3), rnd.uniform(1, 2), rnd.uniform(1.5, 2.5)), M['rock'], seed=i)
     for p in ((-12, 1, 72), (-18, 1, 80), (13, 1, 75), (19, 1, 84), (-7, 1, 86), (6, 1, 90), (-22, 1, 90), (22, 1, 70)):
         K.copy(pine_t, pos=p, yaw=rnd.uniform(0, TAU), scale=rnd.uniform(0.9, 1.4))
+    drop(pine_t)
     # invisible walls around the cove
     K.col_box((-26, 0, 94), (26, 12, 97), cam=0)
     K.col_box((-27, 0, 62), (-24, 12, 97), cam=0)
@@ -523,7 +879,7 @@ def build_lake(M, rnd):
     # gazebo: six columns, a ring beam and a flat terrace roof with a balustrade
     gx, gz = 0, 21
     sl((-3.4, 1.1, 17.6), (3.4, 1.5, 24.4), M['stone'], b=0.08, col='box')
-    col_t = K.lathe([(0.34, 0), (0.34, 0.2), (0.24, 0.3), (0.2, 3.0), (0.3, 3.15), (0.36, 3.3), (0, 3.3)], (0, -300, 0), M['trim'], seg=14, col=None)
+    col_t = tpl(K.lathe([(0.34, 0), (0.34, 0.2), (0.24, 0.3), (0.2, 3.0), (0.3, 3.15), (0.36, 3.3), (0, 3.3)], (0, -300, 0), M['trim'], seg=14, col=None))
     for i in range(6):
         a = i / 6 * TAU + 0.3
         p = (gx + math.cos(a) * 2.6, 1.5, gz + math.sin(a) * 2.6)
@@ -533,8 +889,7 @@ def build_lake(M, rnd):
             continue
         K.copy(col_t, pos=p)
         K.col_cyl(p, 0.28, 3.3)
-    K._statics.remove(col_t)
-    col_t.location = K.B((0, -400, 0))
+    drop(col_t)
     K.lathe([(3.3, 0), (3.3, 0.5), (3.5, 0.6), (3.5, 0.85), (0, 0.85)], (gx, 4.8, gz), M['stone'], seg=24, col=None)
     K.col_cyl((gx, 4.8, gz), 3.3, 0.85)
     for i in range(16):
@@ -559,12 +914,13 @@ def build_lake(M, rnd):
         if abs(x) < 5:
             x += 8 * (1 if x >= 0 else -1)
         K.lathe([(0.25, 0), (0.3, 0.1), (0.22, 0.4), (0, 0.45)], (x, -0.05, z), M['glowwarm'], seg=8, col=None)
-    reed_t = K.join([K.cyl(0.025, rnd.uniform(1.2, 2.0), (math.cos(a) * 0.3, -0.5, math.sin(a) * 0.3), M['leaf'], seg=4, col=None, bevel=0) for a in (0, 1.2, 2.5, 3.7, 5.0)])
+    reed_t = tpl(K.join([K.cyl(0.025, rnd.uniform(1.2, 2.0), (math.cos(a) * 0.3, -0.5, math.sin(a) * 0.3), M['leaf'], seg=4, col=None, bevel=0) for a in (0, 1.2, 2.5, 3.7, 5.0)]), (0, 0, 0))
     for i in range(40):
         side = rnd.choice((-1, 1))
         K.copy(reed_t, pos=(side * rnd.uniform(8, 24), 0, rnd.uniform(58, 66)), yaw=rnd.uniform(0, TAU))
     for i in range(20):
         K.copy(reed_t, pos=(rnd.uniform(-7, 7), 0, rnd.uniform(14, 28) + (8 if i % 2 else -6)), yaw=rnd.uniform(0, TAU))
+    drop(reed_t)
 
     # ---- boats (moving platforms): a little rowing boat with a lantern on a bow pole
     def boat(name, z):
@@ -684,10 +1040,10 @@ def build_cave(M, rnd):
         for x in (-4.6, 4.6):
             K.lathe([(0.22, 0), (0.22, 0.6), (0.28, 0.7), (0.18, 0.8), (0, 0.85)], (x, Y, z), M['iron'], seg=10)
     K.tube([(-4.6, 1.7, -11), (-3.0, 0.4, -12.5), (-2.0, 0.6, -13)], 0.04, M['straw'], seg=5)
-    barrel_t = K.join([K.lathe([(0.42, 0), (0.5, 0.5), (0.42, 1.0), (0, 1.0)], (0, -300, 0), M['oak'], seg=14, col=None),
-                       K.torus(0.47, 0.025, (0, -299.75, 0), M['iron'], seg=20, seg2=4), K.torus(0.47, 0.025, (0, -299.25, 0), M['iron'], seg=20, seg2=4)])
-    crate_t = K.join([bx((1.0, 1.0, 1.0), (0, -299.5, 0), M['wood'], b=0.04, seg=1),
-                      bx((1.04, 0.12, 1.04), (0, -299.1, 0), M['oak'], b=0.02), bx((1.04, 0.12, 1.04), (0, -299.9, 0), M['oak'], b=0.02)])
+    barrel_t = tpl(K.join([K.lathe([(0.42, 0), (0.5, 0.5), (0.42, 1.0), (0, 1.0)], (0, -300, 0), M['oak'], seg=14, col=None),
+                       K.torus(0.47, 0.025, (0, -299.75, 0), M['iron'], seg=20, seg2=4), K.torus(0.47, 0.025, (0, -299.25, 0), M['iron'], seg=20, seg2=4)]))
+    crate_t = tpl(K.join([bx((1.0, 1.0, 1.0), (0, -299.5, 0), M['wood'], b=0.04, seg=1),
+                      bx((1.04, 0.12, 1.04), (0, -299.1, 0), M['oak'], b=0.02), bx((1.04, 0.12, 1.04), (0, -299.9, 0), M['oak'], b=0.02)]))
     for (x, z) in ((-14, -12), (-13, -13.2), (-14.2, -14.5), (12.4, -12), (12.6, -13.3), (-7, -11.5)):
         K.copy(barrel_t, pos=(x, Y, z), yaw=rnd.uniform(0, TAU))
         K.col_cyl((x, Y, z), 0.48, 1.0)
@@ -742,9 +1098,7 @@ def build_cave(M, rnd):
     def trunk(name, c, y):
         x, z = c
         parts = [bx((1.8, 1.0, 1.8), (x, y + 0.5, z), M['leather'], b=0.06, seg=2)]
-        parts.append(K.cyl(0.9, 1.8, (x, y + 1.0, z), M['leather'], seg=16, axis='x', col=None))
-        parts[-1].scale = (1, 1, 0.25)
-        K._apply(parts[-1])
+        parts.append(xform(K.cyl(0.9, 1.8, (x, y + 1.0, z), M['leather'], seg=16, axis='x', col=None), (x, y + 1.0, z), scale=(1, 1, 0.25)))
         for dx in (-0.55, 0.55):
             parts.append(bx((0.14, 1.06, 1.86), (x + dx, y + 0.53, z), M['oak'], b=0.02))
         for (dx, dz) in ((-0.88, -0.88), (0.88, -0.88), (-0.88, 0.88), (0.88, 0.88)):
@@ -772,6 +1126,8 @@ def build_cave(M, rnd):
             for (dx, dz) in ((-0.45, -0.45), (0.45, -0.45), (0, 0.45)):
                 K.copy(barrel_t, pos=(x + dx, Y, z + dz), yaw=rnd.uniform(0, TAU), scale=0.95)
         K.col_box((x - 0.98, Y, z - 0.98), (x + 0.98, Y + 2.4, z + 0.98))
+    drop(barrel_t)
+    drop(crate_t)
     # grid seams on the floor (the trunks slide on rails)
     for j in range(4, 13):
         x0, z = cxz(8, j)
@@ -813,8 +1169,8 @@ def lever(M, name, pos, yaw=0.0):
     make_dyn(base, 'LV_' + name)
     h = K.join([K.cyl(0.04, 0.9, (x, y + 0.42, z), M['oak'], seg=8, col=None),
                 K.lathe([(0, 0), (0.08, 0.05), (0.09, 0.14), (0.05, 0.22), (0, 0.24)], (x, y + 1.28, z), M['brass'], seg=10, col=None)])
-    h.rotation_euler = (0, -0.5, 0)
     make_dyn(h, 'LVH_' + name, origin=(x, y + 0.42, z))
+    h.rotation_euler = (0, -0.5, 0)
     return base, h
 
 
@@ -1041,10 +1397,10 @@ def build_hall(M, rnd):
         del star
         K.cyl(0.06, 2.8, (x, Y + 11.0, -109.7), M['brass'], seg=8, axis='x', col=None)
     # four long tables with benches, plates, goblets, candelabras and food
-    plate_t = K.lathe([(0, 0), (0.22, 0.0), (0.26, 0.03), (0.2, 0.02), (0, 0.02)], (0, -300, 0), M['white'], seg=12, col=None)
-    gob_t = K.lathe([(0.09, 0), (0.03, 0.02), (0.025, 0.14), (0.09, 0.2), (0.1, 0.32), (0.0, 0.3)], (0, -300, 0), M['brass'], seg=10, col=None)
-    bread_t = K.sphere(0.2, (0, -300, 0), M['wood'], seg=10, scale=(1.4, 0.6, 0.8))
-    apple_t = K.sphere(0.09, (0, -300, 0), M['banner'], seg=8)
+    plate_t = tpl(K.lathe([(0, 0), (0.24, 0.0), (0.26, 0.03), (0, 0.02)], (0, -300, 0), M['white'], seg=10, col=None))
+    gob_t = tpl(K.lathe([(0.09, 0), (0.025, 0.03), (0.025, 0.14), (0.1, 0.24), (0.1, 0.32), (0.0, 0.3)], (0, -300, 0), M['brass'], seg=6, col=None))
+    bread_t = tpl(K.sphere(0.2, (0, -300, 0), M['wood'], seg=10, scale=(1.4, 0.6, 0.8)))
+    apple_t = tpl(K.sphere(0.09, (0, -300, 0), M['banner'], seg=8))
     for tx in (-8.2, -2.9, 2.9, 8.2):
         z0, z1 = -55.5, -95.5
         sl((tx - 0.75, Y + 0.72, z1), (tx + 0.75, Y + 0.85, z0), M['oak'], b=0.04)
@@ -1057,7 +1413,7 @@ def build_hall(M, rnd):
             K.col_box((tx + s * 1.25 - 0.25, Y, z1 + 0.5), (tx + s * 1.25 + 0.25, Y + 0.48, z0 - 0.5))
             for z in range(int(z1) + 2, int(z0), 5):
                 bx((0.4, 0.38, 0.1), (tx + s * 1.25, Y + 0.19, z), M['oak'])
-            for z in [z1 + 1.2 + i * 1.3 for i in range(30)]:
+            for z in [z1 + 1.2 + i * 2.0 for i in range(19)]:
                 K.copy(plate_t, pos=(tx + s * 0.42, Y + 0.86, z))
                 K.copy(gob_t, pos=(tx + s * 0.6, Y + 0.86, z + 0.35))
         for z in range(int(z1) + 5, int(z0), 9):
@@ -1069,12 +1425,10 @@ def build_hall(M, rnd):
         light('table%d' % int(tx), (tx, Y + 2.0, -66), 0xffb766, 1.0, 14)
         light('table%db' % int(tx), (tx, Y + 2.0, -86), 0xffb766, 1.0, 14)
     for t in (plate_t, gob_t, bread_t, apple_t):
-        K._statics.remove(t)
-        t.location = K.B((0, -400, 0))
+        drop(t)
     # floating candles (static ones, plus a few dyn groups that bob)
-    ct = candle((0, -300, 0), M['wax'], M['flame'], h=0.9, r=0.09)
-    K._statics.remove(ct)
-    for i in range(150):
+    ct = tpl(candle((0, -300, 0), M['wax'], M['flame'], h=0.9, r=0.09))
+    for i in range(110):
         x = rnd.uniform(-12, 12)
         z = rnd.uniform(-54, -100)
         K.copy(ct, pos=(x, Y + rnd.uniform(9, 15), z))
@@ -1084,7 +1438,7 @@ def build_hall(M, rnd):
         for i in range(7):
             parts.append(candle((cx + rnd.uniform(-2.5, 2.5), Y + rnd.uniform(9.5, 12), cz + rnd.uniform(-2.5, 2.5)), M['wax'], M['flame'], h=0.9, r=0.09))
         make_dyn(K.join(parts), 'FLOATC_%d' % g)
-    ct.location = K.B((0, -400, 0))
+    drop(ct)
     # hidden floating candle-stands to the rose window ledge (photo 2), from the high table
     steps = [(-3.5, Y + 3.6, -106.5), (-1.0, Y + 5.3, -108.4), (1.8, Y + 7.0, -108.4), (3.6, Y + 8.6, -106.8)]
     for k, p in enumerate(steps):
@@ -1514,9 +1868,7 @@ def build_potions(M, rnd):
     lx, lz = 40.5, -163.0
     K.lathe([(0.6, 0), (0.4, 0.2), (0.2, 0.3), (0.2, 1.3), (0.5, 1.4), (0, 1.4)], (lx, Y, lz), M['oak'], seg=10)
     bx((2.6, 0.1, 1.7), (lx, Y + 1.5, lz), M['oak'])
-    pg = K.box((2.4, 0.04, 1.55), (lx, Y + 1.57, lz), M['recipe'], bevel=0, col=None)
-    pg.rotation_euler = (math.radians(-18), 0, 0)
-    K._apply(pg)
+    pg = xform(K.box((2.4, 0.04, 1.55), (lx, Y + 1.57, lz), M['recipe'], bevel=0, col=None), (lx, Y + 1.57, lz), rot=(math.radians(-18), 0, 0))
     fit_uv(pg)
     candle((lx + 1.4, Y + 1.55, lz - 0.6), M['wax'], M['flame'], h=0.4, r=0.06)
     light('recipe', (lx, Y + 2.6, lz + 0.5), 0xffc070, 1.0, 8)
@@ -1533,7 +1885,7 @@ def build_potions(M, rnd):
             bx((0.8, 0.05, 0.5), (x, Y + 1.03, z + 0.3), M['paper'], yaw=rnd.uniform(-0.3, 0.3))
     # wall shelves full of jars (both long walls), herbs hanging from the vault
     jar_ms = [K.mat('jar_r', 0xff6070, emit=0xff3050, emit_strength=1.2, rough=0.1), K.mat('jar_b', 0x60a0ff, emit=0x3070ff, emit_strength=1.2, rough=0.1), M['potion'], K.mat('jar_y', 0xffd060, emit=0xffb020, emit_strength=1.2, rough=0.1)]
-    jar_t = [K.lathe([(0.0, 0), (0.16, 0.0), (0.18, 0.2), (0.12, 0.34), (0.06, 0.38), (0.07, 0.45), (0, 0.45)], (0, -300, 0), jm, seg=10, col=None) for jm in jar_ms]
+    jar_t = [tpl(K.lathe([(0.0, 0), (0.16, 0.0), (0.18, 0.2), (0.12, 0.34), (0.06, 0.38), (0.07, 0.45), (0, 0.45)], (0, -300, 0), jm, seg=10, col=None)) for jm in jar_ms]
     for (axis, face, out) in (('x', X0, 1), ('x', X1, -1)):
         for z0 in (-156, -170):
             for k in range(5):
@@ -1547,8 +1899,7 @@ def build_potions(M, rnd):
                     p = gp(axis, z0 - 0.4 - j * 0.68, yy, face + out * 0.35)
                     K.copy(jar_t[rnd.randrange(4)], pos=p, scale=rnd.uniform(0.8, 1.4))
     for t in jar_t:
-        K._statics.remove(t)
-        t.location = K.B((0, -400, 0))
+        drop(t)
     for i in range(16):
         x, z = rnd.uniform(31, 61), rnd.uniform(-157, -179)
         K.tube([(x, TOP, z), (x, TOP - 2.0, z)], 0.015, M['straw'], seg=3)
@@ -1615,8 +1966,7 @@ def barrel_tpl(M):
     if _barrel[0] is None:
         o = K.join([K.lathe([(0.42, 0), (0.5, 0.5), (0.42, 1.0), (0, 1.0)], (0, -300, 0), M['oak'], seg=14, col=None),
                     K.torus(0.47, 0.025, (0, -299.75, 0), M['iron'], seg=20, seg2=4), K.torus(0.47, 0.025, (0, -299.25, 0), M['iron'], seg=20, seg2=4)])
-        K._statics.remove(o)
-        _barrel[0] = o
+        _barrel[0] = tpl(o)
     return _barrel[0]
 
 
@@ -1882,11 +2232,8 @@ def build_clocktower(M, rnd):
     for (nm, pivot, length, axis) in (('P1', (0, 96.0, -205.0), 8.6, 'z'), ('P2', (0, 96.0, -201.0), 8.6, 'z'), ('P3', (8.0, 101.0, -197.4), 9.4, 'x')):
         x, y, z = pivot
         parts = [K.cyl(0.07, length, (x, y - length, z), M['iron'], seg=6, col=None)]
-        parts.append(K.lathe([(0.0, -0.25), (0.6, -0.05), (0.75, 0.1), (0.6, 0.25), (0, 0.4)], (x, y - length - 0.05, z), M['brass'], seg=16, col=None))
-        parts[-1].rotation_euler = (math.pi / 2 if axis == 'x' else 0, 0, 0)
-        if axis == 'z':
-            o = parts[-1]
-            o.data.transform(__import__('mathutils').Matrix.Rotation(math.pi / 2, 4, 'Y'))
+        bob = K.lathe([(0.0, -0.25), (0.6, -0.05), (0.75, 0.1), (0.6, 0.25), (0, 0.4)], (0, 0, 0), M['brass'], seg=16, col=None)
+        parts.append(xform(bob, (0, 0, 0), rot=(math.pi / 2, 0, 0) if axis == 'x' else (0, math.pi / 2, 0), move=(x, y - length - 0.05, z)))
         parts.append(K.torus(0.2, 0.05, (x, y, z), M['iron'], seg=10, seg2=4, axis='x' if axis == 'z' else 'z'))
         make_dyn(K.join(parts), 'PEND_' + nm, origin=pivot)
         K.marker('pend_' + nm, pivot, length=length, axis=axis)
@@ -1976,16 +2323,8 @@ def build_enemies(M):
         p = []
         xx = x + vi * 3
         for s in (-1, 1):
-            c = bx((0.5, 0.05, 0.72), (xx + s * 0.26, y + 0.62, z), cm, b=0.02)
-            c.rotation_euler = (0, s * 0.5, 0)
-            c.location = K.B((xx + s * 0.24, y + 0.68, z))
-            K._apply(c)
-            p.append(c)
-            pg = bx((0.42, 0.12, 0.64), (xx + s * 0.2, y + 0.56, z), M['paper'], b=0.03)
-            pg.rotation_euler = (0, s * 0.35, 0)
-            pg.location = K.B((xx + s * 0.2, y + 0.58, z))
-            K._apply(pg)
-            p.append(pg)
+            p.append(xform(bx((0.5, 0.05, 0.72), (0, 0, 0), cm, b=0.02), (0, 0, 0), rot=(0, s * 0.5, 0), move=(xx + s * 0.24, y + 0.68, z)))
+            p.append(xform(bx((0.42, 0.12, 0.64), (0, 0, 0), M['paper'], b=0.03), (0, 0, 0), rot=(0, s * 0.35, 0), move=(xx + s * 0.2, y + 0.58, z)))
             p.append(K.sphere(0.09, (xx + s * 0.16, y + 0.72, z + 0.36), M['white'], seg=10, scale=(1, 1.1, 0.6)))
             p.append(K.sphere(0.045, (xx + s * 0.16, y + 0.71, z + 0.41), M['dark'], seg=8))
             p.append(bx((0.14, 0.03, 0.03), (xx + s * 0.16, y + 0.84, z + 0.37), M['dark'], b=0.0))

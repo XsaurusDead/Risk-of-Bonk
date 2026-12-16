@@ -325,7 +325,7 @@ def make_snail(size=1.0, m=None):
     return K.join([o, lip])
 
 
-def star_outline(R, n=5, k=0.36, pts=60, rot=0.0):
+def star_outline(R, n=5, k=0.36, pts=30, rot=0.0):
     out = []
     for i in range(pts):
         a = TAU * i / pts + rot
@@ -336,13 +336,14 @@ def star_outline(R, n=5, k=0.36, pts=60, rot=0.0):
 
 def make_starfish(size=1.0, m=None, bumps=True):
     m = m or MAT['crab']
-    o = K.extrude(star_outline(size), 0, 0.22 * size, m, bevel=0.09 * size, col=None, smooth=True)
-    parts = [o]
+    o = K.extrude(star_outline(size), 0, 0.22 * size, m, bevel=0.0, col=None, smooth=True)
+    top = K.extrude(star_outline(size * 0.8, k=0.3), 0.22 * size, 0.08 * size, m, bevel=0.0, col=None, smooth=True)
+    parts = [o, top]
     if bumps:
         for arm in range(5):
             a = TAU * arm / 5
-            for t in (0.3, 0.55, 0.78):
-                parts.append(K.sphere(0.07 * size * (1.2 - t * 0.6), (math.sin(a) * size * t, 0.23 * size, math.cos(a) * size * t), MAT['shellp'], seg=8))
+            for t in (0.35, 0.65):
+                parts.append(K.sphere(0.07 * size * (1.2 - t * 0.6), (math.sin(a) * size * t, 0.3 * size, math.cos(a) * size * t), MAT['shellp'], seg=6))
     return K.join(parts)
 
 
@@ -481,7 +482,7 @@ def make_barnacle():
 
 
 def make_mussel():
-    o = K.sphere(1.0, (0, 0, 0), MAT['eye'], seg=10, scale=(0.22, 0.13, 0.5))
+    o = K.sphere(1.0, (0, 0, 0), MAT['eye'], seg=6, scale=(0.22, 0.13, 0.5))
     return o
 
 
@@ -590,8 +591,8 @@ for z0, z1 in ((-44, 40), (-206, -100)):
     o = K.poly_mesh([(38, 0, z0), (38, 0, z1), (50, -1.6, z1), (50, -1.6, z0)], [(0, 1, 2, 3)], WET)
     K.col_ramp((38, -1.6, z0), (50, 0, z1), axis='x', up=-1)
 # the sea: one big water sheet, a sandy floor below, and the kill volume
-K.plane((900, 900), (60, -0.6, -300), WATER)
-K.slab((-200, -6, -700), (400, -3.0, 200), WET, bevel=0.0, col=None)
+K.plane((900, 900), (60, -0.6, -300), WATER, dyn='sea')
+K.slab((-200, -6, -700), (400, -3.0, 200), WET, bevel=0.0, col=None, dyn='seafloor')
 K.col_box((38, -12, -800), (500, -1.0, 200), kill=1, cam=0)
 K.col_box((-300, -12, -800), (500, -1.0, -206), kill=1, cam=0)
 # surf: a soft foam ribbon along the shoreline
@@ -1643,6 +1644,251 @@ K.origin_to(boat, (0, 0, 0))
 boat.location = K.B((BOAT0[0], -0.15, BOAT0[2]))       # floor top at 0.9; the JS collider is 0.7..1.0 around boat0
 
 
+# ================================================================ A7  THE LIGHTHOUSE
+print('A7 lighthouse…')
+LC = (16.0, -366.0)                     # centre (x, z)
+LB = 2.5                                # floor inside
+TOP = 31.5                              # lamp-room floor / gallery
+R_IN = 5.0
+def r_out(y):
+    return 7.0 - 1.2 * (y - LB) / (TOP - LB)
+# dock, island ground, plinth and steps
+K.col_box((12.0, JY - 0.3, -351.0), (20.0, JY, -344.6))
+for i in range(7):
+    cpy(plank_t, (16.0, JY - 0.13, -345.1 - i * 0.92))
+for x in (12.2, 19.8):
+    for z in (-345.0, -350.6):
+        K.cyl(0.3, 4.0, (x, -2.5, z), MAT['drift'], seg=8, col=None)
+K.slab((-4.0, -3.5, -388.0), (36.0, JY, -351.0), ROCK, bevel=0.8)
+K.cyl(9.5, LB + 3.5, (LC[0], -3.5, LC[1]), MAT['paintw'], seg=40, bevel=0.15)
+K.torus(9.5, 0.2, (LC[0], LB - 0.05, LC[1]), MAT['paintb'], seg=40, seg2=5)
+K.stairs((LC[0], JY, -351.4), 'z-', 5, (LB - JY) / 5, 1.02, 4.2, MAT['paintw'])
+for i, (x, z, r, t) in enumerate([(-1, -356, 5, 3.6), (0, -372, 6, 4.4), (3, -384, 5, 3.0), (31, -358, 5, 3.2), (33, -374, 6, 4.8), (28, -386, 5, 3.4),
+                                 (8, -388, 4, 2.2), (22, -389, 4.5, 2.6), (26, -352, 3, 1.8), (5, -351, 3, 1.6)]):
+    rock(x, z, r, t, 600 + i, m=ROCKW if i % 2 else ROCK, base=-3.5, col=False)
+    scatter_on(T_barn, 4, (x - r, x + r), (z - r, z + r), t - 0.3, 650 + i, s=(0.6, 1.1))
+for i in range(3):
+    cpy(T_gull, [(1.0, 4.4, -373.0), (32.0, 4.8, -375.0), (4.0, 3.0, -384.5)][i], yaw=[0.5, -2.0, 2.8][i], s=0.9)
+scatter_on(T_weeds[0], 8, (-2, 34), (-387, -353), -0.6, 70)
+# the message in a bottle, washed up between the rocks (dyn item, heavy: Nico carries it)
+bot = K.join([lathe2([(0.0, 0.0), (0.62, 0.0), (0.7, 0.12), (0.7, 1.7), (0.5, 2.1), (0.26, 2.35), (0.26, 2.75), (0.3, 2.8), (0.0, 2.8)], (0, 0, 0), MAT['glass'], seg=18),
+              K.cyl(0.25, 0.45, (0, 2.6, 0), MAT['stick'], seg=10, col=None),
+              K.cyl(0.32, 1.5, (0, 0.4, 0), MAT['paper'], seg=12, col=None),
+              tube([(0.0, 2.3, 0.0), (0.25, 1.9, 0.1), (0.1, 1.6, 0.3)], 0.03, MAT['red'], seg=4)], dyn='bottle')
+K.origin_bottom(bot)
+bot.location = K.B((27.0, JY, -357.0))
+K.marker('bottle', (27.0, JY, -357.0))
+checkpoint('island', (16.0, JY, -348.0), (-2.6, 0, 0))
+# the tower: banded black / white, door at the front (+z), little windows up the spiral
+DOOR_A = PI / 2
+def wall_band(y0, y1, m, gap=None):
+    a0, a1 = (gap[1], gap[0] + TAU) if gap else (0.0, TAU)
+    closed = gap is None
+    nu = 40
+    def outer(u, v):
+        a = a0 + (a1 - a0) * u
+        y = y0 + (y1 - y0) * v
+        r = r_out(y)
+        return (LC[0] + math.cos(a) * r, y, LC[1] + math.sin(a) * r)
+    def inner(u, v):
+        a = a0 + (a1 - a0) * u
+        y = y0 + (y1 - y0) * v
+        return (LC[0] + math.cos(a) * R_IN, y, LC[1] + math.sin(a) * R_IN)
+    grid_surface(nu, 1, outer, m, name='lh', closed_u=closed)
+    grid_surface(nu, 1, inner, MAT['paintw'], name='lhi', closed_u=closed)
+    if gap:
+        for a in gap:
+            K.poly_mesh([(LC[0] + math.cos(a) * R_IN, y0, LC[1] + math.sin(a) * R_IN), (LC[0] + math.cos(a) * r_out(y0), y0, LC[1] + math.sin(a) * r_out(y0)),
+                         (LC[0] + math.cos(a) * r_out(y1), y1, LC[1] + math.sin(a) * r_out(y1)), (LC[0] + math.cos(a) * R_IN, y1, LC[1] + math.sin(a) * R_IN)], [(0, 1, 2, 3)], MAT['paintw'])
+GAP = (DOOR_A - 0.25, DOOR_A + 0.25)
+wall_band(LB, LB + 4.0, MAT['paintb'], gap=GAP)
+wall_band(LB + 4.0, LB + 7.25, MAT['paintb'])
+bands = [LB + 7.25, LB + 14.5, LB + 21.75, TOP]
+for i in range(3):
+    wall_band(bands[i], bands[i + 1], MAT['paintw'] if i % 2 == 0 else MAT['paintb'])
+for y in (LB + 7.25, LB + 14.5, LB + 21.75):
+    K.torus(r_out(y) + 0.05, 0.14, (LC[0], y, LC[1]), MAT['red'], seg=40, seg2=5)
+ring_cols(LC, LB, TOP + 0.5, R_IN, R_IN + 1.6, n=28, skip=lambda a: abs(((a - DOOR_A + PI) % TAU) - PI) < 0.3)
+K.col_box((LC[0] - 1.3, LB + 4.0, LC[1] + R_IN), (LC[0] + 1.3, LB + 8.0, LC[1] + 7.2))
+# door frame, a lantern over the door, the name plate
+for s_ in (-1, 1):
+    K.slab((LC[0] + s_ * 1.45 - 0.25, LB, LC[1] + 6.8), (LC[0] + s_ * 1.45 + 0.25, LB + 4.3, LC[1] + 7.2), MAT['red'], bevel=0.08, col=None)
+K.slab((LC[0] - 1.8, LB + 4.0, LC[1] + 6.75), (LC[0] + 1.8, LB + 4.5, LC[1] + 7.25), MAT['red'], bevel=0.08, col=None)
+text('LUNA POINT', (LC[0], LB + 5.4, LC[1] + 7.05), 0.7, WHITE, depth=0.05)
+lathe2([(0.0, 0.0), (0.4, 0.05), (0.45, 0.8), (0.0, 0.9)], (LC[0], LB + 6.0, LC[1] + 7.3), MAT['glow'], seg=10)
+for k in range(6):
+    a = DOOR_A + 0.9 + k * 1.1
+    y = LB + 6.5 + k * 4.0
+    rr = r_out(y) + 0.02
+    w = K.plane((0.9, 1.5), (0, 0, 0), MAT['glow'] if k % 2 else MAT['eye'], pitch=90)
+    tf(w, (LC[0] + math.cos(a) * rr, y, LC[1] + math.sin(a) * rr), yaw=math.atan2(math.cos(a), math.sin(a)))
+# interior: floor, central column, spiral stairs (wedge steps, three box colliders each)
+K.cyl(R_IN + 0.2, 0.1, (LC[0], LB - 0.1, LC[1]), MAT['wood'], seg=32, col=None)
+lathe2([(1.25, 0.0), (1.15, 0.3), (1.15, TOP - LB), (0.0, TOP - LB)], (LC[0], LB, LC[1]), MAT['paintw'], seg=20)
+K.col_cyl((LC[0], LB, LC[1]), 1.15, TOP - LB)
+LAND = 17.0
+NSTEP = 43
+RISE = (LAND - LB) / NSTEP
+DA = TAU / 16
+A0 = 0.3 - (NSTEP - 1) * DA
+STEP_POS = []
+for k in range(NSTEP):
+    a = A0 + k * DA
+    top = LB + (k + 1) * RISE
+    y0 = LB if k < 3 else top - 0.45
+    pts = []
+    for rr in (1.15, 5.0):
+        for aa in (a - DA / 2, a + DA / 2):
+            pts.append((LC[0] + math.cos(aa) * rr, LC[1] + math.sin(aa) * rr))
+    p = [pts[0], pts[2], pts[3], pts[1]]
+    verts = [(x, y0, z) for x, z in p] + [(x, top, z) for x, z in p]
+    faces = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    K.poly_mesh(verts, faces, MAT['wood'] if k % 2 else MAT['stick'])
+    for rr, hh in ((1.9, 0.38), (3.0, 0.5), (4.2, 0.6)):
+        x, z = LC[0] + math.cos(a) * rr, LC[1] + math.sin(a) * rr
+        K.col_box((x - hh, y0, z - hh), (x + hh, top, z + hh))
+    STEP_POS.append((LC[0] + math.cos(a) * 3.2, top, LC[1] + math.sin(a) * 3.2))
+    if k % 2 == 0:
+        x, z = LC[0] + math.cos(a) * 4.85, LC[1] + math.sin(a) * 4.85
+        K.cyl(0.05, 1.1, (x, top, z), MAT['blackm'], seg=5, col=None)
+for i, sp in enumerate(STEP_POS):
+    K.marker('lstep%02d' % i, sp)
+handrail = [(LC[0] + math.cos(A0 + k * DA) * 4.85, LB + (k + 1) * RISE + 1.1, LC[1] + math.sin(A0 + k * DA) * 4.85) for k in range(NSTEP)]
+tube(handrail[::2], 0.06, MAT['chrome'], seg=4, res=4)
+# landing at 17 m: a ring floor except the sector above the last steps
+OPEN_A0, OPEN_A1 = A0 + 34 * DA - 0.15, A0 + 42 * DA + 0.35
+def in_open(a):
+    a = (a - OPEN_A0) % TAU
+    return a < (OPEN_A1 - OPEN_A0)
+cells = []
+for ix in range(-5, 5):
+    for iz in range(-5, 5):
+        cx, cz = ix + 0.5, iz + 0.5
+        r = math.hypot(cx, cz)
+        if r < 1.4 or r > 5.2:
+            continue
+        if in_open(math.atan2(cz, cx)):
+            continue
+        cells.append((ix, iz))
+for (ix, iz) in cells:
+    K.col_box((LC[0] + ix, LAND - 0.4, LC[1] + iz), (LC[0] + ix + 1, LAND, LC[1] + iz + 1))
+def ring_sector(y0, y1, r0, r1, a0, a1, m, n=24):
+    vs, fs = [], []
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n
+        for rr in (r0, r1):
+            for yy in (y0, y1):
+                vs.append((LC[0] + math.cos(a) * rr, yy, LC[1] + math.sin(a) * rr))
+    for i in range(n):
+        b = i * 4
+        c = b + 4
+        fs += [(b + 1, c + 1, c + 3, b + 3), (b, b + 2, c + 2, c), (b + 2, b + 3, c + 3, c + 2), (b, c, c + 1, b + 1)]
+    fs += [(0, 1, 3, 2), (n * 4, n * 4 + 2, n * 4 + 3, n * 4 + 1)]
+    return K.poly_mesh(vs, fs, m)
+ring_sector(LAND - 0.4, LAND, 1.15, R_IN, OPEN_A1, OPEN_A0 + TAU, MAT['wood'], n=28)
+for i in range(14):
+    a = OPEN_A0 + (OPEN_A1 - OPEN_A0) * i / 13
+    if i in (0, 13):
+        K.cyl(0.06, 1.1, (LC[0] + math.cos(a) * 1.4, LAND, LC[1] + math.sin(a) * 1.4), MAT['blackm'], seg=5, col=None)
+checkpoint('landing', (LC[0] - 2.4, LAND, LC[1] + 2.6), (0.0, 0, 1.6))
+# the vent shaft (west), its grate (Nico) and fan, up to the lamp room
+VX0, VX1, VZ0, VZ1 = 11.6, 14.4, -367.4, -364.6
+K.slab((11.15, LAND, VZ0 - 0.4), (VX1, TOP - 0.4, VZ0), MAT['chrome'], bevel=0.05)
+K.slab((11.15, LAND, VZ1), (VX1, TOP - 0.4, VZ1 + 0.4), MAT['chrome'], bevel=0.05)
+K.slab((VX1, LAND + 2.6, VZ0 - 0.4), (VX1 + 0.3, TOP - 0.4, VZ1 + 0.4), MAT['chrome'], bevel=0.05)
+for y in range(int(LAND) + 4, int(TOP), 3):
+    K.slab((VX1 + 0.3, y, VZ0 - 0.45), (VX1 + 0.4, y + 0.25, VZ1 + 0.45), MAT['blackm'], bevel=0.02, col=None)
+grate = K.join([K.box((0.15, 2.6, 0.12), (VX1 + 0.2, LAND + 1.3, VZ0 + 0.2 + i * 0.4), MAT['blackm'], bevel=0.02, segments=1, col=None) for i in range(7)] +
+               [K.box((0.18, 0.15, 3.0), (VX1 + 0.2, LAND + y, (VZ0 + VZ1) / 2), MAT['rust'] if 'rust' in MAT else MAT['blackm'], bevel=0.02, segments=1, col=None) for y in (0.3, 1.3, 2.4)], dyn='vent_grate')
+fan = K.join([K.cyl(0.35, 0.3, (0, 0, 0), MAT['chrome'], seg=12, col=None)] +
+             [K.box((1.2, 0.06, 0.45), (math.cos(i * TAU / 5) * 0.75, 0.15, -math.sin(i * TAU / 5) * 0.75), MAT['blackm'], bevel=0.02, segments=1, col=None, yaw=i * TAU / 5 + 0.3) for i in range(5)], dyn='vent_fan')
+fan.location = K.B(((VX0 + VX1) / 2, LAND + 0.05, (VZ0 + VZ1) / 2))
+K.marker('vent_min', (VX0, LAND, VZ0))
+K.marker('vent_max', (VX1, TOP + 3.2, VZ1))
+# the crawl duct with the vent switch (roof at 1.62 m: only Eileen fits)
+DA_ = 1.3
+dcx, dcz = LC[0] + math.cos(DA_) * 3.0, LC[1] + math.sin(DA_) * 3.0
+dx0, dx1, dz0, dz1 = dcx - 1.3, dcx + 1.3, dcz - 1.3, dcz + 1.3
+K.slab((dx0, LAND, dz0), (dx0 + 0.6, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
+K.slab((dx1 - 0.6, LAND, dz0), (dx1, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
+K.slab((dx0, LAND, dz1 - 0.4), (dx1, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
+K.slab((dx0, LAND + 1.62, dz0), (dx1, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
+text('VENT', (dcx, LAND + 2.0, dz0 - 0.02), 0.32, MAT['red'], depth=0.03, yaw=PI)
+vl = K.join([K.box((0.5, 0.7, 0.2), (dcx, LAND + 0.55, dz1 - 0.5), MAT['paintb'], bevel=0.05, segments=1, col=None)], dyn='vent_box')
+vh = K.join([K.cyl(0.05, 0.6, (dcx, LAND + 0.6, dz1 - 0.65), MAT['chrome'], seg=6, col=None), K.sphere(0.1, (dcx, LAND + 1.2, dz1 - 0.65), MAT['red'], seg=8)], dyn='vent_handle')
+K.origin_to(vh, (dcx, LAND + 0.6, dz1 - 0.65))
+K.marker('vent_lever', (dcx, LAND, dz1 - 0.9))
+# lamp room floor (hatch over the shaft), glass walls, dome, the lens; the gallery outside
+for ix in range(-6, 6):
+    for iz in range(-6, 6):
+        cx, cz = LC[0] + ix + 0.5, LC[1] + iz + 0.5
+        if math.hypot(cx - LC[0], cz - LC[1]) > 5.9:
+            continue
+        if VX0 - 0.2 < cx < VX1 + 0.2 and VZ0 - 0.2 < cz < VZ1 + 0.2:
+            continue
+        K.col_box((LC[0] + ix, TOP - 0.4, LC[1] + iz), (LC[0] + ix + 1, TOP, LC[1] + iz + 1))
+ring_sector(TOP - 0.4, TOP, 1.0, 5.85, 0.0, TAU, MAT['wood'], n=40)
+K.slab((VX0, TOP - 0.38, VZ0), (VX1, TOP + 0.02, VZ1), MAT['eye'], bevel=0.0, col=None)
+GAL_A = -2.2                        # the glass door to the gallery faces the sunset
+for i in range(16):
+    a = TAU * i / 16
+    K.box((0.18, 5.6, 0.18), (LC[0] + math.cos(a) * 5.0, TOP + 2.8, LC[1] + math.sin(a) * 5.0), MAT['blackm'], bevel=0.03, segments=1, col=None)
+glass_gap = (GAL_A - 0.22, GAL_A + 0.22)
+def glass(u, v):
+    a = glass_gap[1] + (glass_gap[0] + TAU - glass_gap[1]) * u
+    return (LC[0] + math.cos(a) * 5.0, TOP + 5.6 * v, LC[1] + math.sin(a) * 5.0)
+grid_surface(32, 1, glass, MAT['glass'], name='lamp_glass')
+ring_cols(LC, TOP, TOP + 6.0, 4.8, 5.3, n=24, skip=lambda a: abs(((a - GAL_A + PI) % TAU) - PI) < 0.3)
+lathe2([(6.2, 0.0), (6.2, 0.4), (5.6, 1.0), (3.5, 2.6), (1.2, 3.6), (0.0, 3.7)], (LC[0], TOP + 5.6, LC[1]), MAT['paintb'], seg=32)
+lathe2([(0.0, 0.0), (0.5, 0.1), (0.6, 0.6), (0.0, 1.0)], (LC[0], TOP + 9.2, LC[1]), MAT['chrome'], seg=12)
+K.cyl(0.08, 3.0, (LC[0], TOP + 10.0, LC[1]), MAT['blackm'], seg=6, col=None)
+vane = K.extrude([(-1.3, 0.0), (-0.9, 0.35), (-0.5, 0.15), (-0.2, 0.45), (0.0, 0.25), (0.2, 0.45), (0.5, 0.15), (0.9, 0.35), (1.3, 0.0), (0.7, -0.15), (0.3, -0.05), (0.0, -0.35), (-0.3, -0.05), (-0.7, -0.15)], 0, 0.08, MAT['blackm'], bevel=0.02, col=None)
+tf(vane, (LC[0], TOP + 12.4, LC[1]), pitch=PI / 2, yaw=0.6)
+lathe2([(1.3, 0.0), (1.3, 1.4), (0.0, 1.4)], (LC[0], TOP, LC[1]), MAT['chrome'], seg=20)
+lens = lathe2([(0.0, 0.0), (1.4, 0.0), (1.9, 0.6), (2.1, 1.6), (1.9, 2.6), (1.4, 3.2), (0.0, 3.3)], (0, 0, 0), MAT['glass'], seg=24,
+              fn=lambda a, k, r, h: (1 + 0.05 * abs(math.sin(h * 9)), 0))
+lens.location = K.B((LC[0], TOP + 1.4, LC[1]))
+lens.name = 'lens'
+lens['dyn'] = 1
+K._statics.remove(lens)
+core = lathe2([(0.0, 0.0), (0.6, 0.2), (0.7, 1.0), (0.0, 1.4)], (LC[0], TOP + 2.3, LC[1]), MAT['glow'], seg=14)
+K.col_cyl((LC[0], TOP, LC[1]), 2.0, 4.8)
+# gallery outside the glass: ring floor, railing (with colliders), the bottle cradle facing the sunset
+ring_sector(TOP - 0.45, TOP, 5.8, 8.6, 0.0, TAU, MAT['paintb'], n=48)
+for i in range(32):
+    a = TAU * i / 32
+    K.cyl(0.07, 1.25, (LC[0] + math.cos(a) * 8.3, TOP, LC[1] + math.sin(a) * 8.3), MAT['blackm'], seg=6, col=None)
+for y in (TOP + 0.6, TOP + 1.25):
+    K.torus(8.3, 0.06, (LC[0], y, LC[1]), MAT['blackm'], seg=48, seg2=4)
+for ix in range(-9, 9):
+    for iz in range(-9, 9):
+        cx, cz = ix + 0.5, iz + 0.5
+        r = math.hypot(cx, cz)
+        if 5.2 < r < 8.6:
+            K.col_box((LC[0] + ix, TOP - 0.45, LC[1] + iz), (LC[0] + ix + 1, TOP, LC[1] + iz + 1))
+ring_cols(LC, TOP, TOP + 3.0, 8.3, 8.9, n=36)
+SOCK = (LC[0] + math.cos(GAL_A) * 7.0, TOP, LC[1] + math.sin(GAL_A) * 7.0)
+K.marker('sock_bottle', SOCK)
+cr = K.join([K.box((1.8, 0.5, 1.0), (0, 0.25, 0), MAT['drift'], bevel=0.1, segments=1, col=None),
+             K.torus(0.55, 0.08, (-0.5, 0.6, 0), MAT['drift'], seg=12, seg2=4, axis='x'), K.torus(0.55, 0.08, (0.5, 0.6, 0), MAT['drift'], seg=12, seg2=4, axis='x')])
+tf(cr, SOCK, yaw=-GAL_A + PI / 2)
+checkpoint('top', (LC[0] + math.cos(GAL_A + 0.8) * 3.2, TOP, LC[1] + math.sin(GAL_A + 0.8) * 3.2), (0.0, 0, 0.0))
+# the reel piece (hidden until the cork pops): a small film reel with a strip of film
+reel = K.join([lathe2([(0.0, 0.0), (0.9, 0.0), (0.9, 0.1), (0.0, 0.1)], (0, -0.35, 0), MAT['chrome'], seg=28),
+               lathe2([(0.0, 0.0), (0.9, 0.0), (0.9, 0.1), (0.0, 0.1)], (0, 0.25, 0), MAT['chrome'], seg=28),
+               K.cyl(0.6, 0.5, (0, -0.25, 0), MAT['eye'], seg=24, col=None)] +
+              [K.cyl(0.18, 0.75, (math.cos(i * TAU / 5) * 0.55, -0.4, math.sin(i * TAU / 5) * 0.55), MAT['eye'], seg=10, col=None) for i in range(5)] +
+              [tube([(0.6, 0.0, 0.0), (1.2, 0.0, 0.5), (1.6, -0.3, 1.2)], 0.12, MAT['eye'], seg=4)], dyn='reel')
+tf(reel, pitch=PI / 2)
+reel.location = K.B((SOCK[0], TOP + 2.0, SOCK[2]))
+# the sun going down over the sea: a glowing disc and a few pink clouds far out
+sun = K.cyl(38.0, 1.0, (0, 0, 0), MAT['glow'], seg=40, axis='z', col=None)
+tf(sun, (-160.0, 36.0, -640.0), yaw=0.25)
+for (x, y, z, s_) in ((-60, 70, -520, 1.0), (90, 85, -560, 1.3), (-220, 60, -480, 0.9), (200, 55, -420, 0.8)):
+    cl = K.join([K.sphere(14.0, (x + dx * s_, y + dy * s_, z), MAT['straw'], seg=12, scale=(1.6, 0.6, 1.0)) for dx, dy in ((0, 0), (16, 4), (-15, 2), (6, 8))])
+    cl['shadow'] = 0
+
+
 # ================================================================ FINISH
 print('finish…')
 for o in list(TEMPL.values()):
@@ -1655,6 +1901,10 @@ SHOTS = {
     'tide': ((40, 18, -40), (8, 0, -75)),
     'castle': ((36, 26, -98), (16, 4, -136)),
     'court': ((24, 7, -127), (14, 4, -146)),
+    'stand': ((36, 22, -158), (16, 10, -195)),
+    'pier': ((34, 14, -222), (16, 3, -262)),
+    'light': ((45, 20, -318), (16, 14, -366)),
+    'gallery': ((2, 36, -384), (16, 31, -362)),
 }
 if '--only-render' not in sys.argv:
     stats = []
@@ -1672,7 +1922,7 @@ if '--only-render' not in sys.argv:
         print('by kind', agg.most_common(12))
         print('top', stats[:25])
         sys.exit(0)
-    K.finish('beach', ao=not FAST)
+    K.finish('beach', ao=not FAST, ao_edge=3.0)
 if RENDER:
     want = [a.split('=')[1] for a in sys.argv if a.startswith('--shots=')]
     names = want[0].split(',') if want else list(SHOTS)

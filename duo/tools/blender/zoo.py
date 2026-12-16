@@ -67,8 +67,13 @@ def place(objs, pos=(0, 0, 0), yaw=0.0, scale=1.0, name=None, dyn=None, static=T
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     o.scale = (scale, scale, scale)
     o.rotation_euler = (0, 0, yaw)
-    o.location = K.B(pos)
-    apply_all(o)
+    if dyn:
+        # dynamic pieces keep their pivot at `pos` (levers, doors, bridges turn around it)
+        K._apply(o)
+        o.location = K.B(pos)
+    else:
+        o.location = K.B(pos)
+        apply_all(o)
     if name:
         o.name = name
     if dyn:
@@ -794,7 +799,7 @@ def area_B(M):
         K.tube([(x, 0.05, z), (x + math.cos(a) * 1.4, 0.06, z + math.sin(a) * 1.4)], 0.05, M['hay'], seg=4)
 
     # ---------------- the hay pen (Sokoban), x -9 … 9, z -68.5 … -83.5
-    x0, x1, z0, z1 = -9, 9, -83.5, -68.5
+    x0, x1, z0, z1 = -9.6, 9.6, -84.1, -67.9
     fence_run((x0, 0, z1), (-3, 0, z1), 7, M, posts=3)
     fence_run((3, 0, z1), (x1, 0, z1), 7, M, posts=3)
     fence_run((x0, 0, z0), (x1, 0, z0), 7, M, posts=3.6)
@@ -1653,9 +1658,9 @@ def area_F(M):
     K.slab((sx1 - 0.8, Y, sz0), (sx1, Y + WH, -406), M['shed'], bevel=0.05)
     K.slab((sx1 - 0.8, Y, -400), (sx1, Y + WH, -397.4), M['shed'], bevel=0.05)
     K.slab((sx1 - 0.8, Y, -395.8), (sx1, Y + WH, sz1), M['shed'], bevel=0.05)
-    K.slab((sx1 - 0.8, Y + 1.62, -397.4), (sx1, Y + WH, -395.8), M['shed'], bevel=0.02)
+    K.slab((sx1 - 0.8, Y + 1.92, -397.4), (sx1, Y + WH, -395.8), M['shed'], bevel=0.02)
     K.slab((sx1 - 0.8, Y + 9.0, -406), (sx1, Y + WH, -400), M['shed'], bevel=0.02)
-    K.box((0.2, 1.5, 1.5), (sx1 + 0.12, Y + 0.8, -396.6), M['iron'], bevel=0.05, col=None).rotation_euler = (0, 0, 0.35)
+    K.box((0.12, 1.4, 1.5), (sx1 + 0.12, Y + 2.6, -396.6), M['iron'], bevel=0.04, col=None)
     K.text('CAT', (sx1 + 0.15, Y + 2.0, -396.6), 0.3, M['white'], yaw=math.pi / 2, depth=0.02)
     dp = [K.box((0.6, 9.0, 6.0), (0, 4.5, 0), M['shed_door'], bevel=0.08, col=None)]
     for k in range(5):

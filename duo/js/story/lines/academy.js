@@ -1,2 +1,79 @@
-// Lines for the 'academy' chapter. Ids start with 'academy_' (see ../lines.js for the format).
-export const LINES = {};
+// Lines for the 'academy' chapter (The Enchanted Academy — a dream). Ids start with 'academy_'.
+// s = speaker, t = English text (subtitles), d = German direction for the recording.
+export const LINES = {
+  // ---- intro: the jetty, the lake, the castle on the cliff
+  academy_k_01: { s: 'klopsi', t: 'Okay. Nobody touch anything. This one is a dream, and dreams bite.', d: 'flüsternd, ehrfürchtig' },
+  academy_e_01: { s: 'eileen', t: 'A castle. On a cliff. Above a lake, at night. Nico… this is the most beautiful place I have ever seen.', d: 'staunend, leise, ganz verliebt in den Ort' },
+  academy_n_01: { s: 'nico', t: "It's a school. A school of magic. Candles, libraries, everybody dressed in black.", d: 'begeistert, zeigt hoch zum Schloss' },
+  academy_e_02: { s: 'eileen', t: 'Black robes as a uniform. So, basically goth paradise.', d: 'trocken, aber man hört das Grinsen' },
+  academy_k_02: { s: 'klopsi', t: 'And a piece of our reel is up in that clock tower. I can smell it. It smells like midnight and toast.', d: 'schnuppert, dramatisch' },
+  academy_na_01: { s: 'nanami', t: '…boats.', d: 'tonlos, deutet mit dem Kopf' },
+  academy_n_02: { s: 'nico', t: 'Boats. Right. A tiny wooden boat on a black lake at night. What could possibly go wrong.', d: 'sarkastisch, schluckt' },
+  academy_e_03: { s: 'eileen', t: "Hold my hand. I'll tell you if it starts sinking.", d: 'warm, neckend' },
+  // ---- lake + boathouse
+  academy_k_03: { s: 'klopsi', t: "Wait for the boat. Jumping into the lake is not a shortcut. It's a lake.", d: 'belehrend' },
+  academy_e_04: { s: 'eileen', t: 'Something is glinting on top of that little temple. Nico, be my ladder?', d: 'neugierig' },
+  academy_n_03: { s: 'nico', t: "Your ladder, your bench, your coat rack. I'm very versatile.", d: 'gutmütig, geht in die Hocke' },
+  academy_k_04: { s: 'klopsi', t: "Luggage! Students' trunks! Nico, you're good at shoving things. Shove them onto the plates!", d: 'aufgeregt' },
+  academy_na_02: { s: 'nanami', t: '…both plates. Same time.', d: 'trocken' },
+  academy_e_05: { s: 'eileen', t: 'Someone drew chalk arrows on the floor. Someone who knew we would get stuck.', d: 'bemerkt es, leise' },
+  academy_k_05: { s: 'klopsi', t: 'There is a lever up on that loft. Eileen, use the Nico. Jump off his head!', d: 'kommandierend' },
+  academy_n_04: { s: 'nico', t: "Trunks on the plates, gate's open. I'm basically a wizard now.", d: 'stolz' },
+  academy_k_06: { s: 'klopsi', t: 'Ding! Everything back where it started. Magic. Or very fast caretakers.', d: 'fröhlich, Glocke nachahmend' },
+  // ---- courtyard + great hall
+  academy_k_07: { s: 'klopsi', t: 'Listen. A whole castle and nobody in it. Spooky. I love it.', d: 'genießerisch, gruselig' },
+  academy_e_06: { s: 'eileen', t: "The ceiling… it's the sky. It is actually the night sky, Nico.", d: 'atemlos' },
+  academy_n_05: { s: 'nico', t: 'Floating candles. Who scrapes the wax off the tables afterwards?', d: 'praktisch, verwundert' },
+  academy_k_08: { s: 'klopsi', t: "Eat nothing! It's dream food. Dream food goes straight to the hips of your soul.", d: 'panisch, sabbernd' },
+  academy_n_06: { s: 'nico', t: "That armour just moved. Armour should not move. I'm going to bonk it. Politely.", d: 'erst erschrocken, dann entschlossen' },
+  academy_na_03: { s: 'nanami', t: '…two lecterns. Two of you.', d: 'kurz' },
+  academy_k_09: { s: 'klopsi', t: 'Eileen, the candles by the window are acting shy. Look closer.', d: 'geheimnisvoll' },
+  academy_e_07: { s: 'eileen', t: 'The headmasters have spoken. The door is open.', d: 'feierlich, mit Augenzwinkern' },
+  // ---- stair tower
+  academy_k_10: { s: 'klopsi', t: 'The staircases move. Of course they move. Why would a staircase stay where you put it?', d: 'genervt' },
+  academy_e_08: { s: 'eileen', t: 'The portraits are watching us.', d: 'flüsternd' },
+  academy_n_07: { s: 'nico', t: 'That old man just winked at me. I swear he winked.', d: 'verunsichert' },
+  academy_k_11: { s: 'klopsi', t: 'That gate only stays up while the button is pressed. One holds, one runs. Classic.', d: 'erklärend' },
+  academy_na_04: { s: 'nanami', t: '…a lever. Behind the gate.', d: 'trocken' },
+  academy_n_08: { s: 'nico', t: 'Gate is jammed open. You may come up now, my lady.', d: 'galant, übertrieben' },
+  // ---- library
+  academy_e_09: { s: 'eileen', t: "Oh. Oh no. I'm never leaving. Bury me here.", d: 'völlig hingerissen' },
+  academy_n_09: { s: 'nico', t: "Don't say bury. The books can hear you.", d: 'nervös' },
+  academy_k_12: { s: 'klopsi', t: "Flying books! Bitey ones! Don't read them, they read you!", d: 'schreiend, rennt' },
+  academy_k_13: { s: 'klopsi', t: 'Restricted section. The lock wants a word. Four letters. Old letters.', d: 'verschwörerisch' },
+  academy_na_05: { s: 'nanami', t: '…runes. Numbered. Only she sees them.', d: 'ruhig' },
+  academy_e_10: { s: 'eileen', t: 'A rune with a number next to it. The stone tablet says which letter it is.', d: 'konzentriert' },
+  academy_e_11: { s: 'eileen', t: 'N, O, I, R. Noir. This castle has taste.', d: 'zufrieden, schmunzelnd' },
+  academy_n_10: { s: 'nico', t: 'A bookshelf that is secretly a door. I have wanted one of these my whole life.', d: 'kindlich begeistert' },
+  // ---- potions
+  academy_k_14: { s: 'klopsi', t: 'A potions classroom. Smells like socks and destiny.', d: 'schnuppert angewidert-fasziniert' },
+  academy_e_12: { s: 'eileen', t: 'The recipe is on the lectern. Moonstone, owl feather, glowcap, whisper root. In that order.', d: 'liest vor' },
+  academy_n_11: { s: 'nico', t: "It went 'blorp'. Is blorp good?", d: 'unsicher' },
+  academy_na_06: { s: 'nanami', t: '…blorp is bad.', d: 'trocken' },
+  academy_k_15: { s: 'klopsi', t: "The moonstone is heavy. Nico-heavy. And it's locked in that iron cupboard. Nico-locked.", d: 'zwinkernd' },
+  academy_e_13: { s: 'eileen', t: "There's a little hole in the wall. I fit, you don't. Don't take it personally.", d: 'neckend' },
+  academy_k_16: { s: 'klopsi', t: "It's working! A levitation draught! The door is unsealed and the owlery winds will carry us!", d: 'jubelnd' },
+  // ---- owlery + astronomy tower
+  academy_e_14: { s: 'eileen', t: 'Owls. Hundreds of owls. Nico, look at their little faces.', d: 'entzückt' },
+  academy_n_12: { s: 'nico', t: "They're judging me. Every single one of them.", d: 'paranoid' },
+  academy_k_17: { s: 'klopsi', t: "The wind comes in gusts. Jump in when it blows, hop off onto a perch. And don't look down. I looked down. Why did I look down.", d: 'schnell, zunehmend panisch' },
+  academy_e_15: { s: 'eileen', t: 'A star chart. The Lantern, the Raven, the Cat and the Crown. And when each of them rises.', d: 'nachdenklich' },
+  academy_na_07: { s: 'nanami', t: '…in the order they rise.', d: 'trocken, entscheidend' },
+  academy_k_18: { s: 'klopsi', t: "Clunk. That's the sound of the wrong order.", d: 'enttäuscht' },
+  academy_n_13: { s: 'nico', t: "A rope of starlight, straight to the clock tower. Of course it's a zipline.", d: 'begeistert' },
+  academy_e_16: { s: 'eileen', t: 'This reminds me of lying in the grass with you, counting stars.', d: 'leise, verträumt' },
+  academy_n_14: { s: 'nico', t: 'You always found more than me.', d: 'sanft' },
+  academy_e_17: { s: 'eileen', t: 'Because you were looking at me instead of the sky.', d: 'lächelnd, zärtlich' },
+  academy_n_15: { s: 'nico', t: 'Totally worth it.', d: 'ehrlich, ohne Zögern' },
+  // ---- clock tower
+  academy_k_19: { s: 'klopsi', t: 'The heart of the clock is up there. Gears turn, pendulums swing, we climb. Simple. Terrifying.', d: 'tapfer, zittrig' },
+  academy_na_08: { s: 'nanami', t: '…mind the pendulums.', d: 'ruhig' },
+  academy_k_20: { s: 'klopsi', t: 'Two brakes! Pull them together and stop the clock before it strikes midnight!', d: 'dringend, laut' },
+  // ---- outro
+  academy_k_21: { s: 'klopsi', t: 'There it is. A piece of the reel, ticking like a little heart.', d: 'gerührt' },
+  academy_e_18: { s: 'eileen', t: 'When the clock stopped, everything went quiet. Like the whole castle was holding its breath.', d: 'leise, ergriffen' },
+  academy_n_16: { s: 'nico', t: "I'd stop every clock in the world for one more minute of this.", d: 'ernst, romantisch' },
+  academy_e_19: { s: 'eileen', t: "Smooth again. You're getting worryingly good at that.", d: 'lachend, verlegen' },
+  academy_na_09: { s: 'nanami', t: '…next.', d: 'kurz' },
+  academy_k_22: { s: 'klopsi', t: "Next memory! And on the way somebody explain to me why the owls didn't have snacks.", d: 'quengelig, fröhlich' },
+};
