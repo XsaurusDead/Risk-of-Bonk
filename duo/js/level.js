@@ -692,6 +692,7 @@ export class Level {
   slideCrate(c, to, fromNet = false) {
     c.from = c.center.clone();
     c.to = to.clone();
+    this.onSound?.('push', { vol: 0.8 });
     c.t = 0;
     c.center.copy(to);
     if (!fromNet) this.send?.({ k: 'crate', id: c.id, p: to.toArray() });
@@ -786,6 +787,7 @@ export class Level {
     for (const b of this.buttons) {
       const on = list.some((pl) => (b.who === 'any' || b.who === pl.who) && Math.hypot(pl.pos.x - b.pos.x, pl.pos.z - b.pos.z) < b.r && Math.abs(pl.pos.y - b.pos.y) < 0.4);
       if (on && local && list.includes(local) && Math.hypot(local.pos.x - b.pos.x, local.pos.z - b.pos.z) < b.r && time + b.secs - b.until > 0.5) {
+        if (time > b.until) this.onSound?.('pop', { vol: 0.8 });
         b.until = time + b.secs;
         this.send?.({ k: 'btn', id: b.id, until: b.until });
       }
@@ -991,6 +993,7 @@ export class Level {
           const f = p.front(0.8);
           const g = groundBelow(f.x, p.pos.y + 0.5, f.z, this.boxes);
           it.holder = null;
+          this.onSound?.('place', { vol: 0.5, rate: 0.8 });
           it.pos.set(f.x, g > -Infinity ? g : p.pos.y, f.z);
           p.carrying = null;
           this.send?.({ k: 'item', id: it.id, h: null, p: it.pos.toArray() });
@@ -1008,6 +1011,7 @@ export class Level {
         use: () => {
           it.holder = p.who;
           p.carrying = it;
+          this.onSound?.('pickup', { vol: 0.8 });
           this.send?.({ k: 'item', id: it.id, h: p.who, p: it.pos.toArray() });
         },
       });

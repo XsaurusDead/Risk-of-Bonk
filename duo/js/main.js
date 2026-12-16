@@ -3,6 +3,7 @@
 import { Input } from './input.js';
 import { Net } from './net.js';
 import { Game } from './game.js';
+import { Audio } from './audio.js';
 import { CHAPTERS, EXTRA, loadChapter } from './chapters/index.js';
 import { preloadModels } from './models.js';
 const $ = (id) => document.getElementById(id);
@@ -265,6 +266,20 @@ $('fs-btn').onclick = () => {
   }
 };
 if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) $('fs-btn').classList.add('hidden');
+
+// ------------------------------------------------------------------ sound: starts with the first touch / key
+const unlockAudio = () => Audio.unlock();
+addEventListener('pointerdown', unlockAudio, { capture: true });
+addEventListener('keydown', unlockAudio, { capture: true });
+Audio.music('menu');
+document.addEventListener('click', (e) => {
+  if (e.target.closest?.('.btn, .card, .chap, #lock .wheel button')) Audio.sfx('click', { vol: 0.5 });
+});
+for (const k of ['music', 'sfx']) {
+  const el = $('vol-' + k);
+  el.value = Audio.vol[k];
+  el.oninput = () => Audio.setVolume(k, +el.value);
+}
 
 // ------------------------------------------------------------------ boot
 const params = new URLSearchParams(location.search);

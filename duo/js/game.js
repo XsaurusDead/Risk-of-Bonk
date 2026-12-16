@@ -12,6 +12,7 @@ import { Cutscene } from './story/cutscene.js';
 import { QTE } from './story/qte.js';
 import { buildKlopsi, CompanionFollower } from './story/companions.js';
 import { BANTER, pick } from './banter.js';
+import { Audio } from './audio.js';
 import { LINES } from './story/lines.js';
 import { Voice, expandLines } from './story/voice.js';
 
@@ -69,6 +70,12 @@ export class Game {
         p.checkpoint.set(c.pos.x + off, c.pos.y + 0.05, c.pos.z);
       }
     };
+    const FLAG_SFX = { brk: 'break', door: 'door', lever: 'lever', sock: 'place', code: 'unlock', en: 'defeat', col: 'photo', cp: 'checkpoint' };
+    this.level.anyFlag.push((f) => {
+      const kind = f.split(':')[0];
+      if (FLAG_SFX[kind] && f !== 'cp:start' && !this.syncing) Audio.sfx(FLAG_SFX[kind], { vol: kind === 'cp' ? 0.6 : 0.9 });
+    });
+    this.level.onSound = (n, o) => Audio.sfx(n, o);
     this.level.anyFlag.push((f, fromNet) => {
       if (f.startsWith('col:')) {
         const c = this.level.collectibles.find((x) => 'col:' + x.id === f);
@@ -147,6 +154,7 @@ export class Game {
     Input.setPointerLock(true);
     requestAnimationFrame(this.loop);
 
+    Audio.music(C.chapter.id || this.opts.chapterId);
     this.titleCard(C.chapter.title, C.chapter.subtitle).then(() => {
       for (const fn of this.startHooks) fn();
     });
@@ -245,6 +253,7 @@ export class Game {
     document.getElementById('hurt').classList.add('on');
     this.level.burst(p.pos.clone().add(new THREE.Vector3(0, 1, 0)), p.who === 'nico' ? 0x6fb7ff : 0xc58bff, 14, 3);
     p.events.push('fell');
+    Audio.sfx('hurt');
     p.respawn();
   }
 
@@ -283,6 +292,7 @@ export class Game {
         this.toast('🔓 Click!', 2);
         close();
       } else {
+        Audio.sfx('wrong', { vol: 0.8 });
         el.querySelector('.panel').classList.remove('shake');
         void el.offsetWidth;
         el.querySelector('.panel').classList.add('shake');
@@ -381,6 +391,18 @@ export class Game {
       this.swap();
     }
 
+    // footsteps & the shimmer of Notice
+    const lp0 = this.local;
+    if (lp0.body.grounded && lp0.speed > 1.2 && !lp0.ride && !lp0.frozen) {
+      this.stepT = (this.stepT || 0) - dt * lp0.speed;
+      if (this.stepT <= 0) {
+        this.stepT = 1.55;
+        Audio.sfx('step' + (1 + Math.floor(Math.random() * 4)), { vol: lp0.who === 'eileen' ? 0.28 : 0.35, rate: lp0.who === 'eileen' ? 1.12 : 0.95 });
+      }
+    }
+    if (lp0.noticing && !this.wasNoticing) Audio.sfx('notice', { vol: 0.35 });
+    this.wasNoticing = lp0.noticing;
+
     // send our state
     this.sendT -= dt;
     if (!this.solo && this.sendT <= 0) {
@@ -442,6 +464,8 @@ export class Game {
 
   handleEvents(p, first) {
     for (const e of p.events) {
+      const S = { jump: ['jump', 0.6], jump2: ['jump2', 0.5], dash: ['dash', 0.6], land: ['land', 0.5], bonk: ['bonk', 0.9], boost: ['bounce', 0.8], bounce: ['bounce', 0.8], ride: ['zip', 0.8], stomp: ['stomp', 0.9] }[e];
+      if (S) Audio.sfx(S[0], { vol: S[1] });
       if (e === 'bonk') {
         const hit = this.level.bonk(p.front(0.85), new THREE.Vector3(Math.sin(p.yaw), 0, Math.cos(p.yaw)));
         if (!hit && Math.random() < 0.15) this.barkShared(pick(BANTER.bonkMiss));
@@ -533,7 +557,9 @@ export class Game {
     this.curCut = flag;
     Input.setPointerLock(false);
     await Voice.ready;
+    Audio.duck(true);
     await this.cutscene.play(expandLines(steps));
+    Audio.duck(false);
     Input.setPointerLock(true);
     // land the camera behind the player again
     this.camYaw = this.local.yaw + Math.PI;
@@ -578,11 +604,13 @@ export class Game {
     this.qte.hideWaiting();
     q.running = false;
     if (r.mine && r.theirs) {
+      Audio.sfx('success', { vol: 0.8 });
       this.setFrozen(false);
       this.level.setFlag(flag + ':done');
       if (this.solo || Net.isHost) this.barkShared(pick(BANTER.qteWin));
       q.onSuccess?.();
     } else {
+      Audio.sfx('fail', { vol: 0.7 });
       this.toast(r.mine ? `${NAMES[OTHER[this.me]]} slipped — again!` : 'Again!', 1.6);
       q.n++;
       setTimeout(() => this.runQTE(q), 1300);
@@ -625,6 +653,7 @@ export class Game {
   }
 
   chapterComplete() {
+    Audio.sfx('complete');
     this.opts.onComplete?.(this.opts.chapter.chapter.id);
     const el = document.getElementById('complete');
     el.classList.remove('hidden');
@@ -748,6 +777,7 @@ export class Game {
     this.level.dispose();
     for (const id of ['hud', 'pause', 'complete', 'touch']) document.getElementById(id).classList.add('hidden');
     Input.setPointerLock(false);
+    if (!opts.next) Audio.music('menu');
     this.opts.onExit?.(opts);
   }
 }
