@@ -932,7 +932,7 @@ def melon_slice(pos, yaw):
     tf(o, pos, yaw=yaw, pitch=-PI / 2)
     return o
 melon_slice((9.5, FLOOR, -24.0), 0.0)
-K.col_box((7.2, FLOOR, -24.9), (11.8, FLOOR + 1.7, -23.9))
+K.col_box((7.4, FLOOR, -24.9), (11.2, FLOOR + 1.7, -24.05))
 # exit climb in the back-right corner: juice box -> sandwich box -> can -> lunch box -> rim
 def juice_box(mn, mx, m, label):
     K.slab(mn, mx, m, bevel=0.15)
@@ -944,8 +944,8 @@ K.slab((21.0, FLOOR, -38.2), (CX1 - WT, 4.2, -35.2), MAT['glass'], bevel=0.25)
 K.slab((21.2, FLOOR + 0.1, -38.0), (22.9, 3.4, -35.4), MAT['paper'], bevel=0.3, col=None)    # the sandwich inside
 soda_can((22.05, FLOOR, -34.15), MAT['purple'], h=(5.5 - FLOOR) / 4.05)
 K.col_cyl((22.05, FLOOR, -34.15), 1.0, 5.5 - FLOOR)
-K.slab((18.0, 2.9, -38.2), (20.4, 6.8, -36.4), MAT['red'], bevel=0.3)
-text('LUNCH', (19.2, 5.2, -36.36), 0.45, WHITE, depth=0.04)
+K.slab((18.0, 2.9, -38.2), (20.4, 6.8, -37.2), MAT['red'], bevel=0.3)
+text('LUNCH', (19.2, 5.2, -37.16), 0.45, WHITE, depth=0.04)
 # loose ice in the corners
 for p in ((22.0, FLOOR + 0.5, -22.0), (7.8, FLOOR + 0.5, -33.0), (13.0, FLOOR + 0.45, -37.4), (15.5, FLOOR + 0.45, -37.3)):
     ice_cube(p, s=1.0)
@@ -1297,7 +1297,9 @@ text("LUNA'S", (7.0, 7.6, -185.86), 1.5, MAT['purple'], depth=0.1)
 text('ICE CREAM · SINCE ALWAYS', (7.0, 5.9, -185.86), 0.55, MAT['eye'], depth=0.05)
 text('THE DIPPER WELL', (16.0, 8.6, -185.86), 0.42, WHITE, depth=0.04)
 # kiosk shell: back wall, side walls (open beside the counter), corner posts, roof, fascia, awning
-K.slab((1.4, 0, -206.6), (32.6, 27.0, -206.0), MINT, bevel=0.1)
+K.slab((1.4, 0, -206.6), (15.0, 27.0, -206.0), MINT, bevel=0.1)
+K.slab((19.0, 0, -206.6), (32.6, 27.0, -206.0), MINT, bevel=0.1)
+K.slab((15.0, 6.0, -206.6), (19.0, 27.0, -206.0), MINT, bevel=0.1)
 K.slab((1.4, 0, -206.0), (2.0, 27.0, -192.0), MINT, bevel=0.1)
 K.slab((32.0, 0, -206.0), (32.6, 27.0, -192.0), MINT, bevel=0.1)
 for x in (1.0, 32.4):
@@ -1792,32 +1794,34 @@ for i in range(14):
         K.cyl(0.06, 1.1, (LC[0] + math.cos(a) * 1.4, LAND, LC[1] + math.sin(a) * 1.4), MAT['blackm'], seg=5, col=None)
 checkpoint('landing', (LC[0] - 2.4, LAND, LC[1] + 2.6), (0.0, 0, 1.6))
 # the vent shaft (west), its grate (Nico) and fan, up to the lamp room
-VX0, VX1, VZ0, VZ1 = 11.6, 14.4, -367.4, -364.6
-K.slab((11.15, LAND, VZ0 - 0.4), (VX1, TOP - 0.4, VZ0), MAT['chrome'], bevel=0.05)
-K.slab((11.15, LAND, VZ1), (VX1, TOP - 0.4, VZ1 + 0.4), MAT['chrome'], bevel=0.05)
+_vc = (LC[0] + math.cos(2.356) * 3.2, LC[1] + math.sin(2.356) * 3.2)
+VX0, VX1, VZ0, VZ1 = _vc[0] - 1.2, _vc[0] + 1.2, _vc[1] - 1.2, _vc[1] + 1.2
+K.slab((VX0 - 0.4, LAND, VZ0 - 0.4), (VX1, TOP - 0.4, VZ0), MAT['chrome'], bevel=0.05)
+K.slab((VX0 - 0.4, LAND, VZ1), (VX1, TOP - 0.4, VZ1 + 0.4), MAT['chrome'], bevel=0.05)
+K.slab((VX0 - 0.4, LAND, VZ0), (VX0, TOP - 0.4, VZ1), MAT['chrome'], bevel=0.05)
 K.slab((VX1, LAND + 2.6, VZ0 - 0.4), (VX1 + 0.3, TOP - 0.4, VZ1 + 0.4), MAT['chrome'], bevel=0.05)
 for y in range(int(LAND) + 4, int(TOP), 3):
     K.slab((VX1 + 0.3, y, VZ0 - 0.45), (VX1 + 0.4, y + 0.25, VZ1 + 0.45), MAT['blackm'], bevel=0.02, col=None)
-grate = K.join([K.box((0.15, 2.6, 0.12), (VX1 + 0.2, LAND + 1.3, VZ0 + 0.2 + i * 0.4), MAT['blackm'], bevel=0.02, segments=1, col=None) for i in range(7)] +
-               [K.box((0.18, 0.15, 3.0), (VX1 + 0.2, LAND + y, (VZ0 + VZ1) / 2), MAT['rust'] if 'rust' in MAT else MAT['blackm'], bevel=0.02, segments=1, col=None) for y in (0.3, 1.3, 2.4)], dyn='vent_grate')
+grate = K.join([K.box((0.15, 2.6, 0.12), (VX1 + 0.2, LAND + 1.3, VZ0 + 0.2 + i * 0.4), MAT['blackm'], bevel=0.02, segments=1, col=None) for i in range(6)] +
+               [K.box((0.18, 0.15, 2.6), (VX1 + 0.2, LAND + y, (VZ0 + VZ1) / 2), MAT['red'], bevel=0.02, segments=1, col=None) for y in (0.3, 1.3, 2.4)], dyn='vent_grate')
 fan = K.join([K.cyl(0.35, 0.3, (0, 0, 0), MAT['chrome'], seg=12, col=None)] +
              [K.box((1.2, 0.06, 0.45), (math.cos(i * TAU / 5) * 0.75, 0.15, -math.sin(i * TAU / 5) * 0.75), MAT['blackm'], bevel=0.02, segments=1, col=None, yaw=i * TAU / 5 + 0.3) for i in range(5)], dyn='vent_fan')
 fan.location = K.B(((VX0 + VX1) / 2, LAND + 0.05, (VZ0 + VZ1) / 2))
 K.marker('vent_min', (VX0, LAND, VZ0))
 K.marker('vent_max', (VX1, TOP + 3.2, VZ1))
 # the crawl duct with the vent switch (roof at 1.62 m: only Eileen fits)
-DA_ = 1.3
-dcx, dcz = LC[0] + math.cos(DA_) * 3.0, LC[1] + math.sin(DA_) * 3.0
-dx0, dx1, dz0, dz1 = dcx - 1.3, dcx + 1.3, dcz - 1.3, dcz + 1.3
-K.slab((dx0, LAND, dz0), (dx0 + 0.6, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
-K.slab((dx1 - 0.6, LAND, dz0), (dx1, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
-K.slab((dx0, LAND, dz1 - 0.4), (dx1, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
+DA_ = 1.22
+dcx, dcz = LC[0] + math.cos(DA_) * 3.5, LC[1] + math.sin(DA_) * 3.5
+dx0, dx1, dz0, dz1 = dcx - 1.1, dcx + 1.1, dcz - 1.1, dcz + 1.1
+K.slab((dx0, LAND, dz0), (dx0 + 0.5, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
+K.slab((dx1 - 0.5, LAND, dz0), (dx1, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
+K.slab((dx0, LAND, dz1 - 0.35), (dx1, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
 K.slab((dx0, LAND + 1.62, dz0), (dx1, LAND + 2.4, dz1), MAT['chrome'], bevel=0.08)
 text('VENT', (dcx, LAND + 2.0, dz0 - 0.02), 0.32, MAT['red'], depth=0.03, yaw=PI)
-vl = K.join([K.box((0.5, 0.7, 0.2), (dcx, LAND + 0.55, dz1 - 0.5), MAT['paintb'], bevel=0.05, segments=1, col=None)], dyn='vent_box')
+vl = K.join([K.box((0.5, 0.7, 0.2), (dcx, LAND + 0.55, dz1 - 0.45), MAT['paintb'], bevel=0.05, segments=1, col=None)], dyn='vent_box')
 vh = K.join([K.cyl(0.05, 0.6, (dcx, LAND + 0.6, dz1 - 0.65), MAT['chrome'], seg=6, col=None), K.sphere(0.1, (dcx, LAND + 1.2, dz1 - 0.65), MAT['red'], seg=8)], dyn='vent_handle')
 K.origin_to(vh, (dcx, LAND + 0.6, dz1 - 0.65))
-K.marker('vent_lever', (dcx, LAND, dz1 - 0.9))
+K.marker('vent_lever', (dcx, LAND, dz1 - 0.8))
 # lamp room floor (hatch over the shaft), glass walls, dome, the lens; the gallery outside
 for ix in range(-6, 6):
     for iz in range(-6, 6):

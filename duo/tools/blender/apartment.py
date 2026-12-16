@@ -31,8 +31,47 @@ K.reset()
 R = random.Random(42)
 
 
+# ====================================================================== budget: cheaper primitives
+_cyl, _sph, _tor, _lat, _box, _tube = K.cyl, K.sphere, K.torus, K.lathe, K.box, K.tube
+K.cyl = lambda *a, seg=16, **kw: _cyl(*a, seg=max(4, min(seg, 18)), **kw)
+K.sphere = lambda *a, seg=12, **kw: _sph(*a, seg=max(6, min(seg, 12)), **kw)
+K.torus = lambda *a, seg=16, seg2=6, **kw: _tor(*a, seg=min(seg, 20), seg2=min(seg2, 6), **kw)
+K.lathe = lambda *a, seg=16, **kw: _lat(*a, seg=min(seg, 18), **kw)
+K.box = lambda *a, segments=2, **kw: _box(*a, segments=min(segments, 2), **kw)
+K.tube = lambda *a, seg=8, **kw: _tube(*a, seg=min(seg, 8), **kw)
+
+
+def tri_count(tag):
+    n = 0
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and not o.get('col'):
+            n += sum(len(p.vertices) - 2 for p in o.data.polygons)
+    print('[tris]', tag, n, 'objects', len(bpy.data.objects), flush=True)
+
+
 # ====================================================================== materials
+ALIAS = {
+    'cardboard_dark': 'cardboard', 'mag0': 'paper', 'mag1': 'red_ink', 'book_2': 'velvet_purple', 'book_3': 'wood_dark', 'book_4': 'ink',
+    'spice0': 'red_ink', 'spice1': 'leaf', 'spice2': 'tape', 'crock': 'porcelain', 'foam': 'porcelain', 'milk': 'paper', 'milk_blue': 'book_1',
+    'cheese': 'rubber_yellow', 'box_lid': 'glass', 'pudding': 'wood_dark', 'egg': 'porcelain', 'eggbox': 'cardboard', 'jam': 'wine', 'jam_lid': 'paper',
+    'drawer': 'glass', 'door_bin': 'glass', 'fridge_in': 'porcelain', 'cup': 'black_gloss', 'brush0': 'ink', 'brush1': 'velvet_purple', 'gel': 'glass',
+    'perfume': 'wine', 'soil': 'wood_dark', 'mug_black': 'black_gloss', 'screen_text2': 'screen_text', 'slipper': 'velvet', 'plush': 'wood_light',
+    'mattress': 'knit_bone', 'pillow': 'velvet', 'rug_pattern': 'rug_red', 'fringe': 'knit_bone', 'crumb': 'wood_light', 'keycap': 'black_gloss',
+    'drawer_unit': 'black_gloss', 'lid_mesh': 'black_metal', 'bowl': 'sticker_red', 'seed': 'ink', 'bottle_blue': 'glass', 'marble_w': 'porcelain',
+    'vac_dome': 'black_gloss', 'bag_tie': 'rubber_yellow', 'btn_white': 'porcelain', 'latch': 'chrome', 'gate_white': 'trim', 'hamster': 'wood_light',
+    'gecko': 'rubber_yellow', 'apron': 'velvet', 'apron_txt': 'knit_bone', 'door_black': 'front_door', 'dried': 'velvet_purple', 'umbrella_stand': 'curtain',
+    'bathmat': 'rug', 'towel': 'knit_bone', 'grip': 'ink', 'stool_white': 'porcelain', 'duct': 'steel', 'grille': 'steel', 'wm_glass': 'glass',
+    'mw_window': 'glass', 'mw_glow': 'glow_warm', 'screen_game': 'screen', 'shower_curtain': 'velvet', 'coat': 'velvet', 'leather_black': 'ink',
+    'guitar': 'black_gloss', 'hole': 'ink', 'cab_front': 'wood_dark', 'scrub': 'leaf', 'lantern_glass': 'glass', 'chair': 'ink', 'beanbag': 'velvet_purple',
+    'reel_hole': 'ink', 'film': 'wood_dark', 'shoebox': 'ink', 'shoebox_lid': 'sticker_red', 'peanuts': 'porcelain', 'drop': 'glass', 'doormat': 'rug',
+    'can': 'leaf', 'mirror': 'chrome', 'w_bath_top': 'w_living',
+}
+
+
 def M(name, color, **kw):
+    a = ALIAS.get(name)
+    if a and ('apt_' + a) in K._mats:
+        return K._mats['apt_' + a]
     return K.mat('apt_' + name, color, **kw)
 
 
@@ -139,6 +178,7 @@ def label(s, pos, size, m=INK, yaw=0.0, depth=0.04, align='CENTER', upright=True
     cu.extrude = depth / 2
     cu.align_x = align
     cu.align_y = 'CENTER'
+    cu.resolution_u = 2
     f = font()
     if f:
         cu.font = f
@@ -470,7 +510,7 @@ def stack_cell(x0, x1, z0, z1, top, seed, words=True, col=True):
             h = top - y
         inset = rr.uniform(0.02, 0.12)
         mbox((w - inset * 2, h, d - inset * 2), ((x0 + x1) / 2 + rr.uniform(-0.05, 0.05), y, (z0 + z1) / 2 + rr.uniform(-0.05, 0.05)),
-             word=rr.choice(LABEL_WORDS) if words and rr.random() < 0.7 else None, yaw=rr.uniform(-0.015, 0.015), col=None,
+             word=rr.choice(LABEL_WORDS) if words and rr.random() < 0.3 else None, yaw=rr.uniform(-0.015, 0.015), col=None,
              sides=(rr.choice(('+z', '-z', '+x', '-x')),), fragile=rr.random() < 0.15)
         y += h
     if col:
@@ -713,7 +753,7 @@ def hallway():
         aa = a * PI / 2 + 0.4
         K.tube([(42, 16.5, 24.5), (42 + math.cos(aa) * 1.2, 17.6, 24.5 + math.sin(aa) * 1.2), (42 + math.cos(aa) * 1.5, 18.2, 24.5 + math.sin(aa) * 1.5)], 0.1, BLKM)
     coat = M('coat', 0x1e1c22, tex='fabric', tile=2, rough=0.9)
-    vshape([(-1.8, 0), (1.8, 0), (1.2, 7.5), (0.4, 9.2), (-0.4, 9.2), (-1.2, 7.5)], 23.0, 26.0, coat, bevel=0.4)
+    vshape([(42 + u, 8.2 + v) for (u, v) in [(-1.8, 0), (1.8, 0), (1.2, 7.5), (0.4, 9.2), (-0.4, 9.2), (-1.2, 7.5)]], 25.6, 27.4, coat, bevel=0.4)
     ob = bpy.context.object
     K.lathe([(0, 0), (1.6, 0), (1.8, 5.0), (1.9, 5.2), (0, 5.0)], (24, 0, 24.6), M('umbrella_stand', 0x5a1e2a, tex='concrete', tile=1, rough=0.6), seg=20, col=None)
     K.col_cyl((24, 0, 24.6), 1.8, 5.2)
@@ -736,7 +776,7 @@ def hallway():
             xx = xa
             while xx < xb - 0.01:
                 dx = min(xb - xx, rr.choice((5.0, 2.5)))
-                mbox((dx - 0.06, 5.0, dz - 0.06), (xx + dx / 2, 0, zz + dz / 2), word=rr.choice(LABEL_WORDS), col=None, sides=('+z', '-x', '+x'), fragile=rr.random() < 0.2, arrows=rr.random() < 0.3)
+                mbox((dx - 0.06, 5.0, dz - 0.06), (xx + dx / 2, 0, zz + dz / 2), word=rr.choice(LABEL_WORDS) if rr.random() < 0.6 else None, col=None, sides=(rr.choice(('+z', '-x', '+x')),), fragile=rr.random() < 0.2, arrows=rr.random() < 0.3)
                 xx += dx
             zz += dz
     # chasm: low boxes at the bottom (top 2.4) under bubble wrap (kill)
@@ -772,11 +812,11 @@ def hallway():
                 K.col_box((x0, 5.0, z0), (x1, 7.0, z1))
                 mbox((2.44, 1.98, 2.44), (cx_(c), 5.0, cz_(r)), word='SHOES', col=None)
                 # the fragile box (breakable) on top, photo inside
-                mbox((2.2, 2.2, 2.2), (cx_(c), 7.0, cz_(r)), word="NICO'S STUFF", fragile=True, dyn='BRK_fragile', sides=('+z', '-z', '+x', '-x'))
+                mbox((2.2, 2.2, 2.2), (cx_(c), 7.0, cz_(r)), word="NICO'S STUFF", fragile=True, dyn='BRK_fragile', sides=('-x', '+z'))
                 K.marker('photo1', (cx_(c), 7.6, cz_(r)))
             elif ch == 'C':
                 n = 'CRATE_' + 'abc'[sum(1 for rr_ in GRID[:r] for ch2 in rr_ if ch2 == 'C') + row[:c].count('C')]
-                mbox((2.44, 2.44, 2.44), (cx_(c), 5.0, cz_(r)), word={'CRATE_a': 'BOOKS', 'CRATE_b': 'KITCHEN', 'CRATE_c': 'MUGS'}[n], dyn=n, sides=('+z', '-z', '+x', '-x'), arrows=True)
+                mbox((2.44, 2.44, 2.44), (cx_(c), 5.0, cz_(r)), word={'CRATE_a': 'BOOKS', 'CRATE_b': 'KITCHEN', 'CRATE_c': 'MUGS'}[n], dyn=n, sides=('+z', '-x'), arrows=True)
                 K.marker(n, (cx_(c), 5.0, cz_(r)))
             elif ch == 'R':
                 # reset pad: a big round "UNDO" sticker with Klopsi's paw print
@@ -864,7 +904,7 @@ def hallway():
     candle((-47.5, 4.6, 37), 1.8, 0.4)
     candle((-48.5, 4.6, 38.2), 1.3, 0.34)
     # oval mirror with a heavy baroque frame (west wall)
-    vshape([(math.cos(a / 24 * 2 * PI) * 4.6, 13 + math.sin(a / 24 * 2 * PI) * 6.2) for a in range(24)], -49.94, -49.6, BRASS, bevel=0.15, plane='zy')
+    vshape([(math.cos(a / 24 * 2 * PI) * 4.6 + 34, 13 + math.sin(a / 24 * 2 * PI) * 6.2) for a in range(24)], -49.94, -49.6, BRASS, bevel=0.15, plane='zy')
     vshape([(math.cos(a / 24 * 2 * PI) * 4.0 + 34, 13 + math.sin(a / 24 * 2 * PI) * 5.6) for a in range(24)], -49.6, -49.5, M('mirror', 0xb8c4cc, rough=0.02, metal=1.0), bevel=0.0, plane='zy')
     # oops, mirror centres along z: shift both to z=34
     for o in list(bpy.context.scene.objects)[-2:]:
@@ -1055,7 +1095,6 @@ def living():
         pk.append(K.cyl(0.25, 0.05, (px, 1.0, pz), INK, seg=10, col=None))
     K.join(pk, dyn='PANELS')
     K.col_box((-14, 0, 0.5), (-3.2, 0.95, 6.8))
-    K.plane((7, 7), (-24.5, 0.03, -3.5 - 7), LEAFLET)  # leaflet lying on the rug edge... (re-placed below)
     # sockets: five holes drilled into the top panel, with little pencil marks
     for i, (name, px) in enumerate((('s_dowel1', -12.6), ('s_dowel2', -11.0), ('s_screw1', -9.0), ('s_screw2', -7.4), ('s_allen', -5.3))):
         K.marker(name, (px, 0.95, 3.8))
@@ -2014,22 +2053,17 @@ def templates():
 
 
 # ====================================================================== build everything
-shell()
-hallway()
-living()
-kitchen()
-bathroom()
-bedroom()
-templates()
+import time
+T0 = time.time()
+for fn in (shell, hallway, living, kitchen, bathroom, bedroom, templates):
+    fn()
+    tri_count(fn.__name__)
+    K.merge_statics()
+    print('[time]', fn.__name__, round(time.time() - T0), flush=True)
 
 # the oval hallway mirror was built at z=0 (plane 'zy' outline uses z directly) — nothing to fix: outline already at z
 # leaflet: lay it flat on the floor in front of the step shelf, aligned to the 7 m tile grid
-for o in list(bpy.data.objects):
-    if o.type == 'MESH' and o.data.materials and o.data.materials[0] == LEAFLET:
-        bpy.data.objects.remove(o, do_unlink=True)
-        if o in K._statics:
-            K._statics.remove(o)
-K.plane((7, 7), (-21 + 3.5, 0.03, -7 + 3.5 + 7), LEAFLET)
+K.plane((7, 7), (-21 + 3.5, 0.2, -7 + 3.5 + 7), LEAFLET)
 
 # remove stale references from deleted objects
 K._statics[:] = [o for o in K._statics if o.name in bpy.data.objects]
@@ -2040,7 +2074,8 @@ for o in bpy.data.objects:
         tris += sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('triangles (before AO dicing):', tris, ' materials:', len([m for m in bpy.data.materials if m.users]))
 
-K.finish('apartment', ao_distance=4.0, ao_edge=4.0)
+K.finish('apartment', ao_distance=4.0, ao_edge=5.0)
+print('[time] finish', round(time.time() - T0), flush=True)
 
 if RENDER:
     os.environ.setdefault('PREVIEW_DIR', os.path.join(K.ROOT, 'assets', 'previews'))

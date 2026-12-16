@@ -346,6 +346,24 @@ def f_merge_statics(chunk=40.0):
     return out
 
 
+NO_DICE = {'water', 'grass', 'rock', 'roof', 'nightceiling', 'snowfield', 'lakeice', 'globeglass'}
+
+
+def f_dice(o, max_edge):
+    """Like kit._dice, but big terrain/water/roof surfaces stay coarse (they don't need AO detail)."""
+    skip = {i for i, m in enumerate(o.data.materials) if m and m.name in NO_DICE}
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for _ in range(6):
+        long = [e for e in bm.edges if e.calc_length() > max_edge and not all(f.material_index in skip for f in e.link_faces)]
+        if not long:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(o.data)
+    bm.free()
+
+
 def tpl(o, pivot=(0, -300, 0)):
     """Make an object a template for K.copy (origin at its pivot, not exported itself until copied)."""
     f_origin_to(o, pivot)
@@ -377,6 +395,7 @@ def patch_kit():
     K.box, K.cyl, K.sphere, K.torus, K.lathe, K.tube = f_box, f_cyl, f_sphere, f_torus, f_lathe, f_tube
     K.extrude, K.plane, K.join, K._apply = f_extrude, f_plane, f_join, f_apply
     K.origin_to, K.origin_bottom, K.merge_statics = f_origin_to, f_origin_bottom, f_merge_statics
+    K._dice = f_dice
 
 
 patch_kit()
@@ -568,7 +587,7 @@ def portrait(axis, face, out, u, yc, w, h, canvas, frame):
                              (u - w / 2 - t, yc - h / 2, u - w / 2, yc + h / 2), (u + w / 2, yc - h / 2, u + w / 2 + t, yc + h / 2)):
         mn = gp(axis, a0, b0, face)
         mx = gp(axis, a1, b1, face + out * 0.16)
-        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.03, seg=2, col=None)
+        sl([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], frame, b=0.025, seg=1, col=None)
     # a little brass name plate
     mn = gp(axis, u - 0.25, yc - h / 2 - t - 0.16, face)
     mx = gp(axis, u + 0.25, yc - h / 2 - t - 0.04, face + out * 0.05)
@@ -743,7 +762,7 @@ def build():
     M['trim'] = K.mat('trim', 0xb8ae9c, tex='concrete', tile=2.0, rough=0.7)
     M['flag'] = K.mat('flag', 0x77706a, tex='tiles_large', tile=5.0, rough=0.75)
     M['cobble'] = K.mat('cobble', 0x6d6760, tex='cobble', tile=4.0, rough=0.9)
-    M['rock'] = K.mat('rock', 0x5f5a5e, tex='stone', tile=7.0, rough=0.95, normal=0.9)
+    M['rock'] = K.mat('rock', 0x58545a, tex='stone', tile=16.0, rough=0.95, normal=1.0)
     M['grass'] = K.mat('grass', 0x34502c, tex='grass', tile=4.0, rough=0.95)
     M['wood'] = K.mat('wood', 0x5a3824, tex='wood_planks', tile=2.4, rough=0.7)
     M['oak'] = K.mat('oak', 0x6e4628, tex='wood_grain', tile=1.6, rough=0.55, clearcoat=0.2)
@@ -982,14 +1001,9 @@ def build_cliff(M, rnd):
             continue
         boulder((x, -0.8, rnd.uniform(-9.5, -6)), (rnd.uniform(2, 5), rnd.uniform(1.5, 3.5), rnd.uniform(2, 4)), M['rock'], seed=120 + i)
     # the solid plateau (colliders) with a hole for the lift shaft at x 9..13, z -22..-27
-    sl((-120, 8, -10), (120, 20, -12), M['rock'], col='box')
-    sl((-120, 8, -48), (-16, 20, -12), M['rock'], col='box')
-    sl((16, 8, -48), (120, 20, -12), M['rock'], col='box')
-    sl((-120, 8, -280), (120, 20, -48), M['rock'], col='box')
-    sl((-16, 13, -22), (9, 20, -48), M['rock'], col='box')
-    sl((13, 13, -22), (16, 20, -48), M['rock'], col='box')
-    sl((9, 13, -27), (13, 20, -48), M['rock'], col='box')
-    sl((-16, 13, -12), (16, 20, -22), M['rock'], col='box')
+    for (mn, mx) in (((-120, 8, -12), (120, 20, -10)), ((-120, 8, -48), (-16, 20, -12)), ((16, 8, -48), (120, 20, -12)), ((-120, 8, -280), (120, 20, -48)),
+                     ((-16, 13, -48), (9, 20, -22)), ((13, 13, -48), (16, 20, -22)), ((9, 13, -48), (13, 20, -27)), ((-16, 13, -22), (16, 20, -12))):
+        K.col_box(mn, mx)
     # grass on top
     sl((-120, 20, -60), (-16, 20.15, -12), M['grass'], b=0, col='box')
     sl((16, 20, -60), (120, 20.15, -12), M['grass'], b=0, col='box')
@@ -1297,7 +1311,6 @@ def build_facade(M):
             poly += [p for p in reversed(ap) if p[0] >= 0]
         else:
             poly += [p for p in ap if p[0] <= 0]
-            poly = [poly[0], poly[1]] + list(reversed(poly[2:]))
         parts.append(vext(poly, 'z', -49.2, 0.25, M['oak']))
         for yy in (Y + 1.0, Y + 3.0, Y + 5.0):
             parts.append(bx((2.7, 0.14, 0.08), (s * 1.5, yy, -49.0), M['iron']))
@@ -1365,8 +1378,16 @@ def build_hall(M, rnd):
     sl((X0, Y, -110), (X1, Y + 1.0, -99), M['oak'], b=0.04)
     for i, x in enumerate((-9, 0, 9)):
         K.stairs((x, Y, -98.4 + 0.0), 'z-', 1, 0.5, 0.6, 3.0, M['stone']) if False else None
-    for k, x in enumerate(range(-12, 13, 3)):
-        sl((x - 1.5, Y, -99.0), (x + 1.5, Y + 0.5, -98.4), M['stone'], b=0.02)
+    sl((X0, Y, -99.0), (X1, Y + 0.67, -98.3), M['stone'], b=0.02)
+    sl((X0, Y, -98.3), (X1, Y + 0.34, -97.6), M['stone'], b=0.02)
+    for s_ in (-1, 1):
+        ap = arch(-2.3, 2.3, Y + 4.2, 0.75, 8)
+        poly = [(0, Y), (s_ * 2.3, Y)] + ([p for p in reversed(ap) if p[0] >= 0] if s_ > 0 else [p for p in ap if p[0] <= 0])
+        parts = [vext(poly, 'z', -110.15, 0.2, M['oak'])]
+        for yy in (Y + 0.8, Y + 2.4, Y + 4.0):
+            parts.append(bx((2.1, 0.12, 0.08), (s_ * 1.15, yy, -110.02), M['iron']))
+        parts.append(K.torus(0.18, 0.035, (s_ * 0.45, Y + 1.8, -110.0), M['brass'], seg=12, seg2=4, axis='z'))
+        make_dyn(K.join(parts), 'HBDOOR_' + ('R' if s_ > 0 else 'L'), origin=(s_ * 2.3, Y, -110.15))
     # the high table and chairs
     sl((-8, Y + 1.0, -104.6), (8, Y + 1.9, -103.0), M['oak'], b=0.05)
     bx((16.4, 0.12, 1.9), (0, Y + 1.95, -103.8), M['oak'], b=0.04)
@@ -1640,7 +1661,7 @@ def button(M, name, pos):
 
 # ---------------------------------------------------------------- D: the library (x 20..64, z -100..-146, y 46)
 RUNE_SPOTS = [  # (letter, position number, wall axis, face, out, u, y)
-    ('N', 1, 'z', -113.95, 1, 33.0, 49.5),
+    ('N', 1, 'z', -114.0, 1, 32.0, 49.8),
     ('O', 2, 'z', -100.0, -1, 47.0, 57.5),
     ('I', 3, 'x', 20.0, 1, -106.0, 57.0),
     ('R', 4, 'x', 64.0, -1, -110.0, 50.0),
@@ -1653,10 +1674,12 @@ def build_library(M, rnd):
     sl((X0, Y - 1, Z1), (X1, Y, Z0), M['oak'], b=0.0)
     bx((X1 - X0 - 2, 0.02, 6), ((X0 + X1) / 2, Y + 0.01, -119), M['carpet'], b=0)
     # walls (entry from the tower passage at x = 20, z -119; secret door south at x 57..61)
-    wall('x', X0 - 1, Z0 + 1, Z1 - 1, Y - 26, TOP, 2.0, M['ashlar'], doors=[(-119, 4.4, 3.6)], k=0.75)
+    wall('x', X0 - 1, Z0 + 1, Z1 - 1, Y - 26, Y, 2.0, M['ashlar'])
+    wall('x', X0 - 1, Z0 + 1, Z1 - 1, Y, TOP, 2.0, M['ashlar'], doors=[(-119, 4.4, 3.6)], k=0.75)
     wall('x', X1 + 1, Z0 + 1, Z1 - 1, Y - 26, TOP, 2.0, M['ashlar'])
     wall('z', Z0 + 1, X0 - 2, X1 + 2, Y - 26, TOP, 2.0, M['ashlar'])
-    wall('z', Z1 - 1, X0 - 2, X1 + 2, Y - 26, TOP, 2.0, M['ashlar'], doors=[(59, 3.6, 3.0)], k=0.75)
+    wall('z', Z1 - 1, X0 - 2, X1 + 2, Y - 26, Y, 2.0, M['ashlar'])
+    wall('z', Z1 - 1, X0 - 2, X1 + 2, Y, TOP, 2.0, M['ashlar'], doors=[(59, 3.6, 3.0)], k=0.75)
     # coffered wooden ceiling with beams
     sl((X0 - 2, TOP, Z1 - 2), (X1 + 2, TOP + 0.6, Z0 + 2), M['wood'], b=0.0, col=None)
     for x in range(X0 + 4, X1, 6):
@@ -1678,13 +1701,13 @@ def build_library(M, rnd):
         for i in range(int(d / 0.8) + 1):
             t = i / max(1, int(d / 0.8))
             K.cyl(0.04, 1.0, (p0[0] + (p1[0] - p0[0]) * t, GY, p0[1] + (p1[1] - p0[1]) * t), M['oak'], seg=6, col=None)
-    rail((X0 + 3, Z0 - 3), (X1 - 3, Z0 - 3))
+    rail((27.0, Z0 - 3), (X1 - 3, Z0 - 3))
     rail((X0 + 3, Z1 + 3), (X1 - 3, Z1 + 3))
     rail((X0 + 3, Z0 - 3), (X0 + 3, -115))
     rail((X0 + 3, -123), (X0 + 3, Z1 + 3))
     rail((X1 - 3, Z0 - 3), (X1 - 3, -124))
     rail((X1 - 3, -128), (X1 - 3, Z1 + 3))
-    for (a, b) in (((X0 + 3, GY, Z0 - 3), (X1 - 3, GY + 1.1, Z0 - 2.9)), ((X0 + 3, GY, Z1 + 2.9), (X1 - 3, GY + 1.1, Z1 + 3)), ((X0 + 2.9, GY, -115), (X0 + 3.1, GY + 1.1, Z0 - 3)), ((X0 + 2.9, GY, Z1 + 3), (X0 + 3.1, GY + 1.1, -123)), ((X1 - 3.1, GY, Z0 - 3), (X1 - 2.9, GY + 1.1, -124)), ((X1 - 3.1, GY, -128), (X1 - 2.9, GY + 1.1, Z1 + 3))):
+    for (a, b) in (((27.0, GY, Z0 - 3), (X1 - 3, GY + 1.1, Z0 - 2.9)), ((X0 + 3, GY, Z1 + 2.9), (X1 - 3, GY + 1.1, Z1 + 3)), ((X0 + 2.9, GY, -115), (X0 + 3.1, GY + 1.1, Z0 - 3)), ((X0 + 2.9, GY, Z1 + 3), (X0 + 3.1, GY + 1.1, -123)), ((X1 - 3.1, GY, Z0 - 3), (X1 - 2.9, GY + 1.1, -124)), ((X1 - 3.1, GY, -128), (X1 - 2.9, GY + 1.1, Z1 + 3))):
         K.col_box(a, b, cam=0)
     # columns holding the gallery
     for x in range(X0 + 5, X1 - 2, 6):
@@ -1694,7 +1717,11 @@ def build_library(M, rnd):
     K.col_ramp((X0 + 0.2, Y, -112), (X0 + 2.8, GY, -98.0 - 5.0), axis='z', up=-1) if False else None
     stair_x = [(X0 + 1.5, -123.2, -114.8)]
     for i in range(12):
-        sl((X0 + 0.2, Y, -114.8 - i * 0.7), (X0 + 2.8, Y + (i + 1) * (GY - Y) / 12, -114.8 - (i + 1) * 0.7 + 0.02), M['oak'], b=0.02)
+        z0 = -112.0 + i * 0.7
+        z1 = z0 + 0.7 if i < 11 else -103.0
+        sl((23.6, Y, z0), (26.4, Y + (i + 1) * (GY - Y) / 12, z1), M['oak'], b=0.02)
+    for x in (23.55, 26.45):
+        K.tube([(x, Y + 1.0, -112.0), (x, GY + 1.0, -104.3)], 0.05, M['brass'], seg=5)
     # (the staircase runs from z -114.8 down to -123.2 along the west wall, rising towards -z)
     # bookshelves: rows running along z, both sides of the central aisle (z -116..-122)
     def shelf(x, z0, z1, h=7.5, double=True):
@@ -1707,7 +1734,8 @@ def build_library(M, rnd):
         for k in range(1, int(h / 0.5)):
             bx((1.5, 0.05, z0 - z1), (x, Y + k * 0.5 + 0.0, (z0 + z1) / 2), M['oak'], b=0.0)
     for x in (26, 32, 38, 44, 50):
-        shelf(x, -101.5, -114.0)
+        if x > 26:
+            shelf(x, -101.5, -114.0)
         shelf(x, -124.0, -144.5 if x < 50 else -138)
     # shelves against the gallery walls (above and below)
     for (x0, x1) in ((X0 + 4, X1 - 4),):
@@ -1818,11 +1846,11 @@ def build_potions(M, rnd):
     Y = 42.0
     X0, X1, Z0, Z1, TOP = 28, 64, -154, -182, 54
     # stair corridor from the secret door (x 57..61, z -146 .. -154) down to y 42
-    sl((56.5, Y - 1, -146), (61.5, Y, -154), M['flag'], b=0)
+    sl((56.5, Y - 1, -148), (61.5, Y, -154), M['flag'], b=0)
     for i in range(10):
-        z0 = -146.2 - i * 0.78
-        sl((57, Y, z0 - 0.8), (61, Y + 4.0 - i * 0.4, z0), M['stone'], b=0.02, col=None)
-    K.col_ramp((57, Y, -154), (61, Y + 4.0, -146.2), axis='z', up=1)
+        z0 = -148.0 - i * 0.6
+        sl((57, Y, z0 - 0.62), (61, Y + 4.0 - i * 0.4, z0), M['stone'], b=0.02, col=None)
+    K.col_ramp((57, Y, -154), (61, Y + 4.0, -148.0), axis='z', up=1)
     sl((56.0, Y, -146), (57.0, Y + 8, -154), M['ashlar'])
     sl((61.0, Y, -146), (62.0, Y + 8, -154), M['ashlar'])
     sl((56.0, Y + 7.5, -146), (62.0, Y + 8.5, -154), M['ashlar'], col=None)
@@ -1832,9 +1860,13 @@ def build_potions(M, rnd):
     wall('z', Z0 + 1, X0 - 2, 57, Y - 22, TOP, 2.0, M['ashlar'])
     wall('z', Z0 + 1, 61, X1 + 2, Y - 22, TOP, 2.0, M['ashlar'])
     sl((57, Y + 8, Z0), (61, TOP, Z0 + 2), M['ashlar'])
-    wall('z', Z1 - 1, X0 - 2, X1 + 2, Y - 22, TOP, 2.0, M['ashlar'], doors=[(46, 4.0, 3.6)], k=0.75)
+    wall('z', Z1 - 1, X0 - 2, X1 + 2, Y - 22, Y, 2.0, M['ashlar'])
+    wall('z', Z1 - 1, X0 - 2, X1 + 2, Y, TOP, 2.0, M['ashlar'], doors=[(46, 4.0, 3.6)], k=0.75)
     wall('x', X0 - 1, Z0, Z1, Y - 22, TOP, 2.0, M['ashlar'])
-    wall('x', X1 + 1, Z0, Z1, Y - 22, TOP, 2.0, M['ashlar'])
+    wall('x', X1 + 1, Z0, -163.5, Y - 22, TOP, 2.0, M['ashlar'])
+    wall('x', X1 + 1, -166.5, Z1, Y - 22, TOP, 2.0, M['ashlar'])
+    sl((X1, Y - 22, -166.5), (X1 + 2, Y, -163.5), M['ashlar'])
+    sl((X1, Y + 4.0, -166.5), (X1 + 2, TOP, -163.5), M['ashlar'])
     # groin vault: a dark plaster ceiling + diagonal ribs on columns
     sl((X0 - 1, TOP, Z1 - 1), (X1 + 1, TOP + 0.5, Z0 + 1), M['stone'], b=0.0, col=None)
     for x in (34, 40, 46, 52, 58):
@@ -2022,10 +2054,10 @@ def item_root(M, base):
 
 # ---------------------------------------------------------------- F: owlery & astronomy tower (x 34..54, z -190..-210)
 TELESCOPES = {  # name: (position, direction the tube points)
-    'Lantern': ((44.0, 90.0, -207.6), (0, 0.55, -1)),
-    'Raven': ((51.6, 90.0, -200.0), (1, 0.55, 0)),
-    'Cat': ((44.0, 90.0, -192.4), (0, 0.55, 1)),
-    'Crown': ((36.4, 90.0, -200.0), (-1, 0.55, 0)),
+    'Lantern': ((44.0, 90.0, -208.6), (0, 0.55, -1)),
+    'Raven': ((52.6, 90.0, -200.0), (1, 0.55, 0)),
+    'Cat': ((44.0, 90.0, -191.4), (0, 0.55, 1)),
+    'Crown': ((35.4, 90.0, -200.0), (-1, 0.55, 0)),
 }
 
 
@@ -2041,7 +2073,8 @@ def build_owlery(M, rnd):
     lantern((44.3, Y + 3, -186), M['iron'], M['glowwarm'], 0.7)
     # floor (straw), walls up to the deck parapet
     sl((X0, Y - 1, Z1), (X1, Y, Z0), M['straw'], b=0)
-    wall('z', Z0 + 1, X0 - 2, X1 + 2, Y - 22, DECK + 1.2, 2.0, M['ashlar'], doors=[(46, 4.0, 3.4)], k=0.75)
+    wall('z', Z0 + 1, X0 - 2, X1 + 2, Y - 22, Y, 2.0, M['ashlar'])
+    wall('z', Z0 + 1, X0 - 2, X1 + 2, Y, DECK + 1.2, 2.0, M['ashlar'], doors=[(46, 4.0, 3.4)], k=0.75)
     wall('z', Z1 - 1, X0 - 2, X1 + 2, Y - 22, DECK + 1.2, 2.0, M['ashlar'])
     wall('x', X0 - 1, Z0, Z1, Y - 22, DECK + 1.2, 2.0, M['ashlar'])
     wall('x', X1 + 1, Z0, Z1, Y - 22, DECK + 1.2, 2.0, M['ashlar'])
@@ -2108,7 +2141,7 @@ def build_owlery(M, rnd):
         K.tube([tube_pts[1], (tube_pts[1][0] + dv.x * 0.5, tube_pts[1][1] + dv.y * 0.5, tube_pts[1][2] + dv.z * 0.5)], 0.3, M['iron'], seg=10)
         K.tube([tube_pts[0], (tube_pts[0][0] - dv.x * 0.3, tube_pts[0][1] - dv.y * 0.3, tube_pts[0][2] - dv.z * 0.3)], 0.1, M['iron'], seg=8)
         # the observer's plate behind the eyepiece and a brass plaque with the constellation's name
-        px, pz = x - d[0] * 2.4, z - d[2] * 2.4
+        px, pz = x - d[0] * 2.0, z - d[2] * 2.0
         plate(M, 'tel_' + name, (px, DECK, pz), 0.75)
         yaw = math.atan2(-d[0], -d[2])
         K.text(name.upper(), (px - d[0] * 0.95, DECK + 0.05, pz - d[2] * 0.95), 0.3, M['brass'], yaw=yaw + math.pi, depth=0.02, upright=False)
@@ -2125,7 +2158,9 @@ def build_owlery(M, rnd):
     K.lathe([(0.6, 0), (0.2, 0.3), (0.1, 1.1), (0.3, 1.2), (0, 1.25)], (49.5, DECK, -193), M['brass'], seg=10)
     K.sphere(0.25, (49.5, DECK + 2.4, -193), M['moon'], seg=12)
     light('deck', (44, DECK + 3, -200), 0x9fc0ff, 0.8, 16)
-    K.marker('zip_start', (35.2, DECK + 4.6, -200.0))
+    K.marker('zip_start', (36.4, DECK, -195.6))
+    K.cyl(0.12, 4.6, (36.4, DECK, -194.6), M['brass'], seg=8, col=None)
+    K.torus(0.25, 0.06, (36.4, DECK + 4.6, -194.6), M['brass'], seg=12, seg2=4, axis='z')
     K.marker('cp_owlery', (46, Y, -192))
     K.marker('cp_deck', (44, DECK, -193.5))
 
@@ -2229,7 +2264,7 @@ def build_clocktower(M, rnd):
     wall_gear('z', Z0 - 0.3, 9, 98, 2.0, 0.3, 20, M['brass'], hub, dyn='WG_south')
     wall_gear('z', Z0 - 0.3, 4.2, 101.5, 1.3, 0.3, 14, M['brass'], hub, dyn='WG_south2')
     # pendulums: rods with brass bobs (origin at the pivot)
-    for (nm, pivot, length, axis) in (('P1', (0, 96.0, -205.0), 8.6, 'z'), ('P2', (0, 96.0, -201.0), 8.6, 'z'), ('P3', (8.0, 101.0, -197.4), 9.4, 'x')):
+    for (nm, pivot, length, axis) in (('P1', (0, 96.0, -205.0), 8.6, 'z'), ('P2', (0, 96.0, -201.0), 8.6, 'z')):
         x, y, z = pivot
         parts = [K.cyl(0.07, length, (x, y - length, z), M['iron'], seg=6, col=None)]
         bob = K.lathe([(0.0, -0.25), (0.6, -0.05), (0.75, 0.1), (0.6, 0.25), (0, 0.4)], (0, 0, 0), M['brass'], seg=16, col=None)
@@ -2386,6 +2421,20 @@ def build_reel(M):
     make_dyn(K.join(p), 'REEL', origin=(x, y, z))
 
 
+def preview_lights(scale=1.0):
+    """Point lights at the lt_* markers so Cycles previews look like the game's light pool."""
+    for o in list(bpy.data.objects):
+        if o.name.startswith('lt_'):
+            c = o.get('c', 0xffb766)
+            ld = bpy.data.lights.new(o.name + '_L', 'POINT')
+            ld.color = K.hexrgb(int(c))
+            ld.energy = 900 * float(o.get('i', 1.0)) * scale
+            ld.shadow_soft_size = 0.3
+            lo = bpy.data.objects.new(o.name + '_L', ld)
+            bpy.context.collection.objects.link(lo)
+            lo.location = o.location
+
+
 # ================================================================ main
 if __name__ == '__main__':
     import time
@@ -2395,7 +2444,7 @@ if __name__ == '__main__':
     fast = os.environ.get('FAST')
     tris = sum(len(o.data.loop_triangles) if (o.data.calc_loop_triangles() or True) else 0 for o in bpy.data.objects if o.type == 'MESH' and not o.get('col'))
     print('triangles (before AO dicing):', tris)
-    K.finish('academy', ao=not fast, ao_distance=4.0, ao_edge=3.5)
+    K.finish('academy', ao=not fast, ao_distance=4.0, ao_edge=4.0)
     print('finished in', round(time.time() - t0, 1), 's')
     if 'render' in sys.argv:
         shots = [((0, 26, 95), (0, 30, -60)), ((-4, 10, 70), (0, 8, 20)), ((10, 23.5, -15), (-6, 24, -45)), ((0, 26, -55), (0, 24, -100)),
@@ -2404,4 +2453,5 @@ if __name__ == '__main__':
         sel = [int(a) for a in os.environ.get('SHOTS', '').split(',') if a != '']
         if sel:
             shots = [shots[i] for i in sel]
+        preview_lights()
         K.render('academy', shots, res=(960, 540), samples=int(os.environ.get('SAMPLES', '24')), sun=(35, -30), sky=(0.05, 0.07, 0.16), strength=1.4, world=0.5)

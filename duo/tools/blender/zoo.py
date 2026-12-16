@@ -29,6 +29,88 @@ def want(a):
 
 
 TAU = math.tau
+
+
+# ---------------------------------------------------------------- phone budget: lighter defaults
+# (wraps kit functions in this process only: fewer bevel segments, rounder-but-cheaper curves)
+_kbox, _kcyl, _ksph, _klathe, _ktor = K.box, K.cyl, K.sphere, K.lathe, K.torus
+
+
+def _box(size, pos, m=None, bevel=0.03, yaw=0.0, col='box', dyn=None, name=None, segments=2, shadow=True):
+    return _kbox(size, pos, m, bevel=bevel, yaw=yaw, col=col, dyn=dyn, name=name, segments=min(segments, 2), shadow=shadow)
+
+
+def _cyl(r, h, base, m=None, seg=32, **kw):
+    if r < 0.6 and 'bevel' not in kw:
+        kw['bevel'] = 0
+    return _kcyl(r, h, base, m, seg=max(6, min(seg, 18) if seg > 10 else seg), **kw)
+
+
+def _sph(r, pos, m=None, seg=24, **kw):
+    return _ksph(r, pos, m, seg=max(6, min(seg, 12)), **kw)
+
+
+def _lathe(profile, base, m=None, seg=32, **kw):
+    return _klathe(profile, base, m, seg=max(3, min(seg, 18)) if seg > 6 else seg, **kw)
+
+
+def _tor(R, r, pos, m=None, seg=32, seg2=12, **kw):
+    return _ktor(R, r, pos, m, seg=max(8, min(seg, 16)), seg2=min(seg2, 6), **kw)
+
+
+def _tube(points, r, m=None, seg=10, col=None, dyn=None, name=None, closed=False):
+    cu = bpy.data.curves.new(name or K._name('tube'), 'CURVE')
+    cu.dimensions = '3D'
+    cu.bevel_depth = r
+    cu.bevel_resolution = 0 if seg <= 6 else 1
+    cu.resolution_u = 3 if len(points) > 2 else 1
+    cu.use_fill_caps = True
+    sp = cu.splines.new('POLY' if len(points) < 3 else 'BEZIER')
+    if sp.type == 'POLY':
+        sp.points.add(len(points) - 1)
+        for i, p in enumerate(points):
+            sp.points[i].co = (*K.B(p), 1)
+    else:
+        sp.bezier_points.add(len(points) - 1)
+        for i, p in enumerate(points):
+            bp = sp.bezier_points[i]
+            bp.co = K.B(p)
+            bp.handle_left_type = bp.handle_right_type = 'AUTO'
+    sp.use_cyclic_u = closed
+    o = bpy.data.objects.new(cu.name, cu)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    for x in bpy.context.selected_objects:
+        x.select_set(False)
+    o.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    o = bpy.context.object
+    return K._finish_obj(o, m, col, dyn, smooth=True)
+
+
+def _text(s, pos, size, m=None, yaw=0.0, depth=0.05, align='CENTER', col=None, dyn=None, name=None, upright=True):
+    cu = bpy.data.curves.new(name or K._name('txt'), 'FONT')
+    cu.body = s
+    cu.size = size
+    cu.extrude = depth / 2
+    cu.align_x = align
+    cu.align_y = 'CENTER'
+    cu.resolution_u = 2
+    o = bpy.data.objects.new(cu.name, cu)
+    bpy.context.collection.objects.link(o)
+    o.location = K.B(pos)
+    o.rotation_euler = (math.pi / 2 if upright else 0, 0, yaw)
+    bpy.context.view_layer.objects.active = o
+    for x in bpy.context.selected_objects:
+        x.select_set(False)
+    o.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    o = bpy.context.object
+    K._apply(o)
+    return K._finish_obj(o, m, col, dyn)
+
+
+K.box, K.cyl, K.sphere, K.lathe, K.torus, K.tube, K.text = _box, _cyl, _sph, _lathe, _tor, _tube, _text
 R = random.Random(7)
 
 
@@ -119,9 +201,9 @@ def blob(parts, m, voxel=0.2, smooth=6, ratio=None, dyn=None, name=None):
     md2 = o.modifiers.new('sm', 'SMOOTH')
     md2.iterations = smooth
     md2.factor = 0.6
-    if ratio:
-        md3 = o.modifiers.new('dc', 'DECIMATE')
-        md3.ratio = ratio
+    ratio = (ratio or 0.5) * 0.45
+    md3 = o.modifiers.new('dc', 'DECIMATE')
+    md3.ratio = ratio
     K._apply(o)
     o.name = name or K._name('blob')
     return K._finish_obj(o, m, None, dyn, smooth=True)
@@ -1122,12 +1204,12 @@ def coral(base, h, m, seed=0, n=5):
         top = (x + math.cos(a) * d, y + h * rr.uniform(0.6, 1.0), z + math.sin(a) * d)
         mid = (x + math.cos(a) * d * 0.3, y + h * 0.4, z + math.sin(a) * d * 0.3)
         K.tube([(x, y, z), mid, top], 0.12 * h / 2, m, seg=6)
-        K.sphere(0.16 * h / 2, top, m, seg=8)
+        K.sphere(0.16 * h / 2, top, m, seg=6)
         for j in range(2):
             b = a + rr.uniform(-1.2, 1.2)
             t2 = (top[0] + math.cos(b) * h * 0.25, top[1] + h * 0.2, top[2] + math.sin(b) * h * 0.25)
             K.tube([mid, ((mid[0] + t2[0]) / 2, (mid[1] + t2[1]) / 2 + 0.2, (mid[2] + t2[2]) / 2), t2], 0.08 * h / 2, m, seg=5)
-            K.sphere(0.11 * h / 2, t2, m, seg=6)
+            K.sphere(0.11 * h / 2, t2, m, seg=6) if j == 0 else None
 
 
 def jelly(M, name):
@@ -1210,9 +1292,9 @@ def tank(M, side, zc, kind, number, label):
     else:
         for k in range(6):
             rock((cx + rr.uniform(-2.5, 2.5), 2.4, zc + rr.uniform(-5, 5)), (rr.uniform(0.8, 1.8), rr.uniform(0.6, 1.6), rr.uniform(0.8, 1.6)), M['rock'], seed=320 + number * 10 + k, col=None)
-        for k in range(4):
+        for k in range(3):
             coral((cx + rr.uniform(-2.5, 2.5), 2.2, zc + rr.uniform(-5.5, 5.5)), rr.uniform(1.8, 3.2), [M['coral_p'], M['coral_o'], M['coral_v']][k % 3], seed=number * 13 + k)
-        for k in range(10):
+        for k in range(6):
             a = rr.uniform(0, TAU)
             K.sphere(rr.uniform(0.08, 0.2), (cx + rr.uniform(-2, 2), rr.uniform(4, 14), zc + rr.uniform(-5, 5)), M['bubble'], seg=8)
         sea = []
