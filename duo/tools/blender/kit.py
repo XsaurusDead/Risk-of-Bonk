@@ -73,7 +73,7 @@ def reset():
 
 
 # ---------------------------------------------------------------- materials
-def mat(name, color=0xcccccc, rough=0.6, metal=0.0, tex=None, tile=1.0, normal=0.6, emit=None, emit_strength=1.0, alpha=None, clearcoat=0.0, transmission=0.0):
+def mat(name, color=0xcccccc, rough=0.6, metal=0.0, tex=None, tile=1.0, normal=0.6, emit=None, emit_strength=1.0, alpha=None, clearcoat=0.0, transmission=0.0, cull=False):
     """A PBR material. tex: a detail texture from textures.py (tinted by `color`).
     tile: metres per texture repeat. emit: hex colour for glowing things (lamps, screens, neon)."""
     key = name
@@ -81,6 +81,7 @@ def mat(name, color=0xcccccc, rough=0.6, metal=0.0, tex=None, tile=1.0, normal=0
         return _mats[key]
     m = bpy.data.materials.new(name)
     m.use_nodes = True
+    m.use_backface_culling = cull  # one-sided (walls the camera may look through from outside)
     nt = m.node_tree
     bsdf = nt.nodes['Principled BSDF']
     rgb = hexrgb(color)

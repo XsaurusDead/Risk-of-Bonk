@@ -16,6 +16,7 @@ import { LINES } from './story/lines.js';
 import { Voice, expandLines } from './story/voice.js';
 
 const SEND_HZ = 12;
+const NOCUT = new URLSearchParams(location.search).has('nocut');
 const OTHER = { nico: 'eileen', eileen: 'nico' };
 const NAMES = { nico: 'Nico', eileen: 'Eileen' };
 
@@ -159,6 +160,7 @@ export class Game {
     return this.players[OTHER[this.me]];
   }
   clock() {
+    if (this.fixedTime !== undefined) return this.fixedTime; // scripted tests drive the clock
     return this.solo ? performance.now() / 1000 : Net.time();
   }
 
@@ -519,6 +521,12 @@ export class Game {
 
   async playCutscene(flag, steps, actors = {}) {
     if (this.playedCuts.has(flag) || this.syncing) return;
+    if (NOCUT) {
+      // testing: ?nocut skips every cutscene (but still sets its flag)
+      this.playedCuts.add(flag);
+      this.level.setFlag(flag);
+      return;
+    }
     this.playedCuts.add(flag);
     this.level.setFlag(flag);
     Object.assign(this.cutscene.actors, actors);

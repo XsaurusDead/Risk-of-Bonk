@@ -13,10 +13,10 @@ const errs = [];
 p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
 p.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 300)));
 p.on('response', (r) => r.status() >= 400 && errs.push(r.status() + ' ' + r.url()));
-await p.goto(`http://localhost:8200/duo/?dev=${chapter}`);
+await p.goto(`http://localhost:8200/duo/?dev=${chapter}&nocut`);
 await p.waitForFunction(() => window.game && window.game.running, null, { timeout: 120000 });
 await p.waitForTimeout(1500);
-await p.evaluate(() => { game.cutscene.skip?.(); document.getElementById('title-card').classList.add('hidden'); });
+await p.waitForTimeout(3500); // title card
 const list = spots.length ? spots : [null];
 let i = 0;
 for (const s of list) {

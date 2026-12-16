@@ -83,7 +83,10 @@ export class Player {
       if (r.s >= r.len || (input.pressed('jump') && r.s > 0.5)) {
         this.ride = null;
         this.action = null;
-        b.vel.y = Math.max(b.vel.y, JUMP * 0.7);
+        // let go gently: keep a little of the slide's speed, hop off
+        b.vel.x *= 0.3;
+        b.vel.z *= 0.3;
+        b.vel.y = Math.max(Math.min(b.vel.y, 4), JUMP * 0.7);
         this.jumps = 1;
         this.events.push('rideEnd');
       }
@@ -101,7 +104,7 @@ export class Player {
       mz = -s * sin - f * cos;
     }
     const want = Math.hypot(mx, mz);
-    let speed = RUN;
+    let speed = RUN * (this.speedMul ?? 1);
     if (this.noticing) speed *= 0.55;
     if (this.action === 'bonk') speed *= 0.35;
 
@@ -190,7 +193,7 @@ export class Player {
         b.vel.z += (dz / dl) * step;
       }
       b.vel.y -= GRAV * dt * (b.vel.y < 0 ? 1.25 : 1); // falls a bit faster than it rises: snappier
-      if (!ctx.input.down('jump') && b.vel.y > 0 && !this.boosting) b.vel.y -= GRAV * dt * 0.9; // short hops
+      if (!ctx.input.down('jump') && b.vel.y > 0 && !this.boosting && !this.inWind) b.vel.y -= GRAV * dt * 0.9; // short hops
       b.vel.y = Math.max(b.vel.y, -30);
     }
     if (want > 0.1 && this.dashT <= 0 && this.action !== 'bonk') {
@@ -202,6 +205,7 @@ export class Player {
 
     // updrafts (fans, wind, steam): push up while inside, falling slows to a glide
     const wind = ctx.wind ? ctx.wind(b.pos) : 0;
+    this.inWind = wind > 0;
     if (wind) {
       b.vel.y = Math.min(b.vel.y + wind * dt, 9);
       if (b.vel.y < -2) b.vel.y = -2;
