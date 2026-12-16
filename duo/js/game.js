@@ -5,7 +5,8 @@ import { Input } from './input.js';
 import { Net } from './net.js';
 import { Level } from './level.js';
 import { Player } from './player.js';
-import { Box, rayBoxes } from './physics.js';
+import { Box, rayBoxes, groundBelow } from './physics.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Dialogue } from './story/dialogue.js';
 import { Cutscene } from './story/cutscene.js';
 import { QTE } from './story/qte.js';
@@ -37,7 +38,7 @@ export class Game {
     r.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer = r;
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(62, 1, 0.1, 400);
+    this.camera = new THREE.PerspectiveCamera(62, 1, 0.1, 800);
     this.resize = () => {
       const w = innerWidth, h = innerHeight;
       r.setSize(w, h, false);
@@ -102,16 +103,32 @@ export class Game {
     this.updateHooks = [];
     this.playedCuts = new Set();
     this.qtes = new Map();
-    const C = opts.chapter;
-    this.env(C.chapter.sky);
-    C.build(this.level, this.api());
-    for (const p of Object.values(this.players)) p.spawn(this.level.spawns[p.who].clone(), Math.PI);
+    this.ready = this.init(opts.chapter);
+  }
+
+  async init(C) {
+    const loading = document.getElementById('loading');
+    loading.classList.remove('hidden');
+    const bar = loading.querySelector('.fill');
+    this.env(C.chapter.sky || {}, C.chapter.env || {});
+    this.level.send = (d) => Net.send('lv', d);
+    this.level.onHit = (p) => this.hurt(p);
+    this.level.onLock = (l) => this.openLock(l);
+    this.loadProgress = (k) => (bar.style.width = Math.round(k * 100) + '%');
+    try {
+      await C.build(this.level, this.api());
+    } catch (err) {
+      console.error(err);
+      this.toast('Could not load this chapter: ' + err.message, 8);
+    }
+    loading.classList.add('hidden');
+    for (const p of Object.values(this.players)) p.spawn(this.level.spawns[p.who].clone(), this.level.spawnYaw ?? Math.PI);
     this.follower.teleport(this.level.spawns.nico.clone().add(new THREE.Vector3(0, 0, -2)));
 
     // ---- camera state
-    this.camYaw = 0;
+    this.camYaw = (this.level.spawnYaw ?? Math.PI) + Math.PI;
     this.camPitch = 0.32;
-    this.camDist = this.touch ? 5.4 : 4.8;
+    this.camDist = (this.touch ? 5.4 : 4.8) * (C.chapter.camScale || 1);
     this.camTarget = this.local.pos.clone();
     this.camCur = new THREE.Vector3();
 
@@ -159,38 +176,120 @@ export class Game {
       cutscene: (flag, steps, actors = {}) => g.playCutscene(flag, steps, actors),
       startQTE: (flag, opts, onSuccess) => g.startQTE(flag, opts, onSuccess),
       chapterComplete: () => g.chapterComplete(),
+      /** progress callback for L.loadMap */
+      progress: (k) => g.loadProgress?.(k),
       get players() {
         return g.players;
       },
     };
   }
 
-  env(sky) {
+  /**
+   * Lighting & atmosphere. sky: { top, bottom, fog, sun } colours (the gradient dome).
+   * env: { fogNear, fogFar, sunDir:[x,y,z], sun: intensity, hemi: intensity, ground: colour,
+   *        exposure, reflections: 0..1, shadow: half-size of the shadow box, background: false }
+   */
+  env(sky, e = {}) {
     const s = this.scene;
-    s.fog = new THREE.Fog(sky.fog, 30, 140);
-    const geo = new THREE.SphereGeometry(300, 24, 16);
+    const r = this.renderer;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = e.exposure ?? 1.0;
+    s.fog = new THREE.Fog(sky.fog ?? 0xc89ab8, e.fogNear ?? 30, e.fogFar ?? 140);
+    const far = Math.max(400, (e.fogFar ?? 140) * 1.6);
+    this.camera.far = far;
+    this.camera.updateProjectionMatrix();
+    const geo = new THREE.SphereGeometry(far * 0.9, 32, 16);
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { top: { value: new THREE.Color(sky.top) }, bottom: { value: new THREE.Color(sky.bottom) } },
+      uniforms: { top: { value: new THREE.Color(sky.top ?? 0x2a1f4a) }, bottom: { value: new THREE.Color(sky.bottom ?? 0xe7a6b8) } },
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float h = clamp(vP.y*0.5+0.5,0.0,1.0); gl_FragColor = vec4(mix(bottom, top, smoothstep(0.35,0.95,h)),1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vP;\nvoid main(){ float h = clamp(vP.y*0.5+0.5,0.0,1.0); gl_FragColor = vec4(mix(bottom, top, smoothstep(0.35,0.95,h)),1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
     });
     this.sky = new THREE.Mesh(geo, mat);
-    s.add(this.sky);
-    s.add(new THREE.HemisphereLight(sky.top, 0x4a3b2a, 1.1));
-    const sun = new THREE.DirectionalLight(sky.sun, 2.2);
+    this.sky.renderOrder = -1;
+    if (e.background !== false) s.add(this.sky);
+    // soft image-based light: makes metal, glass and plastic read properly
+    if ((e.reflections ?? 0.6) > 0) {
+      const pm = new THREE.PMREMGenerator(r);
+      s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+      s.environmentIntensity = e.reflections ?? 0.6;
+      pm.dispose();
+    }
+    s.add(new THREE.HemisphereLight(sky.top ?? 0x2a1f4a, e.ground ?? 0x4a3b2a, e.hemi ?? 1.1));
+    const sun = new THREE.DirectionalLight(sky.sun ?? 0xffe2c4, e.sun ?? 2.2);
     sun.castShadow = true;
     sun.shadow.mapSize.set(this.touch ? 1024 : 2048, this.touch ? 1024 : 2048);
     const sc = sun.shadow.camera;
-    sc.left = sc.bottom = -22;
-    sc.right = sc.top = 22;
+    const half = e.shadow ?? 22;
+    sc.left = sc.bottom = -half;
+    sc.right = sc.top = half;
     sc.near = 1;
-    sc.far = 90;
-    sun.shadow.bias = -0.0006;
+    sc.far = half * 5;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.02;
+    this.sunDir = new THREE.Vector3(...(e.sunDir || [14, 26, 10])).normalize().multiplyScalar(half * 2);
     s.add(sun, sun.target);
     this.sun = sun;
+  }
+
+  /** Something hurt the local player: a flash, a squeak, back to the checkpoint. */
+  hurt(p) {
+    if (p.hurtT > 0) return;
+    p.hurtT = 0.6;
+    document.getElementById('hurt').classList.remove('on');
+    void document.getElementById('hurt').offsetWidth;
+    document.getElementById('hurt').classList.add('on');
+    this.level.burst(p.pos.clone().add(new THREE.Vector3(0, 1, 0)), p.who === 'nico' ? 0x6fb7ff : 0xc58bff, 14, 3);
+    p.events.push('fell');
+    p.respawn();
+  }
+
+  /** Escape-room dial lock. */
+  openLock(l) {
+    const el = document.getElementById('lock');
+    const wheels = el.querySelector('.wheels');
+    el.querySelector('h3').textContent = l.title;
+    el.querySelector('.hint').textContent = l.hint;
+    wheels.innerHTML = '';
+    const vals = Array.from(l.code, () => 0);
+    l.code.split('').forEach((_, i) => {
+      const w = document.createElement('div');
+      w.className = 'wheel';
+      w.innerHTML = '<button class="up">▲</button><span></span><button class="dn">▼</button>';
+      const show = () => (w.querySelector('span').textContent = l.symbols[vals[i]]);
+      w.querySelector('.up').onclick = () => {
+        vals[i] = (vals[i] + 1) % l.symbols.length;
+        show();
+      };
+      w.querySelector('.dn').onclick = () => {
+        vals[i] = (vals[i] - 1 + l.symbols.length) % l.symbols.length;
+        show();
+      };
+      show();
+      wheels.appendChild(w);
+    });
+    const close = () => {
+      el.classList.add('hidden');
+      this.setFrozen(false);
+      Input.setPointerLock(true);
+    };
+    el.querySelector('.try').onclick = () => {
+      if (vals.map((v) => l.symbols[v]).join('') === l.code) {
+        this.level.setFlag('code:' + l.id);
+        this.toast('🔓 Click!', 2);
+        close();
+      } else {
+        el.querySelector('.panel').classList.remove('shake');
+        void el.offsetWidth;
+        el.querySelector('.panel').classList.add('shake');
+      }
+    };
+    el.querySelector('.close').onclick = close;
+    el.classList.remove('hidden');
+    this.setFrozen(true);
+    Input.setPointerLock(false);
   }
 
   // ------------------------------------------------------------------ net
@@ -201,6 +300,7 @@ export class Game {
       this.partner.pushSnap(d);
     });
     on('flag', (f) => this.level.setFlag(f, true));
+    on('lv', (d) => this.level.receive(d));
     on('flags', (list) => {
       this.syncing = true;
       for (const f of list) this.level.setFlag(f, true);
@@ -218,6 +318,8 @@ export class Game {
     on('partnerJoin', () => {
       // a reconnect: bring them up to date
       Net.send('flags', [...this.level.flags]);
+      const snap = this.level.snapshot();
+      for (const d of [...snap.items, ...snap.crates]) Net.send('lv', d);
       this.toast(`${NAMES[OTHER[this.me]]} is back`);
     });
     on('partnerLeave', () => this.toast(`${NAMES[OTHER[this.me]]} lost the connection… waiting`, 5));
@@ -255,13 +357,14 @@ export class Game {
 
     // the first sub-step consumes the frame's button presses, later ones only keep moving
     const input = inputOverride || (first ? Input : HELD_INPUT);
-    this.local.update(dt, { input, camYaw: this.camYaw, boxes, killY: this.level.killY });
+    this.local.update(dt, { input, camYaw: this.camYaw, boxes, killY: this.level.killY, wind: (p) => this.level.wind(p) });
+    if (this.local.hurtT > 0) this.local.hurtT -= dt;
     if (this.solo) {
       // the other one stands still (and can be stood on): Tab switches who you control
       this.partnerBox.data = this.local.who;
       const lb = this.local;
       const pb2 = new Box([lb.pos.x - pr, lb.pos.y + lb.height - 0.2, lb.pos.z - pr], [lb.pos.x + pr, lb.pos.y + lb.height, lb.pos.z + pr], { oneWay: true, tag: 'partner', data: lb.who });
-      P.update(dt, { input: NO_INPUT, camYaw: 0, boxes: this.level.boxes.concat(pb2), killY: this.level.killY });
+      P.update(dt, { input: NO_INPUT, camYaw: 0, boxes: this.level.boxes.concat(pb2), killY: this.level.killY, wind: (p) => this.level.wind(p) });
     }
     for (const fn of this.updateHooks) fn(dt, t);
     this.level.update(dt, t, this.players, this.local);
@@ -290,8 +393,8 @@ export class Game {
 
     // shadows under the characters
     for (const p of Object.values(this.players)) {
-      const down = rayBoxes(p.pos.clone().add(new THREE.Vector3(0, 0.1, 0)), new THREE.Vector3(0, -1, 0), 30, this.level.boxes);
-      p.groundY = p.pos.y + 0.1 - down;
+      const g = groundBelow(p.pos.x, p.pos.y + 0.1, p.pos.z, this.level.boxes);
+      p.groundY = g > -Infinity ? g : p.pos.y - 30;
     }
 
     // Klopsi follows between the two of you
@@ -320,7 +423,7 @@ export class Game {
     this.updateHud();
     // the sun's shadow box follows you
     const lp = this.local.pos;
-    this.sun.position.set(lp.x + 14, lp.y + 26, lp.z + 10);
+    this.sun.position.copy(lp).add(this.sunDir);
     this.sun.target.position.copy(lp);
     this.sky.position.copy(this.camera.position);
   }
@@ -338,7 +441,7 @@ export class Game {
   handleEvents(p, first) {
     for (const e of p.events) {
       if (e === 'bonk') {
-        const hit = this.level.bonk(p.front(0.85));
+        const hit = this.level.bonk(p.front(0.85), new THREE.Vector3(Math.sin(p.yaw), 0, Math.cos(p.yaw)));
         if (!hit && Math.random() < 0.15) this.barkShared(pick(BANTER.bonkMiss));
       } else if (e === 'landOnPartner') {
         this.barkShared(pick(BANTER.landOn[p.who]));

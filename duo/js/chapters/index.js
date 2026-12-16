@@ -1,0 +1,27 @@
+// All chapters in story order. `file` is the module in this folder (built against level.js / game.js).
+// Each chapter's map lives in assets/maps/<id>.glb (built by tools/blender/<id>.py).
+export const CHAPTERS = [
+  { id: 'house', file: 'house.js', title: 'The House, Someday', subtitle: 'Prologue', kind: 'future' },
+  { id: 'subway', file: 'subway.js', title: 'Footlong', subtitle: 'The sandwich shop', kind: 'memory' },
+  { id: 'zoo', file: 'zoo.js', title: 'Wild at Heart', subtitle: 'Kölner Zoo', kind: 'memory' },
+  { id: 'park', file: 'park.js', title: 'Thrill Seekers', subtitle: 'Phantasialand', kind: 'memory' },
+  { id: 'academy', file: 'academy.js', title: 'The Enchanted Academy', subtitle: 'A castle of spells', kind: 'dream' },
+  { id: 'apartment', file: 'apartment.js', title: 'Home Sweet Box', subtitle: 'Moving in together', kind: 'future' },
+  { id: 'pc', file: 'pc.js', title: 'Player Two', subtitle: 'Gaming night', kind: 'memory' },
+  { id: 'concert', file: 'concert.js', title: 'Mosh Pit', subtitle: 'The concert', kind: 'memory' },
+  { id: 'graveyard', file: 'graveyard.js', title: 'Grave Matters', subtitle: 'A very goth Halloween', kind: 'dream' },
+  { id: 'snowglobe', file: 'snowglobe.js', title: 'Snow Globe', subtitle: 'Christmas market', kind: 'memory' },
+  { id: 'beach', file: 'beach.js', title: 'Salt & Sand', subtitle: 'Holiday by the sea', kind: 'future' },
+  { id: 'blueprint', file: 'blueprint.js', title: 'Blueprint', subtitle: 'Building the house — finale', kind: 'future' },
+];
+export const EXTRA = [{ id: 'test', file: 'test.js', title: 'Practice Reel', subtitle: 'Klopsi’s test course', kind: 'extra' }];
+// development only: reachable with ?dev=<id>
+export const DEV = [];
+
+/** Load a chapter module by id. */
+export async function loadChapter(id) {
+  const c = [...CHAPTERS, ...EXTRA, ...DEV].find((x) => x.id === id);
+  if (!c) throw new Error('Unknown chapter ' + id);
+  const mod = await import('./' + c.file);
+  return { ...mod, chapter: { ...c, ...mod.chapter } };
+}

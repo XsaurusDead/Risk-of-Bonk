@@ -34,6 +34,18 @@
   </div>
 
   <div id="title-card" class="hidden"><h1></h1><p></p></div>
+  <div id="hurt"></div>
+  <div id="loading" class="hidden"><div class="reel">🎞️</div><p>Rewinding the memory…</p><div class="bar"><div class="fill"></div></div></div>
+
+  <div id="lock" class="hidden panel-wrap">
+    <div class="panel">
+      <h3>Lock</h3>
+      <p class="hint small"></p>
+      <div class="wheels"></div>
+      <button class="btn try">Open</button>
+      <button class="btn ghost close">Step back</button>
+    </div>
+  </div>
 
   <!-- touch controls -->
   <div id="touch" class="hidden">
@@ -91,7 +103,7 @@
       <p class="err" id="join-err"></p>
     </section>
 
-    <section id="scr-lobby" class="screen hidden">
+    <section id="scr-lobby" class="screen wide hidden">
       <h2 id="lobby-title">Room</h2>
       <div id="lobby-code-box">
         <div class="code" id="lobby-code">····</div>
@@ -102,12 +114,14 @@
         <button class="card" data-char="nico"><span class="swatch nico"></span><b>Nico</b><small>clumsy · breaks things<br>Bonk</small><em></em></button>
         <button class="card" data-char="eileen"><span class="swatch eileen"></span><b>Eileen</b><small>attentive · notices things<br>Notice</small><em></em></button>
       </div>
+      <div id="lobby-chapters" class="chapters"></div>
       <button class="btn" id="btn-start" disabled>Start</button>
       <button class="btn ghost back">Leave</button>
     </section>
 
-    <section id="scr-solo" class="screen hidden">
+    <section id="scr-solo" class="screen wide hidden">
       <h2>Practice alone</h2>
+      <div id="solo-chapters" class="chapters"></div>
       <p class="small">Play both characters yourself: <b>Tab</b> switches between Nico and Eileen (the other one waits where you left them).</p>
       <div class="pick">
         <button class="card" data-solo="nico"><span class="swatch nico"></span><b>Start as Nico</b></button>

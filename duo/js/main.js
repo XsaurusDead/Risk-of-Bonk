@@ -3,9 +3,7 @@
 import { Input } from './input.js';
 import { Net } from './net.js';
 import { Game } from './game.js';
-import * as testChapter from './chapters/test.js';
-
-const CHAPTERS = { test: testChapter };
+import { CHAPTERS, EXTRA, loadChapter } from './chapters/index.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
 Input.init(canvas);
@@ -15,6 +13,32 @@ let myChar = null;
 
 const SAVE_KEY = 'reel-of-us';
 const save = JSON.parse(localStorage.getItem(SAVE_KEY) || '{"done":[],"photos":[]}');
+// ?all unlocks every chapter (for testing)
+const ALL = new URLSearchParams(location.search).has('all');
+let chapterId = null;
+const unlocked = (i) => ALL || i === 0 || save.done.includes(CHAPTERS[i - 1].id) || save.done.includes(CHAPTERS[i].id);
+/** Fill a chapter picker; `onPick(id)` when one is chosen. */
+function renderChapters(el, onPick, enabled = true) {
+  el.innerHTML = '';
+  const list = [...CHAPTERS, ...EXTRA];
+  list.forEach((c, i) => {
+    const open = i >= CHAPTERS.length || unlocked(i);
+    const b = document.createElement('button');
+    b.className = 'chap' + (open ? '' : ' locked') + (c.id === chapterId ? ' sel' : '');
+    b.innerHTML = `${save.done.includes(c.id) ? '<span class="done">✓</span>' : ''}<small>${i < CHAPTERS.length ? (i === 0 ? 'Prologue' : 'Chapter ' + i) : 'Extra'}</small><b>${open ? c.title : '???'}</b><small>${open ? c.subtitle : 'locked'}</small>`;
+    b.disabled = !open || !enabled;
+    b.onclick = () => {
+      chapterId = c.id;
+      onPick(c.id);
+      renderChapters(el, onPick, enabled);
+    };
+    el.appendChild(b);
+  });
+}
+function firstOpenChapter() {
+  for (let i = CHAPTERS.length - 1; i >= 0; i--) if (unlocked(i) && !save.done.includes(CHAPTERS[i].id)) return CHAPTERS[i].id;
+  return CHAPTERS[0].id;
+}
 const store = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 
 // ------------------------------------------------------------------ screens
@@ -33,8 +57,12 @@ $('btn-join').onclick = () => {
   show('scr-join');
   $('join-code').focus();
 };
-$('btn-solo').onclick = () => show('scr-solo');
-for (const c of document.querySelectorAll('[data-solo]')) c.onclick = () => startGame({ me: c.dataset.solo, solo: true, chapter: 'test' });
+$('btn-solo').onclick = () => {
+  chapterId = chapterId || firstOpenChapter();
+  renderChapters($('solo-chapters'), () => {});
+  show('scr-solo');
+};
+for (const c of document.querySelectorAll('[data-solo]')) c.onclick = () => startGame({ me: c.dataset.solo, solo: true, chapter: chapterId });
 
 // ------------------------------------------------------------------ lobby
 function renderLobby() {
@@ -48,6 +76,9 @@ function renderLobby() {
   const ready = Net.partner && myChar && theirs && myChar !== theirs;
   $('btn-start').disabled = !(Net.isHost && ready);
   $('btn-start').textContent = Net.isHost ? 'Start' : 'Waiting for the host to start…';
+  const cl = $('lobby-chapters');
+  cl.classList.toggle('hidden', !Net.isHost);
+  if (Net.isHost && !cl.childElementCount) renderChapters(cl, () => {});
   $('lobby-status').textContent = !Net.connected
     ? 'Connecting…'
     : !Net.partner
@@ -96,6 +127,8 @@ $('btn-create').onclick = async () => {
   $('lobby-title').textContent = 'Your room';
   $('lobby-code').textContent = '····';
   myChar = null;
+  chapterId = chapterId || firstOpenChapter();
+  $('lobby-chapters').innerHTML = '';
   renderLobby();
   try {
     const code = await Net.create({ char: null });
@@ -159,17 +192,25 @@ $('join-code').addEventListener('keydown', (e) => {
 
 $('btn-start').onclick = () => {
   if (!Net.isHost || $('btn-start').disabled) return;
-  Net.send('start', { chapter: 'test', chars: { [Net.id]: myChar } });
-  startGame({ me: myChar, chapter: 'test' });
+  Net.send('start', { chapter: chapterId, chars: { [Net.id]: myChar } });
+  startGame({ me: myChar, chapter: chapterId });
 };
 
 // ------------------------------------------------------------------ game
-function startGame({ me, solo = false, chapter }) {
+async function startGame({ me, solo = false, chapter }) {
   $('menu').classList.add('hidden');
   tryFullscreen();
+  let mod;
+  try {
+    mod = await loadChapter(chapter);
+  } catch (e) {
+    alert('Could not load the chapter: ' + e.message);
+    show('scr-title');
+    return;
+  }
   game = new Game({
     canvas,
-    chapter: CHAPTERS[chapter],
+    chapter: mod,
     chapterId: chapter,
     me,
     solo,
@@ -210,7 +251,10 @@ if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) $('fs-btn'
 
 // ------------------------------------------------------------------ boot
 const params = new URLSearchParams(location.search);
-if (params.get('room')) {
+if (params.get('dev')) {
+  // straight into a chapter, solo (testing): ?dev=subway&as=eileen
+  startGame({ me: params.get('as') || 'nico', solo: true, chapter: params.get('dev') });
+} else if (params.get('room')) {
   show('scr-join');
   $('join-code').value = params.get('room');
   join(params.get('room'));

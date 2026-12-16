@@ -56,16 +56,40 @@ export class Player {
   }
 
   respawn() {
+    this.ride = null;
+    this.carrying = null;
     this.spawn(this.checkpoint, this.yaw);
     this.events.push('respawn');
   }
 
-  /** Local control. ctx = { input, camYaw, boxes, killY } */
+  /** Local control. ctx = { input, camYaw, boxes, killY, wind(pos) -> upward accel } */
   update(dt, ctx) {
     const { input } = ctx;
     const b = this.body;
     this.events.length = 0;
     const wasGrounded = b.grounded;
+
+    // riding a zipline / rail: the path drives us until its end (jump lets go)
+    if (this.ride) {
+      const r = this.ride;
+      r.s = Math.min(r.len, r.s + r.speed * dt);
+      const pt = r.at(r.s);
+      const prev = b.pos.clone();
+      b.pos.copy(pt);
+      b.vel.copy(pt).sub(prev).divideScalar(Math.max(dt, 1e-4));
+      if (b.vel.x || b.vel.z) this.yaw = Math.atan2(b.vel.x, b.vel.z);
+      this.speed = 0;
+      this.action = 'ride';
+      if (r.s >= r.len || (input.pressed('jump') && r.s > 0.5)) {
+        this.ride = null;
+        this.action = null;
+        b.vel.y = Math.max(b.vel.y, JUMP * 0.7);
+        this.jumps = 1;
+        this.events.push('rideEnd');
+      }
+      this.syncModel(dt);
+      return;
+    }
 
     // ---- intent
     let mx = 0, mz = 0;
@@ -176,7 +200,26 @@ export class Player {
       this.yaw += d * Math.min(1, dt * 14);
     }
 
+    // updrafts (fans, wind, steam): push up while inside, falling slows to a glide
+    const wind = ctx.wind ? ctx.wind(b.pos) : 0;
+    if (wind) {
+      b.vel.y = Math.min(b.vel.y + wind * dt, 9);
+      if (b.vel.y < -2) b.vel.y = -2;
+    }
     moveBody(b, dt, ctx.boxes);
+    this.yaw += b.yawDelta;
+    if (b.bounced) {
+      this.jumps = 1;
+      this.airDash = true;
+      this.boosting = true; // a full bounce, even with the button released
+      this.events.push('bounce');
+    }
+    if (b.touchedKill) {
+      this.events.push('fell');
+      this.respawn();
+      this.syncModel(dt);
+      return;
+    }
     if (b.grounded && !wasGrounded) this.events.push('land');
     if (b.grounded && b.ground?.tag === 'partner' && !wasGrounded) this.events.push('landOnPartner');
     this.speed = Math.hypot(b.vel.x, b.vel.z);
@@ -260,7 +303,7 @@ export class Player {
     }
     m.position.copy(this.body.pos);
     m.rotation.y = this.yaw;
-    animate(m, dt, { speed: this.speed, grounded: this.body.grounded, vy: this.body.vel.y, action: this.action, t: this.actionT });
+    animate(m, dt, { speed: this.speed, grounded: this.body.grounded || this.action === 'ride', vy: this.body.vel.y, action: this.action, t: this.actionT, carry: !!this.carrying });
     const blob = m.userData.blob;
     blob.position.set(this.body.pos.x, (this.groundY ?? this.body.pos.y) + 0.02, this.body.pos.z);
     const hgt = this.body.pos.y - (this.groundY ?? this.body.pos.y);

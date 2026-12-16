@@ -265,6 +265,16 @@ export function animate(model, dt, st) {
   lerp(u.chest.rotation, 'x', lean);
   u.hips.position.y = 0.86 + bob;
 
+  // holding something overhead, or hanging from a zipline: both arms up
+  if (st.carry || st.action === 'ride') {
+    u.arms[0].rotation.x = u.arms[1].rotation.x = -3.0;
+    u.arms[0].rotation.z = -0.25;
+    u.arms[1].rotation.z = 0.25;
+    if (st.action === 'ride') {
+      u.legs[0].rotation.x = 0.35;
+      u.legs[1].rotation.x = 0.1;
+    }
+  }
   // ability poses override the right arm (and the head)
   if (st.action === 'bonk') {
     // big overhead swing: wind-up then slam

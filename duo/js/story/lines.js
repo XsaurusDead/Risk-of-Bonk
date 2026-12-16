@@ -5,7 +5,23 @@
 // Speakers: nico, eileen, klopsi, nanami, both, narrator.
 // Chapters 1–3 are DRAFTS until Nico has described the real places.
 
-export const LINES = {
+import { LINES as house } from './lines/house.js';
+import { LINES as subway } from './lines/subway.js';
+import { LINES as zoo } from './lines/zoo.js';
+import { LINES as park } from './lines/park.js';
+import { LINES as academy } from './lines/academy.js';
+import { LINES as apartment } from './lines/apartment.js';
+import { LINES as pc } from './lines/pc.js';
+import { LINES as concert } from './lines/concert.js';
+import { LINES as graveyard } from './lines/graveyard.js';
+import { LINES as snowglobe } from './lines/snowglobe.js';
+import { LINES as beach } from './lines/beach.js';
+import { LINES as blueprint } from './lines/blueprint.js';
+
+/** Per chapter, in story order (the recording script follows this order). */
+export const CHAPTER_LINES = { house, subway, zoo, park, academy, apartment, pc, concert, graveyard, snowglobe, beach, blueprint };
+
+const BASE = {
   // ================================================================== PROLOGUE: The House, Someday
   // Old Nico & Eileen, an evening many years from now. Tutorial, then Klopsi eats the reel.
   pro_n_01: { s: 'nico', t: "Eileen? Eileeen! I found it. It was in the attic. Behind the box marked 'do not open, Nico'.", d: 'alt, stolz, ruft durchs Haus' },
@@ -143,6 +159,8 @@ export const LINES = {
   b_qtewin_n_01: { s: 'nico', t: "Team us.", d: 'zufrieden' },
   b_qtewin_e_01: { s: 'eileen', t: 'We make a good team, you know.', d: 'warm' },
 };
+
+export const LINES = Object.assign({}, BASE, ...Object.values(CHAPTER_LINES));
 
 export function line(id) {
   const l = LINES[id];
