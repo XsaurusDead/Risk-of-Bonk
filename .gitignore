@@ -3,3 +3,5 @@ node_modules/
 *.log
 __pycache__/
 duo/assets/previews/
+# raw map exports from Blender: only optimized, finished maps get committed (git add -f)
+duo/assets/maps/*.glb
