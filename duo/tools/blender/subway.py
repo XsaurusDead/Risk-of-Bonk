@@ -166,7 +166,12 @@ wf = K.mat('wetfloor', YELLOW, tex='plastic', tile=2, rough=0.35)
 K.poly_mesh([(-30, 0, 20), (-24, 0, 20), (-24, 0, 26), (-30, 0, 26), (-30, 7, 23), (-24, 7, 23)], [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)], wf)
 K.col_ramp((-30, 0, 20), (-24, 7, 23), axis='z', up=1)
 K.col_ramp((-30, 0, 23), (-24, 7, 26), axis='z', up=-1)
-K.text('CAUTION', (-27, 4.0, 21.4), 0.7, black_plastic, depth=0.05)
+for (z, yaw, tilt) in ((21.45, 0.0, 0.405), (24.55, math.pi, 0.405)):
+    t1 = K.text('CAUTION', (-27, 4.6, z), 0.62, black_plastic, yaw=yaw, depth=0.04)
+    t2 = K.text('WET FLOOR', (-27, 3.7, z + (0.45 if yaw == 0 else -0.45)), 0.5, black_plastic, yaw=yaw, depth=0.04)
+    for t in (t1, t2):
+        t.rotation_euler = (t.rotation_euler[0] - tilt if yaw == 0 else t.rotation_euler[0] - tilt, t.rotation_euler[1], t.rotation_euler[2])
+    K.extrude([(-28.2, z - 0.01), (-25.8, z - 0.01), (-27, z + 0.01)], 5.5, 0.06, black_plastic, bevel=0.0, col=None)
 # plants in the corners
 for (x, z) in ((-50, 40), (50, 20), (-50, -2)):
     K.lathe([(0, 0), (2.2, 0), (2.8, 4.5), (3.0, 4.8), (0, 4.8)], (x, 0, z), pot, seg=24)
@@ -253,8 +258,11 @@ K.slab((-18, 0, -15), (6, 7.9, -7), cf, bevel=0.1, col=None)
 K.slab((6, 0, -15), (36, 8.9, -7), cf, bevel=0.25, col=None)
 K.slab((-18, 7.9, -7.4), (6, 8.9, -7), cf, bevel=0.1, col=None)  # front lip under the glass
 K.slab((-42.2, 0, -7.2), (36.2, 1.2, -6.8), black_plastic, bevel=0.1, col=None)  # kick plate
-for x in range(-40, 36, 8):   # yellow / green front panels
-    K.slab((x, 2, -6.95), (x + 7, 8, -6.75), green_plastic if (x // 8) % 2 else yellow_plastic, bevel=0.1, col=None)
+PANEL_WORDS = ['FRESH', 'EAT', 'BREAD', 'DAILY', 'SUBS', 'BAKED', 'HERE', 'YUM', 'LOVE', 'MORE']
+for i, x in enumerate(range(-40, 36, 8)):   # yellow / green front panels with lettering
+    green = (x // 8) % 2
+    K.slab((x, 2, -6.95), (x + 7, 8, -6.75), green_plastic if green else yellow_plastic, bevel=0.1, col=None)
+    K.text(PANEL_WORDS[i % len(PANEL_WORDS)], (x + 3.5, 5.0, -6.72), 1.0, yellow_plastic if green else green_plastic, depth=0.05)
 # counter body colliders: solid up to the top except the bins zone (x -18..6) which is lower
 K.col_box((-42, 0, -15), (-18, COUNTER_TOP, -7))
 K.col_box((6, 0, -15), (36, COUNTER_TOP, -7))
@@ -277,7 +285,13 @@ knife = K.join([
     K.slab((-30.5, 11.6, -5.5), (-29.7, 12.2, -1.0), K.mat('knife_handle', 0x1a1a1a, tex='wood_grain', tile=1, rough=0.4), bevel=0.15, col=None),
 ], dyn='DYN_knife')
 # glove box (breakable) blocks the counter path
-K.box((5.5, 4.2, 7.0), (-25.5, COUNTER_TOP + 2.1, -11), K.mat('glove_box', 0x2a64b0, tex='cardboard', tile=3, rough=0.7), bevel=0.2, dyn='DYN_glove_box')
+gb = [K.box((5.5, 4.2, 7.0), (-25.5, COUNTER_TOP + 2.1, -11), K.mat('glove_box', 0x2a64b0, tex='cardboard', tile=3, rough=0.7), bevel=0.2, col=None)]
+gb.append(K.slab((-27.2, COUNTER_TOP + 4.15, -12.8), (-23.8, COUNTER_TOP + 4.25, -9.2), K.mat('glove_slot', 0x14325a, rough=0.8), bevel=0.05, col=None))
+for k in range(5):
+    gb.append(K.sphere(0.55, (-26.6 + k * 0.55, COUNTER_TOP + 4.5 + (k % 2) * 0.25, -11 + (k - 2) * 0.5), K.mat('glove', 0xdfe8f5, tex='plastic', tile=1, rough=0.35, alpha=0.9), seg=10, scale=(1, 0.7, 1.3), col=None))
+gb.append(K.text('GLOVES', (-25.5, COUNTER_TOP + 2.8, -7.47), 0.9, K.mat('print_white', 0xffffff, rough=0.6), depth=0.03, col=None))
+gb.append(K.text('100 PCS  ·  SIZE M', (-25.5, COUNTER_TOP + 1.7, -7.47), 0.35, K.mat('print_white', 0xffffff), depth=0.02, col=None))
+K.join(gb, dyn='DYN_glove_box')
 # cheese: a tray of triangles + the one to carry
 K.slab((-23.5, COUNTER_TOP, -14.5), (-18.5, 9.8, -8.0), steel, bevel=0.1)
 for k in range(4):
@@ -398,6 +412,16 @@ K.text('DRAWER CODE =', (25.9, 11.9, -11.9), 0.22, black_plastic, yaw=-math.pi /
 K.text('FOOTLONG x 2', (25.9, 11.45, -11.9), 0.22, black_plastic, yaw=-math.pi / 2, depth=0.01, dyn='DYN_note_t2')
 K.text('(no dot)', (25.9, 11.0, -11.9), 0.2, black_plastic, yaw=-math.pi / 2, depth=0.01, dyn='DYN_note_t3')
 # cookie display case (breakable glass) with a photo inside
+
+# crumbs, a crumpled napkin and a receipt on the counter top
+for k in range(30):
+    x = -40 + (k * 37) % 74
+    z = -14.2 + (k * 13) % 6
+    if -18 < x < 6.5 or 7.5 < x < 24.6:
+        continue
+    K.sphere(0.12 + (k % 3) * 0.05, (x, COUNTER_TOP + 0.05, z), crust, seg=8, scale=(1.3, 0.6, 1), col=None)
+K.sphere(0.9, (-20.5, COUNTER_TOP + 0.5, -14.0), napkin, seg=10, scale=(1.2, 0.6, 1.0), col=None)
+K.plane((1.2, 2.6), (33.0, COUNTER_TOP + 0.02, -8.0), paper, yaw=0.4)
 
 # ---------------------------------------------------------------- staff area: lava floor, back counter, oven, cup stairs
 K.slab((-54.6, 0.0, -44.6), (54.6, 0.05, -15.0), K.mat('staff_floor', 0x7a2a1a, tex='tiles', tile=4, rough=0.6), bevel=0, col=None)
