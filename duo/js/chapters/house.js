@@ -21,7 +21,7 @@ export async function build(L, G) {
   const M = (n) => L.marker(n).pos;
   L.spawns.nico.copy(M('spawn_nico'));
   L.spawns.eileen.copy(M('spawn_eileen'));
-  L.spawnYaw = 0;
+  L.spawnYaw = Math.PI / 2; // Nico faces along the attic, the camera sits behind him
   L.killY = -10;
   L.scene.background = new THREE.Color(0x0d0a14);
 
