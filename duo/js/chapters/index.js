@@ -1,8 +1,8 @@
-// All chapters in story order. `file` is the module in this folder (built against level.js / game.js).
+// All chapters in story order (`ready` = built and tested; the others show as "in the making"). `file` is the module in this folder (built against level.js / game.js).
 // Each chapter's map lives in assets/maps/<id>.glb (built by tools/blender/<id>.py).
 export const CHAPTERS = [
-  { id: 'house', file: 'house.js', title: 'The House, Someday', subtitle: 'Prologue', kind: 'future' },
-  { id: 'subway', file: 'subway.js', title: 'Footlong', subtitle: 'The sandwich shop', kind: 'memory' },
+  { id: 'house', file: 'house.js', title: 'The House, Someday', subtitle: 'Prologue', kind: 'future', ready: true },
+  { id: 'subway', file: 'subway.js', title: 'Footlong', subtitle: 'The sandwich shop', kind: 'memory', ready: true },
   { id: 'zoo', file: 'zoo.js', title: 'Wild at Heart', subtitle: 'Kölner Zoo', kind: 'memory' },
   { id: 'park', file: 'park.js', title: 'Thrill Seekers', subtitle: 'Phantasialand', kind: 'memory' },
   { id: 'academy', file: 'academy.js', title: 'The Enchanted Academy', subtitle: 'A castle of spells', kind: 'dream' },
@@ -14,7 +14,7 @@ export const CHAPTERS = [
   { id: 'beach', file: 'beach.js', title: 'Salt & Sand', subtitle: 'Holiday by the sea', kind: 'future' },
   { id: 'blueprint', file: 'blueprint.js', title: 'Blueprint', subtitle: 'Building the house — finale', kind: 'future' },
 ];
-export const EXTRA = [{ id: 'test', file: 'test.js', title: 'Practice Reel', subtitle: 'Klopsi’s test course', kind: 'extra' }];
+export const EXTRA = [{ id: 'test', file: 'test.js', title: 'Practice Reel', subtitle: 'Klopsi’s test course', kind: 'extra', ready: true }];
 // development only: reachable with ?dev=<id>
 export const DEV = [];
 

@@ -5,6 +5,7 @@
 // coupled to the same state `animate()` gets. Until then, or if loading fails, the placeholder stays.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const MODEL_URLS = {
@@ -28,7 +29,7 @@ const assets = {};
 /** The loaded glTF of a model (a promise; null when it has none or loading failed). */
 export function loadAsset(who) {
   if (!MODEL_URLS[who]) return null;
-  assets[who] ??= new GLTFLoader().loadAsync(MODEL_URLS[who]).catch((e) => {
+  assets[who] ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(MODEL_URLS[who]).catch((e) => {
     console.warn(`[models] could not load ${who}'s model, keeping the placeholder`, e);
     return null;
   });

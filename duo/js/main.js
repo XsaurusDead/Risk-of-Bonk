@@ -24,10 +24,10 @@ function renderChapters(el, onPick, enabled = true) {
   el.innerHTML = '';
   const list = [...CHAPTERS, ...EXTRA];
   list.forEach((c, i) => {
-    const open = i >= CHAPTERS.length || unlocked(i);
+    const open = c.ready && (i >= CHAPTERS.length || unlocked(i));
     const b = document.createElement('button');
     b.className = 'chap' + (open ? '' : ' locked') + (c.id === chapterId ? ' sel' : '');
-    b.innerHTML = `${save.done.includes(c.id) ? '<span class="done">✓</span>' : ''}<small>${i < CHAPTERS.length ? (i === 0 ? 'Prologue' : 'Chapter ' + i) : 'Extra'}</small><b>${open ? c.title : '???'}</b><small>${open ? c.subtitle : 'locked'}</small>`;
+    b.innerHTML = `${save.done.includes(c.id) ? '<span class="done">✓</span>' : ''}<small>${i < CHAPTERS.length ? (i === 0 ? 'Prologue' : 'Chapter ' + i) : 'Extra'}</small><b>${open ? c.title : '???'}</b><small>${!c.ready ? 'in the making…' : open ? c.subtitle : 'locked'}</small>`;
     b.disabled = !open || !enabled;
     b.onclick = () => {
       chapterId = c.id;
@@ -38,7 +38,7 @@ function renderChapters(el, onPick, enabled = true) {
   });
 }
 function firstOpenChapter() {
-  for (let i = CHAPTERS.length - 1; i >= 0; i--) if (unlocked(i) && !save.done.includes(CHAPTERS[i].id)) return CHAPTERS[i].id;
+  for (let i = CHAPTERS.length - 1; i >= 0; i--) if (CHAPTERS[i].ready && unlocked(i) && !save.done.includes(CHAPTERS[i].id)) return CHAPTERS[i].id;
   return CHAPTERS[0].id;
 }
 const store = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
@@ -122,6 +122,7 @@ Net.on('start', (d) => {
   const hostChar = Object.values(d.chars)[0];
   myChar = hostChar === 'nico' ? 'eileen' : 'nico';
   if (!game) startGame({ me: myChar, chapter: d.chapter });
+  else if (game.opts.chapterId !== d.chapter) game.exit({ next: d.chapter });
 });
 
 $('btn-create').onclick = async () => {
@@ -223,9 +224,23 @@ async function startGame({ me, solo = false, chapter }) {
     onComplete: (id) => {
       if (!save.done.includes(id)) save.done.push(id);
       store();
+      // the host (or a solo player) chooses to go on; the partner follows
+      const i = CHAPTERS.findIndex((c) => c.id === id);
+      const next = i >= 0 && CHAPTERS[i + 1]?.ready ? CHAPTERS[i + 1] : null;
+      const lead = solo || Net.isHost;
+      $('complete-next').classList.toggle('hidden', !next || !lead);
+      $('complete-wait').classList.toggle('hidden', !next || lead);
+      $('complete-next').onclick = () => {
+        if (!solo) Net.send('start', { chapter: next.id, chars: { [Net.id]: myChar } });
+        game.exit({ next: next.id });
+      };
     },
-    onExit: () => {
+    onExit: (o = {}) => {
       game = null;
+      if (o.next) {
+        startGame({ me: solo ? me : myChar, solo, chapter: o.next });
+        return;
+      }
       if (!solo && Net.room) {
         Net.leave();
         history.replaceState(null, '', location.pathname);

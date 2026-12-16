@@ -1164,3 +1164,18 @@ def t_apartment_vinyl():
 
 
 TEXTURES.update({k[2:]: v for k, v in list(globals().items()) if k.startswith('t_') and callable(v)})
+
+
+def t_beach_packed():
+    """Packed wet sand (sandcastle walls): grains, little pits, faint trowel layers."""
+    ys, xs = np.mgrid[0:N, 0:N] / N
+    grains = value_noise(N, 256, 560)
+    pits = (value_noise(N, 64, 561) > 0.88).astype(float) * value_noise(N, 128, 562)
+    layers = np.sin((ys * 5 + fbm(N, 4, 3, 563) * 0.4) * 2 * np.pi) * 0.5 + 0.5
+    blot = fbm(N, 6, 5, 564)
+    v = 0.8 + grains * 0.08 + layers * 0.05 + blot * 0.1 - pits * 0.18
+    alb = tint(v, (1, 0.97, 0.9))
+    return alb, grains * 0.4 + blot * 0.4 - pits * 0.6 + layers * 0.15, 2.5
+
+
+TEXTURES.update({k[2:]: v for k, v in list(globals().items()) if k.startswith('t_beach_') and callable(v)})

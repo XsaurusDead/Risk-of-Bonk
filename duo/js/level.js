@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Box, groundBelow } from './physics.js';
 
 const v3 = (a) => (a instanceof THREE.Vector3 ? a.clone() : new THREE.Vector3(a[0], a[1], a[2]));
@@ -41,6 +42,7 @@ function gltfLoader() {
     dracoLoader.setDecoderPath(new URL('../../vendor/addons/libs/draco/gltf/', import.meta.url).href);
   }
   l.setDRACOLoader(dracoLoader);
+  l.setMeshoptDecoder(MeshoptDecoder); // maps are compressed by tools/optimize.mjs
   return l;
 }
 const glbCache = new Map();
@@ -365,12 +367,14 @@ export class Level {
       lamp = opts.mesh;
     } else if (!opts.noLamp) {
       // a little film-reel lantern marks it
+      // off to the back-left, so it never ends up inside someone's head when they respawn here
+      const lx = pos[0] - size * 0.85, lz = pos[2] - size * 0.85;
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 1.3, 8), this.mat(PALETTE.dark));
-      post.position.set(pos[0] + size * 0.5, pos[1] + 0.65, pos[2]);
+      post.position.set(lx, pos[1] + 0.65, lz);
       post.castShadow = true;
       this.group.add(post);
       lamp = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 10), new THREE.MeshStandardMaterial({ color: 0x554466, emissive: 0x000000, roughness: 0.3 }));
-      lamp.position.set(pos[0] + size * 0.5, pos[1] + 1.4, pos[2]);
+      lamp.position.set(lx, pos[1] + 1.4, lz);
       this.group.add(lamp);
     }
     c.lamp = lamp;

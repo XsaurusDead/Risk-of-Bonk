@@ -122,10 +122,11 @@ export async function build(L, G) {
   // the giant straw: knocked down from the machine roof it becomes a bridge to the counter
   const straw = L.dyn('DYN_straw_bridge');
   const sd = M('straw_bridge_dest');
-  const strawBridge = L.block([sd.x - 0.55, 9.5, sd.z - 5], [sd.x + 0.55, 10.6, sd.z + 5], { invisible: true });
+  const strawBridge = L.block([sd.x - 0.55, 9.5, -7.4], [sd.x + 0.55, 10.6, 0.6], { invisible: true });
   strawBridge.box.solid = false;
   const strawFrom = straw.position.clone();
-  const strawTo = new THREE.Vector3(sd.x, 10.05, sd.z);
+  const strawTo = new THREE.Vector3(sd.x, 10.05, -3.4);
+  straw.scale.z = 0.8; // 8 m: from the soda counter exactly to the edge of the front counter
   let strawT = 0;
   L.lever('straw', M('straw_lever'), { label: 'Knock the straw down' });
   L.onFlag('lever:straw', () => {

@@ -30,10 +30,10 @@ const r = await page.evaluate(() => {
   B.as('eileen'); B.tp([-40.3, 9.8, 3.0]); B.sim(1.6); B.walk([-40.3, 19.5, 0.0], { maxSec: 2 }); B.sim(0.5); out.eileenOnMachine = B.pos(); B.as('nico');
   B.walk([-38, 19.5, 0.8]); out.strawPrompt = B.use(); B.sim(1.5); out.bridge = L.boxes.filter((b) => b.solid).length;
   // walk the straw to the counter
-  B.tp([-32, 9.5, -1.0]); B.walk([-32, 9.5, -2.2]); B.jumpTo([-32, 10.6, -4.5]); B.walk([-32, 10.6, -9.6]); B.sim(0.5); out.onCounter = B.pos();
+  B.tp([-32, 9.5, 1.5]); B.jumpTo([-32, 10.6, -0.5]); B.walk([-32, 10.6, -6.8]); B.walk([-31.3, 9.9, -8.0]); B.sim(0.5); out.onCounter = B.pos();
   // 3: knife — wait until it lifts, run under
   for (let i = 0; i < 400 && !(((L.time / 3.4) % 1) > 0.56 && ((L.time / 3.4) % 1) < 0.6); i++) B.sim(1 / 60);
-  B.tp([-31.3, 9.9, -8.0]); B.walk([-29, 9.5, -8.0], { maxSec: 2 }); out.pastKnife = B.pos();
+  B.tp([-31.3, 9.9, -8.0]); B.face([-29, 9.5, -8]); out.knifeLog = []; for (let i = 0; i < 12; i++) { B.sim(0.05, { move: { x: 0, y: 1 } }); out.knifeLog.push(B.pos()[0] + ':' + ((L.time / 3.4) % 1).toFixed(2) + ':' + g.local.events.join('|') + ':' + g.me); } out.pastKnife = B.pos();
   B.walk([-28.9, 9.5, -11]); g.local.yaw = Math.PI / 2; B.bonk(); out.gloves = B.flag('brk:gloves');
   B.walk([-21, 9.8, -10.8]); out.cheese = B.use(); B.sim(0.2); out.carry = g.local.carrying?.id;
   // carry to the socket
@@ -54,12 +54,13 @@ const r = await page.evaluate(() => {
   B.tp([14.8, 10.2, -35]); const deathsBefore = g.local.events.length;
   for (let i = 0; i < 600; i++) { const u = (L.time * 0.42) % 1; if (u > 0.42 && u < 0.45) break; B.sim(1 / 60); }
   const start = B.pos();
-  const hot = (i, t) => ((t * 0.42 + i * 0.27) % 1) < 0.36;
-  for (const [i, x] of [[0, 19.5], [1, 23.0], [2, 26.5], [3, 30.0]]) {
-    B.walk([x - 1.6, 10.2, -35], { maxSec: 3 });
-    for (let k = 0; k < 400; k++) { const u = (L.time * 0.42 + i * 0.27) % 1; if (u > 0.36 && u < 0.5) break; B.sim(1 / 60, { move: { x: 0, y: -0.45 } }); B.face([x, 10, -35]); }
-    B.walk([x + 1.0, 10.2, -35], { maxSec: 2 });
-  }
+  { const coils = [19.5, 23.0, 26.5, 30.0]; let i = 0;
+    for (let k = 0; k < 2400 && g.local.pos.x < 35; k++) {
+      const x = g.local.pos.x, next = coils[i]; let mv = 1;
+      if (next !== undefined && x > next - 2.2 && x < next - 0.6) { const u = (L.time * 0.42 + i * 0.27) % 1; if (!(u > 0.36 && u < 0.86)) mv = -0.55; }
+      if (next !== undefined && x > next + 0.8) i++;
+      B.face([40, 10.2, -35]); B.sim(1 / 60, { move: { x: 0, y: mv } });
+    } }
   B.walk([37, 9.5, -35], { maxSec: 4 }); out.oven = { start, end: B.pos() };
   // cups up, zipline to the register
   B.tp([37, 9.5, -40]); for (const [x, z, h] of [[38.5, -40, 1.8], [40.1, -38.5, 3.6], [41.7, -40, 5.4], [43.3, -38.5, 7.2], [44.9, -40, 9.0], [46.5, -38.5, 10.8], [47, -38.5, 10.8]]) { B.jumpTo([x, 9.5 + h, z]); }

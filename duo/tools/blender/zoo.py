@@ -362,6 +362,43 @@ def materials():
     M['scratch'] = K.mat('scratch', 0x8a7030, rough=0.8)
     M['hint_glow'] = K.mat('hint_glow', 0xd9c2ff, emit=0xb58cff, emit_strength=3.0)
     M['door_grey'] = K.mat('door_grey', 0x6a7480, tex='metal', tile=2, metal=0.4, rough=0.5)
+    M['tin'] = K.mat('tin', 0x3a9ab8, rough=0.3, metal=0.6)
+    M['glow_cool'] = K.mat('glow_cool', 0xd8f0ff, emit=0xcfe8ff, emit_strength=5.0)
+    M['door_green'] = K.mat('door_green', 0x35614a, tex='wood_planks', tile=4, rough=0.6)
+    M['fur'] = K.mat('fur', 0x7a5232, tex='carpet', tile=0.6, rough=0.9)
+    M['face'] = K.mat('monkey_face', 0xe8c29a, rough=0.6)
+    M['capy'] = K.mat('capybara', 0x9a6e48, tex='carpet', tile=0.8, rough=0.9)
+    M['leaf_big'] = K.mat('leaf_big', 0x3f8a3a, tex='lettuce', tile=4, rough=0.55)
+    M['moss'] = K.mat('moss', 0x5a7a3a, tex='stone', tile=6, rough=0.9)
+    M['liana'] = K.mat('liana', 0x5a6a32, tex='bark', tile=2, rough=0.8)
+    M['wicker'] = K.mat('wicker', 0xb08a52, tex='fabric', tile=0.6, rough=0.8)
+    M['river'] = K.mat('river', 0x3a7a6a, tex='water', tile=10, rough=0.05, alpha=0.85)
+    M['waterfall'] = K.mat('waterfall', 0xd8f0f8, tex='water', tile=3, emit=0x9ad0e8, emit_strength=0.8, alpha=0.75)
+    M['foam'] = K.mat('foam', 0xf4fbff, tex='noise', tile=2, rough=0.6)
+    M['orchid'] = K.mat('orchid', 0xe07ac8, rough=0.5)
+    M['rafflesia'] = K.mat('rafflesia', 0xc8403a, tex='zoo_gecko', tile=1.2, rough=0.6)
+    M['green_glass'] = K.mat('green_glass', 0x3f6a58, tex='metal', tile=4, rough=0.4, metal=0.3)
+    M['chick'] = K.mat('chick_fluff', 0x8a8a90, tex='zoo_feather', tile=0.4, rough=0.95)
+    M['peng_black'] = K.mat('penguin_black', 0x22252c, tex='zoo_feather', tile=0.5, rough=0.6)
+    M['sealion'] = K.mat('sealion', 0x6a5444, rough=0.3, clearcoat=0.6)
+    M['ice'] = K.mat('ice', 0xd8f0fa, tex='ice', tile=4, rough=0.15, clearcoat=0.8)
+    M['ice_rock'] = K.mat('ice_rock', 0xc8d6de, tex='stone', tile=8, rough=0.7)
+    M['snow'] = K.mat('snow', 0xf4f8fb, tex='snow', tile=6, rough=0.8)
+    M['bay'] = K.mat('bay', 0x2a6a9a, tex='water', tile=14, rough=0.05, alpha=0.85)
+    M['ice_sign'] = K.mat('ice_sign', 0xbfe6f5, rough=0.4)
+    M['shed'] = K.mat('shed', 0x7a8f6a, tex='wood_planks', tile=5, rough=0.75)
+    M['shed_door'] = K.mat('shed_door', 0x8a4a3a, tex='wood_planks', tile=4, rough=0.7)
+    M['roof_red'] = K.mat('roof_red', 0x9a3a30, tex='roof', tile=5, rough=0.7)
+    M['chalkboard'] = K.mat('chalkboard', 0x24302a, rough=0.9)
+    M['chalk'] = K.mat('chalk', 0xf0f0e8, rough=0.9)
+    M['chalk_faint'] = K.mat('chalk_faint', 0x58665e, rough=0.9)
+    M['locker'] = K.mat('locker', 0x5a7a9a, tex='metal', tile=2, rough=0.4, metal=0.4)
+    M['boot'] = K.mat('boot', 0x2f5a2f, rough=0.3)
+    M['ivy'] = K.mat('ivy', 0x2f6a2f, rough=0.6)
+    M['glass_warm'] = K.mat('glass_warm', 0xffe0a0, emit=0xffc070, emit_strength=1.5)
+    M['reel'] = K.mat('reel', 0xc8c8d4, rough=0.25, metal=0.9, emit=0x3a2a60, emit_strength=0.6)
+    M['reel_hub'] = K.mat('reel_hub', 0xffd060, emit=0xffb030, emit_strength=2.0)
+    M['film'] = K.mat('film', 0x2a2030, rough=0.3)
     M['marker_blue'] = K.mat('marker_blue', 0x2a4ac0, rough=0.5)
     return M
 
@@ -842,7 +879,7 @@ def area_B(M):
     K.slab((6, 0, fz - 0.4), (7, 13, fz + 0.6), M['sandst'], bevel=0.1, col=None)
     K.slab((-7.4, 12.6, fz - 0.4), (7.4, 13.8, fz + 0.8), M['sandst'], bevel=0.15, col=None)
     sign_board((0, 16.5, fz + 0.4), 20, 3.0, 'FLUSSPFERDHAUS · HIPPO HOUSE', 0, M['green'], M['gold'], size=1.1)
-    dp = [K.box((12, 13, 0.8), (0, 6.5, 0), K.mat('door_green', 0x35614a, tex='wood_planks', tile=4, rough=0.6), bevel=0.1, col=None)]
+    dp = [K.box((12, 13, 0.8), (0, 6.5, 0), M['door_green'], bevel=0.1, col=None)]
     for k in range(6):
         dp.append(K.box((0.25, 12.4, 0.2), (-5 + k * 2, 6.5, 0.45), M['green'], bevel=0.04, col=None))
     for hy in (2, 11):
@@ -1141,6 +1178,7 @@ def tank(M, side, zc, kind, number, label):
     for zz in (za - 0.2, zb):
         K.slab((min(gx, back), 0.6, zz), (max(gx, back), 15, zz + 0.2), M['tank_side'], bevel=0.0, col=None)
     K.slab((min(gx, back), 15, za), (max(gx, back), 15.4, zb), M['tank_side'], bevel=0.0, col=None)
+    K.slab((min(gx, back) + 1, 14.6, za + 1), (max(gx, back) - 1, 15.0, zb - 1), M['glow_cool'] if kind != 'gecko' else M['glow'], bevel=0.0, col=None)
     # glass + chunky frame
     K.slab((gx - 0.08, 2.2, za), (gx + 0.08, 15, zb), M['glass'] if kind != 'gecko' else M['glass'], bevel=0.0, col=None)
     fx = gx - side * 0.3
@@ -1153,7 +1191,7 @@ def tank(M, side, zc, kind, number, label):
     # contents
     if kind == 'gecko':
         rock((cx + side * 1.0, 2.2, zc - 2), (3.4, 1.6, 3.0), M['rock'], seed=301, col=None, flat=0.3, amp=0.15)
-        g = place(gecko(M, 1.0), (cx - side * 0.2, 3.25, zc - 2.3), -side * math.pi / 2 + 0.5 * side, name='gecko')
+        g = place(gecko(M, 1.0), (cx - side * 0.2, 3.3, zc - 2.3), -side * math.pi / 2 + 0.5 * side, scale=1.7, name='gecko')
         K.lathe([(2.0, 0), (2.2, 0.6), (1.8, 0.7), (0, 0.4)], (cx + side * 1.5, 2.2, zc + 4.2), M['terracotta'], seg=16, col=None)
         K.cyl(1.7, 0.1, (cx + side * 1.5, 2.6, zc + 4.2), M['water'], seg=16, col=None)
         # hide cave (half log) + a heat lamp
@@ -1272,7 +1310,7 @@ def area_D(M):
     for k in range(10):
         sx = -4 + (k % 5) * 2
         sy = 0.25 + (k // 5) * 2.6 + 0.15
-        sh.append(K.cyl(0.7, 1.6, (sx + rr.uniform(-0.2, 0.2), sy, rr.uniform(-0.4, 0.4)), [M['red'], M['tank_glow2'], M['yellow']][k % 3], seg=14, col=None))
+        sh.append(K.cyl(0.7, 1.6, (sx + rr.uniform(-0.2, 0.2), sy, rr.uniform(-0.4, 0.4)), [M['red'], M['tin'], M['yellow']][k % 3], seg=14, col=None))
         sh.append(K.text('FISH FOOD', (sx, sy + 0.8, 0.72), 0.18, M['white'], depth=0.02))
     o = place(sh, (0, 0, 0))
     o.rotation_euler = (math.radians(-20), 0, 0)
@@ -1282,7 +1320,7 @@ def area_D(M):
     o.name = 'BRK_shelf'
     o['dyn'] = 1
     for k in range(4):
-        K.cyl(0.7, 1.6, (wx - 3 + k * 2.1, Y + 0.7, z1 + 5.6 + (k % 2)), [M['red'], M['tank_glow2'], M['yellow']][k % 3], seg=14, axis='x', col=None)
+        K.cyl(0.7, 1.6, (wx - 3 + k * 2.1, Y + 0.7, z1 + 5.6 + (k % 2)), [M['red'], M['tin'], M['yellow']][k % 3], seg=14, axis='x', col=None)
     # tanks
     tank(M, 1, -192, 'clown', 4, 'CLOWNFISH')
     tank(M, -1, -192, 'seahorse', 7, 'SEAHORSES')
@@ -1317,6 +1355,503 @@ def area_D(M):
     K.marker('shelf', (wx, Y, z1 + 3.4))
 
 
+# ====================================================================== AREA E: rainforest house
+def monkey(M):
+    """Escaped capuchin-ish monkey template (~1.2 m), holding a banana. Faces +z, origin at its feet."""
+    P = [('s', (0, 0.62, 0), (0.3, 0.36, 0.26)), ('s', (0, 1.05, 0.05), (0.27, 0.25, 0.25))]
+    for sx in (-1, 1):
+        P.append(('t', [(sx * 0.2, 0.85, 0.0), (sx * 0.42, 0.6, 0.15), (sx * 0.45, 0.35, 0.3)], 0.07))
+        P.append(('t', [(sx * 0.14, 0.35, 0.0), (sx * 0.2, 0.15, 0.08), (sx * 0.2, 0.03, 0.12)], 0.09))
+    P.append(('t', [(0, 0.4, -0.2), (0, 0.3, -0.55), (0, 0.6, -0.8), (0, 0.95, -0.7), (0.0, 1.0, -0.5)], 0.05))
+    body = blob(P, M['fur'], voxel=0.03, smooth=4, ratio=0.4)
+    p = [body]
+    p.append(K.sphere(0.2, (0, 1.02, 0.2), M['face'], seg=14, scale=(1.0, 0.85, 0.6)))
+    p.append(K.sphere(0.13, (0, 0.95, 0.3), M['face'], seg=10, scale=(1.0, 0.7, 0.7)))
+    for sx in (-1, 1):
+        p.append(K.sphere(0.13, (sx * 0.28, 1.1, 0.02), M['face'], seg=10, scale=(0.5, 1, 1)))
+        p.append(K.sphere(0.055, (sx * 0.08, 1.08, 0.31), M['eyew'], seg=8))
+        p.append(K.sphere(0.035, (sx * 0.085, 1.085, 0.35), M['eye'], seg=6))
+    p.append(K.tube([(-0.06, 0.92, 0.37), (0, 0.9, 0.39), (0.06, 0.92, 0.37)], 0.012, M['black']))
+    p.append(K.tube([(0.45, 0.32, 0.3), (0.55, 0.45, 0.45), (0.5, 0.62, 0.55)], 0.07, M['yellow'], seg=6))
+    p.append(K.tube([(-0.12, 1.28, 0.0), (0.0, 1.32, 0.04), (0.12, 1.28, 0.0)], 0.04, M['fur']))
+    return place(p, (0, -200, 6), 0, dyn='EN_monkey')
+
+
+def capybara(M, pos, yaw):
+    P = [('s', (0, 1.0, 0), (0.85, 0.75, 1.3)), ('s', (0, 1.35, 1.25), (0.5, 0.55, 0.7)), ('s', (0, 1.2, 1.75), (0.42, 0.42, 0.45))]
+    for sx in (-1, 1):
+        for sz in (-0.7, 0.7):
+            P.append(('t', [(sx * 0.5, 0.6, sz), (sx * 0.5, 0.05, sz + 0.05)], 0.2))
+    p = [blob(P, M['capy'], voxel=0.05, smooth=4, ratio=0.4)]
+    for sx in (-1, 1):
+        p.append(K.sphere(0.07, (sx * 0.33, 1.6, 1.6), M['eye'], seg=8))
+        p.append(K.sphere(0.13, (sx * 0.3, 1.88, 1.2), M['capy'], seg=8, scale=(1, 0.8, 0.5)))
+    p.append(K.lathe([(0.25, 0), (0.28, 0.1), (0.0, 0.3)], (0, 2.0, 1.15), K.mat('orange_fruit', 0xf09a2a, rough=0.5), seg=12, col=None))
+    return place(p, pos, yaw, scale=1.6)
+
+
+def big_leaf_pad(M, x, y, z, w, d, yaw=0.0, stem_from=None):
+    """A giant leaf you can stand on (one-way collider), with a stem down to its plant."""
+    L = max(w, d) * 1.25
+    lf = leaf((x - math.sin(yaw) * L * 0.5, y + 0.15, z - math.cos(yaw) * L * 0.5), L, min(w, d) * 0.62, yaw, 0.0, 0.05, M['leaf_big'], segs=8, fold=0.08)
+    K.tube([stem_from or (x, -2, z), (x, y - 1.2, z - 0.5), (x - math.sin(yaw) * L * 0.45, y + 0.05, z - math.cos(yaw) * L * 0.45)], 0.16, M['leaf2'], seg=6)
+    K.col_box((x - w / 2, y - 0.3, z - d / 2), (x + w / 2, y, z + d / 2), oneWay=1)
+
+
+def area_E(M):
+    z0, z1 = -253, -342
+    Y = 0.6
+    # corridor from the staff door (z -250 … -253) and the hall walls
+    K.slab((-4, -2, z0), (4, Y, -250), M['concrete'], bevel=0.02)
+    for side in (-1, 1):
+        xa, xb = (30, 33) if side > 0 else (-33, -30)
+        K.slab((xa, -6, z1), (xb, 6, z0), M['rock'], bevel=0.05, col=None)
+        for k in range(10):
+            zz = z0 - 4 - k * 9.5
+            xx = 29.4 * side
+            K.box((1.0, 40, 1.0), (xx, 20, zz), M['green'], bevel=0.15, col=None)
+        K.box((0.3, 34, 88), (30.6 * side, 23, (z0 + z1) / 2), M['glass'], bevel=0.0, col=None, shadow=False)
+        K.col_box((xa, -6, z1), (xb, 50, z0), cam=0)
+    K.slab((-33, -6, z0 - 0.1), (-4, 40, z0 + 3), M['green_glass'], bevel=0.05, col=None)
+    K.slab((4, -6, z0 - 0.1), (33, 40, z0 + 3), M['green_glass'], bevel=0.05, col=None)
+    K.slab((-4, 9.6, z0), (4, 40, z0 + 3), M['green_glass'], bevel=0.05, col=None)
+    K.col_box((-33, -6, z0), (-4, 50, z0 + 3))
+    K.col_box((4, -6, z0), (33, 50, z0 + 3))
+    # vaulted glass roof: arched ribs
+    for k in range(10):
+        zz = z0 - 4 - k * 9.5
+        pts = [(-30, 40, zz), (-18, 47, zz), (0, 50, zz), (18, 47, zz), (30, 40, zz)]
+        K.tube(pts, 0.5, M['green'])
+    K.box((60, 0.1, 90), (0, 48, (z0 + z1) / 2), M['glass_roof'], bevel=0.0, col=None, shadow=False)
+    # river + kill zone + river bed
+    K.slab((-30, -7, z1), (30, -6, z0), M['rock_wet'], bevel=0.0)
+    K.slab((-30, -0.85, z1), (30, -0.75, z0), M['river'], bevel=0.0, col=None)
+    K.col_box((-30, -6, z1), (30, -1.0, z0), kill=1, cam=0)
+    # entry boardwalk with railings
+    K.slab((-8, -6, -262), (8, Y, z0), M['wood'], bevel=0.05)
+    for sx in (-8, 8):
+        for k in range(5):
+            K.cyl(0.18, 3.6, (sx, Y, z0 - 1 - k * 2), M['timber'], seg=8, col=None)
+        K.tube([(sx, Y + 3.4, z0 - 0.5), (sx, Y + 3.0, -257.5), (sx, Y + 3.4, -261.5)], 0.14, M['twine'])
+        K.col_box((sx - 0.3, Y, -262), (sx + 0.3, Y + 3.6, z0))
+    sign_board((-5, 6, -256), 6.6, 2.6, 'RAINFOREST\nHOUSE', math.pi / 2, M['wood'], M['white'], m_post=M['timber'], post_h=3, size=0.8)
+    # giant fallen trunk bridge (top 1.4)
+    K.cyl(1.5, 12, (0, -0.1, -268), M['bark'], seg=16, axis='z', col=None)
+    K.col_box((-1.1, -6, -274), (1.1, 1.4, -262))
+    K.cyl(1.52, 0.2, (0, -0.1, -274), K.mat('wood_end', 0xc49a6a), seg=16, axis='z', col=None)
+    for k in range(6):
+        K.sphere(0.5, (math.sin(k) * 0.9, 1.1, -264 - k * 1.7), M['moss'], seg=8, scale=(1.4, 0.5, 1.2))
+    # leaf pads climbing towards the mist rock
+    pads = [(-4, 2.6, -277, 4.2, 3.6, 0.3), (-9.5, 3.8, -280.5, 4.2, 3.6, -0.6), (-6.5, 5.0, -285.5, 4.2, 3.6, 2.6), (-1.0, 6.2, -287.5, 4.2, 3.6, 1.6)]
+    for (x, y, z, w, d, yw) in pads:
+        big_leaf_pad(M, x, y, z, w, d, yw)
+    # mist rock (top 6.2) with a mist vent
+    rock((5.5, 2.4, -288), (4.0, 3.8, 4.0), M['rock'], seed=501, col=None, flat=0.2, amp=0.15)
+    K.col_box((2.2, -6, -291.4), (8.8, 6.2, -284.6))
+    K.lathe([(1.8, 0), (1.9, 0.6), (1.4, 0.8), (1.4, 0.4), (0, 0.4)], (5.5, 6.2, -288), M['iron'], seg=16, col=None)
+    K.cyl(1.3, 0.05, (5.5, 6.75, -288), M['black'], seg=16, col=None)
+    K.marker('fan_mist', (5.5, 6.2, -288))
+    # canopy walkway (top 14): two plank bridges with rope rails, a basket ferry between them
+    for (za, zb) in ((-291, -304), (-311, -325)):
+        K.slab((3, 13.6, zb), (9, 14.0, za), M['wood'], bevel=0.05, col=None)
+        K.col_box((3, 13.4, zb), (9, 14.0, za))
+        for k in range(int((za - zb) / 1.0)):
+            K.box((6.2, 0.12, 0.2), (6, 14.05, zb + 0.5 + k), M['timber'], bevel=0.0, col=None)
+        for sx in (3.2, 8.8):
+            K.tube([(sx, 16.6, za), (sx, 15.6, (za + zb) / 2), (sx, 16.6, zb)], 0.12, M['twine'])
+            for k in range(4):
+                zz = za - (za - zb) * k / 3
+                K.tube([(sx, 14, zz), (sx, 16.6 - 1.0 * math.sin(math.pi * k / 3), zz)], 0.06, M['twine'])
+        K.col_box((2.6, 14, zb), (3.2, 16.4, za), cam=0)
+        K.col_box((8.8, 14, zb), (9.4, 16.4, za), cam=0)
+    # hanging basket (dyn): ferries between z -305 and -310
+    bk = [K.lathe([(0, 0), (1.6, 0.0), (1.9, 0.9), (1.95, 1.0), (0, 1.0)], (0, -1.0, 0), M['wicker'], seg=16, col=None)]
+    for k in range(4):
+        a = k * TAU / 4 + 0.785
+        bk.append(K.tube([(math.cos(a) * 1.8, 0, math.sin(a) * 1.8), (0, 5, 0)], 0.05, M['twine'], seg=4))
+    bk.append(K.torus(0.4, 0.1, (0, 5.2, 0), M['iron'], seg=12, seg2=6, axis='z'))
+    place(bk, (6, 14.0, -307.5), 0, dyn='BASKET')
+    K.tube([(6, 19.3, -300), (6, 19.3, -316)], 0.08, M['iron'])
+    # giant trunks rising to the roof, lianas everywhere
+    for (x, z, r) in ((-18, -270, 3.2), (16, -300, 2.6), (-14, -318, 3.0), (20, -332, 2.4), (-24, -296, 2.0)):
+        K.lathe([(r * 1.8, 0), (r * 1.2, 1.5), (r, 8), (r * 0.9, 30), (r * 0.7, 46)], (x, -6, z), M['bark'], seg=14)
+        for k in range(3):
+            a = k * 2.1 + x
+            K.tube([(x + math.cos(a) * r, 40, z + math.sin(a) * r), (x + math.cos(a) * (r + 3), 24, z + math.sin(a) * (r + 3)), (x + math.cos(a) * (r + 1), 10, z + math.sin(a) * (r + 1)), (x + math.cos(a) * (r + 2), 2 + k, z + math.sin(a) * (r + 2))], 0.22, M['liana'], seg=6)
+        for k in range(4):
+            plant((x, 18 + k * 6, z), 5, 6.0, 1.6, M['leaf_big'], seed=int(abs(x * 7 + z + k)), pitch=(-0.1, 0.5), droop=0.8)
+    # undergrowth on the banks: banana plants, monstera, ferns, orchids
+    rr = random.Random(55)
+    for k in range(22):
+        side = -1 if k % 2 else 1
+        x = side * rr.uniform(14, 28)
+        z = rr.uniform(z1 + 4, z0 - 6)
+        rock((x, -1.5, z), (rr.uniform(3, 5), 3.0, rr.uniform(3, 5)), M['moss'], seed=600 + k, col=None, amp=0.2)
+        plant((x, 1.2, z), 6, rr.uniform(5, 8), rr.uniform(1.4, 2.2), M['leaf_big'] if k % 3 else M['leaf2'], seed=700 + k, pitch=(0.3, 0.9), droop=0.7)
+        if k % 4 == 0:
+            for j in range(3):
+                fx, fz = x + rr.uniform(-2, 2), z + rr.uniform(-2, 2)
+                K.tube([(fx, 1.0, fz), (fx, 3.5, fz + 0.4)], 0.06, M['leaf2'], seg=5)
+                for q in range(5):
+                    leaf((fx, 3.5, fz + 0.4), 0.7, 0.35, q * TAU / 5, 0.3, 0.3, M['orchid'], segs=3)
+    # dense jungle walls along the glass, hanging lianas from the roof
+    rj = random.Random(31)
+    for side in (-1, 1):
+        for k in range(9):
+            z = z0 - 4 - k * 10 + rj.uniform(-2, 2)
+            cy = rj.uniform(5, 14)
+            blob([('s', (side * 27, cy, z), (5, 6, 6)), ('s', (side * 25, cy + 6, z - 3), (4, 4, 4)), ('s', (side * 26, cy - 4, z + 3), (4, 4, 5))], M['leaf' if k % 2 else 'hedge'], voxel=0.9, smooth=2, ratio=0.3)
+            plant((side * 23, 1.0, z + 4), 7, 7.0, 1.8, M['leaf_big'], seed=900 + k * 3 + side, pitch=(0.2, 0.8), droop=0.8)
+    for k in range(26):
+        x, z = rj.uniform(-26, 26), rj.uniform(z1 + 4, z0 - 4)
+        if 1 < x < 11 and -326 < z < -289:
+            continue
+        bot = rj.uniform(10, 30)
+        K.tube([(x, 47, z), (x + rj.uniform(-2, 2), (47 + bot) / 2, z + rj.uniform(-2, 2)), (x + rj.uniform(-1, 1), bot, z)], 0.14, M['liana'], seg=5)
+        for q in range(3):
+            leaf((x, bot + q * 2.5, z), 1.6, 0.6, rj.uniform(0, TAU), -0.2, 0.4, M['leaf2'], segs=3)
+    # waterfall at the back left
+    rock((-22, 6, -338), (8, 14, 4), M['moss'], seed=801, col=None, amp=0.2)
+    K.slab((-25, -1, -336.4), (-19, 16, -336.2), M['waterfall'], bevel=0.0, col=None)
+    K.cyl(4, 0.2, (-22, -0.8, -334), M['foam'], seg=16, col=None)
+    # capybara cameo on a rock by the entry
+    rock((-14, -1.0, -262), (4.0, 2.6, 3.2), M['moss'], seed=802, col=None, flat=0.25, amp=0.12)
+    capybara(M, (-14, 1.0, -262), 0.6)
+    K.marker('capybara', (-14, 1.0, -262))
+    # the side route: leaf, second mist vent, giant flower with the photo
+    big_leaf_pad(M, -1.0, 14.0, -299.5, 4.0, 3.6, -1.6, stem_from=(-8, -2, -306))
+    K.marker('fan_flower', (-6, 10, -299))
+    fl = (-6.5, 21.0, -292.0)
+    K.tube([(-6.5, -2, -292), (-7, 8, -293), (-6.5, 20.6, -292)], 0.6, M['leaf2'], seg=8)
+    K.lathe([(0.0, 0), (1.2, 0.2), (2.6, 0.5), (3.2, 0.7), (3.0, 0.9), (0.0, 0.5)], (fl[0], fl[1] - 0.6, fl[2]), M['rafflesia'], seg=24, col=None)
+    for k in range(6):
+        leaf((fl[0], fl[1] - 0.2, fl[2]), 4.0, 1.4, k * TAU / 6, 0.15, 0.25, M['rafflesia'], segs=5, fold=0.1)
+    K.col_box((fl[0] - 2.8, fl[1] - 1.0, fl[2] - 2.8), (fl[0] + 2.8, fl[1], fl[2] + 2.8), oneWay=1)
+    K.marker('photo3', (fl[0], fl[1] + 1.0, fl[2]))
+    # exit boardwalk and the doorway out to the penguin rocks
+    K.slab((-8, -6, z1), (8, Y, -332), M['wood'], bevel=0.05)
+    K.slab((-33, -6, z1 - 3), (-4, 40, z1), M['green_glass'], bevel=0.05)
+    K.slab((4, -6, z1 - 3), (33, 40, z1), M['green_glass'], bevel=0.05)
+    K.slab((-4, 9.6, z1 - 3), (4, 40, z1), M['green_glass'], bevel=0.05)
+    sign_board((0, 11.4, z1 + 0.4), 9, 1.8, 'PENGUIN BAY ▸', 0, M['green'], M['white'], size=0.9)
+    K.marker('zip_start', (6, 16.2, -323.5))
+    K.marker('zip_end', (0, 3.0, -336))
+    K.marker('cp_E', (0, Y + 0.1, -256))
+    K.marker('cp_E2', (5.5, 6.3, -288))
+    K.marker('cp_E3', (6, 14.1, -313))
+    K.marker('cp_E4', (0, Y + 0.1, -336))
+
+
+# ====================================================================== AREA F: penguin rocks + keeper's shed
+def penguin(M, chick=True):
+    s = 1.0 if chick else 1.8
+    P = [('s', (0, 0.55 * s, 0), (0.38 * s, 0.5 * s, 0.34 * s)), ('s', (0, 1.05 * s, 0.02 * s), (0.27 * s, 0.26 * s, 0.26 * s))]
+    for sx in (-1, 1):
+        P.append(('s', (sx * 0.36 * s, 0.6 * s, 0), (0.08 * s, 0.3 * s, 0.14 * s), (0, 0, sx * 0.35)))
+    body = blob(P, M['chick'] if chick else M['peng_black'], voxel=0.03 * s, smooth=4, ratio=0.45)
+    p = [body]
+    p.append(K.sphere(1, (0, 0.5 * s, 0.14 * s), M['feather'], seg=14, scale=(0.3 * s, 0.4 * s, 0.24 * s)))
+    if chick:
+        p.append(K.sphere(1, (0, 1.02 * s, 0.12 * s), M['feather'], seg=12, scale=(0.22 * s, 0.17 * s, 0.17 * s)))
+    else:
+        for sx in (-1, 1):
+            p.append(K.sphere(0.06 * s, (sx * 0.12 * s, 1.12 * s, 0.2 * s), M['yellow'], seg=8, scale=(1.4, 0.8, 0.6)))
+    p.append(K.cyl(0.06 * s, 0.22 * s, (0, 1.0 * s, 0.33 * s), M['black'], seg=8, r2=0.01 * s, axis='z', col=None))
+    for sx in (-1, 1):
+        p.append(K.sphere(0.05 * s, (sx * 0.1 * s, 1.1 * s, 0.24 * s), M['eye'], seg=8))
+        p.append(K.sphere(0.017 * s, (sx * 0.11 * s, 1.12 * s, 0.285 * s), M['eyew'], seg=5))
+        p.append(K.extrude([(sx * 0.13 * s - 0.1 * s, 0.25 * s), (sx * 0.13 * s + 0.1 * s, 0.25 * s), (sx * 0.13 * s, 0.0)], 0.0, 0.04 * s, M['beak'], bevel=0.0, col=None))
+    if chick:
+        p.append(K.tube([(0, 1.28, 0.0), (0.03, 1.36, 0.02), (0.07, 1.38, 0.0)], 0.03, M['chick']))
+    return p
+
+
+def sea_lion(M):
+    P = [('s', (0, 1.0, 0), (1.1, 0.95, 2.0)), ('t', [(0, 1.4, 1.5), (0, 2.4, 2.4), (0, 3.0, 2.6)], 0.7), ('s', (0, 3.2, 2.75), (0.55, 0.5, 0.65)),
+         ('s', (0, 3.05, 3.3), (0.3, 0.25, 0.35)), ('t', [(0, 0.6, -1.8), (0, 0.4, -2.6)], 0.4)]
+    for sx in (-1, 1):
+        P.append(('s', (sx * 1.1, 0.4, 1.2), (0.7, 0.12, 0.35), (0, 0.5 * sx, 0)))
+        P.append(('s', (sx * 0.5, 0.2, -2.8), (0.5, 0.1, 0.3), (0, 0.3 * sx, 0)))
+    p = [blob(P, M['sealion'], voxel=0.06, smooth=5, ratio=0.4)]
+    for sx in (-1, 1):
+        p.append(K.sphere(0.16, (sx * 0.32, 3.35, 3.1), M['eye'], seg=10))
+        p.append(K.sphere(0.05, (sx * 0.34, 3.42, 3.24), M['eyew'], seg=6))
+        for k in range(3):
+            p.append(K.tube([(sx * 0.15, 3.05, 3.6), (sx * 0.6, 3.05 + (k - 1) * 0.1, 3.7)], 0.012, M['eyew'], seg=4))
+    p.append(K.sphere(0.12, (0, 3.15, 3.62), M['black'], seg=8))
+    # a ball balanced on its nose (striped)
+    p.append(K.sphere(0.55, (0, 3.9, 3.5), M['red'], seg=14))
+    p.append(K.torus(0.55, 0.06, (0, 3.9, 3.5), M['white_plastic'] if 'white_plastic' in M else M['white'], seg=16, seg2=4, axis='x'))
+    return p
+
+
+def area_F(M):
+    z0, z1 = -345, -425
+    # entry ledge (top 0.6)
+    K.slab((-36, -6, -352), (36, 0.6, z0), M['concrete'], bevel=0.1)
+    K.slab((-36, 0.5, -352.4), (36, 0.75, -351.4), M['ice_rock'], bevel=0.15, col=None)
+    # sky is open here: boundary rock walls left/right, snow-white artificial rocks
+    for k in range(11):
+        z = z0 - 4 - k * 7.5
+        rock((-38, 6, z), (5, 10 + (k % 3) * 2, 4.5), M['ice_rock'], seed=900 + k, col=None, amp=0.25)
+        rock((38, 6, z), (5, 9 + (k % 2) * 3, 4.5), M['ice_rock'], seed=930 + k, col=None, amp=0.25)
+    K.col_box((-44, -6, z1), (-34, 40, z0), cam=0)
+    K.col_box((34, -6, z1), (44, 40, z0), cam=0)
+    # the bay: water, kill, floor
+    K.slab((-36, -7, -390), (36, -6, -352), M['tile_pool'], bevel=0.0)
+    K.slab((-36, -0.05, -390), (36, 0.05, -352), M['bay'], bevel=0.0, col=None)
+    K.col_box((-36, -6, -390), (36, -0.3, -352), kill=1, cam=0)
+    # ice floes (dyn, moving platforms)
+    for k, (x, z) in enumerate(((-4, -355.5), (-10, -373))):
+        fl = [rock((0, -0.2, 0), (2.3, 0.8, 2.3), M['ice'], seed=950 + k, col=None, flat=0.5, amp=0.12)]
+        fl.append(K.cyl(2.0, 0.1, (0, 0.18, 0), M['snow'], seg=12, col=None))
+        place(fl, (x, 0.42, z), 0, dyn=f'FLOE_{k + 1}')
+    # rock islands
+    for k, (x0, x1, za, zb, top) in enumerate(((-15, -6, -366, -358.5, 1.0), (-15, -3, -386, -378.5, 1.0))):
+        cx, cz = (x0 + x1) / 2, (za + zb) / 2
+        rock((cx, top - 2.1, cz), ((x1 - x0) / 2 + 0.5, 3.0, (zb - za) / 2 + 0.5), M['ice_rock'], seed=960 + k, col=None, flat=0.3, amp=0.1)
+        K.col_box((x0, -6, za), (x1, top, zb))
+        for j in range(3):
+            K.sphere(1.0, (cx + (j - 1) * (x1 - x0) * 0.25, top - 0.05, cz + (j % 2 - 0.5) * 2), M['snow'], seg=12, scale=((x1 - x0) * 0.22, 0.18, 2.0))
+    # the sea lion on island 2 (its back is a bounce pad)
+    place(sea_lion(M), (-7.5, 1.0, -382.5), math.pi * 0.5, scale=1.3)
+    K.marker('sealion', (-7.5, 1.0, -382.5))
+    # the far shore (top 4.6) with the cliff face rising from the bay
+    K.slab((-36, -6, z1), (36, 4.6, -386), M['ice_rock'], bevel=0.1)
+    for k in range(12):
+        rock((-33 + k * 6, 2.0, -386.5), (3.6, 3.0, 1.6), M['ice_rock'], seed=980 + k, col=None, amp=0.18)
+    K.slab((-35.5, 4.5, z1), (35.5, 4.7, -386.6), M['snow'], bevel=0.3, col=None)
+    rr = random.Random(5)
+    for k in range(14):
+        x, z = rr.uniform(-10, 32), rr.uniform(-422, -390)
+        if -16 < x < 12 and z < -414:
+            continue
+        rock((x, 4.4, z), (rr.uniform(0.8, 2.0), rr.uniform(0.5, 1.4), rr.uniform(0.8, 2.0)), M['ice_rock'], seed=1000 + k, col=None)
+    # icicles under the cliff lip
+    for k in range(20):
+        x = -34 + k * 3.5
+        K.cyl(0.35, 1.6 + (k % 3) * 0.6, (x, 2.6 - (k % 3) * 0.6, -385.9), M['ice'], seg=6, r2=0.0, col=None).rotation_euler = (math.pi, 0, 0)
+    # decor penguins (adults, static) and a fish bucket
+    for k, (x, z, yw) in enumerate(((22, -398, 2.6), (24, -401, 3.4), (19.5, -403, 2.0), (26, -395, 3.0))):
+        place(penguin(M, chick=False), (x, 4.6, z), yw)
+    K.lathe([(1.0, 0), (1.3, 1.6), (1.35, 1.7), (0, 1.7)], (16, 4.6, -395), M['white'], seg=16)
+    for k in range(4):
+        place(fish_generic(M, M['piranha']), (16 + math.cos(k) * 0.5, 6.5, -395 + math.sin(k) * 0.5), k, scale=0.6)
+    sign_board((10, 9.5, -388.5), 9, 2.4, 'PENGUIN BAY', 0, M['ice_sign'], M['navy'], m_post=M['iron'], post_h=3.5, size=1.0)
+    # template penguin chick enemy
+    place(penguin(M, chick=True), (0, -200, 12), 0, dyn='EN_penguin')
+
+    # ---------------- keeper's shed: x -32 … -14, z -414 … -392 (wood), door + cat flap on the east wall
+    sx0, sx1, sz0, sz1 = -32, -14, -414, -392
+    Y = 4.6
+    WH = 13
+    K.slab((sx0 - 0.5, Y, sz0 - 0.5), (sx1 + 0.5, Y + 0.3, sz1 + 0.5), M['concrete'], bevel=0.1)
+    K.slab((sx0, Y, sz0), (sx0 + 0.8, Y + WH, sz1), M['shed'], bevel=0.05)
+    K.slab((sx0, Y, sz0), (sx1, Y + WH, sz0 + 0.8), M['shed'], bevel=0.05)
+    K.slab((sx0, Y, sz1 - 0.8), (sx1, Y + WH, sz1), M['shed'], bevel=0.05)
+    # east wall: [sz0, -406] wall, [-406, -400] door (dyn), [-400, -397.4] wall, [-397.4, -395.8] cat flap, [-395.8, sz1] wall
+    K.slab((sx1 - 0.8, Y, sz0), (sx1, Y + WH, -406), M['shed'], bevel=0.05)
+    K.slab((sx1 - 0.8, Y, -400), (sx1, Y + WH, -397.4), M['shed'], bevel=0.05)
+    K.slab((sx1 - 0.8, Y, -395.8), (sx1, Y + WH, sz1), M['shed'], bevel=0.05)
+    K.slab((sx1 - 0.8, Y + 1.62, -397.4), (sx1, Y + WH, -395.8), M['shed'], bevel=0.02)
+    K.slab((sx1 - 0.8, Y + 9.0, -406), (sx1, Y + WH, -400), M['shed'], bevel=0.02)
+    K.box((0.2, 1.5, 1.5), (sx1 + 0.12, Y + 0.8, -396.6), M['iron'], bevel=0.05, col=None).rotation_euler = (0, 0, 0.35)
+    K.text('CAT', (sx1 + 0.15, Y + 2.0, -396.6), 0.3, M['white'], yaw=math.pi / 2, depth=0.02)
+    dp = [K.box((0.6, 9.0, 6.0), (0, 4.5, 0), M['shed_door'], bevel=0.08, col=None)]
+    for k in range(5):
+        dp.append(K.box((0.1, 8.8, 0.08), (0.32, 4.5, -2.4 + k * 1.2), M['timber'], bevel=0.0, col=None))
+    dp.append(K.box((0.15, 0.6, 5.6), (0.36, 2.2, 0), M['timber'], bevel=0.04, col=None))
+    dp.append(K.box((0.15, 0.6, 5.6), (0.36, 6.8, 0), M['timber'], bevel=0.04, col=None))
+    dp.append(K.sphere(0.25, (0.45, 4.5, 2.2), M['brass'], seg=10))
+    place(dp, (sx1 - 0.4, Y, -403), 0, dyn='DOOR_shed')
+    sign_board((sx1 + 0.3, Y + 10.6, -403), 5.4, 1.3, "KEEPERS", math.pi / 2, M['white'], M['green'], size=0.7, depth=0.15)
+    # pitched roof
+    K.poly_mesh([(sx0 - 1, Y + WH, sz1 + 1), (sx1 + 1, Y + WH, sz1 + 1), (sx1 + 1, Y + WH + 5, (sz0 + sz1) / 2), (sx0 - 1, Y + WH + 5, (sz0 + sz1) / 2)], [(0, 1, 2, 3)], M['roof_red'])
+    K.poly_mesh([(sx0 - 1, Y + WH, sz0 - 1), (sx0 - 1, Y + WH + 5, (sz0 + sz1) / 2), (sx1 + 1, Y + WH + 5, (sz0 + sz1) / 2), (sx1 + 1, Y + WH, sz0 - 1)], [(0, 1, 2, 3)], M['roof_red'])
+    for zz in (sz0, sz1 - 0.8):
+        K.poly_mesh([(sx0, Y + WH, zz), (sx1, Y + WH, zz), ((sx0 + sx1) / 2, Y + WH + 5, zz)], [(0, 1, 2)], M['shed'])
+    K.col_box((sx0 - 1, Y + WH, sz0 - 1), (sx1 + 1, Y + WH + 1, sz1 + 1))
+    # interior: plank floor, lamp, chalkboard, cabinet (dyn door), fuse, clutter
+    K.slab((sx0 + 0.8, Y + 0.3, sz0 + 0.8), (sx1 - 0.8, Y + 0.4, sz1 - 0.8), M['wood'], bevel=0.0, col=None)
+    K.tube([((sx0 + sx1) / 2, Y + WH, -403), ((sx0 + sx1) / 2, Y + WH - 3, -403)], 0.05, M['black'])
+    K.lathe([(0.0, 0), (1.6, 0.0), (0.4, 0.9), (0.2, 1.3), (0, 1.3)], ((sx0 + sx1) / 2, Y + WH - 4.3, -403), M['green'], seg=16, col=None)
+    K.sphere(0.5, ((sx0 + sx1) / 2, Y + WH - 4.2, -403), M['glow'], seg=10)
+    # unbolt lever inside next to the door
+    K.box((0.8, 2.6, 1.2), (sx1 - 1.4, Y + 1.6, -399.0), M['iron'], bevel=0.1)
+    lv = [K.box((0.4, 0.4, 0.4), (0, 0, 0), M['iron'], bevel=0.08, col=None), K.cyl(0.12, 1.6, (0, 0, 0), M['iron'], seg=8, col=None), K.sphere(0.28, (0, 1.6, 0), M['red'], seg=10)]
+    place(lv, (sx1 - 1.4, Y + 2.9, -399.0), 0, dyn='LV_shed')
+    K.marker('lever_shed', (sx1 - 1.4, Y + 0.3, -399.0))
+    # chalkboard with the feeding plan (on the north wall, facing +z) — two times faded (hidden)
+    bx, by, bz = -23, Y + 6.5, sz0 + 0.85
+    K.box((12, 7.4, 0.3), (bx, by, bz + 0.1), M['timber'], bevel=0.1, col=None)
+    K.box((11.2, 6.6, 0.1), (bx, by, bz + 0.25), M['chalkboard'], bevel=0.0, col=None)
+    K.text('FEEDING TIMES', (bx, by + 2.6, bz + 0.32), 0.6, M['chalk'], depth=0.02)
+    rows = [('ELEPHANTS', '09:00', True), ('HIPPOS', '14:00', True), ('PENGUINS', '10:30', False), ('SEA LIONS', '11:15', False)]
+    for k, (name, t, faded) in enumerate(rows):
+        y = by + 1.3 - k * 1.25
+        K.text(name, (bx - 4.8, y, bz + 0.32), 0.55, M['chalk'], depth=0.02, align='LEFT')
+        K.tube([(bx - 0.4, y - 0.1, bz + 0.33), (bx + 1.6, y - 0.1, bz + 0.33)], 0.03, M['chalk'], seg=4)
+        if faded:
+            K.text(t, (bx + 2.2, y, bz + 0.34), 0.62, M['hint_glow'], depth=0.03, align='LEFT', dyn=f'HID_time_{name[:3]}')
+            for j in range(3):
+                K.tube([(bx + 2.2 + j * 0.6, y - 0.25, bz + 0.33), (bx + 2.5 + j * 0.6, y + 0.25, bz + 0.33)], 0.025, M['chalk_faint'], seg=4)
+        else:
+            K.text(t, (bx + 2.2, y, bz + 0.34), 0.62, M['chalk'], depth=0.02, align='LEFT')
+    K.marker('board', (bx, Y + 0.4, bz + 3))
+    # the key cabinet (symbol lock) with the fuse inside
+    cx, cz = -29.6, -400
+    K.slab((cx - 1.6, Y + 0.3, cz - 3), (cx + 1.4, Y + 8.5, cz + 3), M['locker'], bevel=0.1)
+    K.slab((cx + 1.4, Y + 2.8, cz - 2.4), (cx + 1.5, Y + 3.0, cz + 2.4), M['iron'], bevel=0.0, col=None)
+    cd = [K.box((0.25, 7.8, 5.8), (0, 3.9, 0), M['locker'], bevel=0.06, col=None)]
+    for k in range(6):
+        cd.append(K.box((0.1, 0.15, 2.6), (0.15, 6.0 + k * 0.25, 1.2), M['black'], bevel=0.0, col=None))
+    cd.append(K.box((0.15, 1.6, 1.6), (0.18, 3.6, -1.6), M['iron'], bevel=0.05, col=None))
+    for k in range(4):
+        cd.append(K.cyl(0.25, 0.2, (0.3, 3.0 + k * 0.4 - 0.4, -1.6), M['brass'], seg=10, axis='x', col=None))
+    cd.append(K.text('KEYS & FUSES', (0.2, 5.0, 0.6), 0.35, M['white'], yaw=math.pi / 2, depth=0.02))
+    place(cd, (cx + 1.55, Y + 0.4, cz), 0, dyn='CAB_door')
+    K.marker('lock_cab', (cx + 3.0, Y + 0.3, cz - 1.6))
+    fz = [K.cyl(0.45, 1.6, (0, 0, 0), M['white'], seg=14, col=None), K.cyl(0.5, 0.3, (0, 0, 0), M['brass'], seg=14, col=None), K.cyl(0.5, 0.3, (0, 1.3, 0), M['brass'], seg=14, col=None),
+          K.cyl(0.47, 0.5, (0, 0.55, 0), M['red'], seg=14, col=None)]
+    place(fz, (cx, Y + 3.0, cz), 0, dyn='FUSE')
+    K.marker('fuse', (cx, Y + 3.0, cz))
+    # clutter: fish buckets, boots, broom, hose reel, crates, a desk with a mug and a radio
+    for k in range(3):
+        K.lathe([(1.0, 0), (1.25, 1.8), (1.3, 1.9), (0, 1.9)], (-17.5, Y + 0.3, -411 + k * 2.8), [M['tin'], M['red'], M['yellow']][k], seg=14)
+    for k in range(2):
+        K.box((0.9, 2.6, 1.6), (-30.5 + k * 1.2, Y + 1.6, -394), M['boot'], bevel=0.4, col=None)
+    K.cyl(0.12, 8, (-19.5, Y + 0.3, -393.4), M['wood'], seg=6, col=None).rotation_euler = (0.2, 0, 0)
+    K.cyl(2.0, 1.0, (-26, Y + 2.4, -393.4), M['green'], seg=20, axis='z', col=None)
+    K.slab((-22, Y + 0.3, -394.8), (-16.6, Y + 4.4, -392.8), M['timber'], bevel=0.1)
+    K.lathe([(0.5, 0), (0.55, 0.9), (0, 0.9)], (-18, Y + 4.4, -393.8), M['white'], seg=12, col=None)
+    K.box((1.6, 1.0, 0.8), (-20.2, Y + 4.9, -393.8), M['black'], bevel=0.15, col=None)
+    K.box((2.4, 2.4, 2.4), (-17, Y + 1.5, -406), M['card'], bevel=0.06)
+    K.box((2.0, 2.0, 2.0), (-17.2, Y + 3.7, -406.2), M['card'], bevel=0.06)
+    # a calendar + a photo of a sea lion on the wall
+    K.box((2.4, 3.2, 0.1), (-28, Y + 7, sz1 - 0.86), M['paper'], bevel=0.02, col=None)
+    K.box((2.2, 1.6, 0.1), (-28, Y + 7.6, sz1 - 0.92), M['bay'], bevel=0.0, col=None)
+
+    # ---------------- elephant-house entrance: fuse box (behind ivy) and the big doors at z -425
+    K.slab((-36, Y, z1 - 3), (-7, 34, z1), M['brick'], bevel=0.05)
+    K.slab((7, Y, z1 - 3), (36, 34, z1), M['brick'], bevel=0.05)
+    K.slab((-7, Y + 14, z1 - 3), (7, 34, z1), M['brick'], bevel=0.05)
+    K.slab((-8.4, Y, z1 - 0.3), (-7, Y + 15, z1 + 0.6), M['sandst'], bevel=0.15, col=None)
+    K.slab((7, Y, z1 - 0.3), (8.4, Y + 15, z1 + 0.6), M['sandst'], bevel=0.15, col=None)
+    K.slab((-8.4, Y + 14, z1 - 0.3), (8.4, Y + 15.4, z1 + 0.8), M['sandst'], bevel=0.15, col=None)
+    sign_board((0, Y + 18, z1 + 0.4), 18, 3.0, 'ELEFANTENHAUS', 0, M['green'], M['gold'], size=1.4)
+    for k, sxx in enumerate((-1, 1)):
+        dd = [K.box((7, 14, 0.8), (0, 7, 0), M['door_green'], bevel=0.1, col=None)]
+        for j in range(3):
+            dd.append(K.box((6.4, 0.4, 0.2), (0, 2 + j * 5, 0.45), M['iron'], bevel=0.04, col=None))
+        dd.append(K.torus(0.6, 0.12, (-sxx * 2.6, 7, 0.5), M['brass'], seg=14, seg2=6, axis='z'))
+        place(dd, (sxx * 3.5, Y, z1 - 1.5), 0, dyn=f'DOOR_G{k + 1}')
+    # fuse box on the wall right of the door
+    K.box((3.4, 4.4, 1.2), (12, Y + 4.5, z1 + 0.6), M['locker'], bevel=0.15, col=None)
+    K.box((2.4, 0.3, 0.3), (12, Y + 6.2, z1 + 1.3), M['yellow'], bevel=0.05, col=None)
+    K.text('⚡ ELEPHANT HOUSE', (12, Y + 7.2, z1 + 1.25), 0.3, M['black'], depth=0.02)
+    K.cyl(0.55, 0.3, (12, Y + 4.0, z1 + 1.25), M['black'], seg=14, axis='z', col=None)
+    K.marker('fuse_socket', (12, Y, z1 + 2.2))
+    K.tube([(12, Y + 6.8, z1 + 0.8), (10, Y + 10, z1 + 0.6), (8.4, Y + 12, z1 + 0.6)], 0.2, M['black'])
+    # ivy blanket over it (breakable)
+    iv = []
+    for k in range(22):
+        a = k * 2.4
+        iv.append(leaf((math.cos(a) * 1.6, 2.4 + math.sin(a * 1.7) * 2.2, 0.2), 1.3, 0.6, math.pi + math.sin(a) * 0.8, 1.2 + math.sin(a) * 0.3, 0.6, M['ivy'], segs=3, fold=0.2))
+    for k in range(26):
+        a = k * 1.9
+        iv.append(leaf((math.cos(a) * 1.4, 2.6 + math.sin(a * 1.3) * 2.4, 0.5), 1.1, 0.55, math.pi + math.cos(a) * 0.6, 1.3, 0.5, M['ivy'] if k % 2 else M['leaf2'], segs=3, fold=0.2))
+    iv.append(blob([('s', (0, 2.6, 0), (2.0, 2.7, 0.35)), ('s', (0.8, 4.2, 0.1), (1.2, 1.2, 0.4)), ('s', (-0.9, 1.2, 0.1), (1.2, 1.2, 0.4))], M['hedge'], voxel=0.15, smooth=3, ratio=0.4))
+    for k in range(5):
+        iv.append(K.tube([(-2 + k, 5.5, 0.3), (-2.2 + k * 1.1, 2.5, 0.5), (-1.8 + k, -0.2, 0.3)], 0.06, M['liana'], seg=4))
+    place(iv, (12, Y + 2.0, z1 + 1.6), 0, dyn='BRK_ivy')
+    K.marker('cp_F', (0, 0.7, -348))
+    K.marker('cp_F2', (-10, 1.1, -362))
+    K.marker('cp_F3', (0, Y + 0.1, -392))
+
+
+# ====================================================================== AREA G: elephant house (climax)
+def film_reel(M):
+    p = [K.cyl(1.4, 0.25, (0, 0, 0), M['reel'], seg=32, axis='z', col=None), K.cyl(0.35, 0.4, (0, 0, 0), M['reel_hub'], seg=16, axis='z', col=None)]
+    p.append(K.torus(1.25, 0.12, (0, 0, 0), M['film'], seg=32, seg2=6, axis='z'))
+    for k in range(6):
+        a = k * TAU / 6
+        p.append(K.cyl(0.28, 0.3, (math.cos(a) * 0.8, math.sin(a) * 0.8, 0), M['black'], seg=12, axis='z', col=None))
+    p.append(K.tube([(1.2, -0.6, 0), (1.9, -1.2, 0.2), (1.6, -2.0, -0.2)], 0.12, M['film']))
+    return p
+
+
+def area_G(M):
+    z0, z1 = -428, -496
+    Y = 4.6
+    K.slab((-34, -2, z1), (34, Y, z0), M['sand'], bevel=0.05)
+    for side in (-1, 1):
+        xa, xb = (30, 34) if side > 0 else (-34, -30)
+        K.slab((xa, Y, z1), (xb, 34, z0), M['brick'], bevel=0.05)
+        for k in range(6):
+            zz = z0 - 6 - k * 12
+            K.box((1.6, 30, 1.6), (29.2 * side, Y + 15, zz), M['timber'], bevel=0.2, col=None)
+            K.slab((29.0 * side - 0.2, Y + 18, zz - 4.6), (29.0 * side + 0.2, Y + 27, zz + 4.6), M['glass_warm'], bevel=0.0, col=None)
+    K.slab((-34, Y, z1 - 3), (34, 34, z1), M['brick'], bevel=0.05)
+    # timber roof with a skylight strip
+    for k in range(7):
+        zz = z0 - 2 - k * 11
+        K.box((60, 1.6, 1.2), (0, Y + 29, zz), M['timber'], bevel=0.2, col=None)
+        K.tube([(-29, Y + 29, zz), (-14, Y + 33, zz), (0, Y + 35, zz), (14, Y + 33, zz), (29, Y + 29, zz)], 0.5, M['timber'])
+    K.slab((-34, Y + 35.5, z1), (-6, Y + 36.5, z0), M['wood'], bevel=0.05, col=None)
+    K.slab((6, Y + 35.5, z1), (34, Y + 36.5, z0), M['wood'], bevel=0.05, col=None)
+    K.slab((-6, Y + 36.2, z1), (6, Y + 36.3, z0), M['glass_roof'], bevel=0.0, col=None, shadow=False)
+    # hay everywhere, a water trough, a big enrichment ball, hanging hay nets
+    rr = random.Random(9)
+    for k in range(30):
+        x, z = rr.uniform(-28, 28), rr.uniform(z1 + 3, z0 - 3)
+        a = rr.uniform(0, math.pi)
+        K.tube([(x, Y + 0.05, z), (x + math.cos(a) * 1.4, Y + 0.06, z + math.sin(a) * 1.4)], 0.05, M['hay'], seg=4)
+    for (x, z, r) in ((-22, -440, 5), (22, -488, 6), (24, -446, 4)):
+        K.lathe([(0, 0), (r, 0), (r * 0.8, r * 0.35), (r * 0.4, r * 0.6), (0, r * 0.66)], (x, Y, z), M['hay'], seg=12, col='cyl')
+    K.slab((14, Y, -466), (28, Y + 3.0, -460), M['concrete'], bevel=0.3)
+    K.slab((14.6, Y + 2.0, -465.4), (27.4, Y + 2.6, -460.6), M['water'], bevel=0.0, col=None)
+    K.sphere(3.2, (-20, Y + 3.2, -478), K.mat('ball_blue', 0x3a6ad0, tex='plastic', tile=2, rough=0.3), seg=24)
+    K.torus(3.22, 0.25, (-20, Y + 3.2, -478), M['yellow'], seg=24, seg2=6, axis='x')
+    K.col_cyl((-20, Y, -478), 3.0, 6.4)
+    # the elephant: trunk held out, the reel piece at its tip
+    s = 0.85
+    ep = elephant(M, scale=s, trunk_up=False)
+    body = ep[0]
+    K._statics.remove(body) if body in K._statics else None
+    # re-make the trunk held forward (a separate piece so it can wiggle in the game)
+    tr = blob([('t', [(0, 10.3 * s, 9.0 * s), (0, 9.0 * s, 12 * s), (0, 8.6 * s, 15 * s), (0, 9.4 * s, 17 * s), (0, 10.4 * s, 17.4 * s)], 1.0 * s)], M['skin'], voxel=0.2 * s, smooth=4, ratio=0.4)
+    eo = place(ep, (0, Y, -481), 0, dyn='ELEPHANT')
+    place([tr], (0, Y, -481), 0, dyn='TRUNK')
+    K.col_box((-6.5, Y, -490.5), (6.5, Y + 19, -471))
+    K.col_box((-3.5, Y + 4, -473), (3.5, Y + 17, -467))
+    place(film_reel(M), (0, Y + 10.4 * s + 0.4, -481 + 17.6 * s), 0, dyn='REEL')
+    K.marker('reel', (0, Y + 10.4 * s + 0.4, -481 + 17.6 * s))
+    # the hay stairs up to the loft in front of the trunk (tops 5.8 … 10.6)
+    steps = [(-14, -446, 1.2), (-17, -451, 2.4), (-14, -456, 3.6), (-10, -459, 4.8), (-6, -462, 6.0)]
+    for k, (x, z, h) in enumerate(steps):
+        K.slab((x - 2.0, Y, z - 2.0), (x + 2.0, Y + h, z + 2.0), M['hay'], bevel=0.3)
+        for sx in (-0.8, 0.8):
+            K.box((0.12, h + 0.04, 4.04), (x + sx, Y + h / 2, z), M['twine'], bevel=0.0, col=None)
+        K.marker(f'hay_{k}', (x, Y + h, z))
+    # the loft: a timber feeding platform (top 10.6) right below the reel
+    K.slab((-4, Y + 5.6, -466), (4, Y + 6.0, -458), M['wood'], bevel=0.1)
+    for (x, z) in ((-3.6, -465.6), (3.6, -465.6), (-3.6, -458.4), (3.6, -458.4)):
+        K.box((0.8, 5.6, 0.8), (x, Y + 2.8, z), M['timber'], bevel=0.12)
+    for sx in (-4, 4):
+        K.box((0.3, 1.6, 8), (sx, Y + 6.8, -462), M['timber'], bevel=0.05, col=None)
+        K.col_box((sx - 0.2, Y + 6, -466), (sx + 0.2, Y + 7.6, -458), cam=0)
+    K.marker('loft', (0, Y + 6.0, -462))
+    # warm hanging lamps
+    for k in range(4):
+        zz = z0 - 10 - k * 16
+        for sx in (-12, 12):
+            K.tube([(sx, Y + 29, zz), (sx, Y + 22, zz)], 0.06, M['black'])
+            K.lathe([(0, 0), (2.2, 0), (0.6, 1.4), (0.3, 1.8), (0, 1.8)], (sx, Y + 20.4, zz), M['green'], seg=16, col=None)
+            K.sphere(0.6, (sx, Y + 20.5, zz), M['glow'], seg=10)
+    K.marker('cp_G', (0, Y + 0.1, -432))
+    K.marker('cp_G2', (-6, Y + 6.1, -462))
+
+
 # ====================================================================== build
 def build():
     K.reset()
@@ -1330,6 +1865,13 @@ def build():
         area_C(M)
     if want('D'):
         area_D(M)
+    if want('E'):
+        area_E(M)
+        monkey(M)
+    if want('F'):
+        area_F(M)
+    if want('G'):
+        area_G(M)
     return M
 
 
@@ -1343,11 +1885,14 @@ def mannequins(spots):
             K.sphere(0.27, (x + dx, y + h - 0.27, z), m, seg=12)
 
 
-REFS = {'A': [(0, 0, 24), (-14.5, 0.3, -9), (8, 0, -18)], 'B': [(0, 0, -66), (-6, 0, -76)], 'C': [(0, 0, -103), (12, 4.62, -136), (0, 0.6, -156)], 'D': [(-12, 0.6, -244), (-20, 0.6, -230), (4, 0.6, -246)]}
+REFS = {'A': [(0, 0, 24), (-14.5, 0.3, -9), (8, 0, -18)], 'B': [(0, 0, -66), (-6, 0, -76)], 'C': [(0, 0, -103), (12, 4.62, -136), (0, 0.6, -156)], 'D': [(-12, 0.6, -244), (-20, 0.6, -230), (4, 0.6, -246)], 'E': [(0, 0.6, -256), (6, 14, -298)], 'F': [(0, 0.6, -348), (-10, 1, -362), (-20, 4.9, -403)], 'G': [(0, 4.6, -440), (0, 10.6, -462)]}
 SHOTS = {
     'A': [((6, 9, 30), (-4, 5, 4)), ((16, 7, 0), (-20, 6, -12)), ((-17, 2.5, -10), (-27, 2, -17)), ((-6, 6, -4), (8, 5, -22)), ((-2, 30, 30), (0, 20, 36))],
     'B': [((0, 16, -40), (0, 2, -76)), ((14, 7, -62), (-4, 1, -80)), ((-20, 12, -50), (10, 8, -92))],
     'D': [((0, 8, -183), (0, 5, -230)), ((-10, 4, -224), (-24, 5, -230)), ((14, 4, -186), (24, 6, -192)), ((-4, 5, -236), (-8, 4, -250)), ((-14, 3, -232), (-24, 4, -228))],
+    'E': [((0, 8, -255), (-4, 6, -285)), ((14, 18, -290), (4, 12, -310)), ((-14, 24, -300), (-4, 18, -292)), ((4, 6, -335), (-10, 8, -320))],
+    'F': [((0, 10, -346), (-8, 2, -375)), ((0, 12, -390), (-20, 6, -405)), ((-16, 8, -398), (-28, 7, -410)), ((-18, 6, -396), (-30, 6, -400)), ((18, 10, -410), (8, 8, -425))],
+    'G': [((0, 12, -432), (0, 12, -475)), ((-18, 12, -448), (0, 13, -466)), ((6, 12, -455), (0, 14, -466))],
     'C': [((0, 10, -99), (0, 0, -125)), ((-14, 8, -127), (8, 3, -145)), ((14, 9, -160), (-4, 3, -135)), ((0, 4, -170), (0, 5, -178))],
 }
 

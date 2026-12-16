@@ -15,12 +15,12 @@ import kit as K  # noqa: E402
 
 K.reset()
 
-floor_wood = K.mat('floor_wood', 0x5a3a26, tex='wood_planks', tile=2.2, rough=0.45, clearcoat=0.2)
+floor_wood = K.mat('floor_wood', 0x5a3a26, tex='wood_planks', tile=2.2, rough=0.45, clearcoat=0.2, normal=0.25)
 damask = K.mat('damask', 0x3a2346, tex='damask', tile=1.4, rough=0.8, cull=True)
 wainscot = K.mat('wainscot', 0x241a1e, tex='wood_grain', tile=1.2, rough=0.5, cull=True)
 trim = K.mat('trim', 0x2a1d1c, tex='wood_grain', tile=1, rough=0.45)
 ceiling = K.mat('ceiling', 0x2c2430, tex='plaster', tile=2, rough=0.9, cull=True)
-attic_wood = K.mat('attic_wood', 0x6b4d36, tex='wood_planks', tile=1.8, rough=0.7)
+attic_wood = K.mat('attic_wood', 0x6b4d36, tex='wood_planks', tile=1.8, rough=0.7, normal=0.3)
 beam = K.mat('beam', 0x4a3424, tex='bark', tile=1.5, rough=0.8)
 roof_in = K.mat('roof_in', 0x3b2a22, tex='wood_planks', tile=1.2, rough=0.85, cull=True)
 velvet = K.mat('velvet', 0x4a1f4f, tex='fabric', tile=0.6, rough=0.75)
@@ -54,16 +54,16 @@ plant = K.mat('plant', 0x2f5a32, tex='leaves', tile=0.6, rough=0.7)
 K.slab((-7.2, -0.3, -5.2), (7.2, 0, 5.4), floor_wood, bevel=0.0)
 # back wall + side walls (one-sided, camera passes through the sides)
 K.plane((14.4, 3.4), (0, 1.7, -5.0), damask, pitch=90, col=None)
-K.plane((10.0, 3.4), (-7.0, 1.7, 0), damask, pitch=90, yaw=-math.pi / 2, col=None)
-K.plane((10.0, 3.4), (7.0, 1.7, 0), damask, pitch=90, yaw=math.pi / 2, col=None)
+K.plane((10.0, 3.4), (-7.0, 1.7, 0), damask, pitch=90, yaw=math.pi / 2, col=None)
+K.plane((10.0, 3.4), (7.0, 1.7, 0), damask, pitch=90, yaw=-math.pi / 2, col=None)
 K.col_box((-7.4, 0, -5.4), (7.4, 3.4, -5.0))
 K.col_box((-7.4, 0, -5.4), (-7.0, 3.4, 5.4), cam=0)
 K.col_box((7.0, 0, -5.4), (7.4, 3.4, 5.4), cam=0)
 K.col_box((-7.4, 0, 5.4), (7.4, 3.4, 5.8), cam=0)  # invisible front wall (doll's-house opening)
 # wainscot + dado rail + crown moulding on the three walls
 K.plane((14.0, 1.0), (0, 0.5, -4.98), wainscot, pitch=90, col=None)
-K.plane((10.0, 1.0), (-6.98, 0.5, 0), wainscot, pitch=90, yaw=-math.pi / 2, col=None)
-K.plane((10.0, 1.0), (6.98, 0.5, 0), wainscot, pitch=90, yaw=math.pi / 2, col=None)
+K.plane((10.0, 1.0), (-6.98, 0.5, 0), wainscot, pitch=90, yaw=math.pi / 2, col=None)
+K.plane((10.0, 1.0), (6.98, 0.5, 0), wainscot, pitch=90, yaw=-math.pi / 2, col=None)
 K.slab((-7.0, 1.0, -5.0), (7.0, 1.08, -4.92), trim, bevel=0.01, col=None)
 K.slab((-7.0, 3.25, -5.0), (7.0, 3.4, -4.88), trim, bevel=0.02, col=None)
 K.slab((-7.0, 0, -5.0), (7.0, 0.14, -4.95), trim, bevel=0.01, col=None)
@@ -234,10 +234,10 @@ K.marker('plug_spot', (-4.6, 0, -4.2))
 # gable roof along x (one-sided, seen from inside), gable walls
 H0, H1 = 3.6, 7.2
 for s in (-1, 1):
-    K.poly_mesh([(-7.2, H0, s * 5.4), (7.2, H0, s * 5.4), (7.2, H1, 0), (-7.2, H1, 0)], [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], roof_in)
+    K.poly_mesh([(-7.2, H0, s * 5.4), (7.2, H0, s * 5.4), (7.2, H1, 0), (-7.2, H1, 0)], [(3, 2, 1, 0) if s < 0 else (0, 1, 2, 3)], roof_in)
 for x in (-7.2, 7.2):
     s = 1 if x < 0 else -1
-    K.poly_mesh([(x, H0, -5.4), (x, H0, 5.4), (x, H1, 0)], [(0, 1, 2) if s > 0 else (2, 1, 0)], roof_in)
+    K.poly_mesh([(x, H0, -5.4), (x, H0, 5.4), (x, H1, 0)], [(2, 1, 0) if s > 0 else (0, 1, 2)], roof_in)
 K.col_box((-7.6, H0, -5.6), (-7.2, H1, 5.6), cam=0)
 K.col_box((7.2, H0, -5.6), (7.6, H1, 5.6), cam=0)
 K.col_box((-7.4, H0, -5.6), (7.4, H1, -5.2), cam=0)
@@ -248,8 +248,8 @@ for x in (-6, -3, 0, 3, 6):
     for s in (-1, 1):
         K.tube([(x, H0 + 0.1, s * 5.2), (x, H1 - 0.2, s * 0.1)], 0.09, beam)
 # round window (moon) in the left gable
-K.cyl(0.6, 0.05, (-7.15, 5.3, 0), moon, axis='x', seg=32, col=None, shadow=False)
-K.torus(0.62, 0.06, (-7.12, 5.3, 0), trim, axis='x', seg=32, seg2=8)
+K.cyl(0.6, 0.05, (7.15, 5.3, 0), moon, axis='x', seg=32, col=None, shadow=False)
+K.torus(0.62, 0.06, (7.12, 5.3, 0), trim, axis='x', seg=32, seg2=8)
 # hanging bulb
 K.tube([(0.5, H1 - 0.2, 0), (0.5, 5.6, 0)], 0.01, K.mat('cord_black', 0x111111, rough=0.8))
 K.sphere(0.09, (0.5, 5.5, 0), bulb, seg=12, col=None, shadow=False)

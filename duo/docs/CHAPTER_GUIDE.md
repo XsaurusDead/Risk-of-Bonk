@@ -88,6 +88,11 @@ Budget for phones: **≤ 400k triangles** per map, ≤ ~40 materials, keep `seg`
 meshes with `K.copy`. Enemy/prop templates: build once as `dyn='EN_<name>'` (place it out of sight,
 e.g. y = -200); in JS clone it via `L.enemy(id, { mesh: L.dyn('EN_…') })` and hide the original.
 
+After every export, shrink the map for the web (meshopt + WebP; keeps markers/colliders):
+```
+GLTF_TRANSFORM_MODULES=/tmp/claude-0/s/311929795216/scratchpad/gt/node_modules node duo/tools/optimize.mjs duo/assets/maps/<id>.glb
+```
+
 Render previews (`K.render`) at ≤ 960×540, ≤ 32 samples into `duo/assets/previews/<id>_*.png`, and
 **look at them** (Read tool). Iterate until it really looks good. 4 CPU cores are shared by several
 agents: run one Blender job at a time.

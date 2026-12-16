@@ -735,7 +735,10 @@ export class Game {
     Input.setPointerLock(!on);
   }
 
-  exit() {
+  /** Leave the chapter. opts.next = chapter id to go on to (the room stays open). */
+  exit(opts = {}) {
+    if (!this.running && this.exited) return;
+    this.exited = true;
     this.running = false;
     removeEventListener('resize', this.resize);
     for (const off of this.netHandlers) off();
@@ -745,7 +748,7 @@ export class Game {
     this.level.dispose();
     for (const id of ['hud', 'pause', 'complete', 'touch']) document.getElementById(id).classList.add('hidden');
     Input.setPointerLock(false);
-    this.opts.onExit?.();
+    this.opts.onExit?.(opts);
   }
 }
 
