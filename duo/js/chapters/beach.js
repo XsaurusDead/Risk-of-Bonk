@@ -329,6 +329,8 @@ export async function build(L, G) {
   const sockPos = A('sock_bottle');
   L.socket('cradle', sockPos, 'bottle', { label: 'Lay the bottle in the cradle', snap: [sockPos[0], sockPos[1] + 0.55, sockPos[2]] });
   const reel = L.dyn('reel');
+  let qteOn = false;
+  let sunsetDone = false;
   reel.visible = false;
   const reelHome = reel.position.clone();
   L.onFlag('sock:cradle', async () => {
@@ -348,13 +350,17 @@ export async function build(L, G) {
       { line: 'beach_e_20' },
       { line: 'beach_na_09' },
     ]);
+    sunsetDone = true;
     G.hint('Stand next to the bottle together and pull the cork!');
   });
-  L.zone(sockPos, 3.2, 3, 'both', () => {
-    if (!has('sock:cradle') || has('reel:beach')) return;
+  G.onUpdate(() => {
+    if (qteOn || !sunsetDone || has('reel:beach')) return;
+    const near = (p) => p && Math.hypot(p.pos.x - sockPos[0], p.pos.z - sockPos[2]) < 3.2 && Math.abs(p.pos.y - sockPos[1]) < 2;
+    if (!near(G.players.nico) || !near(G.players.eileen)) return;
+    qteOn = true;
     G.startQTE('qte:hold', { type: 'hold', action: 'interact', label: 'Hold the bottle steady!', duration: 4, target: 1.4 }, () =>
       G.startQTE('qte:cork', { type: 'mash', action: 'interact', label: 'Twist the cork!', duration: 5, target: 12 }, () => L.setFlag('reel:beach')));
-  }, { once: false });
+  });
   let reelT = -1;
   G.onUpdate((dt) => {
     if (reelT < 0) return;

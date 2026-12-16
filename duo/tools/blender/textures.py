@@ -1239,3 +1239,39 @@ def t_blueprint_wallpaper():
 
 
 TEXTURES.update({k[2:]: v for k, v in list(globals().items()) if k.startswith('t_blueprint_') and callable(v)})
+
+
+# ================================================================ chapter: graveyard
+def t_graveyard_moss():
+    """Weathered stone with moss in the cracks (colour)."""
+    f1, edge, cid = voronoi(N, 6, 501)
+    base = 0.55 + cid * 0.15 + fbm(N, 16, 4, 502) * 0.15
+    moss = np.clip((fbm(N, 5, 5, 503) - 0.48) * 4, 0, 1) * (0.5 + 0.5 * (edge < 0.08))
+    col = np.stack([base, base * 0.98, base * 1.02], -1)
+    col = col * (1 - moss[..., None]) + moss[..., None] * np.array([0.22, 0.36, 0.16]) * (0.8 + fbm(N, 32, 3, 504)[..., None] * 0.4)
+    col[edge < 0.03] *= 0.55
+    return np.clip(col, 0, 1), np.clip(edge * 4, 0, 1) * 0.7 + moss * 0.3, 3.0
+
+
+def t_graveyard_sheet():
+    """Old sheet music: staves, notes, a title (map 0..1)."""
+    W = 512
+    base = np.array((0.88, 0.82, 0.66)) * (0.85 + fbm(W, 6, 5, 511) * 0.2)[..., None]
+    img = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    ink = (40, 28, 24)
+    ft = _font(['FreeSerifBoldItalic.ttf', 'DejaVuSerif-Bold.ttf'], 34)
+    d.text((W // 2, 40), 'Nocturne for the Dead', fill=ink, font=ft, anchor='mm')
+    r = np.random.default_rng(512)
+    for s in range(4):
+        y0 = 100 + s * 100
+        for k in range(5):
+            d.line([(30, y0 + k * 10), (W - 30, y0 + k * 10)], fill=ink, width=2)
+        for x in range(60, W - 40, 34):
+            y = y0 + int(r.integers(-2, 9)) * 5
+            d.ellipse([x - 7, y - 5, x + 7, y + 5], fill=ink)
+            d.line([(x + 6, y), (x + 6, y - 32)], fill=ink, width=2)
+    return np.asarray(img).astype(float) / 255, fbm(W, 16, 3, 513) * 0.3, 1.0
+
+
+TEXTURES.update({k[2:]: v for k, v in list(globals().items()) if k.startswith('t_') and callable(v)})

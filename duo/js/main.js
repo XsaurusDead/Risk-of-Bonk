@@ -19,7 +19,12 @@ const save = JSON.parse(localStorage.getItem(SAVE_KEY) || '{"done":[],"photos":[
 // ?all unlocks every chapter (for testing)
 const ALL = new URLSearchParams(location.search).has('all');
 let chapterId = null;
-const unlocked = (i) => ALL || i === 0 || save.done.includes(CHAPTERS[i - 1].id) || save.done.includes(CHAPTERS[i].id);
+// a chapter opens once the previous *playable* chapter is done (chapters still in the making are skipped)
+const unlocked = (i) => {
+  if (ALL || i === 0 || save.done.includes(CHAPTERS[i].id)) return true;
+  for (let j = i - 1; j >= 0; j--) if (CHAPTERS[j].ready) return save.done.includes(CHAPTERS[j].id);
+  return true;
+};
 /** Fill a chapter picker; `onPick(id)` when one is chosen. */
 function renderChapters(el, onPick, enabled = true) {
   el.innerHTML = '';
@@ -227,7 +232,7 @@ async function startGame({ me, solo = false, chapter }) {
       store();
       // the host (or a solo player) chooses to go on; the partner follows
       const i = CHAPTERS.findIndex((c) => c.id === id);
-      const next = i >= 0 && CHAPTERS[i + 1]?.ready ? CHAPTERS[i + 1] : null;
+      const next = i >= 0 ? CHAPTERS.slice(i + 1).find((c) => c.ready) || null : null;
       const lead = solo || Net.isHost;
       $('complete-next').classList.toggle('hidden', !next || !lead);
       $('complete-wait').classList.toggle('hidden', !next || lead);

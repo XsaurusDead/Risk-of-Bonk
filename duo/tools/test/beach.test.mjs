@@ -48,7 +48,8 @@ const r = await page.evaluate(() => {
   const rockHop = (from, rc, to, o = {}) => {
     const dx = to[0] - from[0], dz = to[2] - from[2], l = Math.hypot(dx, dz);
     B.walk([from[0] + dx / l * (rc - 0.45), from[1], from[2] + dz / l * (rc - 0.45)], { maxSec: 3, down: o.down });
-    return jump(to, o);
+    if (o.down) B.sim(0.3, { down: o.down });
+    return jump(to, { ...o, down: undefined });
   };
   const stomp = (id) => {
     const e = en(id); B.as('nico'); B.tp([e.pos.x, e.pos.y + 3.0, e.pos.z]);
@@ -150,8 +151,8 @@ const r = await page.evaluate(() => {
   sec('A6');
   // ---------------- A6 pier
   for (const w of ['nico', 'eileen']) { B.as(w); B.tp([17, 0, -202.5]); B.walk([17, 0, -208], { maxSec: 4 }); B.walk([17, 3, -219.5], { maxSec: 6 }); out['pier_' + w] = B.pos(); }
-  B.as('nico'); B.tp([17, 3, -217.5]); B.face([17, 3, -230]); for (let t = 0; t < 1.6; t += 1 / 60) B.sim(1 / 60, { move: { x: 0, y: 1 }, down: ['jump'], press: Math.abs(g.local.pos.z + 220.6) < 0.06 || (t > 0.5 && t < 0.52 && g.local.pos.z > -220.6) ? ['jump'] : [] }); B.sim(0.4); B.walk([19.3, 3, -228]); B.walk([19.3, 3, -233]); out.pastHoles = B.pos();
-  out.gull1 = kill('gull1'); B.tp([17, 3, -233]);
+  B.as('nico'); B.tp([17, 3, -217.5]); B.face([17, 3, -230]); let jumped = false; for (let t = 0; t < 1.6; t += 1 / 60) { const pr = !jumped && g.local.pos.z < -220.4 ? ['jump'] : []; if (pr.length) jumped = true; B.sim(1 / 60, { move: { x: 0, y: 1 }, down: ['jump'], press: pr }); } B.sim(0.4); B.walk([19.3, 3, -228]); B.walk([19.3, 3, -233]); out.pastHoles = B.pos();
+  out.gull1 = stomp('gull1'); B.tp([17, 3, -233]);
   const hooks = L.pendulums;
   for (const [i, z] of [[0, -240], [1, -246], [2, -252]]) {
     B.walk([19.5, 3, z + 2.6]);
@@ -196,14 +197,14 @@ const r = await page.evaluate(() => {
   };
   B.as('nico'); B.tp([16, 0.8, -348]); out.nicoLanding = climb();
   const vmin = M('vent_min'), vmax = M('vent_max'), vcx = (vmin[0] + vmax[0]) / 2, vcz = (vmin[2] + vmax[2]) / 2;
-  B.tp([vmax[0] + 1.15, 17, vcz]); yaw(N); B.sim(0.2); B.bonk(); out.grate = B.flag('brk:grate');
+  B.tp([vmax[0] + 1.15, 17, vcz - 0.9]); yaw(N); B.sim(0.2); B.bonk(); out.grate = B.flag('brk:grate');
   B.as('eileen'); B.tp(M('cp_island')); out.eileenLanding = climb();
   const lv = M('vent_lever');
   B.tp([lv[0], 17, lv[2] - 2.6]); B.walk(lv, { maxSec: 4 }); out.ventPrompt = B.use(); B.sim(0.5); out.vent = B.flag('lever:vent');
   // ride the updraft (both), step off onto the lamp-room floor, out to the gallery
   const sock = M('sock_bottle');
   for (const w of ['nico', 'eileen']) {
-    B.as(w); B.tp([vmax[0] + 1.0, 17, vcz]); B.walk([vcx, 17, vcz], { maxSec: 3 });
+    B.as(w); B.tp([vcx + 1.9, 17, vcz - 0.9]); B.walk([vcx, 17, vcz - 0.3], { maxSec: 3 });
     for (let t = 0; t < 6 && g.local.pos.y < 33.5; t += 1 / 60) B.sim(1 / 60);
     out['updraftY_' + w] = B.pos()[1];
     B.face([16, 0, -366]); B.sim(0.9, { move: { x: 0, y: 1 } }); B.sim(0.8); out['lamp_' + w] = B.pos();

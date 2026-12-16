@@ -45,7 +45,7 @@ def tri_count(tag):
 
 
 # ====================================================================== materials (~45)
-DESK = M('desk', 0x1c1a20, tex='wood_grain', tile=6, rough=0.35, clearcoat=0.4)
+DESK = M('desk', 0x1e1c24, tex='concrete', tile=8, rough=0.45, clearcoat=0.3)
 DESK_EDGE = M('desk_edge', 0x101014, rough=0.3)
 WALL = M('wall', 0x221c2c, tex='plaster', tile=12, rough=0.9)
 FLOOR = M('room_floor', 0x2a2026, tex='apartment_parquet', tile=30, rough=0.6)
@@ -280,21 +280,21 @@ def desk_b():
             tilt(o, (0, 0, 0), rz=-PI / 2)
             o.location = B((x - h / 2, y + r, z))
             K._apply(o)
-            K.col_box((x - h / 2, y, z - r * 0.7), (x + h / 2, y + 2 * r, z + r * 0.7))
+            K.col_box((x - h / 2, y, z - r * 0.85), (x + h / 2, y + 2 * r, z + r * 0.85))
 
     can((78, 0.4, 6), CAN_A)
     can((90, 0, -18), CAN_B, ylab='HEX')
-    can((64, 0.4, 3.0), CAN_A, standing=False)
+    can((64, 0.4, 4.2), CAN_A, standing=False)
     # dented can tab clutter, crumbs, a sticky note with a heart
     for k in range(14):
         K.sphere(0.3, (R.uniform(55, 95), 0.45, R.uniform(0, 26)), CHIP, seg=6, scale=(1, 0.4, 1))
     # chip bag (breakable) lying on the can: the USB stick is inside
     bag = []
-    bag.append(K.box((3.4, 1.6, 2.6), (64, 5.6 + 0.8, 3.0), M('chipbag', 0xd02a3a, tex='plastic', tile=1, rough=0.3, clearcoat=0.6), bevel=0.6, col=None))
-    bag.append(K.box((3.6, 0.4, 0.4), (64, 5.6 + 0.8, 1.65), CHROME, bevel=0.1, col=None))
-    bag.append(label('CRUNCH', (64, 6.4, 4.32), 0.6, M('bag_txt', 0xffe060, rough=0.5), depth=0.03))
+    bag.append(K.box((3.4, 1.6, 2.6), (64, 5.6 + 0.8, 4.2), M('chipbag', 0xd02a3a, tex='plastic', tile=1, rough=0.3, clearcoat=0.6), bevel=0.6, col=None))
+    bag.append(K.box((3.6, 0.4, 0.4), (64, 5.6 + 0.8, 2.85), CHROME, bevel=0.1, col=None))
+    bag.append(label('CRUNCH', (64, 6.4, 5.52), 0.6, M('bag_txt', 0xffe060, rough=0.5), depth=0.03))
     K.join(bag, dyn='BRK_chips')
-    K.marker('usb', (64, 5.6, 3.0))
+    K.marker('usb', (64, 5.6, 4.2))
     # snack bowl full of chips (photo 1 is on the chip mountain)
     K.lathe([(0, 0), (4.0, 0), (6.6, 3.2), (7.4, 5.0), (7.0, 5.0), (6.2, 3.4), (3.8, 0.5), (0, 0.5)], (86, 0, 4), BOWL, seg=32, col=None)
     K.col_cyl((86, 0, 4), 7.0, 4.6)
@@ -327,18 +327,17 @@ def desk_b():
     for i in range(13):
         t = i / 12
         x = 41.0 - t * 12.0
-        y = 2.2 + math.sin(t * PI) * 7.0
+        y = 2.2 + math.sin(t * PI) * 7.0 - 0.4
         pts.append((x, y, 2.0))
     K.tube(pts, 1.0, BLACK, seg=8)
     K.tube([(p[0], p[1] + 0.95, p[2]) for p in pts], 0.25, RGB_M, seg=6)
-    # walkable arch: ramps between the arch points (axis x)
-    for i in range(12):
-        a, b = pts[i], pts[i + 1]
-        lo, hi = min(a[1], b[1]) + 1.0, max(a[1], b[1]) + 1.0
-        if abs(a[1] - b[1]) < 0.15:
-            K.col_box((b[0], lo - 1.0, 1.2), (a[0], hi - 0.4, 2.8))
-        else:
-            K.col_ramp((b[0], lo - 1.0, 1.2), (a[0], hi - 0.4, 2.8), axis='x', up=1 if a[1] > b[1] else -1)
+    # walkable arch: many thin boxes following the curve (each step <= 0.3 m, walked up automatically)
+    n = 80
+    for i in range(n):
+        xa, xb = 41.0 - 12.0 * i / n, 41.0 - 12.0 * (i + 1) / n
+        t = (i + 0.5) / n
+        top = 2.2 + math.sin(t * PI) * 7.0 + 0.6
+        K.col_box((xb, top - 0.8, 1.2), (xa, top, 2.8))
     K.marker('arch_b', (44, 2.2, 2))
     K.marker('arch_a', (26, 2.2, 2))
 
@@ -372,6 +371,8 @@ def keyboard():
     for (a, b, c, d) in ((x0, x1, z0, z0 + 1.0), (x0, x1, z1 - 1.0, z1), (x0, x0 + 1.0, z0, z1), (x1 - 1.0, x1, z0, z1)):
         slab((a, 1.6, c), (b, 3.4, d), ALU, col='box', bevel=0.3)
     K.box((x1 - x0 - 1, 0.25, z1 - z0 - 1), ((x0 + x1) / 2, 0.15, (z0 + z1) / 2), RGB_P, bevel=0.05, col=None)
+    slab((x0 + 1, 0, z1 + 0.3), (x1 - 1, 1.7, z1 + 4.6), LEATHER, col='box', bevel=0.7)
+    label('NIGHT OWL', (x1 - 6, 1.72, z1 + 2.4), 0.6, RGB_P, upright=False, depth=0.02)
     label('KÖNIG MK.II', (x0 + 8, 2.6, z1 + 0.02), 0.9, CHROME, depth=0.04)
     # coiled cable to the back
     K.tube([((x0 + x1) / 2, 1.0, z0), ((x0 + x1) / 2 + 2, 0.8, z0 - 6), ((x0 + x1) / 2 + 8, 0.6, -24), ((x0 + x1) / 2 + 12, 0.6, -33)], 0.4, CABLE_R)
@@ -620,6 +621,9 @@ def interior():
         label('DDR5', (x + 1.48, h - 1.2, z1 - 4), 0.9, CHROME, yaw=PI / 2, depth=0.03)
         K.col_box((x - 1.4, h, z0), (x + 1.4, h + 0.5, z1))
     # the first step: a big capacitor bank beside stick 1
+    slab((X0 + 14.5, 0, 2), (X0 + 21.5, 2.0, 7), FIN, col='box', bevel=0.2)
+    for k in range(6):
+        K.box((6.6, 0.12, 4.6), (X0 + 18, 2.05 + 0.0, 4.5), FIN, bevel=0, col=None) if k == 0 else K.box((0.12, 1.6, 4.6), (X0 + 15.2 + k * 1.1, 1.2, 4.5), FIN, bevel=0, col=None)
     slab((X0 + 16, 0, -6), (X0 + 20.5, 4.0, 2), CAP, col='box', bevel=0.4)
     slab((X0 + 16, 4.0, -6), (X0 + 20.5, 6.2, -2), CAP, col='box', bevel=0.4)
     K.marker('ram_top', (X0 + 39, 14.5, -9))
@@ -751,32 +755,32 @@ def interior():
     K.join(lp, dyn='PSU_lift')
 
     # --- the BIOS chip (north-east): a chip building with a door, a terminal inside
-    bx0, bx1, bz0, bz1 = X0 + 22, X0 + 46, -22, -8
+    bx0, bx1, bz0, bz1 = X0 + 44, X0 + 60, -22, -6
     slab((bx0, 0, bz0), (bx1, 9.0, bz1), PCB_B, col=None, bevel=0.3)
-    for k in range(10):
+    for k in range(6):
         for s in (-1, 1):
             K.box((0.6, 1.2, 1.6), (bx0 + 1.4 + k * 2.4, 0.6, (bz0 if s < 0 else bz1) + s * 0.8), CHROME, bevel=0.05, col=None)
-    label('BIOS', (X0 + 34, 9.02, -15), 3.0, SILK, upright=False, depth=0.05)
-    label('AMI 2026', (X0 + 34, 9.02, -11.5), 1.0, SILK, upright=False, depth=0.03)
+    label('BIOS', (X0 + 52, 9.02, -15), 3.0, SILK, upright=False, depth=0.05)
+    label('AMI 2026', (X0 + 52, 9.02, -11.5), 1.0, SILK, upright=False, depth=0.03)
     # walls as colliders around a hollow room (door on the south face, z = -8)
     K.col_box((bx0, 0, bz0), (bx1, 9, bz0 + 1))
     K.col_box((bx0, 0, bz0), (bx0 + 1, 9, bz1))
     K.col_box((bx1 - 1, 0, bz0), (bx1, 9, bz1))
-    K.col_box((bx0, 0, bz1 - 1), (X0 + 31, 9, bz1))
-    K.col_box((X0 + 37, 0, bz1 - 1), (bx1, 9, bz1))
-    K.col_box((X0 + 31, 6, bz1 - 1), (X0 + 37, 9, bz1))
+    K.col_box((bx0, 0, bz1 - 1), (X0 + 49, 9, bz1))
+    K.col_box((X0 + 55, 0, bz1 - 1), (bx1, 9, bz1))
+    K.col_box((X0 + 49, 6, bz1 - 1), (X0 + 55, 9, bz1))
     K.col_box((bx0, 8, bz0), (bx1, 9, bz1))
-    dr = [K.slab((X0 + 31, 0, bz1 - 0.9), (X0 + 37, 6, bz1 - 0.3), M('bios_door', 0x2a2a34, tex='metal', tile=2, rough=0.3, metal=0.7), col=None, bevel=0.1),
-          K.box((5, 0.3, 0.1), (X0 + 34, 5.2, bz1 - 0.25), RGB_M, bevel=0.0, col=None)]
+    dr = [K.slab((X0 + 49, 0, bz1 - 0.9), (X0 + 55, 6, bz1 - 0.3), M('bios_door', 0x2a2a34, tex='metal', tile=2, rough=0.3, metal=0.7), col=None, bevel=0.1),
+          K.box((5, 0.3, 0.1), (X0 + 52, 5.2, bz1 - 0.25), RGB_M, bevel=0.0, col=None)]
     K.join(dr, dyn='BIOS_door')
-    K.marker('bios_lock', (X0 + 34, 0, bz1 + 2.0))
-    K.marker('bios_in', (X0 + 34, 0, -14))
+    K.marker('bios_lock', (X0 + 52, 0, bz1 + 2.0))
+    K.marker('bios_in', (X0 + 52, 0, -14))
     # inside: a glowing terminal (blue BIOS screen look)
-    slab((X0 + 28, 0, -20.5), (X0 + 40, 6.5, -19.5), M('bios_screen', 0x1030a0, emit=0x2050ff, emit_strength=2.5), bevel=0.1)
-    label('ENTER SETUP', (X0 + 34, 5.0, -19.45), 0.7, M('bios_txt', 0xffffff, emit=0xffffff, emit_strength=3.0), depth=0.02, fnt='mono')
-    label('> BOOT: GAME_NIGHT.EXE', (X0 + 34, 3.6, -19.45), 0.5, M('bios_txt', 0xffffff), depth=0.02, fnt='mono')
-    K.marker('cp_bios', (X0 + 30, 0, 0))
-    K.marker('virus', (X0 + 34, 0, -2))
+    slab((X0 + 46, 0, -20.5), (X0 + 58, 6.5, -19.5), M('bios_screen', 0x1030a0, emit=0x2050ff, emit_strength=2.5), bevel=0.1)
+    label('ENTER SETUP', (X0 + 52, 5.0, -19.45), 0.7, M('bios_txt', 0xffffff, emit=0xffffff, emit_strength=3.0), depth=0.02, fnt='mono')
+    label('> BOOT: GAME_NIGHT.EXE', (X0 + 52, 3.6, -19.45), 0.5, M('bios_txt', 0xffffff), depth=0.02, fnt='mono')
+    K.marker('cp_bios', (X0 + 46, 0, 10))
+    K.marker('virus', (X0 + 52, 0, 1))
 
     # cables lying around the city, standoffs, a CMOS battery (a giant coin), M.2 drive, jumpers
     K.cyl(6.0, 1.2, (X0 - 30, 0, -40), CHROME, seg=32, col='cyl')
@@ -873,7 +877,7 @@ if RENDER:
         ((-6, 18, 34), (-28, 4, 12)),         # 2 keyboard close
         ((20, 30, 40), (-20, 20, -24)),       # 3 monitors
         ((X0, 40, 60), (X0, 4, 0)),           # 4 city overview
-        ((X0 + 10, 12, 30), (X0 + 34, 8, -10)),  # 5 RAM + BIOS
+        ((X0 + 30, 14, 26), (X0 + 50, 6, -12)),  # 5 RAM + BIOS
         ((X0 - 20, 20, 24), (X0 - 40, 6, -4)),   # 6 GPU fans
     ]
     sel = os.environ.get('PC_SHOTS')

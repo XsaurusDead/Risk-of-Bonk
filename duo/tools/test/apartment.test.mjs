@@ -104,7 +104,7 @@ const r = await page.evaluate(() => {
   B.tp([41.5, 9.05, -23.5]); B.face([36.4, 10.7, -28.1]); out.dbgRun = []; for (let i = 0; i < 21; i++) { B.sim(1 / 60, { move: { x: 0, y: 1 } }); if (i % 5 === 0) out.dbgRun.push(B.pos().join(',') + ' ' + g.local.events.join('|') + ' fr=' + g.local.frozen + ' me=' + g.me + ' ride=' + !!g.local.ride + ' cut=' + g.cutscene.active + ' qte=' + g.qte.active); } B.jumpTo([36.4, 10.7, -28.1], { doubleAt: 0.25 }); out.hookBack = B.pos(); B.jumpTo([32.0, 10.72, -28.2], { doubleAt: 0.3 }); out.handleBack = B.pos();
   out.keyhole = B.use(); B.sim(0.3);
   B.as('eileen'); B.tp([32.6, 10.8, -28.2]); B.sim(0.3); out.bathdoor = B.flag('bathdoor');
-  B.sim(3);
+  B.sim(3); out.bathdoorLater = B.flag('bathdoor'); out.keyholeFlag = B.flag('sock:keyhole');
   // ---------------- 4 bathroom: route up to the bath stool, HOT, duck, boost into the vent
   both(() => { B.tp([36.5, 0, -43.5]); B.jumpTo([36.5, 1.2, -45.8]); B.jumpTo([36.5, 2.4, -47.8]); B.jumpTo([36.6, 4.0, -51.8]); B.jumpTo([36.0, 5.6, -56.0]); out['stool_' + g.me] = B.pos(); });
   B.as('nico'); B.walk(P('btn_tap'), { maxSec: 2 }); B.sim(0.2); out.tap = L.active('tap');

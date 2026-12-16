@@ -259,8 +259,6 @@ def area_A(M):
     for z in (28, 12, -4, -20):
         for sx in (-16.5, 16.5):
             lamp_post((sx, 0.3, z), 9, M['iron'], M['glow'], M['glass'])
-    bench((-17.6, 0.3, 20), math.pi / 2, M['wood'], M['iron'], scale=0.2)
-    bench((17.6, 0.3, 4), -math.pi / 2, M['wood'], M['iron'], scale=0.2)
     for (x, z) in ((-15.5, 4), (15.5, 20), (-15.5, -12), (15.5, -12)):
         K.lathe([(0.8, 0), (1.1, 1.1), (1.2, 1.2), (0, 1.2)], (x, 0.3, z), M['trim'], seg=12)
         for j in range(6):
@@ -303,7 +301,7 @@ def area_A(M):
     K.lathe([(12.9, 0), (12.9, 1.4)], (cx, 11.2, cz), M['gold'], seg=24, col=None, cap=False)
     for k in range(24):
         a = k * TAU / 24
-        K.sphere(0.6, (cx + math.cos(a) * 12.9, 11.0, cz + math.sin(a) * 12.9), M['white'], seg=8, scale=(1, 0.6, 1))
+        K.sphere(0.55, (cx + math.cos(a) * 12.9, 11.1, cz + math.sin(a) * 12.9), M['white'], seg=8, scale=(1, 0.35, 0.7))
         K.sphere(0.18, (cx + math.cos(a) * 13.0, 12.0, cz + math.sin(a) * 13.0), M['bulb'], seg=6)
         K.box((0.2, 5.2, 0.2), (cx + math.cos(a) * 8, 13.6, cz + math.sin(a) * 8), M['white'], bevel=0.0, col=None, yaw=-a)
     K.lathe([(0.8, 0), (0.6, 1.6), (1.0, 2.0), (0.0, 3.4)], (cx, 17.2, cz), M['gold'], seg=12, col=None)
@@ -316,7 +314,8 @@ def area_A(M):
     K.marker('lever_gate', (cx, 7.4, cz))
     # the horses (dyn): moved around the loop by the chapter
     for k in range(4):
-        place(horse(M, k), (cx, 1.3, cz), 0, dyn=f'HORSE_{k + 1}')
+        a = k * TAU / 4
+        place(horse(M, k), (cx + math.cos(a) * 8, 1.3, cz + math.sin(a) * 8), -a, dyn=f'HORSE_{k + 1}')
     # operator booth (Eileen through the low door) with the START lever; the brake wedge (Nico)
     bx, bz = 15.5, -36
     K.slab((bx - 3, 0, bz - 3), (bx + 3, 6.5, bz - 2.5), M['ochre'], bevel=0.05)

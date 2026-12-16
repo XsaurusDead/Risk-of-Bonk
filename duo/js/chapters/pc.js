@@ -317,8 +317,8 @@ export async function build(L, G) {
     later(1200, () => seq(['pc_k_09']));
     G.hint('Eileen: hold Notice near the sticky note on the left monitor.');
   });
-  L.hidden('pw', null, null, { mesh: L.dyn('HIDE_pw'), solid: false, range: 13 });
-  L.zone(M('note'), 8, 6, 'eileen', () => {
+  L.hidden('pw', null, null, { mesh: L.dyn('HIDE_pw'), solid: false, range: 22 });
+  L.zone([-12, 0, -15], 9, 6, 'eileen', () => {
     if (!L.has('cad')) return;
     later(3000, () => seq(['pc_e_06', 'pc_k_10', 'pc_n_07', 'pc_e_07']));
   }, { once: true });
@@ -326,7 +326,8 @@ export async function build(L, G) {
   const word = 'KLOPSI';
   const keys = word.split('').map((ch) => {
     const mesh = L.dyn('KEY_' + ch);
-    const b = L.block(null, null, { mesh });
+    const kp = M('key_' + ch);
+    const b = L.block([kp.x - 1.0, 1.6, kp.z - 1.0], [kp.x + 1.0, 2.6, kp.z + 1.0], { mesh });
     return { ch, mesh, b, top: M('key_' + ch), y0: mesh.position.y, c0: b.box.min.clone().add(b.box.max).multiplyScalar(0.5), dip: 0, was: false };
   });
   G.onUpdate((dt) => {
