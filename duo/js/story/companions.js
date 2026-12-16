@@ -1,7 +1,81 @@
-// Companions: Klopsi the hamster with Nanami the leopard gecko on his head,
-// built from primitives, plus a simple follower controller.
+// Companions: Klopsi the hamster with Nanami the leopard gecko on his head, plus a simple
+// follower controller. They start as primitives; the real models from Blender
+// (tools/blender/pets.py: klopsi.glb, nanami.glb) replace them once loaded, and the same
+// procedural animation then drives their bones (hop, breathing, cheeks, mouth, blinking, tail).
 // Model faces +Z, origin at the feet. ~0.45 m tall (stylised, oversized).
 import * as THREE from 'three';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { loadAsset } from '../models.js';
+
+const PET_SCALE = 1.2; // klopsi.glb is 0.375 m to the ear tips; in the game he is ~0.45 m
+
+// ---- bone helpers for the loaded models ----
+const _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
+const _q = new THREE.Quaternion(), _e = new THREE.Euler();
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** Rest data of every bone: lets us rotate / squash bones along model-space axes. */
+function boneRig(model) {
+  model.updateMatrixWorld(true);
+  const inv = model.matrixWorld.clone().invert();
+  const out = {};
+  model.traverse((b) => {
+    if (!b.isBone) return;
+    _m.multiplyMatrices(inv, b.parent.matrixWorld).decompose(_v, _q, _s);
+    const qp = _q.clone();                                   // parent's orientation in model space
+    const qw = qp.clone().multiply(b.quaternion);            // the bone's own
+    const up = UP.clone().applyQuaternion(qw.clone().invert());
+    const a = [Math.abs(up.x), Math.abs(up.y), Math.abs(up.z)];
+    out[b.name] = { bone: b, q0: b.quaternion.clone(), s0: b.scale.clone(), qp, qpi: qp.clone().invert(), qw, upAxis: 'xyz'[a.indexOf(Math.max(...a))] };
+  });
+  return out;
+}
+
+/** Rotate a bone by model-space Euler angles (x: nod, y: turn, z: tilt) around its rest pose. */
+function boneTurn(R, name, x = 0, y = 0, z = 0) {
+  const r = R[name];
+  if (!r) return;
+  _q.setFromEuler(_e.set(x, y, z, 'YXZ'));
+  r.bone.quaternion.copy(r.qpi).multiply(_q).multiply(r.qp).multiply(r.q0);
+}
+
+/** Scale a bone: `v` along model-space up, `h` across (both relative to its rest scale). */
+function boneScale(R, name, v = 1, h = 1) {
+  const r = R[name];
+  if (!r) return;
+  r.bone.scale.copy(r.s0).multiplyScalar(h);
+  r.bone.scale[r.upAxis] = r.s0[r.upAxis] * v;
+}
+
+function prepModel(gltf) {
+  const model = SkeletonUtils.clone(gltf.scene);
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.frustumCulled = false; // skinned: the bind-pose bounds don't follow the bones
+    }
+  });
+  return model;
+}
+
+/** Swap the primitives for klopsi.glb (and nanami.glb on his 'seat' bone). */
+function attachPetModels(root, rig, kGltf, nGltf) {
+  const model = prepModel(kGltf);
+  model.name = 'klopsi_model';
+  model.scale.setScalar(PET_SCALE);
+  for (const c of rig.children) c.visible = false;
+  rig.add(model);
+  const K = boneRig(model);
+  let N = null;
+  if (nGltf && K.seat) {
+    const gecko = prepModel(nGltf);
+    gecko.name = 'nanami_model';
+    N = boneRig(gecko);
+    gecko.quaternion.copy(K.seat.qw).invert(); // upright in Klopsi's space whatever the bone's roll
+    K.seat.bone.add(gecko);
+  }
+  root.userData.model = { K, N };
+}
 
 const SPHERE = new THREE.SphereGeometry(1, 22, 16);
 
@@ -183,6 +257,7 @@ export function buildKlopsi() {
   const smooth = (cur, to, rate, dt) => cur + (to - cur) * (1 - Math.exp(-rate * dt));
 
   root.userData.parts = { rig, body, head, cheeks, eyes, mouth, paws, nanami };
+  Promise.all([loadAsset('klopsi'), loadAsset('nanami')]).then(([k, n]) => k && attachPetModels(root, rig, k, n));
   root.userData.update = (dt, state = {}) => {
     st.t += dt;
     st.move = smooth(st.move, state.moving ? 1 : 0, 10, dt);
@@ -233,6 +308,29 @@ export function buildKlopsi() {
     st.gBlinkT = Math.max(0, st.gBlinkT - dt);
     np.eyes.forEach((e) => { e.scale.y = st.gBlinkT > 0 ? 0.15 : 1; });
     np.body.scale.y = 0.026 * (1 + Math.sin(t * 1.4) * 0.05);
+
+    // the same motion on the real models' bones
+    const G = root.userData.model;
+    if (!G) return;
+    const K = G.K;
+    boneTurn(K, 'head', head.rotation.x, head.rotation.y, head.rotation.z);
+    const blink = st.blinkT > 0 ? 0.12 : 1;
+    for (const s of ['_L', '_R']) {
+      boneScale(K, 'eye' + s, blink);
+      boneScale(K, 'cheek' + s, puff, puff);
+    }
+    boneScale(K, 'mouth', 1 + st.talk * 2.4 * Math.abs(Math.sin(t * 13)), 1 + st.talk * 0.3);
+    paws.forEach((p, i) => boneTurn(K, i ? 'paw_R' : 'paw_L', -0.5 * st.move * Math.max(0, Math.sin(st.hop * 2 + i * Math.PI)) - st.talk * 0.35 * chatter));
+    // ear twitch now and then
+    if ((st.earIn = (st.earIn ?? 3) - dt) <= 0) { st.earIn = 2.5 + Math.random() * 4; st.earT = 0.25; st.earSide = Math.random() < 0.5 ? '_L' : '_R'; }
+    st.earT = Math.max(0, (st.earT ?? 0) - dt);
+    for (const s of ['_L', '_R']) boneTurn(K, 'ear' + s, s === st.earSide ? -Math.sin(st.earT * 25) * 0.25 : 0);
+    const N = G.N;
+    if (!N) return;
+    boneTurn(N, 'head', np.head.rotation.x, np.head.rotation.y, 0);
+    np.tail.forEach((seg, i) => boneTurn(N, `tail_${i + 1}`, 0, seg.rotation.y * 0.8, 0));
+    for (const s of ['_L', '_R']) boneScale(N, 'eye' + s, st.gBlinkT > 0 ? 0.15 : 1);
+    boneScale(N, 'body', 1 + Math.sin(t * 1.4) * 0.04);
   };
   root.userData.update(0);
   return root;

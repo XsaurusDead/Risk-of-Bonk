@@ -1,7 +1,44 @@
-// Placeholder characters until the real Blender models arrive (assets/nico.glb, assets/eileen.glb).
-// Built from simple shapes, to scale (Nico 1.70 m, Eileen 1.55 m) and dressed in their styles, with a
-// small procedural animation rig (legs, arms, head, hair) driven by `animate()`.
+// Characters. Each one starts as a placeholder built from simple shapes, to scale (Nico 1.70 m,
+// Eileen 1.55 m) and dressed in their styles, with a small procedural animation rig driven by
+// `animate()`. Characters that have a real model from Blender (MODEL_URLS, made by the generators in
+// tools/blender/) swap it in as soon as the GLB has loaded; their clips then run on an AnimationMixer
+// coupled to the same state `animate()` gets. Until then, or if loading fails, the placeholder stays.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const MODEL_URLS = {
+  nico: new URL('../assets/models/nico.glb', import.meta.url).href,
+  eileen: new URL('../assets/models/eileen.glb', import.meta.url).href,
+  // the companions (tools/blender/pets.py); story/companions.js animates their bones itself
+  klopsi: new URL('../assets/models/klopsi.glb', import.meta.url).href,
+  nanami: new URL('../assets/models/nanami.glb', import.meta.url).href,
+};
+// Bones the upper-body clips (notice, wave) own; the legs keep walking underneath them.
+// Must match OVERLAY_BONES in tools/blender/eileen.py (nico.py shares it).
+const OVERLAY_BONES = new Set(['shoulder_R', 'upper_arm_R', 'forearm_R', 'hand_R', 'neck', 'head']);
+const BASE_CLIPS = ['idle', 'walk', 'run', 'jump', 'fall'];
+const OVERLAY_CLIPS = ['notice', 'wave'];
+const WALK_SPEED = 1.1; // m/s the walk cycle was made for (feet don't slide at this speed)
+const RUN_SPEED = 3.7;
+const FADE = 0.16; // s cross-fade between clips
+const AIR_GRACE = 0.08; // s off the ground before the air clips start (steps, tiny drops)
+
+const assets = {};
+/** The loaded glTF of a model (a promise; null when it has none or loading failed). */
+export function loadAsset(who) {
+  if (!MODEL_URLS[who]) return null;
+  assets[who] ??= new GLTFLoader().loadAsync(MODEL_URLS[who]).catch((e) => {
+    console.warn(`[models] could not load ${who}'s model, keeping the placeholder`, e);
+    return null;
+  });
+  return assets[who];
+}
+
+/** Start downloading the real models early (e.g. while the lobby is open). */
+export function preloadModels() {
+  for (const who of Object.keys(MODEL_URLS)) loadAsset(who);
+}
 
 // very dark clothes get a faint purple self-glow so they still read in shadow
 const toon = (color, extra = {}) => {
@@ -228,7 +265,90 @@ export function buildCharacter(who) {
   blob.renderOrder = 1;
 
   root.userData = { rig, hips, chest, legs, arms, head, hairBack, blob, phase: 0, look: L };
+  loadAsset(who)?.then((gltf) => gltf && attachModel(root, gltf));
   return root;
+}
+
+/** Swap the placeholder for the real (skinned, animated) model. */
+function attachModel(root, gltf) {
+  const u = root.userData;
+  const model = SkeletonUtils.clone(gltf.scene);
+  model.name = 'model';
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.frustumCulled = false; // skinned: the bind-pose bounds don't follow the animation
+    }
+  });
+  root.add(model);
+  u.rig.visible = false;
+
+  const mixer = new THREE.AnimationMixer(model);
+  const clips = Object.fromEntries(gltf.animations.map((c) => [c.name, c]));
+  const upper = (t) => OVERLAY_BONES.has(t.name.slice(0, t.name.lastIndexOf('.')));
+  const sub = (clip, keep, tag) => new THREE.AnimationClip(`${clip.name}:${tag}`, clip.duration, clip.tracks.filter(keep));
+  const start = (a) => {
+    a.play();
+    a.setEffectiveWeight(0);
+    return a;
+  };
+  const base = {};
+  for (const name of BASE_CLIPS) {
+    if (!clips[name]) continue;
+    // full: the whole body; lower: without the overlay bones (used while notice / wave play on top)
+    base[name] = { full: start(mixer.clipAction(clips[name])), lower: start(mixer.clipAction(sub(clips[name], (t) => !upper(t), 'lower'))) };
+    if (name === 'jump') {
+      for (const a of Object.values(base[name])) {
+        a.setLoop(THREE.LoopOnce, 1);
+        a.clampWhenFinished = true;
+      }
+    }
+  }
+  const over = {};
+  for (const name of OVERLAY_CLIPS) if (clips[name]) over[name] = start(mixer.clipAction(sub(clips[name], upper, 'upper')));
+  base.idle.full.setEffectiveWeight(1);
+  u.anim = { mixer, base, over, cur: 'idle', overlay: null, airT: 0 };
+}
+
+function pickClip(A, dt, st) {
+  A.airT = st.grounded ? 0 : A.airT + dt;
+  if (!st.grounded && (A.airT > AIR_GRACE || st.vy > 0.5)) return st.vy > 0 ? 'jump' : 'fall';
+  if (st.action === 'dash') return 'run';
+  const s = st.speed;
+  if (A.cur === 'run' ? s > 2.3 : s > 2.9) return 'run';
+  if (A.cur === 'walk' ? s > 0.2 : s > 0.35) return 'walk';
+  return 'idle';
+}
+
+/** Drive the mixer from the same state the procedural rig uses. */
+function animateModel(A, dt, st) {
+  const next = pickClip(A, dt, st);
+  if (next !== A.cur) {
+    if (next === 'jump') for (const a of Object.values(A.base.jump)) a.reset().play();
+    A.cur = next;
+  }
+  const ov = st.action === 'notice' || st.action === 'wave' ? st.action : null;
+  if (ov && ov !== A.overlay && A.over[ov]) A.over[ov].reset().play();
+  A.overlay = ov && A.over[ov] ? ov : null;
+
+  const step = dt / FADE;
+  const fade = (a, target) => {
+    const w = a.getEffectiveWeight();
+    a.setEffectiveWeight(w + Math.max(-step, Math.min(step, target - w)));
+  };
+  for (const [name, b] of Object.entries(A.base)) {
+    fade(b.full, name === A.cur && !A.overlay ? 1 : 0);
+    fade(b.lower, name === A.cur && A.overlay ? 1 : 0);
+  }
+  for (const [name, a] of Object.entries(A.over)) fade(a, name === A.overlay ? 1 : 0);
+
+  // feet should roughly match the ground speed
+  const ts = (name, v) => {
+    for (const a of Object.values(A.base[name] || {})) a.timeScale = v;
+  };
+  ts('walk', Math.min(1.8, Math.max(0.6, st.speed / WALK_SPEED)));
+  ts('run', st.action === 'dash' ? 1.6 : Math.min(1.45, Math.max(0.75, st.speed / RUN_SPEED)));
+  A.mixer.update(dt);
 }
 
 /**
@@ -236,6 +356,10 @@ export function buildCharacter(who) {
  */
 export function animate(model, dt, st) {
   const u = model.userData;
+  if (u.anim) {
+    animateModel(u.anim, dt, st);
+    return;
+  }
   const k = Math.min(1, dt * 14);
   const run = Math.min(1, st.speed / 5);
   u.phase += dt * (3 + st.speed * 1.9);
