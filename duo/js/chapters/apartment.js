@@ -148,7 +148,7 @@ export async function build(L, G) {
     G.hint('Push all three small boxes into the gap in the same row to make a bridge. Stuck? Stand on the red RESET sticker.');
   });
   const crates = ['a', 'b', 'c'].map((n) => {
-    const p = M('CRATE_' + n);
+    const p = M('crate_' + n);
     const c = L.crate(n, [p.x - 1.22, p.y, p.z - 1.22], [p.x + 1.22, p.y + 2.5, p.z + 1.22], { mesh: L.dyn('CRATE_' + n), step: 2.5 });
     c.home = c.center.clone();
     return c;
@@ -296,7 +296,8 @@ export async function build(L, G) {
       }
     });
   });
-  L.collectible('photo2', M('photo2'), 'Photo: our first flat viewing');
+  L.breakable('gift', null, null, { mesh: L.dyn('BRK_gift'), color: 0x5a2e6e });
+  L.collectible('photo2', M('photo2'), 'Photo: our first flat viewing', { requires: 'brk:gift' });
 
   // ================================================================== 3 KITCHEN (floor is lava)
   L.zone(M('cp_bar'), 4, 4, 'any', () => {
@@ -509,7 +510,7 @@ export async function build(L, G) {
   // the bedroom door: Eileen stomps the handle on the bedroom side
   const bedDoor = L.dyn('DOOR_bed');
   const bedBlock = L.block([10.75, 0, -49.8], [11.25, 21, -41.2], { invisible: true });
-  const bedHandle = L.block([9.95, 10.3, -49.1], [10.55, 10.72, -47.4], { invisible: true });
+  const bedHandle = L.block([9.65, 10.3, -49.6], [10.75, 10.72, -47.2], { invisible: true });
   L.lever('bedhandle', M('handle_bed'), { mesh: new THREE.Object3D(), handle: dummy(), label: 'Stomp the handle', range: 1.9 });
   let bedT = -1;
   L.onFlag('lever:bedhandle', async () => {
@@ -577,7 +578,7 @@ export async function build(L, G) {
   L.door('terra', [-44.7, 7.35, -55.85], [-44.4, 13.3, -51.1], () => L.has('lever:terra'), { mesh: tDoor, slide: [0, 0, 4.5], speed: 0.8 });
   L.onFlag('lever:terra', () => later(800, () => G.bark('apartment_n_21')));
   const ud = M('updraft');
-  L.fan([ud.x - 1.1, ud.y, ud.z - 1.1], [ud.x + 1.1, 16.8, ud.z + 1.1], 42, { particles: 0xffb070 });
+  L.fan([ud.x - 1.1, ud.y - 0.6, ud.z - 1.1], [ud.x + 1.1, 16.8, ud.z + 1.1], 42, { particles: 0xffb070 });
   L.item('frame', M('frame'), { mesh: L.dyn('ITEM_frame'), kind: 'frame', label: 'Take our photo' });
 
   // ================================================================== 7 THE BED: hang the photo together

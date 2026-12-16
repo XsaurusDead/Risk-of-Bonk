@@ -175,14 +175,14 @@ export async function build(L, G) {
     barks(['beach_e_06', 'beach_na_05']);
     G.hint('Eileen: hold Notice — the stones under the water are only solid while she looks. Nico, stay close behind her!');
   });
-  L.zone(A('hid_stone1'), 2, 3, 'nico', () => bark1('beach_n_05'));
+  L.zone(A('mk_hid_stone1'), 2, 3, 'nico', () => bark1('beach_n_05'));
   L.zone(A('rock_R5'), 3.4, 3, 'any', () => bark1('beach_k_08'));
   L.zone(A('rock_P1'), 6, 3, 'any', () => hint1('plank', 'There might be more hidden out to the right… Eileen?'));
   L.onFlag('cp:shelf', () => barks(['beach_e_07', 'beach_n_06'], 3200));
 
   // ==================================================================== A4 the sandcastle
-  const pl = L.plate('pL', A('plate_L'), { mesh: L.dyn('plate_L'), size: 1.4 });
-  const pr = L.plate('pR', A('plate_R'), { mesh: L.dyn('plate_R'), size: 1.4 });
+  const pl = L.plate('pL', A('mk_plate_L'), { mesh: L.dyn('plate_L'), size: 1.4 });
+  const pr = L.plate('pR', A('mk_plate_R'), { mesh: L.dyn('plate_R'), size: 1.4 });
   const bridge = L.dyn('drawbridge');
   bridge.rotation.x = -Math.PI / 2;
   L.door('bridge', [13.5, 0, -124.5], [18.5, 6, -122], () => pl.pressed && pr.pressed, { mesh: new THREE.Object3D() });
@@ -233,7 +233,7 @@ export async function build(L, G) {
   for (let i = 1; i <= 3; i++) L.hidden('num' + i, null, null, { mesh: L.dyn('hid_num' + i), solid: false, range: 16 });
   L.collectible('photo3', A('photo3'), 'Black cherry, two spoons');
   const TUBS = ['vanilla', 'lemon', 'cherry', 'strawberry', 'pistachio'];
-  const tubBtns = TUBS.map((nm) => L.button('tub_' + nm, A('tub_' + nm), 0.8, { mesh: L.dyn('tub_' + nm), size: 0.9 }));
+  const tubBtns = TUBS.map((nm) => L.button('tub_' + nm, A('mk_tub_' + nm), 0.8, { mesh: L.dyn('tub_' + nm), size: 0.9 }));
   const lastUntil = new Map();
   const events = [];
   let wrongT = -99;
@@ -263,7 +263,7 @@ export async function build(L, G) {
     barks(['beach_e_11', 'beach_na_07']);
     setTimeout(() => G.hint('Step into the flavour tubs in the right order. The chalk numbers on the menu only show for Eileen.'), 6000);
   });
-  L.zone(A('tub_pistachio'), 2, 3, 'any', () => { if (!has('brk:debris')) { bark1('beach_n_09'); hint1('debris', 'Nico: Bonk the broken waffle off the pistachio tub.'); } });
+  L.zone(A('mk_tub_pistachio'), 2, 3, 'any', () => { if (!has('brk:debris')) { bark1('beach_n_09'); hint1('debris', 'Nico: Bonk the broken waffle off the pistachio tub.'); } });
   L.door('staff', null, null, () => has('trio'), { mesh: L.dyn('staff_door'), slide: [4.1, 0, 0] });
   L.onFlag('trio', () => { G.bark('beach_e_12'); G.toast('The staff door unlocks with a cheerful ding.'); });
 
@@ -272,11 +272,11 @@ export async function build(L, G) {
   L.enemy('gull2', { mesh: tGull, path: [[10, 3, -276], [24, 3, -282], [14, 3, -287]], period: 12, loop: true, radius: 0.8, height: 2.0 });
   L.trigger([13, 2, -216], [21, 6, -210], 'any', () => bark1('beach_k_16'));
   [[3.2, 0.0], [3.8, 1.1], [3.4, 2.3]].forEach(([per, ph], i) =>
-    L.pendulum(A('hook' + (i + 1)), 8.0, 0.85, per, { mesh: L.dyn('hook' + (i + 1)), axis: 'z', radius: 0.7, phase: ph }));
+    L.pendulum(A('pivot' + (i + 1)), 8.0, 0.85, per, { mesh: L.dyn('hook' + (i + 1)), axis: 'z', radius: 0.7, phase: ph }));
   L.zone([17, 3, -236], 3, 3, 'any', () => barks(['beach_e_13', 'beach_n_11']));
   // timed gangway
-  L.button('btnA', A('btnA'), 4.5, { mesh: L.dyn('btnA'), size: 0.95 });
-  L.button('btnB', A('btnB'), 4.5, { mesh: L.dyn('btnB'), size: 0.95 });
+  L.button('btnA', A('mk_btnA'), 4.5, { mesh: L.dyn('btnA'), size: 0.95 });
+  L.button('btnB', A('mk_btnB'), 4.5, { mesh: L.dyn('btnB'), size: 0.95 });
   const gw = L.dyn('gangway');
   const gang = L.block([13, 2.7, -268], [21, 3.0, -260], { invisible: true });
   let gwA = Math.PI / 2;
@@ -309,8 +309,8 @@ export async function build(L, G) {
 
   // ==================================================================== A7 the lighthouse
   crab('crab4', [[19, 0.8, -353.5], [31, 0.8, -354.5]], { period: 6 });
-  L.item('bottle', A('bottle'), { mesh: L.dyn('bottle'), kind: 'bottle', who: 'nico', label: 'Lift the bottle (heavy)' });
-  L.zone(A('bottle'), 5, 3, 'any', () => {
+  L.item('bottle', A('mk_bottle'), { mesh: L.dyn('bottle'), kind: 'bottle', who: 'nico', label: 'Lift the bottle (heavy)' });
+  L.zone(A('mk_bottle'), 5, 3, 'any', () => {
     barks(['beach_k_19', 'beach_n_13']);
     G.hint('Only Nico can carry the bottle. Bring it to the top of the lighthouse.');
   });

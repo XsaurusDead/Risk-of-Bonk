@@ -1179,3 +1179,63 @@ def t_beach_packed():
 
 
 TEXTURES.update({k[2:]: v for k, v in list(globals().items()) if k.startswith('t_beach_') and callable(v)})
+
+
+# ================================================================ chapter 'blueprint' (finale)
+def t_blueprint_sheet():
+    """Cyanotype plan paper: fine grid, wall outlines, door arcs, dimension lines and a coffee ring."""
+    ys, xs = np.mgrid[0:N, 0:N] / N
+    paper = fbm(N, 8, 5, 600)
+    base = np.array([0.13, 0.33, 0.62]) * (0.9 + paper[..., None] * 0.18)
+    ink = np.zeros((N, N))
+    g1 = (np.minimum(xs * 32 % 1, 1 - xs * 32 % 1) < 0.03) | (np.minimum(ys * 32 % 1, 1 - ys * 32 % 1) < 0.03)
+    g2 = (np.minimum(xs * 8 % 1, 1 - xs * 8 % 1) < 0.02) | (np.minimum(ys * 8 % 1, 1 - ys * 8 % 1) < 0.02)
+    ink = np.maximum(ink, g1 * 0.18)
+    ink = np.maximum(ink, g2 * 0.35)
+    def rect(x0, y0, x1, y1, w=0.008):
+        return (((np.abs(xs - x0) < w) | (np.abs(xs - x1) < w)) & (ys > y0 - w) & (ys < y1 + w)) | (((np.abs(ys - y0) < w) | (np.abs(ys - y1) < w)) & (xs > x0 - w) & (xs < x1 + w))
+    walls = rect(0.1, 0.12, 0.62, 0.55, 0.01) | rect(0.62, 0.12, 0.9, 0.4, 0.01) | rect(0.1, 0.55, 0.45, 0.88, 0.01)
+    ink = np.maximum(ink, walls * 1.0)
+    for (cx, cy, r) in ((0.3, 0.55, 0.08), (0.62, 0.3, 0.07)):
+        d = np.hypot(xs - cx, ys - cy)
+        arc = (np.abs(d - r) < 0.004) & (xs > cx) & (ys < cy)
+        ink = np.maximum(ink, arc * 0.8)
+    dim = (np.abs(ys - 0.06) < 0.003) & (xs > 0.1) & (xs < 0.62)
+    ticks = ((np.abs(xs - 0.1) < 0.003) | (np.abs(xs - 0.62) < 0.003)) & (np.abs(ys - 0.06) < 0.02)
+    dim2 = (np.abs(xs - 0.95) < 0.003) & (ys > 0.12) & (ys < 0.4)
+    ink = np.maximum(ink, (dim | ticks | dim2) * 0.75)
+    alb = base * (1 - ink[..., None]) + np.array([0.9, 0.94, 1.0]) * ink[..., None]
+    d = np.hypot(xs - 0.78, ys - 0.72)
+    ring = np.exp(-((d - 0.1) * 90) ** 2) * 0.55 + (d < 0.1) * 0.12 * fbm(N, 16, 3, 601)
+    alb = alb * (1 - ring[..., None]) + np.array([0.32, 0.22, 0.12]) * ring[..., None]
+    return np.clip(alb, 0, 1), ink * 0.4 + paper * 0.2, 1.5
+
+
+def t_blueprint_osb():
+    """OSB board (oriented strand board) for floors and sheathing."""
+    r = np.random.default_rng(610)
+    img = np.full((N, N), 0.72)
+    for _ in range(900):
+        x, y = r.integers(0, N, 2)
+        L_, W = r.integers(18, 60), r.integers(5, 12)
+        v = r.uniform(0.55, 0.95)
+        img[y:y + W, x:x + L_] = v
+    img = img * (0.9 + fbm(N, 16, 3, 611) * 0.1)
+    alb = tint(img, (0.95, 0.8, 0.58))
+    return alb, img * 0.6, 2.0
+
+
+def t_blueprint_wallpaper():
+    """Their future living room: deep plum stripes with tiny gold moths."""
+    ys, xs = np.mgrid[0:N, 0:N] / N
+    stripe = (np.sin(xs * 16 * np.pi) > 0.6)
+    alb = np.zeros((N, N, 3)) + np.array([0.26, 0.12, 0.24])
+    alb[stripe] = [0.3, 0.15, 0.28]
+    fx, fy = (xs * 4) % 1 - 0.5, (ys * 4 + 0.5 * (np.floor(xs * 4) % 2)) % 1 - 0.5
+    wing = ((np.abs(fx) * 1.3 + np.abs(fy + 0.05 * np.sign(fx)) * 2.2) < 0.12) & (np.abs(fx) > 0.012)
+    alb[wing] = [0.78, 0.62, 0.32]
+    alb *= 0.9 + fbm(N, 16, 2, 620)[..., None] * 0.1
+    return np.clip(alb, 0, 1), wing * 0.3, 1.0
+
+
+TEXTURES.update({k[2:]: v for k, v in list(globals().items()) if k.startswith('t_blueprint_') and callable(v)})

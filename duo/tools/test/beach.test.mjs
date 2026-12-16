@@ -39,25 +39,36 @@ const r = await page.evaluate(() => {
   };
   const kill = (id) => { // Nico bonks an enemy (teleports next to it on its patrol)
     B.as('nico');
-    const e = en(id);
-    B.tp([e.pos.x, e.pos.y + 0.05, e.pos.z + 1.1]); yaw(S); B.sim(1 / 120);
-    const ep = en(id).pos; B.tp([ep.x, ep.y + 0.05, ep.z + 1.1]); yaw(S);
+    const ep = en(id).pos; B.tp([ep.x, ep.y + 0.05, ep.z + 1.6]); yaw(S);
     B.sim(0.35, { press: ['ability'] });
     return B.flag('en:' + id);
   };
-  const deaths = { n: 0 };
+  const deaths = { n: 0, list: [] };
+  // walk to the rim of the rock we stand on (towards the next one), then jump across
+  const rockHop = (from, rc, to, o = {}) => {
+    const dx = to[0] - from[0], dz = to[2] - from[2], l = Math.hypot(dx, dz);
+    B.walk([from[0] + dx / l * (rc - 0.45), from[1], from[2] + dz / l * (rc - 0.45)], { maxSec: 3, down: o.down });
+    return jump(to, o);
+  };
+  const stomp = (id) => {
+    const e = en(id); B.as('nico'); B.tp([e.pos.x, e.pos.y + 3.0, e.pos.z]);
+    for (let i = 0; i < 90 && !B.flag('en:' + id); i++) { const q = en(id).pos; g.local.pos.x = q.x; g.local.pos.z = q.z; B.sim(1 / 60); }
+    return B.flag('en:' + id);
+  };
+  const sec = (name) => { out['§' + name] = deaths.n; };
   const P = g.players;
-  for (const p of Object.values(P)) { const o = p.respawn.bind(p); p.respawn = () => { deaths.n++; deaths.last = p.who + '@' + p.pos.toArray().map((v) => v.toFixed(1)); o(); }; }
+  for (const p of Object.values(P)) { const o = p.respawn.bind(p); p.respawn = () => { deaths.n++; deaths.list.push(p.who + '@' + p.pos.toArray().map((v) => v.toFixed(1))); o(); }; }
 
   // ---------------- A1
   B.as('nico'); B.tp([-25, 0, -2.85]); yaw(S); B.bonk(); out.bucket = B.flag('brk:bucket');
   B.walk([-25, 0, -6]); B.sim(0.2); out.photo1 = B.flag('col:photo1');
-  B.tp([15, 5.2, -19.6]); B.sim(0.5); out.nicoRampTop = B.pos();
-  B.as('eileen'); B.tp([15, out.nicoRampTop[1] + 1.85, -19.6]); B.sim(0.4); out.eileenOnHead = g.local.body.ground?.tag;
-  out.eileenLid = jump([15, 8.7, -21.6], { doubleAt: 0.45 });
+  B.tp([17.6, 5.2, -19.6]); B.sim(0.5); out.nicoRampTop = B.pos();
+  B.as('eileen'); B.tp([17.6, out.nicoRampTop[1] + 1.85, -19.6]); B.sim(0.4); out.eileenOnHead = g.local.body.ground?.tag;
+  out.eileenLid = jump([17.6, 8.7, -21.6], { doubleAt: 0.45 });
   B.walk([15, 8.7, -20.5]); out.latchPrompt = B.use(); B.sim(1.5); out.lid = B.flag('door:lid');
-  B.as('nico'); out.nicoHandle = jump([21.5, 6.2, -19.45]); out.nicoRim = jump([21.5, 8.0, -20.45]);
+  B.as('nico'); out.nicoHandle = jump([20.2, 6.2, -19.45]); out.nicoRim = jump([21.5, 8.0, -20.45]);
   B.walk([21, 1.6, -22.8]); B.sim(0.8); out.nicoInCooler = B.pos();
+  sec('A2');
   // ---------------- A2 Sokoban
   const iceA = L.crates[0], iceB = L.crates[1];
   B.tp([12.4, 1.6, -21.55]); yaw(S); B.bonk(); B.sim(0.4);
@@ -75,23 +86,26 @@ const r = await page.evaluate(() => {
   };
   out.nicoOut = climbOut();
   B.as('eileen'); B.tp([12.4, 1.6, -24.6]); out.eileenOut = climbOut();
+  sec('A3');
   // ---------------- A3 tide pools
-  out.crab0 = kill('crab0'); out.crab1 = kill('crab1'); out.crab2 = kill('crab2');
-  const toR4 = () => { B.tp([22, 0, -44.3]); jump([22, 0.7, -49]); jump([16, 1.1, -53.5]); jump([12, 1.2, -56.5]); B.walk([6, 1.4, -63.5]); jump([-1, 1.2, -69.5], { doubleAt: 0.35 }); return B.pos(); };
+  out.crab0 = kill('crab0'); out.crab1 = stomp('crab1'); out.crab2 = stomp('crab2');
+  const R = { R1: [22, 0.7, -49, 2.35], R2: [16, 1.1, -53.5, 2.0], R2b: [12, 1.2, -56.5, 1.5], P1: [7, 1.4, -62, 5.0], R4: [-1, 1.2, -69.5, 1.9], H1: [1, 0.9, -75.5, 1.35], H2: [4.5, 0.9, -80.5, 1.35], R5: [8.5, 1.4, -87.0, 2.5] };
+  const toR4 = () => { B.tp([22, 0, -43.8]); jump(R.R1); rockHop(R.R1, R.R1[3], R.R2); rockHop(R.R2, R.R2[3], R.R2b); rockHop(R.R2b, R.R2b[3], R.P1); rockHop(R.P1, R.P1[3], R.R4); return B.pos(); };
   B.as('eileen'); out.eileenR4 = toR4();
   const notice = ['ability'];
   B.sim(0.6, { down: notice });
   out.stonesSolid = L.hiddens.filter((h) => h.id.startsWith('stone')).map((h) => h.box.solid);
-  jump([1, 0.9, -75.5], { down: notice }); jump([4.5, 0.9, -80.5], { down: notice }); out.eileenR5 = jump([8.5, 1.4, -85.4], { down: notice });
+  rockHop(R.R4, R.R4[3], R.H1, { down: notice }); rockHop(R.H1, R.H1[3], R.H2, { down: notice }); out.eileenR5 = rockHop(R.H2, R.H2[3], R.R5, { down: notice });
   B.as('nico'); out.nicoR4 = toR4();
   for (const h of L.hiddens) if (h.id.startsWith('stone')) h.always = true; // Eileen keeps noticing behind him
-  jump([1, 0.9, -75.5]); jump([4.5, 0.9, -80.5]); out.nicoR5 = jump([8.5, 1.4, -85.4]);
+  rockHop(R.R4, R.R4[3], R.H1); rockHop(R.H1, R.H1[3], R.H2); out.nicoR5 = rockHop(R.H2, R.H2[3], R.R5);
   for (const h of L.hiddens) if (h.id.startsWith('stone')) h.always = false;
   // starfish trampoline -> the shelf (both)
   for (const w of ['nico', 'eileen']) {
-    B.as(w); B.tp([8.5, 1.5, -84.6]); B.sim(0.2);
-    B.walk([8.5, 1.4, -86.0], { maxSec: 1.5 }); out['bounceY_' + w] = B.pos()[1];
-    B.face([8.5, 0, -95]); B.sim(1.6, { move: { x: 0, y: 1 }, press: [], down: ['jump'] }); B.sim(0.5);
+    B.as(w); B.tp([8.5, 1.5, -85.6]); B.sim(0.2);
+    B.face([8.5, 0, -95]); let my = 0;
+    for (let t = 0; t < 2.2; t += 1 / 60) { B.sim(1 / 60, { move: { x: 0, y: 1 }, down: ['jump'], press: Math.abs(t - 0.75) < 0.01 ? ['jump'] : [] }); my = Math.max(my, g.local.pos.y); }
+    out['bounceY_' + w] = +my.toFixed(2); B.sim(0.5);
     out['shelf_' + w] = B.pos();
   }
   // photo #2 on the sea stack: hidden plank + boost
@@ -100,29 +114,32 @@ const r = await page.evaluate(() => {
   B.as('nico'); B.tp([22.4, 1.7, -63.2]); B.sim(0.4);
   B.as('eileen'); B.tp([22.4, 1.7 + 1.85, -63.2]); B.sim(0.4); jump([26.5, 7.0, -66], { doubleAt: 0.45 }); out.stack = B.pos();
   B.walk([26.5, 7.0, -66]); B.sim(0.3); out.photo2 = B.flag('col:photo2');
+  sec('A4');
   // ---------------- A4 sandcastle
   B.as('nico'); B.tp([14, 5.6, -96]); B.walk([14, 0, -110], { maxSec: 6 }); out.downRamp = B.pos();
-  B.tp(M('plate_L')); B.as('eileen'); B.tp(M('plate_R')); B.sim(0.5); out.drawbridge = B.flag('door:bridge'); B.sim(2.5);
+  B.as('eileen'); B.tp([14, 0, -110]); B.as('nico');
+  B.tp(M('mk_plate_L')); B.as('eileen'); B.tp(M('mk_plate_R')); B.sim(0.5); out.drawbridge = B.flag('door:bridge'); B.sim(2.5);
   B.walk([16, 0.3, -114], { maxSec: 8 }); B.walk([16, 0, -127]); out.eileenCourt = B.pos();
   B.tp([26.5, 0, -138]); B.sim(0.8, { down: notice }); out.snailsSeen = L.hiddens.filter((h) => h.id.startsWith('snail')).map((h) => +h.reveal.toFixed(2));
   out.lockCode = L.locks.find((l) => l.id === 'keep').code;
   L.setFlag('code:keep'); B.sim(2); out.keepOpen = B.flag('door:keep');
-  B.as('nico'); B.walk([16, 0.3, -114], { maxSec: 8 }); B.walk([16, 0, -130]); B.walk([16, 0, -135.6]); out.nicoInKeep = B.pos();
-  const stairsA = [[19.8, 0, -135.6], [20, 0, -141.6], [18.85, 0, -142]];
+  B.as('nico'); B.tp([16, 0, -112]); B.walk([16, 0.3, -114], { maxSec: 8 }); B.walk([16, 0, -130]); B.walk([16, 0, -135.6]); out.nicoInKeep = B.pos();
+  const stairsA = [[18.4, 0, -134.4], [20, 0, -134.6], [20, 0, -141.6], [18.85, 0, -142]];
   for (const p of stairsA) B.walk(p, { maxSec: 6 });
   out.atPile = B.pos(); yaw(N); B.bonk(); out.pile = B.flag('brk:sandpile');
   for (const p of [[12.2, 0, -142], [12, 0, -134.2], [19.6, 0, -134.0], [18, 0, -138]]) B.walk(p, { maxSec: 8 });
   out.keepRoof = B.pos();
   B.walk([16, 14, -142.4]); out.kite = B.use(); B.sim(7); out.afterKite = B.pos();
+  sec('A5');
   // ---------------- A5 ice cream stand
   for (const id of ['ant1', 'ant2', 'ant3']) L.setFlag('en:' + id);
-  B.tp([11.2, 11, -188.2]); B.sim(0.3);
+  B.as('nico'); B.tp([11.2, 11, -188.2]); B.sim(0.3);
   out.wellHop = hop([[13.9, 0, -188.2], [16.6, 0, -189.8], [18.8, 0, -187.9], [21.2, 0, -188.2]], 8);
-  B.walk([22.5, 11, -191.5]); B.walk([22.5, 9.4, -193.6], { maxSec: 3 }); out.onFreezer = B.pos();
+  B.tp([21.5, 11, -191.6]); B.walk([21.5, 9.4, -193.6], { maxSec: 3 }); out.onFreezer = B.pos();
   B.tp([30.9, 9.4, -194.0]); yaw(S); B.bonk(); out.debris = B.flag('brk:debris');
   B.as('eileen'); B.tp([25, 9.4, -197.5]); B.sim(0.8, { down: notice }); out.numsSeen = L.hiddens.filter((h) => h.id.startsWith('num')).map((h) => +h.reveal.toFixed(2));
   B.as('nico');
-  for (const t of ['vanilla', 'cherry', 'lemon', 'pistachio']) { B.tp(M('tub_' + t)); B.sim(0.3); B.tp([M('tub_' + t)[0], 9.4, -193.5]); B.sim(1.2); }
+  for (const t of ['vanilla', 'cherry', 'lemon', 'pistachio']) { B.tp(M('mk_tub_' + t)); B.sim(0.3); B.tp([M('mk_tub_' + t)[0], 9.4, -193.5]); B.sim(1.2); }
   out.trio = B.flag('trio'); B.sim(5); out.staffDoor = B.flag('door:staff');
   // photo #3: Eileen boosts off Nico onto the high scoop, bounces up to the shelf
   B.tp([25.5, 9.4, -197.6]); B.sim(0.3);
@@ -130,9 +147,10 @@ const r = await page.evaluate(() => {
   B.face([25.5, 0, -199.3]); B.sim(1 / 60, { press: ['jump'], move: { x: 0, y: 1 } });
   for (let t = 0; t < 3; t += 1 / 60) { const p = t < 0.9 ? [25.5, 0, -199.3] : [27.5, 0, -205]; B.face(p); B.sim(1 / 60, { move: { x: 0, y: Math.hypot(p[0] - g.local.pos.x, p[2] - g.local.pos.z) > 0.3 ? 1 : 0 }, down: ['jump'], press: Math.abs(t - 1.45) < 0.01 ? ['jump'] : [] }); }
   B.sim(0.5); out.shelf3 = B.pos(); B.walk([28.5, 18, -205], { maxSec: 2 }); out.photo3 = B.flag('col:photo3');
+  sec('A6');
   // ---------------- A6 pier
-  for (const w of ['nico', 'eileen']) { B.as(w); B.tp([17, 0, -203.5]); B.walk([17, 0, -208], { maxSec: 4 }); B.walk([17, 3, -219.5], { maxSec: 6 }); out['pier_' + w] = B.pos(); }
-  B.as('nico'); jump([17, 3, -224.6]); B.walk([19.3, 3, -228]); B.walk([19.3, 3, -233]); out.pastHoles = B.pos();
+  for (const w of ['nico', 'eileen']) { B.as(w); B.tp([17, 0, -202.5]); B.walk([17, 0, -208], { maxSec: 4 }); B.walk([17, 3, -219.5], { maxSec: 6 }); out['pier_' + w] = B.pos(); }
+  B.as('nico'); B.tp([17, 3, -219.5]); B.walk([17, 3, -220.7]); jump([17, 3, -224.3]); B.walk([19.3, 3, -228]); B.walk([19.3, 3, -233]); out.pastHoles = B.pos();
   out.gull1 = kill('gull1'); B.tp([17, 3, -233]);
   const hooks = L.pendulums;
   for (const [i, z] of [[0, -240], [1, -246], [2, -252]]) {
@@ -142,9 +160,9 @@ const r = await page.evaluate(() => {
   }
   out.pastHooks = B.pos(); out.deathsHooks = deaths.n;
   // timed gangway: Eileen holds lid A, Nico crosses; Nico holds lid B, Eileen crosses
-  B.as('eileen'); B.tp(M('btnA')); B.sim(0.2); out.btnA = L.active('btnA');
+  B.as('eileen'); B.tp(M('mk_btnA')); B.sim(0.2); out.btnA = L.active('btnA');
   B.as('nico'); B.tp([17, 3, -258.5]); B.sim(0.4); B.walk([17, 3, -270], { maxSec: 3 }); out.nicoAcross = B.pos();
-  B.walk(M('btnB'), { maxSec: 6 }); B.sim(0.2); out.btnB = L.active('btnB');
+  L.setFlag('en:gull2'); B.walk(M('mk_btnB'), { maxSec: 6 }); B.sim(0.2); out.btnB = L.active('btnB');
   B.as('eileen'); B.tp([17, 3, -258.5]); B.sim(0.2); B.walk([17, 3, -270], { maxSec: 3 }); out.eileenAcross = B.pos();
   out.gull2 = kill('gull2');
   // up the bait crates to the shed roof, fishing line down to the jetty (both)
@@ -155,6 +173,7 @@ const r = await page.evaluate(() => {
     out['zip_' + w] = B.use(); B.sim(5); out['jetty_' + w] = B.pos();
   }
   // the boat
+  for (const w of ['nico', 'eileen']) { B.as(w); B.tp([16 + (w === 'nico' ? -1 : 1), 0.8, -316]); }
   const boat = L.movers[0];
   for (let i = 0; i < 2400; i++) { if (boat.box.cz > -324.8 && boat.box.cz < -324.2) break; B.sim(1 / 60); }
   for (const w of ['nico', 'eileen']) { B.as(w); B.walk([16 + (w === 'nico' ? -0.6 : 0.6), 1, -322.6], { maxSec: 2 }); }
@@ -162,7 +181,9 @@ const r = await page.evaluate(() => {
   for (let i = 0; i < 1800; i++) { if (boat.box.cz < -340.2) break; B.sim(1 / 60); }
   out.boatEnd = [B.pos(), P.eileen.pos.toArray().map((v) => +v.toFixed(2))];
   for (const w of ['nico', 'eileen']) { B.as(w); B.walk([16 + (w === 'nico' ? -0.6 : 0.6), 0.8, -347.5], { maxSec: 3 }); out['dock_' + w] = B.pos(); }
+  sec('A7');
   // ---------------- A7 lighthouse
+  for (const w of ['nico', 'eileen']) { B.as(w); B.tp([16 + (w === 'nico' ? -1 : 1), 0.8, -348]); }
   out.crab4 = kill('crab4');
   B.tp([27, 0.8, -355.6]); B.sim(0.2); out.bottlePrompt = B.use(); B.sim(0.2); out.carry = g.local.carrying?.id;
   const climb = () => {
@@ -172,7 +193,7 @@ const r = await page.evaluate(() => {
     for (const s of steps) B.walk(s.pos.toArray(), { maxSec: 3, tol: 0.5 });
     B.sim(0.3); return B.pos();
   };
-  out.nicoLanding = climb();
+  B.as('nico'); B.tp([16, 0.8, -348]); out.nicoLanding = climb();
   const vmin = M('vent_min'), vmax = M('vent_max'), vcx = (vmin[0] + vmax[0]) / 2, vcz = (vmin[2] + vmax[2]) / 2;
   B.tp([vmax[0] + 1.15, 17, vcz]); yaw(N); B.sim(0.2); B.bonk(); out.grate = B.flag('brk:grate');
   B.as('eileen'); B.tp(M('cp_island')); out.eileenLanding = climb();
@@ -190,7 +211,7 @@ const r = await page.evaluate(() => {
   }
   B.as('nico'); out.placePrompt = B.use(); B.sim(0.5); out.placed = B.flag('sock:cradle');
   B.sim(0.5); out.qte = g.qte.active;
-  out.deaths = deaths;
+  out.deaths = { n: deaths.n, last: deaths.list.slice(-12) };
   return out;
 });
 console.log(JSON.stringify(r, null, 1));

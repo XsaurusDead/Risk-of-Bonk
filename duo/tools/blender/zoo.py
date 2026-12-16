@@ -1986,7 +1986,7 @@ SHOTS = {
 if __name__ == '__main__':
     build()
     if not FAST:
-        K.finish('zoo')
+        K.finish('zoo', ao_edge=5.0, ao_distance=4.0)
     if not os.environ.get('NORENDER'):
         refs = []
         for a in REFS:

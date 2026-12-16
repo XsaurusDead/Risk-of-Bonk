@@ -978,7 +978,7 @@ for i, (x, z, r, t) in enumerate([(-16, -43, 6.5, 12), (-15.5, -54, 7.5, 15), (-
         scatter_on(T_tuft, 3, (x - 3, x + 3), (z - 3, z + 3), t, 120 + i, s=(1.2, 2.0))
 # rocks: the stepping path (top heights in metres above the sand)
 ROCKS = [('R1', 22, -49, 2.8, 0.7), ('R2', 16, -53.5, 2.4, 1.1), ('R2b', 12, -56.5, 1.8, 1.2), ('P1', 7, -62, 6.0, 1.4),
-         ('R4', -1, -69.5, 2.3, 1.2), ('R5', 8.5, -86, 3.0, 1.4), ('SL', 22, -62.5, 2.0, 1.6), ('ST', 26.5, -66, 3.0, 7.0)]
+         ('R4', -1, -69.5, 2.3, 1.2), ('R5', 8.5, -87.0, 3.0, 1.4), ('SL', 22, -62.5, 2.0, 1.6), ('ST', 26.5, -66, 3.0, 7.0)]
 for i, (nm, x, z, r, t) in enumerate(ROCKS):
     rock(x, z, r, t, 200 + i, m=ROCKW if nm in ('R1', 'R5', 'SL') else ROCK)
     K.marker('rock_' + nm, (x, t, z))
@@ -1002,15 +1002,16 @@ for nm, (x, z) in (('hid_stone1', (1.0, -75.5)), ('hid_stone2', (4.5, -80.5))):
     o.name = nm
     o['dyn'] = 1
     K._statics.remove(o)
-    K.marker(nm, (x, 0.9, z))
+    K.marker('mk_' + nm, (x, 0.9, z))
 # a hidden driftwood plank from P1 to the sea-stack ledge (photo #2 waits on top of the stack)
 pl = K.join([K.box((8.4, 0.35, 1.4), (16.25, 1.42, -62.5), MAT['drift'], bevel=0.12, col=None)] +
             [K.cyl(0.08, 1.5, (13 + i * 2.2, 1.6, -62.5), MAT['blackm'], seg=6, axis='z', col=None) for i in range(4)], dyn='hid_plank')
 K.marker('photo2', (26.5, 7.6, -66.0))
 cpy(T_gull, (25.5, 7.0, -67.6), yaw=2.2, s=1.0)
 # the starfish trampoline on R5
-sf = cpy(T_star, (8.5, 1.4, -86.0), yaw=0.4, s=2.1)
-K.col_cyl((8.5, 1.4, -86.0), 1.5, 0.42, bounce=16)
+sf = cpy(T_star, (8.5, 1.4, -88.2), yaw=0.4, s=2.1)
+K.col_cyl((8.5, 1.4, -88.2), 1.5, 0.42, bounce=17)
+K.marker('starfish', (8.5, 1.82, -88.2))
 # the shelf: a long rock wall rising out of the water, a dune slope on the far side
 K.slab((-12, -3.2, -100), (32, 5.6, -91.5), ROCK, bevel=0.6)
 for i in range(11):
@@ -1110,7 +1111,7 @@ for nm, x in (('plate_L', 5.0), ('plate_R', 27.0)):
     top.location = K.B((x, 0.15, -109.0 + 0.6))
     top.name = nm
     top['dyn'] = 1
-    K.marker(nm, (x, 0.15, -109.0))
+    K.marker('mk_' + nm, (x, 0.15, -109.0))
 sticks = []
 for i in range(5):
     x = 14.0 + i * 1.0
@@ -1289,8 +1290,8 @@ for (a, b) in ((1.0, 12.0), (20.0, 33.0)):
 K.slab((11.8, 10.2, -186.5), (12.2, CT, -186.0), MAT['chrome'], bevel=0.03, col=None)
 K.slab((19.8, 10.2, -186.5), (20.2, CT, -186.0), MAT['chrome'], bevel=0.03, col=None)
 # painted front: a giant cone with three scoops, and the name
-cone_front = K.extrude([(-1.6, 0), (1.6, 0), (0, -4.2)], 0, 0.15, MAT['waffle'], bevel=0.05, col=None)
-tf(cone_front, (25.5, 8.2, -185.9), pitch=PI / 2)
+cone_front = lathe2([(0.0, 0.0), (1.6, 4.2), (1.7, 4.4), (0.0, 4.4)], (0, 0, 0), MAT['waffle'], seg=20)
+tf(cone_front, (25.5, 3.9, -185.95), s=(1.0, 1.0, 0.12))
 for i, (m, dx, dy) in enumerate(((MAT['pist'], -0.9, 8.6), (MAT['straw'], 0.9, 8.6), (MAT['cherry'], 0.0, 9.6))):
     K.cyl(1.25, 0.2, (25.5 + dx, dy, -185.85), m, seg=20, axis='z', col=None)
 text("LUNA'S", (7.0, 7.6, -185.86), 1.5, MAT['purple'], depth=0.1)
@@ -1347,7 +1348,7 @@ for nm, _, x in TUBS:
     top.name = 'tub_' + nm
     top['dyn'] = 1
     K._statics.remove(top)
-    K.marker('tub_' + nm, (x, FZ, -196.0))
+    K.marker('mk_tub_' + nm, (x, FZ, -196.0))
     text(nm.upper(), (x, FZ + 0.06, -194.3), 0.26, MAT['eye'], depth=0.02, upright=False)
 # waffle debris piled on the pistachio tub (Nico)
 deb = []
@@ -1375,7 +1376,7 @@ K.col_box((23.0, 0, -206.0), (31.5, 7.0, -203.9))
 sd = K.join([K.box((0.95, 5.6, 0.3), (15.55 + i * 0.97, 2.8, -206.25), MAT['sign'], bevel=0.06, segments=1, col=None) for i in range(4)] +
             [K.box((3.6, 0.9, 0.08), (17.0, 3.6, -206.06), WHITE, bevel=0.02, segments=1, col=None)], dyn='staff_door')
 text('STAFF ONLY', (17.0, 3.6, -206.0), 0.42, MAT['red'], depth=0.03)
-K.marker('staff_door', (17.0, 0, -206.3))
+K.marker('mk_staff_door', (17.0, 0, -206.3))
 text('THE TRIO KNOWS THE WAY', (17.0, 6.6, -205.95), 0.5, MAT['purple'], depth=0.03)
 # the menu board (chalkboard) above the right freezer, with today's trio
 K.slab((19.0, 11.6, -206.0), (31.6, 17.0, -205.7), MAT['sign'], bevel=0.12)
@@ -1405,9 +1406,9 @@ def cone_tower(x, y, z, h, m, name, bounce):
     K.col_cyl((x, y, z), 0.45, h)
     K.col_cyl((x, y + h, z), 1.0, 1.4, bounce=bounce)
     K.marker('scoop_' + name, (x, y + h + 1.4, z))
-cone_tower(13.9, 6.0, -188.2, 5.0, MAT['straw'], 'w1', 11)
-cone_tower(16.6, 6.0, -189.8, 5.0, MAT['lemon'], 'w2', 11)
-cone_tower(18.8, 6.0, -187.9, 5.0, MAT['pist'], 'w3', 11)
+cone_tower(13.9, 6.0, -188.2, 4.2, MAT['straw'], 'w1', 12)
+cone_tower(16.6, 6.0, -189.8, 4.2, MAT['lemon'], 'w2', 12)
+cone_tower(18.8, 6.0, -187.9, 4.2, MAT['pist'], 'w3', 12)
 cone_tower(25.5, FZ, -199.3, 3.2, MAT['cherry'], 'high', 15)
 # counter clutter: napkin dispenser, spoon cup, sprinkles shaker, register, tip jar (breakable), the stranded kite
 K.slab((2.2, CT, -191.6), (4.8, CT + 2.4, -189.8), MAT['chrome'], bevel=0.2)
@@ -1557,7 +1558,7 @@ for i, z in enumerate((-240.0, -246.0, -252.0)):
     parts.append(K.sphere(0.16, (pivot[0], pivot[1] - L + 0.7, pivot[2]), MAT['red'], seg=8))
     h = K.join(parts, dyn='hook%d' % (i + 1))
     K.origin_to(h, pivot)
-    K.marker('hook%d' % (i + 1), pivot)
+    K.marker('pivot%d' % (i + 1), pivot)
 # the gangway gap: a raised plank bridge (dyn), its gantry, and two bait-lid buttons far away on either side
 GZ0, GZ1 = -260.0, -268.0
 gw = [cpy(plank_t, (17.0, DY - 0.13, GZ0 - 0.48 - i * 0.96)) for i in range(8)]
@@ -1581,7 +1582,7 @@ for nm, (x, z) in (('btnA', (14.6, -235.6)), ('btnB', (19.6, -293.0))):
     b.location = K.B((x, DY, z))
     b.name = nm
     b['dyn'] = 1
-    K.marker(nm, (x, DY, z))
+    K.marker('mk_' + nm, (x, DY, z))
     text('HOLD THE BRIDGE', (x, DY + 0.02, z + 1.3), 0.25, WHITE, depth=0.02, upright=False, yaw=PI if nm == 'btnB' else 0.0)
 # end platform: the bait shed and crates up to its roof, the big rod whose line is the zipline
 K.slab((8.6, DY, -299.2), (14.6, DY + 6.0, -290.8), MAT['paintw'], bevel=0.12)
@@ -1679,7 +1680,7 @@ bot = K.join([lathe2([(0.0, 0.0), (0.62, 0.0), (0.7, 0.12), (0.7, 1.7), (0.5, 2.
               tube([(0.0, 2.3, 0.0), (0.25, 1.9, 0.1), (0.1, 1.6, 0.3)], 0.03, MAT['red'], seg=4)], dyn='bottle')
 K.origin_bottom(bot)
 bot.location = K.B((27.0, JY, -357.0))
-K.marker('bottle', (27.0, JY, -357.0))
+K.marker('mk_bottle', (27.0, JY, -357.0))
 checkpoint('island', (16.0, JY, -348.0), (-2.6, 0, 0))
 # the tower: banded black / white, door at the front (+z), little windows up the spiral
 DOOR_A = PI / 2

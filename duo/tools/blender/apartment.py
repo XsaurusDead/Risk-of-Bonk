@@ -80,12 +80,12 @@ PARQ_D = M('parquet_dark', 0x6a4632, tex='apartment_parquet', tile=7, rough=0.5,
 CHECK = M('checker', 0xe8e4dc, tex='checker', tile=10, rough=0.3, clearcoat=0.3)
 HEX = M('hex', 0x2a2c30, tex='apartment_hex', tile=6, rough=0.35, clearcoat=0.3)
 CORE = M('wallcore', 0xd8d0c4, tex='plaster', tile=8, rough=0.9)
-W_HALL = M('w_hall', 0x5a3550, tex='damask', tile=9, rough=0.8)
+W_HALL = M('w_hall', 0x40243a, tex='damask', tile=9, rough=0.8)
 W_LIV = M('w_living', 0x3c3846, tex='plaster', tile=8, rough=0.9)
 W_KIT = M('w_kitchen', 0x56665a, tex='plaster', tile=8, rough=0.9)
 SUBWAY = M('subway', 0xf0ece4, tex='apartment_subway', tile=5, rough=0.15, clearcoat=0.6)
 W_BATH = M('w_bath', 0x24403e, tex='apartment_subway', tile=5, rough=0.2, clearcoat=0.5)
-W_BED = M('w_bed', 0x3e1c2c, tex='damask', tile=9, rough=0.8)
+W_BED = M('w_bed', 0x30141f, tex='damask', tile=9, rough=0.8)
 CEIL = M('ceiling', 0xe6e0d8, tex='plaster', tile=10, rough=0.95)
 TRIM = M('trim', 0xe8e2d6, tex='wood_grain', tile=3, rough=0.5)
 CARD = M('cardboard', 0xc39a68, tex='cardboard', tile=3, rough=0.85)
@@ -120,7 +120,7 @@ P_VINYL = M('vinyl', 0xffffff, tex='apartment_vinyl', tile=8, rough=0.5, normal=
 APPL = M('black_gloss', 0x1c1c22, rough=0.18, clearcoat=0.9)
 WHITE = M('porcelain', 0xf4f2ee, rough=0.12, clearcoat=0.8)
 COUNTER = M('counter', 0x2c2b30, tex='marble', tile=6, rough=0.2, clearcoat=0.6)
-CAB = M('cabinet', 0x2e4038, tex='wood_grain', tile=4, rough=0.55)
+CAB = M('cabinet', 0x2e4038, tex='plaster', tile=4, rough=0.5, clearcoat=0.2)
 WATER = M('water', 0x6a9ab8, tex='water', tile=4, rough=0.05, alpha=0.72)
 YELLOW = M('rubber_yellow', 0xf6c419, rough=0.35, clearcoat=0.6)
 ORANGE = M('orange', 0xf07a1a, rough=0.4)
@@ -699,7 +699,7 @@ GRID = [
 
 def hallway():
     # --- front door (east wall), closed behind them
-    door = M('front_door', 0x161418, tex='wood_grain', tile=4, rough=0.4, clearcoat=0.5)
+    door = M('front_door', 0x1a181e, tex='plaster', tile=6, rough=0.45, clearcoat=0.4)
     slab((44.4, 0, 28.2), (45.0, 21, 36.8), door, bevel=0.15)
     for (z0, z1, y0, y1) in ((29.2, 35.8, 12, 19.6), (29.2, 35.8, 1.6, 10.6)):
         slab((44.25, y0, z0), (44.45, y1, z1), door, bevel=0.2)
@@ -717,8 +717,8 @@ def hallway():
     # doormat "HOME SWEET BOX"
     mat_m = M('doormat', 0x5a4a38, tex='carpet', tile=1, rough=1.0)
     slab((33.5, 0, 28.5), (42.5, 0.2, 37.5), mat_m, bevel=0.08)
-    label('HOME', (38, 0.22, 34.4), 1.5, INK, yaw=-PI / 2, upright=False, depth=0.04)
-    label('SWEET BOX', (38, 0.22, 31.6), 1.0, INK, yaw=-PI / 2, upright=False, depth=0.04)
+    label('HOME SWEET', (36.8, 0.22, 33.0), 1.05, INK, yaw=-PI / 2, upright=False, depth=0.04)
+    label('BOX', (39.2, 0.22, 33.0), 1.7, INK, yaw=-PI / 2, upright=False, depth=0.04)
     K.marker('spawn_nico', (38.5, 0.25, 34.2), -PI / 2)
     K.marker('spawn_eileen', (38.5, 0.25, 30.8), -PI / 2)
     K.marker('cp_start', (36, 0.25, 32.5))
@@ -817,7 +817,7 @@ def hallway():
             elif ch == 'C':
                 n = 'CRATE_' + 'abc'[sum(1 for rr_ in GRID[:r] for ch2 in rr_ if ch2 == 'C') + row[:c].count('C')]
                 mbox((2.44, 2.44, 2.44), (cx_(c), 5.0, cz_(r)), word={'CRATE_a': 'BOOKS', 'CRATE_b': 'KITCHEN', 'CRATE_c': 'MUGS'}[n], dyn=n, sides=('+z', '-x'), arrows=True)
-                K.marker(n, (cx_(c), 5.0, cz_(r)))
+                K.marker('crate_' + n[-1], (cx_(c), 5.0, cz_(r)))
             elif ch == 'R':
                 # reset pad: a big round "UNDO" sticker with Klopsi's paw print
                 pad = []
@@ -956,32 +956,36 @@ def living():
     slab((x0 + 0.5, 6.0, 3.6), (x1 + 0.6, 6.5, 6.8), KNIT, bevel=0.2)
     slab((x1 + 0.3, 2.8, 3.6), (x1 + 0.7, 6.4, 6.8), KNIT, bevel=0.15)
     # legs: turned dark wood
-    for (lx, lz) in ((x0 + 0.8, z0 + 0.8), (x0 + 0.8, z1 - 0.8), (x1 - 0.7, z0 + 0.8), (x1 - 0.7, z1 - 0.8), (x1 - 0.7, -3)):
+    for (lx, lz) in ((x0 + 0.8, z0 + 0.8), (x0 + 0.8, z1 - 0.8), (x1 - 0.7, z0 + 0.8), (x1 - 0.7, z1 - 0.8)):
         K.lathe([(0.25, 0), (0.45, 0.2), (0.35, 0.8), (0.55, 1.2), (0.5, under)], (lx, 0, lz), WOOD_D, seg=12, col=None)
         K.col_box((lx - 0.4, 0, lz - 0.4), (lx + 0.4, under, lz + 0.4))
     # colliders: underside at 1.62 (tunnel), seat bounces, back and arms
     K.col_box((x0, under, z0 + 2.6), (x1, 3.0, z1 - 2.6))
-    K.col_box((x0 + 3.6, 3.0, z0 + 2.6), (x1, 4.6, z1 - 2.6), bounce=14)
+    K.col_box((x0 + 3.6, 3.0, z0 + 2.6), (x1, 4.6, z1 - 2.6), bounce=15)
     K.col_box((x0, under, z0 + 2.6), (x0 + 3.6, 9.0, z1 - 2.6))
     K.col_box((x0, under, z0), (x1, 6.0, z0 + 2.6))
     K.col_box((x0, under, z1 - 2.6), (x1, 6.0, z1))
     # under the sofa: dust, a lost guitar pick, crumbs — and the first dowel
-    K.marker('dowel1', (-46.5, 0, -3))
+    K.marker('dowel1', (-46.5, 0, -8))
     K.extrude([(0, 0.6), (0.5, 0.1), (0, -0.7), (-0.5, 0.1)], 0.0, 0.08, RED, bevel=0.02, col=None)
     o = bpy.context.object
     o.location = B((-44.0, 0, -8))
     K._apply(o)
     for k in range(12):
         K.sphere(0.12, (R.uniform(-49, -42), 0.08, R.uniform(-10, 4)), M('crumb', 0xc8a070, rough=1), seg=6, scale=(1, 0.6, 1))
-    # wall shelf above the sofa with photo 2 and little things
-    slab((-50, 12.3, -9), (-47.6, 12.7, 1), WOOD_D, col='box', bevel=0.08)
-    for zz in (-8, 0):
-        K.box((1.2, 0.8, 0.3), (-49.4, 11.9, zz), BLKM, bevel=0.05, col=None)
-    candle((-48.8, 12.7, -7.6), 1.2, 0.3)
-    K.sphere(0.6, (-48.9, 13.3, 0.0), SKIN, seg=12, scale=(1, 1.1, 1.2))   # skull ornament
-    for (ex, ez) in ((-0.3, 0.3), (-0.3, -0.3)):
-        K.sphere(0.16, (-48.9 + 0.55, 13.4, 0.0 + ez), INK, seg=8)
-    K.marker('photo2', (-48.8, 13.3, -4))
+    # window sill above the sofa: a black gift box with a purple ribbon hides photo 2; candles, a skull
+    gift = []
+    gift.append(K.box((1.3, 1.1, 1.6), (-49.3, 10.0 + 0.55, -6.0), INK, bevel=0.08, col=None))
+    gift.append(K.box((1.36, 1.16, 0.3), (-49.3, 10.0 + 0.55, -6.0), PURPLE, bevel=0.04, col=None))
+    gift.append(K.box((0.3, 1.16, 1.66), (-49.3, 10.0 + 0.55, -6.0), PURPLE, bevel=0.04, col=None))
+    gift.append(K.torus(0.3, 0.08, (-49.3, 11.25, -6.0), PURPLE, seg=12, seg2=4, axis='z'))
+    K.join(gift, dyn='BRK_gift')
+    K.marker('photo2', (-49.3, 10.5, -6.0))
+    candle((-49.3, 10.0, -9.6), 1.2, 0.3)
+    candle((-49.4, 10.0, 3.6), 0.9, 0.28)
+    K.sphere(0.55, (-49.3, 10.5, 1.0), SKIN, seg=12, scale=(1, 1.1, 1.2))
+    for ez in (-0.25, 0.25):
+        K.sphere(0.15, (-48.8, 10.6, 1.0 + ez), INK, seg=8)
     K.marker('dowel2', (-48.6, 9.0, 1.5))
     # framed posters on the window wall around the sofa
     frame_pic((-49.6, 15.5, -16.5), 4.5, 6.0, P_MOVIE, face='+x')
@@ -995,12 +999,12 @@ def living():
             K.cyl(0.42, 23.0, (-49.0, 0.2, zz), cur, seg=10, col=None, bevel=0)
     K.col_box((-50, 0, -14), (-48.4, 23, -10))
     # pouf + magazines (steps up to the seat)
-    K.lathe([(0, 0), (2.4, 0), (2.7, 0.8), (2.75, 1.9), (2.5, 2.6), (0, 2.65)], (-37.4, 0, -3), KNIT_B, seg=28, col=None)
-    K.col_cyl((-37.4, 0, -3), 2.5, 2.6)
+    K.lathe([(0, 0), (2.2, 0), (2.5, 0.8), (2.55, 1.9), (2.3, 2.6), (0, 2.65)], (-38.6, 0, -3), KNIT_B, seg=28, col=None)
+    K.col_cyl((-38.6, 0, -3), 2.4, 2.6)
     for i in range(4):
         slab((-34.2 - 1.6 + R.uniform(-0.2, 0.2), i * 0.3, -1.8 - 1.2), (-34.2 + 1.6, i * 0.3 + 0.28, -1.8 + 1.2), R.choice(book_mats()), bevel=0.04)
     K.col_box((-35.8, 0, -3.0), (-32.6, 1.2, -0.6))
-    K.marker('pouf', (-37.4, 2.6, -3))
+    K.marker('pouf', (-38.6, 2.6, -3))
 
     # --- rug + coffee table with the PARTS bag on it
     K.extrude(circle(12, 40, -26, -4), 0, 0.15, RUG, bevel=0.05, col=None)
@@ -1059,8 +1063,8 @@ def living():
     K.marker('allen', (-33.4, 5.0, -24.2))
     K.marker('robot_tv', (-31.5, 5.0, -24.2))
     # climbing route to the stand: two boxes
-    mbox((3.0, 2.0, 3.0), (-10.5, 0, -18.5), word='LIVING RM', col='box', sides=('+z',))
-    mbox((4.4, 4.0, 4.4), (-10.6, 0, -24.4), word='GAMES', col='box', sides=('+x', '+z'))
+    mbox((3.0, 2.0, 3.0), (-10.5, 0, -19.0), word='LIVING RM', col='box', sides=('+z',))
+    mbox((4.4, 4.0, 4.4), (-10.6, 0, -23.8), word='GAMES', col='box', sides=('+x', '+z'))
     # --- the step shelf (KLÖPSBØRG): tiers 1-2 built, 3-5 still flat-packed (dyn, rise when assembled)
     shm = M('shelf_white', 0xece6dc, tex='wood_grain', tile=3, rough=0.5)
     shb = M('shelf_black', 0x1e1c22, tex='wood_grain', tile=3, rough=0.45)
@@ -1185,10 +1189,10 @@ def kitchen():
     K.marker('robot_bar', (0, 9.0, -10))
 
     # --- north counter run: kettle, the hob (3 plates + 2 trivets), utensils, coffee machine
-    slab((3.0, 0.8, -28), (28.0, 8.6, -22.4), CAB, bevel=0.1)
-    slab((3.0, 8.6, -28), (28.0, 9.0, -21.8), COUNTER, bevel=0.06)
-    slab((3.0, 0, -28), (28.0, 0.8, -22.6), INK, bevel=0.02)
-    K.col_box((3.0, 0, -28), (28.0, 9.0, -21.8))
+    slab((3.0, 0.8, -28), (29.0, 8.6, -22.4), CAB, bevel=0.1)
+    slab((3.0, 8.6, -28), (29.0, 9.0, -21.8), COUNTER, bevel=0.06)
+    slab((3.0, 0, -28), (29.0, 0.8, -22.6), INK, bevel=0.02)
+    K.col_box((3.0, 0, -28), (29.0, 9.0, -21.8))
     for k in range(5):
         xx = 3.2 + k * 5
         slab((xx, 0.9, -22.45), (xx + 4.8, 8.3, -22.3), CAB, bevel=0.08)
@@ -1200,10 +1204,10 @@ def kitchen():
         slab((xx, 14.7, -24.65), (xx + 4.8, 21.3, -24.45), CAB, bevel=0.1)
         K.box((0.25, 1.6, 0.2), (xx + 4.2, 15.6, -24.35), BRASS, bevel=0.08, col=None)
     # kettle
-    K.lathe([(0, 0), (1.1, 0), (1.25, 0.3), (1.25, 1.6), (0.9, 2.2), (0.3, 2.4), (0, 2.4)], (5.8, 9.0, -25.5), APPL, seg=24, col=None)
-    K.tube([(5.0, 11.2, -25.5), (4.2, 11.6, -25.5), (4.0, 10.6, -25.5)], 0.14, CHROME)
-    K.tube([(6.9, 9.8, -25.5), (7.6, 10.6, -25.5), (8.0, 10.9, -25.5)], 0.18, APPL)
-    K.col_cyl((5.8, 9.0, -25.5), 1.25, 2.4)
+    K.lathe([(0, 0), (1.1, 0), (1.25, 0.3), (1.25, 1.6), (0.9, 2.2), (0.3, 2.4), (0, 2.4)], (5.8, 9.0, -26.6), APPL, seg=24, col=None)
+    K.tube([(5.0, 11.2, -26.6), (4.2, 11.6, -26.6), (4.0, 10.6, -26.6)], 0.14, CHROME)
+    K.tube([(6.9, 9.8, -26.6), (7.6, 10.6, -26.6), (8.0, 10.9, -26.6)], 0.18, APPL)
+    K.col_cyl((5.8, 9.0, -26.6), 1.25, 2.4)
     # the hob: black glass, three plates, two cork trivets between them
     slab((9.6, 8.95, -27.6), (20.9, 9.08, -22.4), APPL, bevel=0.05)
     plates = (11.25, 15.25, 19.25)
@@ -1330,8 +1334,8 @@ def kitchen():
     K.col_box((41.0, 9.0, -6.4), (45.0, 13.5, -6.0))
     K.col_box((41.0, 9.0, -0.9), (45.0, 13.5, 1.6))
     K.box((0.1, 3.6, 4.6), (44.5, 11.2, -3.45), M('mw_glow', 0xffe8b0, emit=0xffd890, emit_strength=1.5), bevel=0, col=None)
-    K.cyl(1.9, 0.12, (43.0, 9.4, -3.45), GLASS, seg=28, col=None)
-    K.col_cyl((43.0, 9.0, -3.45), 1.9, 0.52, spin=1.0)
+    K.cyl(1.9, 0.1, (43.0, 9.2, -3.45), GLASS, seg=28, col=None)
+    K.col_cyl((43.0, 9.0, -3.45), 1.9, 0.32, spin=1.0)
     K.marker('photo3', (43.0, 10.4, -3.45))
     # control panel
     K.box((0.1, 1.0, 1.6), (40.95, 12.4, 0.35), SCREEN, bevel=0, col=None)
@@ -1475,6 +1479,42 @@ def kitchen():
     bpy.ops.object.join()
 
 
+
+def tub_shell(outer, inner, y0, y1, yin, m_out, m_in):
+    """A hollow tub: outer wall + rim (m_out), inner wall + floor (m_in). outer/inner: rings [(x, z)] of equal length."""
+    n = len(outer)
+    bm = bmesh.new()
+    ob = [bm.verts.new(B((x, y0, z))) for (x, z) in outer]
+    ot = [bm.verts.new(B((x, y1, z))) for (x, z) in outer]
+    it = [bm.verts.new(B((x, y1, z))) for (x, z) in inner]
+    ib = [bm.verts.new(B((x, yin, z))) for (x, z) in inner]
+    inner_faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((ob[i], ob[j], ot[j], ot[i]))
+        bm.faces.new((ot[i], ot[j], it[j], it[i]))
+        inner_faces.append(bm.faces.new((it[i], it[j], ib[j], ib[i])))
+    inner_faces.append(bm.faces.new(ib))
+    bm.faces.new(list(reversed(ob)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in inner_faces:
+        f.material_index = 1
+    me = bpy.data.meshes.new(K._name('tub'))
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(me.name, me)
+    bpy.context.collection.objects.link(o)
+    o.data.materials.append(m_out)
+    o.data.materials.append(m_in)
+    K._bevel(o, 0.0, 1)
+    K._apply(o)
+    for p in o.data.polygons:
+        p.use_smooth = True
+    K.world_uv(o)
+    K._statics.append(o)
+    return o
+
+
 # ====================================================================== BATHROOM
 def bathroom():
     K.marker('cp_bath', (34.5, 0, -34.5))
@@ -1482,12 +1522,9 @@ def bathroom():
     slab((31.5, 0, -37.5), (37.5, 0.15, -32.5), M('bathmat', 0x3a3040, tex='carpet', tile=1, rough=1.0), bevel=0.1)
     # --- the clawfoot tub (black outside, white inside), water at 4.8 (kill)
     tx0, tx1, tz0, tz1 = 13.0, 34.0, -61.6, -53.4
-    out = rrect(tx1 - tx0, tz1 - tz0, 3.6, 6, (tx0 + tx1) / 2, (tz0 + tz1) / 2)
-    # outline is in (x, z) but rrect makes (x, y): map y->z (counter-clockwise seen from above means z flips)
-    out_xz = [(p[0], p[1]) for p in out]
-    K.extrude([(p, q) for (p, q) in reversed(out_xz)], 2.0, 3.3, M('tub_black', 0x141418, rough=0.15, clearcoat=1.0), bevel=0.3, col=None)
-    inner = rrect(tx1 - tx0 - 1.6, tz1 - tz0 - 1.6, 2.8, 6, (tx0 + tx1) / 2, (tz0 + tz1) / 2)
-    K.extrude([(p, q) for (p, q) in reversed(inner)], 2.2, 3.4, WHITE, bevel=0.2, col=None)
+    tub_shell(rrect(tx1 - tx0, tz1 - tz0, 3.6, 6, (tx0 + tx1) / 2, (tz0 + tz1) / 2),
+              rrect(tx1 - tx0 - 1.2, tz1 - tz0 - 1.2, 3.0, 6, (tx0 + tx1) / 2, (tz0 + tz1) / 2), 2.0, 5.5, 2.6,
+              M('tub_black', 0x141418, rough=0.15, clearcoat=1.0), WHITE)
     rim = [(p, 5.5, q) for (p, q) in rrect(tx1 - tx0 - 0.6, tz1 - tz0 - 0.6, 3.3, 6, (tx0 + tx1) / 2, (tz0 + tz1) / 2)]
     K.tube(rim + [rim[0]], 0.45, WHITE, seg=10)
     K.extrude([(p, q) for (p, q) in reversed(rrect(tx1 - tx0 - 1.3, tz1 - tz0 - 1.3, 3.0, 6, (tx0 + tx1) / 2, (tz0 + tz1) / 2))], 4.75, 0.05, WATER, bevel=0, col=None)
@@ -1616,9 +1653,9 @@ def bedroom():
     K.marker('cp_bedroom', (4.0, 0, -45.5))
     K.marker('cp_vent', (7.0, 9.0, -58.0))
     # --- dresser under the tunnel mouth (Eileen drops onto it)
-    slab((4.0, 0.6, -64.0), (10.0, 8.6, -52.0), WOOD_D, bevel=0.15)
-    slab((3.8, 8.6, -64.2), (10.0, 9.0, -51.8), WOOD_D, bevel=0.08)
-    K.col_box((3.8, 0, -64.2), (10.0, 9.0, -51.8))
+    slab((4.0, 0.6, -64.0), (10.0, 8.6, -50.6), WOOD_D, bevel=0.15)
+    slab((3.8, 8.6, -64.2), (10.0, 9.0, -50.4), WOOD_D, bevel=0.08)
+    K.col_box((3.8, 0, -64.2), (10.0, 9.0, -50.4))
     for k in range(3):
         for j in range(2):
             slab((3.85, 1.0 + k * 2.5, -63.6 + j * 6.0), (4.0, 3.2 + k * 2.5, -58.2 + j * 6.0), M('cab_front', 0x2a1c16), bevel=0.06)
@@ -1635,12 +1672,12 @@ def bedroom():
         d.append(K.slab((10.72, y0, -48.8), (10.85, y1, -42.2), dm, col=None, bevel=0.15))
         d.append(K.slab((11.15, y0, -48.8), (11.28, y1, -42.2), dm, col=None, bevel=0.15))
     d.append(K.cyl(0.45, 0.25, (10.6, 10.5, -49.0), BRASS, axis='x', seg=16, col=None))
-    d.append(K.box((0.6, 0.42, 1.7), (10.25, 10.5, -48.25), BRASS, bevel=0.18, col=None))
+    d.append(K.box((1.1, 0.42, 2.4), (10.2, 10.5, -48.4), BRASS, bevel=0.18, col=None))
     d.append(K.cyl(0.45, 0.25, (11.4, 10.5, -49.0), BRASS, axis='x', seg=16, col=None))
     d.append(K.box((0.6, 0.42, 1.7), (11.75, 10.5, -48.25), BRASS, bevel=0.18, col=None))
     bdoor = K.join(d, dyn='DOOR_bed')
     K.origin_to(bdoor, (11.0, 0, -41.2))
-    K.marker('handle_bed', (10.25, 10.72, -48.3))
+    K.marker('handle_bed', (10.2, 10.72, -48.4))
     # --- the bed: black velvet tufted arched headboard, purple duvet, pillows (bouncy)
     bx0, bx1, bz0, bz1 = -34.0, -14.0, -92.0, -70.0
     slab((bx0, 1.2, bz0 + 1.0), (bx1, 3.2, bz1), BLKM, bevel=0.2)
@@ -1656,7 +1693,7 @@ def bedroom():
                         (bx0 + 1, 0.0, bz1 + 5.6), (bx1 - 1, 0.0, bz1 + 5.6), (bx1 - 1, 5.6, bz1), (bx0 + 1, 5.6, bz1)],
                        [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2)], duvet)
     K.col_ramp((bx0 + 1, 0, bz1), (bx1 - 1, 6.0, bz1 + 6), axis='z', up=-1)
-    K.col_box((bx0 - 0.4, 0, bz0 + 1.0), (bx1 + 0.4, 6.0, bz1 + 0.3))
+    K.col_box((bx0 - 0.4, 0, bz0 + 1.0), (bx1 + 0.4, 6.0, bz1))
     # pillows
     for (px, mm) in ((-28.5, M('pillow', 0x1e1c22, tex='fabric', tile=1.5, rough=0.9)), (-19.5, M('pillow', 0x1e1c22))):
         K.sphere(3.6, (px, 6.6, bz0 + 4.0), mm, seg=20, scale=(1.0, 0.32, 0.62))
@@ -1749,13 +1786,13 @@ def bedroom():
     K.marker('chair', (-39.0, 4.0, -37.5))
     # beanbag (bounce) + Klopsi plush step
     K.sphere(2.8, (-39.5, 1.2, -46.0), M('beanbag', 0x4a1e5a, tex='leather', tile=1.2, rough=0.6), seg=20, scale=(1.0, 0.5, 1.0))
-    K.col_box((-41.6, 0, -48.1), (-37.4, 2.4, -43.9), bounce=15)
+    K.col_box((-42.2, 0, -48.7), (-36.9, 2.4, -43.3), bounce=15)
     K.marker('beanbag', (-39.5, 2.4, -46.0))
-    K.sphere(1.0, (-35.3, 0.8, -46.0), M('plush', 0xd8a060, tex='carpet', tile=0.5, rough=1.0), seg=14, scale=(1.0, 0.85, 0.9))
+    K.sphere(1.0, (-35.7, 0.8, -46.0), M('plush', 0xd8a060, tex='carpet', tile=0.5, rough=1.0), seg=14, scale=(1.0, 0.85, 0.9))
     for s in (-1, 1):
-        K.sphere(0.35, (-35.0, 1.6, -46.0 + s * 0.6), M('plush', 0xd8a060), seg=8)
-        K.sphere(0.1, (-34.15, 1.1, -46.0 + s * 0.3), INK, seg=6)
-    K.col_box((-36.2, 0, -46.9), (-34.4, 1.3, -45.1))
+        K.sphere(0.35, (-35.4, 1.6, -46.0 + s * 0.6), M('plush', 0xd8a060), seg=8)
+        K.sphere(0.1, (-34.55, 1.1, -46.0 + s * 0.3), INK, seg=6)
+    K.col_box((-36.6, 0, -46.9), (-34.8, 1.3, -45.1))
 
     # --- the pets' corner: long sideboard (top 7.0); terrarium (south), Klopsi's cage (north)
     sx0, sx1, sz0, sz1 = -50.0, -41.0, -76.0, -46.0
@@ -1853,7 +1890,7 @@ def bedroom():
     K.col_box((cx0, 7.0, cz0), (cx1, 13.5, cz0 + 0.2), cam=0)
     K.col_box((cx0, 7.0, cz1 - 0.2), (-46.2, 13.5, cz1), cam=0)
     K.col_box((-44.2, 7.0, cz1 - 0.2), (cx1, 13.5, cz1), cam=0)
-    K.col_box((-46.2, 8.62, cz1 - 0.2), (-44.2, 13.5, cz1), cam=0)
+    K.col_box((-46.2, 8.97, cz1 - 0.2), (-44.2, 13.5, cz1), cam=0)
     K.col_box((cx1 - 0.2, 7.0, cz0), (cx1, 13.5, -70.0), cam=0)
     K.col_box((cx1 - 0.2, 7.0, -66.0), (cx1, 13.5, cz1), cam=0)
     K.col_box((cx1 - 0.2, 12.6, -70.0), (cx1, 13.5, -66.0), cam=0)
@@ -1872,11 +1909,12 @@ def bedroom():
     K.join(lt, dyn='LEVER_cage')
     # tube port (south side): orange tube from the gap between cage and terrarium into the cage; roof 1.62
     for (z0, z1) in ((-61.0, -59.0),):
-        K.cyl(0.95, z1 - z0 + 0.4, (-45.2, 7.9, (z0 + z1) / 2), TUBE_O, axis='z', seg=20, col=None, bevel=0)
-        K.torus(0.95, 0.12, (-45.2, 7.9, z1 + 0.2), TUBE_O, seg=20, seg2=6, axis='z')
-        K.col_box((-46.4, 7.0, z0), (-46.0, 9.0, z1))
-        K.col_box((-44.4, 7.0, z0), (-44.0, 9.0, z1))
-        K.col_box((-46.4, 8.62, z0), (-44.0, 9.0, z1))
+        K.cyl(1.15, z1 - z0 + 0.4, (-45.2, 8.15, (z0 + z1) / 2), TUBE_O, axis='z', seg=20, col=None, bevel=0)
+        K.torus(1.15, 0.14, (-45.2, 8.15, z1 + 0.2), TUBE_O, seg=20, seg2=6, axis='z')
+        K.col_box((-46.4, 7.0, z0), (-46.0, 9.3, z1))
+        K.col_box((-44.4, 7.0, z0), (-44.0, 9.3, z1))
+        K.col_box((-46.4, 8.97, z0), (-44.0, 9.3, z1))
+        K.col_box((-46.0, 7.0, z0), (-44.4, 7.35, z1 - 0.3))
     K.marker('tube', (-45.2, 7.0, -58.4))
     # food bowl, water bottle on the wire, a wooden hideout, a ladder
     K.lathe([(0, 0), (1.0, 0), (1.1, 0.5), (0.9, 0.5), (0, 0.2)], (-46.0, 7.35, -63.2), M('bowl', 0xd84a6a, rough=0.3, clearcoat=0.5), seg=18, col=None)

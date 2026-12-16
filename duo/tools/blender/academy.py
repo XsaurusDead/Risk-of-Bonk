@@ -78,6 +78,10 @@ def f_box(size, pos, m=None, bevel=0.03, yaw=0.0, col='box', dyn=None, name=None
 
 def f_cyl(r, h, base, m=None, seg=32, bevel=0.02, col='cyl', dyn=None, r2=None, name=None, axis='y', smooth=True, shadow=True):
     bm = bmesh.new()
+    if r < 0.08:
+        seg = min(seg, 6)
+    elif r < 0.25:
+        seg = min(seg, 10)
     rr2 = r if r2 is None else max(r2, 1e-3)
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=seg, radius1=max(r, 1e-3), radius2=rr2, depth=h)
     bm.normal_update()
@@ -182,7 +186,7 @@ def f_tube(points, r, m=None, seg=10, col=None, dyn=None, name=None, closed=Fals
     if len(P) >= 3:
         sub = 4 if len(P) < 6 else (2 if len(P) < 12 else 1)
         P = _catmull(P, closed, sub)
-    n = max(4, min(seg, 8))
+    n = max(4, min(seg, 6 if r < 0.2 else 8))
     bm = bmesh.new()
     rings = []
     N = None
@@ -514,6 +518,8 @@ def lancet(u, yb, w, hs, k=0.8, n=6):
 def wall(axis, c, a0, a1, y0, y1, t, m, doors=(), k=0.8, col=True):
     """A thick wall along `axis` ('z': spans x a0..a1 at z=c; 'x': spans z a0..a1 at x=c) with pointed
     door openings doors=[(u_centre, width, spring_height)]."""
+    if a0 > a1:
+        a0, a1 = a1, a0
     def seg(u0, u1):
         if u1 - u0 < 1e-3:
             return
@@ -655,8 +661,8 @@ def lantern(pos, iron, glow, s=1.0):
         K.lathe([(0.24 * s, 0), (0.2 * s, 0.06 * s), (0.04 * s, 0.26 * s), (0.04 * s, 0.32 * s), (0, 0.34 * s)], (x, y + 0.52 * s, z), iron, seg=8, col=None),
         K.torus(0.06 * s, 0.015 * s, (x, y + 0.9 * s, z), iron, seg=10, seg2=4, axis='z'),
     ]
-    for i in range(4):
-        a = i / 4 * TAU + TAU / 8
+    for i in range(3):
+        a = i / 3 * TAU + TAU / 8
         parts.append(K.tube([(x + math.cos(a) * 0.19 * s, y + 0.06 * s, z + math.sin(a) * 0.19 * s), (x + math.cos(a) * 0.19 * s, y + 0.56 * s, z + math.sin(a) * 0.19 * s)], 0.014 * s, iron, seg=4))
     return K.join(parts)
 
@@ -763,6 +769,7 @@ def build():
     M['flag'] = K.mat('flag', 0x77706a, tex='tiles_large', tile=5.0, rough=0.75)
     M['cobble'] = K.mat('cobble', 0x6d6760, tex='cobble', tile=4.0, rough=0.9)
     M['rock'] = K.mat('rock', 0x58545a, tex='stone', tile=16.0, rough=0.95, normal=1.0)
+    M['caverock'] = K.mat('caverock', 0x4e4a50, tex='stone', tile=4.5, rough=0.95, normal=1.0)
     M['grass'] = K.mat('grass', 0x34502c, tex='grass', tile=4.0, rough=0.95)
     M['wood'] = K.mat('wood', 0x5a3824, tex='wood_planks', tile=2.4, rough=0.7)
     M['oak'] = K.mat('oak', 0x6e4628, tex='wood_grain', tile=1.6, rough=0.55, clearcoat=0.2)
@@ -774,19 +781,19 @@ def build():
     M['glass'] = emat('stainedglass', 'academy_glass', strength=1.6, tile=2.2)
     M['rose'] = emat('rosewin', 'academy_rose', strength=1.9)
     M['ceiling'] = emat('nightceiling', 'academy_sky', strength=2.2, tile=9.0)
-    M['banner'] = K.mat('banner', 0x5e1626, tex='fabric', tile=1.2, rough=0.9)
-    M['banner2'] = K.mat('banner2', 0x1d2d5c, tex='fabric', tile=1.2, rough=0.9)
+    M['banner'] = K.mat('banner', 0x5e1626, tex='fabric', tile=1.2, rough=0.9, normal=0)
+    M['banner2'] = K.mat('banner2', 0x1d2d5c, tex='fabric', tile=1.2, rough=0.9, normal=0)
     M['roof'] = K.mat('roof', 0x343a46, tex='roof', tile=2.6, rough=0.8)
     M['water'] = K.mat('water', 0x0c2230, tex='water', tile=9.0, rough=0.06, normal=0.35)
     M['books'] = K.mat('books', 0xffffff, tex='academy_books', tile=1.0, rough=0.8, normal=0.4)
     M['portrait'] = K.mat('portrait', 0xfff2e0, tex='academy_portrait', rough=0.6, normal=0.2)
     M['portrait2'] = K.mat('portrait2', 0xc8e0ff, tex='academy_portrait', rough=0.6, normal=0.2)
     M['paper'] = K.mat('paper', 0xe9dcbc, tex='paper', tile=0.6, rough=0.8)
-    M['leather'] = K.mat('leather', 0x5b2c1c, tex='leather', tile=0.8, rough=0.6)
+    M['leather'] = K.mat('leather', 0x5b2c1c, tex='leather', tile=0.8, rough=0.6, normal=0)
     M['potion'] = K.mat('potion', 0x6dff70, emit=0x52ff6a, emit_strength=3.5, rough=0.1)
     M['magic'] = K.mat('magic', 0xc8a8ff, emit=0xa070ff, emit_strength=3.0, rough=0.2)
     M['moon'] = K.mat('moonglow', 0xbfd6ff, emit=0x8fb8ff, emit_strength=2.2, rough=0.2)
-    M['carpet'] = K.mat('carpet', 0x6a1824, tex='carpet', tile=1.5, rough=0.95)
+    M['carpet'] = K.mat('carpet', 0x6a1824, tex='carpet', tile=1.5, rough=0.95, normal=0)
     M['straw'] = K.mat('straw', 0xb89a52, tex='dirt', tile=2.0, rough=1.0)
     M['leaf'] = K.mat('leaf', 0x1e3524, tex='leaves', tile=2.0, rough=0.9)
     M['bark'] = K.mat('bark', 0x3b2b22, tex='bark', tile=2.0, rough=0.95)
@@ -794,7 +801,7 @@ def build():
     M['recipe'] = K.mat('recipe', 0xffffff, tex='academy_recipe', rough=0.7, normal=0.2)
     M['chart'] = emat('starchart', 'academy_starchart', strength=0.6, rough=0.6)
     M['clock'] = emat('clockface', 'academy_clock', strength=1.6, rough=0.3)
-    M['dark'] = K.mat('darkcloth', 0x1c1824, tex='fabric', tile=1.0, rough=0.9)
+    M['dark'] = K.mat('darkcloth', 0x1c1824, tex='fabric', tile=1.0, rough=0.9, normal=0)
     M['white'] = K.mat('eyewhite', 0xf4f0e8, rough=0.3)
 
     build_lake(M, rnd)
@@ -1005,9 +1012,9 @@ def build_cliff(M, rnd):
                      ((-16, 13, -48), (9, 20, -22)), ((13, 13, -48), (16, 20, -22)), ((9, 13, -48), (13, 20, -27)), ((-16, 13, -22), (16, 20, -12))):
         K.col_box(mn, mx)
     # grass on top
-    sl((-120, 20, -60), (-16, 20.15, -12), M['grass'], b=0, col='box')
-    sl((16, 20, -60), (120, 20.15, -12), M['grass'], b=0, col='box')
-    sl((-120, 20, -280), (120, 20.15, -60), M['grass'], b=0, col='box')
+    sl((-120, 19.8, -60), (-16, 19.95, -12), M['grass'], b=0, col='box')
+    sl((16, 19.8, -60), (120, 19.95, -12), M['grass'], b=0, col='box')
+    sl((-120, 19.8, -280), (120, 19.95, -60), M['grass'], b=0, col='box')
     # side walls of the cliff (seen from the boats at an angle) and a far back drop
     rock_sheet((-120, -4, -10), (0, 0, -60), (0, 24.5, 0), 12, 6, (-1, 0, 0), 1.4, M['rock'], seed=31)
     rock_sheet((120, -4, -70), (0, 0, 60), (0, 24.5, 0), 12, 6, (1, 0, 0), 1.4, M['rock'], seed=32)
@@ -1028,18 +1035,19 @@ SOKO_BLOCKS = [(13, 5), (11, 6), (9, 7), (14, 7), (12, 8), (10, 9), (12, 10), (1
 def build_cave(M, rnd):
     Y = 1.0
     # floor: quays around the water inlet (x -4..4, z -10..-20) and the whole back part
-    sl((-16, -2, -10), (-4, Y, -20), M['flag'], b=0.06)
-    sl((4, -2, -10), (14, Y, -20), M['flag'], b=0.06)
+    sl((-16, -2, -10), (-2, Y, -20), M['flag'], b=0.06)
+    sl((2, -2, -10), (14, Y, -20), M['flag'], b=0.06)
     sl((-16, -2, -20), (14, Y, -47), M['flag'], b=0.06)
-    K.plane((8, 11), (0, 0.0, -15), M['water'])
-    for (x0, x1) in ((-4.3, -3.9), (3.9, 4.3)):
+    K.plane((4, 11), (0, 0.0, -15), M['water'])
+    K.col_box((-2, -6, -20), (2, -0.4, -9), kill=1, cam=0)
+    for (x0, x1) in ((-2.3, -1.9), (1.9, 2.3)):
         sl((x0, Y - 0.2, -10), (x1, Y + 0.12, -20), M['trim'], col=None)
-    sl((-4.3, Y - 0.2, -20.3), (4.3, Y + 0.12, -19.9), M['trim'], col=None)
+    sl((-2.3, Y - 0.2, -20.3), (2.3, Y + 0.12, -19.9), M['trim'], col=None)
     # walls and ceiling: rock sheets
-    rock_sheet((-16, 0, -10), (0, 0, -37), (0, 14, 0), 15, 6, (1, 0, 0), 0.9, M['rock'], seed=41)
-    rock_sheet((14, 0, -47), (0, 0, 37), (0, 14, 0), 15, 6, (-1, 0, 0), 0.9, M['rock'], seed=42)
-    rock_sheet((-16, 0, -47), (30, 0, 0), (0, 14, 0), 12, 6, (0, 0, 1), 0.9, M['rock'], seed=43)
-    rock_sheet((-16, 13, -10), (30, 0, 0), (0, 0, -37), 12, 15, (0, -1, 0), 1.0, M['rock'], seed=44, skip=lambda s, t: abs(-16 + 30 * s - 11) < 2.2 and abs(-10 - 37 * t + 24.5) < 2.7)
+    rock_sheet((-16, 0, -10), (0, 0, -37), (0, 14, 0), 15, 6, (1, 0, 0), 0.9, M['caverock'], seed=41)
+    rock_sheet((14, 0, -47), (0, 0, 37), (0, 14, 0), 15, 6, (-1, 0, 0), 0.9, M['caverock'], seed=42)
+    rock_sheet((-16, 0, -47), (30, 0, 0), (0, 14, 0), 12, 6, (0, 0, 1), 0.9, M['caverock'], seed=43)
+    rock_sheet((-16, 13, -10), (30, 0, 0), (0, 0, -37), 12, 15, (0, -1, 0), 1.0, M['caverock'], seed=44, skip=lambda s, t: abs(-16 + 30 * s - 11) < 2.2 and abs(-10 - 37 * t + 24.5) < 2.7)
     K.col_box((-18, 0, -47), (-16, 14, -9), cam=1)
     K.col_box((14, 0, -47), (16, 14, -9), cam=1)
     K.col_box((-18, 0, -49), (16, 14, -47))
@@ -1048,12 +1056,12 @@ def build_cave(M, rnd):
     for i in range(36):
         x, z = rnd.uniform(-15, 13), rnd.uniform(-12, -46)
         h = rnd.uniform(0.6, 2.4)
-        K.cyl(0.02, h, (x, 13.4 - h, z), M['rock'], seg=6, r2=rnd.uniform(0.25, 0.6), col=None, bevel=0)
+        K.cyl(0.02, h, (x, 13.4 - h, z), M['caverock'], seg=6, r2=rnd.uniform(0.25, 0.6), col=None, bevel=0)
     # mooring posts, ropes, nets and barrels along the inlet
     for z in (-11, -15, -19):
-        for x in (-4.6, 4.6):
+        for x in (-2.8, 2.8):
             K.lathe([(0.22, 0), (0.22, 0.6), (0.28, 0.7), (0.18, 0.8), (0, 0.85)], (x, Y, z), M['iron'], seg=10)
-    K.tube([(-4.6, 1.7, -11), (-3.0, 0.4, -12.5), (-2.0, 0.6, -13)], 0.04, M['straw'], seg=5)
+    K.tube([(-2.8, 1.7, -11), (-1.8, 0.4, -12.5), (-1.0, 0.6, -13)], 0.04, M['straw'], seg=5)
     barrel_t = tpl(K.join([K.lathe([(0.42, 0), (0.5, 0.5), (0.42, 1.0), (0, 1.0)], (0, -300, 0), M['oak'], seg=14, col=None),
                        K.torus(0.47, 0.025, (0, -299.75, 0), M['iron'], seg=20, seg2=4), K.torus(0.47, 0.025, (0, -299.25, 0), M['iron'], seg=20, seg2=4)]))
     crate_t = tpl(K.join([bx((1.0, 1.0, 1.0), (0, -299.5, 0), M['wood'], b=0.04, seg=1),
@@ -1434,7 +1442,7 @@ def build_hall(M, rnd):
             K.col_box((tx + s * 1.25 - 0.25, Y, z1 + 0.5), (tx + s * 1.25 + 0.25, Y + 0.48, z0 - 0.5))
             for z in range(int(z1) + 2, int(z0), 5):
                 bx((0.4, 0.38, 0.1), (tx + s * 1.25, Y + 0.19, z), M['oak'])
-            for z in [z1 + 1.2 + i * 2.0 for i in range(19)]:
+            for z in [z1 + 1.4 + i * 2.6 for i in range(15)]:
                 K.copy(plate_t, pos=(tx + s * 0.42, Y + 0.86, z))
                 K.copy(gob_t, pos=(tx + s * 0.6, Y + 0.86, z + 0.35))
         for z in range(int(z1) + 5, int(z0), 9):
@@ -1449,7 +1457,7 @@ def build_hall(M, rnd):
         drop(t)
     # floating candles (static ones, plus a few dyn groups that bob)
     ct = tpl(candle((0, -300, 0), M['wax'], M['flame'], h=0.9, r=0.09))
-    for i in range(110):
+    for i in range(85):
         x = rnd.uniform(-12, 12)
         z = rnd.uniform(-54, -100)
         K.copy(ct, pos=(x, Y + rnd.uniform(9, 15), z))
@@ -1461,7 +1469,7 @@ def build_hall(M, rnd):
         make_dyn(K.join(parts), 'FLOATC_%d' % g)
     drop(ct)
     # hidden floating candle-stands to the rose window ledge (photo 2), from the high table
-    steps = [(-3.5, Y + 3.6, -106.5), (-1.0, Y + 5.3, -108.4), (1.8, Y + 7.0, -108.4), (3.6, Y + 8.6, -106.8)]
+    steps = [(-3.5, Y + 3.6, -106.5), (-1.0, Y + 5.3, -107.4), (1.6, Y + 7.0, -106.4), (4.0, Y + 8.6, -105.2)]
     for k, p in enumerate(steps):
         parts = [K.lathe([(0.0, -0.25), (0.5, -0.2), (0.75, 0), (0.75, 0.05), (0, 0.05)], p, M['brass'], seg=16, col=None)]
         for a in range(5):
@@ -1598,8 +1606,8 @@ def build_stairtower(M, rnd):
             K.lathe([(0.08, 0), (0.12, 0.2), (0.06, 0.5), (0.1, 0.8), (0.06, 0.9), (0, 0.9)], (edge - (0.12 if x0 < 0 else -0.12), top, zz), M['trim'], seg=6, col=None)
         K.marker('cp_' + name, ((x0 + x1) / 2, top, (z0 + z1) / 2))
     landing(X0, -7, -114, -124.5, 26.5, 'W1')
-    landing(7, X1, -125.5, -135, 33, 'E1')
-    landing(X0, -7, -125.5, -135, 39.5, 'W2')
+    landing(7, X1, -125.5, -135.6, 33, 'E1')
+    landing(X0, -7, -125.5, -135.6, 39.5, 'W2')
     landing(7, X1, -113, -124.5, 46, 'E2')
     # balustrade colliders only along the open sides that are NOT where staircases dock (cam ignores)
     # staircases: S1 static (floor -> W1), S2/S4 slide in z, S3 moves up/down
@@ -1628,11 +1636,11 @@ def build_stairtower(M, rnd):
         if dyn:
             make_dyn(o, name)
         return o
-    flight('S1', 4, -7, Y, 26.5, -120, dyn=False)
-    K.col_ramp((-7, Y, -121.5), (4, 26.5, -118.5), axis='x', up=-1)
+    flight('S1', 4, -7, Y, 26.5, -115.5, dyn=False)
+    K.col_ramp((-7, Y, -117), (4, 26.5, -114), axis='x', up=-1)
     flight('STAIR_S2', -7, 7, 26.5, 33, -120)
-    flight('STAIR_S3', 7, -7, 33, 39.5, -128.5)
-    flight('STAIR_S4', -7, 7, 39.5, 46, -132.5)
+    flight('STAIR_S3', 7, -7, 33, 39.5, -130.6, w=2.8)
+    flight('STAIR_S4', -7, 7, 39.5, 46, -133.6, w=2.9)
     # the timed button on W2 and the portcullis on E2's door (x = 12, z -117.2..-120.8)
     button(M, 'tower', (-10.5, 39.5, -128.0))
     port = [bx((0.12, 3.8, 0.12), (12.3, 46 + 1.9, z), M['iron']) for z in (-117.4, -118.1, -118.8, -119.5, -120.2, -120.9)]
@@ -1719,7 +1727,9 @@ def build_library(M, rnd):
     for i in range(12):
         z0 = -112.0 + i * 0.7
         z1 = z0 + 0.7 if i < 11 else -103.0
-        sl((23.6, Y, z0), (26.4, Y + (i + 1) * (GY - Y) / 12, z1), M['oak'], b=0.02)
+        sl((23.6, Y, z0), (26.4, Y + (i + 1) * (GY - Y) / 12, z1), M['oak'], b=0.02, col=None)
+    K.col_ramp((23.6, Y, -112.0), (26.4, GY, -104.3), axis='z', up=1)
+    K.col_box((23.6, Y, -104.3), (26.4, GY, -103.0))
     for x in (23.55, 26.45):
         K.tube([(x, Y + 1.0, -112.0), (x, GY + 1.0, -104.3)], 0.05, M['brass'], seg=5)
     # (the staircase runs from z -114.8 down to -123.2 along the west wall, rising towards -z)
@@ -1765,13 +1775,13 @@ def build_library(M, rnd):
     # the forbidden section: iron fence x = 54 (z -124..-146) and z = -124 (x 54..64), gate at z -134..-138
     FX = 54.5
     for (z0, z1) in ((-124, -133.4), (-138.6, -146)):
-        for z in [z0 - i * 0.35 for i in range(int((z0 - z1) / 0.35) + 1)]:
+        for z in [z0 - i * 0.5 for i in range(int((z0 - z1) / 0.5) + 1)]:
             K.cyl(0.04, 3.6, (FX, Y, z), M['iron'], seg=6, col=None)
             K.cyl(0.05, 0.25, (FX, Y + 3.6, z), M['iron'], seg=5, r2=0.0, col=None)
         for yy in (0.3, 1.8, 3.3):
             K.tube([(FX, Y + yy, z0), (FX, Y + yy, z1)], 0.05, M['iron'], seg=5)
         K.col_box((FX - 0.1, Y, z1), (FX + 0.1, Y + 7.5, z0), cam=0)
-    for x in [FX + i * 0.35 for i in range(int((X1 - FX) / 0.35) + 1)]:
+    for x in [FX + i * 0.5 for i in range(int((X1 - FX) / 0.5) + 1)]:
         K.cyl(0.04, 3.6, (x, Y, -124), M['iron'], seg=6, col=None)
         K.cyl(0.05, 0.25, (x, Y + 3.6, -124), M['iron'], seg=5, r2=0.0, col=None)
     for yy in (0.3, 1.8, 3.3):
@@ -2444,7 +2454,7 @@ if __name__ == '__main__':
     fast = os.environ.get('FAST')
     tris = sum(len(o.data.loop_triangles) if (o.data.calc_loop_triangles() or True) else 0 for o in bpy.data.objects if o.type == 'MESH' and not o.get('col'))
     print('triangles (before AO dicing):', tris)
-    K.finish('academy', ao=not fast, ao_distance=4.0, ao_edge=4.0)
+    K.finish('academy', ao=not fast, ao_distance=4.0, ao_edge=5.5)
     print('finished in', round(time.time() - t0, 1), 's')
     if 'render' in sys.argv:
         shots = [((0, 26, 95), (0, 30, -60)), ((-4, 10, 70), (0, 8, 20)), ((10, 23.5, -15), (-6, 24, -45)), ((0, 26, -55), (0, 24, -100)),
