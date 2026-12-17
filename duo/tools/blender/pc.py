@@ -336,7 +336,7 @@ def desk_b():
     for i in range(n):
         xa, xb = 41.0 - 12.0 * i / n, 41.0 - 12.0 * (i + 1) / n
         t = (i + 0.5) / n
-        top = 2.2 + math.sin(t * PI) * 7.0 + 0.6
+        top = 2.2 + math.sin(t * PI) * 7.0 + 0.6 * math.sin(t * PI) ** 0.5
         K.col_box((xb, top - 0.8, 1.2), (xa, top, 2.8))
     K.marker('arch_b', (44, 2.2, 2))
     K.marker('arch_a', (26, 2.2, 2))
@@ -491,9 +491,10 @@ def monitors():
     for (ex, ez) in ((-0.55, 26.8), (0.55, 26.8)):
         K.sphere(0.2, (-48 + ex, 1.75, ez), INK, seg=6)
     for k in range(4):
-        slab((-14 + R.uniform(-0.3, 0.3), k * 1.0, 22 + R.uniform(-0.3, 0.3)), (-6, k * 1.0 + 0.95, 28), [KEY_P, RED, BLACK, CAN_A][k], bevel=0.1)
-    K.col_box((-14.3, 0, 21.7), (-5.7, 4.0, 28.3))
-    K.marker('photo2', (-10, 4.6, 25))
+        slab((-1 + R.uniform(-0.3, 0.3), k * 1.0, 22 + R.uniform(-0.3, 0.3)), (7, k * 1.0 + 0.95, 28), [KEY_P, RED, BLACK, CAN_A][k], bevel=0.1)
+        label(['NEON DRIFT', 'BAT CASTLE III', 'GOTH KART', 'CO-OP ODYSSEY'][k], (3, k * 1.0 + 0.5, 28.05), 0.4, SILK, depth=0.01)
+    K.col_box((-1.3, 0, 21.7), (7.3, 4.0, 28.3))
+    K.marker('photo2', (3, 4.6, 25))
     # the PC tower (west end): black case, glass side, RGB fans glowing inside, front panel
     tx0, tx1, tz0, tz1, th = -72.0, -56.0, -30.0, 6.0, 36.0
     slab((tx0, 0, tz0), (tx1 - 0.6, th, tz1), M('case', 0x16161c, tex='metal', tile=4, rough=0.35, metal=0.6), col='box', bevel=0.8)

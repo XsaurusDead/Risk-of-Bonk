@@ -142,7 +142,7 @@ export async function build(L, G) {
   L.animate(L.dyn('pan'), 'spin', { axis: 'y', speed: 0.7 });
   L.onFlag('cp:yard', () => bark1('blueprint_k_11'));
   L.enemy('p1', { mesh: tPaint, path: [[8, 0, -141.5], [24, 0, -141.5]], period: 7, hop: 0.9, radius: 0.9, height: 1.8 });
-  L.enemy('p2', { mesh: tPaint, path: [[6, 0, -169], [26, 0, -169]], period: 8, hop: 0.9, phase: 2, radius: 0.9, height: 1.8 });
+  L.enemy('p2', { mesh: tPaint, path: [[6, 0, -167.4], [17, 0, -167.4]], period: 8, hop: 0.9, phase: 2, radius: 0.9, height: 1.8 });
   L.crate('crateA', null, null, { mesh: L.dyn('crateA'), step: 2 });
   L.crate('crateB', null, null, { mesh: L.dyn('crateB'), step: 2 });
   L.button('roll', A('btn_roll'), 6, { mesh: L.dyn('btn_roll_mesh'), who: 'nico', size: 1.0 });
@@ -175,6 +175,22 @@ export async function build(L, G) {
   L.moving([h2lo[0] - 2, h2lo[1] - 0.15, h2lo[2] - 1.8], [h2lo[0] + 2, h2lo[1] + 0.15, h2lo[2] + 1.8], [h2lo, h2lo, h2hi, h2hi], 14, { mesh: L.dyn('hoist2'), active: () => has('sock:gen') });
   L.trigger([-6, 0, -170], [6, 4, -160], 'any', () => { if (!has('sock:gen')) hint1('hoist', 'The lift needs power. The generator is in the shed across the yard.'); });
   L.trigger([-5, 7.5, -172], [5, 11, -168], 'any', () => barks(['blueprint_e_12', 'blueprint_n_10'], 3000));
+
+  // warm lights inside the house (no shadows: cheap), the fire flickers
+  const lights = [];
+  const warm = (pos, color, intensity, dist) => {
+    const l = new THREE.PointLight(color, intensity, dist, 1.6);
+    l.position.set(...pos);
+    L.deco(l);
+    lights.push(l);
+    return l;
+  };
+  for (let z = -178; z > -234; z -= 12) warm([0, 11.4, z], 0xffc78a, 9, 14);
+  for (const z of [-180, -192, -204, -216, -228]) { warm([-6, 11.0, z], 0xffd2a0, 5, 9); warm([6, 11.0, z], 0xffd2a0, 5, 9); }
+  const fire = warm([-10.4, 9.2, -248.5], 0xff8a3a, 14, 14);
+  warm([-6.5, 11.0, -244], 0xffc890, 8, 12);
+  warm([4, 12.4, -252], 0xffd8b0, 6, 18);
+  G.onUpdate((dt, t) => { fire.intensity = 12 + Math.sin(t * 9) * 2 + Math.sin(t * 23) * 1.2; });
 
   // ==================================================================== B6 memory lane
   L.onFlag('cp:hall', () => barks(['blueprint_k_14'], 1000));

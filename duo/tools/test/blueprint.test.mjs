@@ -120,7 +120,9 @@ const r = await page.evaluate(() => {
   return out;
 });
 console.log(JSON.stringify(r, null, 1));
-for (let k = 0; k < 2; k++) {
+for (let k = 0; k < 4; k++) {
+  await page.evaluate(() => window.__bot.sim(0.3));
+  console.log('qte active:', await page.evaluate(() => window.__bot.g.qte.active));
   await page.evaluate(() => { const B = window.__bot; for (let i = 0; i < 60; i++) B.g.qte.update(0.1, { pressed: (a) => a === 'interact', down: (a) => a === 'interact' }); });
   await page.waitForTimeout(1800);
   await page.evaluate(() => window.__bot.sim(0.2));

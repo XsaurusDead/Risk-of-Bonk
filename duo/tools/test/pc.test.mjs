@@ -11,19 +11,19 @@ const r = await page.evaluate(() => {
   for (const e of L.enemies) if (e.id.startsWith('bug')) L.setFlag('en:' + e.id);
   // ---------------- desk B: mouse -> scroll wheel -> can -> chip bag
   B.as('nico'); B.tp([64.2, 0.45, 19]); B.walk([64.2, 3.6, 12], { maxSec: 4 }); out.mouseTop = B.pos();
-  B.walk([64.2, 4.4, 9.8], { maxSec: 2 }); out.onWheel = B.pos();
-  B.face([64, 5.6, 3]); B.sim(0.25, { move: { x: 0, y: 1 } }); B.jumpTo([64, 5.6, 4.2]); out.onCan = B.pos();
-  B.walk([64, 5.6, 4.6], { maxSec: 1 }); g.local.yaw = Math.PI; B.bonk(); out.chips = B.flag('brk:chips');
+  B.jumpTo([64.2, 4.4, 9.6], { double: false }); out.onWheel = B.pos();
+  B.jumpTo([64, 5.6, 4.6], { doubleAt: 0.3 }); out.onCan = B.pos();
+  B.walk([64, 5.6, 5.9], { maxSec: 1 }); g.local.yaw = Math.PI; B.bonk(); out.chips = B.flag('brk:chips');
   B.walk(P('usb'), { maxSec: 2 }); out.takeUsb = B.use();
   // photo 1: Eileen boosts off Nico at the bowl
   B.as('nico'); const carried = g.local.carrying; B.tp([86, 0.45, 13]); B.sim(0.3);
   B.as('eileen'); B.tp([86, 2.25, 13]); B.sim(0.3); out.onHead = g.local.body.ground?.tag; B.jumpTo([86, 5.0, 8.0], { doubleAt: 0.5 }); out.bowlRim = B.pos();
-  B.walk(P('photo1'), { maxSec: 3 }); B.sim(0.3); out.photo1 = B.flag('col:photo1');
+  B.jumpTo(P('photo1')); B.walk(P('photo1'), { maxSec: 2 }); B.sim(0.3); out.photo1 = B.flag('col:photo1');
   // headphones bridge (both)
   both(() => { B.tp([47.5, 0.05, 2]); B.jumpTo([45, 2.2, 2]); out['cup_' + g.me] = B.pos(); B.walk([24, 2.2, 2], { maxSec: 8 }); out['arch_' + g.me] = B.pos(); B.walk([20, 0, 2], { maxSec: 2 }); });
   out.nicoCarry = B.g.players.nico.carrying?.id;
   // ---------------- keyboard: up onto the keys
-  both(() => { B.tp([-3, 0.05, 14]); B.jumpTo([-4.6, 3.4, 14], { doubleAt: 0.35 }); B.walk([-8, 2.6, 14], { maxSec: 2 }); out['keys_' + g.me] = B.pos(); });
+  both(() => { B.tp([-20, 0.05, 27.5]); B.jumpTo([-20, 1.7, 22.6]); B.jumpTo([-20, 3.4, 19.7], { doubleAt: 0.3 }); B.walk([-20, 2.6, 17], { maxSec: 2 }); out['keys_' + g.me] = B.pos(); });
   // sokoban: alt (3,4): west x2 then south x2 ; ctl (2,6): south x1, west x4, south x2, west x2
   B.as('nico'); const usb = L.items.find((i) => i.id === 'usb'); if (usb) { usb.holder = null; g.local.carrying = null; usb.pos.set(-2, 0, 0); }
   push(3, 5, 'w'); push(3, 4, 'w'); push(2, 2, 's'); push(3, 2, 's');
@@ -32,16 +32,16 @@ const r = await page.evaluate(() => {
   out.ctl = L.crates.find((c) => c.id === 'ctl').center.toArray().map((v) => +v.toFixed(2));
   B.tp(P('key_DEL')); B.sim(0.3); out.cad = B.flag('cad');
   // password: Eileen notices, then hop K L O P S I
-  B.as('eileen'); B.tp([-12, 2.65, 12]); B.sim(0.5, { down: ['ability'] }); out.pwHint = L.hiddens.find((h) => h.id === 'pw')?.reveal;
+  B.as('eileen'); B.tp([-12, 0.05, -17]); B.sim(0.5, { down: ['ability'] }); out.pwHint = L.hiddens.find((h) => h.id === 'pw')?.reveal;
   for (const ch of 'KLOPSI') { const k = P('key_' + ch); B.tp([k[0], k[1] + 1.2, k[2]]); B.sim(0.6); }
   out.pw = B.flag('pw');
   // photo 2: boost onto the game-case stack
-  B.as('nico'); B.tp([-10, 0.05, 20]); B.sim(0.3); B.as('eileen'); B.tp([-10, 1.8, 20]); B.sim(0.3); B.jumpTo([-10, 4, 24.5], { doubleAt: 0.5 }); B.sim(0.3); out.photo2 = B.flag('col:photo2');
+  B.as('nico'); B.tp([3, 0.05, 19.5]); B.sim(0.3); B.as('eileen'); B.tp([3, 1.8, 19.5]); B.sim(0.3); B.jumpTo([3, 4, 24.5], { doubleAt: 0.5 }); B.sim(0.3); out.photo2 = B.flag('col:photo2');
   // USB into the hub
   B.as('nico'); if (usb) { usb.holder = 'nico'; } B.tp([5, 0.05, -8.5]); B.sim(0.3); out.hubPrompt = B.use(); B.sim(1.5); out.hub = B.flag('sock:hub');
   out.afterDownload = [B.g.players.nico.pos.x | 0, B.g.players.eileen.pos.x | 0];
   // ---------------- motherboard city: capacitor bank and RAM climb
-  both(() => { B.tp([418, 0.05, 6]); B.jumpTo([418.2, 4.0, 1]); B.jumpTo([418.2, 6.2, -3.5]); out['bank_' + g.me] = B.pos();
+  both(() => { B.tp([418, 0.05, 9]); B.jumpTo([418, 2.0, 4.5]); B.jumpTo([418.2, 4.0, 0.5]); B.walk([418.2, 4, -1.4], { maxSec: 1 }); B.jumpTo([418.2, 6.2, -4]); B.walk([419.9, 6.2, -4], { maxSec: 1 }); out['bank_' + g.me] = B.pos();
     for (const [x, h] of [[424, 8], [429, 10], [434, 12], [439, 14]]) { B.face([x, h, -4]); B.sim(0.2, { move: { x: 0, y: 1 } }); B.jumpTo([x, h, -4], { doubleAt: 0.3 }); }
     out['ramTop_' + g.me] = B.pos(); });
   out.eileenDigits = (() => { B.tp([410, 1.65, 40]); B.sim(0.6, { down: ['ability'] }); return L.hiddens.find((h) => h.id === 'd1')?.reveal; })();
@@ -71,7 +71,7 @@ const r = await page.evaluate(() => {
   if (!out.virus) { L.setFlag('en:virus'); }
   B.tp(P('bios_lock')); B.sim(0.2); out.biosPrompt = B.g.level.interactable(g.local)?.label;
   L.setFlag('code:bios'); B.sim(3);
-  both(() => { B.tp([434, 0.05, -6]); B.walk([434, 0, -14], { maxSec: 4 }); });
+  both(() => { B.tp([452, 0.05, -2]); B.walk([452, 0, -14], { maxSec: 4 }); });
   B.sim(0.5); out.boot = B.flag('boot'); B.sim(0.5);
   out.onButtons = [B.g.players.nico.pos.toArray().map((x) => +x.toFixed(1)), B.g.players.eileen.pos.toArray().map((x) => +x.toFixed(1))];
   B.sim(0.3); out.qte = g.qte.active;

@@ -770,10 +770,21 @@ pan = K.join([lathe2([(4.5, 0.0), (4.6, 0.8), (4.7, 1.0), (4.4, 1.0), (4.3, 0.85
 pan.location = K.B((PANC[0], 0, PANC[1]))
 K.marker('pan', (PANC[0], 1.0, PANC[1]))
 # the drum mixer beside it (decor): tilted drum with fins, frame, motor
-drum = lathe2([(0.0, 0.0), (2.2, 0.4), (3.2, 2.2), (3.2, 3.6), (2.0, 5.6), (1.4, 6.0), (0.0, 6.0)], (0, 0, 0), MAT['orange'], seg=24,
-              fn=lambda a, k, r, h: (1 + 0.03 * math.sin(a * 8), 0))
-tf(drum, (-40.0, 4.5, -146.0), pitch=1.0)
-K.slab((-43, 0, -150), (-37, 2.6, -144), MAT['black'], bevel=0.2)
+dparts = [lathe2([(0.0, 0.0), (1.6, 0.2), (2.6, 1.6), (2.8, 3.0), (2.2, 4.6), (1.2, 5.6), (1.0, 6.2), (0.0, 6.2)], (0, 0, 0), MAT['orange'], seg=28,
+                 fn=lambda a, k, r, h: (1 + 0.025 * math.sin(a * 6), 0))]
+for i in range(18):
+    a = i * 0.7
+    y = 0.6 + i * 0.28
+    rr = 2.6 if 1.4 < y < 4.4 else 2.0
+    dparts.append(K.box((0.9, 0.18, 0.22), (math.cos(a) * (rr + 0.1), y, -math.sin(a) * (rr + 0.1)), MAT['white'], bevel=0.04, segments=1, col=None, yaw=a))
+dparts.append(K.torus(1.0, 0.14, (0, 6.2, 0), MAT['chrome'], seg=16, seg2=5))
+drum = K.join(dparts)
+tf(drum, (-40.0, 3.2, -146.0), pitch=1.05)
+K.slab((-44, 1.0, -151), (-36, 1.6, -141), MAT['black'], bevel=0.15)
+for (x, z) in ((-43.2, -150.2), (-36.8, -150.2), (-43.2, -141.8), (-36.8, -141.8)):
+    K.cyl(0.9, 0.6, (x, 0.9, z), MAT['black'], seg=16, axis='x', col=None)
+    K.cyl(0.45, 0.65, (x, 0.9, z), MAT['chrome'], seg=12, axis='x', col=None)
+K.slab((-37.6, 1.6, -143.0), (-35.6, 4.4, -140.6), MAT['yellow'], bevel=0.2)
 K.col_box((-43, 0, -152), (-36, 8, -140))
 # the generator shed on the island, roller door (dyn), hold-open lever inside, the generator
 SX0, SX1, SZ0, SZ1, SH = -24.0, -8.0, -166.0, -152.0, 8.0
@@ -846,10 +857,16 @@ K.slab((HX1 - 0.5, HF, HZ0 + 0.5), (HX1, HF + 12.0, HZ1 - 0.5), REN, bevel=0.06)
 # pitched slate roof with a chimney, gable trims, a bat weathervane
 for s_ in (-1, 1):
     rf = K.box((16.6, 0.4, 93.0), (0, 0, 0), MAT['slate'], bevel=0.1, segments=1, col=None)
-    tf(rf, (s_ * 7.0, HF + 16.2, (HZ0 + HZ1) / 2), roll=-s_ * 0.62)
+    tf(rf, (s_ * 7.0, HF + 16.2, (HZ0 + HZ1) / 2), roll=s_ * 0.62)
 K.slab((-0.5, HF + 20.6, HZ0 - 0.6), (0.5, HF + 21.2, HZ1 + 0.6), MAT['black'], bevel=0.1, col=None)
 gab = K.extrude([(-14.3, 0.0), (14.3, 0.0), (0.0, 9.0)], 0, 0.4, REN, bevel=0.05, col=None)
-tf(gab, (0, HF + 12.4, HZ1 + 0.2), pitch=PI / 2)
+tf(gab, (0, HF + 12.4, HZ1 + 0.2), pitch=-PI / 2)
+gab2 = K.extrude([(-14.3, 0.0), (14.3, 0.0), (0.0, 9.0)], 0, 0.4, REN, bevel=0.05, col=None)
+tf(gab2, (0, HF + 12.4, HZ0 - 0.2), pitch=-PI / 2)
+K.cyl(1.4, 0.3, (0, HF + 15.6, HZ1 + 0.45), MAT['black'], seg=24, axis='z', col=None)
+K.cyl(1.15, 0.2, (0, HF + 15.6, HZ1 + 0.55), MAT['glow'], seg=24, axis='z', col=None)
+K.box((2.3, 0.12, 0.1), (0, HF + 15.6, HZ1 + 0.68), MAT['black'], bevel=0.0, segments=1, col=None)
+K.box((0.12, 2.3, 0.1), (0, HF + 15.6, HZ1 + 0.68), MAT['black'], bevel=0.0, segments=1, col=None)
 K.slab((7.0, HF + 14.0, -200.0), (9.4, HF + 22.0, -197.6), MAT['brick'], bevel=0.05, col=None)
 for i in range(3):
     K.sphere(1.0 + i * 0.4, (8.2 + i * 0.6, HF + 23.0 + i * 1.6, -198.8 - i * 0.4), MAT['white'], seg=10).name = 'smoke'
@@ -895,6 +912,39 @@ for x in (-2.3, 2.3):
     K.cyl(0.18, HF + 4.0, (x, 0, HZ1 + 7.9), MAT['yellow'], seg=8, col=None)
 K.slab((-2.5, HF + 4.0, HZ1 + 7.6), (2.5, HF + 4.4, HZ1 + 8.2), MAT['yellow'], bevel=0.05, col=None)
 checkpoint('house', (0.0, 0, HZ1 + 9.5), (3.4, 0, 0))
+# front garden: a black picket fence, stepping-stone path, rose bushes, a little tree, lanterns, mailbox
+for x0, x1 in ((-14.0, -3.0), (3.0, 14.0)):
+    x = x0
+    while x <= x1:
+        K.box((0.22, 1.5, 0.12), (x, 0.75, HZ1 + 2.6), MAT['black'], bevel=0.05, segments=1, col=None)
+        lathe2([(0.11, 0.0), (0.0, 0.25)], (x, 1.5, HZ1 + 2.6), MAT['black'], seg=4, smooth=False)
+        x += 0.6
+    for y in (0.4, 1.1):
+        K.box((x1 - x0, 0.12, 0.08), ((x0 + x1) / 2, y, HZ1 + 2.66), MAT['black'], bevel=0.0, segments=1, col=None)
+    K.col_box((x0, 0, HZ1 + 2.45), (x1, 1.6, HZ1 + 2.75))
+r_ = random.Random(12)
+for side in (-1, 1):
+    for i in range(5):
+        x = side * (5.0 + i * 1.8)
+        z = HZ1 + 0.9
+        lathe2([(0.0, 0.0), (0.7, 0.25), (0.75, 0.8), (0.45, 1.3), (0.0, 1.4)], (x, 0, z), MAT['leaf'], seg=10, fn=noise_fn(i * 3 + side, 1.6))
+        for k in range(4):
+            K.sphere(0.18, (x + r_.uniform(-0.5, 0.5), r_.uniform(0.8, 1.3), z + r_.uniform(-0.3, 0.5)), MAT['purple'] if k % 2 else MAT['red'], seg=6)
+lathe2([(0.0, 0.0), (0.45, 0.0), (0.35, 2.0), (0.28, 4.6), (0.0, 4.8)], (-19.0, 0, HZ1 + 2.0), MAT['woodraw'], seg=10)
+for (dx, dy, dz, r) in ((0, 5.6, 0, 2.2), (1.4, 5.0, 0.6, 1.6), (-1.3, 5.2, -0.4, 1.7), (0.3, 6.8, -0.3, 1.5)):
+    K.sphere(r, (-19.0 + dx, dy, HZ1 + 2.0 + dz), MAT['leaf'], seg=12, scale=(1.0, 0.85, 1.0))
+K.col_cyl((-19.0, 0, HZ1 + 2.0), 0.45, 4.8)
+for x in (-2.6, 2.6):
+    K.cyl(0.09, 1.8, (x, 0, HZ1 + 2.6), MAT['black'], seg=6, col=None)
+    lathe2([(0.0, 0.0), (0.25, 0.05), (0.3, 0.6), (0.0, 0.7)], (x, 1.8, HZ1 + 2.6), MAT['glow'], seg=8)
+K.cyl(0.08, 1.4, (6.0, 0, HZ1 + 3.2), MAT['black'], seg=6, col=None)
+K.box((0.7, 0.55, 1.0), (6.0, 1.65, HZ1 + 3.2), MAT['black'], bevel=0.2, segments=2, col=None)
+text('N & E', (6.36, 1.65, HZ1 + 3.2), 0.18, MAT['brass'], depth=0.02, yaw=PI / 2)
+# corner quoins and a trim band on the house
+for x in (HX0 + 0.25, HX1 - 0.25):
+    for i in range(10):
+        K.box((0.7 if i % 2 else 0.5, 0.9, 0.55), (x, 0.6 + i * 1.95, HZ1 + 0.1), MAT['stone'], bevel=0.06, segments=1, col=None)
+K.slab((HX0 - 0.15, HF - 0.3, HZ1 - 0.1), (HX1 + 0.15, HF + 0.1, HZ1 + 0.25), MAT['white'], bevel=0.05, col=None)
 
 
 # ================================================================ B6  MEMORY LANE (the upper floor, real size and cosy)

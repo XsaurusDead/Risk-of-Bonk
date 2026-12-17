@@ -1813,7 +1813,7 @@ def bedroom():
     K.marker('chair', (-39.0, 4.0, -37.5))
     # beanbag (bounce) + Klopsi plush step
     K.sphere(2.8, (-39.5, 1.2, -46.0), M('beanbag', 0x4a1e5a, tex='leather', tile=1.2, rough=0.6), seg=20, scale=(1.0, 0.5, 1.0))
-    K.col_box((-42.2, 0, -48.7), (-36.9, 2.4, -43.3), bounce=15)
+    K.col_box((-42.2, 0, -48.7), (-36.9, 2.4, -43.3), bounce=16)
     K.marker('beanbag', (-39.5, 2.4, -46.0))
     K.sphere(1.0, (-35.7, 0.8, -46.0), M('plush', 0xd8a060, tex='carpet', tile=0.5, rough=1.0), seg=14, scale=(1.0, 0.85, 0.9))
     for s in (-1, 1):

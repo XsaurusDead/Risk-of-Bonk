@@ -452,7 +452,7 @@ def koi(M, name, color):
         p.append(K.sphere(0.4, (math.sin(k * 2) * 0.4, 0.42, 1.2 - k * 0.8), M['white'], seg=8, scale=(1, 0.3, 1.2)))
     p.append(K.tube([(-0.4, -0.1, 2.7), (-0.6, -0.2, 3.1)], 0.04, color, seg=4))
     p.append(K.tube([(0.4, -0.1, 2.7), (0.6, -0.2, 3.1)], 0.04, color, seg=4))
-    return place(p, (0, -1.0, -80), 0, dyn=name)
+    return place(p, (0, -0.15, -100 if name.endswith('1') else -106), 0, dyn=name)
 
 
 def arched_bridge(M, x, za, zb, top, w=4.0):
@@ -478,13 +478,15 @@ def arched_bridge(M, x, za, zb, top, w=4.0):
         K.col_box((x + sx * w / 2 - 0.15, 0, min(za, zb)), (x + sx * w / 2 + 0.15, top + 1.5, max(za, zb)), cam=0)
     # walkable: two ramps (up, down)
     if za > zb:
-        K.col_ramp((x - w / 2, -2, zm), (x + w / 2, top, za), axis='z', up=-1)
-        K.col_ramp((x - w / 2, -2, zb), (x + w / 2, top, zm), axis='z', up=1)
+        K.col_ramp((x - w / 2, 0.0, zm), (x + w / 2, top, za), axis='z', up=-1)
+        K.col_ramp((x - w / 2, 0.6, zb), (x + w / 2, top, zm), axis='z', up=1)
 
 
 def area_B(M):
     z0, z1 = -50.5, -122
-    K.slab((-26, -2, z1), (26, 0, z0), M['gravel'], bevel=0.05)
+    K.slab((-26, -2, -60), (26, 0, z0), M['gravel'], bevel=0.05)
+    for sx in (-1, 1):
+        K.slab((sx * 24 - (0 if sx > 0 else 2), -2, z1) if sx < 0 else (24, -2, z1), (-24, 0, -60) if sx < 0 else (26, 0, -60), M['gravel'], bevel=0.05)
     K.col_box((-32, -6, z1), (-24, 40, z0), cam=0)
     K.col_box((24, -6, z1), (32, 40, z0), cam=0)
     # side walls: white plaster with tiled caps, bamboo in front
@@ -662,7 +664,9 @@ def area_C(M):
     sx0, sx1, sz0, sz1 = -26, -8, -166, -140
     Y = 0.6
     H = 10
-    K.slab((sx0, Y, sz0), (sx0 + 0.6, Y + H, sz1), M['plank'], bevel=0.05)
+    K.slab((sx0, Y, sz0), (sx0 + 0.6, Y + H, -152), M['plank'], bevel=0.05)
+    K.slab((sx0, Y, -148.4), (sx0 + 0.6, Y + H, sz1), M['plank'], bevel=0.05)
+    K.slab((sx0, Y + 6.6, -152), (sx0 + 0.6, Y + H, -148.4), M['plank'], bevel=0.05)
     K.slab((sx0, Y, sz0), (sx1, Y + H, sz0 + 0.6), M['plank'], bevel=0.05)
     K.slab((sx0, Y, sz1 - 0.6), (sx1, Y + H, sz1), M['plank'], bevel=0.05)
     K.slab((sx1 - 0.6, Y, sz0), (sx1, Y + H, -156), M['plank'], bevel=0.05)
@@ -739,7 +743,9 @@ def area_C(M):
         K.lathe([(0.1, 0), (0.1, 0.4), (0, 0.45)], ((sx0 + sx1) / 2 + math.cos(a) * 1.6, Y + H - 2.3, -153 + math.sin(a) * 1.6), M['candle'], seg=6, col=None)
         K.sphere(0.09, ((sx0 + sx1) / 2 + math.cos(a) * 1.6, Y + H - 1.75, -153 + math.sin(a) * 1.6), M['flame'], seg=5)
     # back room door (dyn) in the west wall + the code lock
-    K.slab((sx0 - 6, Y, -158), (sx0, Y + H, -148), M['plank'], bevel=0.05)
+    K.slab((sx0 - 6, Y, -158.2), (sx0, Y + H, -157.6), M['plank'], bevel=0.05)
+    K.slab((sx0 - 6, Y, -148.4), (sx0, Y + H, -147.8), M['plank'], bevel=0.05)
+    K.slab((sx0 - 6.4, Y + H, -158.6), (sx0, Y + H + 0.5, -147.4), M['dark_wood'], bevel=0.05)
     br = [K.box((0.3, 6.0, 3.2), (0, 3.0, 0), M['dark_wood'], bevel=0.06, col=None), K.cyl(0.2, 0.3, (0.25, 3.0, 1.2), M['brass'], seg=8, axis='x', col=None)]
     for k in range(3):
         br.append(K.box((0.1, 0.3, 3.0), (0.2, 1 + k * 2, 0), M['iron'], bevel=0.0, col=None))
@@ -747,7 +753,6 @@ def area_C(M):
     K.marker('lock_back', (sx0 + 1.8, Y, -152.4))
     K.box((0.3, 1.2, 0.8), (sx0 + 0.75, Y + 3.0, -152.4), M['iron'], bevel=0.08, col=None)
     # the back room (x -32 … -26): the mine-gate lever, a safe, dynamite crates
-    K.slab((sx0 - 6, Y, -158.2), (sx0, Y + H, -158), M['plank'], bevel=0.0, col=None)
     K.slab((-31.6, Y, -157.6), (-26, Y + 0.1, -148.4), M['wood'], bevel=0.0, col=None)
     K.box((1.0, 2.6, 1.4), (-30.6, Y + 1.3, -153), M['iron'], bevel=0.1)
     lv = [K.box((0.3, 0.3, 0.3), (0, 0, 0), M['iron'], bevel=0.06, col=None), K.cyl(0.08, 1.3, (0, 0, 0), M['iron'], seg=8, col=None), K.sphere(0.2, (0, 1.3, 0), M['red'], seg=8)]
@@ -817,9 +822,9 @@ def outlaw_crow(M):
 def area_D(M):
     z0, z1 = -204, -246
     Y = 0.6
-    K.slab((-8, -2, -214), (8, Y, z0), M['dirt'], bevel=0.02)
-    K.slab((-8, -4, -219), (8, Y - 2.5, -214), M['dirt'], bevel=0.0)
-    K.slab((-8, -2, -224), (8, Y, -219), M['dirt'], bevel=0.02)
+    K.slab((-8, -2, -212.75), (8, Y, z0), M['dirt'], bevel=0.02)
+    K.slab((-8, -4, -217.75), (8, Y - 2.5, -212.75), M['dirt'], bevel=0.0)
+    K.slab((-8, -2, -224), (8, Y, -217.75), M['dirt'], bevel=0.02)
     K.slab((-8, -2, z1), (8, Y, -236), M['dirt'], bevel=0.02)
     K.col_box((-8, -30, -236), (8, -6, -224), kill=1, cam=0)
     # tunnel: rock walls, timber frames, lamps, ceiling
@@ -900,6 +905,9 @@ def area_E(M):
     for k in range(5):
         K.slab((8.2, 2.2 + k * 2.2, -299.8), (25.8, 2.5 + k * 2.2, -276.2), M['canyon_dark'], bevel=0.0, col=None)
     rock((17, 12.4, -288), (8, 1.2, 10), M['canyon'], seed=341, col=None, flat=0.6)
+    for k in range(6):
+        rock((8.2 + (k % 2) * 17.6, 4 + (k // 2) * 3, -298 + k * 4), (2.4, 4, 3), M['canyon'], seed=350 + k, col=None, amp=0.25)
+        rock((10 + k * 3, 3, -300.6), (2.2, 3.2, 1.6), M['canyon_dark'], seed=360 + k, col=None, amp=0.25)
     # steam vent (fan when the pump button runs) at x 5, z -288 → lifts to the mesa
     K.lathe([(1.8, 0), (2.0, 0.6), (1.5, 0.8), (1.5, 0.4), (0, 0.4)], (4.6, 0.6, -288), M['iron'], seg=14, col=None)
     K.cyl(1.4, 0.05, (4.6, 1.15, -288), M['black'], seg=14, col=None)
@@ -936,8 +944,15 @@ def area_E(M):
             K.tube([(x + sxx * 0.4, 1.1, z - 0.2), (x + sxx * 1.2, 1.3, z - 0.3), (x + sxx * 1.5, 1.8, z - 0.1)], 0.09, M['bone'], seg=6)
     # photo 3: on the tallest pueblo roof (only reachable from the steam column side, via a hidden plank)
     K.marker('photo3', (-22, 10.4, -270))
-    K.box((7, 0.3, 1.6), (-9, 9.6, -279), M['plank'], bevel=0.05, dyn='HID_plank', col=None)
-    K.slab((-10, 0.6, -286), (-4, 8.4, -280), M['adobe'], bevel=0.3)
+    K.box((1.8, 0.3, 6.2), (-21.5, 7.45, -277.6), M['plank'], bevel=0.05, dyn='HID_plank', col=None)
+    for k in range(3):
+        K.box((0.3, 0.9, 2.2), (-24.6, 6.1, -284 + (k - 1) * 2.0), M['dark_wood'], bevel=0.03, col=None) if False else None
+    # ladders on the adobe walls (decor), little windows
+    for (x, z, h) in ((-18.4, -258, 6), (-18.9, -284, 5)):
+        for sxx in (-0.5, 0.5):
+            K.box((0.12, h + 1.2, 0.12), (x, 0.6 + (h + 1.2) / 2, z + sxx), M['dark_wood'], bevel=0.0, col=None)
+        for j in range(int(h / 0.6)):
+            K.box((0.1, 0.1, 1.0), (x, 1.0 + j * 0.6, z), M['dark_wood'], bevel=0.0, col=None)
     # zipline poles from the mesa to the mansion hill
     K.box((0.6, 6, 0.6), (17, 15, -299), M['dark_wood'], bevel=0.05, col=None)
     K.marker('zip_start', (17, 15.2, -299.2))
@@ -998,7 +1013,9 @@ def area_F(M):
     mx0, mx1, mz0, mz1 = -22, 22, -334, -398
     H = 20
     K.slab((mx0, Y, mz1), (mx0 + 1, Y + H, mz0), M['damask'], bevel=0.02)
-    K.slab((mx1 - 1, Y, mz1), (mx1, Y + H, mz0), M['damask'], bevel=0.02)
+    K.slab((mx1 - 1, Y, mz1), (mx1, Y + H, -361), M['damask'], bevel=0.02)
+    K.slab((mx1 - 1, Y, -355), (mx1, Y + H, mz0), M['damask'], bevel=0.02)
+    K.slab((mx1 - 1, Y + 1.62, -361), (mx1, Y + H, -355), M['damask'], bevel=0.02)
     K.slab((mx0, Y, mz0 - 1), (-3, Y + H, mz0), M['damask'], bevel=0.02)
     K.slab((3, Y, mz0 - 1), (mx1, Y + H, mz0), M['damask'], bevel=0.02)
     K.slab((-3, Y + 8, mz0 - 1), (3, Y + H, mz0), M['damask'], bevel=0.02)
@@ -1027,9 +1044,11 @@ def area_F(M):
             K.poly_mesh([(sx * 20.9, Y + 18, z), (sx * 20.9, Y + 14, z - 3), (sx * 17.5, Y + 18, z - 3)], [(0, 1, 2)], M['cobweb'])
     # ghosts patrol (template) — a grand staircase in the middle back (decor), the clock
     for k in range(8):
-        K.slab((-6, Y, -388 - k * 1.0), (6, Y + 0.6 * (k + 1), -387 - k * 1.0), M['dark_wood'], bevel=0.03, col=None)
-    K.slab((-7, Y, -397), (7, Y + 5, -388), M['dark_wood'], bevel=0.0, col=None)
-    K.col_box((-7, Y, -397), (7, Y + 5, -387))
+        K.slab((-6, Y, -387 - (k + 1) * 1.0), (6, Y + 0.625 * (k + 1), -387 - k * 1.0), M['dark_wood'], bevel=0.03, col=None)
+    K.slab((-7, Y, -397), (7, Y + 5, -395), M['dark_wood'], bevel=0.0)
+    K.col_ramp((-6, Y, -395), (6, Y + 5, -387), axis='z', up=-1)
+    for sx in (-6.3, 6.3):
+        K.tube([(sx, Y + 1.4, -387), (sx, Y + 6.4, -395)], 0.12, M['brass'])
     K.lathe([(0.8, 0), (0.8, 6.4), (0.9, 6.6), (0.6, 7.4), (0, 7.5)], (17, Y, -394), M['dark_wood'], seg=4)
     K.cyl(0.6, 0.1, (17, Y + 5.6, -393.4), M['paper'], seg=12, axis='z', col=None)
     # the candle-order puzzle: four portraits on the west wall; four floor tiles in front of them
@@ -1061,7 +1080,8 @@ def area_F(M):
     # back exit door (dyn) behind the staircase landing → the coaster station
     K.slab((mx0, Y, mz1 - 1), (-3, Y + H, mz1), M['damask'], bevel=0.02)
     K.slab((3, Y, mz1 - 1), (mx1, Y + H, mz1), M['damask'], bevel=0.02)
-    K.slab((-3, Y + 7, mz1 - 1), (3, Y + H, mz1), M['damask'], bevel=0.02)
+    K.slab((-3, Y, mz1 - 1), (3, Y + 5, mz1), M['damask'], bevel=0.02)
+    K.slab((-3, Y + 12.4, mz1 - 1), (3, Y + H, mz1), M['damask'], bevel=0.02)
     ex = [K.box((6, 7, 0.5), (0, 3.5, 0), M['dark_wood'], bevel=0.08, col=None), K.text('RIDE EXIT', (0, 5.6, 0.3), 0.5, M['bone'], depth=0.03)]
     place(ex, (0, Y + 5, mz1 - 0.5), 0, dyn='DOOR_exit')
     K.marker('cp_F', (0, Y + 0.1, -330))
@@ -1116,6 +1136,10 @@ def area_G(M):
     for (x, z) in ((-0.8, -461.8), (4.8, -461.8), (-0.8, -455.2), (4.8, -455.2)):
         K.box((0.4, 34, 0.4), (x, Y + 15, z), M['coaster'], bevel=0.0, col=None)
     K.marker('summit', (2, Y + 32.4, -458.5))
+    K.slab((-1.6, Y + 30, -452), (1.6, Y + 30.4, -447.5), M['plank'], bevel=0.05)
+    K.marker('catwalk', (0, Y + 30.4, -449.5))
+    for k, (x, y, z) in enumerate(((0.6, Y + 31.2, -453.6),)):
+        K.slab((x - 1.0, y - 0.3, z - 0.6), (x + 1.0, y, z + 0.6), M['coaster'], bevel=0.05)
     from zoo import film_reel
     place(film_reel(M), (2, Y + 34.4, -460.5), 0, dyn='REEL')
     # fireworks mortars on the ground (decor; the chapter launches the bursts)
