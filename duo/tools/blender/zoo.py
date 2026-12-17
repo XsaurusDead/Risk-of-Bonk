@@ -1995,7 +1995,9 @@ SHOTS = {
 if __name__ == '__main__':
     build()
     if not FAST:
-        K.finish('zoo', ao_edge=7.0, ao_distance=4.0)
+        K.merge_statics(40.0)
+        K.bake_ao(samples=4, distance=4.0, max_edge=7.0)
+        K.finish('zoo', ao=False, merge=False)
     if not os.environ.get('NORENDER'):
         refs = []
         for a in REFS:
