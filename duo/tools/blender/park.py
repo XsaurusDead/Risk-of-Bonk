@@ -169,18 +169,20 @@ def facade(M, x, z0, z1, h, side, wall, shop, seed):
 
 
 def litfass(M, base):
+    """Berlin advertising column (Litfaßsäule) with posters and a domed cap; top at 4.9."""
     x, y, z = base
-    K.lathe([(1.9, 0), (1.9, 0.4), (1.6, 0.6), (1.6, 4.8), (1.85, 5.0), (1.85, 5.3)], base, M['iron'], seg=18, col=None)
-    K.lathe([(1.62, 0.6), (1.62, 4.8)], base, M['paper'], seg=18, col=None, cap=False)
+    K.lathe([(1.9, 0), (1.9, 0.35), (1.6, 0.53), (1.6, 4.0), (1.85, 4.15), (1.85, 4.4)], base, M['iron'], seg=18, col=None)
+    K.lathe([(1.62, 0.53), (1.62, 4.0)], base, M['paper'], seg=18, col=None, cap=False)
     cols = [M['red'], M['blue'], M['gold'], M['blossom'], M['white']]
     for k in range(5):
         a = k * TAU / 5
-        p = K.box((0.08, 2.0, 1.4), (0, 0, 0), cols[k], bevel=0.0, col=None)
+        p = K.box((0.08, 1.7, 1.3), (0, 0, 0), cols[k], bevel=0.0, col=None)
         p.rotation_euler = (0, 0, -a)
-        p.location = K.B((x + math.cos(a) * 1.65, y + 2.4 + (k % 2) * 1.1, z + math.sin(a) * 1.65))
+        p.location = K.B((x + math.cos(a) * 1.65, y + 2.0 + (k % 2) * 0.9, z + math.sin(a) * 1.65))
         apply_all(p)
-    K.lathe([(1.95, 0), (1.95, 0.3), (1.2, 1.0), (0.3, 1.5), (0.35, 1.8), (0, 2.1)], (x, y + 5.3, z), M['iron'], seg=18, col=None)
-    K.col_cyl(base, 1.95, 5.6)
+    K.lathe([(1.95, 0), (1.95, 0.25), (1.2, 0.5), (0.0, 0.55)], (x, y + 4.4, z), M['iron'], seg=18, col=None)
+    K.lathe([(0.35, 0), (0.3, 0.3), (0.0, 0.6)], (x, y + 4.95, z), M['gold'], seg=10, col=None)
+    K.col_cyl(base, 1.95, 4.9)
 
 
 def tin_soldier(M):
@@ -265,9 +267,9 @@ def area_A(M):
             a = j * TAU / 6
             K.sphere(0.32, (x + math.cos(a) * 0.6, 1.7, z + math.sin(a) * 0.6), M['blossom'] if j % 2 else M['red'], seg=6)
         plant((x, 1.4, z), 6, 0.9, 0.25, M['leaf'], seed=int(x * z) & 255, pitch=(0.4, 1.0))
-    litfass(M, (-12, 0.3, 12))
-    K.marker('photo1', (-12, 6.5, 12))
-    litfass(M, (12, 0.3, -6))
+    litfass(M, (-12, 0, 12))
+    K.marker('photo1', (-12, 5.6, 12))
+    litfass(M, (12, 0, -6))
 
     # ---------------- the carousel at (0, 0, -24): r 12
     cx, cz = 0, -24
@@ -651,8 +653,11 @@ def western_house(M, x0, x1, z0, z1, h, sign, face, wall=None, porch=True):
 def area_C(M):
     z0, z1 = -124, -200
     K.slab((-28, -2, z1), (28, 0.6, -122), M['dirt'], bevel=0.05)
-    K.col_box((-34, 0, z1), (-26, 40, z0), cam=0)
+    K.col_box((-40, 0, z1), (-32, 40, z0), cam=0)
+    K.col_box((-32, 0, z1), (-26, 40, -158.2), cam=0)
+    K.col_box((-32, 0, -147.8), (-26, 40, z0), cam=0)
     K.col_box((26, 0, z1), (34, 40, z0), cam=0)
+    K.slab((-32, -2, -158.2), (-28, 0.6, -147.8), M['dirt'], bevel=0.02)
     # wagon ruts, hay, barrels, a water trough
     for x in (-2.0, 2.0):
         K.box((0.5, 0.04, 74), (x, 0.62, (z0 + z1) / 2), M['sand'], bevel=0.0, col=None)
@@ -677,7 +682,7 @@ def area_C(M):
     K.slab((sx1 - 0.2, Y, sz0 - 0.4), (sx1 + 0.4, Y + H + 5, sz1 + 0.4), M['plank'], bevel=0.05, col=None)
     K.slab((sx1 - 0.2, Y + 6, -156), (sx1 + 0.4, Y + H + 5, -150), M['plank'], bevel=0.05, col=None) if False else None
     sign_board((sx1 + 0.6, Y + H + 2.4, -153), 14, 2.6, 'GOLDEN SPUR SALOON', math.pi / 2, M['dark_wood'], M['gold'], size=1.2, depth=0.25)
-    K.slab((sx1, 0.6, sz0), (sx1 + 3.4, 1.1, sz1), M['plank'], bevel=0.05)
+    K.slab((sx1, 0.6, sz0), (sx1 + 3.4, 0.95, sz1), M['plank'], bevel=0.05)
     K.slab((sx1 - 0.2, 6.6, sz0 - 0.2), (sx1 + 3.6, 7.0, sz1 + 0.2), M['dark_wood'], bevel=0.05, col=None)
     for zz in (sz0 + 0.3, -156.3, -149.7, sz1 - 0.3):
         K.cyl(0.2, 5.5, (sx1 + 3.1, 1.1, zz), M['dark_wood'], seg=8, col=None)
@@ -1045,7 +1050,7 @@ def area_F(M):
     # ghosts patrol (template) — a grand staircase in the middle back (decor), the clock
     for k in range(8):
         K.slab((-6, Y, -387 - (k + 1) * 1.0), (6, Y + 0.625 * (k + 1), -387 - k * 1.0), M['dark_wood'], bevel=0.03, col=None)
-    K.slab((-7, Y, -397), (7, Y + 5, -395), M['dark_wood'], bevel=0.0)
+    K.slab((-7, Y, -398), (7, Y + 5, -395), M['dark_wood'], bevel=0.0)
     K.col_ramp((-6, Y, -395), (6, Y + 5, -387), axis='z', up=-1)
     for sx in (-6.3, 6.3):
         K.tube([(sx, Y + 1.4, -387), (sx, Y + 6.4, -395)], 0.12, M['brass'])

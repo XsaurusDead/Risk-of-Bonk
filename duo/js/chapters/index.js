@@ -11,8 +11,8 @@ export const CHAPTERS = [
   { id: 'concert', file: 'concert.js', title: 'Mosh Pit', subtitle: 'The concert', kind: 'memory' },
   { id: 'graveyard', file: 'graveyard.js', title: 'Grave Matters', subtitle: 'A very goth Halloween', kind: 'dream', ready: true },
   { id: 'snowglobe', file: 'snowglobe.js', title: 'Snow Globe', subtitle: 'Christmas market', kind: 'memory', ready: true },
-  { id: 'beach', file: 'beach.js', title: 'Salt & Sand', subtitle: 'Holiday by the sea', kind: 'future' },
-  { id: 'blueprint', file: 'blueprint.js', title: 'Blueprint', subtitle: 'Building the house — finale', kind: 'future' },
+  { id: 'beach', file: 'beach.js', title: 'Salt & Sand', subtitle: 'Holiday by the sea', kind: 'future', ready: true },
+  { id: 'blueprint', file: 'blueprint.js', title: 'Blueprint', subtitle: 'Building the house — finale', kind: 'future', ready: true },
 ];
 export const EXTRA = [{ id: 'test', file: 'test.js', title: 'Practice Reel', subtitle: 'Klopsi’s test course', kind: 'extra', ready: true }];
 // development only: reachable with ?dev=<id>

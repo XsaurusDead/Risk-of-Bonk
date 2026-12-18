@@ -187,7 +187,7 @@ export async function build(L, G) {
           hit = true;
           seq.push(g.c);
           if (seq.join() !== ORDER.slice(0, seq.length).join()) {
-            seq = [];
+            seq = g.c === ORDER[0] ? [g.c] : [];
             G.toast('Bwonnng… wrong gong. Start again.');
             G.bark('park_n_06');
           } else if (seq.length === 4) {
@@ -218,8 +218,10 @@ export async function build(L, G) {
   });
   L.door('towngate', [-4, 0.6, -123.3], [4, 8.2, -122.7], () => L.has('gongs'), { mesh: L.dyn('TOWN_GATE'), slide: [8.2, 0, 0], speed: 0.5 });
   // koi ferry over the broken bridge (hand-over in the middle)
-  L.moving([-1, 0.1, -102], [1, 0.45, -98], [[0, 0.275, -99.2], [0, 0.275, -103.2]], 7, { mesh: L.dyn('KOI_1') });
-  L.moving([-1, 0.1, -108], [1, 0.45, -104], [[0, 0.275, -102.8], [0, 0.275, -106.8]], 7, { mesh: L.dyn('KOI_2'), phase: 3.5 });
+  L.dyn('KOI_1').position.x = -0.9;
+  L.dyn('KOI_2').position.x = 0.9;
+  L.moving([-1.9, 0.1, -101.2], [0.1, 0.45, -97.2], [[-0.9, 0.275, -99.2], [-0.9, 0.275, -103.2]], 7, { mesh: L.dyn('KOI_1') });
+  L.moving([-0.1, 0.1, -104.8], [1.9, 0.45, -100.8], [[0.9, 0.275, -102.8], [0.9, 0.275, -106.8]], 7, { mesh: L.dyn('KOI_2'), phase: 3.5 });
   for (let k = 1; k <= 3; k++) L.hidden('lily' + k, null, null, { mesh: L.dyn('HID_lily' + k), range: 11 });
   L.zone([7.5, 0, -59], 3, 3, 'any', () => G.bark('park_e_07'));
   L.collectible('photo2', A('photo2'), 'Cherry blossoms');
@@ -254,10 +256,9 @@ export async function build(L, G) {
     G.bark('park_k_12');
     setTimeout(() => G.bark('park_e_10'), 4200);
   });
-  const ores = [L.dyn('ORE_1'), L.dyn('ORE_2')].map((mesh, k) => {
-    const p = mesh.position;
-    return L.crate('ore' + (k + 1), [p.x - 1.23, p.y, p.z - 1.23], [p.x + 1.23, p.y + 2.46, p.z + 1.23], { mesh, step: 2.5 });
-  });
+  const ores = [[0, -209.0], [-2.5, -206.5]].map(([x, z], k) =>
+    L.crate('ore' + (k + 1), [x - 1.23, 0.6, z - 1.23], [x + 1.23, 3.06, z + 1.23], { mesh: L.dyn('ORE_' + (k + 1)), step: 2.5 }),
+  );
   const oreHome = ores.map((c) => c.center.clone());
   L.zone(M('bell_ore'), 1.6, 3, 'any', () => {
     ores.forEach((c, i) => {
