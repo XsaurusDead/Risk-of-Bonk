@@ -10,7 +10,7 @@ export const CHAPTERS = [
   { id: 'pc', file: 'pc.js', title: 'Player Two', subtitle: 'Gaming night', kind: 'memory', ready: true },
   { id: 'concert', file: 'concert.js', title: 'Mosh Pit', subtitle: 'The concert', kind: 'memory' },
   { id: 'graveyard', file: 'graveyard.js', title: 'Grave Matters', subtitle: 'A very goth Halloween', kind: 'dream', ready: true },
-  { id: 'snowglobe', file: 'snowglobe.js', title: 'Snow Globe', subtitle: 'Christmas market', kind: 'memory' },
+  { id: 'snowglobe', file: 'snowglobe.js', title: 'Snow Globe', subtitle: 'Christmas market', kind: 'memory', ready: true },
   { id: 'beach', file: 'beach.js', title: 'Salt & Sand', subtitle: 'Holiday by the sea', kind: 'future' },
   { id: 'blueprint', file: 'blueprint.js', title: 'Blueprint', subtitle: 'Building the house — finale', kind: 'future' },
 ];

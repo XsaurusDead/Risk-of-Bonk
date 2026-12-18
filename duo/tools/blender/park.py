@@ -484,7 +484,7 @@ def arched_bridge(M, x, za, zb, top, w=4.0):
 
 def area_B(M):
     z0, z1 = -50.5, -122
-    K.slab((-26, -2, -60), (26, 0, z0), M['gravel'], bevel=0.05)
+    K.slab((-26, -2, -60), (26, 0, -48), M['gravel'], bevel=0.05)
     for sx in (-1, 1):
         K.slab((sx * 24 - (0 if sx > 0 else 2), -2, z1) if sx < 0 else (24, -2, z1), (-24, 0, -60) if sx < 0 else (26, 0, -60), M['gravel'], bevel=0.05)
     K.col_box((-32, -6, z1), (-24, 40, z0), cam=0)
@@ -650,7 +650,7 @@ def western_house(M, x0, x1, z0, z1, h, sign, face, wall=None, porch=True):
 
 def area_C(M):
     z0, z1 = -124, -200
-    K.slab((-28, -2, z1), (28, 0.6, z0), M['dirt'], bevel=0.05)
+    K.slab((-28, -2, z1), (28, 0.6, -122), M['dirt'], bevel=0.05)
     K.col_box((-34, 0, z1), (-26, 40, z0), cam=0)
     K.col_box((26, 0, z1), (34, 40, z0), cam=0)
     # wagon ruts, hay, barrels, a water trough
@@ -822,7 +822,7 @@ def outlaw_crow(M):
 def area_D(M):
     z0, z1 = -204, -246
     Y = 0.6
-    K.slab((-8, -2, -212.75), (8, Y, z0), M['dirt'], bevel=0.02)
+    K.slab((-8, -2, -212.75), (8, Y, -200), M['dirt'], bevel=0.02)
     K.slab((-8, -4, -217.75), (8, Y - 2.5, -212.75), M['dirt'], bevel=0.0)
     K.slab((-8, -2, -224), (8, Y, -217.75), M['dirt'], bevel=0.02)
     K.slab((-8, -2, z1), (8, Y, -236), M['dirt'], bevel=0.02)
@@ -927,7 +927,7 @@ def area_E(M):
         lp.append(K.box((0.2, 3.0, 0.2), (sxx, 1.5, -1.4), M['iron'], bevel=0.0, col=None))
         lp.append(K.tube([(sxx, 3.0, -1.4), (sxx, 14, -1.6)], 0.04, M['iron'], seg=4))
     place(lp, (14, 0.8, -273.5), 0, dyn='LIFT')
-    K.box((5, 0.8, 0.8), (14, 12.8, -275.2), M['dark_wood'], bevel=0.05, col=None)
+    K.box((5, 0.8, 0.8), (14, 14.6, -275.2), M['dark_wood'], bevel=0.05, col=None)
     K.torus(0.6, 0.12, (14, 12.4, -275.0), M['iron'], seg=12, seg2=4, axis='x')
     # adobe pueblo by the west wall, skulls, a cart wheel, cacti
     for k, (x, z, w, h) in enumerate(((-22, -258, 8, 6), (-22, -270, 6, 9), (-23, -284, 7, 5))):

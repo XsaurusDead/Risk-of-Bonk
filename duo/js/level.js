@@ -558,7 +558,7 @@ export class Level {
     let w = 0;
     for (const f of this.fans) {
       if (f.active && !f.active()) continue;
-      if (p.x > f.min.x && p.x < f.max.x && p.z > f.min.z && p.z < f.max.z && p.y > f.min.y && p.y < f.max.y) w += f.strength;
+      if (p.x > f.min.x && p.x < f.max.x && p.z > f.min.z && p.z < f.max.z && p.y >= f.min.y - 0.05 && p.y < f.max.y) w += f.strength;
     }
     return w;
   }

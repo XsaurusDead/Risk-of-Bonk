@@ -277,7 +277,7 @@ def build_globe(M, rnd):
         rr = floor_r * j / rings
         for i in range(seg):
             a = TAU * i / seg
-            drift = 0.0 if j < rings - 2 else (0.6 + 0.6 * math.sin(a * 5)) * (j - rings + 3) / 3
+            drift = 0.0  # flat: the plaza sits near the rim, and visible drifts without colliders swallowed the players' legs
             verts.append((GC[0] + math.cos(a) * rr, drift - 0.02, GC[2] + math.sin(a) * rr))
     for i in range(seg):
         faces.append([0, 1 + (i + 1) % seg, 1 + i])
