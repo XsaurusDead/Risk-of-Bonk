@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2a1f1a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Rauswurf! – 3D-Brettspiel online</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three.module.min.js", "three/addons/": "../vendor/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="tags"></div>
+
+  <!-- ============ title ============ -->
+  <section id="s-title" class="screen">
+    <div class="card title-card">
+      <h1>Rauswurf!</h1>
+      <p class="sub">Das 3D-Brettspiel für 2–4 Spieler – online mit Lobbys oder an einem Gerät</p>
+      <label class="field">Dein Name <input id="in-name" maxlength="16" autocomplete="nickname" /></label>
+      <div class="field">Deine Figur
+        <div class="avatar-pick"><button class="btn small" id="av-prev">◀</button><span id="av-name">Figur 1</span><button class="btn small" id="av-next">▶</button></div>
+      </div>
+      <button class="btn big primary" id="b-online">🌐 Online spielen</button>
+      <button class="btn big" id="b-local">🎲 Lokal spielen <small>(gegen Bots / an einem Gerät)</small></button>
+      <div class="row">
+        <button class="btn" id="b-rules">📖 Regeln</button>
+        <button class="btn" id="b-settings">⚙️ Einstellungen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ online: room list ============ -->
+  <section id="s-rooms" class="screen hidden">
+    <div class="card wide">
+      <h2>Online spielen</h2>
+      <div class="cols">
+        <div class="col">
+          <h3>Offene Tische <span id="dir-status" class="muted"></span></h3>
+          <div id="room-list" class="room-list"></div>
+          <div class="join-code">
+            <input id="in-code" placeholder="Raum-Code" maxlength="5" />
+            <input id="in-joinpw" placeholder="Passwort (falls nötig)" type="password" />
+            <button class="btn" id="b-join-code">Beitreten</button>
+          </div>
+        </div>
+        <div class="col">
+          <h3>Neuen Tisch eröffnen</h3>
+          <label class="field">Name des Tisches <input id="in-room" maxlength="24" placeholder="z. B. Spieleabend" /></label>
+          <label class="field">Passwort <small>(optional)</small> <input id="in-pw" type="password" maxlength="24" /></label>
+          <label class="check"><input type="checkbox" id="in-force" /> Schlagzwang (wer schlagen kann, muss)</label>
+          <label class="field">Zug-Timer
+            <select id="in-timer"><option value="0">aus</option><option value="30">30 s</option><option value="45" selected>45 s</option><option value="90">90 s</option></select>
+          </label>
+          <button class="btn primary big" id="b-create">Tisch eröffnen</button>
+        </div>
+      </div>
+      <p id="rooms-msg" class="msg"></p>
+      <button class="btn ghost" data-back>← Zurück</button>
+    </div>
+  </section>
+
+  <!-- ============ lobby ============ -->
+  <section id="s-lobby" class="screen hidden">
+    <div class="card wide">
+      <h2 id="lobby-name">Tisch</h2>
+      <p class="muted">Raum-Code: <b id="lobby-code" class="code"></b> <button class="btn tiny" id="b-copy">Link kopieren</button> <span id="lobby-lock"></span></p>
+      <div id="seats" class="seats"></div>
+      <div id="lobby-opts" class="opts"></div>
+      <p id="lobby-msg" class="msg"></p>
+      <div class="row">
+        <button class="btn ghost" id="b-leave-lobby">← Verlassen</button>
+        <button class="btn primary big" id="b-start">Spiel starten</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ local setup ============ -->
+  <section id="s-local" class="screen hidden">
+    <div class="card">
+      <h2>Lokales Spiel</h2>
+      <p class="muted">Tippe auf einen Platz, um ihn zu ändern. „Mitspieler“ spielen am selben Gerät (abwechselnd).</p>
+      <div id="local-seats" class="seats"></div>
+      <label class="check"><input type="checkbox" id="in-force-local" /> Schlagzwang</label>
+      <div class="row">
+        <button class="btn ghost" data-back>← Zurück</button>
+        <button class="btn primary big" id="b-start-local">Los geht's</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ rules ============ -->
+  <section id="s-rules" class="screen hidden">
+    <div class="card wide scroll">
+      <h2>Spielregeln</h2>
+      <ul class="rules">
+        <li>Jeder hat <b>4 Figuren</b> in seinem Haus (Ecke in seiner Farbe). Ziel: alle vier einmal rundherum und in die eigenen <b>4 Zielfelder</b> bringen.</li>
+        <li>Mit einer <b>6</b> kommt eine Figur auf das eigene <b>Startfeld</b> (mit dem Pfeil). Nach jeder 6 darfst du <b>noch einmal würfeln</b>.</li>
+        <li>Hast du keine Figur auf der Bahn, hast du <b>3 Versuche</b>, eine 6 zu würfeln.</li>
+        <li>Würfelst du eine 6 und hast noch Figuren im Haus, <b>musst</b> du rauskommen. Das Startfeld muss frei gemacht werden, solange noch Figuren im Haus warten.</li>
+        <li>Landest du genau auf einer gegnerischen Figur, wird sie <b>rausgeworfen</b> und muss zurück ins Haus. Auf eigene Figuren darfst du nicht ziehen; überspringen ist erlaubt.</li>
+        <li>Ins Ziel geht es nur mit <b>passender Augenzahl</b>. Im Zielbereich darf nicht übersprungen werden.</li>
+        <li>Optional <b>Schlagzwang</b>: Kannst du schlagen, musst du es tun.</li>
+        <li>Wer zuerst alle vier Figuren im Ziel hat, gewinnt – die anderen spielen um die Plätze weiter.</li>
+      </ul>
+      <h3>Steuerung</h3>
+      <ul class="rules">
+        <li><b>Würfeln:</b> auf den leuchtenden Würfel tippen, den Knopf unten oder <kbd>Leertaste</kbd>.</li>
+        <li><b>Ziehen:</b> eine leuchtende Figur oder ihr Zielfeld antippen (Tasten <kbd>1</kbd>–<kbd>4</kbd>). Ist nur ein Zug möglich, wird er automatisch gemacht.</li>
+        <li><b>Kamera:</b> ziehen zum Drehen, Mausrad / zwei Finger zum Zoomen.</li>
+      </ul>
+      <button class="btn ghost" data-back>← Zurück</button>
+    </div>
+  </section>
+
+  <!-- ============ settings ============ -->
+  <section id="s-settings" class="screen hidden">
+    <div class="card">
+      <h2>Einstellungen</h2>
+      <label class="field">Umgebung
+        <select id="in-scenery"><option value="room">Wohnzimmer</option><option value="garden">Garten</option></select>
+      </label>
+      <label class="field">Lautstärke <input type="range" id="in-vol" min="0" max="1" step="0.05" /></label>
+      <label class="check"><input type="checkbox" id="in-auto" checked /> Einzigen möglichen Zug automatisch ausführen</label>
+      <button class="btn ghost" data-back>← Zurück</button>
+    </div>
+  </section>
+
+  <!-- ============ in game ============ -->
+  <div id="hud" class="hidden">
+    <div id="players" class="players"></div>
+    <div id="status" class="status"></div>
+    <div class="bottom">
+      <button id="b-roll" class="btn primary roll hidden">🎲 Würfeln</button>
+    </div>
+    <div class="corner">
+      <button class="btn round" id="b-menu" title="Menü">☰</button>
+      <button class="btn round" id="b-cam" title="Kamera zurücksetzen">🎥</button>
+      <button class="btn round" id="b-chat" title="Chat">💬</button>
+    </div>
+    <div class="emotes">
+      <button data-emote="👍">👍</button><button data-emote="😂">😂</button><button data-emote="😡">😡</button><button data-emote="🎉">🎉</button>
+    </div>
+    <div id="chat" class="chat hidden">
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form"><input id="chat-in" maxlength="140" placeholder="Nachricht …" autocomplete="off" /><button class="btn tiny">↵</button></form>
+    </div>
+    <div id="menu" class="menu hidden">
+      <button class="btn" id="m-rules">📖 Regeln</button>
+      <button class="btn" id="m-scenery">🏡 Umgebung wechseln</button>
+      <button class="btn" id="m-mute">🔊 Ton an/aus</button>
+      <button class="btn danger" id="m-leave">🚪 Spiel verlassen</button>
+      <button class="btn ghost" id="m-close">Zurück</button>
+    </div>
+  </div>
+
+  <section id="s-over" class="screen hidden">
+    <div class="card">
+      <h2 id="over-title">Spiel vorbei</h2>
+      <ol id="places" class="places"></ol>
+      <div class="row">
+        <button class="btn" id="b-over-leave">Verlassen</button>
+        <button class="btn primary" id="b-again">Nochmal spielen</button>
+      </div>
+      <p id="over-msg" class="muted"></p>
+    </div>
+  </section>
+
+  <div id="toasts"></div>
+  <div id="loading"><div class="die-spin">🎲</div><p>Der Tisch wird gedeckt …</p></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

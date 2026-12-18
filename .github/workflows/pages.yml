@@ -53,6 +53,13 @@ jobs:
           mv _site/duo/js _site/duo/js-$V
           sed -i "s#\"js/#\"js-$V/#g" _site/duo/index.html
           grep -n "js-$V/main.js" _site/duo/index.html
+          # Rauswurf! (3D board game, online lobbies) lives in /rauswurf/ (same cache busting)
+          node rauswurf/tools/test-rules.mjs
+          cp -r rauswurf _site/rauswurf
+          rm -rf _site/rauswurf/tools
+          mv _site/rauswurf/js _site/rauswurf/js-$V
+          sed -i "s#src=\"js/main.js\"#src=\"js-$V/main.js\"#; s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#" _site/rauswurf/index.html
+          grep -n "js-$V/main.js" _site/rauswurf/index.html
           du -sh _site
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -5,6 +5,10 @@ Pure JavaScript + Three.js (vendored, no build step, no install).
 
 Play with **mouse & keyboard**, a **controller** (any standard gamepad) or **touch** (virtual joystick) on phones.
 
+> **Also in this repo:** [*Rauswurf!*](rauswurf/README.md) — a 3D online board game for 2–4 players (the classic
+> cross-shaped "roll a 6 to come out, knock the others home" race game) with live lobbies, bots and hot-seat play,
+> served at `/rauswurf/`.
+
 ## Running it
 
 Browsers block ES modules from `file://`, so serve the folder with any static server:
