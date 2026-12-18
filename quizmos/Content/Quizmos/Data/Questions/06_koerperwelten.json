@@ -1,0 +1,153 @@
+{
+ "id": "koerperwelten",
+ "name": "Körperwelten",
+ "tagline": "Erstaunliches über den menschlichen Körper",
+ "color": "#FF5D73",
+ "questions": [
+  {
+   "q": "Wie viele Knochen hat ein erwachsener Mensch ungefähr?",
+   "a": [
+    "206",
+    "106",
+    "306",
+    "412"
+   ],
+   "d": 2,
+   "f": "Babys haben noch über 300 – viele wachsen später zusammen."
+  },
+  {
+   "q": "Welches ist das größte Organ des Menschen?",
+   "a": [
+    "Die Haut",
+    "Die Leber",
+    "Die Lunge",
+    "Das Gehirn"
+   ],
+   "d": 2,
+   "f": "Sie ist bei Erwachsenen rund 2 Quadratmeter groß."
+  },
+  {
+   "q": "Wie viele Zähne hat ein vollständiges Erwachsenengebiss (mit Weisheitszähnen)?",
+   "a": [
+    "32",
+    "28",
+    "30",
+    "36"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wo sitzt der kleinste Knochen des Menschen?",
+   "a": [
+    "Im Ohr",
+    "Im kleinen Finger",
+    "Im kleinen Zeh",
+    "In der Nase"
+   ],
+   "d": 2,
+   "f": "Der Steigbügel ist nur etwa 3 mm groß."
+  },
+  {
+   "q": "Welche Blutgruppe gilt als Universalspender?",
+   "a": [
+    "0 negativ",
+    "AB positiv",
+    "A negativ",
+    "B positiv"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Wie viele Kammern hat das menschliche Herz?",
+   "a": [
+    "4",
+    "2",
+    "3",
+    "6"
+   ],
+   "d": 1,
+   "f": "Zwei Vorhöfe und zwei Herzkammern."
+  },
+  {
+   "q": "Welches Organ produziert Insulin?",
+   "a": [
+    "Bauchspeicheldrüse",
+    "Leber",
+    "Niere",
+    "Milz"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Was transportieren rote Blutkörperchen vor allem?",
+   "a": [
+    "Sauerstoff",
+    "Zucker",
+    "Hormone",
+    "Antikörper"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welcher ist der größte Muskel des Menschen?",
+   "a": [
+    "Der große Gesäßmuskel",
+    "Der Bizeps",
+    "Das Zwerchfell",
+    "Der Wadenmuskel"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Wie viel Blut hat ein Erwachsener ungefähr?",
+   "a": [
+    "5 bis 6 Liter",
+    "2 Liter",
+    "10 Liter",
+    "15 Liter"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?",
+   "a": [
+    "Vitamin D",
+    "Vitamin C",
+    "Vitamin A",
+    "Vitamin B12"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißen die winzigen Luftbläschen in der Lunge?",
+   "a": [
+    "Alveolen",
+    "Bronchien",
+    "Kapillaren",
+    "Nephronen"
+   ],
+   "d": 2,
+   "f": "Ausgebreitet hätten sie etwa die Fläche eines Tennisplatzes."
+  },
+  {
+   "q": "Wie oft blinzelt ein Mensch ungefähr pro Minute?",
+   "a": [
+    "15 bis 20 Mal",
+    "2 Mal",
+    "60 Mal",
+    "100 Mal"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welcher Teil des Auges bestimmt die Augenfarbe?",
+   "a": [
+    "Die Iris",
+    "Die Pupille",
+    "Die Netzhaut",
+    "Die Linse"
+   ],
+   "d": 1
+  }
+ ]
+}

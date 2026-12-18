@@ -1,0 +1,157 @@
+{
+ "id": "zeitreise",
+ "name": "Zeitreise",
+ "tagline": "Geschichte von der Antike bis heute",
+ "color": "#C27A3A",
+ "questions": [
+  {
+   "q": "In welchem Jahr fiel die Berliner Mauer?",
+   "a": [
+    "1989",
+    "1990",
+    "1987",
+    "1991"
+   ],
+   "d": 1,
+   "f": "Am 9. November 1989."
+  },
+  {
+   "q": "Wer war der erste Kaiser des Römischen Reiches?",
+   "a": [
+    "Augustus",
+    "Julius Caesar",
+    "Nero",
+    "Caligula"
+   ],
+   "d": 2,
+   "f": "Caesar war Diktator, aber nie Kaiser."
+  },
+  {
+   "q": "In welchem Jahr landete Kolumbus in Amerika?",
+   "a": [
+    "1492",
+    "1517",
+    "1453",
+    "1500"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches Volk baute Machu Picchu?",
+   "a": [
+    "Inka",
+    "Azteken",
+    "Maya",
+    "Olmeken"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wer war der erste Bundeskanzler der Bundesrepublik Deutschland?",
+   "a": [
+    "Konrad Adenauer",
+    "Willy Brandt",
+    "Ludwig Erhard",
+    "Helmut Schmidt"
+   ],
+   "d": 1,
+   "f": "Er regierte von 1949 bis 1963."
+  },
+  {
+   "q": "In welchem Jahr sank die Titanic?",
+   "a": [
+    "1912",
+    "1905",
+    "1921",
+    "1898"
+   ],
+   "d": 1,
+   "f": "Auf ihrer Jungfernfahrt nach New York."
+  },
+  {
+   "q": "Welche Stadt wurde 79 n. Chr. vom Vesuv verschüttet?",
+   "a": [
+    "Pompeji",
+    "Rom",
+    "Neapel",
+    "Karthago"
+   ],
+   "d": 1,
+   "f": "Die Asche konservierte die Stadt fast 1.700 Jahre lang."
+  },
+  {
+   "q": "Wer erfand in Europa den Buchdruck mit beweglichen Lettern?",
+   "a": [
+    "Johannes Gutenberg",
+    "Martin Luther",
+    "Leonardo da Vinci",
+    "Albrecht Dürer"
+   ],
+   "d": 1,
+   "f": "Um 1450 in Mainz."
+  },
+  {
+   "q": "Wer war die letzte aktive Herrscherin des alten Ägypten?",
+   "a": [
+    "Kleopatra VII.",
+    "Nofretete",
+    "Hatschepsut",
+    "Teje"
+   ],
+   "d": 2
+  },
+  {
+   "q": "In welchem Jahr begann der Erste Weltkrieg?",
+   "a": [
+    "1914",
+    "1918",
+    "1939",
+    "1905"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie hieß das Schiff, mit dem die Pilgerväter 1620 nach Amerika segelten?",
+   "a": [
+    "Mayflower",
+    "Santa Maria",
+    "Endeavour",
+    "Victoria"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Wer flog 1961 als erster Mensch ins Weltall?",
+   "a": [
+    "Juri Gagarin",
+    "Neil Armstrong",
+    "Alan Shepard",
+    "Walentina Tereschkowa"
+   ],
+   "d": 1,
+   "f": "Sein Flug dauerte 108 Minuten."
+  },
+  {
+   "q": "Welches Reich gründete Dschingis Khan?",
+   "a": [
+    "Das Mongolische Reich",
+    "Das Osmanische Reich",
+    "Das Perserreich",
+    "Das Chinesische Kaiserreich"
+   ],
+   "d": 1,
+   "f": "Es wurde zum größten zusammenhängenden Landreich der Geschichte."
+  },
+  {
+   "q": "In welchem Jahr wurde Deutschland wiedervereinigt?",
+   "a": [
+    "1990",
+    "1989",
+    "1991",
+    "1992"
+   ],
+   "d": 1,
+   "f": "Am 3. Oktober 1990."
+  }
+ ]
+}

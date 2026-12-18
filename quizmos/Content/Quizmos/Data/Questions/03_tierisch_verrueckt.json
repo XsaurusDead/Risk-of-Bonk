@@ -1,0 +1,159 @@
+{
+ "id": "tierisch_verrueckt",
+ "name": "Tierisch verrückt",
+ "tagline": "Die seltsamsten Fakten aus dem Tierreich",
+ "color": "#F2A93B",
+ "questions": [
+  {
+   "q": "Wie viele Herzen hat ein Oktopus?",
+   "a": [
+    "3",
+    "1",
+    "2",
+    "8"
+   ],
+   "d": 2,
+   "f": "Zwei Herzen pumpen Blut durch die Kiemen, eines durch den restlichen Körper."
+  },
+  {
+   "q": "Welches ist das größte heute lebende Tier?",
+   "a": [
+    "Blauwal",
+    "Afrikanischer Elefant",
+    "Walhai",
+    "Giraffe"
+   ],
+   "d": 1,
+   "f": "Ein Blauwal kann über 30 m lang werden."
+  },
+  {
+   "q": "Welche Farbe hat die Haut eines Eisbären?",
+   "a": [
+    "Schwarz",
+    "Weiß",
+    "Rosa",
+    "Grau"
+   ],
+   "d": 2,
+   "f": "Sein Fell ist durchsichtig und wirkt nur weiß."
+  },
+  {
+   "q": "Welches Säugetier kann wirklich fliegen?",
+   "a": [
+    "Fledermaus",
+    "Flughörnchen",
+    "Gleitbeutler",
+    "Riesengleiter"
+   ],
+   "d": 1,
+   "f": "Die anderen gleiten nur."
+  },
+  {
+   "q": "Welches Tier schläft bis zu 22 Stunden am Tag?",
+   "a": [
+    "Koala",
+    "Pferd",
+    "Delfin",
+    "Giraffe"
+   ],
+   "d": 1,
+   "f": "Eukalyptusblätter liefern sehr wenig Energie."
+  },
+  {
+   "q": "Wie viele Beine hat eine Spinne?",
+   "a": [
+    "8",
+    "6",
+    "10",
+    "12"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welcher Vogel kann rückwärts fliegen?",
+   "a": [
+    "Kolibri",
+    "Spatz",
+    "Adler",
+    "Pinguin"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was frisst ein Großer Panda hauptsächlich?",
+   "a": [
+    "Bambus",
+    "Fisch",
+    "Eukalyptus",
+    "Insekten"
+   ],
+   "d": 1,
+   "f": "Ein Panda futtert bis zu 14 Stunden am Tag."
+  },
+  {
+   "q": "Welches ist das schnellste Landtier?",
+   "a": [
+    "Gepard",
+    "Löwe",
+    "Gabelbock",
+    "Windhund"
+   ],
+   "d": 1,
+   "f": "Ein Gepard schafft kurzzeitig über 100 km/h."
+  },
+  {
+   "q": "Wie heißt ein junges Känguru?",
+   "a": [
+    "Joey",
+    "Kitz",
+    "Fohlen",
+    "Welpe"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welches dieser Tiere hat blaues Blut?",
+   "a": [
+    "Hummer",
+    "Frosch",
+    "Hai",
+    "Schildkröte"
+   ],
+   "d": 2,
+   "f": "Der Sauerstofftransporter Hämocyanin enthält Kupfer statt Eisen."
+  },
+  {
+   "q": "Welches Tier gilt als biologisch unsterblich, weil es sich verjüngen kann?",
+   "a": [
+    "Die Unsterbliche Qualle",
+    "Die Galapagos-Riesenschildkröte",
+    "Der Hummer",
+    "Der Grönlandhai"
+   ],
+   "d": 3,
+   "f": "Turritopsis dohrnii kann in ein Jugendstadium zurückkehren."
+  },
+  {
+   "q": "Wie viele Magenabschnitte hat eine Kuh?",
+   "a": [
+    "4",
+    "1",
+    "2",
+    "7"
+   ],
+   "d": 1,
+   "f": "Pansen, Netzmagen, Blättermagen und Labmagen."
+  },
+  {
+   "q": "Welches Säugetier legt Eier?",
+   "a": [
+    "Schnabeltier",
+    "Biber",
+    "Otter",
+    "Gürteltier"
+   ],
+   "d": 1,
+   "f": "Auch der Ameisenigel legt Eier."
+  }
+ ]
+}

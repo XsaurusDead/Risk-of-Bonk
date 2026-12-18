@@ -1,0 +1,159 @@
+{
+ "id": "planet_erde",
+ "name": "Planet Erde",
+ "tagline": "Länder, Flüsse, Berge und Meere",
+ "color": "#2EBD6B",
+ "questions": [
+  {
+   "q": "Welcher ist der längste Fluss Afrikas?",
+   "a": [
+    "Nil",
+    "Kongo",
+    "Niger",
+    "Sambesi"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches ist das flächengrößte Land der Erde?",
+   "a": [
+    "Russland",
+    "Kanada",
+    "China",
+    "USA"
+   ],
+   "d": 1,
+   "f": "Russland erstreckt sich über 11 Zeitzonen."
+  },
+  {
+   "q": "Wie heißt die Hauptstadt von Australien?",
+   "a": [
+    "Canberra",
+    "Sydney",
+    "Melbourne",
+    "Perth"
+   ],
+   "d": 2,
+   "f": "Canberra wurde als Kompromiss zwischen Sydney und Melbourne geplant."
+  },
+  {
+   "q": "Auf welchem Kontinent liegt die Atacama-Wüste?",
+   "a": [
+    "Südamerika",
+    "Afrika",
+    "Asien",
+    "Australien"
+   ],
+   "d": 2,
+   "f": "Sie gilt als trockenste nicht-polare Wüste der Welt."
+  },
+  {
+   "q": "Welcher Ozean ist der größte?",
+   "a": [
+    "Pazifik",
+    "Atlantik",
+    "Indischer Ozean",
+    "Arktischer Ozean"
+   ],
+   "d": 1,
+   "f": "Der Pazifik ist größer als alle Landflächen der Erde zusammen."
+  },
+  {
+   "q": "In welchem Land liegt der Kilimandscharo?",
+   "a": [
+    "Tansania",
+    "Kenia",
+    "Uganda",
+    "Äthiopien"
+   ],
+   "d": 2,
+   "f": "Mit rund 5.895 m ist er der höchste Berg Afrikas."
+  },
+  {
+   "q": "Welches Land hat (mit Überseegebieten) die meisten Zeitzonen?",
+   "a": [
+    "Frankreich",
+    "Russland",
+    "USA",
+    "China"
+   ],
+   "d": 3,
+   "f": "Dank seiner Überseegebiete kommt Frankreich auf 12 Zeitzonen."
+  },
+  {
+   "q": "Wie heißt der höchste Berg Deutschlands?",
+   "a": [
+    "Zugspitze",
+    "Watzmann",
+    "Feldberg",
+    "Brocken"
+   ],
+   "d": 1,
+   "f": "Die Zugspitze ist 2.962 m hoch."
+  },
+  {
+   "q": "Welche Stadt liegt auf zwei Kontinenten?",
+   "a": [
+    "Istanbul",
+    "Kairo",
+    "Moskau",
+    "Athen"
+   ],
+   "d": 1,
+   "f": "Der Bosporus trennt den europäischen vom asiatischen Teil."
+  },
+  {
+   "q": "Wie heißt der tiefste bekannte Graben der Ozeane?",
+   "a": [
+    "Marianengraben",
+    "Puerto-Rico-Graben",
+    "Tongagraben",
+    "Atacamagraben"
+   ],
+   "d": 2,
+   "f": "Das Challengertief liegt fast 11 km unter dem Meeresspiegel."
+  },
+  {
+   "q": "Welcher See ist flächenmäßig der größte der Erde?",
+   "a": [
+    "Kaspisches Meer",
+    "Oberer See",
+    "Victoriasee",
+    "Baikalsee"
+   ],
+   "d": 2,
+   "f": "Trotz seines Namens ist das Kaspische Meer ein See."
+  },
+  {
+   "q": "Welches Land hat die Form eines Stiefels?",
+   "a": [
+    "Italien",
+    "Griechenland",
+    "Portugal",
+    "Chile"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt die Hauptstadt von Kanada?",
+   "a": [
+    "Ottawa",
+    "Toronto",
+    "Montreal",
+    "Vancouver"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welcher Fluss fließt durch Wien, Budapest und Belgrad?",
+   "a": [
+    "Donau",
+    "Rhein",
+    "Elbe",
+    "Moldau"
+   ],
+   "d": 2,
+   "f": "Die Donau fließt durch zehn Länder – mehr als jeder andere Fluss."
+  }
+ ]
+}

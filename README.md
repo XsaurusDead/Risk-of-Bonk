@@ -8,6 +8,9 @@ Play with **mouse & keyboard**, a **controller** (any standard gamepad) or **tou
 > **Also in this repo:** [*Rauswurf!*](rauswurf/README.md) — a 3D online board game for 2–4 players (the classic
 > cross-shaped "roll a 6 to come out, knock the others home" race game) with live lobbies, bots and hot-seat play,
 > served at `/rauswurf/`.
+>
+> **And:** [*Quizmos*](quizmos/README.md) – a space-themed party board game with quizzes instead of mini-games,
+> built in **Unreal Engine 5 (C++)** for 1–4 players online or with bots (German).
 
 ## Running it
 
