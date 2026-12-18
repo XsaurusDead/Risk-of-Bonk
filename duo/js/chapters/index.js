@@ -3,7 +3,7 @@
 export const CHAPTERS = [
   { id: 'house', file: 'house.js', title: 'The House, Someday', subtitle: 'Prologue', kind: 'future', ready: true },
   { id: 'subway', file: 'subway.js', title: 'Footlong', subtitle: 'The sandwich shop', kind: 'memory', ready: true },
-  { id: 'zoo', file: 'zoo.js', title: 'Wild at Heart', subtitle: 'Kölner Zoo', kind: 'memory' },
+  { id: 'zoo', file: 'zoo.js', title: 'Wild at Heart', subtitle: 'Kölner Zoo', kind: 'memory', ready: true },
   { id: 'park', file: 'park.js', title: 'Thrill Seekers', subtitle: 'Phantasialand', kind: 'memory' },
   { id: 'academy', file: 'academy.js', title: 'The Enchanted Academy', subtitle: 'A castle of spells', kind: 'dream', ready: true },
   { id: 'apartment', file: 'apartment.js', title: 'Home Sweet Box', subtitle: 'Moving in together', kind: 'future', ready: true },
