@@ -77,10 +77,9 @@ const r = await page.evaluate(() => {
   B.walk([0, 0.6, -221], { maxSec: 4 }); out.D_across = B.pos();
   const c1 = mover('CART_1'), c2 = mover('CART_2');
   B.walk([0, 0.6, -223.6], { tol: 0.15 });
-  waitFor(() => c1.box.cz > -226.0);
+  waitFor(() => c1.box.cz > -225.9, 14);
   B.jumpTo([0, 2.06, -225.8]); out.D_onCart1 = onTopOf('CART_1');
-  waitFor(() => c1.box.cz < -229.9, 8); B.walk([0, 2.06, -231.2], { maxSec: 1 }); out.D_onCart2 = onTopOf('CART_2');
-  waitFor(() => c2.box.cz < -234.0, 8); B.walk([0, 0.6, -240], { maxSec: 3 }); out.D_exit = B.pos();
+  waitFor(() => c1.box.cz < -234.1, 12); out.D_onCart2 = onTopOf('CART_1'); B.walk([0, 0.6, -240], { maxSec: 3 }); out.D_exit = B.pos();
 
   // ---------------------------------------------------------------- E: canyon (timed steam)
   B.walk([0, 0.6, -252], { maxSec: 6 }); out.E_canyon = B.pos();

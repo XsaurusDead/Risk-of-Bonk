@@ -267,8 +267,9 @@ export async function build(L, G) {
     G.toast('Ding! The miners bring the crates back.');
   }, { once: false });
   L.zone(M('bell_ore'), 4, 3, 'any', () => G.bark('park_k_13'));
-  L.moving([-1.3, 1.5, -227.4], [1.3, 2.06, -224.2], [[0, 1.78, -225.8], [0, 1.78, -230.0]], 6, { mesh: L.dyn('CART_1') });
-  L.moving([-1.3, 1.5, -236], [1.3, 2.06, -232.8], [[0, 1.78, -234.2], [0, 1.78, -230.0]], 6, { mesh: L.dyn('CART_2') });
+  // one cart shuttles across the chasm (it waits a moment at each end); the second one is parked
+  L.moving([-1.3, 1.5, -227.4], [1.3, 2.06, -224.2], [[0, 1.78, -225.8], [0, 1.78, -225.8], [0, 1.78, -234.2], [0, 1.78, -234.2]], 12, { mesh: L.dyn('CART_1') });
+  L.dyn('CART_2').position.set(-4.6, 1.0, -240.5);
   L.zone(M('cp_D2'), 3, 3, 'any', () => G.bark('park_n_09'));
 
   // ================================================================== E: canyon (timed steam vent)
