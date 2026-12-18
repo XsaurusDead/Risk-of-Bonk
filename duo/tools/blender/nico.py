@@ -2,7 +2,7 @@
 Nico - generator for the Reel of Us player model, in the same style as Eileen.
 
 Runs eileen.py as a library (same rig, weights, clips, export and previews) and replaces what makes
-Nico Nico: male proportions, his face (blue-grey eyes, ginger chevron moustache, stubble, ears),
+Nico Nico: male proportions, his face (blue-grey eyes, clean upper lip, light stubble, ears),
 the messy short crop with a heavy piecey fringe, the black camp-collar bowling shirt with the white
 double stripes, the tattoo on his right forearm, dark trousers and sneakers.
 
@@ -25,7 +25,7 @@ SHIRT = 0x111114
 PANTS = 0x18191e
 IRIS = 0x7d93a0  # blue-grey
 HAIR_RGB = (0.085, 0.060, 0.047)  # dark brown
-STACHE = (0.37, 0.205, 0.12)  # ginger / auburn
+STACHE = (0.37, 0.205, 0.12)  # (unused: the moustache is gone)
 WHITE = (0.92, 0.92, 0.89)
 ARM_EXTRA = 5.0  # arms hang a little further out than hers (broader, boxier shirt)
 
@@ -110,7 +110,7 @@ def head_base(u):
 
 def face_disp(xw, zw):
     """Relief (negative = forwards): a long straight nose, deeper sockets under a stronger brow,
-    a moustache over the upper lip, a defined chin."""
+    a defined chin."""
     ax = abs(xw)
     s = clamp((1.440 - zw) / (1.440 - NOSE_Z), 0, 1)
     amt = (0.0040 + 0.0168 * s ** 1.4) * sstep(1.449, 1.432, zw) if zw > NOSE_Z else 0.0192 * exp(-((NOSE_Z - zw) / 0.0062) ** 2)
@@ -122,7 +122,6 @@ def face_disp(xw, zw):
     dy -= 0.0032 * g2(ax - 0.026, 0.024, zw - (EYE_Z + 0.019), 0.0065)       # brow ridge
     dy -= 0.0022 * g2(ax - 0.044, 0.016, zw - 1.400, 0.014)                  # cheekbones
     dy -= 0.0030 * g2(xw, 0.024, zw - (MOUTH_Z + 0.002), 0.016)              # mouth area
-    dy -= 0.0017 * g2(xw, 0.018, zw - (MOUTH_Z + 0.0095), 0.0050)            # moustache
     dy -= 0.0008 * g2(xw, 0.0110, zw - (MOUTH_Z + 0.0030), 0.0028)           # upper lip
     dy -= 0.0019 * g2(xw, 0.0110, zw - (MOUTH_Z - 0.0042), 0.0034)           # lower lip
     dy += 0.0006 * g2(xw, 0.0145, zw - MOUTH_Z, 0.0008)                      # lip line
@@ -193,7 +192,7 @@ def build_ear(M, s):
 
 # ============================================================================================ textures
 def tex_face():
-    """Painted face: fair skin with rosy cheeks, blue-grey eyes, thick brows, ginger chevron moustache,
+    """Painted face: fair skin with rosy cheeks, blue-grey eyes, thick brows, 
     light stubble, sideburns, natural lips."""
     W, H = FACE_W, FACE_H
     P = Paint(W, H, hex_srgb(SKIN))
@@ -311,7 +310,7 @@ def tex_face():
             hairs += poly_segs([px(s * x0, z0), px(s * (x0 + cos(ang_h) * L), z0 + sin(ang_h) * L)], [0.00019 * k, 0.00008 * k])
         hm = P.mask(hairs, 0.8) * np.clip(P.soften(bm, 3) * 1.6, 0, 1)
         P.blend(hm, (0.06, 0.04, 0.035), 0.85)
-    # ---- lips: natural pink, thin upper lip (half under the moustache), fuller lower lip
+    # ---- lips: natural pink, thin upper lip, fuller lower lip
     w = 0.0152
     xn = X / w
     inl = np.abs(xn) < 1
@@ -330,33 +329,7 @@ def tex_face():
     P.blend(np.exp(-((Z - mid) / 0.00032) ** 2) * inl * np.clip(q * 4, 0, 1), (0.45, 0.24, 0.23), 0.60)
     for s in (1, -1):
         P.blend(g(s * w, MOUTH_Z, 0.0014, 0.0010), (0.48, 0.30, 0.27), 0.35)
-    # ---- moustache: a thick chevron from under the nose over the lip, a little past the corners
-    def stache_top(ax):
-        return NOSE_Z - 0.0048 - 0.0012 * np.exp(-(ax / 0.004) ** 2) - 0.0060 * (ax / 0.022) ** 1.6 - 0.0060 * ssa(0.014, 0.0242, ax)
-
-    def stache_bot(ax):
-        return MOUTH_Z + 0.0024 + 0.0010 * np.exp(-(ax / 0.005) ** 2) - 0.0062 * (np.minimum(ax, 0.025) / 0.022) ** 2.2
-
-    ztop, zbot = stache_top(AX), stache_bot(AX)
-    ends = np.clip((0.0245 - AX) / 0.0020, 0, 1)
-    sm = np.clip((ztop - Z) * k / 1.2, 0, 1) * np.clip((Z - zbot) * k / 1.5, 0, 1) * ends
-    P.blend(P.soften(sm, 1), STACHE, 0.95)
-    P.blend(sm * np.clip((Z - zbot) / 0.010, 0, 1) * np.clip(1 - AX / 0.02, 0, 1), (0.64, 0.40, 0.24), 0.35)   # lighter at the top middle
-    P.blend(sm * np.clip((zbot + 0.0025 - Z) / 0.0025, 0, 1), (0.30, 0.15, 0.08), 0.35)                     # darker ends of the hairs
-    strokes_dark, strokes_lite = [], []
-    for _ in range(420):
-        x0 = rng.uniform(-0.021, 0.021)
-        sgn = 1 if x0 >= 0 else -1
-        zt, zbm = float(stache_top(abs(x0))), float(stache_bot(abs(x0)))
-        if zt <= zbm:
-            continue
-        z0 = rng.uniform(zbm, zt)
-        ang = radians(lerp(78, 32, min(abs(x0) / 0.021, 1.0)))       # strands comb down and outwards
-        L = rng.uniform(0.0025, 0.0042)
-        seg = poly_segs([px(x0, z0), px(x0 + sgn * cos(ang) * L, z0 - sin(ang) * L)], [0.00020 * k, 0.00007 * k])
-        (strokes_dark if rng.random() < 0.55 else strokes_lite).extend(seg)
-    P.blend(P.mask(strokes_dark, 0.8) * P.soften(sm, 2), (0.33, 0.16, 0.08), 0.65)
-    P.blend(P.mask(strokes_lite, 0.8) * P.soften(sm, 2), (0.80, 0.52, 0.32), 0.45)
+    # (no moustache any more — Nico shaved it off; the stubble above stays)
     return P.image('face_skin')
 
 
