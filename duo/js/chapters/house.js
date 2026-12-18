@@ -1,13 +1,12 @@
-// Prologue — "The House, Someday": old Nico & Eileen at home, many years from now. The tutorial.
-// (map: tools/blender/house.py; lines: pro_* in story/lines.js)
+// Prologue — "The House, Someday": old Nico & Eileen at home — their own apartment, rebuilt from
+// Nico's walk-through video (map: tools/blender/house.py; lines: pro_* in story/lines.js). The tutorial.
 //
-// Nico starts in the attic, Eileen in the living room.
-//  - Nico: jump over boxes, Bonk the box marked "DO NOT OPEN — NICO", pick up the reel.
-//  - Eileen: pull the attic cord → trapdoor opens, ladder unfolds; Nico climbs down with the reel.
-//  - Nico bonks the bookshelf (carefully…) → the projector falls; he carries it to the coffee table.
-//  - Eileen notices the projector's plug behind the armchair and plugs it in (and can't find her glasses).
-//  - Load the reel, press play → Klopsi "stores" the reel in his cheeks → the reel glows → they're
-//    pulled into the film, young again.
+// Nico starts in the kitchen, Eileen in the living room.
+//  - Nico: up the step stool, Bonk the box on the fridge marked "DO NOT OPEN — NICO", take the reel.
+//  - The Klopsi-proof gate in the kitchen arch is too tall for old knees: Eileen opens its latch from the hall.
+//  - Nico bonks the tall shelf by the bed (carefully…) → the projector falls; he carries it to the coffee table.
+//  - Eileen notices the projector's plug behind the pellet stove and plugs it in (and can't find her glasses).
+//  - Load the reel, press play → Klopsi "stores" the reel in his cheeks → they're pulled into the film, young again.
 import * as THREE from 'three';
 
 export const chapter = {
@@ -21,7 +20,7 @@ export async function build(L, G) {
   const M = (n) => L.marker(n).pos;
   L.spawns.nico.copy(M('spawn_nico'));
   L.spawns.eileen.copy(M('spawn_eileen'));
-  L.spawnYaw = Math.PI / 2; // Nico faces along the attic, the camera sits behind him
+  L.spawnYaw = L.marker('spawn_nico').yaw; // Nico looks into the kitchen, the camera behind him
   L.killY = -10;
   L.scene.background = new THREE.Color(0x0d0a14);
 
@@ -34,17 +33,20 @@ export async function build(L, G) {
     lights.push({ l, base: intensity, flicker, seed: Math.random() * 10 });
     return l;
   };
-  addLight(M('fire').add(new THREE.Vector3(0, 0.2, 0.6)), 0xff8a3a, 9, 9, 0.35);
-  addLight(new THREE.Vector3(2.6, 1.7, -4.0), 0xffb070, 4, 7);
-  addLight(new THREE.Vector3(-1.5, 2.1, -4.4), 0xffc070, 1.2, 4, 0.2);
-  addLight(new THREE.Vector3(1.5, 2.1, -4.4), 0xffc070, 1.2, 4, 0.2);
-  addLight(new THREE.Vector3(0.5, 5.3, 0), 0xffd090, 6, 9, 0.05);
-  addLight(new THREE.Vector3(6.1, 1.4, 3.9), 0xff9a40, 0.8, 2.5);
+  addLight(M('fire').add(new THREE.Vector3(0, 0.2, 0.5)), 0xff8a3a, 5, 6, 0.35);   // pellet stove
+  addLight(new THREE.Vector3(0.45, 1.2, -4.4), 0x4a8aff, 4, 5);                     // the blue LED lamp
+  for (const x of [-2.4, -1.4, -0.4]) addLight(new THREE.Vector3(x, 2.2, -4.6), 0xffd8a0, 1.4, 3);  // poster spots
+  addLight(new THREE.Vector3(-1.5, 2.3, -1.0), 0xfff0dc, 3, 8);                     // living ceiling
+  addLight(new THREE.Vector3(-5.5, 2.3, -2.0), 0xfff0dc, 2.5, 7);
+  addLight(new THREE.Vector3(-4.95, 1.55, -4.6), 0xffffff, 1.5, 3);                 // ring light
+  addLight(new THREE.Vector3(-7.4, 1.0, -1.9), 0xff8a30, 2, 3);                     // Nanami's heat lamp
+  addLight(new THREE.Vector3(8.0, 2.3, -4.0), 0xffe8c8, 4, 8);                      // kitchen
+  addLight(new THREE.Vector3(7.5, 2.3, -0.25), 0xffe0b0, 2.5, 6);                   // hallway
+  addLight(new THREE.Vector3(8.5, 2.3, 3.0), 0xf0f4ff, 3, 6);                       // bathroom
+  addLight(new THREE.Vector3(10.1, 0.7, 4.1), 0x4a8aff, 2, 3);                      // the tub's blue light
   G.onUpdate((dt, t) => {
     for (const x of lights) if (x.flicker) x.l.intensity = x.base * (1 - x.flicker * 0.5 + Math.sin(t * 11 + x.seed) * x.flicker * 0.25 + Math.sin(t * 23 + x.seed * 2) * x.flicker * 0.25);
   });
-  // the grandfather clock ticks
-  L.animate(L.dyn('DYN_pendulum'), 'sway', { axis: 'x', amp: 0.25, speed: 3.1 });
 
   // ------------------------------------------------------------------ getting old (and young again)
   const players = G.players;
@@ -54,6 +56,7 @@ export async function build(L, G) {
     for (const who of ['nico', 'eileen']) {
       const p = players[who];
       p.speedMul = young ? 1 : 0.72;
+      p.jumpMul = young ? 1 : 0.75; // old knees: no jumping over the Klopsi gate
       p.model.traverse((o) => {
         if (!o.isMesh) return;
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
@@ -79,17 +82,17 @@ export async function build(L, G) {
   // ------------------------------------------------------------------ intro
   G.onStart(async () => {
     await G.cutscene('cut:house_intro', [
-      { cam: { pos: [0.5, 1.7, 7.5], look: [0, 1.2, -1.5], dur: 0 } },
+      { cam: { pos: [9.6, 1.7, -1.9], look: [5.6, 1.6, -3.0], dur: 0 } },
       { fade: 'in', dur: 1.4 },
       {
         parallel: [
-          { cam: { pos: [-1.5, 5.2, 6.5], look: [-4.5, 4.0, -0.5], dur: 7, ease: 'sine' } },
+          { cam: { pos: [8.8, 1.9, -1.2], look: [5.4, 2.0, -2.8], dur: 7, ease: 'sine' } },
           { steps: [{ line: 'pro_n_01' }, { line: 'pro_e_01' }, { line: 'pro_n_02' }] },
         ],
       },
       {
         parallel: [
-          { cam: { pos: [-0.5, 1.6, 5.5], look: [-3.0, 1.0, 0.5], dur: 9, ease: 'sine' } },
+          { cam: { pos: [-1.0, 1.7, 3.5], look: [-1.6, 1.0, -3.5], dur: 9, ease: 'sine' } },
           { steps: [{ line: 'pro_e_02' }, { line: 'pro_n_03' }, { line: 'pro_e_03' }, { line: 'pro_k_01' }, { line: 'pro_e_04' }, { line: 'pro_k_02' }, { line: 'pro_na_01' }, { line: 'pro_k_03' }] },
         ],
       },
@@ -101,6 +104,7 @@ export async function build(L, G) {
   const box = L.dyn('DYN_box_nico');
   box.attach(L.dyn('DYN_box_label1'));
   box.attach(L.dyn('DYN_box_label2'));
+  box.attach(L.dyn('DYN_box_tape'));
   L.breakable('nicobox', null, null, { mesh: box, color: 0xa98257 });
   const reel = L.item('reel', L.dyn('DYN_reel').position.clone().add(new THREE.Vector3(0, -0.3, 0)), { mesh: L.dyn('DYN_reel'), kind: 'reel', label: 'Take the reel' });
   reel.holder = 'nobody'; // locked inside the box until it breaks
@@ -108,38 +112,35 @@ export async function build(L, G) {
   L.onFlag('brk:nicobox', () => {
     reel.holder = null;
     reel.mesh.visible = true;
+    reel.pos.set(6.25, 0.9, -2.85); // it tumbles off the fridge onto the step stool
     G.toast('🎞️ The reel!', 2.5);
   });
-  L.zone([-3.2, 3.6, 3.6], 2.2, 3, 'nico', () => G.hint('Nico: press Q / right mouse to Bonk. Some things are meant to be opened.'));
-  L.zone([-3.8, 3.6, -1.2], 1.8, 3, 'nico', () => G.hint('Dash with Shift / B / the Dash button. Old knees still have it.'));
-  L.collectible('photo_attic', [-5.7, 4.85, 3.1], 'Photo: the attic, years ago');
+  L.zone([6.45, 0, -2.85], 1.6, 3, 'nico', () => G.hint('Nico: climb the step stool. Q / right mouse to Bonk — some boxes are meant to be opened.'));
+  L.zone([8.3, 0, -3.6], 1.5, 3, 'nico', () => G.hint('Dash with Shift / B / the Dash button. Old knees still have it.'));
+  L.collectible('photo_kitchen', M('photo_kitchen'), 'Photo: our first coffee in this kitchen');
 
-  // ------------------------------------------------------------------ the attic cord, trapdoor, ladder
-  const trap = L.dyn('DYN_trapdoor');
-  const trapBlock = L.block(null, null, { mesh: trap });
-  const ladder = L.dyn('DYN_ladder');
-  const ladderRamp = L.block([3.4, 0, 1.0], [4.6, 3.6, 5.2], { shape: 'ramp', axis: 'z', up: -1, invisible: true });
-  ladderRamp.box.solid = false;
-  ladder.visible = false;
-  L.lever('cord', M('cord'), { label: 'Pull the attic cord', range: 1.4 });
-  L.zone(M('cord'), 2.5, 2.5, 'eileen', () => G.hint('Eileen: press E / X / the Use button to pull the attic cord.'));
-  let ladderT = 0;
-  L.onFlag('lever:cord', () => {
-    trapBlock.box.solid = false;
-    ladderT = 0.001;
+  // ------------------------------------------------------------------ the Klopsi-proof gate in the kitchen arch
+  const gate = L.dyn('DYN_gate');
+  const latch = L.dyn('DYN_latch');
+  L.door('gate', [6.4, 0, -1.62], [7.6, 1.55, -1.5], null, { mesh: gate, slide: [0, 0, 0], speed: 1.4 });
+  L.lever('gatelatch', M('gate_latch'), { label: 'Open the Klopsi gate', who: 'eileen', range: 1.5 });
+  L.onFlag('lever:gatelatch', () => {
+    L.setFlag('door:gate');
+    latch.rotation.z = 1.2;
   });
+  let gateT = 0;
+  L.onFlag('door:gate', () => (gateT = 0.001));
   G.onUpdate((dt) => {
-    if (ladderT <= 0 || ladderT >= 1) return;
-    ladderT = Math.min(1, ladderT + dt * 0.9);
-    const k = 1 - Math.pow(1 - ladderT, 3);
-    trap.rotation.x = -k * 1.5;
-    trap.position.y = 3.55 - k * 0.6;
-    ladder.visible = k > 0.6;
-    if (ladderT >= 1) {
-      ladderRamp.box.solid = true;
-      trap.visible = false;
-    }
+    if (gateT <= 0 || gateT >= 1) return;
+    gateT = Math.min(1, gateT + dt * 1.5);
+    // swings open into the kitchen around its west post
+    gate.rotation.y = -gateT * 1.45;
   });
+  L.zone([7.0, 0, -2.2], 1.0, 2.5, 'nico', () => {
+    if (!L.has('door:gate')) G.hint("Nico: the gate is too tall for old knees. Eileen can open the latch from the hallway.");
+  });
+  L.zone(M('gate_latch'), 2.0, 2.5, 'eileen', () => G.hint('Eileen: press E / X / the Use button to open the latch.'));
+  L.collectible('photo_bath', M('photo_bath'), 'Photo: bubbles and blue light');
 
   // ------------------------------------------------------------------ the bookshelf & the projector
   const shelf = L.dyn('DYN_shelf');
@@ -160,7 +161,7 @@ export async function build(L, G) {
   const bookBase = books.map((b) => b.position.clone());
   let fallT = 0;
   const projFrom = projMesh.position.clone();
-  const projTo = new THREE.Vector3(4.6, 0, -1.6);
+  const projTo = new THREE.Vector3(1.3, 0, -3.7);
   L.onFlag('brk:shelf', () => {
     fallT = 0.001;
     setTimeout(() => G.bark('pro_n_05'), 1200);
@@ -225,10 +226,10 @@ export async function build(L, G) {
     plugMesh.visible = true;
     G.toast('Eileen found the projector plug', 2.5);
   });
-  L.zone([-2.5, 0, -2.5], 2.5, 2.5, 'eileen', () => G.hint('Eileen: hold Q / right mouse / Notice to spot what others overlook.'));
-  L.socket('outlet', M('outlet'), 'plug', { label: 'Plug it in', snap: [-6.85, 0.36, 3.7] });
-  L.collectible('photo_chair', [-3.4, 0.25, -3.75], 'Photo: Nico asleep in the armchair', { requires: 'seen:plug' });
-  L.collectible('photo_clock', [-6.7, 2.55, 1.95], 'Photo: our clock, our time');
+  L.zone([2.0, 0, -3.6], 1.8, 2.5, 'eileen', () => G.hint('Eileen: hold Q / right mouse / Notice to spot what others overlook.'));
+  L.socket('outlet', M('outlet'), 'plug', { label: 'Plug it in', snap: [3.8, 0.34, 0.55] });
+  L.collectible('photo_stove', [2.3, 0.3, -4.75], 'Photo: Nico asleep by the stove', { requires: 'seen:plug' });
+  L.collectible('photo_terra', M('photo_terra'), "Photo: Nanami's first day");
 
   // ------------------------------------------------------------------ press play
   const ready = () => L.has('sock:projector') && L.has('sock:reel') && L.has('sock:outlet');
@@ -258,7 +259,7 @@ export async function build(L, G) {
     beam.material.opacity = 0.18;
     const p = M('projector_spot');
     await G.cutscene('cut:house_play', [
-      { cam: { pos: [1.5, 1.4, 2.8], look: [-1.0, 0.6, 0.0], dur: 0 } },
+      { cam: { pos: [0.8, 1.3, 0.6], look: [-1.2, 0.5, -1.4], dur: 0 } },
       { move: { actor: 'klopsi', to: [p.x + 0.5, 0.5, p.z + 0.2], dur: 1.2, face: true } },
       { line: 'pro_k_05' },
       { line: 'pro_e_09' },
@@ -266,7 +267,7 @@ export async function build(L, G) {
       { line: 'pro_k_06' },
       { line: 'pro_na_02' },
       { call: () => (beam.material.color.setHex(0xffd27a), (beam.material.opacity = 0.5)) },
-      { parallel: [{ cam: { pos: [0.6, 1.1, 1.6], look: [-1.0, 0.7, 0.0], dur: 3 } }, { steps: [{ line: 'pro_n_09' }, { line: 'pro_k_07' }] }] },
+      { parallel: [{ cam: { pos: [0.1, 1.0, -0.4], look: [-1.2, 0.6, -1.4], dur: 3 } }, { steps: [{ line: 'pro_n_09' }, { line: 'pro_k_07' }] }] },
       { line: 'pro_e_10' },
       { line: 'pro_n_10' },
       { call: () => (white.style.opacity = '1') },
@@ -278,7 +279,7 @@ export async function build(L, G) {
           beam.material.opacity = 0;
         },
       },
-      { cam: { pos: [-0.5, 1.5, 3.8], look: [-2.0, 1.1, 0.5], dur: 0 } },
+      { cam: { pos: [-0.6, 1.5, 2.4], look: [-1.4, 1.0, -1.0], dur: 0 } },
       { call: () => (white.style.opacity = '0') },
       { wait: 1.4 },
       { line: 'pro_n_11' },
@@ -298,7 +299,7 @@ export async function build(L, G) {
     ]);
     G.chapterComplete();
   });
-  L.trigger([-2.5, 0, -1.5], [0.5, 2, 1.5], 'both', () => {
+  L.trigger([-2.6, 0, -2.6], [0.2, 2, -0.2], 'both', () => {
     if (ready() && !L.has('lever:play')) G.hint('Press play on the projector (E).');
   }, { once: false });
 }

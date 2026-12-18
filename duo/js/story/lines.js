@@ -24,7 +24,7 @@ export const CHAPTER_LINES = { house, subway, zoo, park, academy, apartment, pc,
 const BASE = {
   // ================================================================== PROLOGUE: The House, Someday
   // Old Nico & Eileen, an evening many years from now. Tutorial, then Klopsi eats the reel.
-  pro_n_01: { s: 'nico', t: "Eileen? Eileeen! I found it. It was in the attic. Behind the box marked 'do not open, Nico'.", d: 'alt, stolz, ruft durchs Haus' },
+  pro_n_01: { s: 'nico', t: "Eileen? Eileeen! I found it. It was on top of the fridge. In the box marked 'do not open, Nico'.", d: 'alt, stolz, ruft aus der Küche durch die Wohnung' },
   pro_e_01: { s: 'eileen', t: 'That box was marked for a reason.', d: 'alt, trocken, liebevoll' },
   pro_n_02: { s: 'nico', t: 'The reel! Our reel. Every memory we ever made, on one big spool.', d: 'begeistert, etwas außer Atem' },
   pro_e_02: { s: 'eileen', t: "You've been looking for that for three years.", d: 'amüsiert' },

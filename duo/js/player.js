@@ -133,7 +133,7 @@ export class Player {
         const onPartner = b.ground?.tag === 'partner';
         if (this.coyote > 0 || b.grounded) {
           const boost = onPartner && b.ground.data === 'nico';
-          b.vel.y = boost ? BOOST : JUMP;
+          b.vel.y = boost ? BOOST : JUMP * (this.jumpMul ?? 1);
           this.boosting = boost;
           this.events.push(boost ? 'boost' : 'jump');
           this.coyote = 0;
@@ -142,7 +142,7 @@ export class Player {
           b.grounded = false;
           b.ground = null;
         } else if (this.jumps < 2) {
-          b.vel.y = JUMP2;
+          b.vel.y = JUMP2 * (this.jumpMul ?? 1);
           this.jumps = 2;
           this.buffer = 0;
           this.events.push('jump2');
