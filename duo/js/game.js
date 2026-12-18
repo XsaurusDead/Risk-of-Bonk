@@ -244,6 +244,49 @@ export class Game {
     this.sun = sun;
   }
 
+  /**
+   * Keep it smooth on phones: measure the frame rate every 2 s; below ~40 fps lower the render
+   * resolution step by step, then the shadow detail; when there's plenty of headroom for a while,
+   * go back up. (Big maps on small phones are the reason; desktops never notice.)
+   */
+  adaptQuality(now) {
+    const q = (this.q ||= { frames: 0, t0: now, good: 0, maxPR: this.renderer.getPixelRatio(), shadow: this.sun?.shadow.mapSize.x || 2048 });
+    q.frames++;
+    if (now - q.t0 < 2000) return;
+    const fps = (q.frames * 1000) / (now - q.t0);
+    q.frames = 0;
+    q.t0 = now;
+    this.fps = fps;
+    if (this.paused || this.cutscene.active) return;
+    const r = this.renderer;
+    const pr = r.getPixelRatio();
+    if (fps < 40) {
+      q.good = 0;
+      if (pr > 0.75) {
+        r.setPixelRatio(Math.max(0.75, pr - 0.25));
+        this.resize();
+      } else if (this.sun && this.sun.shadow.mapSize.x > 512) {
+        const n = this.sun.shadow.mapSize.x / 2;
+        this.sun.shadow.mapSize.set(n, n);
+        this.sun.shadow.map?.dispose();
+        this.sun.shadow.map = null;
+      }
+    } else if (fps > 56 && (pr < q.maxPR || (this.sun && this.sun.shadow.mapSize.x < q.shadow))) {
+      if (++q.good >= 3) {
+        q.good = 0;
+        if (this.sun && this.sun.shadow.mapSize.x < q.shadow) {
+          const n = this.sun.shadow.mapSize.x * 2;
+          this.sun.shadow.mapSize.set(n, n);
+          this.sun.shadow.map?.dispose();
+          this.sun.shadow.map = null;
+        } else {
+          r.setPixelRatio(Math.min(q.maxPR, pr + 0.25));
+          this.resize();
+        }
+      }
+    }
+  }
+
   /** Something hurt the local player: a flash, a squeak, back to the checkpoint. */
   hurt(p) {
     if (p.hurtT > 0) return;
@@ -352,6 +395,7 @@ export class Game {
     const h = steps ? dt / steps : 0;
     for (let i = 0; i < steps; i++) this.step(h, i === 0);
     this.frame(dt);
+    this.adaptQuality(now);
     this.renderer.render(this.scene, this.camera);
   };
 
