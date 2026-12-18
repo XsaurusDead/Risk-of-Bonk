@@ -84,7 +84,7 @@ Object.assign(out, await run(() => {
     B.until(() => Math.abs(Math.abs(h.box.cx) - 4) < 0.15, 8);
   }
   B.jumpTo([g.local.pos.x * 0.5, 17.5, -65.0], { doubleAt: 0.35 }); o.deck = B.pos();
-  B.walk([0, 0.1, -79.5], { maxSec: 8 }); o.rinkShore = B.pos();
+  B.walk([0, 17.5, -66.3], { maxSec: 3 }); o.zip = B.use(); B.sim(4); B.walk([0, 0.1, -79.5], { maxSec: 3 }); o.rinkShore = B.pos();
   // floes
   const fl = [0, 1, 2].map((k) => L.movers.find((m) => m.mesh?.name === 'FLOE_' + k));
   o.floes = [];

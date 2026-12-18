@@ -207,6 +207,10 @@ export async function build(L, G) {
     }
   });
 
+  // the garland zipline from the viewing deck down to the rink
+  L.rail('slide', ['zip_deck', 'zip_mid1', 'zip_mid2', 'zip_rink'].map((n) => M(n).toArray()), { speed: 11, label: 'Slide down the garland', visible: false });
+  L.zone(M('cp_deck'), 3, 3, 'any', () => G.hint('Grab the garland (E) and slide down to the ice rink.'));
+
   // ------------------------------------------------------------------ 4: the ice rink
   L.zone(M('cp_rink'), 5, 3, 'any', () => {
     say('snowglobe_k_07');

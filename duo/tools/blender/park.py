@@ -1187,7 +1187,7 @@ if __name__ == '__main__':
         Z.save_part('park', os.environ['PART'])
         sys.exit(0)
     if os.environ.get('ASSEMBLE'):
-        Z.assemble('park', 'ABCDEFG')
+        Z.assemble('park', 'ABCDEFG', ao_edge=14.0)
         sys.exit(0)
     build()
     if not FAST:

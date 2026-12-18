@@ -538,13 +538,19 @@ def build_stall(M, rnd):
     sl((-5, 16.6, -68), (5, 17.5, -63.2), M['oak'], b=0.06)
     for x in (-4.6, 4.6):
         K.cyl(0.25, 16.6, (x, 0, -66), M['logs'], seg=8, col=None)
-    K.col_ramp((-2, 0, -79), (2, 17.5, -68), axis='z', up=1)
-    for k in range(22):
-        z0 = -68 - k * 0.5
-        sl((-2, 0, z0 - 0.52), (2, 17.5 - k * 0.795, z0), M['wood'], b=0.02, col=None)
-    for s in (-1, 1):
-        K.tube([(s * 2.1, 17.6, -68), (s * 2.1, 1.0, -79)], 0.06, M['oak'], seg=5)
-    fairy_lights([(-2.1, 17.8, -68), (-2.1, 9.0, -73.5), (-2.1, 1.4, -79)], M, n_per=8, sag=0.3)
+    # the garland zipline from the deck down to the rink (the chapter adds the ride)
+    sl((-5.4, 16.6, -68.2), (5.4, 18.6, -67.9), M['oak'], b=0.04, col='box')
+    sl((-0.9, 16.6, -68.2), (0.9, 18.6, -67.9), M['oak'], b=0.04, col=None) if False else None
+    K.cyl(0.22, 4.0, (0, 17.5, -66.3), M['ornr'], seg=10, col=None)
+    K.torus(0.5, 0.12, (0, 21.6, -66.3), M['ornr'], seg=12, seg2=5, axis='x')
+    zp = [(0, 19.4, -66.3), (0, 13.5, -71.5), (0, 6.5, -76.5), (0, 2.3, -79.6)]
+    K.tube(zp, 0.06, M['iron'], seg=5)
+    fairy_lights(zp, M, n_per=8, sag=0.05)
+    K.cyl(0.22, 3.0, (0, 0.1, -80.4), M['ornr'], seg=10, col=None)
+    K.marker('zip_deck', zp[0])
+    K.marker('zip_mid1', zp[1])
+    K.marker('zip_mid2', zp[2])
+    K.marker('zip_rink', zp[3])
     light('deck', (0, 19, -66), 0xffc070, 1.0, 12)
     # a hedge of snowy firs across the globe: the rink is only reached over the hearts and the deck
     for s_ in (-1, 1):
