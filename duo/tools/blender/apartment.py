@@ -510,7 +510,7 @@ def stack_cell(x0, x1, z0, z1, top, seed, words=True, col=True):
             h = top - y
         inset = rr.uniform(0.02, 0.12)
         mbox((w - inset * 2, h, d - inset * 2), ((x0 + x1) / 2 + rr.uniform(-0.05, 0.05), y, (z0 + z1) / 2 + rr.uniform(-0.05, 0.05)),
-             word=rr.choice(LABEL_WORDS) if words and rr.random() < 0.3 else None, yaw=rr.uniform(-0.015, 0.015), col=None,
+             word=rr.choice(LABEL_WORDS) if words and rr.random() < 0.2 else None, yaw=rr.uniform(-0.015, 0.015), col=None,
              sides=(rr.choice(('+z', '-z', '+x', '-x')),), fragile=rr.random() < 0.15)
         y += h
     if col:
@@ -819,7 +819,7 @@ def hallway():
         p.rotation_euler = (rr.uniform(-0.15, 0.15), rr.uniform(-0.15, 0.15), p.rotation_euler[2])
         K._apply(p)
     pean = M('peanuts', 0xf2ede0, rough=0.8)
-    for k in range(60):
+    for k in range(28):
         K.torus(0.22, 0.12, (rr.uniform(-7, 2), 2.55 + rr.uniform(0, 0.15), rr.uniform(24, 43)), pean, seg=8, seg2=5, axis=rr.choice('xz'))
     # walls/stacks inside the grid
     for r, row in enumerate(GRID):
@@ -1332,7 +1332,7 @@ def kitchen():
     K.col_box((38.4, 5.5, -20), (45.0, 7.0, -12), kill=1, cam=0)
     # floating plates & bubbles in the sink
     K.cyl(1.4, 0.15, (43.2, 6.95, -13.6), WHITE, seg=24, col=None)
-    for k in range(14):
+    for k in range(8):
         K.sphere(R.uniform(0.15, 0.4), (R.uniform(39.2, 44.4), 7.05, R.uniform(-19.6, -12.4)), M('foam', 0xf8f8fa, rough=0.2, alpha=0.8), seg=8, scale=(1, 0.6, 1))
     sp = []
     sp.append(K.box((3.0, 0.75, 2.0), (0, 0.38, 0), YELLOW, bevel=0.25, col=None))
@@ -1562,7 +1562,7 @@ def bathroom():
             a = k * 2 * PI / 3
             K.sphere(0.32, (fx + math.cos(a) * 0.7, 0.2, fz + math.sin(a) * 0.7), BRASS, seg=8)
     # foam / bubbles on the water, the fallen vent grille, a black goth duck in the corner
-    for k in range(26):
+    for k in range(14):
         K.sphere(R.uniform(0.3, 0.9), (R.uniform(14.5, 32.5), 4.85, R.uniform(-60.4, -54.6)), M('foam', 0xf8f8fa), seg=10, scale=(1, 0.5, 1))
     gr = M('grille', 0xd8dade, rough=0.3, metal=0.8)
     slab((25, 4.6, -60.5), (29.2, 4.75, -58.6), gr, bevel=0.03)
@@ -1812,9 +1812,9 @@ def bedroom():
     K.origin_to(chair, (-39.0, 4.0, -37.5))
     K.marker('chair', (-39.0, 4.0, -37.5))
     # beanbag (bounce) + Klopsi plush step
-    K.sphere(2.8, (-39.5, 1.2, -46.0), M('beanbag', 0x4a1e5a, tex='leather', tile=1.2, rough=0.6), seg=20, scale=(1.0, 0.5, 1.0))
-    K.col_box((-42.2, 0, -48.7), (-36.9, 2.4, -43.3), bounce=16)
-    K.marker('beanbag', (-39.5, 2.4, -46.0))
+    K.sphere(2.8, (-40.1, 1.2, -46.0), M('beanbag', 0x4a1e5a, tex='leather', tile=1.2, rough=0.6), seg=20, scale=(1.0, 0.5, 1.0))
+    K.col_box((-42.8, 0, -48.7), (-37.5, 2.4, -43.3), bounce=16)
+    K.marker('beanbag', (-40.1, 2.4, -46.0))
     K.sphere(1.0, (-35.7, 0.8, -46.0), M('plush', 0xd8a060, tex='carpet', tile=0.5, rough=1.0), seg=14, scale=(1.0, 0.85, 0.9))
     for s in (-1, 1):
         K.sphere(0.35, (-35.4, 1.6, -46.0 + s * 0.6), M('plush', 0xd8a060), seg=8)
@@ -2139,7 +2139,7 @@ for o in bpy.data.objects:
         tris += sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('triangles (before AO dicing):', tris, ' materials:', len([m for m in bpy.data.materials if m.users]))
 
-K.finish('apartment', ao_distance=4.0, ao_edge=8.0)
+K.finish('apartment', ao_distance=4.0, ao_edge=11.0)
 print('[time] finish', round(time.time() - T0), flush=True)
 
 if RENDER:
@@ -2174,4 +2174,4 @@ if RENDER:
     if sel:
         idx = [int(i) for i in sel.split(',')]
         shots = [shots[i] for i in idx]
-    K.render('apartment', shots, res=(960, 540), samples=24, sun=(55, -60), strength=2.0, world=0.35, sky=(0.35, 0.3, 0.45))
+    K.render('apartment', shots, res=(960, 540), samples=24, sun=(55, -60), strength=2.0, world=0.35, sky=(0.35, 0.3, 0.45), suffix=os.environ.get('APT_SUFFIX', ''))

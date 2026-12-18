@@ -1,7 +1,7 @@
 // Scripted playthrough of 'pc' (Player Two) with real movement physics.   node duo/tools/test/pc.test.mjs
 import { open } from './bot.mjs';
 const { page, errors, close } = await open('pc');
-const r = await page.evaluate(() => {
+const r = await page.evaluate(async () => {
   const B = window.__bot, g = B.g, L = g.level, out = {};
   const P = (n) => { const p = L.marker(n).pos; return [p.x, p.y, p.z]; };
   const both = (fn) => { B.as('nico'); fn('nico'); B.as('eileen'); fn('eileen'); };
@@ -38,11 +38,11 @@ const r = await page.evaluate(() => {
   // photo 2: boost onto the game-case stack
   B.as('nico'); B.tp([3, 0.05, 19.5]); B.sim(0.3); B.as('eileen'); B.tp([3, 1.8, 19.5]); B.sim(0.3); B.jumpTo([3, 4, 24.5], { doubleAt: 0.5 }); B.sim(0.3); out.photo2 = B.flag('col:photo2');
   // USB into the hub
-  B.as('nico'); if (usb) { usb.holder = 'nico'; } B.tp([5, 0.05, -8.5]); B.sim(0.3); out.hubPrompt = B.use(); B.sim(1.5); out.hub = B.flag('sock:hub');
+  B.as('nico'); if (usb) { usb.holder = 'nico'; } B.tp([5, 0.05, -8.5]); B.sim(0.3); out.hubPrompt = B.use(); B.sim(1.5); out.hub = B.flag('sock:hub'); await new Promise((res) => setTimeout(res, 50));
   out.afterDownload = [B.g.players.nico.pos.x | 0, B.g.players.eileen.pos.x | 0];
   // ---------------- motherboard city: capacitor bank and RAM climb
   both(() => { B.tp([418, 0.05, 9]); B.jumpTo([418, 2.0, 4.5]); B.jumpTo([418.2, 4.0, 0.5]); B.walk([418.2, 4, -1.4], { maxSec: 1 }); B.jumpTo([418.2, 6.2, -4]); B.walk([419.9, 6.2, -4], { maxSec: 1 }); out['bank_' + g.me] = B.pos();
-    for (const [x, h] of [[424, 8], [429, 10], [434, 12], [439, 14]]) { B.face([x, h, -4]); B.sim(0.2, { move: { x: 0, y: 1 } }); B.jumpTo([x, h, -4], { doubleAt: 0.3 }); }
+    for (const [x, h] of [[423.0, 7.5], [427.6, 9], [432.2, 10.5], [436.8, 12]]) { B.jumpTo([x, h, -4], { doubleAt: 0.3 }); B.walk([x + 1.0, h, -4], { maxSec: 1 }); out['ram_' + g.me + h] = B.pos()[1]; }
     out['ramTop_' + g.me] = B.pos(); });
   out.eileenDigits = (() => { B.tp([410, 1.65, 40]); B.sim(0.6, { down: ['ability'] }); return L.hiddens.find((h) => h.id === 'd1')?.reveal; })();
   // zipline (both)
@@ -72,7 +72,7 @@ const r = await page.evaluate(() => {
   B.tp(P('bios_lock')); B.sim(0.2); out.biosPrompt = B.g.level.interactable(g.local)?.label;
   L.setFlag('code:bios'); B.sim(3);
   both(() => { B.tp([452, 0.05, -2]); B.walk([452, 0, -14], { maxSec: 4 }); });
-  B.sim(0.5); out.boot = B.flag('boot'); B.sim(0.5);
+  B.sim(0.5); out.boot = B.flag('boot'); await new Promise((res) => setTimeout(res, 50)); B.sim(0.5);
   out.onButtons = [B.g.players.nico.pos.toArray().map((x) => +x.toFixed(1)), B.g.players.eileen.pos.toArray().map((x) => +x.toFixed(1))];
   B.sim(0.3); out.qte = g.qte.active;
   return out;

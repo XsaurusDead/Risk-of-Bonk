@@ -189,13 +189,22 @@ export function mistBanks(L, G, { count = 18, min, max, color = 0xb8c4e8, opacit
   return list;
 }
 
+let dotTex = null;
 /** Drifting glowing motes (fireflies, dust, embers, snow) in a box. */
 export function motes(L, G, { count = 120, min, max, color = 0xffe7a0, size = 0.12, speed = 0.3, fall = 0, additive = true }) {
   const pos = new Float32Array(count * 3);
   const seeds = [];
   for (let i = 0; i < count; i++) seeds.push([(i * 0.618) % 1, (i * 0.414 + 0.3) % 1, (i * 0.732 + 0.1) % 1, i * 1.37]);
   const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent: true, opacity: 0.9, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
+  dotTex ||= canvasTex(64, (c, s) => {
+    const gr = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.3, 'rgba(255,255,255,0.8)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gr;
+    c.fillRect(0, 0, s, s);
+  });
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size: size * 1.9, map: dotTex, transparent: true, opacity: 0.95, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending }));
   pts.frustumCulled = false;
   L.deco(pts);
   const sx = max[0] - min[0], sy = max[1] - min[1], sz = max[2] - min[2];

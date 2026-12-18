@@ -38,7 +38,7 @@ CRYPT = [
     '#.######B#',
     '#C#bPPP..#',
     '########T#',
-    '#E.v.....#',
+    'RE.v.....#',
     '##########',
 ]
 PUMP_CELL = 2.5
@@ -325,6 +325,7 @@ def build():
     M['path'] = K.mat('path', 0x5c5650, tex='cobble', tile=3.5, rough=0.9)
     M['stone'] = K.mat('stone', 0x8a8690, tex='stone', tile=3.0, rough=0.85)
     M['moss'] = K.mat('moss', 0xffffff, tex='graveyard_moss', tile=2.2, rough=0.9)
+    M['mossdark'] = K.mat('mossdark', 0x8c8696, tex='graveyard_moss', tile=3.0, rough=0.9)
     M['ashlar'] = K.mat('ashlar', 0x6e6a74, tex='brick', tile=3.2, rough=0.85)
     M['brick'] = K.mat('cryptbrick', 0x5a4a44, tex='brick', tile=2.0, rough=0.9)
     M['trim'] = K.mat('trim', 0x9a96a0, tex='concrete', tile=2.0, rough=0.7)
@@ -362,7 +363,7 @@ def build():
     M['terracotta'] = K.mat('terracotta', 0x8a4a32, tex='concrete', tile=0.6, rough=0.85)
     M['leaf'] = K.mat('leaf', 0x2a4a22, tex='leaves', tile=1.5, rough=0.9)
     M['hay'] = K.mat('hay', 0xb8954a, tex='dirt', tile=1.0, rough=1.0)
-    M['ooze'] = K.mat('ooze', 0x2a6a30, emit=0x30a040, emit_strength=1.2, rough=0.1)
+    M['ooze'] = K.mat('ooze', 0x1a3a1e, tex='water', tile=3.0, emit=0x2a8a34, emit_strength=0.45, rough=0.05, normal=0.4)
     M['glasspane'] = K.mat('glasspane', 0x9fc8b8, rough=0.05, alpha=0.22)
     M['leather'] = K.mat('leather', 0x4a2a20, tex='leather', tile=0.8, rough=0.6, normal=0)
     M['bronze'] = K.mat('bronze', 0x7a5a30, tex='metal', tile=0.8, rough=0.35, metal=1.0)
@@ -385,7 +386,7 @@ def build():
 
 
 def build_ground(M, rnd):
-    holes = [(-1.6, 1.6, -52, -62), (-42, -22, -86, -98), (18, 54, -40, -80), (59, 69, -45, -55), (-9, 9, -29, -73)]
+    holes = [(-1.6, 1.6, -52, -62), (-42, -22, -86, -98), (-22, -19.5, -89.7, -94.3), (18, 54, -40, -80), (59, 69, -45, -55), (-9, 9, -29, -73)]
     ground_slabs(-90, 90, 60, -130, holes, -0.5, 0.0, M['grass'])
     # the map's outer limits
     for (mn, mx) in (((-91, -2, 59), (91, 30, 61)), ((-91, -2, -131), (91, 30, -129)), ((-92, -2, -131), (-90, 30, 61)), ((90, -2, -131), (92, 30, 61))):
@@ -537,9 +538,12 @@ def build_patch(M, rnd):
     # hay bale obstacles (grid cells)
     for (i, j) in A_PUMP_BLOCKS():
         x, z = pxz(i, j)
-        o = bx((2.3, 1.3, 2.3), (x, 0.65, z), M['hay'], b=0.25, seg=2)
+        o = bx((2.3, 1.3, 2.3), (x, 0.65, z), M['hay'], b=0.42, seg=3)
         for d in (-0.6, 0.6):
-            bx((2.36, 0.08, 0.08), (x, 0.65, z + d), M['wood'])
+            K.tube([(x - 1.16, 0.2, z + d), (x - 1.17, 1.1, z + d), (x - 0.9, 1.32, z + d), (x + 0.9, 1.32, z + d), (x + 1.17, 1.1, z + d), (x + 1.16, 0.2, z + d)], 0.03, M['wood'], seg=4)
+        for k in range(8):
+            a = k / 8 * TAU
+            K.tube([(x + math.cos(a) * 1.0, 1.25, z + math.sin(a) * 1.0), (x + math.cos(a) * 1.3, 1.1 + (k % 3) * 0.1, z + math.sin(a) * 1.35)], 0.025, M['hay'], seg=3)
         K.col_box((x - 1.2, 0, z - 1.2), (x + 1.2, 1.6, z + 1.2))
     # two giant pumpkins (Sokoban crates) and the carved stone plates
     pumpkin(pxz(4, 4) and (pxz(4, 4)[0], 0, pxz(4, 4)[1]), 1.05, M, dyn='PUMPKIN_A', rot=0.1)
@@ -711,7 +715,7 @@ def build_crypt(M, rnd):
         for i in range(cols):
             c = CRYPT[j][i]
             x, z = cxz(i, j)
-            if c == 'P':
+            if c in 'PR':
                 continue
             if c == '#':
                 sl((x - 2, Y, z - 2), (x + 2, TOP, z + 2), M['brick'], b=0.0)
@@ -723,7 +727,7 @@ def build_crypt(M, rnd):
     for j in range(rows):
         for i in range(cols):
             c = CRYPT[j][i]
-            if c == '#':
+            if c in '#R':
                 continue
             x, z = cxz(i, j)
             K.tube([(x - 2, TOP - 0.2, z), (x, TOP - 0.05, z), (x + 2, TOP - 0.2, z)], 0.12, M['stone'], seg=5)
@@ -754,6 +758,10 @@ def build_crypt(M, rnd):
     K.col_box((px0, Y - 9, pz - 2), (px1, Y - 5.5, pz + 2), kill=1, cam=0)
     for (a, b) in (((px0, pz - 2), (px1, pz - 2.1)), ((px0, pz + 2), (px1, pz + 2.1))):
         sl((a[0], Y - 6.5, min(a[1], b[1])), (b[0], Y, max(a[1], b[1])), M['brick'], b=0, col=None)
+    for xx in (px0 - 0.2, px1):
+        sl((xx, Y - 7, pz - 2.1), (xx + 0.2, Y - 0.5, pz + 2.1), M['brick'], b=0, col=None)
+    for k in range(10):
+        K.cyl(0.05, rnd.uniform(0.4, 1.2), (rnd.uniform(px0 + 0.5, px1 - 0.5), Y - 6.6, pz + rnd.uniform(-1.6, 1.6)), M['bone'], seg=4, r2=0.0, col=None, bevel=0)
     for k in range(3):
         x = cxz(4 + k, 5)[0]
         parts = [bx((4.0, 0.12, 1.6), (x, Y - 0.06, pz), M['wood'], b=0.02)]
@@ -792,9 +800,10 @@ def build_crypt(M, rnd):
         sl((xa - 0.8, Y, ez - 2), (xa, Y + (k + 1) * 0.4, ez + 2), M['stone'], b=0.02, col=None)
     sl((-26, Y, ez + 2), (ex - 2, 0.0, ez + 2.6), M['brick'], b=0)
     sl((-26, Y, ez - 2.6), (ex - 2, 0.0, ez - 2), M['brick'], b=0)
-    for k in range(4):
-        xa = ex - 2 - k * 4
-        sl((xa - 4, Y + 3.8 + k * 1.6, ez - 2.6), (xa, Y + 4.8 + k * 1.6, ez + 2.6), M['brick'], b=0)
+    for k in range(5):
+        xa = ex - 2 - k * 2
+        yr = Y + (k * 2 + 1) * 0.5
+        sl((xa - 2, yr + 3.4, ez - 2.6), (xa, yr + 4.4, ez + 2.6), M['brick'], b=0)
     K.marker('cp_crypt', (0, Y, -64.5))
     K.marker('cp_crypt2', (cxz(8, 3)[0], Y, cxz(8, 3)[1]))
     K.marker('cp_crypt3', (cxz(8, 5)[0], Y, cxz(8, 5)[1]))
@@ -805,10 +814,15 @@ def build_mausoleum(M, rnd):
     X0, X1, Z0, Z1 = -42, -22, -86, -98
     sl((X0, -0.5, Z1), (-26, 0, Z0), M['flag'], b=0)
     # walls (door to the south x -34..-30)
-    wall('x', X0 - 1, Z0 + 2, Z1 - 2, -0.5, 8, 2.0, M['moss'])
-    wall('x', X1 + 1, Z0 + 2, Z1 - 2, -9, 8, 2.0, M['moss'])
-    wall('z', Z0 + 1, X0 - 2, X1 + 2, 0, 8, 2.0, M['moss'], doors=[(-32, 3.6, 3.4)], k=0.75)
-    wall('z', Z1 - 1, X0 - 2, X1 + 2, -0.5, 8, 2.0, M['moss'])
+    wall('x', X0 - 1, Z0 + 2, Z1 - 2, -0.5, 8, 2.0, M['mossdark'])
+    wall('x', X1 + 1, Z0 + 2, Z1 - 2, -9, 8, 2.0, M['mossdark'], doors=[(-92, 4.6, 9.0)], k=0.75)
+    for z in [-94.0 + k * 0.45 for k in range(10)]:
+        K.cyl(0.04, 3.6, (-21, 0, z), M['iron'], seg=5, col=None, bevel=0)
+    for yy in (0.4, 1.8, 3.2):
+        K.tube([(-21, yy, -94.3), (-21, yy, -89.7)], 0.04, M['iron'], seg=4)
+    K.col_box((-22, 0, -94.3), (-20, 4.0, -89.7), cam=0)
+    wall('z', Z0 + 1, X0 - 2, X1 + 2, 0, 8, 2.0, M['mossdark'], doors=[(-32, 3.6, 3.4)], k=0.75)
+    wall('z', Z1 - 1, X0 - 2, X1 + 2, -0.5, 8, 2.0, M['mossdark'])
     sl((X0 - 2, 8, Z1 - 2), (X1 + 2, 8.6, Z0 + 2), M['stone'], b=0.05)
     vext([(X0 - 2.5, 8.6), (X1 + 2.5, 8.6), (-32, 12.5)], 'z', -92, 15, M['roof'])
     # stairwell railing (the ramp from the crypt arrives at x -26)
@@ -863,17 +877,15 @@ LILY = {'A': ((27.6, -58), (31.8, -58)), 'B': ((40.2, -58), (44.4, -58))}
 
 def build_greenhouse(M, rnd):
     X0, X1, Z0, Z1 = 18, 54, -40, -80
-    sl((X0, -0.5, Z1), (X1, 0, Z0), M['flag'], b=0)
+    ground_slabs(X0, X1, Z0, Z1, [(26, 46, -50, -66)], -0.5, 0, M['flag'])
     # brick base wall, iron frame, glass panes; doors: west (z -78), east (z -50)
     for (axis, c, a0, a1, doors) in (('x', X0, Z0, Z1, [(-77.5, 3.0, 2.8)]), ('x', X1, Z0, Z1, [(-50, 3.0, 2.8)]), ('z', Z0, X0, X1, []), ('z', Z1, X0, X1, [])):
-        wall(axis, c, a0, a1, 0, 1.0, 0.5, M['brick'], col=False)
-        for (dc, dw, dh) in doors:
-            pass
         lo, hi = min(a0, a1), max(a0, a1)
         segs = [(lo, hi)]
         for (dc, dw, dh) in doors:
             segs = [(lo, dc - dw / 2), (dc + dw / 2, hi)]
         for (u0, u1) in segs:
+            wall(axis, c, u0, u1, 0, 1.0, 0.5, M['brick'], col=False)
             mn = A.gp(axis, u0, 0, c - 0.25)
             mx = A.gp(axis, u1, 7, c + 0.25)
             K.col_box([min(mn[i], mx[i]) for i in range(3)], [max(mn[i], mx[i]) for i in range(3)], cam=0)
@@ -893,7 +905,6 @@ def build_greenhouse(M, rnd):
         K.tube([(X0 + 4, 7, z), ((X0 + X1) / 2, 11.5, z), (X1 - 4, 7, z)], 0.04, M['iron'], seg=4)
     K.tube([((X0 + X1) / 2, 13, Z0), ((X0 + X1) / 2, 13, Z1)], 0.1, M['iron'], seg=5)
     # the poisoned pond (x 26..46, z -50..-66) with the island and lily pads
-    sl((25.5, -0.6, -66.5), (46.5, 0.12, -49.5), M['stone'], b=0.04, col=None)
     sl((26, -0.6, -66), (46, -0.3, -50), M['ooze'], b=0, col=None)
     for (mn, mx) in (((25.5, -0.6, -66.5), (46.5, 0.12, -66)), ((25.5, -0.6, -50), (46.5, 0.12, -49.5)), ((25.5, -0.6, -66), (26, 0.12, -50)), ((46, -0.6, -66), (46.5, 0.12, -50))):
         sl(mn, mx, M['stone'], b=0.03)
@@ -990,10 +1001,10 @@ def build_belltower(M, rnd):
     ramp((61.5, 6.4, -55), (66.5, 9.6, -52.5), 'x', -1)
     sl((59, 9.0, -55), (61.5, 9.6, -52.5), M['stone'], b=0.03)
     ramp((59, 9.6, -52.5), (61.5, 12.8, -47.5), 'z', 1)
-    sl((59, 12.2, -47.5), (61.5, 12.8, -45), M['stone'], b=0.03)
+    sl((59, 12.2, -47.9), (61.9, 12.8, -45), M['stone'], b=0.03)
     # the lift (counterweight platform) from 12.8 to 24 in the middle
-    lf = [bx((3.0, 0.3, 3.0), (64, 12.65, -50), M['wood'], b=0.03)]
-    for (x, z) in ((62.6, -48.6), (65.4, -48.6), (62.6, -51.4), (65.4, -51.4)):
+    lf = [bx((3.8, 0.3, 3.8), (64, 12.65, -50), M['wood'], b=0.03)]
+    for (x, z) in ((62.2, -48.2), (65.8, -48.2), (62.2, -51.8), (65.8, -51.8)):
         lf.append(K.tube([(x, 12.8, z), (64, 15.0, -50)], 0.025, M['iron'], seg=4))
     lf.append(K.torus(0.2, 0.05, (64, 15.05, -50), M['iron'], seg=10, seg2=4))
     make_dyn(K.join(lf), 'LIFT')
@@ -1002,6 +1013,7 @@ def build_belltower(M, rnd):
     bx((10.5, 0.6, 0.6), (64, 30.4, -50), M['oak'], b=0.04)
     bell = [K.lathe([(0.0, 0), (2.0, 0.0), (2.05, 0.25), (1.75, 0.6), (1.3, 1.6), (1.2, 2.6), (1.0, 3.0), (0.4, 3.2), (0, 3.25)], (64, 26.4, -50), M['bronze'], seg=28, col=None, cap=False)]
     bell.append(K.torus(1.9, 0.08, (64, 26.6, -50), M['brass'], seg=32, seg2=6))
+    bell.append(K.lathe([(1.85, 0.02), (1.6, 0.6), (1.18, 1.6), (1.08, 2.6), (0.9, 2.95), (0, 3.1)], (64, 26.4, -50), M['dark'], seg=24, col=None, cap=False))
     bell.append(K.torus(0.3, 0.08, (64, 29.75, -50), M['iron'], seg=12, seg2=4, axis='z'))
     make_dyn(K.join(bell), 'BELL', origin=(64, 30.1, -50))
     for (nm, x, z) in (('ropeA', 60.6, -46.4), ('ropeB', 67.4, -53.6)):

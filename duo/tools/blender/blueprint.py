@@ -276,7 +276,7 @@ M('trailer', 0xe3ddd0, tex='metal', tile=1.2, rough=0.5, metal=0.3)
 M('render', 0xe8dfd0, tex='plaster', tile=3, rough=0.8)
 M('slate', 0x3a3442, tex='roof', tile=2.5, rough=0.6)
 M('wallpaper', 0xffffff, tex='blueprint_wallpaper', tile=3, rough=0.8)
-M('floor', 0x7a5236, tex='wood_planks', tile=2.6, rough=0.45, clearcoat=0.3)
+M('floor', 0x7a5236, tex='wood_planks', tile=1.3, rough=0.45, clearcoat=0.3)
 M('rug', 0x5a2848, tex='carpet', tile=1.5, rough=0.95)
 M('velvet', 0x3b1d44, tex='fabric', tile=0.8, rough=0.75)
 M('brass', 0xc9a25a, tex='metal', tile=1, rough=0.3, metal=1.0)
@@ -563,12 +563,13 @@ deck(1, 22, 5.0)
 deck(-22, 22, 10.0)
 deck(-22, 12, 15.0)
 deck(16, 22, 15.0)
-K.slab((12, 14.75, DZ0), (16, 15.0, -58.4), MAT['timber'], bevel=0.04)       # L3 deck, hatch over the fold stair
+K.slab((12, 14.75, -58.4), (16, 15.0, DZ1), MAT['timber'], bevel=0.04)       # L3 deck, hatch over the fold stair (back half open)
 # stair tower from the ground up to the first deck (right-hand end)
 K.stairs((24.5, 0, -53.0), 'z-', 8, 2.5 / 8, 0.9, 3.0, TIM)
 K.slab((23, 0, -62.0), (29, 2.5, -60.2), MAT['concrete'], bevel=0.05)
 K.stairs((27.5, 2.5, -60.2), 'z+', 8, 2.5 / 8, 0.9, 3.0, TIM)
-K.slab((20, 4.75, -57.0), (29, 5.0, -52.6), MAT['timber'], bevel=0.04)
+K.slab((26, 4.75, -53.0), (29, 5.0, -51.8), MAT['timber'], bevel=0.04)
+K.slab((20, 4.75, -57.0), (26, 5.0, -51.8), MAT['timber'], bevel=0.04)
 for x in (23, 29):
     for z in (-62, -52.6):
         K.cyl(0.13, 7.0, (x, 0, z), GALV, seg=8, col=None)
@@ -747,8 +748,8 @@ ld.location = K.B(LOAD0)
 K.marker('load0', LOAD0)
 K.marker('load1', LOAD1)
 for (z0, s_) in ((-117.6, 1), (-140.6, -1)):
-    K.slab((-2.0, 0, z0 - (2.6 if s_ < 0 else 0)), (2.0, 1.15, z0 + (2.6 if s_ > 0 else 0)), BR, bevel=0.06)
-    K.slab((-2.0, 1.15, z0 - (1.3 if s_ < 0 else 0)), (2.0, 2.3, z0 + (1.3 if s_ > 0 else 0)), BR, bevel=0.06)
+    for k, (d, top) in enumerate(((3.3, 0.78), (2.2, 1.55), (1.1, 2.3))):
+        K.slab((-2.0, 0, min(z0, z0 + s_ * d)), (2.0, top, max(z0, z0 + s_ * d)), BR, bevel=0.06)
 checkpoint('pit', (6.0, 0, -116.0), (0, 0, 2.2))
 
 
@@ -940,6 +941,18 @@ for x in (-2.6, 2.6):
 K.cyl(0.08, 1.4, (6.0, 0, HZ1 + 3.2), MAT['black'], seg=6, col=None)
 K.box((0.7, 0.55, 1.0), (6.0, 1.65, HZ1 + 3.2), MAT['black'], bevel=0.2, segments=2, col=None)
 text('N & E', (6.36, 1.65, HZ1 + 3.2), 0.18, MAT['brass'], depth=0.02, yaw=PI / 2)
+# side windows (the rooms of memory lane glow through them), drainpipes
+for sx in (-1, 1):
+    xw = sx * (HX1 + 0.05)
+    for z in (-180.0, -192.0, -204.0, -216.0, -228.0, -249.0):
+        for (y, lit) in ((HF + 4.2, True), (3.6, False)):
+            K.slab((xw - 0.08, y - 1.4, z - 1.3), (xw + 0.08, y + 1.4, z + 1.3), MAT['glow'] if lit else MAT['black'], bevel=0.0, col=None)
+            K.slab((xw - 0.15, y - 1.5, z - 1.42), (xw + 0.15, y + 1.5, z - 1.28), MAT['black'], bevel=0.02, col=None)
+            K.slab((xw - 0.15, y - 1.5, z + 1.28), (xw + 0.15, y + 1.5, z + 1.42), MAT['black'], bevel=0.02, col=None)
+            K.slab((xw - 0.15, y - 0.05, z - 1.3), (xw + 0.15, y + 0.05, z + 1.3), MAT['black'], bevel=0.0, col=None)
+            K.slab((xw - 0.4 * sx * -1 - 0.2, y - 1.7, z - 1.5), (xw + 0.2 + 0.4 * sx, y - 1.5, z + 1.5), MAT['white'], bevel=0.03, col=None)
+    for z in (HZ1 - 0.5, HZ0 + 0.5):
+        K.cyl(0.18, HF + 12.0, (sx * (HX1 + 0.25), 0, z), MAT['black'], seg=8, col=None)
 # corner quoins and a trim band on the house
 for x in (HX0 + 0.25, HX1 - 0.25):
     for i in range(10):
@@ -1002,7 +1015,7 @@ def frame(s_, dz, m, w=2.4, h=1.6):
     K.slab((s_ * 9.62 - 0.05, FL + 1.55, dz - w / 2), (s_ * 9.62 + 0.05, FL + 1.55 + h, dz + w / 2), m, bevel=0.0, col=None)
 # L1 sandwich shop
 p = pedestal(-1, DOORS[0])
-text('FOOTLONG', (-9.6, FL + 2.6, DOORS[0]), 0.5, MAT['glow'], depth=0.06, yaw=PI / 2)
+text('FOOTLONG', (-9.6, FL + 1.9, DOORS[0]), 0.5, MAT['glow'], depth=0.06, yaw=PI / 2)
 K.cyl(1.0, 0.06, p, MAT['white'], seg=20, col=None)
 K.cyl(0.35, 1.5, (p[0], p[1] + 0.25, p[2]), MAT['woodraw'], seg=10, axis='z', col=None)
 for i, m in enumerate((MAT['leaf'], MAT['red'], MAT['yellow'])):

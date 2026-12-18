@@ -602,9 +602,9 @@ def interior():
     K.marker('bugs_plaza', (X0, 0, 36))
 
     # --- RAM skyscrapers (east): four sticks of rising height; jump stick to stick
-    ram_h = (8.0, 10.0, 12.0, 14.0)
+    ram_h = (7.0, 8.5, 10.0, 11.5)
     for i, h in enumerate(ram_h):
-        x = X0 + 24 + i * 5.0
+        x = X0 + 23.4 + i * 4.6
         z0, z1 = -24.0, 6.0
         # slot (black, with white latches)
         slab((x - 1.6, 0, z0 - 1.0), (x + 1.6, 1.6, z1 + 1.0), BLACK, col='box', bevel=0.2)
@@ -626,8 +626,8 @@ def interior():
     for k in range(6):
         K.box((6.6, 0.12, 4.6), (X0 + 18, 2.05 + 0.0, 4.5), FIN, bevel=0, col=None) if k == 0 else K.box((0.12, 1.6, 4.6), (X0 + 15.2 + k * 1.1, 1.2, 4.5), FIN, bevel=0, col=None)
     slab((X0 + 16, 0, -6), (X0 + 20.5, 4.0, 2), CAP, col='box', bevel=0.4)
-    slab((X0 + 16, 4.0, -6), (X0 + 20.5, 6.2, -2), CAP, col='box', bevel=0.4)
-    K.marker('ram_top', (X0 + 39, 14.5, -9))
+    slab((X0 + 16, 4.0, -6), (X0 + 21.2, 6.2, -2), CAP, col='box', bevel=0.4)
+    K.marker('ram_top', (X0 + 37.2, 12.0, -9))
 
     # --- the CPU cooler (centre): heatpipes, a tall fin stack, a fan on its side, a brand plate on top
     ccx, ccz = X0 - 2, -6
@@ -884,4 +884,4 @@ if RENDER:
     sel = os.environ.get('PC_SHOTS')
     if sel:
         shots = [shots[int(i)] for i in sel.split(',')]
-    K.render('pc', shots, res=(960, 540), samples=24, sun=(50, -30), strength=1.2, world=0.15, sky=(0.15, 0.1, 0.25))
+    K.render('pc', shots, res=(960, 540), samples=24, sun=(50, -30), strength=1.2, world=0.15, sky=(0.15, 0.1, 0.25), suffix=os.environ.get('PC_SUFFIX', ''))

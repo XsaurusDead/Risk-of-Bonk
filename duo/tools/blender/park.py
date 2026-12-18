@@ -1180,6 +1180,15 @@ SHOTS = {
 }
 
 if __name__ == '__main__':
+    if os.environ.get('PART'):
+        ONLY.clear()
+        ONLY.add(os.environ['PART'])
+        build()
+        Z.save_part('park', os.environ['PART'])
+        sys.exit(0)
+    if os.environ.get('ASSEMBLE'):
+        Z.assemble('park', 'ABCDEFG')
+        sys.exit(0)
     build()
     if not FAST:
         K.merge_statics(40.0)

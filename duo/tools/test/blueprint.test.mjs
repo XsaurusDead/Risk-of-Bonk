@@ -40,8 +40,8 @@ const r = await page.evaluate(() => {
   sec('B2');
   // ---------------- B2 scaffold
   both(() => {
-    B.tp([24.5, 0, -49]); B.walk([24.5, 0, -59.6], { maxSec: 5 }); B.walk([26.0, 2.5, -61.2], { maxSec: 2 }); B.walk([27.5, 2.5, -60.2], { maxSec: 2 }); B.walk([27.5, 5, -54.0], { maxSec: 4 });
-    B.walk([18, 5, -58.5], { maxSec: 4 });
+    B.tp([24.5, 0, -49]); B.walk([24.5, 0, -59.6], { maxSec: 5 }); B.walk([26.0, 2.5, -61.2], { maxSec: 2 }); B.walk([27.5, 2.5, -60.2], { maxSec: 2 }); B.walk([27.5, 5, -52.4], { maxSec: 4 });
+    B.walk([23, 5, -52.4], { maxSec: 3 }); B.walk([18, 5, -58.5], { maxSec: 4 });
   });
   out.onL1 = B.pos();
   both(() => { B.tp([1.6, 5, -58.5]); jump([-2.8, 5, -58.5]); });
@@ -61,7 +61,7 @@ const r = await page.evaluate(() => {
     B.walk([x + 2.5, 10, -56.2], { maxSec: 3 });
   }
   out.pastBuckets = B.pos(); out.deathsBuckets = deaths.n;
-  out.eileenL3 = boost([14.0, 10, -60.0], [14.0, 15, -57.6]);
+  out.eileenL3 = boost([14.0, 10, -60.0], [14.0, 15, -57.4], { doubleAt: 0.5 });
   B.walk([20, 15, -56.0], { maxSec: 4 }); out.foldPrompt = B.use(); B.sim(1.5); out.fold = B.flag('lever:fold');
   B.as('nico'); B.tp([16.5, 10, -59.9]);
   for (const m of L.markers('fstep')) jump(m.pos.toArray(), { double: false });
@@ -79,18 +79,18 @@ const r = await page.evaluate(() => {
   // carry the fuse across on the hanging bricks
   B.as('eileen'); B.tp([4, 0, -114]);
   B.as('nico'); B.tp([10.5, 1, -101]); B.walk([10.5, 0, -95.5], { maxSec: 5 }); B.walk([0, 0, -112], { maxSec: 8 });
-  jump([0, 1.15, -115.6], { double: false }); jump([0, 2.3, -117.0], { double: false }); out.onStack = B.pos();
+  jump([0, 0.78, -115.0], { double: false }); jump([0, 1.55, -116.0], { double: false }); jump([0, 2.3, -117.1], { double: false }); out.onStack = B.pos();
   const load = L.movers[1];
   for (let i = 0; i < 3000; i++) { if (load.box.cz < -121) break; B.sim(1 / 60); }
   for (let i = 0; i < 3000; i++) { if (load.box.cz > -119.7) break; B.sim(1 / 60); }
   B.walk([0, 2.45, -119.6], { maxSec: 1.5 }); out.onLoad = g.local.body.ground === load.box;
   B.as('eileen'); B.tp([0, 2.3, -117.0]); B.walk([0.8, 2.45, -119.0], { maxSec: 1.2 });
   for (let i = 0; i < 3000; i++) { if (load.box.cz < -138.5) break; B.sim(1 / 60); }
-  both(() => { B.walk([0, 2.3, -141.4], { maxSec: 2 }); B.walk([0, 0, -145], { maxSec: 3 }); });
+  both(() => { B.walk([0, 2.3, -141.4], { maxSec: 2 }); B.walk([0, 0, -145.5], { maxSec: 3 }); });
   out.acrossPit = [B.pos(), g.players.nico.pos.toArray().map((v) => +v.toFixed(2)), g.players.nico.carrying?.id];
   sec('B4');
   // ---------------- B4 brickyard: spinning pan to the island (Eileen), Sokoban + heavy button (Nico)
-  B.as('eileen'); B.tp([-1.2, 0, -144]); jump([-5.6, 0.8, -144]); jump([-10.5, 1.0, -144]); B.walk([-14.0, 1.0, -147.6], { maxSec: 2 }); jump([-14.5, 0.12, -151.2]); out.eileenIsland = B.pos();
+  B.as('eileen'); B.tp([-1.3, 0, -145.2]); jump([-5.6, 0.8, -144.2]); jump([-10.5, 1.0, -144]); B.walk([-14.0, 1.0, -147.6], { maxSec: 2 }); jump([-14.5, 0.12, -151.2]); out.eileenIsland = B.pos();
   B.as('nico'); B.tp([8.0, 0, -151.0]);
   const push = (to, dir) => { B.walk(to, { maxSec: 4 }); yaw(dir); B.bonk(); B.sim(0.35); };
   push([9.0, 0, -151], E); push([11.0, 0, -151], E); push([13.0, 0, -151], E); push([15.0, 0, -151], E);
@@ -99,11 +99,12 @@ const r = await page.evaluate(() => {
   B.walk([19.0, 0, -156.6], { maxSec: 2 }); jump([19.0, 2.0, -158.8]); jump([20.5, 3.4, -161.5]); B.walk([21.0, 3.4, -163.0], { maxSec: 2 }); B.sim(0.2);
   out.onStack = B.pos(); out.rollActive = L.active('roll');
   B.as('eileen'); B.walk([-16.0, 0.12, -157.0], { maxSec: 3 }); B.walk([-22.0, 0.12, -153.0], { maxSec: 3 }); out.holdPrompt = B.use(); B.sim(0.5); out.hold = B.flag('lever:hold');
-  B.as('nico'); B.tp([-1.2, 0, -144]); jump([-5.6, 0.8, -144]); jump([-10.5, 1.0, -144]); B.walk([-14.0, 1.0, -147.6], { maxSec: 2 }); jump([-14.5, 0.12, -151.2]);
+  B.as('nico'); B.tp([-1.3, 0, -145.2]); jump([-5.6, 0.8, -144.2]); jump([-10.5, 1.0, -144]); B.walk([-14.0, 1.0, -147.6], { maxSec: 2 }); jump([-14.5, 0.12, -151.2]);
   B.walk([-14.0, 0.12, -158.6], { maxSec: 4 }); out.genPrompt = B.use(); B.sim(0.5); out.gen = B.flag('sock:gen');
   sec('B5');
   // ---------------- B5 the hoist up to the house
   const hoist2 = L.movers[2];
+  for (let i = 0; i < 3000; i++) { if (hoist2.box.max.y > 1.0) break; B.sim(1 / 60); }
   for (let i = 0; i < 3000; i++) { if (hoist2.box.max.y < 0.4) break; B.sim(1 / 60); }
   both(() => { B.tp([0, 0, -162]); B.walk([0, 0.3, -165.8], { maxSec: 2 }); });
   for (let i = 0; i < 3000; i++) { if (hoist2.box.max.y > 7.95) break; B.sim(1 / 60); }
@@ -112,7 +113,7 @@ const r = await page.evaluate(() => {
   sec('B6');
   // ---------------- B6 memory lane
   B.as('nico'); B.walk([0, 8, -231], { maxSec: 14 }); out.doors = ['door_L1', 'door_R1', 'door_L3', 'door_R5'].map((d) => B.flag('door:' + d));
-  B.tp([0, 8, -206]); B.walk([-5.5, 8, -206], { maxSec: 3 }); yaw(W); B.bonk(); out.giftbox = B.flag('brk:giftbox'); B.walk([-7, 8, -206], { maxSec: 2 }); out.photo3 = B.flag('col:photo3');
+  B.tp([0, 8, -204]); B.walk([-3.0, 8, -204], { maxSec: 3 }); B.walk([-5.5, 8, -206], { maxSec: 3 }); yaw(W); B.bonk(); out.giftbox = B.flag('brk:giftbox'); B.walk([-7, 8, -206], { maxSec: 2 }); out.photo3 = B.flag('col:photo3');
   B.as('eileen'); B.tp(M('mk_mat_R')); B.as('nico'); B.tp(M('mk_mat_L')); B.sim(2.5); out.livingDoor = B.flag('door:ldoorL');
   both(() => { B.walk([0, 8, -238.5], { maxSec: 3 }); B.walk([0.6 * (g.me === 'nico' ? -1 : 1), 8, -241.2], { maxSec: 3 }); });
   B.sim(0.3); out.qte = g.qte.active;

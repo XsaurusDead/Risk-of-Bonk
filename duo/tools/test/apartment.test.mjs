@@ -105,6 +105,7 @@ const r = await page.evaluate(() => {
   B.tp([43.4, 9.05, 15.0]); B.sim(0.3); B.jumpTo([43.4, 9, 10.0], { double: false }); out.backOnCounter = B.pos();
   B.walk([39.6, 9, 2], { maxSec: 4 }); B.walk([39.6, 9, -10.6], { maxSec: 5 }); out.beforeSink = B.pos();
   { const sp2 = L.movers.find((m) => m.mesh.name === 'SPONGE');
+    B.walk([41.8, 9, -11.6], { maxSec: 3 });
     for (let k = 0; k < 900 && sp2.box.cz < -13.8; k++) B.sim(1 / 60);
     B.jumpTo([sp2.box.cx, 7.9, sp2.box.cz], { double: false }); out.onSpongeBack = g.local.body.ground === sp2.box;
     for (let k = 0; k < 900 && sp2.box.cz > -18.2; k++) B.sim(1 / 60);
@@ -130,7 +131,7 @@ const r = await page.evaluate(() => {
   B.walk([9.3, 9, -50.9], { maxSec: 4 }); B.jumpTo([10.2, 10.72, -48.4], { doubleAt: 0.3 }); out.bedHandle = B.pos(); out.stomp = B.use(); B.sim(2.5); out.bedDoor = B.flag('lever:bedhandle');
   // ---------------- 5/6 bedroom, pets corner
   L.setFlag('en:robot5');
-  both(() => { B.tp([-31.0, 0.05, -46]); B.jumpTo([-35.7, 1.3, -46]); B.sim(0.3); out['plush_' + g.me] = B.pos(); out['bbj_' + g.me] = B.jumpTo([-39.5, 2.4, -46]); let maxY = 0, pressed = false; for (let i = 0; i < 150; i++) { B.face([-47.5, 7.4, -41]); const pr = !pressed && g.local.body.vel.y < 0.5 && g.local.pos.y > 4; if (pr) pressed = true; B.sim(1 / 60, { move: { x: 0, y: g.local.pos.y > 3.5 ? 1 : 0 }, press: pr ? ['jump'] : [], down: ['jump'] }); maxY = Math.max(maxY, g.local.pos.y); if (g.local.body.grounded && g.local.pos.y > 7) break; } B.sim(0.5); out['desk_' + g.me] = B.pos(); out['bbMax_' + g.me] = +maxY.toFixed(2); });
+  both(() => { B.tp([-31.0, 0.05, -46]); B.jumpTo([-35.7, 1.3, -46]); B.sim(0.3); out['plush_' + g.me] = B.pos(); out['bbj_' + g.me] = B.jumpTo([-39.5, 2.4, -46]); let maxY = 0, pressed = false; for (let i = 0; i < 150; i++) { B.face([-47.5, 7.4, -41]); const pr = !pressed && g.local.body.vel.y < 0.5 && g.local.pos.y > 4; if (pr) pressed = true; B.sim(1 / 60, { move: { x: 0, y: g.local.pos.y > 2.6 ? 1 : 0 }, press: pr ? ['jump'] : [], down: ['jump'] }); maxY = Math.max(maxY, g.local.pos.y); if (g.local.body.grounded && g.local.pos.y > 7) break; } B.sim(0.5); out['desk_' + g.me] = B.pos(); out['bbMax_' + g.me] = +maxY.toFixed(2); });
   both(() => { B.tp([-45.5, 7.45, -43.5]); B.jumpTo([-43, 7.0, -48.5]); out['sideboard_' + g.me] = B.pos(); });
   // Eileen through the tube into the cage, latch
   B.as('eileen'); B.tp([-45.2, 7.05, -57.6]); B.walk([-45.2, 7.35, -62.5], { maxSec: 4 }); out.inCage = B.pos();

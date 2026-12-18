@@ -1927,7 +1927,7 @@ if '--only-render' not in sys.argv:
         print('by kind', agg.most_common(12))
         print('top', stats[:25])
         sys.exit(0)
-    K.finish('beach', ao=not FAST, ao_edge=3.0)
+    K.finish('beach', ao=not FAST, ao_edge=5.0)
 if RENDER:
     want = [a.split('=')[1] for a in sys.argv if a.startswith('--shots=')]
     names = want[0].split(',') if want else list(SHOTS)

@@ -371,6 +371,37 @@ def sign_board(pos, w, h, text, yaw, m_board, m_text, m_post=None, post_h=0, siz
     return o
 
 
+# ---------------------------------------------------------------- split pipeline (big maps)
+PARTS = os.path.join(os.environ.get('PARTS_DIR', '/tmp/claude-0/s/311929795216/scratchpad/zoo-park-concert/parts'))
+
+
+def save_part(name, area):
+    """Build one area in a fresh scene, merge its statics and save it as a part .blend."""
+    os.makedirs(PARTS, exist_ok=True)
+    K.merge_statics(40.0)
+    path = os.path.join(PARTS, f'{name}_{area}.blend')
+    bpy.ops.wm.save_as_mainfile(filepath=path, compress=False)
+    print('part saved', path)
+
+
+def assemble(name, areas, ao_samples=4, ao_edge=7.0):
+    """Append all parts, bake AO into vertex colours, export the map."""
+    K.reset()
+    for a in areas:
+        path = os.path.join(PARTS, f'{name}_{a}.blend')
+        with bpy.data.libraries.load(path, link=False) as (src, dst):
+            dst.objects = [n for n in src.objects if not n.startswith(('_cam', '_sun'))]
+        for o in dst.objects:
+            if o is None:
+                continue
+            bpy.context.collection.objects.link(o)
+            if o.type == 'MESH' and not o.get('col') and not o.get('dyn') and not o.get('marker'):
+                K._statics.append(o)
+    print('assembled', len(K._statics), 'static chunks')
+    K.bake_ao(samples=ao_samples, distance=4.0, max_edge=ao_edge)
+    K.finish(name, ao=False, merge=False)
+
+
 # ====================================================================== materials
 def materials():
     M = {}
@@ -1993,6 +2024,15 @@ SHOTS = {
 }
 
 if __name__ == '__main__':
+    if os.environ.get('PART'):
+        ONLY.clear()
+        ONLY.add(os.environ['PART'])
+        build()
+        save_part('zoo', os.environ['PART'])
+        sys.exit(0)
+    if os.environ.get('ASSEMBLE'):
+        assemble('zoo', 'ABCDEFG')
+        sys.exit(0)
     build()
     if not FAST:
         K.merge_statics(40.0)
