@@ -214,7 +214,16 @@ export class Level {
   /** min/max from explicit arrays, or from opts.mesh's bounding box when min is null. */
   _bounds(min, max, opts) {
     if (min) return [min, max];
-    if (opts.mesh) return this.boxOf(opts.mesh);
+    if (opts.mesh) {
+      const b = this.boxOf(opts.mesh);
+      // an empty object has infinite bounds: fall back to a tiny box at its position
+      if (!b[0].every(Number.isFinite) || !b[1].every(Number.isFinite)) {
+        const p = opts.mesh.getWorldPosition(new THREE.Vector3());
+        console.warn('piece with an empty mesh', opts.mesh.name);
+        return [[p.x - 0.05, p.y - 0.05, p.z - 0.05], [p.x + 0.05, p.y + 0.05, p.z + 0.05]];
+      }
+      return b;
+    }
     throw new Error('piece needs min/max or a mesh');
   }
 

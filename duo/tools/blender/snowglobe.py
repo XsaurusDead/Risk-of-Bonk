@@ -378,15 +378,21 @@ def build_plaza(M, rnd):
     rib.append(xform(K.torus(0.6, 0.15, (0, 0, 0), M['fabric'], seg=16, seg2=6, axis='z'), (0, 0, 0), rot=(0, 0.5, 0), move=(-0.6, 2.0, 8.1)))
     rib.append(xform(K.torus(0.6, 0.15, (0, 0, 0), M['fabric'], seg=16, seg2=6, axis='z'), (0, 0, 0), rot=(0, -0.5, 0), move=(0.6, 2.0, 8.1)))
     make_dyn(K.join(rib), 'RIBBON')
+    for s_ in (-1, 1):
+        K.col_box((min(s_ * 7.7, s_ * 56), 0, 7.4), (max(s_ * 7.7, s_ * 56), 6, 8.6), cam=0)
+        for k in range(12):
+            x = s_ * (10.5 + k * 3.8)
+            tree((x, 0, 8.0 + (k % 2) * 0.6), 4.2 + (k % 3) * 0.8, M, star=False, ornaments=3, seed=50 + k, lights=False)
+            A.boulder((x + s_ * 1.8, -0.3, 8.3), (1.6, 0.9, 1.2), M['snow'], seed=70 + k)
     # side hedges of stalls (backs) to close the plaza
     for s in (-1, 1):
         hut(s * 18 - 6 if s > 0 else -24, s * 18 + 6 if s > 0 else -12, 24, 12, M, rnd, front='+z', h=7, counter=False, roofc='roofg' if s > 0 else 'roofr', lights=True)
     # photo 1: a giant gift tower
-    gift_box(None, (-14, 0, 22), 3.0, M, ('ornb', 'gold'))
-    gift_box(None, (-14, 2.7, 22), 2.2, M, ('ornr', 'icing'))
-    K.col_box((-15.5, 0, 20.5), (-12.5, 2.7, 23.5))
-    K.col_box((-15.1, 2.7, 20.9), (-12.9, 4.7, 23.1))
-    K.marker('photo1', (-14, 5.6, 22))
+    gift_box(None, (-10.6, 0, 22.8), 2.6, M, ('ornb', 'gold'))
+    gift_box(None, (-10.6, 2.35, 22.8), 1.9, M, ('ornr', 'icing'))
+    K.col_box((-11.9, 0, 21.5), (-9.3, 2.35, 24.1))
+    K.col_box((-11.55, 2.35, 21.85), (-9.65, 4.1, 23.75))
+    K.marker('photo1', (-10.6, 5.0, 22.8))
     K.marker('spawn_nico', (-1.0, 0, 24.5), yaw=math.pi)
     K.marker('spawn_eileen', (1.0, 0, 24.5), yaw=math.pi)
     for (x, z) in ((-16, 12), (16, 12), (-16, 26), (16, 26)):
@@ -400,6 +406,10 @@ def build_square(M, rnd):
     sl((-40, 0, -28), (40, 0.04, 8), M['cobble'], b=0, col=None)
     tree((0, 0, -10), 30, M, ornaments=120, seed=3)
     K.col_cyl((0, 0, -10), 2.5, 12)
+    K.col_cyl((0, 0, -10), 7.0, 4.2, cam=0)
+    for k in range(10):
+        a = k / 10 * TAU
+        gift_box(None, (math.cos(a) * 6.2, 0, -10 + math.sin(a) * 6.2), 1.2 + (k % 3) * 0.3, M, (('ornr', 'gold'), ('orng', 'icing'), ('ornb', 'gold'))[k % 3])
     light('tree1', (0, 6, -5), 0xffd090, 1.5, 18)
     light('tree2', (0, 12, -14), 0xffd090, 1.2, 18)
     # stalls around the square (fronts facing the tree)
@@ -467,7 +477,7 @@ def mug(pos, r, h, M, name=None):
     p = [K.lathe([(r * 0.9, 0), (r, 0.1), (r * 1.02, h * 0.95), (r * 1.06, h), (r * 0.94, h), (r * 0.9, h * 0.25), (0, h * 0.2)], (x, y, z), M['mug'], seg=24, col=None)]
     p.append(K.cyl(r * 0.92, 0.05, (x, y + h * 0.88, z), M['wine'], seg=24, col=None))
     p.append(xform(K.torus(r * 0.45, r * 0.1, (0, 0, 0), M['mug'], seg=16, seg2=6, axis='z'), (0, 0, 0), move=(x + r * 1.15, y + h * 0.55, z)))
-    p.append(K.text('2024', (x, y + h * 0.55, z + r * 1.03), r * 0.35, M['icing'], depth=0.03))
+    p.append(K.text('XMAS', (x, y + h * 0.55, z + r * 1.03), r * 0.3, M['icing'], depth=0.03))
     p.append(xform(K.cyl(r * 0.05, h * 0.5, (0, 0, 0), M['bark'], seg=6, col=None), (0, 0, 0), rot=(0.4, 0, 0), move=(x - r * 0.3, y + h * 0.85, z)))
     K.join(p)
     K.col_cyl((x, y, z), r * 1.02, h * 0.88)
@@ -491,7 +501,6 @@ def build_stall(M, rnd):
     for (mn, mx) in (((X0 - 1.5, 18, Z1 - 1.5), (X1 + 1.5, 19, -38.5)), ((X0 - 1.5, 18, -33.5), (X1 + 1.5, 19, Z0 + 1.5)), ((X0 - 1.5, 18, -38.5), (-2.5, 19, -33.5)), ((2.5, 18, -38.5), (X1 + 1.5, 19, -33.5))):
         sl(mn, mx, M['roofr'], b=0.05)
         sl((mn[0], 19, mn[2]), (mx[0], 19.4, mx[2]), M['snow'], b=0.15, col=None)
-    K.col_box((X0 - 1.5, 19.4, Z1 - 1.6), (X1 + 1.5, 22, Z1 - 1.4), cam=0)
     # big sign and decorations at the front
     bx((20, 3.2, 0.5), (0, 14.5, Z0 + 0.3), M['oak'], b=0.1, seg=2)
     K.text('MULLED WINE', (0, 14.5, Z0 + 0.6), 1.7, M['gold'], depth=0.1)
@@ -518,25 +527,36 @@ def build_stall(M, rnd):
         K.cyl(0.6, 30, (s * 14, 0, -55), M['logs'], seg=10, col=None)
         K.lathe([(1.2, 0), (0.6, 0.8), (0.9, 1.2), (0, 2.2)], (s * 14, 30, -55), M['snow'], seg=10, col=None)
     K.tube([(-14, 29.6, -55), (14, 29.6, -55)], 0.35, M['logs'], seg=8)
-    K.tube([(0, 29.6, -46), (0, 29.6, -62)], 0.3, M['logs'], seg=8)
-    for k, z in enumerate((-49, -55, -61)):
+    K.tube([(0, 29.6, -46), (0, 29.6, -61)], 0.3, M['logs'], seg=8)
+    for k, z in enumerate((-49, -54.5, -60)):
         h = gingerbread_heart((0, 17.9, z), 1.9, M, text=None)
         top = bx((3.0, 0.35, 2.8), (0, 18.4, z), M['ginger'], b=0.12, seg=2)
         icing = K.tube([(-1.3, 18.6, z - 1.2), (1.3, 18.6, z - 1.2), (1.3, 18.6, z + 1.2), (-1.3, 18.6, z + 1.2), (-1.3, 18.6, z - 1.2)], 0.06, M['icing'], seg=4)
         make_dyn(K.join([h, top, icing]), 'HEART_%d' % k)
         rib = K.tube([(0, 18.6, z), (0, 29.4, z)], 0.07, M['fabric'], seg=4)
         make_dyn(rib, 'RIBBON_%d' % k, origin=(0, 29.6, z))
-    sl((-5, 16.6, -68), (5, 17.5, -64), M['oak'], b=0.06)
+    sl((-5, 16.6, -68), (5, 17.5, -63.2), M['oak'], b=0.06)
     for x in (-4.6, 4.6):
         K.cyl(0.25, 16.6, (x, 0, -66), M['logs'], seg=8, col=None)
-    K.col_ramp((-2, 0, -79), (2, 16.6, -68), axis='z', up=1)
+    K.col_ramp((-2, 0, -79), (2, 17.5, -68), axis='z', up=1)
     for k in range(22):
         z0 = -68 - k * 0.5
-        sl((-2, 0, z0 - 0.52), (2, 16.6 - k * 0.755, z0), M['wood'], b=0.02, col=None)
+        sl((-2, 0, z0 - 0.52), (2, 17.5 - k * 0.795, z0), M['wood'], b=0.02, col=None)
     for s in (-1, 1):
         K.tube([(s * 2.1, 17.6, -68), (s * 2.1, 1.0, -79)], 0.06, M['oak'], seg=5)
     fairy_lights([(-2.1, 17.8, -68), (-2.1, 9.0, -73.5), (-2.1, 1.4, -79)], M, n_per=8, sag=0.3)
     light('deck', (0, 19, -66), 0xffc070, 1.0, 12)
+    # a hedge of snowy firs across the globe: the rink is only reached over the hearts and the deck
+    for s_ in (-1, 1):
+        for (a_, b_, hh) in ((5.2, 53, 30), (53, 70.6, 30), (70.6, 76.5, 7.3), (76.5, 90, 30)):
+            K.col_box((min(s_ * a_, s_ * b_), 0, -68.6), (max(s_ * a_, s_ * b_), hh, -67.4), cam=0)
+        for k in range(22):
+            x = s_ * (6.0 + k * 3.8)
+            tree((x, 0, -68 + (k % 2) * 0.5), 5.0 + (k % 3) * 1.2, M, star=False, ornaments=2, seed=90 + k, lights=(k % 3 == 0))
+    for s_ in (-1, 1):
+        sl((s_ * 2.0 - (0.3 if s_ < 0 else -0.3) - 0.3, 0, -68.6), (s_ * 2.0 + 0.3 + (3.2 if s_ > 0 else -0.6) * 0 + (2.9 if s_ > 0 else 0), 5, -67.4), M['logs'], b=0.06, col=None) if False else None
+    K.col_box((-5.2, 0, -68.6), (-2.0, 30, -67.4), cam=0)
+    K.col_box((2.0, 0, -68.6), (5.2, 30, -67.4), cam=0)
     K.marker('cp_stall', (0, 9.4, -31.5))
     K.marker('cp_roof', (-6, 19.4, -41))
     K.marker('cp_deck', (0, 17.5, -66))
@@ -645,13 +665,13 @@ def build_hut(M, rnd):
     for k in range(6):
         sh.append(bx((0.32, 0.08, 7.0), (6.0, 0.4 + k * 0.55, -121.95), M['shelfback'], b=0))
     make_dyn(K.join(sh), 'SHUTTER')
-    sl((-13.4, 4.4, -124), (-11.2, 4.8, -120), M['oak'], b=0.04)
-    A.button(M, 'cuckoo', (-12.2, 4.8, -122))
-    ck = [bx((2.2, 2.4, 0.5), (-13.0, 7.2, -122), M['oak'], b=0.1, seg=2)]
-    ck.append(A.vext([(-124.2, 8.4), (-119.8, 8.4), (-122, 9.8)], 'x', -13.0, 0.6, M['roofg']))
-    ck.append(K.cyl(0.7, 0.1, (-12.7, 7.0, -122), M['paper'], seg=16, axis='x', col=None))
+    sl((-10, 4.4, -108.8), (-6, 4.8, -106.6), M['oak'], b=0.04)
+    A.button(M, 'cuckoo', (-8, 4.8, -107.7))
+    ck = [bx((2.2, 2.4, 0.5), (-8, 7.2, -106.9), M['oak'], b=0.1, seg=2)]
+    ck.append(A.vext([(-10.2, 8.4), (-5.8, 8.4), (-8, 9.8)], 'z', -106.9, 0.6, M['roofg']))
+    ck.append(K.cyl(0.7, 0.1, (-8, 7.0, -107.2), M['paper'], seg=16, axis='z', col=None))
     for k in range(2):
-        ck.append(K.tube([(-12.7, 5.9, -121.6 + k * 0.8), (-12.7, 4.9, -121.6 + k * 0.8)], 0.02, M['brass'], seg=3))
+        ck.append(K.tube([(-8.4 + k * 0.8, 5.9, -107.2), (-8.4 + k * 0.8, 4.9, -107.2)], 0.02, M['brass'], seg=3))
     K.join(ck)
     A.lever(M, 'store', (12.2, 0, -124.8))
     key = [K.torus(0.5, 0.14, (0, 0.5, 0), M['gold'], seg=16, seg2=6, axis='z'), K.cyl(0.12, 1.8, (0, 0.5, 0), M['gold'], seg=8, axis='x', col=None)]
@@ -666,6 +686,14 @@ def build_hut(M, rnd):
     for k in range(6):
         gift_box(None, (rnd.uniform(7, 13), 0, rnd.uniform(-126, -119)) if False else (7.2 + (k % 3) * 1.9, 0 if k < 3 else 1.6, -126.4), 1.5, M, (('ornr', 'gold'), ('orng', 'icing'), ('ornb', 'gold'))[k % 3])
     K.col_box((6.4, 0, -127.4), (13.4, 3.1, -125.5))
+    hd = [vext(lancet(0, 0, 3.4, 3.2, 0.6), 'z', -127.5, 0.3, M['oak'])]
+    for yy in (0.8, 2.0, 3.2):
+        hd.append(bx((3.2, 0.12, 0.08), (0, yy, -127.32), M['iron']))
+    hd.append(K.torus(0.22, 0.04, (1.1, 1.7, -127.3), M['brass'], seg=12, seg2=4, axis='z'))
+    hd.append(gingerbread_heart((0, 3.9, -127.3), 0.5, M))
+    make_dyn(K.join(hd), 'HUTDOOR')
+    bx((1.0, 1.4, 0.2), (2.6, 1.6, -127.3), M['iron'], b=0.04)
+    K.text('2 9 ? ?', (2.6, 1.6, -127.18), 0.16, M['ink'], depth=0.01) if False else None
     K.marker('lock_pos', (0, 0, -126.6))
     K.marker('cp_hut', (0, 0.1, -108.5))
 
@@ -699,14 +727,14 @@ def build_train(M, rnd):
     for i in range(30):
         a = TAU * i / 30 + 0.05
         x, y, z = ring_pt(a, RING_R, 0)
-        if (x - 75) ** 2 + (z + 60) ** 2 < 14 ** 2:
+        if z > -2 and abs(x) < 30:
             continue
         K.lathe([(1.0, 0), (0.8, 0.6), (0.7, RING_Y - 1.6), (1.1, RING_Y - 1.4), (0, RING_Y - 1.4)], (x, 0, z), M['stone'], seg=10, col=None)
         K.col_cyl((x, 0, z), 0.8, RING_Y - 1.4)
     # the station north (platform y 8 at z -130..-138, x -8..8) with stairs from the hut's back door
     sl((-8, 0, -133), (8, RING_Y, -130), M['stone'], b=0.06)
     K.col_ramp((-2, 0, -130), (2, RING_Y, -128.6 + 0.0), axis='z', up=-1) if False else None
-    sl((-10, RING_Y - 0.4, -132.2), (10, RING_Y, -129.8), M['oak'], b=0.04)
+    sl((-8, RING_Y - 0.4, -132.2), (8, RING_Y, -129.8), M['oak'], b=0.04)
     K.col_ramp((8, 0, -133), (16, RING_Y, -130), axis='x', up=-1)
     for k in range(16):
         x0 = 16 - k * 0.5
@@ -749,10 +777,10 @@ def build_train(M, rnd):
 
 # ---------------------------------------------------------------- G: the pyramid terrace (east, around (75, 8, -60))
 def build_terrace(M, rnd):
-    cx, cz = 76, -60
-    sl((cx - 9, 0, cz - 12), (cx + 7, RING_Y, cz + 12), M['stone'], b=0.1)
-    sl((cx - 9.3, RING_Y, cz - 12.3), (cx + 7.3, RING_Y + 0.15, cz + 12.3), M['snow'], b=0.1, col=None)
-    for (p0, p1) in (((cx + 7, cz - 12), (cx + 7, cz + 12)), ((cx - 9, cz - 12), (cx + 7, cz - 12)), ((cx - 9, cz + 12), (cx + 7, cz + 12))):
+    cx, cz = 62, -60
+    sl((cx - 9, 0, cz - 12), (cx + 9, RING_Y, cz + 12), M['stone'], b=0.1)
+    sl((cx - 9.3, RING_Y, cz - 12.3), (cx + 9.3, RING_Y + 0.15, cz + 12.3), M['snow'], b=0.1, col=None)
+    for (p0, p1) in (((cx - 9, cz - 12), (cx - 9, cz + 12)), ((cx - 9, cz - 12), (cx + 9, cz - 12)), ((cx - 9, cz + 12), (cx + 9, cz + 12))):
         x0, z0 = p0
         x1, z1 = p1
         sl((min(x0, x1) - 0.3, RING_Y, min(z0, z1) - 0.3), (max(x0, x1) + 0.3, RING_Y + 1.1, max(z0, z1) + 0.3), M['stone'], b=0.05)
@@ -785,10 +813,10 @@ def build_terrace(M, rnd):
     make_dyn(K.join(prop), 'PROPELLER', origin=(cx, py + 11.0, cz))
     light('pyramid', (cx, py + 3, cz), 0xffc070, 1.6, 16)
     light('terrace', (cx - 6, py + 3, cz + 8), 0xffc070, 1.0, 12)
-    for (x, z) in ((cx + 5.5, cz - 10.5), (cx + 5.5, cz + 10.5)):
+    for (x, z) in ((cx - 6.5, cz - 10.0), (cx - 6.5, cz + 10.0)):
         tree((x, py, z), 6, M, star=True, ornaments=16, seed=int(z))
     K.marker('pyr', (cx, py, cz))
-    K.marker('cp_terrace', (cx - 7.2, py, cz + 4))
+    K.marker('cp_terrace', (cx + 6.5, py, cz + 6))
     K.marker('reel_pos', (cx, py + 12.3, cz))
 
 

@@ -37,7 +37,7 @@ K.cyl = lambda *a, seg=14, **kw: _cyl(*a, seg=max(4, min(seg, 14)), **kw)
 K.sphere = lambda *a, seg=10, **kw: _sph(*a, seg=max(6, min(seg, 10)), **kw)
 K.torus = lambda *a, seg=16, seg2=6, **kw: _tor(*a, seg=min(seg, 20), seg2=min(seg2, 6), **kw)
 K.lathe = lambda *a, seg=14, **kw: _lat(*a, seg=min(seg, 16), **kw)
-K.box = lambda *a, segments=2, **kw: _box(*a, segments=min(segments, 2), **kw)
+K.box = lambda *a, segments=2, **kw: _box(*a, segments=(1 if kw.get('bevel', 0.03) < 0.12 else min(segments, 2)), **kw)
 K.tube = lambda *a, seg=8, **kw: _tube(*a, seg=min(seg, 8), **kw)
 
 

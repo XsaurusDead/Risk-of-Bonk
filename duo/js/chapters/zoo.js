@@ -348,8 +348,8 @@ export async function build(L, G) {
     setTimeout(() => G.bark('zoo_n_16'), 3000);
     setTimeout(() => G.bark('zoo_k_21'), 6200);
   });
-  L.moving([-2, 0.2, -357.5], [2, 0.6, -353.5], [[-12, 0.4, -355.5], [2, 0.4, -355.5]], 8, { mesh: L.dyn('FLOE_1') });
-  L.moving([-12, 0.2, -375], [-8, 0.6, -371], [[-10, 0.4, -368.3], [-10, 0.4, -376.3]], 7, { mesh: L.dyn('FLOE_2'), phase: 2 });
+  L.moving([-2, 0.2, -357.5], [2, 0.6, -353.5], [[-12, 0.4, -355.5], [2, 0.4, -355.5]], 12, { mesh: L.dyn('FLOE_1') });
+  L.moving([-12, 0.2, -375], [-8, 0.6, -371], [[-10, 0.4, -368.3], [-10, 0.4, -376.3]], 10, { mesh: L.dyn('FLOE_2'), phase: 2 });
   for (const f of L.dyns('FLOE_')) L.animate(f, 'sway', { axis: 'z', amp: 0.03, speed: 1.3 });
   L.enemy('chick1', { mesh: T.penguin, path: [[-14, 1.0, -362], [-7, 1.0, -362]], period: 5, radius: 0.45, height: 1.3, hop: 0.15 });
   L.enemy('chick2', { mesh: T.penguin, path: [[-14, 1.0, -380], [-4, 1.0, -380]], period: 6, radius: 0.45, height: 1.3, hop: 0.15, phase: 2 });

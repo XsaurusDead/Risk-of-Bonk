@@ -201,7 +201,7 @@ def blob(parts, m, voxel=0.2, smooth=6, ratio=None, dyn=None, name=None):
     md2 = o.modifiers.new('sm', 'SMOOTH')
     md2.iterations = smooth
     md2.factor = 0.6
-    ratio = (ratio or 0.5) * 0.45
+    ratio = (ratio or 0.5) * 0.3
     md3 = o.modifiers.new('dc', 'DECIMATE')
     md3.ratio = ratio
     K._apply(o)
@@ -396,6 +396,9 @@ def assemble(name, areas, ao_samples=4, ao_edge=7.0):
                 continue
             bpy.context.collection.objects.link(o)
             if o.type == 'MESH' and not o.get('col') and not o.get('dyn') and not o.get('marker'):
+                if len(o.data.polygons) == 0:
+                    bpy.data.objects.remove(o)
+                    continue
                 K._statics.append(o)
     print('assembled', len(K._statics), 'static chunks')
     K.bake_ao(samples=ao_samples, distance=4.0, max_edge=ao_edge)
@@ -1067,7 +1070,8 @@ def area_C(M):
             xx = 29.4 if sx > 0 else -29.4
             K.box((1.2, 26, 1.2), (xx, 13, zz), M['green'], bevel=0.2)
             K.box((0.3, 10, 7.6), (xx + 0.4 * sx, 15.5, zz - 5), M['glass'], bevel=0.0, col=None)
-    K.slab((-33, -6, z1 - 3), (33, 26, z1), M['brick'], bevel=0.05)
+    K.slab((-33, -6, z1 - 3), (-3.5, 26, z1), M['brick'], bevel=0.05, col=None)
+    K.slab((3.5, -6, z1 - 3), (33, 26, z1), M['brick'], bevel=0.05, col=None)
     K.slab((-33, -6, z0), (33, 0, z0 + 0.1), M['brick'], bevel=0.0, col=None)
     K.col_box((-33, 0, z1 - 3), (-30, 40, z0), cam=0)
     K.col_box((30, 0, z1 - 3), (33, 40, z0), cam=0)
@@ -2031,7 +2035,7 @@ if __name__ == '__main__':
         save_part('zoo', os.environ['PART'])
         sys.exit(0)
     if os.environ.get('ASSEMBLE'):
-        assemble('zoo', 'ABCDEFG')
+        assemble('zoo', 'ABCDEFG', ao_edge=14.0)
         sys.exit(0)
     build()
     if not FAST:
