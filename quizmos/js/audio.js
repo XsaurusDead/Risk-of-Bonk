@@ -6,6 +6,10 @@ const FILES = {
   click: 'pack_click.mp3', tick: 'SFX_Tick.wav', dice: 'pack_dice.mp3', step: 'pack_step.mp3', coin: 'pack_coin.mp3', coinloss: 'pack_coinloss.mp3',
   correct: 'pack_correct.mp3', wrong: 'pack_wrong.mp3', fanfare: 'pack_fanfare.mp3', whoosh: 'SFX_Whoosh.wav', item: 'pack_item.mp3', event: 'pack_event.mp3', bad: 'pack_bad.mp3',
 };
+// the solo preview build (meta quizmos:offline) ships only the synthesized effects
+if (document.querySelector('meta[name="quizmos:offline"]')) {
+  for (const k of Object.keys(FILES)) FILES[k] = `SFX_${{ coinloss: 'CoinLoss' }[k] || k[0].toUpperCase() + k.slice(1)}.wav`;
+}
 let ctx = null, master = null;
 const buffers = {};
 let sfxVolume = parseFloat(localStorage.getItem('qz.sfx') ?? '0.8');

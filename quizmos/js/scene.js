@@ -907,7 +907,7 @@ export class SpaceView {
         corona.position.copy(sunPos);
         G.add(corona);
       }
-      const light = new THREE.PointLight('#ffa050', 140, 90, 1.5);
+      const light = new THREE.PointLight('#ffa050', 95, 90, 1.5);
       light.position.copy(sunPos);
       G.add(light);
       for (let p = 0; p < 5; p++) {

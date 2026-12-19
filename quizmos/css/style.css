@@ -56,7 +56,7 @@ h3 { margin: 6px 0 10px; font: 600 17px var(--display); }
 .field input[type='range'] { padding: 0; accent-color: var(--gold); }
 .pick { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; background: #0008; border-radius: 12px; padding: 5px; color: var(--text); font: 600 18px var(--display); }
 
-.btn { font: 700 15px inherit; font-family: inherit; border: 1px solid var(--line); background: linear-gradient(180deg, #ffffff1c, #ffffff0c); color: var(--text); padding: 10px 15px; border-radius: 14px; cursor: pointer; transition: transform 0.08s, filter 0.15s, box-shadow 0.15s; box-shadow: 0 3px 0 #00000055, inset 0 1px 0 #ffffff22; }
+.btn { font: 700 15px 'Nunito', system-ui, sans-serif; border: 1px solid var(--line); background: linear-gradient(180deg, #ffffff1c, #ffffff0c); color: var(--text); padding: 10px 15px; border-radius: 14px; cursor: pointer; transition: transform 0.08s, filter 0.15s, box-shadow 0.15s; box-shadow: 0 3px 0 #00000055, inset 0 1px 0 #ffffff22; }
 .btn:hover { filter: brightness(1.15); }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #00000055, inset 0 1px 0 #ffffff22; }
 .btn:disabled { opacity: 0.4; cursor: default; }
