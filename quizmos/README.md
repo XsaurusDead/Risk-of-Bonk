@@ -65,10 +65,11 @@ Plasma-Schild, Meteor-Falle, Sternen-Kompass sowie die Quiz-Joker 50:50-Chip und
 
 **Quiz:** 7 Fragen, je 15 Sekunden. Eine richtige Antwort bringt 10 Punkte plus bis zu 5 Punkte fürs Tempo. Die
 Plätze 1 bis 4 bekommen 10 / 6 / 3 / 1 Münzen, und wer alle 7 Fragen richtig hat, bekommt 5 Münzen extra. Nach der
-Auflösung gibt es einen „Wusstest du?“-Fakt. Insgesamt gibt es **23 Kategorien mit fast 4000 Fragen**: 20 Kategorien
-in `assets/data/questions.json` (handgeschriebene Fragen plus Fragen aus Faktentabellen, siehe unten) und drei, die
-beim Laden erzeugt werden (`js/quizgen.js`: Rechenrakete, Zahlenrätsel, Uhr und Kalender). Der Host bevorzugt Fragen,
-die auf seinem Gerät in früheren Partien noch nicht dran waren.
+Auflösung gibt es einen „Wusstest du?“-Fakt. Insgesamt gibt es **46 Kategorien mit rund 6750 Fragen**: 43 Kategorien
+in `assets/data/questions.json` (handgeschriebene Fragen von Technik über Politik, Philosophie, Medizin, Flaggen, Antike
+und Redewendungen bis zu Serien und Anime, dazu Fragen aus Faktentabellen und erzeugte Zeitstrahl-, Vergleichs- und
+Logikfragen) und drei, die beim Laden erzeugt werden (`js/quizgen.js`: Rechenrakete, Zahlenrätsel, Uhr und Kalender).
+Der Host bevorzugt Fragen, die auf seinem Gerät in früheren Partien noch nicht dran waren.
 
 **Bretter:**
 

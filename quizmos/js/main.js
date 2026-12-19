@@ -478,6 +478,9 @@ const CAT_ICONS = {
   sternenkunde: '🔭', planet_erde: '🌍', tierisch_verrueckt: '🦒', zeitreise: '⏳', laborkittel: '🧪', koerperwelten: '🫀', galaktische_kueche: '🍜',
   erfinderwerkstatt: '💡', sprachgewirr: '💬', sportarena: '🏆', mythen_legenden: '🐉', zahlenzauber: '🔢', pixel_joystick: '🎮', kinogalaxie: '🎬',
   ohrwurm: '🎵', kurioses: '🤯', weltreise: '✈️', vokabel_vulkan: '🌋', buecher_bilder: '🖼️', abkuerzungen: '🔤', rechenrakete: '🚀', zahlenraetsel: '🧩', uhr_kalender: '🕰️',
+  technik: '💻', wirtschaft: '💶', politik: '🏛️', philosophie: '🧠', religionen: '🕌', medizin: '🩺', umwelt: '🌱', architektur: '🏗️', serien: '📺',
+  comics: '🦸', fahrzeuge: '🚗', deutsch: '📝', redewendungen: '🗣️', zitate: '💬', flaggen: '🚩', antike: '🏺', zwanzigstes: '📰', physik_chemie: '⚗️',
+  ozeane_wetter: '🌊', instrumente: '🎻', zeitstrahl: '📅', vergleich: '⚖️', logik: '🔍',
 };
 
 function renderCards(s) {

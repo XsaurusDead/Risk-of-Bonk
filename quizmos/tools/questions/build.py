@@ -16,6 +16,8 @@ from data_geo import (BUNDESLAENDER, COUNTRIES, CURRENCIES, GEO_FACTS, LANDMARKS
                       US_STATES)
 from data_more import (BODY_FACTS, DISH_COUNTRIES, DISHES, FOOD_FACTS, GODS, GREEK_ROMAN, MOONS, MYTH_FACTS, PLANETS,
                        RECORDS, SPACE_FACTS)
+import data_topics as T
+import gen2
 from data_misc import (ABBREVIATIONS, ANIMAL_CLASS_NAMES, ANIMAL_CLASSES, ANIMAL_YOUNG, ANTONYMS, ELEMENTS, EN, ES, FR, IT,
                        OLYMPICS, SCIENCE_FACTS, SPORT_FACTS, UNITS, WORLD_CUP, WORLD_CUP_TEAMS)
 
@@ -67,7 +69,7 @@ def years_near(y):
 
 
 def fact_items(rows):
-    return [Q(q, a, w, d) for q, a, w, d in rows]
+    return [Q(*r) for r in rows]
 
 
 # ------------------------------------------------------------------ generators
@@ -337,6 +339,29 @@ def main():
          "questions": works(BOOKS, "Wer schrieb „{t}“?", "Welches Werk stammt von {w}?", True) + works(PAINTINGS, "Von wem stammt das Kunstwerk „{t}“?")},
         {"id": "abkuerzungen", "name": "Abkürzungs-Allerlei", "tagline": "NASA, TÜV und Co. – wofür steht das?", "color": "#7AA2FF",
          "questions": abbreviations()},
+        {"id": "technik", "name": "Technik und Computer", "tagline": "Bits, Bytes, Netze und Maschinen", "color": "#4FC3F7", "questions": fact_items(T.TECH)},
+        {"id": "wirtschaft", "name": "Wirtschaft und Geld", "tagline": "Börse, Märkte, Steuern und Währungen", "color": "#8BC34A", "questions": fact_items(T.ECONOMY)},
+        {"id": "politik", "name": "Politik und Gesellschaft", "tagline": "Staaten, Wahlen, EU und UNO", "color": "#B0BEC5", "questions": fact_items(T.POLITICS)},
+        {"id": "philosophie", "name": "Denken und Fühlen", "tagline": "Philosophie und Psychologie", "color": "#CE93D8", "questions": fact_items(T.PHILOSOPHY)},
+        {"id": "religionen", "name": "Religionen und Weltkulturen", "tagline": "Glaube, Feste und heilige Orte", "color": "#FFCC80", "questions": fact_items(T.RELIGION)},
+        {"id": "medizin", "name": "Medizin und Gesundheit", "tagline": "Krankheiten, Erste Hilfe und Ärzte", "color": "#EF5350", "questions": fact_items(T.MEDICINE)},
+        {"id": "umwelt", "name": "Umwelt und Klima", "tagline": "Treibhausgase, Energie und Naturschutz", "color": "#66BB6A", "questions": fact_items(T.ENVIRONMENT)},
+        {"id": "architektur", "name": "Architektur und Bauwerke", "tagline": "Von der Pyramide bis zum Wolkenkratzer", "color": "#A1887F", "questions": fact_items(T.ARCHITECTURE)},
+        {"id": "serien", "name": "Serien und Streaming", "tagline": "Von Springfield bis Westeros", "color": "#E57373", "questions": fact_items(T.SERIES)},
+        {"id": "comics", "name": "Comics, Anime und Manga", "tagline": "Superhelden, Gallier und Shonen", "color": "#FFB74D", "questions": fact_items(T.COMICS)},
+        {"id": "fahrzeuge", "name": "Autos, Züge und Flugzeuge", "tagline": "Alles, was fährt, fliegt und schwimmt", "color": "#90A4AE", "questions": fact_items(T.VEHICLES)},
+        {"id": "deutsch", "name": "Deutsche Sprache", "tagline": "Grammatik, Rechtschreibung und Fremdwörter", "color": "#F48FB1", "questions": fact_items(T.GERMAN)},
+        {"id": "redewendungen", "name": "Redewendungen und Sprichwörter", "tagline": "Wer anderen eine Grube gräbt …", "color": "#FFD54F", "questions": fact_items(T.PROVERBS)},
+        {"id": "zitate", "name": "Berühmte Zitate", "tagline": "Wer hat das gesagt?", "color": "#80CBC4", "questions": fact_items(T.QUOTES)},
+        {"id": "flaggen", "name": "Flaggen der Welt", "tagline": "Sterne, Streifen, Kreuze und Kreise", "color": "#FF8A65", "questions": fact_items(T.FLAGS)},
+        {"id": "antike", "name": "Antike und Mittelalter", "tagline": "Pharaonen, Legionen und Ritter", "color": "#D4A373", "questions": fact_items(T.ANCIENT)},
+        {"id": "zwanzigstes", "name": "Das 20. Jahrhundert", "tagline": "Weltkriege, Kalter Krieg und Wende", "color": "#9FA8DA", "questions": fact_items(T.MODERN)},
+        {"id": "physik_chemie", "name": "Physik und Chemie", "tagline": "Kräfte, Teilchen und Reaktionen", "color": "#4DD0E1", "questions": fact_items(T.PHYSICS_CHEM)},
+        {"id": "ozeane_wetter", "name": "Ozeane und Wetter", "tagline": "Meere, Stürme und Wolken", "color": "#29B6F6", "questions": fact_items(T.OCEANS_WEATHER)},
+        {"id": "instrumente", "name": "Instrumente und Musiktheorie", "tagline": "Saiten, Tasten, Takte und Tonarten", "color": "#BA68C8", "questions": fact_items(T.INSTRUMENTS)},
+        {"id": "zeitstrahl", "name": "Zeitstrahl", "tagline": "Was war zuerst? Wer lebte wann?", "color": "#C5A880", "questions": gen2.timeline()},
+        {"id": "vergleich", "name": "Größer, länger, schneller", "tagline": "Vergleiche aus Zahlen und Fakten", "color": "#81D4FA", "questions": gen2.compare()},
+        {"id": "logik", "name": "Logik-Labor", "tagline": "Knobeln, schließen, rechnen", "color": "#AED581", "questions": gen2.logic()},
     ]
     cats = []
     for cid, c in hand.items():
@@ -349,9 +374,10 @@ def main():
         seen, keep = set(), []
         for q in c["questions"]:
             assert len(q["a"]) == 4 and len({x.lower() for x in q["a"]}) == 4, q
-            if q["q"] in seen:
+            key = q["q"] + "|" + "|".join(sorted(q["a"]))
+            if key in seen:
                 continue
-            seen.add(q["q"])
+            seen.add(key)
             keep.append(q)
         c["questions"] = keep
         total += len(keep)
