@@ -369,6 +369,9 @@ async function playEffect(ev, s, hurry) {
     case 'traps':
       view.setTraps(s.traps);
       break;
+    case 'switches':
+      view.setSwitches(s.switches, true);
+      break;
   }
 }
 
@@ -390,6 +393,7 @@ function applyState(s, tl) {
   }
   view.setTypes(s.types);
   view.setTraps(s.traps);
+  view.setSwitches(s.switches);
   if (view.golden && view.golden.space !== s.golden) view.setGolden(s.golden, !!prev);
   // figures that are somewhere else than the state says (resync, rejoin)
   for (const p of s.players) {

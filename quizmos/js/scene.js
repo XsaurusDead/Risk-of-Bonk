@@ -9,7 +9,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { getBoard } from './boards.js';
+import { getBoard, moonGround, switchTarget } from './boards.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { SPACES, SLOT_COLORS, CHARACTERS } from './data.js';
 import { sfx } from './audio.js';
 
@@ -111,9 +112,56 @@ export class SpaceView {
     this.mapView = false;
     this.clock = new THREE.Clock();
     this.matCache = new Map();
+    this.addStars();
     addEventListener('resize', () => this.resize());
     this.resize();
     r.setAnimationLoop(() => this.frame());
+  }
+
+  /** Twinkling stars in front of the nebula background. */
+  addStars() {
+    const n = 2600;
+    const pos = new Float32Array(n * 3), size = new Float32Array(n), phase = new Float32Array(n), tint = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 1400 + Math.random() * 400;
+      const q = Math.sqrt(1 - u * u);
+      pos.set([Math.cos(a) * q * r, u * r, Math.sin(a) * q * r], k * 3);
+      size[k] = Math.random() < 0.04 ? rand(5, 8) : rand(1.5, 3.6);
+      phase[k] = Math.random() * 100;
+      tint[k] = Math.random();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('size', new THREE.BufferAttribute(size, 1));
+    geo.setAttribute('phase', new THREE.BufferAttribute(phase, 1));
+    geo.setAttribute('tint', new THREE.BufferAttribute(tint, 1));
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { time: { value: 0 }, scale: { value: Math.min(devicePixelRatio, 2) } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `attribute float size; attribute float phase; attribute float tint; uniform float time; uniform float scale;
+        varying float vA; varying vec3 vC;
+        void main() {
+          float tw = 0.55 + 0.45 * sin(time * (1.2 + fract(phase) * 2.5) + phase);
+          vA = tw;
+          vC = mix(vec3(0.7, 0.8, 1.0), vec3(1.0, 0.9, 0.75), tint);
+          gl_PointSize = size * scale * (0.75 + 0.35 * tw);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `varying float vA; varying vec3 vC;
+        void main() {
+          vec2 d = gl_PointCoord - 0.5;
+          float r = length(d) * 2.0;
+          float core = smoothstep(1.0, 0.0, r);
+          float cross = max(0.0, 1.0 - abs(d.x) * 14.0) * max(0.0, 1.0 - abs(d.y) * 2.2) + max(0.0, 1.0 - abs(d.y) * 14.0) * max(0.0, 1.0 - abs(d.x) * 2.2);
+          float a = (core * core + cross * 0.35) * vA;
+          gl_FragColor = vec4(vC * a * 1.6, a);
+        }`,
+    });
+    this.stars = new THREE.Points(geo, mat);
+    this.stars.frustumCulled = false;
+    this.scene.add(this.stars);
   }
 
   setQuality(q) {
@@ -135,8 +183,9 @@ export class SpaceView {
   // ------------------------------------------------------------------ loading
   async load(onProgress) {
     const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
     const tl = new THREE.TextureLoader();
-    const models = ['astronaut', 'alien', 'robot', 'jelly', 'station', 'rocket', 'dome', 'satellite', 'rocks', 'crate', 'moon_island'];
+    const models = ['astronaut', 'alien', 'robot', 'jelly', 'station', 'rocket', 'dome', 'satellite', 'rocks', 'crate', 'moon_island', 'tile', 'tower', 'gate', 'switch', 'lift'];
     const jobs = [
       ...models.map((m) => loadModel(loader, `assets/models/${m}.glb`).then((g) => (this.models[m] = g.scene))),
       // optional extras (Kenney CC0): the game runs without them (the solo preview build ships without)
@@ -154,8 +203,8 @@ export class SpaceView {
         }),
       ),
     ];
-    // Kenney Space Kit (CC0): ships, craters, ore rocks, a big dish - optional as well
-    const SPACE_KIT = ['spaceCraft1', 'spaceCraft2', 'spaceCraft3', 'spaceCraft4', 'spaceCraft5', 'spaceCraft6', 'crater', 'craterLarge', 'rocksTallOre', 'rocksOre', 'satelliteDishLarge'];
+    // Kenney Space Kit (CC0): the ships flying around the board - optional as well
+    const SPACE_KIT = ['spaceCraft1', 'spaceCraft2', 'spaceCraft3', 'spaceCraft4', 'spaceCraft5', 'spaceCraft6'];
     this.kit = {};
     if (!document.querySelector('meta[name="quizmos:offline"]')) {
       jobs.push(...SPACE_KIT.map((m) => loadModel(loader, `assets/models/kenney/space/${m}.glb`).then((g) => (this.kit[m] = g.scene), () => null)));
@@ -165,7 +214,7 @@ export class SpaceView {
     this.models.moon_island.traverse((o) => {
       if (o.isMesh && o.material.name === 'MoonTop') {
         o.material.vertexColors = true;
-        o.material.color.setScalar(0.5);
+        o.material.color.setScalar(0.2);
         o.material.roughness = 1;
       }
     });
@@ -239,9 +288,12 @@ export class SpaceView {
     this.sun.target.position.copy(this.center);
     this.sun.position.copy(this.center).add(new THREE.Vector3(28, 46, 18));
 
+    this.usedSpots = [];
     this.buildDecor(b);
     this.buildTraffic(b);
+    this.usedSpots = [];
     this.buildPaths(b);
+    this.buildProps(b);
     this.spaceObjs = b.nodes.map((n, i) => this.buildSpace(b, i));
     this.types = b.nodes.map(() => null);
     this.setTypes(types || b.nodes.map((n) => n.type));
@@ -287,46 +339,74 @@ export class SpaceView {
     const g = new THREE.Group();
     g.position.copy(V(n.pos));
     this.boardGroup.add(g);
-    // the base under the space, depending on the theme
-    if (b.theme === 'moon') {
-      const h = n.pos[1] + 1.15;
-      const pillar = new THREE.Mesh(this.geo('pillar', () => new THREE.CylinderGeometry(0.62, 0.7, 1, 24)), this.litMat('#6b6b72', 0.9));
-      pillar.scale.y = h;
-      pillar.position.y = -h / 2 - 0.02;
-      pillar.receiveShadow = pillar.castShadow = true;
-      g.add(pillar);
-    } else if (b.theme === 'asteroids') {
-      const rocks = this.models.rocks.children;
-      const rock = rocks[i % rocks.length].clone();
-      rock.material = this.mat('rockUnder', () => {
-        const m = rock.material.clone();
-        m.color.multiplyScalar(0.6);
-        return m;
-      });
-      rock.position.set(0, -0.75, 0);
-      rock.scale.set(1.0, 0.75, 1.0).multiplyScalar(1.05 + (i % 3) * 0.08);
-      rock.rotation.set(0, i * 1.7, 0);
-      g.add(rock);
-    } else {
-      const plate = new THREE.Mesh(this.geo('plate', () => new THREE.CylinderGeometry(0.95, 0.95, 0.25, 6)), this.litMat('#1b1d24', 0.3, 0.9));
-      plate.position.y = -0.18;
-      plate.receiveShadow = true;
-      const keel = new THREE.Mesh(this.geo('keel', () => new THREE.ConeGeometry(0.9, 1.2, 6)), this.litMat('#14161c', 0.4, 0.8));
-      keel.rotation.x = Math.PI;
-      keel.position.y = -0.9;
-      g.add(plate, keel);
-    }
-    const disc = new THREE.Mesh(this.geo('disc', () => new THREE.CylinderGeometry(SPACE_R, SPACE_R, 0.14, 40)), this.discMat('blue'));
-    disc.receiveShadow = true;
-    const rim = new THREE.Mesh(this.geo('rim', () => new THREE.TorusGeometry(SPACE_R + 0.03, 0.045, 8, 48)), this.rimMat('blue'));
+    this.buildSupport(b, i, g);
+    // the space itself: a metal-rimmed tile (Blender) whose top takes the colour of the space type
+    const tile = this.model('tile');
+    tile.position.y = DISC_TOP - 0.16;
+    let disc = null;
+    tile.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = false;
+      o.receiveShadow = true;
+      if (o.material.name === 'Top') disc = o;
+    });
+    const rim = new THREE.Mesh(this.geo('rim', () => new THREE.TorusGeometry(0.88, 0.03, 8, 56)), this.rimMat('blue'));
     rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.02;
+    rim.position.y = DISC_TOP - 0.035;
     const icon = new THREE.Group();
-    g.add(disc, rim, icon);
+    g.add(tile, rim, icon);
     // reading direction of the symbol: along the path
     const nx = n.next.length ? b.nodes[n.next[0]].pos : [n.pos[0] + 1, 0, n.pos[2]];
     const yaw = Math.atan2(nx[0] - n.pos[0], nx[2] - n.pos[2]);
     return { g, disc, rim, icon, yaw, trap: null };
+  }
+
+  /** What holds a space up: a column down to the ground (moon), a rock (asteroids) or a glowing keel. */
+  buildSupport(b, i, g) {
+    const n = b.nodes[i];
+    if (b.theme === 'moon') {
+      const h = n.pos[1] - moonGround(n.pos[0], n.pos[2]);
+      const len = h + 0.5;
+      const col = new THREE.Mesh(this.geo('column', () => new THREE.CylinderGeometry(0.3, 0.42, 1, 20)), this.litMat('#c3c7d2', 0.5, 0.35));
+      col.scale.y = len;
+      col.position.y = -0.1 - len / 2;
+      col.castShadow = col.receiveShadow = true;
+      g.add(col);
+      if (h > 1.6) {
+        const foot = new THREE.Mesh(this.geo('foot', () => new THREE.CylinderGeometry(0.7, 0.85, 0.35, 20)), this.litMat('#7d818c', 0.6, 0.4));
+        foot.position.y = -h + 0.05;
+        foot.receiveShadow = true;
+        const band = new THREE.Mesh(this.geo('band', () => new THREE.TorusGeometry(0.33, 0.035, 8, 24)), this.glowMat(b.accent, 2.2));
+        band.rotation.x = Math.PI / 2;
+        band.position.y = -Math.min(h - 0.4, 1.1);
+        g.add(foot, band);
+      }
+      return;
+    }
+    // no keel when another space hangs right below (the lift shaft)
+    const below = b.nodes.some((m, j) => j !== i && Math.hypot(m.pos[0] - n.pos[0], m.pos[2] - n.pos[2]) < 1.5 && m.pos[1] < n.pos[1] && n.pos[1] - m.pos[1] < 4.5);
+    if (b.theme === 'asteroids') {
+      const rocks = this.models.rocks.children;
+      const rock = rocks[i % rocks.length].clone();
+      rock.material = this.mat('rockUnder', () => {
+        const m = rock.material.clone();
+        m.color.setRGB(0.5, 0.46, 0.43);
+        return m;
+      });
+      rock.position.set(0, -0.72, 0);
+      rock.scale.set(1.0, below ? 0.45 : 0.75, 1.0).multiplyScalar(1.0 + (i % 3) * 0.08);
+      rock.rotation.set(0, i * 1.7, 0);
+      rock.castShadow = rock.receiveShadow = true;
+      g.add(rock);
+      return;
+    }
+    if (below) return;
+    const keel = new THREE.Mesh(this.geo('keel', () => new THREE.ConeGeometry(0.62, 1.1, 24)), this.litMat('#23252e', 0.35, 0.85));
+    keel.rotation.x = Math.PI;
+    keel.position.y = -0.66;
+    const lamp = new THREE.Mesh(this.geo('keelLamp', () => new THREE.SphereGeometry(0.11, 12, 8)), this.glowMat(b.accent, 3));
+    lamp.position.y = -1.25;
+    g.add(keel, lamp);
   }
 
   geo(key, make) {
@@ -339,7 +419,7 @@ export class SpaceView {
       if (this.types[i] === t) return;
       this.types[i] = t;
       const o = this.spaceObjs[i];
-      o.disc.material = this.discMat(t);
+      if (o.disc) o.disc.material = this.discMat(t);
       o.rim.material = this.rimMat(t);
       o.icon.clear();
       this.buildIcon(o, t, i);
@@ -460,37 +540,187 @@ export class SpaceView {
     }
   }
 
+  /** The roads between the spaces: smooth curved ribbons with curbs and glowing side strips, chevrons show the way. */
   buildPaths(b) {
-    const accent = b.accent;
-    const dots = [], arrows = [], walks = [];
-    for (const [i, n] of b.nodes.entries()) {
+    const N = b.nodes;
+    const P = (i) => V(N[i].pos);
+    const style = {
+      moon: { road: '#9a9eaa', tone: 0.9 },
+      asteroids: { road: '#58617a', tone: 0.75 },
+      blackhole: { road: '#4a3f6e', tone: 0.7 },
+      sun: { road: '#6e5248', tone: 0.75 },
+    }[b.theme] || { road: '#666', tone: 0.8 };
+    const W = 0.56, TOP = 0.045, TH = 0.18, CW = 0.09, CH = 0.07;
+    const road = [[-W, TOP, 0], [W, TOP, 1], [W, TOP - TH, 1], [-W, TOP - TH, 0]];
+    const curbs = [-1, 1].map((s) => [[s * (W - CW), TOP - 0.01, 0], [s * W, TOP - 0.01, 0], [s * W, TOP + CH, 0], [s * (W - CW), TOP + CH, 0]]);
+    const glow = [-1, 1].map((s) => [[s * (W + 0.004), TOP - 0.035, 0], [s * (W + 0.004), TOP - 0.11, 0]]);
+    const out = { road: [], curb: [], glow: [] };
+    const chevrons = [];
+    const up = new THREE.Vector3(0, 1, 0);
+    for (const [i, n] of N.entries()) {
       for (const j of n.next) {
-        const A = V(n.pos), B = V(b.nodes[j].pos);
-        const D = B.clone().sub(A);
-        const L = D.length();
-        const dir = D.clone().normalize();
-        for (let d = SPACE_R + 0.2; d < L - SPACE_R - 0.2; d += 0.55) dots.push(A.clone().addScaledVector(dir, d).add(new THREE.Vector3(0, 0.05, 0)));
-        arrows.push([A.clone().addScaledVector(D, 0.5).add(new THREE.Vector3(0, 0.1, 0)), dir]);
-        walks.push([A.clone().addScaledVector(D, 0.5).add(new THREE.Vector3(0, -0.05, 0)), dir, Math.max(0.1, L - 2 * SPACE_R)]);
+        const A = P(i), B = P(j);
+        const L = A.distanceTo(B);
+        const pv = b.prev[i].length === 1 ? P(b.prev[i][0]) : A;
+        const nx = N[j].next.length === 1 ? P(N[j].next[0]) : B;
+        const m0 = B.clone().sub(pv).normalize().multiplyScalar(L);
+        const m1 = nx.clone().sub(A).normalize().multiplyScalar(L);
+        const S = Math.max(6, Math.round(L * 2.5));
+        const frames = [];
+        let lat = null;
+        let arc = 0;
+        for (let k = 0; k <= S; k++) {
+          const t = k / S, t2 = t * t, t3 = t2 * t;
+          const p = A.clone().multiplyScalar(2 * t3 - 3 * t2 + 1).addScaledVector(m0, t3 - 2 * t2 + t).addScaledVector(B, -2 * t3 + 3 * t2).addScaledVector(m1, t3 - t2);
+          const T = A.clone().multiplyScalar(6 * t2 - 6 * t).addScaledVector(m0, 3 * t2 - 4 * t + 1).addScaledVector(B, -6 * t2 + 6 * t).addScaledVector(m1, 3 * t2 - 2 * t).normalize();
+          const flat = Math.hypot(T.x, T.z);
+          if (flat > 0.25 || !lat) {
+            const h = flat > 0.05 ? T : B.clone().sub(A).setY(0);
+            if (h.lengthSq() < 1e-6) h.set(1, 0, 0);
+            const l = new THREE.Vector3().crossVectors(h, up).normalize();
+            if (flat > 0.25 || !lat) lat = l;
+          }
+          const nrm = new THREE.Vector3().crossVectors(lat, T).normalize();
+          if (k) arc += p.distanceTo(frames[k - 1].p);
+          frames.push({ p, T, lat: lat.clone(), nrm, arc });
+        }
+        sweep(out.road, frames, road, true);
+        for (const c of curbs) sweep(out.curb, frames, c, true);
+        for (const c of glow) sweep(out.glow, frames, c, false);
+        const mid = frames[Math.round(S / 2)];
+        chevrons.push(mid);
       }
     }
+    const roadTex = this.mat('roadTex', () => {
+      const t = canvasTex(128, 256, (g, w, h) => {
+        g.fillStyle = '#8a8a8a';
+        g.fillRect(0, 0, w, h);
+        for (let k = 0; k < 900; k++) {
+          g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${(Math.random() * 0.05).toFixed(3)})`;
+          g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+        }
+        g.fillStyle = 'rgba(0,0,0,0.35)';
+        g.fillRect(0, 0, w, 4);
+        g.fillStyle = 'rgba(255,255,255,0.18)';
+        g.fillRect(0, 4, w, 2);
+        g.fillStyle = 'rgba(0,0,0,0.18)';
+        g.fillRect(w * 0.5 - 1, 0, 2, h);
+        g.fillStyle = 'rgba(255,255,255,0.22)';
+        g.fillRect(6, 0, 3, h);
+        g.fillRect(w - 9, 0, 3, h);
+      });
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = 8;
+      return t;
+    });
+    const mats = {
+      road: new THREE.MeshStandardMaterial({ color: style.road, map: roadTex, roughness: 0.62, metalness: 0.35 }),
+      curb: new THREE.MeshStandardMaterial({ color: '#e4e7ef', roughness: 0.3, metalness: 0.75 }),
+      glow: new THREE.MeshBasicMaterial({ color: hdr(b.accent, 2.4), side: THREE.DoubleSide }),
+    };
+    for (const key of ['road', 'curb', 'glow']) {
+      const d = out[key];
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(d.flatMap((v) => v.p), 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(d.flatMap((v) => v.n), 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(d.flatMap((v) => v.uv), 2));
+      const mesh = new THREE.Mesh(geo, mats[key]);
+      mesh.userData.ownGeo = true;
+      mesh.receiveShadow = key !== 'glow';
+      mesh.castShadow = key === 'road';
+      this.boardGroup.add(mesh);
+    }
+    // chevrons along the direction of travel
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.28, -0.12);
+    shape.lineTo(0, 0.14);
+    shape.lineTo(0.28, -0.12);
+    shape.lineTo(0.28, -0.26);
+    shape.lineTo(0, -0.02);
+    shape.lineTo(-0.28, -0.26);
+    shape.closePath();
+    const cg = new THREE.ShapeGeometry(shape);
+    cg.rotateX(-Math.PI / 2); // point along +z, lie flat
+    const chev = new THREE.InstancedMesh(cg, new THREE.MeshBasicMaterial({ color: hdr(b.accent, 2.6), side: THREE.DoubleSide }), chevrons.length * 2);
     const m4 = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const dotMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: hdr(accent, 2.2) }), dots.length);
-    dots.forEach((p, k) => dotMesh.setMatrixAt(k, m4.makeTranslation(p.x, p.y, p.z)));
-    const arrowMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 0.28, 12), new THREE.MeshBasicMaterial({ color: hdr(accent, 3) }), arrows.length);
-    arrows.forEach(([p, dir], k) => {
-      q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      arrowMesh.setMatrixAt(k, m4.compose(p, q, new THREE.Vector3(1, 1, 1)));
+    chevrons.forEach((f, k) => {
+      const x = f.lat.clone().negate();
+      for (const [o, d] of [[0, -0.22], [1, 0.22]]) {
+        const pos = f.p.clone().addScaledVector(f.nrm, TOP + 0.006).addScaledVector(f.T, d);
+        m4.makeBasis(x, f.nrm, f.T).setPosition(pos);
+        chev.setMatrixAt(k * 2 + o, m4);
+      }
     });
-    const walkMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.08, 0.55), new THREE.MeshStandardMaterial({ color: '#23262f', roughness: 0.35, metalness: 0.8 }), walks.length);
-    walks.forEach(([p, dir, L], k) => {
-      q.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
-      walkMesh.setMatrixAt(k, m4.compose(p, q, new THREE.Vector3(L, 1, 1)));
-    });
-    walkMesh.receiveShadow = true;
-    for (const m of [dotMesh, arrowMesh, walkMesh]) m.userData.ownGeo = true;
-    this.boardGroup.add(dotMesh, arrowMesh, walkMesh);
+    chev.userData.ownGeo = true;
+    this.boardGroup.add(chev);
+  }
+
+  /** Toll gates in front of paid paths and switch signals at the switch junctions. */
+  buildProps(b) {
+    this.switchObjs = {};
+    for (const [i, n] of b.nodes.entries()) {
+      if (n.toll && b.prev[i].length) {
+        const A = this.nodePos(b.prev[i][0]), B = this.nodePos(i);
+        const gate = this.model('gate', 0.62);
+        const M = A.clone().lerp(B, 0.6);
+        gate.position.copy(M).add(new THREE.Vector3(0, 0.03, 0));
+        gate.rotation.y = Math.atan2(B.x - A.x, B.z - A.z);
+        gate.traverse((o) => o.isMesh && (o.castShadow = true));
+        this.boardGroup.add(gate);
+        const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.badgeTex(`🚧 ${n.toll} 🪙`), transparent: true, depthWrite: false }));
+        label.scale.set(1.9, 0.75, 1);
+        label.position.copy(M).add(new THREE.Vector3(0, 3.65, 0));
+        this.boardGroup.add(this.spin(label, [0, 0, 0], 0.08, 2));
+      }
+      if (n.switch) {
+        const P = this.nodePos(i);
+        const ahead = new THREE.Vector3();
+        for (const j of n.next) ahead.add(this.nodePos(j).sub(P).setY(0).normalize());
+        const side = new THREE.Vector3(-ahead.z, 0, ahead.x).normalize();
+        if (side.dot(P.clone().sub(this.center).setY(0)) < 0) side.negate();
+        const post = this.model('switch', 0.75);
+        post.position.copy(P).addScaledVector(side, 1.55).add(new THREE.Vector3(0, -0.12, 0));
+        post.traverse((o) => o.isMesh && (o.castShadow = true));
+        this.boardGroup.add(post);
+        const lamp = new THREE.PointLight('#4de6ff', 3, 5, 2);
+        lamp.position.set(0, 2.9, 0);
+        post.add(lamp);
+        this.switchObjs[i] = { post, yaw: null, target: 0, whirl: 0 };
+      }
+    }
+  }
+
+  badgeTex(text) {
+    return this.mat('badge:' + text, () =>
+      canvasTex(256, 100, (g, w, h) => {
+        g.fillStyle = 'rgba(16,20,40,0.82)';
+        g.beginPath();
+        g.roundRect(4, 4, w - 8, h - 8, 40);
+        g.fill();
+        g.lineWidth = 5;
+        g.strokeStyle = '#ffcf4d';
+        g.stroke();
+        g.font = '800 50px Fredoka, "Trebuchet MS", system-ui, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = '#fff';
+        g.fillText(text, w / 2, h / 2 + 3);
+      }),
+    );
+  }
+
+  /** Point the switch signals at the way each switch currently leads (whirl them when they just flipped). */
+  setSwitches(switches, flipped = false) {
+    if (!this.board || !this.switchObjs) return;
+    for (const [k, o] of Object.entries(this.switchObjs)) {
+      const i = +k;
+      const to = switchTarget(this.board, switches || {}, i);
+      const d = this.nodePos(to).sub(this.nodePos(i));
+      const yaw = Math.atan2(-d.z, d.x);
+      if (o.yaw == null) o.post.rotation.y = o.yaw = yaw;
+      o.target = yaw;
+      if (flipped) o.whirl = 1;
+    }
   }
 
   planet(texName, radius, pos, { ring = null, glow = '#88aaff', spinRate = 0.01 } = {}) {
@@ -531,37 +761,47 @@ export class SpaceView {
     const G = this.boardGroup;
     const C = this.center;
     const R = this.radius;
+    const A = b.anchors || {};
     if (b.theme === 'moon') {
+      // the island is built in Blender from the same height formula as moonGround(), at real size
       const island = this.model('moon_island');
-      island.scale.set(R + 6, 9, (R + 6) * 0.82);
-      island.position.set(C.x, -1.15, C.z);
       G.add(island);
-      this.moonExtras(b, island);
-      // base domes, rocket, dish
-      const spots = [[-4, 7.8, 3.2], [2.5, -8.2, 2.6], [8.5, 9.5, 2.2]];
-      for (const [x, z, s] of spots) {
+      const T = A.tower;
+      const tower = this.model('tower');
+      tower.position.set(T[0], moonGround(T[0], T[2]) - 0.4, T[2]);
+      G.add(tower);
+      const towerLight = new THREE.PointLight('#9fd3ff', 8, 14, 2);
+      towerLight.position.set(T[0], 6, T[2]);
+      G.add(towerLight);
+      for (const s of [3.2, 2.6, 2.3]) {
+        const spot = this.groundSpot(b, s * 1.6 + 1.4);
+        if (!spot) continue;
         const d = this.model('dome', s);
-        d.position.set(C.x + x, -1.12, C.z + z);
+        d.position.copy(spot).add(new THREE.Vector3(0, -0.1, 0));
         G.add(d);
         const l = new THREE.PointLight('#ffd890', 6, 10, 2);
-        l.position.set(C.x + x, 0.8, C.z + z);
+        l.position.copy(spot).add(new THREE.Vector3(0, 2, 0));
         G.add(l);
       }
       const start = this.nodePos(b.start);
-      const out = start.clone().sub(C).setY(0).normalize();
+      const out = start.clone().setY(0).normalize();
+      const rp = start.clone().addScaledVector(out, 5.5);
       const rocket = this.model('rocket', 1.25);
-      rocket.position.copy(start).addScaledVector(out, 4.5).setY(-1.12);
+      rocket.position.set(rp.x, moonGround(rp.x, rp.z) - 0.1, rp.z);
       G.add(rocket);
-      const dish = this.model('satellite', 2.2);
-      dish.position.set(C.x - 11, -1.12, C.z - 5);
-      dish.rotation.y = 0.8;
-      G.add(dish);
+      const dishSpot = this.groundSpot(b, 3.2);
+      if (dishSpot) {
+        const dish = this.model('satellite', 2.2);
+        dish.position.copy(dishSpot);
+        dish.rotation.y = 0.8;
+        G.add(dish);
+      }
       this.planet('planet_earth', 42, C.clone().add(new THREE.Vector3(-320, 95, -210)), { glow: '#6ab0ff', spinRate: 0.008 });
     } else if (b.theme === 'asteroids') {
       const variants = this.models.rocks.children;
       const ring = new THREE.Group();
       const rockMat = variants[0].material.clone();
-      rockMat.color.multiplyScalar(0.45);
+      rockMat.color.setRGB(0.3, 0.27, 0.25);
       for (const [k, v] of variants.entries()) {
         const count = 32;
         const inst = new THREE.InstancedMesh(v.geometry, rockMat, count);
@@ -571,7 +811,7 @@ export class SpaceView {
           const r = R + rand(14, 60);
           const s = rand(0.5, 3.2) * (Math.random() < 0.08 ? 2.2 : 1);
           m4.compose(
-            new THREE.Vector3(Math.cos(a) * r, rand(-16, 8), Math.sin(a) * r),
+            new THREE.Vector3(Math.cos(a) * r, rand(-22, 14), Math.sin(a) * r),
             new THREE.Quaternion().setFromEuler(new THREE.Euler(rand(0, 6), rand(0, 6), rand(0, 6))),
             new THREE.Vector3(s, s * rand(0.6, 1), s * rand(0.6, 1.1)),
           );
@@ -582,42 +822,80 @@ export class SpaceView {
       }
       ring.position.copy(C);
       G.add(this.spin(ring, [0, 0.008, 0]));
+      // a few big boulders inside the eight, slowly tumbling
+      for (const [x, y, z, s] of [[0, -3, 0, 3.2], [-14, 9, -4, 1.8], [15, -9, 4, 2.2], [3, 16, 12, 1.4]]) {
+        const rock = variants[(x + 30) % variants.length].clone();
+        rock.material = rockMat;
+        rock.scale.setScalar(s);
+        rock.position.set(x, y, z);
+        G.add(this.spin(rock, [0.05, 0.08, 0.03], 0.4, 0.5));
+      }
       this.planet('planet_gas', 85, C.clone().add(new THREE.Vector3(260, -40, -330)), { ring: '230,200,160', glow: '#ffb070', spinRate: 0.01 });
       this.planet('planet_rock', 14, C.clone().add(new THREE.Vector3(-180, 60, 150)), { glow: '#ff8855' });
     } else if (b.theme === 'blackhole') {
+      const HY = A.holeY ?? -19;
+      const holePos = new THREE.Vector3(0, HY, 0);
+      // the gravity well: a glowing space-time grid funnel down into the hole
+      const prof = [];
+      for (let k = 0; k <= 64; k++) {
+        const r = 5.4 + (40 - 5.4) * (k / 64) ** 1.3;
+        prof.push(new THREE.Vector2(r, -1.5 - 13.5 * Math.pow(Math.max(0, 34 - r) / 24, 1.6) + (r > 34 ? -0.02 * (r - 34) : 0)));
+      }
+      const funnelGeo = new THREE.LatheGeometry(prof, 160);
+      const gridTex = canvasTex(64, 64, (g, w, h) => {
+        g.clearRect(0, 0, w, h);
+        g.fillStyle = 'rgba(255,255,255,0.9)';
+        g.fillRect(0, 0, w, 2);
+        g.fillRect(0, 0, 2, h);
+        g.fillStyle = 'rgba(255,255,255,0.12)';
+        g.fillRect(0, 2, w, h - 2);
+      });
+      gridTex.wrapS = gridTex.wrapT = THREE.RepeatWrapping;
+      gridTex.repeat.set(48, 22);
+      const funnel = new THREE.Mesh(funnelGeo, new THREE.MeshBasicMaterial({ map: gridTex, color: hdr('#7a4dff', 0.9), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      funnel.userData.ownGeo = true;
+      G.add(funnel);
+      this.updaters.push((t) => {
+        gridTex.offset.set(t * 0.01, -t * 0.05);
+      });
       const hole = new THREE.Mesh(new THREE.SphereGeometry(4.6, 48, 24), new THREE.MeshBasicMaterial({ color: 0x000000 }));
       hole.userData.ownGeo = true;
-      hole.position.copy(C).setY(0.8);
+      hole.position.copy(holePos);
       G.add(hole);
       const disk = new THREE.Mesh(new THREE.RingGeometry(5.0, 12.5, 160, 1), accretionMaterial());
       disk.userData.ownGeo = true;
       disk.rotation.x = -Math.PI / 2 + 0.08;
-      disk.position.copy(C).setY(0.8);
+      disk.position.copy(holePos);
       G.add(disk);
       this.updaters.push((t) => (disk.material.uniforms.time.value = t));
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: '#ff9a4d', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
-      halo.scale.setScalar(16);
-      halo.position.copy(hole.position);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: '#ff9a4d', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 }));
+      halo.scale.setScalar(18);
+      halo.position.copy(holePos);
       G.add(halo);
       const photon = new THREE.Mesh(new THREE.TorusGeometry(4.75, 0.07, 8, 96), new THREE.MeshBasicMaterial({ color: hdr('#ffd9a0', 4) }));
       photon.userData.ownGeo = true;
-      photon.position.copy(hole.position);
+      photon.position.copy(holePos);
       G.add(photon);
       this.updaters.push(() => photon.lookAt(this.camera.position));
-      const light = new THREE.PointLight('#ff8a40', 60, 60, 1.6);
-      light.position.copy(C).setY(4);
+      const light = new THREE.PointLight('#ff8a40', 120, 70, 1.4);
+      light.position.copy(holePos).add(new THREE.Vector3(0, 7, 0));
       G.add(light);
-      for (const r of [27, 15]) {
-        const track = new THREE.Mesh(new THREE.TorusGeometry(r, 0.45, 12, 160), this.litMat('#2a2d38', 0.3, 0.9));
-        track.userData.ownGeo = true;
-        track.rotation.x = Math.PI / 2;
-        track.position.copy(C).setY(r > 20 ? -0.55 : 1.05);
-        track.receiveShadow = true;
-        G.add(track);
+      // the gravity lift
+      if (A.lift) {
+        const [x, , z, y0, y1] = A.lift;
+        const lift = this.model('lift');
+        lift.scale.set(1, (y1 - y0) / 14, 1);
+        lift.position.set(x, y0, z);
+        G.add(lift);
+        const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, y1 - y0, 24, 1, true), new THREE.MeshBasicMaterial({ color: hdr('#b46dff', 0.6), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        beam.userData.ownGeo = true;
+        beam.position.set(x, (y0 + y1) / 2, z);
+        G.add(beam);
       }
       this.planet('planet_ice', 30, C.clone().add(new THREE.Vector3(-240, 80, -260)), { ring: '190,170,255', glow: '#a080ff' });
     } else {
-      const sunPos = C.clone().setY(2.6);
+      const UP = A.upperY ?? 8.5;
+      const sunPos = new THREE.Vector3(0, A.sunY ?? 4.2, 0);
       const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(6.4, 64, 32), sunMaterial());
       sunMesh.userData.ownGeo = true;
       sunMesh.position.copy(sunPos);
@@ -629,7 +907,7 @@ export class SpaceView {
         corona.position.copy(sunPos);
         G.add(corona);
       }
-      const light = new THREE.PointLight('#ffa050', 260, 90, 1.4);
+      const light = new THREE.PointLight('#ffa050', 140, 90, 1.5);
       light.position.copy(sunPos);
       G.add(light);
       for (let p = 0; p < 5; p++) {
@@ -639,15 +917,40 @@ export class SpaceView {
         const pts = [];
         for (let k = 0; k <= 20; k++) {
           const a = (k / 20) * Math.PI;
-          pts.push(new THREE.Vector3(Math.cos(a) * 2.8, 5.6 + Math.sin(a) * 3.2, 0));
+          pts.push(new THREE.Vector3(Math.cos(a) * 2.8, 5.0 + Math.sin(a) * 2.6, 0));
         }
-        const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.32, 8), new THREE.MeshBasicMaterial({ color: hdr('#ff6a10', 3) }));
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.3, 8), new THREE.MeshBasicMaterial({ color: hdr('#ff6a10', 3) }));
         tube.userData.ownGeo = true;
         arc.add(tube);
         G.add(this.spin(arc, [0, 0.05 + p * 0.01, 0]));
       }
+      // the upper deck: a ring platform around the sun, held by struts
+      const deckGeo = new THREE.LatheGeometry([new THREE.Vector2(11.9, -0.12), new THREE.Vector2(15.1, -0.12), new THREE.Vector2(15.3, -0.35), new THREE.Vector2(14.6, -0.75), new THREE.Vector2(12.2, -0.75), new THREE.Vector2(11.7, -0.35), new THREE.Vector2(11.9, -0.12)].reverse(), 128);
+      const deck = new THREE.Mesh(deckGeo, this.litMat('#3a3d48', 0.35, 0.85));
+      deck.userData.ownGeo = true;
+      deck.position.y = UP - 0.06;
+      deck.receiveShadow = deck.castShadow = true;
+      G.add(deck);
+      for (const r of [11.72, 15.28]) {
+        const edge = new THREE.Mesh(new THREE.TorusGeometry(r, 0.05, 8, 160), this.glowMat('#ff8c26', 2.6));
+        edge.userData.ownGeo = true;
+        edge.rotation.x = Math.PI / 2;
+        edge.position.y = UP - 0.36;
+        G.add(edge);
+      }
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + 0.2;
+        const top = new THREE.Vector3(Math.cos(a) * 13.4, UP - 0.7, Math.sin(a) * 13.4);
+        const bot = new THREE.Vector3(Math.cos(a) * 10.3, 1.4, Math.sin(a) * 10.3);
+        const strut = new THREE.Mesh(this.geo('strut', () => new THREE.CylinderGeometry(0.16, 0.22, 1, 12)), this.litMat('#555a66', 0.35, 0.85));
+        strut.position.copy(top).add(bot).multiplyScalar(0.5);
+        strut.scale.y = top.distanceTo(bot);
+        strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bot).normalize());
+        strut.castShadow = true;
+        G.add(strut);
+      }
       const forge = new THREE.Group();
-      forge.position.copy(sunPos).setY(1.2);
+      forge.position.set(0, 1.2, 0);
       for (let k = 0; k < 18; k++) {
         const a = (k / 18) * Math.PI * 2;
         const seg = new THREE.Mesh(this.geo('forge', () => new THREE.BoxGeometry(0.6, 0.5, 2.6)), this.litMat('#30333d', 0.3, 0.95));
@@ -661,6 +964,22 @@ export class SpaceView {
       this.planet('planet_rock', 26, C.clone().add(new THREE.Vector3(280, 70, 190)), { glow: '#ff7744' });
       this.planet('planet_ice', 40, C.clone().add(new THREE.Vector3(-260, -30, -240)), { ring: '220,220,240', glow: '#88bbff' });
     }
+  }
+
+  /** A random free spot on the moon's ground (outside the crater, away from paths), or null. */
+  groundSpot(b, clear, tries = 300) {
+    for (let k = 0; k < tries; k++) {
+      const a = Math.random() * Math.PI * 2, d = 8 + Math.sqrt(Math.random()) * 20;
+      const x = Math.cos(a) * d, z = Math.sin(a) * d;
+      if (Math.hypot(x - 2, z - 2) < 15.5 + clear * 0.5 || Math.hypot(x, z) > 28) continue;
+      if (!b.nodes.every((n) => Math.hypot(n.pos[0] - x, n.pos[2] - z) > clear)) continue;
+      const T = b.anchors?.tower;
+      if (T && Math.hypot(T[0] - x, T[2] - z) < 8 + clear) continue;
+      if (this.usedSpots?.some((s) => Math.hypot(s.x - x, s.z - z) < clear + s.r)) continue;
+      (this.usedSpots ||= []).push({ x, z, r: clear });
+      return new THREE.Vector3(x, moonGround(x, z), z);
+    }
+    return null;
   }
 
   kitModel(name, scale) {
@@ -700,35 +1019,6 @@ export class SpaceView {
     }
   }
 
-  /** Moon board: Kenney craters, ore rocks and a big dish on the island, away from the path. */
-  moonExtras(b, island) {
-    if (!this.kit?.crater) return;
-    const C = this.center, R = this.radius;
-    const free = (x, z, r) => b.nodes.every((n) => Math.hypot(n.pos[0] - x, n.pos[2] - z) > r);
-    const place = (name, count, scale, clearance, grey) => {
-      for (let k = 0, tries = 0; k < count && tries < 400; tries++) {
-        const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * (R + 3);
-        const x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d * 0.8;
-        if (!free(x, z, clearance)) continue;
-        const m = this.kitModel(name, scale * rand(0.8, 1.25));
-        if (!m) return;
-        if (grey) m.traverse((o) => o.isMesh && (o.material = this.mat('moonKit:' + o.material.name, () => {
-          const g = o.material.clone();
-          g.color.setRGB(0.32, 0.32, 0.34);
-          return g;
-        })));
-        m.position.set(x, -1.14, z);
-        m.rotation.y = Math.random() * Math.PI * 2;
-        this.boardGroup.add(m);
-        k++;
-      }
-    };
-    place('craterLarge', 6, 0.55, 3.4, true);
-    place('crater', 8, 0.4, 2.6, true);
-    place('rocksTallOre', 4, 0.32, 3, false);
-    place('rocksOre', 5, 0.3, 2.8, false);
-    place('satelliteDishLarge', 1, 0.35, 5, false);
-  }
 
   // ------------------------------------------------------------------ golden planet
   buildGolden() {
@@ -1012,6 +1302,14 @@ export class SpaceView {
       a.obj.rotation.y = t * 2;
       this.project(a.obj.position.clone().add(new THREE.Vector3(0, 0.9, 0)), a.label);
     }
+    for (const o of Object.values(this.switchObjs || {})) {
+      let dy = o.target - o.yaw;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      o.yaw += dy * (1 - Math.exp(-6 * dt));
+      if (o.whirl > 0) o.whirl = Math.max(0, o.whirl - dt * 0.8);
+      o.post.rotation.y = o.yaw + Math.sin(o.whirl * Math.PI) * Math.PI * 2 * o.whirl;
+    }
+    if (this.stars) this.stars.material.uniforms.time.value = t;
     for (const f of this.figures) f?.update(dt, t);
     this.updateCamera(dt);
     for (const f of this.figures) f?.updateTag();
@@ -1034,6 +1332,71 @@ export class SpaceView {
 }
 
 // ------------------------------------------------------------------ figures
+
+const DICE_Y = 2.6;
+// box faces in BoxGeometry order (+x -x +y -y +z -z) and which way is "up" on each face's texture
+const DICE_N = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((a) => new THREE.Vector3(...a));
+const DICE_U = [[0, 1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [0, 1, 0], [0, 1, 0]].map((a) => new THREE.Vector3(...a));
+// rotation that turns face k towards +z, upright
+const DICE_Q = DICE_N.map((n, k) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(DICE_U[k].clone().cross(n), DICE_U[k], n)).invert());
+
+/** A box with rounded edges (keeps BoxGeometry's six face groups and UVs). */
+function diceGeometry(s = 0.68, r = 0.12, seg = 4) {
+  const m = seg + 1;
+  const g = new THREE.BoxGeometry(s, s, s, 2 * m, 2 * m, 2 * m);
+  const h = s / 2 - r;
+  const remap = (x) => {
+    const i = Math.round((x / (s / 2) + 1) * m) - m;
+    const a = Math.abs(i);
+    return a <= 1 ? i * h : Math.sign(i) * (h + r * Math.sin(((Math.PI / 2) * (a - 1)) / seg));
+  };
+  const clamp = (x) => Math.max(-h, Math.min(h, x));
+  const p = g.attributes.position, nrm = g.attributes.normal;
+  const v = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3();
+  for (let k = 0; k < p.count; k++) {
+    v.set(remap(p.getX(k)), remap(p.getY(k)), remap(p.getZ(k)));
+    c.set(clamp(v.x), clamp(v.y), clamp(v.z));
+    d.copy(v).sub(c);
+    if (d.lengthSq() > 1e-10) {
+      d.normalize();
+      v.copy(c).addScaledVector(d, r);
+      nrm.setXYZ(k, d.x, d.y, d.z);
+    }
+    p.setXYZ(k, v.x, v.y, v.z);
+  }
+  return g;
+}
+
+/** Sweep a 2D profile ([lateral, up, v]) along road frames; appends triangle vertices to `out`. */
+function sweep(out, frames, prof, closed) {
+  const n = prof.length;
+  const segs = closed ? n : n - 1;
+  let cx = 0, cy = 0;
+  for (const q of prof) (cx += q[0]), (cy += q[1]);
+  cx /= n;
+  cy /= n;
+  const pt = (f, q) => f.p.clone().addScaledVector(f.lat, q[0]).addScaledVector(f.nrm, q[1]);
+  const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), fn = new THREE.Vector3();
+  for (let k = 0; k < frames.length - 1; k++) {
+    const f0 = frames[k], f1 = frames[k + 1];
+    const centre = pt(f0, [cx, cy]);
+    for (let s = 0; s < segs; s++) {
+      const q0 = prof[s], q1 = prof[(s + 1) % n];
+      const a = pt(f0, q0), b = pt(f0, q1), c = pt(f1, q1), d = pt(f1, q0);
+      fn.crossVectors(e1.subVectors(b, a), e2.subVectors(c, a)).normalize();
+      const mid = a.clone().add(b).multiplyScalar(0.5).sub(centre);
+      let quad = [[a, f0, q0], [b, f0, q1], [c, f1, q1], [d, f1, q0]];
+      if (closed && fn.dot(mid) < 0) {
+        fn.negate();
+        quad = [quad[0], quad[3], quad[2], quad[1]];
+      }
+      for (const idx of [0, 1, 2, 0, 2, 3]) {
+        const [P, F, Q] = quad[idx];
+        out.push({ p: [P.x, P.y, P.z], n: [fn.x, fn.y, fn.z], uv: [Q[2], F.arc / 2.2] });
+      }
+    }
+  }
+}
 
 const EYE = { astronaut: [0, 1.2, 0.32], alien: [0, 1.05, 0.38], robot: [0, 1.2, 0.3], jelly: [0, 1.05, 0.42] };
 
@@ -1058,7 +1421,7 @@ class Figure {
         o.material.color.copy(accent);
         if (name === 'AccentGlow') {
           o.material.emissive.copy(accent);
-          o.material.emissiveIntensity = 3;
+          o.material.emissiveIntensity = 1.3;
         }
       }
     });
@@ -1137,7 +1500,7 @@ class Figure {
     this.tag.textContent = name;
   }
 
-  /** The dice block above the head: mode 'spin' | number | null */
+  /** The dice block above the head: mode 'spin' | number | null. Spins smoothly; numbers only change on faces turned away. */
   setDice(mode) {
     if (mode == null) {
       if (this.dice) {
@@ -1146,59 +1509,143 @@ class Figure {
       }
       return;
     }
-    if (!this.dice) {
+    if (!this.dice) this.makeDice();
+    const d = this.dice;
+    if (d.mode === mode) return;
+    const was = d.mode;
+    d.mode = mode;
+    if (mode === 'spin') {
+      d.land = null;
+      d.speed = 11;
+      return;
+    }
+    if (was === 'spin' || was == null) {
+      // the result goes on the face turned away the most, then the block rolls it to the front
+      const dots = this.diceDots();
+      let back = 0;
+      for (let k = 1; k < 6; k++) if (dots[k] < dots[back]) back = k;
+      d.face = back;
+      this.drawFace(back, mode);
+      d.land = { t: 0, from: d.mesh.quaternion.clone() };
+    } else {
+      this.drawFace(d.face, mode);
+      d.pop = 1;
+    }
+  }
+
+  makeDice() {
+    const faces = [];
+    const mats = [];
+    for (let k = 0; k < 6; k++) {
       const c = document.createElement('canvas');
       c.width = c.height = 128;
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3, metalness: 0.1, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.35 });
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), m);
-      mesh.position.y = 2.55;
-      mesh.castShadow = true;
-      this.root.add(mesh);
-      this.dice = { mesh, c, tex, shown: null, next: 0 };
+      tex.anisotropy = 4;
+      mats.push(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.25, metalness: 0.05, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.12 }));
+      faces.push({ c, tex, n: null, seen: true });
     }
-    this.dice.mode = mode;
+    const mesh = new THREE.Mesh(diceGeometry(), mats);
+    mesh.position.y = DICE_Y;
+    mesh.castShadow = true;
+    mesh.quaternion.setFromEuler(new THREE.Euler(rand(0, 6), rand(0, 6), rand(0, 6)));
+    this.root.add(mesh);
+    this.dice = { mesh, faces, mode: null, axis: new THREE.Vector3(0.6, 1, 0.3).normalize(), speed: 11, front: -1, nextTick: 0, pop: 0, land: null, face: 0 };
+    for (let k = 0; k < 6; k++) this.drawFace(k, 1 + Math.floor(Math.random() * 10));
   }
-  drawDice(n) {
-    const d = this.dice;
-    if (d.shown === n) return;
-    d.shown = n;
-    const g = d.c.getContext('2d');
-    g.fillStyle = '#f5f6ff';
+
+  drawFace(k, n) {
+    const f = this.dice.faces[k];
+    if (f.n === n) return;
+    f.n = n;
+    const g = f.c.getContext('2d');
+    const grd = g.createRadialGradient(54, 44, 10, 64, 64, 90);
+    grd.addColorStop(0, '#ffffff');
+    grd.addColorStop(1, '#dfe5f5');
+    g.fillStyle = grd;
     g.fillRect(0, 0, 128, 128);
+    g.lineWidth = 9;
     g.strokeStyle = this.color;
-    g.lineWidth = 14;
-    g.strokeRect(7, 7, 114, 114);
-    g.fillStyle = '#16204a';
-    g.font = '900 76px "Trebuchet MS", system-ui, sans-serif';
+    g.beginPath();
+    g.roundRect(17, 17, 94, 94, 18);
+    g.stroke();
+    g.fillStyle = '#1a2250';
+    g.font = `800 ${n >= 10 ? 52 : 64}px Fredoka, "Trebuchet MS", system-ui, sans-serif`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(String(n), 64, 70);
-    d.tex.needsUpdate = true;
+    g.fillText(String(n), 64, 68);
+    f.tex.needsUpdate = true;
+  }
+
+  /** How much each face (+x -x +y -y +z -z) looks at the camera, in -1..1. */
+  diceDots() {
+    const d = this.dice;
+    const cam = this.root.worldToLocal(this.view.camera.position.clone()).sub(d.mesh.position).normalize();
+    return DICE_N.map((n) => n.clone().applyQuaternion(d.mesh.quaternion).dot(cam));
+  }
+
+  updateDice(dt, t) {
+    const d = this.dice;
+    const mesh = d.mesh;
+    if (d.mode === 'spin') {
+      d.axis.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 1.3).normalize();
+      mesh.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(d.axis, dt * d.speed));
+      mesh.position.y = DICE_Y + Math.sin(t * 7) * 0.07;
+      mesh.scale.setScalar(1);
+      // faces get a new number while they are turned away, so nothing ever flickers
+      const dots = this.diceDots();
+      let front = 0;
+      dots.forEach((v, k) => {
+        if (v > dots[front]) front = k;
+        const f = d.faces[k];
+        if (v > 0.2) f.seen = true;
+        else if (v < -0.35 && f.seen) {
+          f.seen = false;
+          let n;
+          do n = 1 + Math.floor(Math.random() * 10);
+          while (n === f.n);
+          this.drawFace(k, n);
+        }
+      });
+      if (front !== d.front) {
+        d.front = front;
+        if (t > d.nextTick) {
+          d.nextTick = t + 0.08;
+          sfx('tick', 0.2);
+        }
+      }
+      return;
+    }
+    // rest: the result face looks at the camera, upright
+    const cam = this.root.worldToLocal(this.view.camera.position.clone()).sub(mesh.position);
+    cam.y *= 0.5;
+    const z = cam.normalize();
+    const x = new THREE.Vector3(0, 1, 0).cross(z).normalize();
+    const y = z.clone().cross(x);
+    const look = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    const target = look.multiply(DICE_Q[d.face]);
+    let s = 1;
+    if (d.land) {
+      d.land.t += dt / 0.55;
+      const k = Math.min(1, d.land.t);
+      mesh.quaternion.slerpQuaternions(d.land.from, target, 1 - Math.pow(1 - k, 3));
+      // a little wobble and a pop when it lands
+      const after = Math.max(0, d.land.t - 0.75);
+      const wob = Math.sin(after * 22) * Math.exp(-after * 7) * 0.22;
+      mesh.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), wob));
+      s = 1 + Math.sin(Math.min(1, d.land.t) * Math.PI) * 0.28;
+      if (d.land.t >= 2) d.land = null;
+    } else mesh.quaternion.slerp(target, 1 - Math.exp(-10 * dt));
+    if (d.pop > 0) {
+      d.pop = Math.max(0, d.pop - dt * 4);
+      s *= 1 + Math.sin(d.pop * Math.PI) * 0.18;
+    }
+    mesh.scale.setScalar(s);
+    mesh.position.y = DICE_Y + Math.sin(t * 2.5) * 0.06;
   }
 
   update(dt, t) {
-    // dice
-    if (this.dice) {
-      const d = this.dice;
-      if (d.mode === 'spin') {
-        d.mesh.rotation.x += dt * 7;
-        d.mesh.rotation.y += dt * 9;
-        d.mesh.position.y = 2.55 + Math.abs(Math.sin(t * 11)) * 0.25;
-        if (t > d.next) {
-          d.next = t + 0.07;
-          this.drawDice(1 + Math.floor(Math.random() * 10));
-          sfx('tick', 0.25);
-        }
-      } else {
-        this.drawDice(d.mode);
-        d.mesh.position.y = 2.55;
-        const cam = this.view.camera.position;
-        const yaw = Math.atan2(cam.x - this.root.position.x, cam.z - this.root.position.z);
-        d.mesh.rotation.set(0, yaw, 0);
-      }
-    }
+    if (this.dice) this.updateDice(dt, t);
     // teleport: shrink, move, grow
     if (this.tele) {
       const T = this.tele;

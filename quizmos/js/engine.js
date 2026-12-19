@@ -5,7 +5,7 @@
 // The host loop (session.js) does:   ctx = newCtx(); run(st, ctx); publish(ctx.ev, st); wait st.next.d …
 // Two steps wait for players instead of running: 'prompt' (a decision) and 'question' (quiz answers).
 
-import { getBoard, distance, SPACE_COUNTS } from './boards.js';
+import { getBoard, distance, SPACE_COUNTS, switchTarget } from './boards.js';
 import {
   ITEMS, ITEM_IDS, START_COINS, PLANET_PRICE, QUIZ_QUESTIONS, QUIZ_TIME, DUEL_TIME, MAX_ITEMS, SPACES, BOT_LEVELS, coinText,
 } from './data.js';
@@ -55,6 +55,7 @@ export function newGame(seats, opts, rnd) {
     active: -1,
     types: board.nodes.map((n) => n.type),
     traps: {},
+    switches: {},
     golden: -1,
     meteors: [],
     prompt: null,
@@ -105,7 +106,7 @@ const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 const B = (st) => getBoard(st.board);
 const P = (st, i) => st.players[i];
 const others = (st, i) => st.players.filter((p) => p.i !== i);
-const dist = (st, a, b) => distance(B(st), st.types, a, b);
+const dist = (st, a, b) => distance(B(st), st.types, a, b, st.switches);
 const distToGolden = (st, p) => (st.golden >= 0 ? dist(st, P(st, p).space, st.golden) : 9999);
 
 function go(st, f, d = 0, ...a) {
@@ -256,6 +257,13 @@ const STEPS = {
       return go(st, 'finale', 0);
     }
     st.ti = 0;
+    const sw = B(st).switches;
+    if (sw.length && st.round > 1) {
+      for (const i of sw) st.switches[i] = ((st.switches[i] || 0) + 1) % B(st).nodes[i].next.length;
+      ctx.ev.push({ t: 'switches' });
+      log(ctx, '🔀 Die Weichen haben sich umgestellt!', CYAN);
+      sfx(ctx, 'whoosh');
+    }
     if (!st.final && st.rounds >= 6 && st.round === st.rounds - 2) {
       st.final = true;
       say(ctx, 'ENDSPURT!', 'Die letzten 3 Runden: Blaue und rote Felder zählen doppelt!', RED, 4000);
@@ -321,6 +329,11 @@ const STEPS = {
     const cur = P(st, st.active).space;
     const next = b.nodes[cur].next;
     if (!next.length) return land(st, ctx);
+    if (next.length > 1 && b.nodes[cur].switch) {
+      const to = switchTarget(b, st.switches, cur);
+      log(ctx, `🔀 Die Weiche schickt ${P(st, st.active).name} ${b.nodes[to].zone === 1 ? 'auf den Abenteuerpfad' : 'weiter geradeaus'}.`, CYAN);
+      return stepTo(st, ctx, to);
+    }
     if (next.length > 1) return askPath(st, cur, next);
     stepTo(st, ctx, next[0]);
   },
@@ -595,8 +608,16 @@ function askPath(st, cur, next) {
       }
     }
     if (b.nodes[n].zone === 1) detail += detail ? ' · Abenteuerpfad' : 'Abenteuerpfad';
-    choices.push(choice(label, detail, n, true, '#2667d9'));
+    const toll = b.nodes[n].toll || 0;
+    if (toll) {
+      label = '🚧 ' + label;
+      detail = `Maut: ${coinText(toll)}` + (detail ? ' · ' + detail : '');
+    }
+    const affordable = !toll || P(st, st.active).coins >= toll;
+    if (!affordable && best === choices.length) (best = 0), (bestD = Infinity);
+    choices.push(choice(label, detail, n, affordable, toll ? '#8a6a12' : '#2667d9'));
   }
+  if (!choices[best]?.on) best = Math.max(0, choices.findIndex((c) => c.on));
   ask(st, st.active, 'path', 'Abzweigung!', `Noch ${st.steps} Schritte. Welcher Weg?`, choices, best);
 }
 
@@ -1070,9 +1091,16 @@ export function choose(st, ctx, p, serial, idx) {
       if (v < 0) go(st, 'roll', 0);
       else useItem(st, ctx, v);
       break;
-    case 'path':
+    case 'path': {
+      const toll = B(st).nodes[v].toll || 0;
+      if (toll) {
+        coins(st, ctx, st.active, -toll);
+        log(ctx, `🚧 ${P(st, st.active).name} zahlt ${coinText(toll)} Maut.`, GOLD);
+        sfx(ctx, 'coinloss');
+      }
       stepTo(st, ctx, v);
       break;
+    }
     case 'shop':
       buyShop(st, ctx, v);
       break;
@@ -1163,10 +1191,17 @@ export function botChoice(st, ctx) {
     case 'path': {
       let best = pr.def, bd = Infinity;
       pr.choices.forEach((c, k) => {
-        const dd = dist(st, c.value, st.golden);
+        if (!c.on) return;
+        const toll = B(st).nodes[c.value].toll || 0;
+        // a toll is worth it if it saves steps and still leaves enough for the planet
+        const dd = dist(st, c.value, st.golden) + (toll ? (me.coins - toll >= st.price ? toll * 0.35 : toll * 1.5) : 0);
         if (dd < bd) (bd = dd), (best = k);
       });
-      return ctx.rnd() < 0.15 ? Math.floor(ctx.rnd() * pr.choices.length) : best;
+      if (ctx.rnd() < 0.15) {
+        const on = pr.choices.map((c, k) => (c.on ? k : -1)).filter((k) => k >= 0);
+        return on[Math.floor(ctx.rnd() * on.length)];
+      }
+      return best;
     }
     case 'shop': {
       const leave = pr.choices.length - 1;
