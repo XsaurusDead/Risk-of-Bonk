@@ -991,10 +991,19 @@ function pickCategory(st, ctx) {
 
 function buildQueue(st, ctx, cat, count) {
   const c = ctx.db[cat];
-  const fresh = [], old = [];
-  c.questions.forEach((q, i) => (st.used.includes(`${c.id}:${i}`) ? old : fresh).push(i));
-  const list = [...shuffle(fresh, ctx.rnd), ...shuffle(old, ctx.rnd)].slice(0, Math.max(0, count));
-  for (const i of list) if (!st.used.includes(`${c.id}:${i}`)) st.used.push(`${c.id}:${i}`);
+  // never twice in a game; questions the host saw in earlier games (db.seen) come last
+  const seen = ctx.db.seen;
+  const fresh = [], known = [], old = [];
+  c.questions.forEach((q, i) => {
+    const key = `${c.id}:${i}`;
+    (st.used.includes(key) ? old : seen?.has(key) ? known : fresh).push(i);
+  });
+  const list = [...shuffle(fresh, ctx.rnd), ...shuffle(known, ctx.rnd), ...shuffle(old, ctx.rnd)].slice(0, Math.max(0, count));
+  for (const i of list) {
+    const key = `${c.id}:${i}`;
+    if (!st.used.includes(key)) st.used.push(key);
+    ctx.db.onAsk?.(key);
+  }
   return list.map((i) => c.questions[i]);
 }
 

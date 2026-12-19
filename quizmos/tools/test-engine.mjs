@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url';
 import * as E from '../js/engine.js';
 import { getBoard, BOARD_COUNT } from '../js/boards.js';
 import { ITEMS } from '../js/data.js';
+import { generatedCategories } from '../js/quizgen.js';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const db = JSON.parse(readFileSync(here + '../assets/data/questions.json', 'utf8')).categories;
+const db = [...JSON.parse(readFileSync(here + '../assets/data/questions.json', 'utf8')).categories, ...generatedCategories()];
 const GAMES = +(process.argv[2] || 400);
 
 function mulberry(seed) {

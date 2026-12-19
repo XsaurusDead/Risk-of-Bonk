@@ -1,4 +1,5 @@
 // Quizmos – screens, HUD, quiz overlay and the bridge between the Session (rules + network) and the 3D view.
+import { generatedCategories } from './quizgen.js';
 import { SpaceView } from './scene.js';
 import { Session } from './session.js';
 import { Rooms, Net } from './net.js';
@@ -32,6 +33,22 @@ const [db] = await Promise.all([
   fetch('assets/data/questions.json').then((r) => r.json()).then((d) => d.categories),
   view.load((k) => ($('#load-bar').style.width = Math.round(k * 100) + '%')),
 ]);
+db.push(...generatedCategories());
+// questions this device already saw (as host) come last, so the quiz stays fresh game after game
+const seenKey = 'qz.seen';
+db.seen = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'));
+let seenSave = 0;
+db.onAsk = (key) => {
+  db.seen.delete(key);
+  db.seen.add(key);
+  clearTimeout(seenSave);
+  seenSave = setTimeout(() => {
+    const keep = [...db.seen].slice(-6000);
+    try {
+      localStorage.setItem(seenKey, JSON.stringify(keep));
+    } catch {}
+  }, 500);
+};
 Session.db = db;
 
 // ---------------------------------------------------------------- screens
