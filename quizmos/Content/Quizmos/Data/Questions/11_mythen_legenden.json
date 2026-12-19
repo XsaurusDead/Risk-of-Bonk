@@ -1,0 +1,152 @@
+{
+ "id": "mythen_legenden",
+ "name": "Mythen und Legenden",
+ "tagline": "Götter, Helden und Fabelwesen",
+ "color": "#C85CF2",
+ "questions": [
+  {
+   "q": "Wer ist in der griechischen Mythologie der Göttervater?",
+   "a": [
+    "Zeus",
+    "Poseidon",
+    "Hades",
+    "Apollon"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt der nordische Donnergott?",
+   "a": [
+    "Thor",
+    "Odin",
+    "Loki",
+    "Freyr"
+   ],
+   "d": 1,
+   "f": "Nach ihm ist der Donnerstag benannt."
+  },
+  {
+   "q": "Welches Fabelwesen erhebt sich aus seiner eigenen Asche?",
+   "a": [
+    "Phönix",
+    "Greif",
+    "Drache",
+    "Einhorn"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt der Hammer von Thor?",
+   "a": [
+    "Mjölnir",
+    "Gungnir",
+    "Excalibur",
+    "Durendal"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welcher Held musste zwölf Aufgaben erfüllen?",
+   "a": [
+    "Herakles",
+    "Achilles",
+    "Odysseus",
+    "Perseus"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was passiert, wenn man Medusa ansieht?",
+   "a": [
+    "Man versteinert",
+    "Man schläft ein",
+    "Man wird unsichtbar",
+    "Man muss tanzen"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt das Schwert von König Artus?",
+   "a": [
+    "Excalibur",
+    "Mjölnir",
+    "Balmung",
+    "Durendal"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wer ist der ägyptische Sonnengott?",
+   "a": [
+    "Ra",
+    "Anubis",
+    "Osiris",
+    "Thot"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welche Körperstelle von Achilles war verwundbar?",
+   "a": [
+    "Die Ferse",
+    "Das Knie",
+    "Der Nacken",
+    "Das Herz"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt in der nordischen Mythologie der Weltenbaum?",
+   "a": [
+    "Yggdrasil",
+    "Asgard",
+    "Midgard",
+    "Walhall"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welches Wesen bewacht in der griechischen Mythologie den Eingang zur Unterwelt?",
+   "a": [
+    "Kerberos",
+    "Minotaurus",
+    "Zyklop",
+    "Pegasus"
+   ],
+   "d": 2,
+   "f": "Ein Hund mit drei Köpfen."
+  },
+  {
+   "q": "Welches Sternbild ist nach einem Jäger der griechischen Mythologie benannt?",
+   "a": [
+    "Orion",
+    "Kassiopeia",
+    "Andromeda",
+    "Pegasus"
+   ],
+   "d": 2,
+   "f": "Seine drei Gürtelsterne sieht man im Winter gut."
+  },
+  {
+   "q": "Was ist der Krake in nordischen Sagen?",
+   "a": [
+    "Ein riesiges Seeungeheuer",
+    "Ein Riese aus Eis",
+    "Ein fliegendes Pferd",
+    "Ein Waldgeist"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wer öffnete in der griechischen Sage ein Gefäß und ließ alle Übel in die Welt?",
+   "a": [
+    "Pandora",
+    "Persephone",
+    "Athene",
+    "Helena"
+   ],
+   "d": 1,
+   "f": "Nur die Hoffnung blieb darin zurück."
+  }
+ ]
+}

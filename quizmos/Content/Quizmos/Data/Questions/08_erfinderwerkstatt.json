@@ -1,0 +1,154 @@
+{
+ "id": "erfinderwerkstatt",
+ "name": "Erfinderwerkstatt",
+ "tagline": "Erfindungen und Technik",
+ "color": "#29C7D9",
+ "questions": [
+  {
+   "q": "Wer brachte die Glühbirne zur Alltagstauglichkeit?",
+   "a": [
+    "Thomas Edison",
+    "Nikola Tesla",
+    "Alexander Graham Bell",
+    "Benjamin Franklin"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wer meldete 1886 das erste Automobil mit Verbrennungsmotor zum Patent an?",
+   "a": [
+    "Carl Benz",
+    "Henry Ford",
+    "Gottlieb Daimler",
+    "Rudolf Diesel"
+   ],
+   "d": 2,
+   "f": "Den Benz Patent-Motorwagen Nummer 1."
+  },
+  {
+   "q": "Wofür steht die Abkürzung WWW?",
+   "a": [
+    "World Wide Web",
+    "World Wireless Web",
+    "Wide World Web",
+    "Web Wide World"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wer entwickelte das World Wide Web?",
+   "a": [
+    "Tim Berners-Lee",
+    "Bill Gates",
+    "Steve Jobs",
+    "Konrad Zuse"
+   ],
+   "d": 2,
+   "f": "1989 am Forschungszentrum CERN."
+  },
+  {
+   "q": "Welcher Deutsche baute 1941 mit der Z3 den ersten funktionsfähigen programmierbaren Computer?",
+   "a": [
+    "Konrad Zuse",
+    "Wernher von Braun",
+    "Carl Benz",
+    "Werner von Siemens"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Was erfanden die Brüder Wright?",
+   "a": [
+    "Das Motorflugzeug",
+    "Den Zeppelin",
+    "Den Hubschrauber",
+    "Das Fahrrad"
+   ],
+   "d": 1,
+   "f": "Der erste Flug 1903 dauerte nur 12 Sekunden."
+  },
+  {
+   "q": "Wofür steht GPS?",
+   "a": [
+    "Global Positioning System",
+    "General Position Service",
+    "Global Planet Scanner",
+    "Geo Path System"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welche Erfindung wird Alexander Graham Bell zugeschrieben?",
+   "a": [
+    "Das Telefon",
+    "Das Radio",
+    "Der Fernseher",
+    "Der Telegraf"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt das Laufrad-Urmodell des Fahrrads von Karl Drais (1817)?",
+   "a": [
+    "Laufmaschine",
+    "Hochrad",
+    "Tretmühle",
+    "Rollrad"
+   ],
+   "d": 2,
+   "f": "Man stieß sich mit den Füßen vom Boden ab."
+  },
+  {
+   "q": "Was entdeckte Wilhelm Conrad Röntgen 1895?",
+   "a": [
+    "Röntgenstrahlen",
+    "Radioaktivität",
+    "Das Elektron",
+    "Das Penicillin"
+   ],
+   "d": 1,
+   "f": "Er bekam dafür 1901 den allerersten Physik-Nobelpreis."
+  },
+  {
+   "q": "Wer entdeckte 1928 das Penicillin?",
+   "a": [
+    "Alexander Fleming",
+    "Louis Pasteur",
+    "Robert Koch",
+    "Marie Curie"
+   ],
+   "d": 2,
+   "f": "Durch eine vergessene, verschimmelte Bakterienschale."
+  },
+  {
+   "q": "Welches Material leitet Strom gut?",
+   "a": [
+    "Kupfer",
+    "Gummi",
+    "Glas",
+    "Holz"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wofür steht USB?",
+   "a": [
+    "Universal Serial Bus",
+    "Unique System Board",
+    "Ultra Speed Byte",
+    "Universal Storage Box"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Mit welcher Einheit misst man Datenmengen?",
+   "a": [
+    "Byte",
+    "Hertz",
+    "Watt",
+    "Pixel"
+   ],
+   "d": 1
+  }
+ ]
+}

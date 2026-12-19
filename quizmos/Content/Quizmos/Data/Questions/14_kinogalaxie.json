@@ -1,0 +1,148 @@
+{
+ "id": "kinogalaxie",
+ "name": "Kinogalaxie",
+ "tagline": "Filme und Serien",
+ "color": "#F25C54",
+ "questions": [
+  {
+   "q": "Wie heißt der Zauberschüler mit der blitzförmigen Narbe?",
+   "a": [
+    "Harry Potter",
+    "Ron Weasley",
+    "Frodo Beutlin",
+    "Percy Jackson"
+   ],
+   "d": 1
+  },
+  {
+   "q": "In welchem Film möchte ein Außerirdischer »nach Hause telefonieren«?",
+   "a": [
+    "E.T. – Der Außerirdische",
+    "Alien",
+    "Men in Black",
+    "Independence Day"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt der Schneemann in »Die Eiskönigin«?",
+   "a": [
+    "Olaf",
+    "Sven",
+    "Kristoff",
+    "Hans"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welcher Film gewann 1998 elf Oscars?",
+   "a": [
+    "Titanic",
+    "Der Soldat James Ryan",
+    "Gladiator",
+    "Forrest Gump"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Wer spielte Iron Man im Marvel Cinematic Universe?",
+   "a": [
+    "Robert Downey Jr.",
+    "Chris Evans",
+    "Chris Hemsworth",
+    "Mark Ruffalo"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt das Raumschiff von Han Solo?",
+   "a": [
+    "Millennium Falcon",
+    "Enterprise",
+    "Nostromo",
+    "Serenity"
+   ],
+   "d": 1
+  },
+  {
+   "q": "In welcher Kleinstadt spielt die Serie »Stranger Things«?",
+   "a": [
+    "Hawkins",
+    "Springfield",
+    "Riverdale",
+    "Twin Peaks"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Wie heißt der junge Löwe in »Der König der Löwen«?",
+   "a": [
+    "Simba",
+    "Mufasa",
+    "Scar",
+    "Nala"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wer führte bei »Jurassic Park« Regie?",
+   "a": [
+    "Steven Spielberg",
+    "James Cameron",
+    "George Lucas",
+    "Ridley Scott"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was für ein Fisch ist Nemo?",
+   "a": [
+    "Ein Clownfisch",
+    "Ein Doktorfisch",
+    "Ein Kugelfisch",
+    "Ein Goldfisch"
+   ],
+   "d": 1
+  },
+  {
+   "q": "In welchem Film reist man mit einem DeLorean durch die Zeit?",
+   "a": [
+    "Zurück in die Zukunft",
+    "Terminator",
+    "Interstellar",
+    "Matrix"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welche Pille schluckt Neo in »Matrix«, um die Wahrheit zu sehen?",
+   "a": [
+    "Die rote",
+    "Die blaue",
+    "Die grüne",
+    "Die weiße"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt die gelbe Zeichentrickfamilie aus Springfield?",
+   "a": [
+    "Die Simpsons",
+    "Die Griffins",
+    "Die Flintstones",
+    "Die Jetsons"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welcher Film spielt großteils auf dem Wüstenplaneten Arrakis?",
+   "a": [
+    "Dune",
+    "Star Wars",
+    "Avatar",
+    "Interstellar"
+   ],
+   "d": 2
+  }
+ ]
+}

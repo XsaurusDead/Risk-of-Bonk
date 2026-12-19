@@ -1,0 +1,152 @@
+{
+ "id": "sportarena",
+ "name": "Sportarena",
+ "tagline": "Rekorde, Regeln und Champions",
+ "color": "#4CD964",
+ "questions": [
+  {
+   "q": "Wie viele Spieler einer Fußballmannschaft stehen auf dem Feld?",
+   "a": [
+    "11",
+    "10",
+    "9",
+    "12"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Alle wie viele Jahre finden Olympische Sommerspiele statt?",
+   "a": [
+    "4",
+    "2",
+    "3",
+    "5"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Ringe hat das olympische Symbol?",
+   "a": [
+    "5",
+    "4",
+    "6",
+    "7"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie lang ist ein Marathon?",
+   "a": [
+    "42,195 km",
+    "40 km",
+    "42 km",
+    "45,5 km"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Punkte zählt ein Touchdown im American Football?",
+   "a": [
+    "6",
+    "3",
+    "7",
+    "1"
+   ],
+   "d": 2,
+   "f": "Mit dem Extrapunkt danach werden oft 7 daraus."
+  },
+  {
+   "q": "Wie viele Felder hat ein Schachbrett?",
+   "a": [
+    "64",
+    "49",
+    "81",
+    "100"
+   ],
+   "d": 1
+  },
+  {
+   "q": "In welchem Land wurde Judo entwickelt?",
+   "a": [
+    "Japan",
+    "China",
+    "Korea",
+    "Thailand"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welche Farbe hat das Trikot des Gesamtführenden der Tour de France?",
+   "a": [
+    "Gelb",
+    "Grün",
+    "Rot gepunktet",
+    "Weiß"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie hoch hängt ein Basketballkorb?",
+   "a": [
+    "3,05 m",
+    "2,50 m",
+    "3,50 m",
+    "2,80 m"
+   ],
+   "d": 2,
+   "f": "Genau 10 Fuß."
+  },
+  {
+   "q": "Wie viele Spieler eines Volleyballteams stehen auf dem Feld?",
+   "a": [
+    "6",
+    "5",
+    "7",
+    "8"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wer hält den 100-Meter-Weltrekord der Männer (9,58 Sekunden)?",
+   "a": [
+    "Usain Bolt",
+    "Carl Lewis",
+    "Tyson Gay",
+    "Yohan Blake"
+   ],
+   "d": 1,
+   "f": "Aufgestellt 2009 in Berlin."
+  },
+  {
+   "q": "Wie heißt beim Tennis der Spielstand 40:40?",
+   "a": [
+    "Einstand",
+    "Vorteil",
+    "Satzball",
+    "Tiebreak"
+   ],
+   "d": 2
+  },
+  {
+   "q": "In welcher Sportart wird der Stanley Cup vergeben?",
+   "a": [
+    "Eishockey",
+    "Basketball",
+    "Baseball",
+    "Golf"
+   ],
+   "d": 2
+  },
+  {
+   "q": "In welcher Sportart gibt es den »Hattrick«?",
+   "a": [
+    "Fußball",
+    "Tennis",
+    "Schwimmen",
+    "Golf"
+   ],
+   "d": 1,
+   "f": "Drei Tore eines Spielers in einer Halbzeit oder einem Spiel."
+  }
+ ]
+}

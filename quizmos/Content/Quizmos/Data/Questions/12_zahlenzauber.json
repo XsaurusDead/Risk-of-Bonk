@@ -1,0 +1,153 @@
+{
+ "id": "zahlenzauber",
+ "name": "Zahlenzauber",
+ "tagline": "Kopfrechnen, Logik und Mathe-Magie",
+ "color": "#5AC8FA",
+ "questions": [
+  {
+   "q": "Was ist 7 × 8?",
+   "a": [
+    "56",
+    "54",
+    "63",
+    "48"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Sekunden hat eine Stunde?",
+   "a": [
+    "3600",
+    "360",
+    "6000",
+    "1440"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was ist die Quadratwurzel aus 144?",
+   "a": [
+    "12",
+    "14",
+    "11",
+    "16"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welche dieser Zahlen ist eine Primzahl?",
+   "a": [
+    "13",
+    "21",
+    "27",
+    "33"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Ecken hat ein Würfel?",
+   "a": [
+    "8",
+    "6",
+    "12",
+    "4"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was sind 15 % von 200?",
+   "a": [
+    "30",
+    "15",
+    "20",
+    "35"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt eine Eins mit hundert Nullen?",
+   "a": [
+    "Googol",
+    "Googolplex",
+    "Zentillion",
+    "Milliarde"
+   ],
+   "d": 3,
+   "f": "Die Firma Google hat ihren Namen von diesem Wort – absichtlich anders geschrieben."
+  },
+  {
+   "q": "Welche römische Zahl steht für 50?",
+   "a": [
+    "L",
+    "C",
+    "D",
+    "X"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Kanten hat ein Würfel?",
+   "a": [
+    "12",
+    "8",
+    "6",
+    "10"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Womit beginnt die Kreiszahl Pi?",
+   "a": [
+    "3,14",
+    "3,41",
+    "3,12",
+    "2,71"
+   ],
+   "d": 1,
+   "f": "2,71 ist der Anfang der eulerschen Zahl e."
+  },
+  {
+   "q": "Wenn 3 Katzen in 3 Minuten 3 Mäuse fangen – wie lange brauchen 100 Katzen für 100 Mäuse?",
+   "a": [
+    "3 Minuten",
+    "100 Minuten",
+    "33 Minuten",
+    "1 Minute"
+   ],
+   "d": 3,
+   "f": "Jede Katze braucht 3 Minuten für eine Maus."
+  },
+  {
+   "q": "Wie groß ist die Winkelsumme in einem Dreieck?",
+   "a": [
+    "180 Grad",
+    "90 Grad",
+    "360 Grad",
+    "270 Grad"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was ist 2 hoch 10?",
+   "a": [
+    "1024",
+    "512",
+    "2048",
+    "1000"
+   ],
+   "d": 2,
+   "f": "Deshalb hat ein Kilobyte oft 1024 Byte."
+  },
+  {
+   "q": "Welche Zahl folgt: 1, 1, 2, 3, 5, 8, …?",
+   "a": [
+    "13",
+    "11",
+    "12",
+    "16"
+   ],
+   "d": 2,
+   "f": "Die Fibonacci-Folge: Jede Zahl ist die Summe der beiden davor."
+  }
+ ]
+}

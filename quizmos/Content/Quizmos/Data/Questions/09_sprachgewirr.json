@@ -1,0 +1,152 @@
+{
+ "id": "sprachgewirr",
+ "name": "Sprachgewirr",
+ "tagline": "Wörter, Sprachen und Redewendungen",
+ "color": "#E8D44D",
+ "questions": [
+  {
+   "q": "Was bedeutet »Arigato« auf Japanisch?",
+   "a": [
+    "Danke",
+    "Hallo",
+    "Tschüss",
+    "Bitte"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was ist ein Palindrom?",
+   "a": [
+    "Ein Wort, das vorwärts und rückwärts gleich lautet",
+    "Ein Wort nur aus Vokalen",
+    "Ein Fremdwort aus dem Griechischen",
+    "Ein besonders langes Wort"
+   ],
+   "d": 1,
+   "f": "Zum Beispiel »Rentner« oder »Lagerregal«."
+  },
+  {
+   "q": "Welche Sprache hat die meisten Muttersprachler?",
+   "a": [
+    "Mandarin-Chinesisch",
+    "Englisch",
+    "Spanisch",
+    "Hindi"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was bedeutet »Tomaten auf den Augen haben«?",
+   "a": [
+    "Etwas Offensichtliches nicht sehen",
+    "Sehr müde sein",
+    "Verliebt sein",
+    "Sich schämen"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Aus welcher Sprache stammt das englische Wort »Kindergarten«?",
+   "a": [
+    "Deutsch",
+    "Niederländisch",
+    "Dänisch",
+    "Schwedisch"
+   ],
+   "d": 1,
+   "f": "Erfunden hat ihn Friedrich Fröbel 1840."
+  },
+  {
+   "q": "Welcher Buchstabe kommt im Deutschen am häufigsten vor?",
+   "a": [
+    "E",
+    "A",
+    "N",
+    "S"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Was bedeutet »Bonjour«?",
+   "a": [
+    "Guten Tag",
+    "Auf Wiedersehen",
+    "Danke",
+    "Bitte"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Buchstaben hat das deutsche Alphabet ohne Umlaute und ß?",
+   "a": [
+    "26",
+    "24",
+    "28",
+    "30"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie nennt man ein Wort mit gegenteiliger Bedeutung?",
+   "a": [
+    "Antonym",
+    "Homonym",
+    "Akronym",
+    "Pseudonym"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welche Sprache spricht man in Brasilien?",
+   "a": [
+    "Portugiesisch",
+    "Spanisch",
+    "Brasilianisch",
+    "Französisch"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was bedeutet »Ich verstehe nur Bahnhof«?",
+   "a": [
+    "Ich verstehe gar nichts",
+    "Ich will verreisen",
+    "Ich bin ungeduldig",
+    "Ich habe Heimweh"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was ist das Wort »Laser« ursprünglich?",
+   "a": [
+    "Eine Abkürzung",
+    "Ein lateinisches Lehnwort",
+    "Ein Markenname",
+    "Der Name des Erfinders"
+   ],
+   "d": 3,
+   "f": "Light Amplification by Stimulated Emission of Radiation."
+  },
+  {
+   "q": "In welcher Schrift schreibt man Russisch?",
+   "a": [
+    "Kyrillisch",
+    "Lateinisch",
+    "Griechisch",
+    "Arabisch"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Woher stammt das Wort »Roboter«?",
+   "a": [
+    "Aus dem Tschechischen",
+    "Aus dem Englischen",
+    "Aus dem Japanischen",
+    "Aus dem Lateinischen"
+   ],
+   "d": 3,
+   "f": "Von »robota« (Fronarbeit), bekannt geworden durch Karel Čapeks Theaterstück R.U.R. von 1920."
+  }
+ ]
+}

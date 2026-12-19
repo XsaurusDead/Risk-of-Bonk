@@ -1,0 +1,150 @@
+{
+ "id": "pixel_joystick",
+ "name": "Pixel und Joystick",
+ "tagline": "Videospiele von Pong bis heute",
+ "color": "#FF4FA3",
+ "questions": [
+  {
+   "q": "Wie heißt der grüne Held der »Legend of Zelda«-Reihe?",
+   "a": [
+    "Link",
+    "Zelda",
+    "Ganon",
+    "Navi"
+   ],
+   "d": 1,
+   "f": "Viele halten ihn fälschlich für Zelda."
+  },
+  {
+   "q": "Aus welchem Land stammt Tetris?",
+   "a": [
+    "Sowjetunion",
+    "Japan",
+    "USA",
+    "Finnland"
+   ],
+   "d": 2,
+   "f": "Alexei Paschitnow entwickelte es 1984 in Moskau."
+  },
+  {
+   "q": "Welches Spiel verkaufte sich bis heute über 300 Millionen Mal?",
+   "a": [
+    "Minecraft",
+    "Pac-Man",
+    "Pong",
+    "Super Mario 64"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welche Farbe hat Pac-Man?",
+   "a": [
+    "Gelb",
+    "Rot",
+    "Blau",
+    "Grün"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt der Klempner, der Prinzessin Peach rettet?",
+   "a": [
+    "Mario",
+    "Luigi",
+    "Wario",
+    "Toad"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches Unternehmen stellt die PlayStation her?",
+   "a": [
+    "Sony",
+    "Nintendo",
+    "Microsoft",
+    "Sega"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt der blaue Igel von Sega?",
+   "a": [
+    "Sonic",
+    "Shadow",
+    "Knuckles",
+    "Tails"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches Pokémon trägt die Nummer 25 im Pokédex?",
+   "a": [
+    "Pikachu",
+    "Glumanda",
+    "Bisasam",
+    "Evoli"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wofür steht die Abkürzung NPC?",
+   "a": [
+    "Non-Player Character",
+    "New Player Class",
+    "Network Play Console",
+    "Non-Playable Content"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Welche Konsole brachte Nintendo 2017 heraus?",
+   "a": [
+    "Nintendo Switch",
+    "Wii U",
+    "GameCube",
+    "Nintendo 64"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches Tennis-Arcadespiel von 1972 war einer der ersten großen Videospiel-Hits?",
+   "a": [
+    "Pong",
+    "Space Invaders",
+    "Asteroids",
+    "Breakout"
+   ],
+   "d": 2
+  },
+  {
+   "q": "In welchem Spiel springen bis zu 100 Spieler aus einem fliegenden Bus?",
+   "a": [
+    "Fortnite",
+    "PUBG",
+    "Apex Legends",
+    "Warzone"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welche Firma entwickelte »Space Invaders« (1978)?",
+   "a": [
+    "Taito",
+    "Atari",
+    "Namco",
+    "Nintendo"
+   ],
+   "d": 3
+  },
+  {
+   "q": "Wie heißt der rote Geist in Pac-Man (englisches Original)?",
+   "a": [
+    "Blinky",
+    "Pinky",
+    "Inky",
+    "Clyde"
+   ],
+   "d": 2
+  }
+ ]
+}

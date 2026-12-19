@@ -1,0 +1,155 @@
+{
+ "id": "galaktische_kueche",
+ "name": "Galaktische Küche",
+ "tagline": "Essen und Trinken aus aller Welt",
+ "color": "#FF8C42",
+ "questions": [
+  {
+   "q": "Aus welchem Land stammt die Pizza Margherita?",
+   "a": [
+    "Italien",
+    "Spanien",
+    "Griechenland",
+    "USA"
+   ],
+   "d": 1,
+   "f": "Sie soll 1889 in Neapel zu Ehren von Königin Margherita entstanden sein."
+  },
+  {
+   "q": "Welche Frucht ist die Hauptzutat von Guacamole?",
+   "a": [
+    "Avocado",
+    "Mango",
+    "Kiwi",
+    "Papaya"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches Gewürz gilt als eines der teuersten der Welt?",
+   "a": [
+    "Safran",
+    "Zimt",
+    "Pfeffer",
+    "Muskat"
+   ],
+   "d": 1,
+   "f": "Für ein Kilo braucht man über 100.000 Krokusblüten."
+  },
+  {
+   "q": "Woraus wird Tofu hergestellt?",
+   "a": [
+    "Sojabohnen",
+    "Reis",
+    "Kichererbsen",
+    "Mais"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was ist echter Wasabi?",
+   "a": [
+    "Eine Pflanze, verwandt mit Meerrettich",
+    "Ein Pilz",
+    "Eine Alge",
+    "Ein fermentierter Fisch"
+   ],
+   "d": 2,
+   "f": "Oft ist im Supermarkt-Wasabi nur gefärbter Meerrettich."
+  },
+  {
+   "q": "Aus welchem Land kommt die Paella?",
+   "a": [
+    "Spanien",
+    "Portugal",
+    "Mexiko",
+    "Italien"
+   ],
+   "d": 1,
+   "f": "Ihre Heimat ist die Region Valencia."
+  },
+  {
+   "q": "Welche Nuss steckt in Nutella?",
+   "a": [
+    "Haselnuss",
+    "Walnuss",
+    "Mandel",
+    "Erdnuss"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was ist die Hauptzutat von Hummus?",
+   "a": [
+    "Kichererbsen",
+    "Linsen",
+    "Bohnen",
+    "Erbsen"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welche Frucht trägt ihre Samen außen?",
+   "a": [
+    "Erdbeere",
+    "Himbeere",
+    "Kiwi",
+    "Banane"
+   ],
+   "d": 1,
+   "f": "Die kleinen Nüsschen auf der Erdbeere sind die eigentlichen Früchte."
+  },
+  {
+   "q": "Aus welchem Getreide wird Popcorn gemacht?",
+   "a": [
+    "Mais",
+    "Weizen",
+    "Reis",
+    "Hafer"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was ist Kimchi?",
+   "a": [
+    "Fermentiertes Gemüse aus Korea",
+    "Eine japanische Nudelsuppe",
+    "Eine chinesische Teigtasche",
+    "Ein thailändisches Curry"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Mit welcher Skala misst man die Schärfe von Chilis?",
+   "a": [
+    "Scoville-Skala",
+    "Richter-Skala",
+    "Kelvin-Skala",
+    "Mohs-Skala"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie heißt das italienische Dessert mit Löffelbiskuits und Mascarpone?",
+   "a": [
+    "Tiramisu",
+    "Panna cotta",
+    "Cannoli",
+    "Zabaione"
+   ],
+   "d": 1,
+   "f": "Tiramisù heißt übersetzt »Zieh mich hoch«."
+  },
+  {
+   "q": "Welches Land gilt als Weltmeister im Pro-Kopf-Verbrauch von Schokolade?",
+   "a": [
+    "Schweiz",
+    "Belgien",
+    "USA",
+    "Japan"
+   ],
+   "d": 2,
+   "f": "Im Schnitt rund 10 kg pro Person und Jahr."
+  }
+ ]
+}

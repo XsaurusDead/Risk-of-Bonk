@@ -1,0 +1,155 @@
+{
+ "id": "kurioses",
+ "name": "Rekorde und Kurioses",
+ "tagline": "Die verrücktesten Fakten der Welt",
+ "color": "#FFD166",
+ "questions": [
+  {
+   "q": "Wie heißt das höchste Gebäude der Welt (Stand 2025)?",
+   "a": [
+    "Burj Khalifa",
+    "Shanghai Tower",
+    "Empire State Building",
+    "One World Trade Center"
+   ],
+   "d": 1,
+   "f": "Es ist 828 Meter hoch."
+  },
+  {
+   "q": "Welcher Wasserfall ist der höchste der Welt?",
+   "a": [
+    "Salto Ángel",
+    "Niagarafälle",
+    "Victoriafälle",
+    "Iguazú-Fälle"
+   ],
+   "d": 2,
+   "f": "Er stürzt fast 1.000 Meter in die Tiefe."
+  },
+  {
+   "q": "Wie viele Tage hat ein Schaltjahr?",
+   "a": [
+    "366",
+    "365",
+    "364",
+    "367"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches Land hat die meisten Einwohner (Stand 2025)?",
+   "a": [
+    "Indien",
+    "China",
+    "USA",
+    "Indonesien"
+   ],
+   "d": 2,
+   "f": "Indien hat China 2023 überholt."
+  },
+  {
+   "q": "Wie viele Farben hat ein klassischer Zauberwürfel?",
+   "a": [
+    "6",
+    "4",
+    "8",
+    "9"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches ist das kleinste Land der Welt?",
+   "a": [
+    "Vatikanstadt",
+    "Monaco",
+    "San Marino",
+    "Liechtenstein"
+   ],
+   "d": 1,
+   "f": "Es ist kleiner als ein halber Quadratkilometer."
+  },
+  {
+   "q": "In welchem Land leben etwa fünfmal so viele Schafe wie Menschen?",
+   "a": [
+    "Neuseeland",
+    "Irland",
+    "Island",
+    "Schottland"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Was fehlt der Mona Lisa?",
+   "a": [
+    "Sichtbare Augenbrauen",
+    "Hände",
+    "Ein Lächeln",
+    "Ein Hintergrund"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Wie schnell kann das Herz eines Kolibris schlagen?",
+   "a": [
+    "Über 1.000 Mal pro Minute",
+    "Etwa 60 Mal pro Minute",
+    "Etwa 200 Mal pro Minute",
+    "Etwa 10.000 Mal pro Minute"
+   ],
+   "d": 3
+  },
+  {
+   "q": "Welche Farbe hat die »Blackbox« in Flugzeugen?",
+   "a": [
+    "Orange",
+    "Schwarz",
+    "Rot",
+    "Gelb"
+   ],
+   "d": 2,
+   "f": "So findet man sie nach einem Unglück leichter."
+  },
+  {
+   "q": "Wie lange dauerte der kürzeste Krieg der Geschichte (1896)?",
+   "a": [
+    "Weniger als eine Stunde",
+    "Einen Tag",
+    "Eine Woche",
+    "Einen Monat"
+   ],
+   "d": 3,
+   "f": "Der Britisch-Sansibarische Krieg dauerte rund 40 Minuten."
+  },
+  {
+   "q": "Welches Tier ist auf der Flagge von Wales?",
+   "a": [
+    "Ein roter Drache",
+    "Ein Löwe",
+    "Ein Adler",
+    "Ein Einhorn"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Sterne hat die Flagge der USA?",
+   "a": [
+    "50",
+    "13",
+    "48",
+    "52"
+   ],
+   "d": 1,
+   "f": "Einen für jeden Bundesstaat."
+  },
+  {
+   "q": "Welches Getränk wird weltweit nach Wasser am meisten getrunken?",
+   "a": [
+    "Tee",
+    "Kaffee",
+    "Bier",
+    "Cola"
+   ],
+   "d": 2
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "id": "laborkittel",
+ "name": "Laborkittel",
+ "tagline": "Chemie und Physik zum Anfassen",
+ "color": "#8E5CF7",
+ "questions": [
+  {
+   "q": "Welches chemische Symbol hat Gold?",
+   "a": [
+    "Au",
+    "Go",
+    "Gd",
+    "Ag"
+   ],
+   "d": 1,
+   "f": "Von lateinisch aurum. Ag ist Silber."
+  },
+  {
+   "q": "Bei wie viel Grad Celsius siedet Wasser auf Meereshöhe?",
+   "a": [
+    "100",
+    "90",
+    "110",
+    "120"
+   ],
+   "d": 1,
+   "f": "Auf dem Mount Everest schon bei etwa 70 °C."
+  },
+  {
+   "q": "Welches Gas nehmen Pflanzen für die Fotosynthese auf?",
+   "a": [
+    "Kohlendioxid",
+    "Sauerstoff",
+    "Stickstoff",
+    "Helium"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches ist das häufigste Element im Universum?",
+   "a": [
+    "Wasserstoff",
+    "Helium",
+    "Sauerstoff",
+    "Kohlenstoff"
+   ],
+   "d": 2,
+   "f": "Rund drei Viertel der normalen Materie sind Wasserstoff."
+  },
+  {
+   "q": "Wie schnell ist Licht im Vakuum ungefähr?",
+   "a": [
+    "300.000 km/s",
+    "30.000 km/s",
+    "3.000.000 km/s",
+    "1.000 km/s"
+   ],
+   "d": 2,
+   "f": "In einer Sekunde könnte es gut siebenmal um die Erde."
+  },
+  {
+   "q": "Welches Metall ist bei Raumtemperatur flüssig?",
+   "a": [
+    "Quecksilber",
+    "Blei",
+    "Zinn",
+    "Aluminium"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie lautet die chemische Formel von Wasser?",
+   "a": [
+    "H2O",
+    "CO2",
+    "O2",
+    "H2O2"
+   ],
+   "d": 1,
+   "f": "H2O2 ist Wasserstoffperoxid."
+  },
+  {
+   "q": "Wer formulierte die Relativitätstheorie?",
+   "a": [
+    "Albert Einstein",
+    "Isaac Newton",
+    "Niels Bohr",
+    "Max Planck"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was misst die Einheit Hertz?",
+   "a": [
+    "Frequenz",
+    "Kraft",
+    "Energie",
+    "Druck"
+   ],
+   "d": 2,
+   "f": "1 Hertz = eine Schwingung pro Sekunde."
+  },
+  {
+   "q": "Welches Edelgas lässt Leuchtreklamen rot-orange leuchten?",
+   "a": [
+    "Neon",
+    "Argon",
+    "Xenon",
+    "Radon"
+   ],
+   "d": 2
+  },
+  {
+   "q": "Wie nennt man den direkten Übergang von fest zu gasförmig?",
+   "a": [
+    "Sublimation",
+    "Kondensation",
+    "Resublimation",
+    "Verdunstung"
+   ],
+   "d": 3,
+   "f": "Trockeneis sublimiert bei −78 °C."
+  },
+  {
+   "q": "Welcher dieser Stoffe ist am härtesten?",
+   "a": [
+    "Diamant",
+    "Stahl",
+    "Quarz",
+    "Granit"
+   ],
+   "d": 1,
+   "f": "Diamant hat auf der Mohs-Skala die Härte 10."
+  },
+  {
+   "q": "Welche Kraft hält uns auf der Erde?",
+   "a": [
+    "Gravitation",
+    "Magnetismus",
+    "Reibung",
+    "Fliehkraft"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welcher pH-Wert gilt als neutral?",
+   "a": [
+    "7",
+    "0",
+    "5",
+    "14"
+   ],
+   "d": 1,
+   "f": "Reines Wasser hat bei 25 °C den pH-Wert 7."
+  }
+ ]
+}

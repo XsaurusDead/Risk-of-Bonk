@@ -1,0 +1,162 @@
+{
+ "id": "sternenkunde",
+ "name": "Sternenkunde",
+ "tagline": "Planeten, Sterne und Galaxien",
+ "color": "#3D7BFF",
+ "questions": [
+  {
+   "q": "Welcher Planet ist der Sonne am nächsten?",
+   "a": [
+    "Merkur",
+    "Venus",
+    "Mars",
+    "Erde"
+   ],
+   "d": 1,
+   "f": "Ein Jahr auf dem Merkur dauert nur 88 Erdtage."
+  },
+  {
+   "q": "Welcher Planet ist der größte im Sonnensystem?",
+   "a": [
+    "Jupiter",
+    "Saturn",
+    "Neptun",
+    "Uranus"
+   ],
+   "d": 1,
+   "f": "In Jupiter würden über 1.300 Erden passen."
+  },
+  {
+   "q": "Wie lange braucht das Sonnenlicht ungefähr bis zur Erde?",
+   "a": [
+    "Etwa 8 Minuten",
+    "Etwa 8 Sekunden",
+    "Etwa 8 Stunden",
+    "Etwa einen Tag"
+   ],
+   "d": 1,
+   "f": "Genauer: rund 8 Minuten und 20 Sekunden."
+  },
+  {
+   "q": "Welcher Planet ist der heißeste im Sonnensystem?",
+   "a": [
+    "Venus",
+    "Merkur",
+    "Mars",
+    "Jupiter"
+   ],
+   "d": 2,
+   "f": "Ihre dichte Kohlendioxid-Atmosphäre heizt sie auf über 460 °C auf – heißer als der sonnennähere Merkur."
+  },
+  {
+   "q": "Wie heißt die Galaxie, in der wir leben?",
+   "a": [
+    "Milchstraße",
+    "Andromeda",
+    "Sombrero",
+    "Triangulum"
+   ],
+   "d": 1,
+   "f": "Die Milchstraße hat schätzungsweise 100 bis 400 Milliarden Sterne."
+  },
+  {
+   "q": "Wer betrat 1969 als erster Mensch den Mond?",
+   "a": [
+    "Neil Armstrong",
+    "Buzz Aldrin",
+    "Juri Gagarin",
+    "Michael Collins"
+   ],
+   "d": 1,
+   "f": "Buzz Aldrin folgte ihm etwa 20 Minuten später, Michael Collins blieb im Mondorbit."
+  },
+  {
+   "q": "Welcher Planet hat die meisten bekannten Monde (Stand 2025)?",
+   "a": [
+    "Saturn",
+    "Jupiter",
+    "Uranus",
+    "Neptun"
+   ],
+   "d": 3,
+   "f": "2025 wurden auf einen Schlag 128 neue Saturnmonde bestätigt – insgesamt sind es über 270."
+  },
+  {
+   "q": "Wie heißt der höchste bekannte Vulkan im Sonnensystem?",
+   "a": [
+    "Olympus Mons",
+    "Mauna Kea",
+    "Ätna",
+    "Kilimandscharo"
+   ],
+   "d": 2,
+   "f": "Er ragt rund 22 km über seine Umgebung – etwa zweieinhalbmal so hoch wie der Mount Everest."
+  },
+  {
+   "q": "Was ist ein Lichtjahr?",
+   "a": [
+    "Eine Entfernung",
+    "Eine Zeitspanne",
+    "Eine Helligkeit",
+    "Eine Geschwindigkeit"
+   ],
+   "d": 1,
+   "f": "Licht legt in einem Jahr rund 9,46 Billionen Kilometer zurück."
+  },
+  {
+   "q": "Welcher Himmelskörper verlor 2006 seinen Status als Planet?",
+   "a": [
+    "Pluto",
+    "Ceres",
+    "Eris",
+    "Makemake"
+   ],
+   "d": 1,
+   "f": "Seitdem gilt Pluto als Zwergplanet."
+  },
+  {
+   "q": "Welcher Stern ist der Erde (nach der Sonne) am nächsten?",
+   "a": [
+    "Proxima Centauri",
+    "Sirius",
+    "Beteigeuze",
+    "Polarstern"
+   ],
+   "d": 2,
+   "f": "Proxima Centauri ist etwa 4,2 Lichtjahre entfernt."
+  },
+  {
+   "q": "Welche Farbe hat ein Sonnenuntergang auf dem Mars?",
+   "a": [
+    "Bläulich",
+    "Tiefrot",
+    "Grünlich",
+    "Violett"
+   ],
+   "d": 3,
+   "f": "Feiner Marsstaub streut das blaue Licht in Richtung der Sonne."
+  },
+  {
+   "q": "Wie hieß der erste künstliche Erdsatellit (1957)?",
+   "a": [
+    "Sputnik 1",
+    "Explorer 1",
+    "Wostok 1",
+    "Apollo 1"
+   ],
+   "d": 2,
+   "f": "Sputnik 1 piepste 21 Tage lang Funksignale zur Erde."
+  },
+  {
+   "q": "Welcher Planet dreht sich quasi auf der Seite liegend um die Sonne?",
+   "a": [
+    "Uranus",
+    "Neptun",
+    "Venus",
+    "Mars"
+   ],
+   "d": 2,
+   "f": "Seine Rotationsachse ist um rund 98 Grad geneigt."
+  }
+ ]
+}

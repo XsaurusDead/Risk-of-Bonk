@@ -1,0 +1,151 @@
+{
+ "id": "ohrwurm",
+ "name": "Ohrwurm",
+ "tagline": "Musik, Instrumente und Stars",
+ "color": "#A0E85B",
+ "questions": [
+  {
+   "q": "Wie viele Saiten hat eine klassische Gitarre?",
+   "a": [
+    "6",
+    "4",
+    "5",
+    "7"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welcher Komponist wurde taub und komponierte trotzdem weiter?",
+   "a": [
+    "Ludwig van Beethoven",
+    "Wolfgang Amadeus Mozart",
+    "Johann Sebastian Bach",
+    "Joseph Haydn"
+   ],
+   "d": 1,
+   "f": "Seine 9. Sinfonie schrieb er fast völlig taub."
+  },
+  {
+   "q": "Aus welchem Land stammt die Band ABBA?",
+   "a": [
+    "Schweden",
+    "Norwegen",
+    "Dänemark",
+    "Finnland"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Tasten hat ein Standardklavier?",
+   "a": [
+    "88",
+    "76",
+    "96",
+    "108"
+   ],
+   "d": 2,
+   "f": "52 weiße und 36 schwarze."
+  },
+  {
+   "q": "Wer wurde »King of Pop« genannt?",
+   "a": [
+    "Michael Jackson",
+    "Elvis Presley",
+    "Prince",
+    "Freddie Mercury"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches Instrument spielt man mit einem Bogen?",
+   "a": [
+    "Geige",
+    "Trompete",
+    "Harfe",
+    "Querflöte"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welche Band veröffentlichte »Bohemian Rhapsody«?",
+   "a": [
+    "Queen",
+    "The Beatles",
+    "Pink Floyd",
+    "The Rolling Stones"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie viele Linien hat ein Notensystem?",
+   "a": [
+    "5",
+    "4",
+    "6",
+    "7"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Aus welcher Stadt stammen die Beatles?",
+   "a": [
+    "Liverpool",
+    "London",
+    "Manchester",
+    "Birmingham"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wer komponierte »Die Zauberflöte«?",
+   "a": [
+    "Wolfgang Amadeus Mozart",
+    "Ludwig van Beethoven",
+    "Richard Wagner",
+    "Giuseppe Verdi"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Was bedeutet »forte« in der Musik?",
+   "a": [
+    "Laut",
+    "Leise",
+    "Schnell",
+    "Langsam"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Welches David-Bowie-Lied erzählt von »Major Tom«?",
+   "a": [
+    "Space Oddity",
+    "Starman",
+    "Heroes",
+    "Life on Mars?"
+   ],
+   "d": 2,
+   "f": "2013 sang Astronaut Chris Hadfield es auf der ISS."
+  },
+  {
+   "q": "Welches Instrument hat Pedale und viele Pfeifen?",
+   "a": [
+    "Orgel",
+    "Akkordeon",
+    "Dudelsack",
+    "Harfe"
+   ],
+   "d": 1
+  },
+  {
+   "q": "Wie nennt man eine Gruppe aus vier Musikern?",
+   "a": [
+    "Quartett",
+    "Trio",
+    "Quintett",
+    "Sextett"
+   ],
+   "d": 1
+  }
+ ]
+}
