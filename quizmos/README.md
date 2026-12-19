@@ -82,9 +82,10 @@ F = 50:50, G = Genie-Serum, M = Karte, Esc = Menü.
 
 | Was | Woher | Lizenz |
 |---|---|---|
-| Spielfiguren (Astronautin, Alien, Roboter, Sternenqualle), Raumstation, Rakete, Kuppel, Satellitenschüssel, Felsbrocken, Frachtkiste, Mondinsel | in Blender gebaut: `tools/blender/build_assets.py` | CC0 |
+| Spielfiguren (Astronautin, Alien, Roboter, Sternenqualle), Raumstation, Rakete, Kuppel, kleine Satellitenschüssel, Felsbrocken, Frachtkiste, Mondinsel | in Blender gebaut: `tools/blender/build_assets.py` | CC0 |
 | Nebel-Himmel (2×) und Planetenoberflächen (4×) | in Blender (Cycles) gerendert, ebenfalls `build_assets.py` | CC0 |
 | Münze, Startflagge | Kenney *Starter Kit 3D Platformer* (`assets/models/kenney`) | CC0 |
+| Raumschiffe (kreisen um jedes Brett), Krater, Erzfelsen, große Satellitenschüssel | Kenney *Space Kit 1.0* über [OpenGameArt](https://opengameart.org/content/space-kit), mit `tools/blender/import_kenney.py` nach GLB umgewandelt (`assets/models/kenney/space`) | CC0 |
 | Spielbrett, Felder, Symbole, Sonne, Akkretionsscheibe, goldener Planet | prozedural in `js/scene.js` (Geometrie, Canvas, Shader) | – |
 | Soundeffekte und Musik | synthetisiert mit `../quizmos-unreal/Tools/make_sounds.py` | CC0 |
 

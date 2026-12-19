@@ -154,6 +154,12 @@ export class SpaceView {
         }),
       ),
     ];
+    // Kenney Space Kit (CC0): ships, craters, ore rocks, a big dish - optional as well
+    const SPACE_KIT = ['spaceCraft1', 'spaceCraft2', 'spaceCraft3', 'spaceCraft4', 'spaceCraft5', 'spaceCraft6', 'crater', 'craterLarge', 'rocksTallOre', 'rocksOre', 'satelliteDishLarge'];
+    this.kit = {};
+    if (!document.querySelector('meta[name="quizmos:offline"]')) {
+      jobs.push(...SPACE_KIT.map((m) => loadModel(loader, `assets/models/kenney/space/${m}.glb`).then((g) => (this.kit[m] = g.scene), () => null)));
+    }
     let done = 0;
     await Promise.all(jobs.map((j) => j.then(() => onProgress?.(++done / jobs.length))));
     this.models.moon_island.traverse((o) => {
@@ -234,6 +240,7 @@ export class SpaceView {
     this.sun.position.copy(this.center).add(new THREE.Vector3(28, 46, 18));
 
     this.buildDecor(b);
+    this.buildTraffic(b);
     this.buildPaths(b);
     this.spaceObjs = b.nodes.map((n, i) => this.buildSpace(b, i));
     this.types = b.nodes.map(() => null);
@@ -529,6 +536,7 @@ export class SpaceView {
       island.scale.set(R + 6, 9, (R + 6) * 0.82);
       island.position.set(C.x, -1.15, C.z);
       G.add(island);
+      this.moonExtras(b, island);
       // base domes, rocket, dish
       const spots = [[-4, 7.8, 3.2], [2.5, -8.2, 2.6], [8.5, 9.5, 2.2]];
       for (const [x, z, s] of spots) {
@@ -655,6 +663,73 @@ export class SpaceView {
     }
   }
 
+  kitModel(name, scale) {
+    if (!this.kit?.[name]) return null;
+    const m = this.kit[name].clone(true);
+    m.scale.setScalar(scale);
+    m.traverse((o) => {
+      if (o.isMesh) o.castShadow = o.receiveShadow = true;
+    });
+    return m;
+  }
+
+  /** Kenney space ships flying slow loops around the board, with glowing engines. */
+  buildTraffic(b) {
+    const ships = ['spaceCraft1', 'spaceCraft2', 'spaceCraft3', 'spaceCraft4', 'spaceCraft5', 'spaceCraft6'].filter((n) => this.kit?.[n]);
+    if (!ships.length) return;
+    const C = this.center, R = this.radius;
+    for (let k = 0; k < 6; k++) {
+      const ship = this.kitModel(ships[k % ships.length], 0.16);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: k % 2 ? '#66d9ff' : '#ffaa55', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      glow.scale.setScalar(2.2);
+      glow.position.set(0, 0.4, 1.8);
+      ship.add(glow);
+      ship.traverse((o) => (o.castShadow = false));
+      this.boardGroup.add(ship);
+      const rx = R + rand(9, 26), rz = (R + rand(9, 26)) * rand(0.7, 1);
+      const h = rand(5, 16), speed = rand(0.05, 0.11) * (k % 3 === 0 ? -1 : 1), phase = rand(0, Math.PI * 2), tilt = rand(-0.25, 0.25);
+      const pos = (a) => new THREE.Vector3(C.x + Math.cos(a) * rx, h + Math.sin(a * 2 + phase) * 2.5 + Math.sin(a) * rz * tilt * 0.2, C.z + Math.sin(a) * rz);
+      this.updaters.push((t) => {
+        const a = phase + t * speed;
+        const p = pos(a);
+        ship.position.copy(p);
+        // the ships' noses point along -z: look backwards along the path
+        ship.lookAt(p.clone().multiplyScalar(2).sub(pos(a + 0.02 * Math.sign(speed))));
+        ship.rotateZ(Math.sin(t * 0.7 + k) * 0.15);
+      });
+    }
+  }
+
+  /** Moon board: Kenney craters, ore rocks and a big dish on the island, away from the path. */
+  moonExtras(b, island) {
+    if (!this.kit?.crater) return;
+    const C = this.center, R = this.radius;
+    const free = (x, z, r) => b.nodes.every((n) => Math.hypot(n.pos[0] - x, n.pos[2] - z) > r);
+    const place = (name, count, scale, clearance, grey) => {
+      for (let k = 0, tries = 0; k < count && tries < 400; tries++) {
+        const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * (R + 3);
+        const x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d * 0.8;
+        if (!free(x, z, clearance)) continue;
+        const m = this.kitModel(name, scale * rand(0.8, 1.25));
+        if (!m) return;
+        if (grey) m.traverse((o) => o.isMesh && (o.material = this.mat('moonKit:' + o.material.name, () => {
+          const g = o.material.clone();
+          g.color.setRGB(0.32, 0.32, 0.34);
+          return g;
+        })));
+        m.position.set(x, -1.14, z);
+        m.rotation.y = Math.random() * Math.PI * 2;
+        this.boardGroup.add(m);
+        k++;
+      }
+    };
+    place('craterLarge', 6, 0.55, 3.4, true);
+    place('crater', 8, 0.4, 2.6, true);
+    place('rocksTallOre', 4, 0.32, 3, false);
+    place('rocksOre', 5, 0.3, 2.8, false);
+    place('satelliteDishLarge', 1, 0.35, 5, false);
+  }
+
   // ------------------------------------------------------------------ golden planet
   buildGolden() {
     const g = new THREE.Group();
@@ -685,7 +760,7 @@ export class SpaceView {
       c.fillStyle = grd;
       c.fillRect(0, 0, w, h);
     });
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 18, 16, 1, true), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 18, 16, 1, true), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     beam.userData.ownGeo = true;
     beam.position.y = 9;
     g.add(beam);

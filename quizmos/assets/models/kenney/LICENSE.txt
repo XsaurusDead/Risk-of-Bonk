@@ -1,3 +1,4 @@
-coin.glb, flag.glb and Textures/colormap.png are from Kenney's "Starter Kit 3D Platformer"
-(https://github.com/KenneyNL/Starter-Kit-3D-Platformer) - assets licensed CC0 1.0 (public domain),
-www.kenney.nl
+Kenney assets (www.kenney.nl), all CC0 1.0 (public domain):
+- coin.glb, flag.glb, Textures/colormap.png: "Starter Kit 3D Platformer" (https://github.com/KenneyNL/Starter-Kit-3D-Platformer)
+- space/*.glb: "Space Kit 1.0" (https://opengameart.org/content/space-kit), converted from OBJ with
+  ../../tools/blender/import_kenney.py; original license in space/License-SpaceKit.txt
