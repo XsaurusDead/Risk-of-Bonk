@@ -807,6 +807,11 @@ addEventListener('keydown', (e) => {
 
 // ---------------------------------------------------------------- go
 $('#loading').classList.add('gone');
+// a copy of the game that may not open connections (e.g. a sandboxed preview): solo only
+if (document.querySelector('meta[name="quizmos:offline"]')) {
+  $('#b-online').disabled = true;
+  $('#b-online').innerHTML = '🌐 Online spielen <small>(nur in der GitHub-Pages-Version)</small>';
+}
 const invite = new URLSearchParams(location.search).get('room');
 show('title');
 if (invite) {

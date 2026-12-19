@@ -43,6 +43,14 @@ function glowTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)
   });
 }
 
+/** Loads a .glb; builds that can't serve binary files ship it as base64 text (`<name>.glb.b64.txt`). */
+async function loadModel(loader, path) {
+  if (!document.querySelector('meta[name="quizmos:b64models"]')) return loader.loadAsync(path);
+  const text = await (await fetch(path + '.b64.txt')).text();
+  const bin = Uint8Array.from(atob(text.trim()), (c) => c.charCodeAt(0));
+  return loader.parseAsync(bin.buffer, '');
+}
+
 export class SpaceView {
   constructor(canvas, tags) {
     this.canvas = canvas;
@@ -130,9 +138,14 @@ export class SpaceView {
     const tl = new THREE.TextureLoader();
     const models = ['astronaut', 'alien', 'robot', 'jelly', 'station', 'rocket', 'dome', 'satellite', 'rocks', 'crate', 'moon_island'];
     const jobs = [
-      ...models.map((m) => loader.loadAsync(`assets/models/${m}.glb`).then((g) => (this.models[m] = g.scene))),
-      loader.loadAsync('assets/models/kenney/coin.glb').then((g) => (this.models.coin = g.scene)),
-      loader.loadAsync('assets/models/kenney/flag.glb').then((g) => (this.models.flag = g.scene)),
+      ...models.map((m) => loadModel(loader, `assets/models/${m}.glb`).then((g) => (this.models[m] = g.scene))),
+      // optional extras (Kenney CC0): the game runs without them (the solo preview build ships without)
+      ...(document.querySelector('meta[name="quizmos:offline"]')
+        ? []
+        : [
+            loader.loadAsync('assets/models/kenney/coin.glb').then((g) => (this.models.coin = g.scene), () => null),
+            loader.loadAsync('assets/models/kenney/flag.glb').then((g) => (this.models.flag = g.scene), () => null),
+          ]),
       ...['nebula_blue', 'nebula_warm', 'planet_earth', 'planet_gas', 'planet_ice', 'planet_rock'].map((t) =>
         tl.loadAsync(`assets/sky/${t}.jpg`).then((x) => {
           x.colorSpace = THREE.SRGBColorSpace;
@@ -402,6 +415,7 @@ export class SpaceView {
         break;
       }
       case 'start': {
+        if (!this.models.flag) break;
         const flag = this.model('flag', 1.6);
         flag.position.set(0.55, DISC_TOP, 0);
         icon.add(flag);
