@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Quizmos – die galaktische Quiz-Party</title>
+  <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
     { "imports": { "three": "../vendor/three.module.min.js", "three/addons/": "../vendor/addons/" } }
@@ -148,9 +149,8 @@
   <!-- ============ quiz ============ -->
   <div id="quiz" class="hidden">
     <div class="quiz-inner">
-      <div id="q-head"><b id="q-cat"></b><span id="q-tag"></span></div>
-      <div id="q-progress"><span id="q-num"></span><span id="q-time"></span></div>
-      <div id="q-bar"><i></i></div>
+      <div id="q-head"><div class="q-icon" id="q-icon">?</div><div class="q-txt"><b id="q-cat"></b><span id="q-tag"></span></div><div id="q-time"></div></div>
+      <div id="q-progress"><span id="q-dots"></span><span id="q-num"></span></div>
       <div id="q-question"></div>
       <div id="q-answers"></div>
       <div id="q-fact"></div>

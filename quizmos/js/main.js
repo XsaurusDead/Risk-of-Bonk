@@ -234,7 +234,8 @@ function renderLobby(L) {
       else if (s.kind === 'bot') (who = '🤖 ' + esc(s.name)), (what = CHARACTERS[s.char ?? 0].name + ' · Bot');
       else if (s.kind === 'open') (who = 'Freier Platz'), (what = host ? (Session.online ? 'tippen: Bot' : 'tippen: Bot') : 'tippen zum Hinsetzen');
       else (who = 'Geschlossen'), (what = host ? 'tippen: öffnen' : '');
-      return `<div class="seat ${s.kind} ${me ? 'me' : ''}" style="--c:${c}" data-i="${i}"><div class="dot"></div><div class="who">${who}</div><div class="what">${what}</div></div>`;
+      const dot = s.kind === 'human' || s.kind === 'bot' ? `style="background-image:url(assets/ui/avatar_${CHARACTERS[s.char ?? 0].id}.png)"` : '';
+      return `<div class="seat ${s.kind} ${me ? 'me' : ''}" style="--c:${c}" data-i="${i}"><div class="dot" ${dot}></div><div class="who">${who}</div><div class="what">${what}</div></div>`;
     })
     .join('');
   for (const el of $$('#seats .seat')) {
@@ -460,16 +461,25 @@ function applyState(s, tl) {
   }
 }
 
+const avatar = (char) => `<span class="av"><img src="assets/ui/avatar_${CHARACTERS[(char ?? 0) % CHARACTERS.length].id}.png" alt="" draggable="false" /></span>`;
+const CAT_ICONS = {
+  sternenkunde: '🔭', planet_erde: '🌍', tierisch_verrueckt: '🦒', zeitreise: '⏳', laborkittel: '🧪', koerperwelten: '🫀', galaktische_kueche: '🍜',
+  erfinderwerkstatt: '💡', sprachgewirr: '💬', sportarena: '🏆', mythen_legenden: '🐉', zahlenzauber: '🔢', pixel_joystick: '🎮', kinogalaxie: '🎬',
+  ohrwurm: '🎵', kurioses: '🤯', weltreise: '✈️', vokabel_vulkan: '🌋', buecher_bilder: '🖼️', abkuerzungen: '🔤', rechenrakete: '🚀', zahlenraetsel: '🧩', uhr_kalender: '🕰️',
+};
+
 function renderCards(s) {
   const order = s.order.map((i) => s.players[i]);
   $('#cards').innerHTML = order
     .map((p) => {
-      const items = p.items.map((it) => `<span title="${esc(ITEMS[it].name)}: ${esc(ITEMS[it].desc)}">${ITEMS[it].icon}</span>`).join(' ');
+      const items = p.items.map((it) => `<span title="${esc(ITEMS[it].name)}: ${esc(ITEMS[it].desc)}">${ITEMS[it].icon}</span>`).join('');
       const tag = p.i === s.active ? 'AM ZUG' : p.skip ? 'SETZT AUS' : p.kind === 'bot' ? 'BOT' : '';
+      const rk = rankOf(s, p.i);
       return `<div class="pcard ${p.i === s.active ? 'active' : ''}" style="--c:${SLOT_COLORS[p.slot % 4]}">
-        <div class="top"><span class="nm">${esc(p.name)}${p.i === myIndex(s) ? ' (Du)' : ''}</span><span class="rk">${rankOf(s, p.i)}.</span></div>
-        <div class="stats"><span><i class="coin"></i>${p.coins}</span><span>🪐 ${p.planets}</span><span class="tag2">${tag}</span></div>
-        <div class="items">${items || '<small>keine Gegenstände</small>'}</div></div>`;
+        ${avatar(p.char)}<span class="tag2 ${tag === 'BOT' ? 'bot' : ''}">${tag}</span>
+        <div class="top"><span class="nm">${esc(p.name)}${p.i === myIndex(s) ? ' (Du)' : ''}</span><span class="rk r${rk}">${rk}.</span></div>
+        <div class="stats"><span><i class="coin"></i>${p.coins}</span><span><i class="planet"></i>${p.planets}</span></div>
+        ${items ? `<div class="items">${items}</div>` : ''}</div>`;
     })
     .join('');
 }
@@ -594,8 +604,10 @@ function renderQuiz(s, me, tl) {
   }
   quizKey = key;
   $('#q-progress').classList.toggle('hidden', s.phase === 'results');
-  $('#q-bar').classList.toggle('hidden', s.phase !== 'question');
-  $('#q-num').textContent = s.phase === 'quizintro' ? 'Gleich geht’s los …' : q.count > 1 ? `Frage ${q.num} / ${q.count}` : q.mode === 'duel' ? 'Duell-Frage' : 'Bonusfrage';
+  $('#q-icon').textContent = s.phase === 'quizintro' ? '🎲' : CAT_ICONS[Session.db[q.cat]?.id] || '❓';
+  const dots = q.count > 1 && s.phase !== 'quizintro' ? Array.from({ length: q.count }, (_, k) => `<i class="dot ${k + 1 < q.num ? 'done' : k + 1 === q.num ? 'now' : ''}"></i>`).join('') : '';
+  if ($('#q-dots').innerHTML !== dots) $('#q-dots').innerHTML = dots;
+  $('#q-num').textContent = s.phase === 'quizintro' ? 'Gleich geht’s los …' : q.count > 1 ? `Frage ${q.num} von ${q.count}` : q.mode === 'duel' ? 'Duell-Frage' : 'Bonusfrage';
   $('#q-question').classList.toggle('hidden', s.phase === 'results');
   $('#q-question').textContent =
     s.phase === 'quizintro'
@@ -650,7 +662,7 @@ function renderQuiz(s, me, tl) {
       let st = '', sc = 'var(--muted)';
       if (s.phase === 'question') (st = p.q.ans >= 0 ? 'hat geantwortet' : 'überlegt …'), (sc = p.q.ans >= 0 ? 'var(--gold)' : 'var(--muted)');
       if (s.phase === 'reveal') (st = p.q.gain > 0 ? `richtig +${p.q.gain}` : p.q.ans < 0 ? 'keine Antwort' : 'falsch'), (sc = p.q.gain > 0 ? '#59ff73' : '#ff6a5a');
-      return `<div class="chip" style="--c:${SLOT_COLORS[p.slot % 4]};--sc:${sc}"><b>${esc(p.name)}${p.q.gen ? ' 🧪×2' : ''}</b>${q.mode === 'full' ? `<span>${p.q.pts} Punkte</span><br>` : ''}<span class="st">${st}</span></div>`;
+      return `<div class="chip" style="--c:${SLOT_COLORS[p.slot % 4]};--sc:${sc}">${avatar(p.char)}<div><b>${esc(p.name)}${p.q.gen ? ' 🧪×2' : ''}</b><span>${q.mode === 'full' ? `${p.q.pts} Punkte · ` : ''}<span class="st">${st}</span></span></div></div>`;
     })
     .join('');
   $('#q-players').classList.toggle('hidden', s.phase === 'results');
@@ -661,7 +673,7 @@ function renderQuiz(s, me, tl) {
       `<h2 style="text-align:center">${q.mode === 'full' ? 'Quiz-Wertung' : 'Ergebnis'}</h2>` +
       sorted
         .map(
-          (p) => `<div class="qres" style="--c:${SLOT_COLORS[p.slot % 4]}"><span class="rk">${p.q.rank}.</span><span class="nm">${esc(p.name)}</span>
+          (p) => `<div class="qres" style="--c:${SLOT_COLORS[p.slot % 4]}">${avatar(p.char)}<span class="rk">${p.q.rank}.</span><span class="nm">${esc(p.name)}</span>
           ${q.mode === 'full' ? `<span class="muted">${p.q.pts} Punkte · ${p.q.ok}/${q.count} richtig</span>` : ''}
           <span class="co">${p.q.coins > 0 ? '+' + coinText(p.q.coins) : p.q.coins < 0 ? coinText(p.q.coins) : '±0'}</span></div>`,
         )
@@ -702,15 +714,20 @@ function quizTick() {
   if (s.phase === 'question') {
     const left = Math.max(0, qDeadline - performance.now());
     const sec = Math.ceil(left / 1000);
-    $('#q-time').textContent = sec + ' s';
     const k = left / q.dur;
-    $('#q-bar i').style.transform = `scaleX(${k})`;
-    $('#q-bar i').style.backgroundPosition = `${k * 100}% 0`;
+    const tEl = $('#q-time');
+    if (tEl.dataset.sec !== String(sec)) {
+      tEl.dataset.sec = sec;
+      tEl.innerHTML = `<span>${sec}</span>`;
+    }
+    tEl.classList.remove('off');
+    tEl.style.setProperty('--tk', k.toFixed(3));
+    tEl.style.setProperty('--tc', k > 0.5 ? '#3ce07a' : k > 0.25 ? '#ffcb3d' : '#ff4d3d');
     if (sec <= 5 && sec > 0 && sec !== lastTick) {
       lastTick = sec;
       sfx('tick', 0.6);
     }
-  } else $('#q-time').textContent = '';
+  } else $('#q-time').classList.add('off');
   if (s.phase === 'quizintro') {
     const spin = (q.mode === 'full' ? 3800 : 2400) / SPEED;
     const t = Math.min(1, (performance.now() - qPhaseStart) / spin);
@@ -731,8 +748,8 @@ function showOver(s) {
   $('#over-list').innerHTML = list
     .map((p) => {
       const r = rankOf(s, p.i);
-      return `<div class="orow ${r === 1 ? 'first' : ''}" style="--c:${SLOT_COLORS[p.slot % 4]}"><span class="rk">${r}.</span><span class="nm">${esc(p.name)}</span>
-        <span>🪐 ${p.planets}</span><span><i class="coin"></i>${p.coins}</span></div>`;
+      return `<div class="orow ${r === 1 ? 'first' : ''}" style="--c:${SLOT_COLORS[p.slot % 4]}">${avatar(p.char)}<span class="rk">${r}.</span><span class="nm">${esc(p.name)}</span>
+        <span><i class="planet"></i>${p.planets}</span><span><i class="coin"></i>${p.coins}</span></div>`;
     })
     .join('');
   $('#over-awards').innerHTML = s.awards.length ? '<b>Bonus-Planeten</b>' + s.awards.map((a) => `<div>🏅 ${esc(a)}</div>`).join('') : '';

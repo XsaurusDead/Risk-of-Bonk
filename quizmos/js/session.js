@@ -75,10 +75,11 @@ export const Session = {
     this.lobby = {
       code: null,
       name: 'Solo-Spiel',
-      seats: [{ kind: 'human', id: Net.id, name: this.me.name, char: this.me.char }, this.newBot(1), this.newBot(2), this.newBot(3)],
+      seats: [{ kind: 'human', id: Net.id, name: this.me.name, char: this.me.char }],
       opts: { board: 0, rounds: 12, botLevel: 1, ...opts },
       started: false,
     };
+    for (let i = 1; i < MAX_PLAYERS; i++) this.lobby.seats.push(this.newBot(i));
     this.fire('lobby', this.lobby);
   },
 

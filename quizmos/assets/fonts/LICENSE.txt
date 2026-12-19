@@ -1,0 +1,6 @@
+Fredoka – Copyright The Fredoka Project Authors (https://github.com/hafontia-zz/Fredoka)
+Nunito  – Copyright The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+Both fonts are licensed under the SIL Open Font License, Version 1.1:
+https://openfontlicense.org/open-font-license-official-text/
+Downloaded from Google Fonts (latin and latin-ext subsets, woff2).

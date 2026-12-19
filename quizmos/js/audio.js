@@ -1,9 +1,10 @@
-// Sounds: synthesized effects (assets/audio/*.wav, made by quizmos-unreal/Tools/make_sounds.py) and a
-// looping ambient track. WebAudio for the effects (low latency), an <audio> element for the music.
+// Sounds: effects from the "400 Sounds Pack" in this repository (assets/music/Sound effects, converted to mp3)
+// plus two synthesized ones (tick, whoosh – made by quizmos-unreal/Tools/make_sounds.py) and a looping ambient track.
+// WebAudio for the effects (low latency), an <audio> element for the music.
 
 const FILES = {
-  click: 'SFX_Click', tick: 'SFX_Tick', dice: 'SFX_Dice', step: 'SFX_Step', coin: 'SFX_Coin', coinloss: 'SFX_CoinLoss',
-  correct: 'SFX_Correct', wrong: 'SFX_Wrong', fanfare: 'SFX_Fanfare', whoosh: 'SFX_Whoosh', item: 'SFX_Item', event: 'SFX_Event', bad: 'SFX_Bad',
+  click: 'pack_click.mp3', tick: 'SFX_Tick.wav', dice: 'pack_dice.mp3', step: 'pack_step.mp3', coin: 'pack_coin.mp3', coinloss: 'pack_coinloss.mp3',
+  correct: 'pack_correct.mp3', wrong: 'pack_wrong.mp3', fanfare: 'pack_fanfare.mp3', whoosh: 'SFX_Whoosh.wav', item: 'pack_item.mp3', event: 'pack_event.mp3', bad: 'pack_bad.mp3',
 };
 let ctx = null, master = null;
 const buffers = {};
@@ -22,7 +23,7 @@ function ensure() {
     master.gain.value = sfxVolume;
     master.connect(ctx.destination);
     for (const [k, f] of Object.entries(FILES)) {
-      fetch(`assets/audio/${f}.wav`)
+      fetch(`assets/audio/${f}`)
         .then((r) => r.arrayBuffer())
         .then((b) => ctx.decodeAudioData(b))
         .then((buf) => (buffers[k] = buf))

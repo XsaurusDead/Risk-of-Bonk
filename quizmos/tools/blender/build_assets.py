@@ -1102,6 +1102,49 @@ def rocks():
 
 
 
+def avatar(name, build, look_z, dist):
+    """A head-and-shoulders portrait with transparent background for the HUD (assets/ui/avatar_*.png)."""
+    global PREVIEW
+    keep, PREVIEW = PREVIEW, False
+    real_export = globals()["export"]
+    globals()["export"] = lambda n: None
+    build()
+    globals()["export"] = real_export
+    PREVIEW = keep
+    scene = bpy.context.scene
+    cam_data = bpy.data.cameras.new("cam")
+    cam_data.lens = 70
+    cam = bpy.data.objects.new("cam", cam_data)
+    scene.collection.objects.link(cam)
+    target = Vector((0, 0, look_z))
+    cam.location = target + Vector((0.35, -1.0, 0.18)).normalized() * dist
+    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = cam
+    for loc, energy in (((2, -3, 3), 260), ((-3, -1, 1.5), 90), ((0, 3, 2.5), 180)):
+        ld = bpy.data.lights.new("l", "POINT")
+        ld.energy = energy
+        lo = bpy.data.objects.new("l", ld)
+        lo.location = target + Vector(loc)
+        scene.collection.objects.link(lo)
+    world = bpy.data.worlds.new("w")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.25, 0.27, 0.35, 1)
+    scene.world = world
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 48
+    scene.cycles.use_denoising = False
+    scene.render.film_transparent = True
+    scene.render.resolution_x = scene.render.resolution_y = 256
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.view_settings.view_transform = "Standard"
+    out = os.path.join(ASSETS, "ui", f"avatar_{name}.png")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    scene.render.filepath = out
+    bpy.ops.render.render(write_still=True)
+    print(f"  wrote ui/avatar_{name}.png")
+
+
 JOBS = {
     "astronaut": astronaut,
     "alien": alien,
@@ -1119,6 +1162,10 @@ JOBS = {
     "gate": gate,
     "switch": switch_post,
     "lift": lift,
+    "avatar_astronaut": lambda: avatar("astronaut", astronaut, 0.98, 1.55),
+    "avatar_alien": lambda: avatar("alien", alien, 0.85, 1.6),
+    "avatar_robot": lambda: avatar("robot", robot, 0.95, 1.4),
+    "avatar_jelly": lambda: avatar("jelly", jelly, 0.82, 1.65),
     "nebula_blue": lambda: nebula("nebula_blue", [(0.3, (0.0, 0.0, 0.0)), (0.5, (0.05, 0.08, 0.3)), (0.62, (0.35, 0.12, 0.55)), (0.75, (0.9, 0.4, 0.75))], 1),
     "nebula_warm": lambda: nebula("nebula_warm", [(0.3, (0.0, 0.0, 0.0)), (0.5, (0.25, 0.05, 0.08)), (0.62, (0.8, 0.3, 0.1)), (0.78, (1.0, 0.8, 0.45))], 2),
     "planet_earth": lambda: planet_texture("planet_earth", "earth", 1.3),
