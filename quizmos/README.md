@@ -88,10 +88,9 @@ F = 50:50, G = Genie-Serum, M = Karte, Esc = Menü.
 
 | Was | Woher | Lizenz |
 |---|---|---|
-| Spielfiguren (Astronautin, Alien, Roboter, Sternenqualle) und ihre Porträts (`assets/ui`), Felder, Observatorium, Mauttor, Weichensignal, Gravitationslift, Raumstation, Rakete, Kuppel, Satellitenschüssel, Felsbrocken, Frachtkiste, Mondinsel | in Blender gebaut: `tools/blender/build_assets.py`, mit `tools/pack-models.sh` (gltfpack/meshopt) komprimiert | CC0 |
+| Spielfiguren (Astronautin, Alien, Roboter, Sternenqualle) und ihre Porträts (`assets/ui`), Felder, Observatorium, Mauttor, Weichensignal, Gravitationslift, Raumschiff (kreist in sechs Farben um jedes Brett), Raumstation, Rakete, Kuppel, Satellitenschüssel, Felsbrocken, Frachtkiste, Mondinsel | in Blender gebaut: `tools/blender/build_assets.py`, mit `tools/pack-models.sh` (gltfpack/meshopt) komprimiert | CC0 |
 | Nebel-Himmel (2×) und Planetenoberflächen (4×) | in Blender (Cycles) gerendert, ebenfalls `build_assets.py` | CC0 |
 | Münze, Startflagge | Kenney *Starter Kit 3D Platformer* (`assets/models/kenney`) | CC0 |
-| Raumschiffe (kreisen um jedes Brett) | Kenney *Space Kit 1.0* über [OpenGameArt](https://opengameart.org/content/space-kit), mit `tools/blender/import_kenney.py` nach GLB umgewandelt (`assets/models/kenney/space`) | CC0 |
 | Straßen, Symbole, Würfel, Sterne, Sonne, Gravitationstrichter, Akkretionsscheibe, goldener Planet | prozedural in `js/scene.js` (Geometrie, Canvas, Shader) | – |
 | Soundeffekte (Würfel, Münzen, Jingles, Fanfare …) | „400 Sounds Pack“ aus diesem Repo (`../assets/music/Sound effects`), nach MP3 umgewandelt | wie das Paket |
 | Tick, Whoosh und Musik | synthetisiert mit `../quizmos-unreal/Tools/make_sounds.py` | CC0 |

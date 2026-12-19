@@ -1102,6 +1102,69 @@ def rocks():
 
 
 
+def ship():
+    """A small cartoon space ship (about 3 m long, nose along -Y = +z in three.js). Material "Paint" is tinted per ship."""
+    reset()
+    paint = mat("Paint", (0.95, 0.35, 0.25), metal=0.3, rough=0.3)
+    white = mat("Hull", (0.93, 0.94, 0.97), metal=0.4, rough=0.25)
+    dark = mat("Trim", (0.18, 0.2, 0.26), metal=0.8, rough=0.3)
+    glass = mat("Glass", (0.45, 0.8, 1.0), rough=0.03, alpha=0.5)
+    glow = mat("EngineGlow", (0.4, 0.85, 1.0), emit=(0.4, 0.85, 1.0), strength=8)
+    # fuselage: a stretched, rounded body tapering to the nose
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=20, radius=1, location=(0, 0, 0))
+    body = bpy.context.active_object
+    for v in body.data.vertices:
+        y = v.co.y
+        k = 1.0 - 0.45 * max(0.0, -y) ** 1.6  # thinner towards the nose (-y)
+        v.co.x *= 0.52 * k
+        v.co.z *= 0.46 * k
+        v.co.y *= 1.5
+    finish(body, white, subsurf=1)
+    # paint stripe and nose cone
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=1, location=(0, -1.25, 0.0))
+    nose = bpy.context.active_object
+    nose.scale = (0.2, 0.32, 0.17)
+    finish(nose, paint, subsurf=1)
+    ring((0, 0.55, 0), 0.47, 0.05, paint, rot=(90, 0, 0))
+    # cockpit canopy
+    blob((0, -0.45, 0.3), (0.27, 0.5, 0.2), glass)
+    blob((0, -0.45, 0.25), (0.2, 0.36, 0.12), dark)
+    # swept wings with rounded edges and wingtip lights
+    for s_ in (-1, 1):
+        mesh = bpy.data.meshes.new("wing")
+        verts = [(0.25 * s_, -0.2, -0.04), (1.25 * s_, 0.55, -0.1), (1.3 * s_, 0.95, -0.1), (0.3 * s_, 0.9, -0.04),
+                 (0.25 * s_, -0.2, 0.04), (1.25 * s_, 0.55, -0.04), (1.3 * s_, 0.95, -0.04), (0.3 * s_, 0.9, 0.04)]
+        faces = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
+        if s_ < 0:
+            faces = [tuple(reversed(f)) for f in faces]
+        mesh.from_pydata(verts, [], faces)
+        wing = bpy.data.objects.new("wing", mesh)
+        bpy.context.collection.objects.link(wing)
+        wing.data.materials.append(paint)
+        bev = wing.modifiers.new("Bevel", "BEVEL")
+        bev.width = 0.035
+        bev.segments = 3
+        smooth(wing)
+        blob((1.29 * s_, 0.75, -0.07), (0.06, 0.2, 0.06), mat("WingLight", (1, 0.3, 0.25) if s_ < 0 else (0.3, 1, 0.4), emit=(1, 0.3, 0.25) if s_ < 0 else (0.3, 1, 0.4), strength=6), level=1)
+        # engine pods
+        cyl((0.32 * s_, 1.15, -0.02), 0.16, 0.7, white, rot=(90, 0, 0), verts=32, bevel=0.03)
+        ring((0.32 * s_, 1.5, -0.02), 0.15, 0.035, dark, rot=(90, 0, 0))
+        cyl((0.32 * s_, 1.52, -0.02), 0.12, 0.04, glow, rot=(90, 0, 0), verts=32)
+    # tail fin
+    mesh = bpy.data.meshes.new("fin")
+    verts = [(-0.03, 0.5, 0.2), (-0.03, 1.35, 0.25), (-0.03, 1.4, 0.75), (-0.03, 1.1, 0.75), (0.03, 0.5, 0.2), (0.03, 1.35, 0.25), (0.03, 1.4, 0.75), (0.03, 1.1, 0.75)]
+    faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    mesh.from_pydata(verts, [], faces)
+    fin = bpy.data.objects.new("fin", mesh)
+    bpy.context.collection.objects.link(fin)
+    fin.data.materials.append(paint)
+    bev = fin.modifiers.new("Bevel", "BEVEL")
+    bev.width = 0.03
+    bev.segments = 3
+    smooth(fin)
+    export("ship")
+
+
 def avatar(name, build, look_z, dist):
     """A head-and-shoulders portrait with transparent background for the HUD (assets/ui/avatar_*.png)."""
     global PREVIEW
@@ -1162,6 +1225,7 @@ JOBS = {
     "gate": gate,
     "switch": switch_post,
     "lift": lift,
+    "ship": ship,
     "avatar_astronaut": lambda: avatar("astronaut", astronaut, 0.98, 1.55),
     "avatar_alien": lambda: avatar("alien", alien, 0.85, 1.6),
     "avatar_robot": lambda: avatar("robot", robot, 0.95, 1.4),

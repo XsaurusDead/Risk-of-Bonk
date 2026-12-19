@@ -185,7 +185,7 @@ export class SpaceView {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
     const tl = new THREE.TextureLoader();
-    const models = ['astronaut', 'alien', 'robot', 'jelly', 'station', 'rocket', 'dome', 'satellite', 'rocks', 'crate', 'moon_island', 'tile', 'tower', 'gate', 'switch', 'lift'];
+    const models = ['astronaut', 'alien', 'robot', 'jelly', 'station', 'rocket', 'dome', 'satellite', 'rocks', 'crate', 'moon_island', 'tile', 'tower', 'gate', 'switch', 'lift', 'ship'];
     const jobs = [
       ...models.map((m) => loadModel(loader, `assets/models/${m}.glb`).then((g) => (this.models[m] = g.scene))),
       // optional extras (Kenney CC0): the game runs without them (the solo preview build ships without)
@@ -203,12 +203,6 @@ export class SpaceView {
         }),
       ),
     ];
-    // Kenney Space Kit (CC0): the ships flying around the board - optional as well
-    const SPACE_KIT = ['spaceCraft1', 'spaceCraft2', 'spaceCraft3', 'spaceCraft4', 'spaceCraft5', 'spaceCraft6'];
-    this.kit = {};
-    if (!document.querySelector('meta[name="quizmos:offline"]')) {
-      jobs.push(...SPACE_KIT.map((m) => loadModel(loader, `assets/models/kenney/space/${m}.glb`).then((g) => (this.kit[m] = g.scene), () => null)));
-    }
     let done = 0;
     await Promise.all(jobs.map((j) => j.then(() => onProgress?.(++done / jobs.length))));
     this.models.moon_island.traverse((o) => {
@@ -285,6 +279,11 @@ export class SpaceView {
     this.scene.backgroundRotation = new THREE.Euler(0, id * 1.3, 0);
     this.center = V(b.center);
     this.radius = b.radius;
+    // the sun board is bright on its own: higher bloom threshold and a bit less exposure keep the figures readable
+    const hot = theme === 'sun';
+    this.bloom.threshold = hot ? 0.97 : 0.82;
+    this.bloom.strength = hot ? 0.6 : 0.85;
+    this.renderer.toneMappingExposure = hot ? 0.92 : 1.05;
     this.sun.target.position.copy(this.center);
     this.sun.position.copy(this.center).add(new THREE.Vector3(28, 46, 18));
 
@@ -901,13 +900,13 @@ export class SpaceView {
       sunMesh.position.copy(sunPos);
       G.add(sunMesh);
       this.updaters.push((t) => (sunMesh.material.uniforms.time.value = t));
-      for (const [s, o] of [[24, 0.75], [44, 0.3]]) {
+      for (const [s, o] of [[20, 0.5], [38, 0.16]]) {
         const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: '#ff8a26', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: o }));
         corona.scale.setScalar(s);
         corona.position.copy(sunPos);
         G.add(corona);
       }
-      const light = new THREE.PointLight('#ffa050', 95, 90, 1.5);
+      const light = new THREE.PointLight('#ffa050', 70, 90, 1.5);
       light.position.copy(sunPos);
       G.add(light);
       for (let p = 0; p < 5; p++) {
@@ -982,39 +981,37 @@ export class SpaceView {
     return null;
   }
 
-  kitModel(name, scale) {
-    if (!this.kit?.[name]) return null;
-    const m = this.kit[name].clone(true);
-    m.scale.setScalar(scale);
-    m.traverse((o) => {
-      if (o.isMesh) o.castShadow = o.receiveShadow = true;
-    });
-    return m;
-  }
 
-  /** Kenney space ships flying slow loops around the board, with glowing engines. */
+  /** Space ships (Blender model, each in its own colour) flying slow loops around the board, with glowing engines. */
   buildTraffic(b) {
-    const ships = ['spaceCraft1', 'spaceCraft2', 'spaceCraft3', 'spaceCraft4', 'spaceCraft5', 'spaceCraft6'].filter((n) => this.kit?.[n]);
-    if (!ships.length) return;
+    if (!this.models.ship) return;
     const C = this.center, R = this.radius;
+    const paints = ['#ff5a3c', '#2f8cff', '#ffc233', '#7ad94a', '#c86bff', '#ff7ab8'];
     for (let k = 0; k < 6; k++) {
-      const ship = this.kitModel(ships[k % ships.length], 0.16);
-      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: k % 2 ? '#66d9ff' : '#ffaa55', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-      glow.scale.setScalar(2.2);
-      glow.position.set(0, 0.4, 1.8);
-      ship.add(glow);
-      ship.traverse((o) => (o.castShadow = false));
+      const ship = this.model('ship', rand(0.55, 0.8));
+      ship.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = false;
+        if (o.material.name === 'Paint') {
+          o.material = o.material.clone();
+          o.material.color.set(paints[k]);
+        }
+      });
+      for (const s of [-1, 1]) {
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: '#66d9ff', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+        glow.scale.setScalar(1.1);
+        glow.position.set(0.32 * s, -0.02, -1.65); // engines at the back (nose looks along +z)
+        ship.add(glow);
+      }
       this.boardGroup.add(ship);
       const rx = R + rand(9, 26), rz = (R + rand(9, 26)) * rand(0.7, 1);
       const h = rand(5, 16), speed = rand(0.05, 0.11) * (k % 3 === 0 ? -1 : 1), phase = rand(0, Math.PI * 2), tilt = rand(-0.25, 0.25);
       const pos = (a) => new THREE.Vector3(C.x + Math.cos(a) * rx, h + Math.sin(a * 2 + phase) * 2.5 + Math.sin(a) * rz * tilt * 0.2, C.z + Math.sin(a) * rz);
       this.updaters.push((t) => {
         const a = phase + t * speed;
-        const p = pos(a);
-        ship.position.copy(p);
-        // the ships' noses point along -z: look backwards along the path
-        ship.lookAt(p.clone().multiplyScalar(2).sub(pos(a + 0.02 * Math.sign(speed))));
-        ship.rotateZ(Math.sin(t * 0.7 + k) * 0.15);
+        ship.position.copy(pos(a));
+        ship.lookAt(pos(a + 0.02 * Math.sign(speed)));
+        ship.rotateZ(Math.sin(t * 0.7 + k) * 0.25 - Math.sign(speed) * 0.35);
       });
     }
   }
@@ -1271,6 +1268,39 @@ export class SpaceView {
     return v;
   }
 
+  /** Name tags above the figures; tags that would overlap (figures on the same space) are stacked upwards. */
+  layoutTags() {
+    const placed = [];
+    const items = [];
+    for (const f of this.figures) {
+      if (!f) continue;
+      if (!f.model.visible) {
+        f.tag.style.display = 'none';
+        continue;
+      }
+      const v = f.root.position.clone().add(new THREE.Vector3(0, f.dice ? 3.15 : 2.05, 0)).project(this.camera);
+      const vis = v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2;
+      f.tag.style.display = vis ? '' : 'none';
+      if (!vis) continue;
+      if (!f.tagW) f.tagW = f.tag.offsetWidth || 80;
+      items.push({ f, x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight, z: v.z, w: f.tagW, h: f.tag.offsetHeight || 22 });
+    }
+    // nearest first keeps its place, the others move up out of the way
+    items.sort((a, b) => a.z - b.z);
+    for (const it of items) {
+      let y = it.y;
+      for (let guard = 0; guard < 6; guard++) {
+        const hit = placed.find((p) => Math.abs(p.x - it.x) < (p.w + it.w) / 2 + 4 && Math.abs(p.y - y) < (p.h + it.h) / 2 + 2);
+        if (!hit) break;
+        y = hit.y - (hit.h + it.h) / 2 - 3;
+      }
+      // ease towards the target so stacked tags don't jump around
+      it.f.tagY = it.f.tagY == null || Math.abs(it.f.tagY - y) > 80 ? y : it.f.tagY + (y - it.f.tagY) * 0.35;
+      placed.push({ x: it.x, y, w: it.w, h: it.h });
+      it.f.tag.style.transform = `translate(-50%, -100%) translate(${it.x}px, ${it.f.tagY}px)`;
+    }
+  }
+
   frame() {
     const dt = Math.min(0.05, this.clock.getDelta()) * SPEED;
     this.time += dt;
@@ -1312,7 +1342,7 @@ export class SpaceView {
     if (this.stars) this.stars.material.uniforms.time.value = t;
     for (const f of this.figures) f?.update(dt, t);
     this.updateCamera(dt);
-    for (const f of this.figures) f?.updateTag();
+    this.layoutTags();
     if (this.popups) {
       this.popups = this.popups.filter((p) => {
         p.t += dt;
@@ -1498,6 +1528,7 @@ class Figure {
   }
   setName(name) {
     this.tag.textContent = name;
+    this.tagW = 0;
   }
 
   /** The dice block above the head: mode 'spin' | number | null. Spins smoothly; numbers only change on faces turned away. */
