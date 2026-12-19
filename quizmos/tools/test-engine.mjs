@@ -74,6 +74,8 @@ for (let g = 0; g < GAMES; g++) {
     for (const e of ctx.ev) stats.events[e.t] = (stats.events[e.t] || 0) + 1;
     for (const e of ctx.ev) if (e.t === 'say' && /Maut/.test(e.text)) stats.tolls = (stats.tolls || 0) + 1;
     for (const e of ctx.ev) if (e.t === 'say' && /Weiche schickt/.test(e.text)) stats.switched = (stats.switched || 0) + 1;
+    for (const e of ctx.ev) if (e.t === 'slot') stats[e.win ? 'gachaWins' : 'gachaBlanks'] = (stats[e.win ? 'gachaWins' : 'gachaBlanks'] || 0) + 1;
+    for (const e of ctx.ev) if (e.t === 'wheel') check(e.result >= 0 && e.result < e.segs.length, 'wheel result out of range', st);
     if (st.phase === 'results' && st.quiz?.mode === 'full') stats.quizzes++;
     for (const p of st.players) {
       check(p.coins >= 0 && p.coins <= 999, 'coins out of range', st);

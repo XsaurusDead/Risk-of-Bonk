@@ -1165,6 +1165,64 @@ def ship():
     export("ship")
 
 
+def gacha():
+    """The Glücksautomat: a chunky one-armed bandit, about 1.5 m tall. Materials "Lights" and "Screen" glow; the game
+    blinks "Lights" and spins the three "Reel" cylinders."""
+    reset()
+    body = mat("Body", (0.05, 0.55, 0.42), metal=0.25, rough=0.28)
+    body2 = mat("BodyDark", (0.03, 0.3, 0.25), metal=0.3, rough=0.35)
+    chrome = mat("Chrome", (0.85, 0.87, 0.9), metal=1.0, rough=0.18)
+    glass = mat("Glass", (0.7, 0.9, 1.0), rough=0.03, alpha=0.3)
+    gold = mat("Gold", (1.0, 0.78, 0.25), metal=1.0, rough=0.25)
+    red = mat("Lever", (0.95, 0.12, 0.1), rough=0.3)
+    lights = mat("Lights", (1.0, 0.85, 0.3), emit=(1.0, 0.8, 0.25), strength=6)
+    screen = mat("Screen", (0.3, 1.0, 0.8), emit=(0.3, 1.0, 0.8), strength=3)
+    reel = mat("Reel", (0.96, 0.96, 0.98), rough=0.4)
+    dark = mat("Slot", (0.04, 0.04, 0.06), rough=0.5)
+    # pedestal and body
+    rbox((0, 0, 0.08), (0.42, 0.36, 0.08), chrome, r=0.03)
+    rbox((0, 0, 0.42), (0.36, 0.3, 0.28), body2, r=0.05)
+    rbox((0, 0, 1.0), (0.42, 0.34, 0.34), body, r=0.07)
+    rbox((0, -0.12, 1.42), (0.44, 0.26, 0.09), body, r=0.05, rot=(-20, 0, 0))
+    # window with the three reels
+    rbox((0, -0.3, 1.02), (0.3, 0.06, 0.18), dark, r=0.02)
+    for k in range(3):
+        cyl((-0.18 + k * 0.18, -0.27, 1.02), 0.16, 0.14, reel, rot=(0, 90, 0), verts=32)
+        for z in (-0.11, 0.11):
+            ring((-0.18 + k * 0.18, -0.27, 1.02), 0.165, 0.01, dark, rot=(0, 90, 0), seg=32)
+    rbox((0, -0.355, 1.02), (0.31, 0.01, 0.19), glass, r=0.01)
+    rbox((0, -0.37, 1.02), (0.33, 0.012, 0.2), chrome, r=0.012)
+    rbox((0, -0.37, 1.02), (0.29, 0.02, 0.16), glass, r=0.01)
+    # payline marker
+    rbox((0, -0.375, 1.02), (0.3, 0.004, 0.006), red, r=0.002)
+    # screen above the window and the coin slot below
+    rbox((0, -0.36, 1.26), (0.26, 0.012, 0.05), screen, r=0.01)
+    rbox((0, -0.36, 0.78), (0.06, 0.012, 0.012), dark, r=0.004)
+    rbox((0, -0.36, 0.6), (0.2, 0.012, 0.05), dark, r=0.01)
+    rbox((0, -0.37, 0.6), (0.22, 0.012, 0.012), gold, r=0.004)
+    # crown of lights
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.3, minor_radius=0.05, major_segments=48, minor_segments=12, location=(0, -0.04, 1.56))
+    crown = bpy.context.active_object
+    crown.rotation_euler = (math.radians(70), 0, 0)
+    finish(crown, chrome)
+    for k in range(9):
+        a = math.pi * (0.1 + 0.8 * k / 8)
+        x, y = math.cos(a) * 0.3, -0.04 - math.sin(a) * 0.3 * math.cos(math.radians(70))
+        z = 1.56 + math.sin(a) * 0.3 * math.sin(math.radians(70))
+        blob((x, y - 0.03, z), (0.045,) * 3, lights, level=1)
+    blob((0, -0.1, 1.9), (0.1, 0.1, 0.12), lights)
+    cyl((0, -0.1, 1.76), 0.03, 0.14, chrome, verts=16)
+    # lever on the right
+    cyl((0.46, 0.0, 1.05), 0.05, 0.12, chrome, rot=(0, 90, 0), verts=24)
+    cyl((0.52, 0.0, 1.3), 0.022, 0.5, chrome, rot=(8, 0, 0), verts=16)
+    blob((0.52, -0.035, 1.56), (0.07,) * 3, red)
+    # side lights
+    for s_ in (-1, 1):
+        for z in (0.7, 0.95, 1.2):
+            blob((0.43 * s_, -0.12, z), (0.02, 0.04, 0.04), lights, level=1)
+    export("gacha")
+
+
 def avatar(name, build, look_z, dist):
     """A head-and-shoulders portrait with transparent background for the HUD (assets/ui/avatar_*.png)."""
     global PREVIEW
@@ -1226,6 +1284,7 @@ JOBS = {
     "switch": switch_post,
     "lift": lift,
     "ship": ship,
+    "gacha": gacha,
     "avatar_astronaut": lambda: avatar("astronaut", astronaut, 0.98, 1.55),
     "avatar_alien": lambda: avatar("alien", alien, 0.85, 1.6),
     "avatar_robot": lambda: avatar("robot", robot, 0.95, 1.4),

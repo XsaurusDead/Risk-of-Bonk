@@ -7,7 +7,7 @@
 
 import { getBoard, distance, SPACE_COUNTS, switchTarget } from './boards.js';
 import {
-  ITEMS, ITEM_IDS, START_COINS, PLANET_PRICE, QUIZ_QUESTIONS, QUIZ_TIME, DUEL_TIME, MAX_ITEMS, SPACES, BOT_LEVELS, coinText,
+  ITEMS, ITEM_IDS, START_COINS, PLANET_PRICE, QUIZ_QUESTIONS, QUIZ_TIME, DUEL_TIME, MAX_ITEMS, SPACES, BOT_LEVELS, GACHA, GACHA_COINS, coinText,
 } from './data.js';
 
 const GOLD = '#ffc838', RED = '#ff4d40', GREEN = '#59ff73', BLUE = '#66a6ff', PURPLE = '#bf66ff', WHITE = '#f2f2ff', CYAN = '#4de6ff';
@@ -478,7 +478,7 @@ function canUse(st, item) {
     case 'trap': {
       const s = P(st, me).space;
       const t = st.types[s];
-      return st.traps[s] != null || ['start', 'worm', 'shop'].includes(t) ? [false, 'Hier kann keine Falle hin.'] : [true, ''];
+      return st.traps[s] != null || ['start', 'worm', 'shop', 'gacha'].includes(t) ? [false, 'Hier kann keine Falle hin.'] : [true, ''];
     }
     case 'compass': {
       const b4 = spaceBeforeGolden(st);
@@ -734,6 +734,8 @@ function resolveSpace(st, ctx) {
       return doHole(st, ctx);
     case 'duel':
       return askDuel(st, ctx);
+    case 'gacha':
+      return offerGacha(st, ctx);
     case 'worm': {
       const partner = B(st).nodes[pl.space].partner;
       if (partner >= 0) {
@@ -747,13 +749,25 @@ function resolveSpace(st, ctx) {
   }
 }
 
+/** A spinning wheel in the UI: segs = [{ icon, label, good }], it stops on segs[result]. */
+function wheel(ctx, p, kind, segs, result) {
+  ctx.ev.push({ t: 'wheel', p, kind, segs, result });
+}
+
+const EVENT_SEGS = [
+  ['🚀', 'Boost', 1], ['🎁', 'Spendengala', 1], ['🛠️', 'Schrott', 1], ['🎟️', 'Lotterie', 1], ['🏹', 'Robin Hood', 0], ['🪐', 'Planet flieht', 0],
+  ['🔁', 'Anomalie', 0], ['☄️', 'Meteoriten', -1], ['⚡', 'Quiz-Blitz', 1], ['🌀', 'Wurmloch-Sturm', 0], ['📉', 'Preissturz', 1], ['📈', 'Inflation', -1],
+].map(([icon, label, good]) => ({ icon, label, good }));
+
 function doEvent(st, ctx) {
   const pl = P(st, st.active);
   const C = SPACES.event.color;
   sfx(ctx, 'event');
   const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 9, 10, 11];
   let wait = 3200;
-  switch (pick(pool, ctx.rnd)) {
+  const which = pick(pool, ctx.rnd);
+  wheel(ctx, pl.i, 'event', EVENT_SEGS, which);
+  switch (which) {
     case 0:
       pl.bonus += 3;
       say(ctx, 'Ereignis: Raketen-Boost', `${pl.name} bekommt +3 auf den nächsten Wurf.`, C);
@@ -834,6 +848,7 @@ function doLucky(st, ctx) {
   let k = Math.floor(ctx.rnd() * 5);
   const b4 = spaceBeforeGolden(st);
   if (k === 2 && (b4 < 0 || b4 === pl.space)) k = 0;
+  wheel(ctx, pl.i, 'lucky', [['🪙', '+10 Münzen'], ['💎', 'Seltener Gegenstand'], ['🌠', 'Zum Planeten'], ['🧲', 'Je 3 von allen'], ['🚀', 'Turbo +5']].map(([icon, label]) => ({ icon, label, good: 1 })), k);
   if (k === 0) {
     coins(st, ctx, pl.i, 10);
     say(ctx, '☄️ Kometen-Glück!', `${pl.name} fängt 10 Münzen aus dem Kometenschweif.`, C);
@@ -874,6 +889,8 @@ function doHole(st, ctx) {
     }
     r -= w;
   }
+  const HOLE_SEGS = [['💸', '−10 Münzen'], ['📦', 'Gegenstand weg'], ['⏸️', 'Aussetzen'], ['🎁', 'Je 3 an alle'], ['🔄', 'Münztausch'], ['🪐', 'Planet weg'], ['📈', 'Planet teurer']];
+  wheel(ctx, pl.i, 'hole', opts.map(([id]) => ({ icon: HOLE_SEGS[id][0], label: HOLE_SEGS[id][1], good: -1 })), opts.findIndex(([id]) => id === k));
   const T = '🕳️ Schwarzes Loch!';
   if (k === 0) say(ctx, T, `${pl.name} verliert ${coinText(-coins(st, ctx, pl.i, -10))} im Ereignishorizont.`, PURPLE);
   else if (k === 1) {
@@ -906,6 +923,68 @@ function doHole(st, ctx) {
     say(ctx, T, `Die Raumzeit verzerrt sich: Der goldene Planet kostet jetzt ${st.price}.`, PURPLE);
   }
   go(st, 'endTurn', 3400);
+}
+
+// ------------------------------------------------------------------ Glücksautomat
+
+function offerGacha(st, ctx) {
+  const pl = P(st, st.active);
+  sfx(ctx, 'event');
+  const choices = Object.entries(GACHA).map(([key, g]) => {
+    const odds = Object.fromEntries(g.outcomes);
+    const total = g.outcomes.reduce((s, o) => s + o[1], 0);
+    const detail = `${g.price} Münzen · Niete ${Math.round((odds.blank / total) * 100)} %${key === 'big' ? ' · Jackpot möglich' : ''}`;
+    return choice(`🎰 ${g.name}`, detail, key, pl.coins >= g.price, key === 'big' ? '#0d8f6a' : '#15a88a');
+  });
+  choices.push(choice('Weiterfliegen', '', '-', true, '#3a3f55'));
+  const def = choices.findIndex((c) => c.on && c.value !== '-');
+  ask(st, st.active, 'gacha', '🎰 Glücksautomat', `Du hast ${coinText(pl.coins)}. Einsatz wählen und am Hebel ziehen!`, choices, def < 0 ? choices.length - 1 : def);
+}
+
+function pullGacha(st, ctx, tier) {
+  const pl = P(st, st.active);
+  const g = GACHA[tier];
+  if (!g || pl.coins < g.price) return go(st, 'endTurn', 0);
+  coins(st, ctx, pl.i, -g.price);
+  sfx(ctx, 'coinloss');
+  let r = ctx.rnd() * g.outcomes.reduce((s, o) => s + o[1], 0);
+  let kind = 'blank';
+  for (const [k, w] of g.outcomes) {
+    if (r < w) {
+      kind = k;
+      break;
+    }
+    r -= w;
+  }
+  const item = kind === 'item' || kind === 'rare' ? randItem(ctx.rnd, kind === 'rare') : null;
+  // the three reels: the result on all three (a win) or two matching and one odd (a blank)
+  const icons = ITEM_IDS.map((id) => ITEMS[id].icon).concat(['🪙', '💰']);
+  const resultIcon = item ? ITEMS[item].icon : kind === 'jackpot' ? '💰' : kind === 'coins' ? '🪙' : null;
+  const odd = pick(icons.filter((x) => x !== resultIcon), ctx.rnd);
+  const near = pick(icons.filter((x) => x !== odd), ctx.rnd);
+  const reels = resultIcon ? [resultIcon, resultIcon, resultIcon] : [near, near, odd];
+  ctx.ev.push({ t: 'slot', p: pl.i, reels, win: !!resultIcon, tier });
+  const T = '🎰 Glücksautomat';
+  const C = SPACES.gacha.color;
+  if (kind === 'blank') {
+    say(ctx, T + ': Niete!', `${pl.name} geht leer aus.`, '#9aa0b8', 2200);
+    sfx(ctx, 'wrong');
+  } else if (kind === 'coins' || kind === 'jackpot') {
+    const win = GACHA_COINS[kind];
+    coins(st, ctx, pl.i, win);
+    say(ctx, kind === 'jackpot' ? '🎰 JACKPOT!' : T + ': Münzregen!', `${pl.name} gewinnt ${coinText(win)}!`, GOLD, kind === 'jackpot' ? 3200 : 2400);
+    sfx(ctx, kind === 'jackpot' ? 'fanfare' : 'coin');
+  } else if (pl.items.length >= MAX_ITEMS) {
+    coins(st, ctx, pl.i, 6);
+    say(ctx, T + ': Gewinn!', `${pl.name} hat keinen Platz für ${ITEMS[item].name} und bekommt 6 Münzen.`, GOLD, 2600);
+    sfx(ctx, 'coin');
+  } else {
+    pl.items.push(item);
+    pop(ctx, pl.i, ITEMS[item].name, GOLD);
+    say(ctx, `${T}: ${ITEMS[item].icon} ${ITEMS[item].name}!`, ITEMS[item].desc, C, 3000);
+    sfx(ctx, 'item');
+  }
+  go(st, 'endTurn', 2800);
 }
 
 function askDuel(st, ctx) {
@@ -1127,6 +1206,9 @@ export function choose(st, ctx, p, serial, idx) {
     case 'duel':
       startMiniQuiz(st, ctx, 'duel', [st.active, v]);
       break;
+    case 'gacha':
+      pullGacha(st, ctx, v);
+      break;
     default:
       go(st, 'endTurn', 0);
   }
@@ -1219,6 +1301,15 @@ export function botChoice(st, ctx) {
         const k = pr.choices.findIndex((c) => c.value === want && c.on);
         if (k >= 0 && me.coins - ITEMS[want].price >= reserve && !me.items.includes(want)) return k;
       }
+      return leave;
+    }
+    case 'gacha': {
+      const leave = pr.choices.length - 1;
+      const reserve = d < 15 ? st.price : 0;
+      const big = pr.choices.findIndex((c) => c.value === 'big' && c.on);
+      const small = pr.choices.findIndex((c) => c.value === 'small' && c.on);
+      if (big >= 0 && me.coins - GACHA.big.price >= reserve && ctx.rnd() < 0.65) return big;
+      if (small >= 0 && me.coins - GACHA.small.price >= reserve && ctx.rnd() < 0.75) return small;
       return leave;
     }
     case 'planet':

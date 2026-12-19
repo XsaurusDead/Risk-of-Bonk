@@ -6,7 +6,8 @@ import { Rooms, Net } from './net.js';
 import { getBoard, BOARD_COUNT } from './boards.js';
 import { ITEMS, CHARACTERS, SLOT_COLORS, BOT_LEVELS, coinText } from './data.js';
 import { rankOf, ranking } from './engine.js';
-import { sfx, getVolumes, setVolumes } from './audio.js';
+import { sfx, getVolumes, setVolumes, setMusic } from './audio.js';
+import { playWheel, playSlot } from './casino.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -57,6 +58,8 @@ const backTo = { rooms: 'title', rules: 'title', settings: 'title', lobby: 'room
 let returnTo = null; // rules/settings opened from the in-game menu
 function show(name) {
   screen = name;
+  if (['title', 'rooms', 'lobby', 'rules', 'settings'].includes(name) && !Session.game) setMusic('menu');
+  if (name === 'over') setMusic('finale');
   for (const el of $$('.screen')) el.classList.toggle('hidden', el.id !== 's-' + name);
   $('#hud').classList.toggle('hidden', !(Session.game && (name === 'game' || name === 'menu')));
   if (name === 'title') previewTitle();
@@ -390,6 +393,13 @@ async function playEffect(ev, s, hurry) {
     case 'switches':
       view.setSwitches(s.switches, true);
       break;
+    case 'wheel':
+      if (!hurry) await playWheel(ev, s);
+      break;
+    case 'slot':
+      view.spinGacha(s.players[ev.p]?.space, 2.6);
+      if (!hurry) await playSlot(ev, s);
+      break;
   }
 }
 
@@ -432,8 +442,10 @@ function applyState(s, tl) {
     else if (s.steps > 0 && (s.phase === 'move' || (s.phase === 'prompt' && s.prompt?.kind !== 'turn'))) f.setDice(s.steps);
     else f.setDice(null);
   });
-  // camera
+  // music: the world's track, the quiz track during quizzes, the fanfare at the end
   const quizPhase = ['quizintro', 'question', 'reveal', 'results'].includes(s.phase);
+  setMusic(s.phase === 'over' ? 'finale' : quizPhase ? 'quiz' : getBoard(s.board).theme);
+  // camera
   let cam = { mode: 'orbit' };
   if (quizPhase) cam = { mode: 'quiz' };
   else if (s.phase === 'over') cam = s.focus >= 0 ? { mode: 'focus', space: s.focus } : { mode: 'title' };

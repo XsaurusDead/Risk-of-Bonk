@@ -193,7 +193,14 @@ export function moonGround(x, z) {
   return h;
 }
 
-/** Mondbasis Selene: crater rim, a path down through the crater, an observatory spiral with a sky bridge. */
+/** Fix the space in the middle of a path to a type (shops, Glücksautomat). */
+const mid = (b, ids, type, at = 0.5) => b.fix(ids[Math.min(ids.length - 1, Math.floor(ids.length * at))], type);
+
+/**
+ * Mondbasis Selene – four districts around a crater:
+ * the crater floor (down and up again, with a climb out to the north), the observatory spiral with its sky bridge,
+ * the launch pad district in the east (Glücksautomat) and the rim road that ties it all together.
+ */
 function moon(b) {
   const CR = [2, 0, 2]; // crater centre
   const rim = b.loop([
@@ -203,9 +210,15 @@ function moon(b) {
   const start = b.nearest(rim, [20, 0, -8]);
   b.fix(start, 'start');
   b.fix(b.nearest(rim, [-21, 0, -8]), 'shop');
-  // down into the crater and up the other side
+  // down into the crater and up the other side …
   const g = (x, z) => moonGround(x, z) + 0.75;
-  b.path(b.nearest(rim, [22, 0, 0]), [[15.5, g(15.5, 0.5), 0.5], [9, g(9, 1.5), 1.5], [2, g(2, 3), 3], [-5, g(-5, 3.5), 3.5], [-11.5, g(-11.5, 4), 4]], b.nearest(rim, [-22, 0, 4]));
+  const crater = b.path(b.nearest(rim, [22, 0, 0]), [[15.5, g(15.5, 0.5), 0.5], [9, g(9, 1.5), 1.5], [2, g(2, 3), 3], [-5, g(-5, 3.5), 3.5], [-11.5, g(-11.5, 4), 4]], b.nearest(rim, [-22, 0, 4]));
+  // … or climb out early to the north rim
+  b.path(b.nearest(crater, [9, -3, 1.5]), [[11.5, g(11.5, 6.5), 6.5], [12.5, g(12.5, 12), 12]], b.nearest(rim, [9, 0, 17.5]), { zone: 1 });
+  // the launch pad district: a loop outside the rim in the east
+  const pad = b.path(b.nearest(rim, [12, 0, -15.5]), [[19, 0.9, -23], [27, 1.0, -17], [29, 0.9, -6], [27, 1.0, 6]], b.nearest(rim, [19, 0, 11]), { zone: 1 });
+  mid(b, pad, 'gacha', 0.5);
+  b.fix(b.nearest(rim, [-13, 0, -16.5]), 'gacha');
   // up the observatory tower and over the crater on a sky bridge
   const T = [-11, 0, -5];
   const spiral = [];
@@ -214,23 +227,25 @@ function moon(b) {
     spiral.push(onCircle(T[0], T[2], 5.6, a, 2.2 + k * 0.7));
   }
   const obs = b.path(b.nearest(rim, [0, 0, -18.5]), [[-3.5, 1.0, -14], ...spiral, [-1, 9.4, 3], [0, 8.6, 11], [-3, 4.5, 15]], b.nearest(rim, [-4, 0, 18.5]), { zone: 1 });
-  // the observatory platform at the top of the spiral has its own station
   b.fix(obs[obs.findIndex((i) => b.nodes[i].pos[1] > 8.2)], 'shop');
   b.assignTypes(7101, start);
   return {
     start,
     theme: 'moon',
     name: 'Mondbasis Selene',
-    desc: 'Rund um einen Krater: hinab durch den Kratergrund oder hinauf aufs Observatorium und über die Himmelsbrücke.',
+    desc: 'Rund um einen Krater: hinab durch den Kratergrund, hinauf aufs Observatorium und über die Himmelsbrücke, oder außen herum durch das Startrampen-Viertel mit dem Glücksautomaten.',
     event: 'Mondbeben',
     eventDesc: 'Alle 4 Runden bebt der Mond: Der goldene Planet springt und einige Felder verändern sich.',
     every: 4,
     accent: '#8cbfff',
-    anchors: { crater: CR, tower: T },
+    anchors: { crater: CR, tower: T, pad: [24, 0, -7] },
   };
 }
 
-/** Asteroidengürtel Ceres: a figure eight that crosses over itself, a high comet arc and a debris field below. */
+/**
+ * Asteroidengürtel Ceres – a figure eight that crosses over itself, with a high comet arc (toll), a rock tunnel
+ * through the east lobe (toll), the mining outpost in the west (Glücksautomat, shop) and the debris field behind a switch.
+ */
 function asteroids(b) {
   const f = (t) => {
     const a = t * Math.PI * 2;
@@ -244,70 +259,90 @@ function asteroids(b) {
   // Kometenbogen: a toll shortcut high over the north
   const comet = b.path(at(0.12), [[13, 9.5, 21], [0, 13.5, 23.5], [-13, 8.5, 21]], at(0.62), { zone: 1 });
   b.nodes[comet[0]].toll = 5;
-  // Trümmerfeld: a detour deep below the south side, behind a switch
+  // Felsentunnel: a paid shortcut through the inside of the east lobe
+  const tunnel = b.path(at(0.3), [[20, -3.5, -5], [14, -4.5, -5.5]], at(0.47), { zone: 1, lead: 3.8 });
+  b.nodes[tunnel[0]].toll = 4;
+  // Bergbau-Außenposten: a detour far out in the west, with its own station and the Glücksautomat
+  const mine = b.path(at(0.7), [[-33, -0.5, 11], [-39, 1.0, 3], [-37, 2.5, -6]], at(0.78), { zone: 1 });
+  mid(b, mine, 'gacha', 0.3);
+  mid(b, mine, 'shop', 0.75);
+  b.fix(at(0.92), 'gacha');
+  // Trümmerfeld: deep below the south side, behind a switch
   const debris = at(0.8);
   b.path(debris, [[-23, -4.5, -17], [-14, -8.5, -21], [-5, -6.5, -19], [1, -2.5, -15]], at(0.97), { zone: 1 });
   b.nodes[debris].switch = true;
-  b.worm(at(0.35), at(0.87));
-  b.worm(at(0.45), at(0.06));
+  b.worm(at(0.37), at(0.87));
+  b.worm(at(0.52), at(0.06));
   b.assignTypes(7102, start);
   return {
     start,
     theme: 'asteroids',
     name: 'Asteroidengürtel Ceres',
-    desc: 'Eine Acht aus Felsbrocken, die sich selbst überkreuzt – mit Kometenbogen gegen Maut und einer Weiche ins Trümmerfeld.',
+    desc: 'Eine Acht aus Felsbrocken, die sich selbst überkreuzt – mit Kometenbogen und Felsentunnel gegen Maut, dem Bergbau-Außenposten samt Glücksautomat und einer Weiche ins Trümmerfeld.',
     event: 'Meteoritenschauer',
     eventDesc: 'Alle 3 Runden schlagen Meteoriten ein und verwandeln blaue Felder in rote.',
     every: 3,
     accent: '#ffa04d',
-    anchors: {},
+    anchors: { mine: [-34, 0, 2] },
   };
 }
 
-/** Ereignishorizont: a ring around a funnel; spiral down into the depths, ride the lift back up, or pay for the bridge. */
+/**
+ * Ereignishorizont – a ring around a funnel: a switch pulls you down the spiral, the dive is a steeper way down of
+ * your own choosing, the gravity lift brings you back up, the bridge across the top costs coins, and the orbital
+ * station outside the ring holds the Glücksautomat.
+ */
 function blackhole(b) {
   const R = 24;
   const outer = b.loop(Array.from({ length: 12 }, (_, k) => onCircle(0, 0, R, k * 30, 0.6 * Math.sin(k * 1.7))));
   const INNER_Y = -10;
   const inner = b.loop(Array.from({ length: 8 }, (_, k) => onCircle(0, 0, 10, k * 45, INNER_Y + 0.4 * Math.sin(k * 2))), { zone: 1 });
-  const start = b.nearest(outer, onCircle(0, 0, R, 270, 0));
+  const O = (a) => b.nearest(outer, onCircle(0, 0, R, a, 0));
+  const I = (a) => b.nearest(inner, onCircle(0, 0, 10, a, INNER_Y));
+  const start = O(270);
   b.fix(start, 'start');
-  b.fix(b.nearest(outer, onCircle(0, 0, R, 100, 0)), 'shop');
+  b.fix(O(100), 'shop');
   // the spiral down ("Sog"), entered through a switch
   const way = [];
-  for (let k = 1; k <= 8; k++) {
-    const a = 20 + k * 47;
-    way.push(onCircle(0, 0, 22 - k * 0.95, a, -0.6 - k * 0.95));
-  }
-  const entry = b.nearest(outer, onCircle(0, 0, R, 20, 0));
-  b.path(entry, way, b.nearest(inner, onCircle(0, 0, 10, 62, INNER_Y)), { zone: 1 });
+  for (let k = 1; k <= 8; k++) way.push(onCircle(0, 0, 22 - k * 0.95, 20 + k * 47, -0.6 - k * 0.95));
+  const entry = O(20);
+  b.path(entry, way, I(62), { zone: 1 });
   b.nodes[entry].switch = true;
+  // the dive: a steep ramp down to the inner ring, chosen freely
+  // (it swings out first and passes underneath the spiral)
+  b.path(O(200), [onCircle(0, 0, 28, 218, -3.2), onCircle(0, 0, 23, 238, -7.2), onCircle(0, 0, 16.5, 256, -9.2)], I(282), { zone: 1 });
   // the gravity lift: a shaft straight up beside the hole, then out over the spiral back to the ring
-  const liftFrom = b.nearest(inner, onCircle(0, 0, 10, 250, INNER_Y));
   b.path(
-    liftFrom,
+    I(250),
     [onCircle(0, 0, 6.2, 262, -7.2), onCircle(0, 0, 6.2, 262, -3.4), onCircle(0, 0, 6.2, 262, 0.4), onCircle(0, 0, 9.5, 260, 2.8), onCircle(0, 0, 15, 258, 2.6), onCircle(0, 0, 19.5, 256, 1.4)],
-    b.nearest(outer, onCircle(0, 0, R, 256, 0)),
+    O(256),
     { zone: 0 },
   );
   // the event horizon bridge across the top: a shortcut that costs coins
-  const bridge = b.path(b.nearest(outer, onCircle(0, 0, R, 150, 0)), [[-12, 3.2, 6], [0, 4.2, 0], [12, 3.2, -6]], b.nearest(outer, onCircle(0, 0, R, 330, 0)), { zone: 1 });
+  const bridge = b.path(O(150), [[-12, 3.2, 6], [0, 4.2, 0], [12, 3.2, -6]], O(330), { zone: 1 });
   b.nodes[bridge[0]].toll = 7;
+  // the orbital station: a detour outside the ring with the Glücksautomat
+  const station = b.path(O(50), [onCircle(0, 0, 30.5, 62, 1.2), onCircle(0, 0, 32, 85, 1.6), onCircle(0, 0, 30.5, 108, 1.2)], O(130), { zone: 1 });
+  mid(b, station, 'gacha', 0.5);
+  b.fix(O(320), 'gacha');
   b.assignTypes(7103, start);
   return {
     start,
     theme: 'blackhole',
     name: 'Ereignishorizont',
-    desc: 'Ein Trichter um ein Schwarzes Loch: Die Weiche zieht dich in die Tiefe, der Gravitationslift bringt dich zurück – oder du zahlst für die Brücke.',
+    desc: 'Ein Trichter um ein Schwarzes Loch: Die Weiche zieht dich in die Tiefe, der Sturzflug ist der schnelle Weg hinab, der Gravitationslift bringt dich zurück. Oben die Mautbrücke, außen die Orbitalstation mit dem Glücksautomaten.',
     event: 'Raum-Zeit-Riss',
     eventDesc: 'Alle 3 Runden reißt die Raumzeit: Der Führende und der Letzte tauschen die Plätze.',
     every: 3,
     accent: '#bf59ff',
-    anchors: { holeY: -19, innerY: INNER_Y, lift: [...onCircle(0, 0, 6.2, 262, 0), -10.2, 0.8] },
+    anchors: { holeY: -19, innerY: INNER_Y, lift: [...onCircle(0, 0, 6.2, 262, 0), -10.2, 0.8], station: [...onCircle(0, 0, 36, 85, 1.5)] },
   };
 }
 
-/** Sonnenschmiede Helios: a lower and an upper deck around a sun, ramps up and slides down. */
+/**
+ * Sonnenschmiede Helios – a lower and an upper deck around a sun: ramps up (one with a toll, one behind a switch),
+ * slides down, the corona bridge right over the sun (toll) and the cooling basin outside with the Glücksautomat.
+ */
 function sun(b) {
   const lower = b.loop(Array.from({ length: 14 }, (_, k) => {
     const a = deg(k * (360 / 14));
@@ -333,17 +368,25 @@ function sun(b) {
   // slides down
   sunny(b.path(U(130), [[-10.6, 5.6, 13.2], [-12.6, 2.8, 15.8]], L(120), { zone: 1 }));
   sunny(b.path(U(310), [[10.6, 5.6, -13.2], [12.6, 2.8, -15.8]], L(300), { zone: 1 }));
+  // the corona bridge: straight over the sun, hot and expensive
+  const corona = b.path(U(180), [[-7, 12.6, 0], [0, 14, 0], [7, 12.6, 0]], U(0), { zone: 1 });
+  b.nodes[corona[0]].toll = 6;
+  sunny(corona);
+  // the cooling basin: a calm detour outside the north side with the Glücksautomat
+  const basin = b.path(L(60), [[20, 0.4, 27], [6, 0.3, 30.5], [-9, 0.4, 29.5]], L(110), { zone: 1 });
+  mid(b, basin, 'gacha', 0.5);
+  b.fix(L(335), 'gacha');
   b.assignTypes(7104, start);
   return {
     start,
     theme: 'sun',
     name: 'Sonnenschmiede Helios',
-    desc: 'Zwei Decks um eine kleine Sonne: Rampen führen hinauf aufs heiße Oberdeck, Rutschen wieder hinab. Das Schmiedetor kostet Maut.',
+    desc: 'Zwei Decks um eine kleine Sonne: Rampen hinauf, Rutschen hinab, die Koronabrücke direkt über der Sonne – und draußen das Kühlbecken mit dem Glücksautomaten.',
     event: 'Sonneneruption',
-    eventDesc: 'Alle 4 Runden bricht die Sonne aus: Wer auf dem Oberdeck, einer Rampe oder Rutsche steht, verliert 5 Münzen.',
+    eventDesc: 'Alle 4 Runden bricht die Sonne aus: Wer auf dem Oberdeck, einer Rampe, Rutsche oder Brücke steht, verliert 5 Münzen.',
     every: 4,
     accent: '#ff8c26',
-    anchors: { sunY: 4.2, upperY: UP },
+    anchors: { sunY: 4.2, upperY: UP, basin: [5, 0, 24] },
   };
 }
 

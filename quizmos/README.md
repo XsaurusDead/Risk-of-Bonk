@@ -52,9 +52,13 @@ Passwort geht nur als gesalzener SHA-256-Hash über das Netz.
 | 🟠 Frachtkiste | ein zufälliger Gegenstand |
 | 🟡 Komet | Glücks-Roulette |
 | 🟣 Schwarzes Loch | Pech-Roulette (das Plasma-Schild schützt) |
+| 🟢🎰 Glücksautomat | Einsatz zahlen (4 oder 10 Münzen) und am Hebel ziehen: Gegenstand, seltener Gegenstand, Münzregen, Jackpot (30 Münzen) – oder Niete |
 | 🩷 Quiz-Duell | eine Frage gegen einen Gegner deiner Wahl, wer schneller richtig liegt, kassiert bis zu 5 Münzen |
 | 🩵 Raumstation | Shop im Vorbeiflug, zählt nicht als Schritt |
 | 🟪 Wurmloch | Teleport zum Partner-Wurmloch |
+
+Komet, Schwarzes Loch und Ereignis drehen ein **Glücksrad**, der Glücksautomat lässt drei Walzen laufen; der Host
+hat das Ergebnis schon gewürfelt, die Animation zeigt es nur dramatisch.
 
 **Gegenstände (max. 3):** Doppel-Rakete, Hyperantrieb, Navi-Würfel, Traktorstrahl, Gravitations-Kralle, Warp-Tausch,
 Plasma-Schild, Meteor-Falle, Sternen-Kompass sowie die Quiz-Joker 50:50-Chip und Genie-Serum.
@@ -70,10 +74,12 @@ die auf seinem Gerät in früheren Partien noch nicht dran waren.
 
 | Brett | Besonderheit | Brett-Ereignis |
 |---|---|---|
-| Mondbasis Selene | Kraterrand, Weg hinab durch den Krater, Spirale um das Observatorium und Himmelsbrücke zurück | Mondbeben (der Planet springt, Felder verwandeln sich) |
-| Asteroidengürtel Ceres | Acht, die sich selbst überkreuzt, Kometenbogen gegen Maut, Weiche ins Trümmerfeld, zwei Wurmloch-Paare | Meteoritenschauer (5 blaue Felder werden rot) |
-| Ereignishorizont | Ring um einen Gravitationstrichter, Weiche in die Spirale nach unten, Gravitationslift zurück, Mautbrücke | Raum-Zeit-Riss (Erster und Letzter tauschen die Plätze) |
-| Sonnenschmiede Helios | Unter- und Oberdeck um eine Sonne, Rampen (eine mit Maut, eine hinter einer Weiche) und Rutschen | Sonneneruption (−5 Münzen auf Oberdeck, Rampen und Rutschen) |
+| Mondbasis Selene | vier Viertel um den Krater: Kraterboden (mit Aufstieg nach Norden), Observatoriums-Spirale mit Himmelsbrücke, Startrampen-Viertel mit Glücksautomat, Kraterrand | Mondbeben (der Planet springt, Felder verwandeln sich) |
+| Asteroidengürtel Ceres | Acht, die sich selbst überkreuzt, Kometenbogen und Felsentunnel gegen Maut, Bergbau-Außenposten (Station, Glücksautomat), Weiche ins Trümmerfeld, zwei Wurmloch-Paare | Meteoritenschauer (5 blaue Felder werden rot) |
+| Ereignishorizont | Ring um einen Gravitationstrichter, Weiche in die Spirale, frei wählbarer Sturzflug, Gravitationslift zurück, Mautbrücke, Orbitalstation mit Glücksautomat | Raum-Zeit-Riss (Erster und Letzter tauschen die Plätze) |
+| Sonnenschmiede Helios | Unter- und Oberdeck um eine Sonne, Rampen (Maut / Weiche), Rutschen, Koronabrücke über die Sonne (Maut), Kühlbecken mit Glücksautomat | Sonneneruption (−5 Münzen auf Oberdeck, Rampen, Rutschen und Brücke) |
+
+Jedes Brett hat 4 bis 6 Abzweigungen und zwei Glücksautomaten (einen auf dem Hauptweg, einen im Nebenviertel).
 
 **Maut:** Das erste Feld mancher Abkürzungen kostet Münzen (Tor mit Preisschild). **Weichen:** Sie fragen nicht,
 sondern schicken alle in die gleiche Richtung (der Pfeil zeigt wohin) und schalten ab Runde 2 jede Runde um.
@@ -91,9 +97,12 @@ F = 50:50, G = Genie-Serum, M = Karte, Esc = Menü.
 | Spielfiguren (Astronautin, Alien, Roboter, Sternenqualle) und ihre Porträts (`assets/ui`), Felder, Observatorium, Mauttor, Weichensignal, Gravitationslift, Raumschiff (kreist in sechs Farben um jedes Brett), Raumstation, Rakete, Kuppel, Satellitenschüssel, Felsbrocken, Frachtkiste, Mondinsel | in Blender gebaut: `tools/blender/build_assets.py`, mit `tools/pack-models.sh` (gltfpack/meshopt) komprimiert | CC0 |
 | Nebel-Himmel (2×) und Planetenoberflächen (4×) | in Blender (Cycles) gerendert, ebenfalls `build_assets.py` | CC0 |
 | Münze, Startflagge | Kenney *Starter Kit 3D Platformer* (`assets/models/kenney`) | CC0 |
-| Straßen, Symbole, Würfel, Sterne, Sonne, Gravitationstrichter, Akkretionsscheibe, goldener Planet | prozedural in `js/scene.js` (Geometrie, Canvas, Shader) | – |
+| Glücksautomat (Modell) | Blender, `build_assets.py` | CC0 |
+| Mondboden, Straßenplatten, Deckplatten, Felsen (Albedo/Normal/Roughness) und die vier Planeten | numpy-generiert: `tools/textures/build_textures.py` | CC0 |
+| Straßen, Symbole, Würfel, Sterne, Sonne, Gravitationstrichter, Akkretionsscheibe, goldener Planet, Glücksrad und Walzen | prozedural in `js/scene.js` / `js/casino.js` (Geometrie, Canvas, Shader) | – |
 | Soundeffekte (Würfel, Münzen, Jingles, Fanfare …) | „400 Sounds Pack“ aus diesem Repo (`../assets/music/Sound effects`), nach MP3 umgewandelt | wie das Paket |
-| Tick, Whoosh und Musik | synthetisiert mit `../quizmos-unreal/Tools/make_sounds.py` | CC0 |
+| Tick und Whoosh | synthetisiert mit `../quizmos-unreal/Tools/make_sounds.py` | CC0 |
+| Musik: Hauptmenü, ein Stück pro Welt (Mond ruhig, Asteroiden treibend, Schwarzes Loch düster, Sonne heiß), Quiz, Finale | komponiert und gerendert mit `tools/music/compose.py` (numpy-Synthesizer, nahtlose Loops, Überblendung im Spiel) | CC0 |
 | Schriften Fredoka und Nunito | Google Fonts, lokal in `assets/fonts` | SIL OFL 1.1 |
 
 Modelle neu bauen (Blender 4.2+ oder das Python-Modul `bpy`):
@@ -107,6 +116,11 @@ sh quizmos/tools/pack-models.sh                           # danach komprimieren 
 
 Materialien mit dem Namen `Accent` bzw. `AccentGlow` färbt das Spiel in der jeweiligen Spielerfarbe ein.
 
+```bash
+python3 quizmos/tools/textures/build_textures.py       # Texturen neu erzeugen
+python3 quizmos/tools/music/compose.py                 # Musik neu rendern (braucht ffmpeg)
+```
+
 ## Code
 
 | Datei | Inhalt |
@@ -119,6 +133,7 @@ Materialien mit dem Namen `Accent` bzw. `AccentGlow` färbt das Spiel in der jew
 | `js/scene.js` | 3D-Szene: Bretter, Deko, Figuren, Kamera (Übersicht, Verfolger, Ego), Effekte |
 | `js/main.js` | Bildschirme, HUD, Quiz-Overlay, Ereignis-Warteschlange |
 | `js/audio.js` | Soundeffekte und Musik |
+| `js/casino.js` | Glücksrad- und Walzen-Animationen |
 | `js/quizgen.js` | erzeugte Quiz-Kategorien (fester Seed, damit alle Mitspieler dieselben Fragen haben) |
 | `tools/test-engine.mjs` | spielt hunderte Bot-Partien auf allen Brettern und prüft die Regeln (läuft beim Deploy) |
 | `tools/check-boards.mjs` | prüft die Bretter: Abstände, Überschneidungen, Zusammenhang |

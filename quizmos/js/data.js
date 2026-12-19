@@ -29,6 +29,7 @@ export const SPACES = {
   duel: { name: 'Quiz-Duell', symbol: 'VS', color: '#f240d9', counts: true },
   shop: { name: 'Raumstation', symbol: 'SHOP', color: '#33e6f2', counts: false },
   worm: { name: 'Wurmloch', symbol: '', color: '#8040ff', counts: true },
+  gacha: { name: 'Glücksautomat', symbol: '', color: '#1fe0a8', counts: true },
   start: { name: 'Startrampe', symbol: 'START', color: '#7d86a8', counts: true },
 };
 
@@ -47,6 +48,14 @@ export const ITEMS = {
   compass: { name: 'Sternen-Kompass', icon: '🧭', desc: 'Teleportiert dich direkt vor den goldenen Planeten.', price: 18, weight: 3, use: 'board' },
 };
 export const ITEM_IDS = Object.keys(ITEMS);
+
+// The Glücksautomat (gacha space): pay, pull the lever, win an item, coins – or a blank.
+// outcomes: { kind: 'blank' | 'item' | 'rare' | 'coins' | 'jackpot', w: weight }
+export const GACHA = {
+  small: { price: 4, name: 'Kleiner Einsatz', outcomes: [['blank', 34], ['item', 48], ['coins', 12], ['rare', 6]] },
+  big: { price: 10, name: 'Großer Einsatz', outcomes: [['blank', 18], ['item', 32], ['rare', 32], ['coins', 8], ['jackpot', 10]] },
+};
+export const GACHA_COINS = { coins: 8, jackpot: 30 };
 
 export const BOT_LEVELS = [
   { name: 'Leicht', skill: 0.45 },

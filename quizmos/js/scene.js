@@ -185,7 +185,7 @@ export class SpaceView {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
     const tl = new THREE.TextureLoader();
-    const models = ['astronaut', 'alien', 'robot', 'jelly', 'station', 'rocket', 'dome', 'satellite', 'rocks', 'crate', 'moon_island', 'tile', 'tower', 'gate', 'switch', 'lift', 'ship'];
+    const models = ['astronaut', 'alien', 'robot', 'jelly', 'station', 'rocket', 'dome', 'satellite', 'rocks', 'crate', 'moon_island', 'tile', 'tower', 'gate', 'switch', 'lift', 'ship', 'gacha'];
     const jobs = [
       ...models.map((m) => loadModel(loader, `assets/models/${m}.glb`).then((g) => (this.models[m] = g.scene))),
       // optional extras (Kenney CC0): the game runs without them (the solo preview build ships without)
@@ -203,15 +203,52 @@ export class SpaceView {
         }),
       ),
     ];
+    // procedural PBR textures (tools/textures/build_textures.py)
+    const PBR = ['moon_albedo', 'moon_normal', 'moon_rough', 'road_albedo', 'road_normal', 'road_rough', 'deck_albedo', 'deck_normal', 'rock_albedo', 'rock_normal'];
+    jobs.push(
+      ...PBR.map((t) =>
+        tl.loadAsync(`assets/tex/${t}.jpg`).then((x) => {
+          if (t.endsWith('albedo')) x.colorSpace = THREE.SRGBColorSpace;
+          x.wrapS = x.wrapT = THREE.RepeatWrapping;
+          x.anisotropy = 8;
+          this.tex[t] = x;
+        }, () => null),
+      ),
+    );
     let done = 0;
     await Promise.all(jobs.map((j) => j.then(() => onProgress?.(++done / jobs.length))));
     this.models.moon_island.traverse((o) => {
-      if (o.isMesh && o.material.name === 'MoonTop') {
-        o.material.vertexColors = true;
-        o.material.color.setScalar(0.2);
-        o.material.roughness = 1;
+      if (!o.isMesh) return;
+      planarUV(o.geometry, 1 / 72);
+      if (o.material.name === 'MoonTop') {
+        const m = o.material;
+        m.vertexColors = true;
+        m.color.setScalar(0.42);
+        m.roughness = 1;
+        if (this.tex.moon_albedo) {
+          m.map = this.tex.moon_albedo;
+          m.normalMap = this.tex.moon_normal;
+          m.normalScale = new THREE.Vector2(1.4, 1.4);
+          m.roughnessMap = this.tex.moon_rough;
+          m.color.setScalar(0.5);
+        }
+      } else if (this.tex.rock_albedo) {
+        o.material.map = this.tex.rock_albedo;
+        o.material.normalMap = this.tex.rock_normal;
+        o.material.color.setScalar(0.55);
+        o.material.needsUpdate = true;
       }
     });
+    // the asteroids get the rock texture through a box projection
+    for (const r of this.models.rocks.children) {
+      if (!r.isMesh || !this.tex.rock_albedo) continue;
+      boxUV(r.geometry, 0.35);
+      r.material = r.material.clone();
+      r.material.map = this.tex.rock_albedo;
+      r.material.normalMap = this.tex.rock_normal;
+      r.material.normalScale = new THREE.Vector2(0.8, 0.8);
+      r.material.color.setScalar(0.8);
+    }
     for (const o of Object.values(this.models)) {
       o.traverse((m) => {
         if (!m.isMesh) return;
@@ -238,7 +275,12 @@ export class SpaceView {
     return this.mat('disc:' + type, () => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: type === 'start' ? 0.12 : 0.35, roughness: 0.35, metalness: 0.15 }));
   }
   rimMat(type) {
-    return this.mat('rim:' + type, () => new THREE.MeshBasicMaterial({ color: hdr(SPACES[type].color, type === 'hole' ? 3.5 : type === 'start' ? 1.4 : 2.2) }));
+    return this.mat('rim:' + type, () => {
+      const m = new THREE.MeshBasicMaterial({ color: hdr(SPACES[type].color, type === 'hole' ? 3.5 : type === 'start' ? 1.4 : 2.2) });
+      m.userData.base = m.color.clone();
+      m.userData.phase = Math.random() * 6;
+      return m;
+    });
   }
   glowMat(hex, k = 2.5) {
     return this.mat('glow:' + hex + k, () => new THREE.MeshBasicMaterial({ color: hdr(hex, k) }));
@@ -281,9 +323,9 @@ export class SpaceView {
     this.radius = b.radius;
     // the sun board is bright on its own: higher bloom threshold and a bit less exposure keep the figures readable
     const hot = theme === 'sun';
-    this.bloom.threshold = hot ? 0.97 : 0.82;
-    this.bloom.strength = hot ? 0.6 : 0.85;
-    this.renderer.toneMappingExposure = hot ? 0.92 : 1.05;
+    this.bloom.threshold = hot ? 0.97 : 0.9;
+    this.bloom.strength = hot ? 0.5 : 0.6;
+    this.renderer.toneMappingExposure = hot ? 0.92 : 1.0;
     this.sun.target.position.copy(this.center);
     this.sun.position.copy(this.center).add(new THREE.Vector3(28, 46, 18));
 
@@ -437,7 +479,98 @@ export class SpaceView {
     }
     const float = new THREE.Group();
     float.position.y = 0.95;
+    // the symbol breathes a little on every space
+    const sym = icon.children[0];
+    if (sym) {
+      const ph = Math.random() * 6;
+      this.updaters.push((t) => {
+        if (!sym.parent) return false;
+        const k = 1 + Math.sin(t * 1.6 + ph) * 0.04;
+        sym.scale.set(k, k, k);
+        return true;
+      });
+    }
     switch (type) {
+      case 'blue': {
+        // a thin orbit ring with two sparks circling the space
+        const orbit = new THREE.Group();
+        orbit.position.y = DISC_TOP + 0.35;
+        orbit.rotation.x = 0.35;
+        const ring = new THREE.Mesh(this.geo('blueOrbit', () => new THREE.TorusGeometry(0.62, 0.012, 6, 48)), this.glowMat('#7fb0ff', 1.6));
+        ring.rotation.x = Math.PI / 2;
+        orbit.add(ring);
+        for (const a of [0, Math.PI]) {
+          const spark = new THREE.Mesh(this.geo('spark', () => new THREE.SphereGeometry(0.05, 8, 6)), this.glowMat('#cfe2ff', 3));
+          spark.position.set(Math.cos(a) * 0.62, 0, Math.sin(a) * 0.62);
+          orbit.add(spark);
+        }
+        icon.add(this.spin(orbit, [0, 1.1 + Math.random() * 0.4, 0]));
+        float.position.y = -10;
+        break;
+      }
+      case 'red': {
+        // embers rising from a cracked, glowing core
+        const core = new THREE.Mesh(this.geo('emberCore', () => new THREE.SphereGeometry(0.26, 16, 10)), this.glowMat('#ff5a2a', 2.6));
+        core.scale.set(1, 0.4, 1);
+        core.position.y = DISC_TOP + 0.08;
+        icon.add(core);
+        const embers = [];
+        for (let k = 0; k < 4; k++) {
+          const e = new THREE.Mesh(this.geo('ember', () => new THREE.SphereGeometry(0.045, 6, 5)), this.glowMat('#ffb347', 3.2));
+          icon.add(e);
+          embers.push({ e, ph: Math.random() * 6, r: 0.15 + Math.random() * 0.3, sp: 0.7 + Math.random() * 0.6 });
+        }
+        this.updaters.push((t) => {
+          if (!core.parent) return false;
+          core.scale.set(1 + Math.sin(t * 5) * 0.08, 0.4, 1 + Math.cos(t * 4) * 0.08);
+          for (const m of embers) {
+            const k = ((t * m.sp + m.ph) % 2) / 2;
+            m.e.position.set(Math.cos(m.ph + t) * m.r, DISC_TOP + 0.1 + k * 1.1, Math.sin(m.ph + t) * m.r);
+            m.e.scale.setScalar(1 - k);
+          }
+          return true;
+        });
+        float.position.y = -10;
+        break;
+      }
+      case 'gacha': {
+        const g = this.model('gacha', 0.78);
+        g.rotation.y = o.yaw + Math.PI;
+        g.position.y = DISC_TOP - 0.02;
+        const reels = [];
+        let lights = null;
+        g.traverse((m) => {
+          if (!m.isMesh) return;
+          if (m.material.name === 'Reel') reels.push(m);
+          if (m.material.name === 'Lights') {
+            if (!lights) lights = m.material = m.material.clone();
+            else m.material = lights;
+          }
+        });
+        icon.add(g);
+        g.traverse((m) => {
+          if (m.isMesh && m.material.name === 'Screen') m.material.emissiveIntensity = 1.2;
+        });
+        const lamp = new THREE.PointLight('#5dffd0', 1.2, 4, 2);
+        lamp.position.y = 1.4;
+        icon.add(lamp);
+        o.gacha = { reels, lights, spin: 0, ph: Math.random() * 6 };
+        this.updaters.push((t, dt) => {
+          if (!g.parent) return false;
+          const G = o.gacha;
+          if (G.spin > 0) {
+            G.spin = Math.max(0, G.spin - dt);
+            reels.forEach((r, k) => (r.rotation.x += dt * (14 + k * 3) * Math.min(1, G.spin / 0.6)));
+            if (lights) lights.emissiveIntensity = 1.5 + Math.sin(t * 30) * 1.5;
+          } else {
+            reels.forEach((r, k) => (r.rotation.x += dt * 0.25 * (k + 1)));
+            if (lights) lights.emissiveIntensity = 1.1 + Math.sin(t * 6 + G.ph) * 0.8;
+          }
+          return true;
+        });
+        float.position.y = -10;
+        break;
+      }
       case 'item': {
         const c = this.model('crate', 0.55);
         float.add(c);
@@ -501,10 +634,18 @@ export class SpaceView {
         break;
       }
       case 'start': {
-        if (!this.models.flag) break;
-        const flag = this.model('flag', 1.6);
-        flag.position.set(0.55, DISC_TOP, 0);
-        icon.add(flag);
+        // a rotating beacon
+        const beam = new THREE.Mesh(this.geo('beacon', () => new THREE.ConeGeometry(0.5, 2.2, 16, 1, true)), this.mat('beaconMat', () => new THREE.MeshBasicMaterial({ color: hdr('#9fb4ff', 1.2), transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })));
+        beam.position.y = DISC_TOP + 1.1;
+        beam.rotation.z = 0.5;
+        const pivot = new THREE.Group();
+        pivot.add(beam);
+        icon.add(this.spin(pivot, [0, 1.6, 0]));
+        if (this.models.flag) {
+          const flag = this.model('flag', 1.6);
+          flag.position.set(0.55, DISC_TOP, 0);
+          icon.add(flag);
+        }
         float.position.y = -10;
         break;
       }
@@ -512,6 +653,12 @@ export class SpaceView {
         float.position.y = -10;
     }
     if (float.children.length) icon.add(float);
+  }
+
+  /** The slot machine on `space` spins its reels and flashes (played with the 'slot' event). */
+  spinGacha(space, seconds = 2.4) {
+    const o = this.spaceObjs?.[space];
+    if (o?.gacha) o.gacha.spin = seconds;
   }
 
   setTraps(traps) {
@@ -549,7 +696,7 @@ export class SpaceView {
       blackhole: { road: '#4a3f6e', tone: 0.7 },
       sun: { road: '#6e5248', tone: 0.75 },
     }[b.theme] || { road: '#666', tone: 0.8 };
-    const W = 0.56, TOP = 0.045, TH = 0.18, CW = 0.09, CH = 0.07;
+    const W = 0.56, TOP = 0.045, TH = 0.18, CW = 0.09, CH = 0.045, TRIM = 0.84;
     const road = [[-W, TOP, 0], [W, TOP, 1], [W, TOP - TH, 1], [-W, TOP - TH, 0]];
     const curbs = [-1, 1].map((s) => [[s * (W - CW), TOP - 0.01, 0], [s * W, TOP - 0.01, 0], [s * W, TOP + CH, 0], [s * (W - CW), TOP + CH, 0]]);
     const glow = [-1, 1].map((s) => [[s * (W + 0.004), TOP - 0.035, 0], [s * (W + 0.004), TOP - 0.11, 0]]);
@@ -568,8 +715,10 @@ export class SpaceView {
         const frames = [];
         let lat = null;
         let arc = 0;
+        // the ribbon starts and ends at the tile's edge, so nothing pokes through the space
+        const t0 = Math.min(0.45, TRIM / L), t1 = 1 - t0;
         for (let k = 0; k <= S; k++) {
-          const t = k / S, t2 = t * t, t3 = t2 * t;
+          const t = t0 + (t1 - t0) * (k / S), t2 = t * t, t3 = t2 * t;
           const p = A.clone().multiplyScalar(2 * t3 - 3 * t2 + 1).addScaledVector(m0, t3 - 2 * t2 + t).addScaledVector(B, -2 * t3 + 3 * t2).addScaledVector(m1, t3 - t2);
           const T = A.clone().multiplyScalar(6 * t2 - 6 * t).addScaledVector(m0, 3 * t2 - 4 * t + 1).addScaledVector(B, -6 * t2 + 6 * t).addScaledVector(m1, 3 * t2 - 2 * t).normalize();
           const flat = Math.hypot(T.x, T.z);
@@ -612,8 +761,11 @@ export class SpaceView {
       t.anisotropy = 8;
       return t;
     });
+    const pbr = this.tex.road_albedo
+      ? { map: this.tex.road_albedo, normalMap: this.tex.road_normal, normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: this.tex.road_rough, roughness: 1, metalness: 0.55 }
+      : { map: roadTex, roughness: 0.62, metalness: 0.35 };
     const mats = {
-      road: new THREE.MeshStandardMaterial({ color: style.road, map: roadTex, roughness: 0.62, metalness: 0.35 }),
+      road: new THREE.MeshStandardMaterial({ color: new THREE.Color(style.road).multiplyScalar(1.25), ...pbr }),
       curb: new THREE.MeshStandardMaterial({ color: '#e4e7ef', roughness: 0.3, metalness: 0.75 }),
       glow: new THREE.MeshBasicMaterial({ color: hdr(b.accent, 2.4), side: THREE.DoubleSide }),
     };
@@ -778,16 +930,31 @@ export class SpaceView {
         const d = this.model('dome', s);
         d.position.copy(spot).add(new THREE.Vector3(0, -0.1, 0));
         G.add(d);
-        const l = new THREE.PointLight('#ffd890', 6, 10, 2);
+        const l = new THREE.PointLight('#ffd890', 2.5, 10, 2);
         l.position.copy(spot).add(new THREE.Vector3(0, 2, 0));
         G.add(l);
       }
-      const start = this.nodePos(b.start);
-      const out = start.clone().setY(0).normalize();
-      const rp = start.clone().addScaledVector(out, 5.5);
+      // the launch pad district: rocket on a plated pad, warning lights
+      const pad = A.pad || [24, 0, -7];
+      const padMesh = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.4, 0.3, 32), this.deckMat('#8e939f'));
+      padMesh.userData.ownGeo = true;
+      planarUV(padMesh.geometry, 0.25);
+      padMesh.position.set(pad[0], moonGround(pad[0], pad[2]) + 0.1, pad[2]);
+      padMesh.receiveShadow = true;
+      G.add(padMesh);
       const rocket = this.model('rocket', 1.25);
-      rocket.position.set(rp.x, moonGround(rp.x, rp.z) - 0.1, rp.z);
+      rocket.position.set(pad[0], padMesh.position.y + 0.1, pad[2]);
       G.add(rocket);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const lamp = new THREE.Mesh(this.geo('padLamp', () => new THREE.SphereGeometry(0.12, 10, 8)), this.glowMat(k % 2 ? '#ff4040' : '#ffffff', 3));
+        lamp.position.set(pad[0] + Math.cos(a) * 3.0, padMesh.position.y + 0.3, pad[2] + Math.sin(a) * 3.0);
+        G.add(lamp);
+        this.updaters.push((t) => {
+          lamp.visible = Math.sin(t * 4 + k * 0.8) > 0;
+          return true;
+        });
+      }
       const dishSpot = this.groundSpot(b, 3.2);
       if (dishSpot) {
         const dish = this.model('satellite', 2.2);
@@ -821,6 +988,27 @@ export class SpaceView {
       }
       ring.position.copy(C);
       G.add(this.spin(ring, [0, 0.008, 0]));
+      // the mining outpost: a drill tower on a big rock with ore lights
+      if (A.mine) {
+        const M = V(A.mine);
+        const base = variants[2].clone();
+        base.material = rockMat;
+        base.scale.set(4.2, 2.6, 4.2);
+        base.position.copy(M).add(new THREE.Vector3(0, -3.2, 0));
+        G.add(base);
+        const drill = this.model('tower', 0.32);
+        drill.position.copy(M).add(new THREE.Vector3(0, -1.0, 0));
+        G.add(drill);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const ore = new THREE.Mesh(this.geo('ore', () => new THREE.OctahedronGeometry(0.35)), this.glowMat('#ffb347', 2.4));
+          ore.position.copy(M).add(new THREE.Vector3(Math.cos(a) * 3.2, -1.3 + Math.sin(k) * 0.4, Math.sin(a) * 3.2));
+          G.add(this.spin(ore, [0.4, 0.7, 0.2], 0.1));
+        }
+        const l = new THREE.PointLight('#ffb060', 8, 14, 2);
+        l.position.copy(M).add(new THREE.Vector3(0, 2, 0));
+        G.add(l);
+      }
       // a few big boulders inside the eight, slowly tumbling
       for (const [x, y, z, s] of [[0, -3, 0, 3.2], [-14, 9, -4, 1.8], [15, -9, 4, 2.2], [3, 16, 12, 1.4]]) {
         const rock = variants[(x + 30) % variants.length].clone();
@@ -891,6 +1079,25 @@ export class SpaceView {
         beam.position.set(x, (y0 + y1) / 2, z);
         G.add(beam);
       }
+      // the orbital station outside the ring
+      if (A.station) {
+        const S = V(A.station);
+        const st = this.model('station', 3.4);
+        st.position.copy(S).add(new THREE.Vector3(0, 2.5, 0));
+        st.rotation.x = 0.35;
+        G.add(this.spin(st, [0, 0.15, 0], 0.3, 0.8));
+        const l = new THREE.PointLight('#5de0ff', 14, 24, 2);
+        l.position.copy(S).add(new THREE.Vector3(0, 3, 0));
+        G.add(l);
+        // a plated platform under the station loop
+        const plat = new THREE.Mesh(new THREE.RingGeometry(27.5, 34, 96, 1, 0.95, 1.25), this.deckMat('#4a4260'));
+        plat.userData.ownGeo = true;
+        planarUV(plat.geometry, 0.25, true);
+        plat.rotation.x = -Math.PI / 2;
+        plat.position.y = 0.55;
+        plat.receiveShadow = true;
+        G.add(plat);
+      }
       this.planet('planet_ice', 30, C.clone().add(new THREE.Vector3(-240, 80, -260)), { ring: '190,170,255', glow: '#a080ff' });
     } else {
       const UP = A.upperY ?? 8.5;
@@ -925,7 +1132,8 @@ export class SpaceView {
       }
       // the upper deck: a ring platform around the sun, held by struts
       const deckGeo = new THREE.LatheGeometry([new THREE.Vector2(11.9, -0.12), new THREE.Vector2(15.1, -0.12), new THREE.Vector2(15.3, -0.35), new THREE.Vector2(14.6, -0.75), new THREE.Vector2(12.2, -0.75), new THREE.Vector2(11.7, -0.35), new THREE.Vector2(11.9, -0.12)].reverse(), 128);
-      const deck = new THREE.Mesh(deckGeo, this.litMat('#3a3d48', 0.35, 0.85));
+      const deck = new THREE.Mesh(deckGeo, this.deckMat('#4d5160'));
+      planarUV(deckGeo, 0.22);
       deck.userData.ownGeo = true;
       deck.position.y = UP - 0.06;
       deck.receiveShadow = deck.castShadow = true;
@@ -960,9 +1168,47 @@ export class SpaceView {
         forge.add(seg, lamp);
       }
       G.add(this.spin(forge, [0, -0.06, 0]));
+      // the cooling basin: a glowing coolant pool with pipes
+      if (A.basin) {
+        const Bp = V(A.basin);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.5, 12, 64), this.litMat('#3a3d48', 0.35, 0.85));
+        rim.userData.ownGeo = true;
+        rim.rotation.x = Math.PI / 2;
+        rim.position.copy(Bp).add(new THREE.Vector3(0, -0.6, 0));
+        G.add(rim);
+        const pool = new THREE.Mesh(new THREE.CircleGeometry(5.0, 48), new THREE.MeshStandardMaterial({ color: '#1fd9ff', emissive: '#19b8e8', emissiveIntensity: 0.9, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.85 }));
+        pool.userData.ownGeo = true;
+        pool.rotation.x = -Math.PI / 2;
+        pool.position.copy(Bp).add(new THREE.Vector3(0, -0.5, 0));
+        G.add(pool);
+        this.updaters.push((t) => {
+          pool.material.emissiveIntensity = 0.8 + Math.sin(t * 1.3) * 0.25;
+          return true;
+        });
+        for (const s of [-1, 1]) {
+          const pipe = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.25, 10, 32, Math.PI), this.litMat('#7a7f8e', 0.3, 0.9));
+          pipe.userData.ownGeo = true;
+          pipe.position.copy(Bp).add(new THREE.Vector3(s * 6.4, -0.6, 0));
+          pipe.rotation.y = s > 0 ? 0 : Math.PI;
+          G.add(pipe);
+        }
+        const steam = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: '#9ff2ff', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.35 }));
+        steam.scale.setScalar(9);
+        steam.position.copy(Bp).add(new THREE.Vector3(0, 1.5, 0));
+        G.add(steam);
+      }
       this.planet('planet_rock', 26, C.clone().add(new THREE.Vector3(280, 70, 190)), { glow: '#ff7744' });
       this.planet('planet_ice', 40, C.clone().add(new THREE.Vector3(-260, -30, -240)), { ring: '220,220,240', glow: '#88bbff' });
     }
+  }
+
+  /** Hex-plated deck material (procedural texture) tinted with `hex`. */
+  deckMat(hex) {
+    return this.mat('deck:' + hex, () =>
+      this.tex.deck_albedo
+        ? new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).multiplyScalar(1.6), map: this.tex.deck_albedo, normalMap: this.tex.deck_normal, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.5, metalness: 0.75 })
+        : new THREE.MeshStandardMaterial({ color: hex, roughness: 0.35, metalness: 0.85 }),
+    );
   }
 
   /** A random free spot on the moon's ground (outside the crater, away from paths), or null. */
@@ -1313,6 +1559,10 @@ export class SpaceView {
       if (s.bob) o.position.y = s.base + Math.sin(t * s.bobSpeed + s.phase) * s.bob;
     }
     this.updaters = this.updaters.filter((u) => u(t, dt) !== false);
+    // the tile rims breathe
+    for (const [key, m] of this.matCache) {
+      if (key.startsWith('rim:')) m.color.copy(m.userData.base).multiplyScalar(0.88 + Math.sin(t * 2.2 + m.userData.phase) * 0.18);
+    }
     // golden planet
     const G = this.golden;
     if (G && G.space >= 0) {
@@ -1398,6 +1648,33 @@ function diceGeometry(s = 0.68, r = 0.12, seg = 4) {
     p.setXYZ(k, v.x, v.y, v.z);
   }
   return g;
+}
+
+/** Planar UVs from x/z (or x/y for `fromXY`) for a geometry: scale = texture repeats per metre. */
+function planarUV(geo, scale, fromXY = false) {
+  const p = geo.attributes.position;
+  const uv = new Float32Array(p.count * 2);
+  for (let k = 0; k < p.count; k++) {
+    uv[k * 2] = p.getX(k) * scale;
+    uv[k * 2 + 1] = (fromXY ? p.getY(k) : p.getZ(k)) * scale;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
+/** Box-projected UVs (each vertex uses the two axes its normal points along the least). */
+function boxUV(geo, scale) {
+  const p = geo.attributes.position, n = geo.attributes.normal;
+  const uv = new Float32Array(p.count * 2);
+  for (let k = 0; k < p.count; k++) {
+    const ax = Math.abs(n.getX(k)), ay = Math.abs(n.getY(k)), az = Math.abs(n.getZ(k));
+    let u, v;
+    if (ax >= ay && ax >= az) (u = p.getZ(k)), (v = p.getY(k));
+    else if (ay >= az) (u = p.getX(k)), (v = p.getZ(k));
+    else (u = p.getX(k)), (v = p.getY(k));
+    uv[k * 2] = u * scale;
+    uv[k * 2 + 1] = v * scale;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 
 /** Sweep a 2D profile ([lateral, up, v]) along road frames; appends triangle vertices to `out`. */
