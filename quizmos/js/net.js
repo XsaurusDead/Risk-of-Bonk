@@ -7,7 +7,7 @@
 import { ONLINE } from './config.js';
 
 const HEARTBEAT = 25000; // Phoenix channel keep-alive
-const PEER_TIMEOUT = 12000; // not heard from a peer for this long → it has left
+const PEER_TIMEOUT = 25000; // not heard from a peer for this long → it has left (a real exit sends 'bye' at once)
 const KEEPALIVE = 3000;
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PREFIX = 'realtime:quizmos-';
@@ -127,6 +127,14 @@ export const Net = {
 
   checkPeers() {
     const now = performance.now();
+    // this tab itself was frozen (background tab, phone app switch, long load): nobody else is to blame,
+    // give everyone a fresh start instead of declaring them all gone
+    const stalled = this._lastCheck && now - this._lastCheck > KEEPALIVE * 3;
+    this._lastCheck = now;
+    if (stalled) {
+      for (const p of this.peers.values()) p.last = now;
+      return;
+    }
     for (const [id, p] of this.peers) {
       if (now - p.last > PEER_TIMEOUT) {
         this.peers.delete(id);

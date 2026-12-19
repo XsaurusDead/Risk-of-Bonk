@@ -1091,7 +1091,7 @@ export class SpaceView {
 
   /** players: [{ i, char, slot, name, space }] */
   setPlayers(players) {
-    for (const f of this.figures) f.dispose();
+    for (const f of this.figures) f?.dispose();
     this.figures = [];
     for (const p of players) this.figures[p.i] = new Figure(this, p);
   }
@@ -1363,7 +1363,7 @@ export class SpaceView {
 
 // ------------------------------------------------------------------ figures
 
-const DICE_Y = 2.6;
+const DICE_Y = 2.65;
 // box faces in BoxGeometry order (+x -x +y -y +z -z) and which way is "up" on each face's texture
 const DICE_N = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((a) => new THREE.Vector3(...a));
 const DICE_U = [[0, 1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [0, 1, 0], [0, 1, 0]].map((a) => new THREE.Vector3(...a));
@@ -1381,7 +1381,10 @@ function diceGeometry(s = 0.68, r = 0.12, seg = 4) {
     return a <= 1 ? i * h : Math.sign(i) * (h + r * Math.sin(((Math.PI / 2) * (a - 1)) / seg));
   };
   const clamp = (x) => Math.max(-h, Math.min(h, x));
-  const p = g.attributes.position, nrm = g.attributes.normal;
+  const p = g.attributes.position, nrm = g.attributes.normal, uv = g.attributes.uv;
+  // the texture follows the same remapping, so the face picture keeps its proportions
+  const reUV = (t) => (remap((t - 0.5) * s) + s / 2) / s;
+  for (let k = 0; k < uv.count; k++) uv.setXY(k, reUV(uv.getX(k)), reUV(uv.getY(k)));
   const v = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3();
   for (let k = 0; k < p.count; k++) {
     v.set(remap(p.getX(k)), remap(p.getY(k)), remap(p.getZ(k)));
@@ -1569,20 +1572,30 @@ class Figure {
     const mats = [];
     for (let k = 0; k < 6; k++) {
       const c = document.createElement('canvas');
-      c.width = c.height = 128;
+      c.width = c.height = 256;
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
-      mats.push(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.25, metalness: 0.05, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.12 }));
+      tex.anisotropy = 8;
+      // a glossy toy block: clear coat, no glow (bloom would blur the numbers)
+      mats.push(new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.4, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.35, envMapIntensity: 0.8 }));
       faces.push({ c, tex, n: null, seen: true });
     }
-    const mesh = new THREE.Mesh(diceGeometry(), mats);
+    const mesh = new THREE.Mesh(diceGeometry(0.72, 0.13, 5), mats);
     mesh.position.y = DICE_Y;
     mesh.castShadow = true;
     mesh.quaternion.setFromEuler(new THREE.Euler(rand(0, 6), rand(0, 6), rand(0, 6)));
     this.root.add(mesh);
     this.dice = { mesh, faces, mode: null, axis: new THREE.Vector3(0.6, 1, 0.3).normalize(), speed: 11, front: -1, nextTick: 0, pop: 0, land: null, face: 0 };
     for (let k = 0; k < 6; k++) this.drawFace(k, 1 + Math.floor(Math.random() * 10));
+    // the rounded font may still be loading: draw again once it is there
+    document.fonts?.load('700 120px Fredoka').then(() => {
+      if (!this.dice || this.dice.mesh !== mesh) return;
+      for (const [k, f] of this.dice.faces.entries()) {
+        const n = f.n;
+        f.n = null;
+        this.drawFace(k, n);
+      }
+    });
   }
 
   drawFace(k, n) {
@@ -1590,21 +1603,53 @@ class Figure {
     if (f.n === n) return;
     f.n = n;
     const g = f.c.getContext('2d');
-    const grd = g.createRadialGradient(54, 44, 10, 64, 64, 90);
-    grd.addColorStop(0, '#ffffff');
-    grd.addColorStop(1, '#dfe5f5');
-    g.fillStyle = grd;
-    g.fillRect(0, 0, 128, 128);
-    g.lineWidth = 9;
-    g.strokeStyle = this.color;
-    g.beginPath();
-    g.roundRect(17, 17, 94, 94, 18);
-    g.stroke();
-    g.fillStyle = '#1a2250';
-    g.font = `800 ${n >= 10 ? 52 : 64}px Fredoka, "Trebuchet MS", system-ui, sans-serif`;
+    const W = 256;
+    const col = new THREE.Color(this.color);
+    const css = (c) => `#${c.getHexString()}`;
+    const light = col.clone().lerp(new THREE.Color('#ffffff'), 0.35), dark = col.clone().lerp(new THREE.Color('#000000'), 0.35);
+    // block colour with a soft top light
+    const bg = g.createLinearGradient(0, 0, 0, W);
+    bg.addColorStop(0, css(light));
+    bg.addColorStop(1, css(dark));
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, W);
+    // white panel with a little shadow
+    const panel = (x, y, w, h, r, fill) => {
+      g.beginPath();
+      g.roundRect(x, y, w, h, r);
+      g.fillStyle = fill;
+      g.fill();
+    };
+    panel(50, 56, 156, 156, 34, 'rgba(0,0,0,0.22)');
+    const pg = g.createLinearGradient(0, 46, 0, 202);
+    pg.addColorStop(0, '#ffffff');
+    pg.addColorStop(1, '#e3e8f7');
+    panel(46, 46, 164, 164, 34, pg);
+    // tiny stars in the corners
+    g.fillStyle = 'rgba(255,255,255,0.85)';
+    for (const [x, y] of [[24, 24], [232, 24], [24, 232], [232, 232]]) {
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 4 : 10, a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+        g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+      }
+      g.fill();
+    }
+    // the number, sized to fit the panel
+    const text = String(n);
+    let size = 128;
+    g.font = `700 ${size}px Fredoka, "Trebuchet MS", system-ui, sans-serif`;
+    const w = g.measureText(text).width;
+    if (w > 136) size = Math.floor((size * 136) / w);
+    g.font = `700 ${size}px Fredoka, "Trebuchet MS", system-ui, sans-serif`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(String(n), 64, 68);
+    g.lineJoin = 'round';
+    g.lineWidth = 10;
+    g.strokeStyle = css(light);
+    g.strokeText(text, 128, 134);
+    g.fillStyle = '#1b2147';
+    g.fillText(text, 128, 134);
     f.tex.needsUpdate = true;
   }
 

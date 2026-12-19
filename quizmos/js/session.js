@@ -100,6 +100,7 @@ export const Session = {
       code,
       name: roomName || this.me.name + 's Raumschiff',
       ph: await passHash(code, password),
+      gen: 0, // host generation: +1 for every host change, the lower one wins if two players claim the host
       seats: [{ kind: 'human', id: Net.id, name: this.me.name, char: this.me.char }, { kind: 'open' }, { kind: 'open' }, { kind: 'open' }],
       opts: { board: 0, rounds: 12, botLevel: 1, ...opts },
       started: false,
@@ -133,6 +134,7 @@ export const Session = {
       .filter((s) => s.kind === 'human' || s.kind === 'bot');
     this.lobby.started = true;
     const st = E.newGame(seats, this.lobby.opts, rnd);
+    st.gid = Math.random().toString(36).slice(2, 10); // lets clients notice a new game even if they missed 'start'
     this.game = st;
     this.announce();
     if (this.online) Net.send('start', { s: E.publicState(st), lobby: this.lobbyPublic() });
@@ -258,9 +260,13 @@ export const Session = {
       Net.on('act', (d, from) => this.isHost && this.hostAct(d, from)),
       Net.on('lobby', (d, from) => {
         if (from !== this.hostId) return;
-        const wasStarted = !!this.game;
         this.lobby = d;
-        if (!d.started && wasStarted) this.game = null;
+        if (!d.started && this.game) {
+          this._endedGid = this.game.gid;
+          this.game = null;
+        }
+        // the game runs but we never got it (lost 'start'): ask the host for the state
+        if (d.started && !this.game) Net.send('hello', { name: this.me.name, char: this.me.char, ph: d.ph }, this.hostId);
         this.fire('lobby', d);
       }),
       Net.on('start', (d, from) => {
@@ -270,7 +276,13 @@ export const Session = {
         this.fire('start', { s: d.s });
       }),
       Net.on('ev', (d, from) => {
-        if (from !== this.hostId || !this.game) return;
+        if (from !== this.hostId || !d.s) return;
+        if (!this.game || (d.s.gid && d.s.gid !== this.game.gid)) {
+          // we missed the start (or a new game began): join in with this state
+          if (d.s.gid && d.s.gid === this._endedGid) return;
+          this.adopt(d.s, d.tl);
+          return;
+        }
         if (d.s.seq <= this.game.seq) return;
         this.game = d.s;
         this._deadline = d.tl ? performance.now() + d.tl : 0;
@@ -278,6 +290,7 @@ export const Session = {
       }),
       Net.on('room', (d, from) => {
         if (!d.ok || from !== this.hostId) return;
+        if (d.s && (!this.game || (d.s.gid && d.s.gid !== this.game.gid))) return this.adopt(d.s, 0);
         if (d.s && this.game && d.s.seq > this.game.seq) {
           this.game = d.s;
           this.fire('ev', { e: [], s: d.s });
@@ -285,8 +298,18 @@ export const Session = {
       }),
       Net.on('emote', (d) => this.fire('emote', d)),
       Net.on('host', (d, from) => {
+        const gen = d.gen | 0;
+        if (this.isHost && from !== Net.id) {
+          // two hosts: somebody took us for gone. The older claim (lower generation, then lower id) stays host.
+          const mine = this.lobby?.gen | 0;
+          if (mine < gen || (mine === gen && Net.id < from)) return this.reassertHost();
+          this.yieldHost();
+        }
+        if (this.hostId === from) return;
         this.hostId = from;
         this.isHost = from === Net.id;
+        if (this.lobby) this.lobby.gen = gen;
+        if (this.game) this.game.seq = -1; // take the new host's next state whatever its counter says
         this.fire('toast', `${d.name} ist jetzt Host.`);
       }),
       Net.on('peerLeave', (p) => this.onPeerLeave(p)),
@@ -365,7 +388,8 @@ export const Session = {
       return;
     }
     this.isHost = true;
-    Net.send('host', { name: this.me.name });
+    if (this.lobby) this.lobby.gen = (this.lobby.gen | 0) + 1;
+    Net.send('host', { name: this.me.name, gen: this.lobby?.gen | 0 });
     this.fire('toast', 'Der Host ist weg – du bist jetzt Host.');
     if (this.game) {
       const st = this.game;
@@ -389,6 +413,27 @@ export const Session = {
       this.lobbyChanged();
     }
     this.announce();
+  },
+
+  /** A client starts showing a game it did not see start (lost message, reconnect). */
+  adopt(s, tl) {
+    if (this.lobby) this.lobby.started = true;
+    this.game = s;
+    this._deadline = tl ? performance.now() + tl : 0;
+    this.fire('start', { s });
+  },
+  /** We are the rightful host but someone else claimed it: tell everyone again, with the full state. */
+  reassertHost() {
+    Net.send('host', { name: this.me.name, gen: this.lobby?.gen | 0 });
+    if (this.lobby) this.lobbyChanged();
+    if (this.game) this.push([]);
+  },
+  /** We took over by mistake (the host was only frozen): stop running the game and sit down again. */
+  yieldHost() {
+    this.stopLoop();
+    this.isHost = false;
+    Rooms.stopAd();
+    Net.send('hello', { name: this.me.name, char: this.me.char, ph: this.lobby?.ph });
   },
 
   async onDisconnect() {

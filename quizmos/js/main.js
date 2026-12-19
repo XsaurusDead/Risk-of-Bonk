@@ -215,7 +215,7 @@ $('#b-create').onclick = async () => {
 // ---------------------------------------------------------------- lobby
 Session.on('lobby', (L) => {
   if (uiState && !L.started) endGameUi();
-  if (screen !== 'lobby' && !uiState) show('lobby');
+  if (screen !== 'lobby' && !uiState && !['rules', 'settings'].includes(screen)) show('lobby');
   renderLobby(L);
 });
 function renderLobby(L) {
@@ -855,5 +855,8 @@ show('title');
 if (invite) {
   show('rooms');
   $('#in-code').value = invite.toUpperCase();
-  $('#rooms-msg').textContent = 'Einladung: Klick auf „Beitreten“ (bei Passwort vorher eingeben).';
+  // join right away; a locked room answers "Falsches Passwort" and the field is ready to type it in
+  setTimeout(() => joinRoom(invite, '').then(() => {
+    if (/Passwort/.test($('#rooms-msg').textContent)) $('#rooms-msg').textContent = 'Der Raum hat ein Passwort: eingeben und „Beitreten“ drücken.';
+  }), 300);
 }
