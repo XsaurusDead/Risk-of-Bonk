@@ -1,0 +1,14 @@
+# Unreal Engine generated folders
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+*.sln
+*.suo
+*.VC.db
+*.opensdf
+*.sdf
+# Assets the editor generates on first start from RawAssets/ (see Content/Python/init_unreal.py).
+# Commit them if you want, they are reproducible.

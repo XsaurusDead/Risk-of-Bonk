@@ -9,8 +9,9 @@ Play with **mouse & keyboard**, a **controller** (any standard gamepad) or **tou
 > cross-shaped "roll a 6 to come out, knock the others home" race game) with live lobbies, bots and hot-seat play,
 > served at `/rauswurf/`.
 >
-> **And:** [*Quizmos*](quizmos/README.md) – a space-themed party board game with quizzes instead of mini-games,
-> built in **Unreal Engine 5 (C++)** for 1–4 players online or with bots (German).
+> **And:** [*Quizmos*](quizmos/README.md) – a space party board game where quizzes replace the mini-games, in the
+> browser at `/quizmos/` (online lobbies, bots, German). An earlier Unreal Engine 5 (C++) version is in
+> [`quizmos-unreal/`](quizmos-unreal/README.md).
 
 ## Running it
 

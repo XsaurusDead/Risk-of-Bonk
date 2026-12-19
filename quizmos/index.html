@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070914" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Quizmos – die galaktische Quiz-Party</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three.module.min.js", "three/addons/": "../vendor/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="tags"></div>
+
+  <div id="loading"><div class="logo">QUIZMOS</div><div class="bar"><i id="load-bar"></i></div><p id="load-text">Lade Galaxie …</p></div>
+
+  <!-- ============ title ============ -->
+  <section id="s-title" class="screen hidden">
+    <div class="card title-card">
+      <h1>QUIZMOS</h1>
+      <p class="sub">Die galaktische Quiz-Party · 1–4 Spieler</p>
+      <label class="field">Dein Name <input id="in-name" maxlength="16" autocomplete="nickname" /></label>
+      <div class="field">Deine Figur
+        <div class="pick"><button class="btn small" id="ch-prev">◀</button><span id="ch-name">Astronautin</span><button class="btn small" id="ch-next">▶</button></div>
+      </div>
+      <button class="btn big primary" id="b-solo">🚀 Solo-Spiel <small>(gegen Bots)</small></button>
+      <button class="btn big" id="b-online">🌐 Online spielen</button>
+      <div class="row">
+        <button class="btn" id="b-rules">📖 Regeln</button>
+        <button class="btn" id="b-settings">⚙️ Einstellungen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ online: room list ============ -->
+  <section id="s-rooms" class="screen hidden">
+    <div class="card wide">
+      <h2>Online spielen</h2>
+      <div class="cols">
+        <div class="col">
+          <h3>Offene Raumschiffe <span id="dir-status" class="muted"></span></h3>
+          <div id="room-list" class="room-list"></div>
+          <div class="join-code">
+            <input id="in-code" placeholder="Raum-Code" maxlength="5" />
+            <input id="in-joinpw" placeholder="Passwort (falls nötig)" type="password" />
+            <button class="btn" id="b-join-code">Beitreten</button>
+          </div>
+        </div>
+        <div class="col">
+          <h3>Eigenes Raumschiff starten</h3>
+          <label class="field">Name <input id="in-room" maxlength="24" placeholder="z. B. Quizabend" /></label>
+          <label class="field">Passwort <small>(optional)</small> <input id="in-pw" type="password" maxlength="24" /></label>
+          <button class="btn primary big" id="b-create">Lobby eröffnen</button>
+        </div>
+      </div>
+      <p id="rooms-msg" class="msg"></p>
+      <button class="btn ghost" data-back>← Zurück</button>
+    </div>
+  </section>
+
+  <!-- ============ lobby ============ -->
+  <section id="s-lobby" class="screen hidden">
+    <div class="card wide">
+      <h2 id="lobby-name">Lobby</h2>
+      <p class="muted" id="lobby-online">Raum-Code: <b id="lobby-code" class="code"></b> <button class="btn tiny" id="b-copy">Link kopieren</button> <span id="lobby-lock"></span></p>
+      <div id="seats" class="seats"></div>
+      <div id="lobby-opts" class="opts"></div>
+      <p id="board-desc" class="muted small-text"></p>
+      <p id="lobby-msg" class="msg"></p>
+      <div class="row">
+        <button class="btn ghost" id="b-leave-lobby">← Verlassen</button>
+        <button class="btn primary big" id="b-start">Start!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ rules ============ -->
+  <section id="s-rules" class="screen hidden">
+    <div class="card wide rules">
+      <h2>So wird gespielt</h2>
+      <p>Würfle (1–10), fliege über das Brett – <b>beim eigenen Zug in der Ego-Perspektive</b> – und wähle an Abzweigungen deinen Weg.
+        Sammle Münzen und kauf damit den <b>🪐 goldenen Planeten</b> (20 Münzen). Er erscheint danach woanders neu.
+        Wer am Ende die meisten Planeten hat, gewinnt (bei Gleichstand zählen die Münzen).</p>
+      <p><b>Nach jeder Runde: Quiz!</b> Eine ausgeloste Kategorie, 7 Fragen, je 15 Sekunden. Richtig = 10 Punkte + bis zu 5 fürs Tempo.
+        Platz 1–4 bekommt 10 / 6 / 3 / 1 Münzen, 7 von 7 richtig gibt 5 extra.</p>
+      <div class="cols">
+        <div class="col">
+          <h3>Felder</h3>
+          <ul class="legend">
+            <li><i style="--c:#1a62ff"></i><b>Sternenstaub</b> +3 Münzen</li>
+            <li><i style="--c:#ff2219"></i><b>Meteor</b> −3 Münzen</li>
+            <li><i style="--c:#26e65a"></i><b>Ereignis</b> – Boost, Spendengala, Lotterie, Robin Hood, Platztausch, Quiz-Blitz …</li>
+            <li><i style="--c:#ff8c14"></i><b>Frachtkiste</b> – ein Gegenstand</li>
+            <li><i style="--c:#ffd126"></i><b>Komet</b> – Glücks-Roulette</li>
+            <li><i style="--c:#520a80"></i><b>Schwarzes Loch</b> – Pech-Roulette</li>
+            <li><i style="--c:#f240d9"></i><b>Quiz-Duell</b> – eine Frage gegen einen Gegner, bis zu 5 Münzen</li>
+            <li><i style="--c:#33e6f2"></i><b>Raumstation</b> – Shop im Vorbeiflug (zählt nicht als Schritt)</li>
+            <li><i style="--c:#8040ff"></i><b>Wurmloch</b> – Teleport zum Partner-Wurmloch</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h3>Gegenstände (max. 3)</h3>
+          <ul id="rules-items" class="legend"></ul>
+        </div>
+      </div>
+      <p><b>Endspurt:</b> In den letzten 3 Runden zählen blaue und rote Felder doppelt. <b>Finale:</b> Bonus-Planeten für
+        Quiz-Genie, Münzmagnet und Sternenwanderer. Jedes Brett hat außerdem ein eigenes <b>Brett-Ereignis</b>.</p>
+      <p class="muted">Tasten: Leertaste = Standardwahl · 1–9 = Auswahl · 1–4 / A–D = Antwort · F = 50:50 · G = Genie-Serum · M = Karte · Esc = Menü</p>
+      <button class="btn ghost" data-back>← Zurück</button>
+    </div>
+  </section>
+
+  <!-- ============ settings ============ -->
+  <section id="s-settings" class="screen hidden">
+    <div class="card">
+      <h2>Einstellungen</h2>
+      <label class="field">Effekte <input type="range" id="vol-sfx" min="0" max="1" step="0.05" /></label>
+      <label class="field">Musik <input type="range" id="vol-music" min="0" max="1" step="0.05" /></label>
+      <label class="field">Grafik
+        <select id="quality"><option value="high">Hoch (Leuchteffekte, scharfe Schatten)</option><option value="low">Mittel (für Handys)</option><option value="off">Niedrig (ohne Leuchteffekte)</option></select>
+      </label>
+      <button class="btn ghost" data-back>← Zurück</button>
+    </div>
+  </section>
+
+  <!-- ============ in-game HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="cards"></div>
+    <div id="round"></div>
+    <div id="hud-buttons">
+      <button class="btn round" id="b-map" title="Karte (M)">🗺️</button>
+      <button class="btn round" id="b-menu" title="Menü (Esc)">☰</button>
+    </div>
+    <div id="banner" class="hidden"><b id="banner-title"></b><span id="banner-text"></span></div>
+    <div id="log"></div>
+    <div id="status" class="hidden"></div>
+    <div id="prompt" class="hidden">
+      <b id="prompt-title"></b>
+      <p id="prompt-text"></p>
+      <div id="choices"></div>
+    </div>
+  </div>
+
+  <!-- ============ quiz ============ -->
+  <div id="quiz" class="hidden">
+    <div class="quiz-inner">
+      <div id="q-head"><b id="q-cat"></b><span id="q-tag"></span></div>
+      <div id="q-progress"><span id="q-num"></span><span id="q-time"></span></div>
+      <div id="q-bar"><i></i></div>
+      <div id="q-question"></div>
+      <div id="q-answers"></div>
+      <div id="q-fact"></div>
+      <div id="q-jokers"></div>
+      <div id="q-players"></div>
+      <div id="q-results"></div>
+    </div>
+  </div>
+
+  <!-- ============ game over ============ -->
+  <section id="s-over" class="screen hidden">
+    <div class="card wide">
+      <h2>🏆 Endergebnis</h2>
+      <div id="over-list"></div>
+      <div id="over-awards"></div>
+      <div class="row">
+        <button class="btn primary" id="b-again">Nochmal (zur Lobby)</button>
+        <button class="btn" id="b-over-menu">Hauptmenü</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ in-game menu ============ -->
+  <section id="s-menu" class="screen hidden">
+    <div class="card">
+      <h2>Menü</h2>
+      <p class="muted">Das Spiel läuft weiter.</p>
+      <button class="btn big" id="m-resume">Weiterspielen</button>
+      <button class="btn big" id="m-map">🗺️ Karte an/aus</button>
+      <button class="btn big" id="m-rules">📖 Regeln</button>
+      <button class="btn big" id="m-settings">⚙️ Einstellungen</button>
+      <button class="btn big danger" id="m-leave">Spiel verlassen</button>
+    </div>
+  </section>
+
+  <div id="toasts"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

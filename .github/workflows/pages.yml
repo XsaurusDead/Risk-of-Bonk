@@ -60,6 +60,13 @@ jobs:
           mv _site/rauswurf/js _site/rauswurf/js-$V
           sed -i "s#src=\"js/main.js\"#src=\"js-$V/main.js\"#; s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#" _site/rauswurf/index.html
           grep -n "js-$V/main.js" _site/rauswurf/index.html
+          # Quizmos (space party board game with quizzes) lives in /quizmos/ (same cache busting)
+          node quizmos/tools/test-engine.mjs 200
+          cp -r quizmos _site/quizmos
+          rm -rf _site/quizmos/tools
+          mv _site/quizmos/js _site/quizmos/js-$V
+          sed -i "s#src=\"js/main.js\"#src=\"js-$V/main.js\"#; s#href=\"css/style.css\"#href=\"css/style.css?v=$V\"#" _site/quizmos/index.html
+          grep -n "js-$V/main.js" _site/quizmos/index.html
           du -sh _site
       - uses: actions/upload-pages-artifact@v3
         with:

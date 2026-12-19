@@ -1,220 +1,120 @@
-# Quizmos – die galaktische Quiz-Party
+# Quizmos – die galaktische Quiz-Party (Browser)
 
-Ein 3D-Brettspiel im Stil einer Party-Spielreihe, aber im Weltall und mit **Quiz statt Minispielen**, gebaut in
-**Unreal Engine 5 (C++)**. 1 bis 4 Spieler, online oder solo; freie Plätze übernehmen Bots.
+Ein 3D-Brettspiel im Weltall für 1 bis 4 Spieler, mit **Quiz statt Minispielen**. Läuft im Browser auf PC und
+Handy, ohne Installation, online mit Lobbys oder solo gegen Bots.
 
-Man würfelt, fliegt über das Brett (beim eigenen Zug in der **Ego-Perspektive**), wählt an Abzweigungen den Weg,
-sammelt Münzen und kauft damit den **goldenen Planeten**. Der erscheint jedes Mal auf einem zufälligen Feld neu. Nach
-jeder Runde kommt ein **Quiz mit 7 Fragen** aus einer zufällig ausgelosten Kategorie. Je besser du abschneidest, desto
-mehr Münzen bekommst du. Wer am Ende die meisten goldenen Planeten hat, gewinnt.
+Man würfelt (1–10) und fliegt über das Brett, beim eigenen Zug in der **Ego-Perspektive**. An Abzweigungen
+wählt man links oder rechts, sammelt Münzen und kauft damit den **goldenen Planeten**. Der springt danach an
+einen neuen Ort. Nach jeder Runde gibt es ein **Quiz mit 7 Fragen** aus einer ausgelosten Kategorie, und wer am
+besten abschneidet, bekommt die meisten Münzen. Wer am Ende die meisten Planeten hat, gewinnt.
 
----
+Reines JavaScript mit Three.js (aus `../vendor`), ohne Build-Schritt. Die Unreal-Engine-Version derselben Spielidee
+liegt in [`../quizmos-unreal`](../quizmos-unreal/README.md).
 
-## Schnellstart
+## Starten
 
-**Voraussetzungen**
-- Unreal Engine **5.5** (5.4 und 5.6 sollten auch gehen: Rechtsklick auf `Quizmos.uproject` → *Switch Unreal Engine version*)
-- Windows: Visual Studio 2022 mit der Workload **„Spieleentwicklung mit C++“**
-  (macOS: Xcode, Linux: der Clang aus dem UE-Toolchain-Paket)
+```bash
+# im Repo-Hauptordner (nicht in quizmos/, weil ../vendor gebraucht wird)
+python3 -m http.server 8000
+```
 
-**Erster Start**
-1. Doppelklick auf `quizmos/Quizmos.uproject`.
-2. Die Frage *„The following modules are missing or built with a different engine version … Would you like to rebuild
-   them now?“* mit **Ja** beantworten. Der C++-Code wird kompiliert (das dauert beim ersten Mal ein paar Minuten).
-3. Der Editor startet. Ein kleines Python-Skript (`Content/Python/init_unreal.py`) richtet einmalig alles ein, was
-   nicht als Text in Git liegen kann: drei Materialien, die Soundeffekte samt Musik und die (leere) Map
-   `/Game/Quizmos/Maps/Galaxy`. Im *Output Log* stehen dazu Zeilen mit `[Quizmos]`.
-   Wenn die Map nicht gleich offen ist: *File → Open Level → Quizmos/Maps/Galaxy*.
-4. **Play** drücken. Danach Name eingeben, Figur wählen und auf **Solo-Spiel** klicken, dann in der Lobby auf **Start!**.
+Dann <http://localhost:8000/quizmos/> öffnen. Auf GitHub Pages liegt das Spiel nach dem Deploy (Push auf `main`)
+unter `…/quizmos/`.
 
-Brett, Planeten, Sternenhimmel, Licht und alle Figuren baut der Code beim Start selbst auf. Du musst im Editor nichts
-zusammenklicken.
-
-**Mehrspieler im Editor testen:** Pfeil neben *Play* → *Number of Players* = 2–4, *Net Mode* = **Play As Listen
-Server**. Alle Fenster landen direkt in derselben Lobby, und das Server-Fenster ist der Host.
-
-> Falls beim Kompilieren ein Fehler auftaucht: Der Code wurde ohne Unreal Engine geschrieben und konnte deshalb nicht
-> testweise gebaut werden. Schick einfach die Fehlermeldung aus Visual Studio oder dem Output Log, dann wird das sofort
-> korrigiert.
-
----
-
-## So wird gespielt
-
-### Ablauf
-1. **Intro:** Das Brett stellt sich vor, die Zugreihenfolge wird ausgelost und der goldene Planet erscheint.
-2. **Runde:** Alle sind nacheinander dran. Du kannst einen Gegenstand einsetzen oder direkt **würfeln (1–10)**, danach
-   fliegst du in der Ego-Perspektive über das Brett. An **Abzweigungen** wählst du links, rechts oder geradeaus. Dabei
-   siehst du jeweils, wie weit es auf diesem Weg bis zum goldenen Planeten ist.
-3. **Quiz:** Nach jeder Runde wird eine Kategorie ausgelost (Roulette), dann kommen **7 Fragen** mit je 15 Sekunden.
-   Alle antworten gleichzeitig. Richtig gibt 10 Punkte plus bis zu 5 Bonuspunkte fürs Tempo.
-   Wertung: **1. Platz 10 Münzen, 2. Platz 6, 3. Platz 3, 4. Platz 1**, für 7 von 7 richtigen Antworten gibt es 5 Münzen extra.
-   Nach jeder Frage erscheint ein **„Wusstest du?“**-Fakt.
-4. **Brett-Ereignis:** Je nach Brett passiert alle 3 bis 4 Runden etwas Großes (siehe unten).
-5. **Endspurt:** In den letzten 3 Runden zählen blaue und rote Felder doppelt.
-6. **Finale:** Es gibt drei Bonus-Planeten: **Quiz-Genie** (die meisten richtigen Antworten), **Münzmagnet** (die meisten
-   gesammelten Münzen) und **Sternenwanderer** (die meisten gelaufenen Felder). Es gewinnt, wer die meisten Planeten
-   hat, bei Gleichstand entscheiden die Münzen.
-
-### Der goldene Planet
-Sobald du über sein Feld fliegst oder darauf landest, kannst du ihn für **20 Münzen** kaufen. Danach springt er an
-einen weit entfernten Ort. Ereignisse können den Preis senken (*Preissturz*) oder erhöhen (*Inflation*,
-*Schwarzes Loch*).
-
-### Felder
-| Feld | Wirkung |
-|---|---|
-| **Sternenstaub** (blau, +3) | +3 Münzen |
-| **Meteor** (rot, −3) | −3 Münzen |
-| **Ereignis** (grün, ?) | Zufallsereignis: Raketen-Boost, Spendengala, Kometen-Lotterie, Robin Hood, der Planet flieht, Gravitationsanomalie (Plätze tauschen), Meteoritenhagel, Wurmloch-Sturm, Preissturz/Inflation – oder ein **Quiz-Blitz** (Bonusfrage nur für dich) |
-| **Frachtkiste** (orange) | Ein zufälliger Gegenstand |
-| **Komet** (gold) | Glücks-Roulette: +10 Münzen, seltener Gegenstand, Sprung direkt vor den Planeten, alle zahlen dir 3, +5 auf den nächsten Wurf |
-| **Schwarzes Loch** (lila) | Pech-Roulette: −10 Münzen, Gegenstand weg, einmal aussetzen, an alle zahlen, Münztausch mit dem Ärmsten, selten sogar −1 Planet |
-| **Quiz-Duell** (pink, VS) | Du forderst jemanden heraus: eine Frage, wer schneller richtig liegt, kassiert bis zu 5 Münzen |
-| **Raumstation** (türkis, SHOP) | Wird im Vorbeiflug angesteuert und zählt nicht als Schritt. Dort kannst du Gegenstände kaufen |
-| **Wurmloch** (violett) | Teleportiert dich zum Partner-Wurmloch |
-| **Meteor-Falle** (rote Stacheln) | Von einem Spieler gelegt: Wer hier landet, zahlt ihm 10 Münzen |
-
-### Gegenstände (max. 3)
-| Gegenstand | Preis | Wirkung |
-|---|---|---|
-| Doppel-Rakete | 5 | 2 Würfel |
-| Hyperantrieb | 10 | 3 Würfel |
-| Navi-Würfel | 8 | Augenzahl selbst wählen (1–10). Das Spiel zeigt an, welche Zahl genau zum Planeten führt |
-| Traktorstrahl | 8 | Einem Mitspieler bis zu 10 Münzen klauen |
-| Gravitations-Kralle | 30 | Einem Mitspieler einen goldenen Planeten klauen |
-| Warp-Tausch | 6 | Platz mit einem Mitspieler tauschen |
-| Plasma-Schild | 7 | Passiv: blockt den nächsten Diebstahl bzw. Schaden (Traktorstrahl, Kralle, Falle, Schwarzes Loch, Meteoritenhagel, Sonneneruption) |
-| 50:50-Chip | 4 | Im Quiz: zwei falsche Antworten verschwinden |
-| Genie-Serum | 6 | Im Quiz: doppelte Punkte für den Rest des Quiz |
-| Meteor-Falle | 5 | Falle aufs eigene Feld legen |
-| Sternen-Kompass | 18 | Teleport direkt vor den goldenen Planeten |
-
-### Die Spielbretter
-| Brett | Besonderheit | Brett-Ereignis |
-|---|---|---|
-| **Mondbasis Selene** | Schwebende Mondinsel mit Kuppeln und Rakete; Kraterrand-Umweg und Basis-Korridor-Abkürzung mit zweiter Station | **Mondbeben** (alle 4 Runden): Der Planet springt, 6 Felder verwandeln sich |
-| **Asteroidengürtel Ceres** | Felder auf schwebenden Felsbrocken, Kometenbrücke hoch über dem Gürtel, zwei Wurmloch-Paare | **Meteoritenschauer** (alle 3 Runden): 5 blaue Felder werden bis zum nächsten Schauer rot |
-| **Ereignishorizont** | Zwei Ringe um ein Schwarzes Loch mit rotierender Akkretionsscheibe; der innere Ring ist riskanter und lukrativer | **Raum-Zeit-Riss** (alle 3 Runden): Erster und Letzter tauschen die Plätze |
-| **Sonnenschmiede Helios** | Werft um eine kleine Sonne mit Protuberanzen; zwei schnelle Korona-Abkürzungen | **Sonneneruption** (alle 4 Runden): Wer auf einer Korona-Abkürzung steht, verliert 5 Münzen |
-
-### Quiz-Kategorien (16 Kategorien, 224 Fragen)
-Sternenkunde · Planet Erde · Tierisch verrückt · Zeitreise · Laborkittel · Körperwelten · Galaktische Küche ·
-Erfinderwerkstatt · Sprachgewirr · Sportarena · Mythen und Legenden · Zahlenzauber · Pixel und Joystick · Kinogalaxie ·
-Ohrwurm · Rekorde und Kurioses
-
-Die Kategorien wiederholen sich erst, wenn einige andere dran waren, und einzelne Fragen erst, wenn eine Kategorie
-aufgebraucht ist.
-
-### Steuerung
-| Taste | Funktion |
-|---|---|
-| Maus | Alle Buttons |
-| **Leertaste / Enter** | Standardwahl (z. B. Würfeln, Planet kaufen) |
-| **1–9, 0** | Auswahl in Entscheidungen (Abzweigung, Shop, Ziel …) |
-| **1–4 oder A–D** | Quiz-Antwort |
-| **F / G** | 50:50-Chip / Genie-Serum im Quiz |
-| **M** | Kartenansicht (ganzes Brett von oben) |
-| **Esc** | Menü (Weiterspielen / Karte / Hauptmenü) |
-
-Wer 45 Sekunden lang nichts entscheidet, bekommt automatisch die Standardwahl. Verlässt jemand ein laufendes
-Online-Spiel, übernimmt ein Bot dessen Figur mitsamt Münzen und Planeten.
-
----
+Testhilfen in der URL: `?speed=4` lässt alles schneller laufen, `?board=0..3` wählt das Brett vor.
 
 ## Online spielen
 
-- **Online-Lobby hosten:** Der Host erstellt eine Lobby, alle anderen klicken auf **Online-Lobbys suchen** und treten
-  bei. Freie Plätze werden beim Start mit Bots gefüllt (einstellbar: *Spieler gesamt* 2–4, *Bot-Stärke*, *Runden*).
-- Standardmäßig ist das **Null-Subsystem** aktiv. Damit findet die Suche Lobbys **im lokalen Netzwerk**.
-- **Per IP beitreten** geht immer, auch übers Internet: Der Host gibt **UDP-Port 7777** in seinem Router frei, und
-  die anderen tragen seine öffentliche IP ein. In der Lobby wird die lokale IP des Hosts angezeigt.
-- **Internet-Lobbys über Steam:** In `Quizmos.uproject` das Plugin `OnlineSubsystemSteam` auf `true` setzen und den
-  auskommentierten Steam-Block in `Config/DefaultEngine.ini` einkommentieren (App-ID 480 ist Valves Test-App „Spacewar“).
-  Steam muss dafür laufen, und das Spiel muss als Standalone bzw. gepackt gestartet werden, nicht im Editor-Viewport.
+- **Online spielen → Lobby eröffnen:** Name und optional ein Passwort vergeben. Alle auf dem Online-Bildschirm sehen
+  offene Lobbys **live**. Beitreten geht per Klick, per **Raum-Code** oder per **Einladungslink**
+  (`?room=CODE`, Knopf „Link kopieren“).
+- Mit einem Tipp auf einen freien Platz setzt man sich hin. Auf dem eigenen Platz wechselt ein Tipp die Figur. Der
+  Host besetzt freie Plätze mit **Bots**, wählt Brett, Rundenzahl und Bot-Stärke und startet das Spiel.
+- **Ausfälle:** Wer geht, wird durch einen Bot ersetzt und bekommt seinen Platz zurück, wenn er wieder beitritt.
+  Verlässt der Host das Spiel, übernimmt der nächste Spieler mit dem aktuellen Spielstand. Lief gerade eine
+  Quizfrage, kommt eine neue.
+- Wer 45 Sekunden lang nichts entscheidet, bekommt automatisch die Standardwahl.
 
-Das Spiel ist **server-autoritativ**: Würfel, Fragen, Antworten und Münzen entscheidet der Host. Die Clients schicken
-nur ihre Eingaben.
+**Technik:** Supabase-Realtime-Broadcast-Kanäle, dasselbe öffentliche Projekt wie bei den anderen Spielen im Repo
+(`js/config.js`). Es gibt keinen eigenen Spielserver: Der Host führt die Regeln aus (`js/engine.js`) und würfelt mit
+`crypto.getRandomValues`. Die anderen schicken nur Wünsche (Auswahl, Antwort, Joker) und bekommen nach jedem Schritt
+den Spielstand. Die richtige Antwort verlässt den Host erst bei der Auflösung, mitlesen ist also nicht möglich. Das
+Passwort geht nur als gesalzener SHA-256-Hash über das Netz.
 
----
+## Spielregeln
 
-## Eigene Fragen hinzufügen
+| Feld | Wirkung |
+|---|---|
+| 🔵 Sternenstaub | +3 Münzen (im Endspurt +6) |
+| 🔴 Meteor | −3 Münzen (im Endspurt −6) |
+| 🟢 Ereignis | Raketen-Boost, Spendengala, Weltraumschrott, Kometen-Lotterie, Robin Hood, der Planet flieht, Gravitationsanomalie, Meteoritenhagel, Wurmloch-Sturm, Preissturz/Inflation oder **Quiz-Blitz** (Bonusfrage nur für dich) |
+| 🟠 Frachtkiste | ein zufälliger Gegenstand |
+| 🟡 Komet | Glücks-Roulette |
+| 🟣 Schwarzes Loch | Pech-Roulette (das Plasma-Schild schützt) |
+| 🩷 Quiz-Duell | eine Frage gegen einen Gegner deiner Wahl, wer schneller richtig liegt, kassiert bis zu 5 Münzen |
+| 🩵 Raumstation | Shop im Vorbeiflug, zählt nicht als Schritt |
+| 🟪 Wurmloch | Teleport zum Partner-Wurmloch |
 
-Jede Kategorie ist eine JSON-Datei in `Content/Quizmos/Data/Questions/`. Eine neue Datei dort wird automatisch zu einer
-neuen Kategorie:
+**Gegenstände (max. 3):** Doppel-Rakete, Hyperantrieb, Navi-Würfel, Traktorstrahl, Gravitations-Kralle, Warp-Tausch,
+Plasma-Schild, Meteor-Falle, Sternen-Kompass sowie die Quiz-Joker 50:50-Chip und Genie-Serum.
 
-```json
-{
- "id": "weltraumtechnik",
- "name": "Weltraumtechnik",
- "tagline": "Raketen, Satelliten und Raumstationen",
- "color": "#FF7A00",
- "questions": [
-  { "q": "Wie heißt die Internationale Raumstation abgekürzt?", "a": ["ISS", "IRS", "IRA", "SSI"], "d": 1, "f": "Sie umrundet die Erde etwa alle 90 Minuten." }
- ]
-}
-```
+**Quiz:** 7 Fragen, je 15 Sekunden. Eine richtige Antwort bringt 10 Punkte plus bis zu 5 Punkte fürs Tempo. Die
+Plätze 1 bis 4 bekommen 10 / 6 / 3 / 1 Münzen, und wer alle 7 Fragen richtig hat, bekommt 5 Münzen extra. Nach der
+Auflösung gibt es einen „Wusstest du?“-Fakt. Insgesamt gibt es 16 Kategorien mit 224 Fragen
+(`assets/data/questions.json`).
 
-- `a`: genau **4 Antworten**, die **erste ist richtig** (die Reihenfolge wird im Spiel gemischt)
-- `d`: Schwierigkeit 1–3 (Bots liegen bei schweren Fragen öfter daneben)
-- `f`: optionaler Fun Fact nach der Auflösung
-- Die Dateien werden beim Packen automatisch mitgenommen (`DirectoriesToAlwaysStageAsUFS`).
+**Bretter:**
 
----
-
-## Grafik aufwerten: Assets aus dem Internet
-
-Damit das Projekt ohne Downloads sofort läuft, ist alles aus Unreal-Grundformen gebaut (Figuren, Raumstationen,
-Planeten, Kometen …). Für schönere Modelle bieten sich diese kostenlosen Quellen an:
-
-| Quelle | Was | Lizenz |
+| Brett | Besonderheit | Brett-Ereignis |
 |---|---|---|
-| [Kenney – Space Kit](https://kenney.nl/assets/space-kit) | Raumschiffe, Figuren, Gelände-Teile, Raketen (glTF/FBX/OBJ) | CC0 |
-| [Kenney – Space Station Kit](https://kenney.nl/assets/space-station-kit) | Module für Raumstationen | CC0 |
-| [Quaternius – Ultimate Space Kit](https://opengameart.org/content/ultimate-space-kit-by-quaternius) | Low-Poly-Weltraum-Assets | CC0 |
-| [Fab](https://www.fab.com) (Epics Marktplatz) | Quixel-Megascans und regelmäßig kostenlose Pakete, z. B. Sci-Fi-Umgebungen und Weltraum-Hintergründe | Fab-Lizenz |
+| Mondbasis Selene | Mondinsel mit Kuppeln, Rakete und Kraterrand-Umweg | Mondbeben (der Planet springt, Felder verwandeln sich) |
+| Asteroidengürtel Ceres | Felder auf Felsbrocken, Kometenbrücke, zwei Wurmloch-Paare | Meteoritenschauer (5 blaue Felder werden rot) |
+| Ereignishorizont | zwei Ringe um ein Schwarzes Loch mit leuchtender Akkretionsscheibe | Raum-Zeit-Riss (Erster und Letzter tauschen die Plätze) |
+| Sonnenschmiede Helios | Werft um eine Sonne mit zwei heißen Korona-Abkürzungen | Sonneneruption (−5 Münzen auf den Abkürzungen) |
 
-**Eigene Figuren einbauen, ganz ohne Code:** Importiere ein Modell als Static Mesh und speichere es als
-`/Game/Quizmos/Characters/SM_Character0` (Astronautin), `SM_Character1` (Alien), `SM_Character2` (Roboter) oder
-`SM_Character3` (Sternenqualle). Das Spiel nimmt es automatisch statt der eingebauten Figur, skaliert es auf 1,5 m und
-stellt es auf das Feld. Für animierte Charaktere (Skeletal Meshes) wäre eine kleine Code-Erweiterung in `QZFigure.cpp`
-nötig.
+**Endspurt:** In den letzten 3 Runden zählen blaue und rote Felder doppelt. **Finale:** Bonus-Planeten gibt es
+für Quiz-Genie, Münzmagnet und Sternenwanderer.
 
-**Licht und Helligkeit** stehen in `AQZBoard::BuildEnvironment` (`QZBoard.cpp`): feste Belichtung (`AutoExposureBias`),
-Sonne mit 3,2 Lux und ein bläuliches Fülllicht. Ist es auf deinem Bildschirm zu dunkel oder zu hell, passt du dort an.
+**Steuerung:** Maus oder Touch. Tastatur: Leertaste = Standardwahl, 1–9 = Auswahl, 1–4 / A–D = Antwort,
+F = 50:50, G = Genie-Serum, M = Karte, Esc = Menü.
 
----
+## Grafik und Sound
 
-## Projektaufbau
+| Was | Woher | Lizenz |
+|---|---|---|
+| Spielfiguren (Astronautin, Alien, Roboter, Sternenqualle), Raumstation, Rakete, Kuppel, Satellitenschüssel, Felsbrocken, Frachtkiste, Mondinsel | in Blender gebaut: `tools/blender/build_assets.py` | CC0 |
+| Nebel-Himmel (2×) und Planetenoberflächen (4×) | in Blender (Cycles) gerendert, ebenfalls `build_assets.py` | CC0 |
+| Münze, Startflagge | Kenney *Starter Kit 3D Platformer* (`assets/models/kenney`) | CC0 |
+| Spielbrett, Felder, Symbole, Sonne, Akkretionsscheibe, goldener Planet | prozedural in `js/scene.js` (Geometrie, Canvas, Shader) | – |
+| Soundeffekte und Musik | synthetisiert mit `../quizmos-unreal/Tools/make_sounds.py` | CC0 |
 
-```
-quizmos/
-├── Quizmos.uproject
-├── Config/                     Engine-, Spiel- und Online-Einstellungen
-├── Content/
-│   ├── Python/init_unreal.py   erzeugt Materialien, importiert Sounds, legt die Map an (beim Editor-Start)
-│   └── Quizmos/Data/Questions/ die 16 Quiz-Kategorien als JSON
-├── RawAssets/Audio/            WAV-Sounds (von Tools/make_sounds.py synthetisiert, frei verwendbar)
-├── Tools/
-│   ├── make_sounds.py          erzeugt alle Soundeffekte und den Musik-Loop neu
-│   └── escape_source.py        hält den C++-Code ASCII-sauber (Umlaute in Strings → \uXXXX)
-└── Source/Quizmos/
-    ├── QZGameMode.*            Spielregeln (Server): Lobby, Züge, Felder, Gegenstände, Ereignisse, Quiz, Bots, Finale
-    ├── QZGameState.*           alles, was die Clients anzeigen (repliziert)
-    ├── QZPlayerState.*         Münzen, Planeten, Gegenstände, Quiz-Punkte, Statistiken
-    ├── QZBoard.*               Brett und Umgebung (Licht, Sterne, Planeten, Felder, goldener Planet)
-    ├── QZBoardLayouts.cpp      die vier Spielbretter (deterministisch auf Server und Clients)
-    ├── QZFigure.*              Spielfiguren mit Lauf-, Teleport- und Jubel-Animation und 3D-Würfel
-    ├── QZPlayerController.*    Kamera (Übersicht, Verfolger, Ego-Perspektive), Tasten, Server-RPCs
-    ├── QZGameInstance.*        Profil und Online-Sessions (Hosten, Suchen, Beitreten)
-    ├── QZQuizDatabase.*        lädt die JSON-Fragen
-    ├── QZVisuals.*             Mesh-, Material- und Sound-Helfer
-    ├── QZTypes.*               Enums, Strukturen, Daten zu Gegenständen und Feldern
-    └── UI/QZHUDWidget.*        komplette Oberfläche in C++ (Menü, Lobby, Karten, Quiz, Ergebnis)
+Modelle neu bauen (Blender 4.2+ oder das Python-Modul `bpy`):
+
+```bash
+pip install bpy            # oder: blender -b -P tools/blender/build_assets.py --
+python quizmos/tools/blender/build_assets.py              # alles
+python quizmos/tools/blender/build_assets.py --only robot --preview   # einzelnes Modell + Vorschaubild
 ```
 
-**Spiel packen:** *Platforms → Windows → Package Project*. Map, Materialien, Sounds und die Fragen werden über
-`Config/DefaultGame.ini` automatisch mitgenommen.
+Materialien mit dem Namen `Accent` bzw. `AccentGlow` färbt das Spiel in der jeweiligen Spielerfarbe ein.
 
-**Texte im Code ändern:** Danach `python3 Tools/escape_source.py` ausführen. Das Skript wandelt Umlaute in
-Escape-Sequenzen um, damit jeder Compiler sie gleich liest.
+## Code
+
+| Datei | Inhalt |
+|---|---|
+| `js/engine.js` | Spielregeln als fortsetzbare Schrittkette (läuft nur beim Host), dazu die Bots |
+| `js/boards.js` | die vier Bretter (deterministische Geometrie, Wege, Abzweigungen, Entfernungen) |
+| `js/data.js` | Felder, Gegenstände, Figuren, Farben |
+| `js/session.js` | Lobby, Host-Schleife, Bots, Online-Nachrichten, Host-Wechsel, Wiederverbinden |
+| `js/net.js` | Realtime-Kanäle, Raumverzeichnis, Passwort-Hash (wie bei Rauswurf) |
+| `js/scene.js` | 3D-Szene: Bretter, Deko, Figuren, Kamera (Übersicht, Verfolger, Ego), Effekte |
+| `js/main.js` | Bildschirme, HUD, Quiz-Overlay, Ereignis-Warteschlange |
+| `js/audio.js` | Soundeffekte und Musik |
+| `tools/test-engine.mjs` | spielt hunderte Bot-Partien auf allen Brettern und prüft die Regeln (läuft beim Deploy) |
+
+```bash
+node quizmos/tools/test-engine.mjs 400
+```
+
+Eigene Fragen kommen in `assets/data/questions.json` (je Kategorie: `name`, `tagline`, `color`, `questions` mit
+`q`, `a` mit 4 Antworten, die erste ist richtig, `d` = Schwierigkeit 1–3, `f` = optionaler Fakt).

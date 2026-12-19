@@ -1,0 +1,3 @@
+coin.glb, flag.glb and Textures/colormap.png are from Kenney's "Starter Kit 3D Platformer"
+(https://github.com/KenneyNL/Starter-Kit-3D-Platformer) - assets licensed CC0 1.0 (public domain),
+www.kenney.nl
