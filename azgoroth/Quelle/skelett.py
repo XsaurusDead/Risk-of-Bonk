@@ -47,6 +47,13 @@ for s, sx in (('L', 1), ('R', -1)):
     for k in range(4):
         bone(f'Finger{k + 1}' + s, (sx * 2.7, 4.55, 0.55), 'WingHand' + s)
 
+# Nur Phönixform: drei Schweiffedern mit je vier Gelenken am Schwanzende. Stehen am Ende der Liste, die Lavaform lässt sie weg.
+N_LAVA = len(BONES)
+PLUME = {}
+for a_, (dx, dy, dz) in {'L': (0.05, 0.22, -0.98), 'M': (0.42, 0.3, -0.86), 'R': (0.8, 0.2, -0.56)}.items():
+    P_ = [np.array([2.1, 0.36, -7.0]) + np.array([dx, dy, dz]) * k + np.array([0, -0.045, 0]) * k * k for k in (0, 0.95, 1.95, 2.95, 3.9)]; PLUME[a_] = P_
+    for j in range(4): bone(f'Plume{a_}{j + 1}', P_[j], 'Tail8' if j == 0 else f'Plume{a_}{j}')
+
 TOE_TIP_F = 0.33   # Zehenlänge vorn (z), Zehenspitzen bei z = Fingers + 0.33
 TOE_TIP_R = 0.40
 FINGER_TIPS = [(5.9, 3.9, -0.3), (5.55, 2.55, -1.45), (4.55, 1.72, -2.2), (3.3, 1.45, -2.55)]

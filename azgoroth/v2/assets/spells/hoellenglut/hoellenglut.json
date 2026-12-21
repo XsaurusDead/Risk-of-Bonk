@@ -6,7 +6,7 @@
     "impact"
   ],
   "frames": {},
-  "fps": 30,
+  "fps": 20,
   "additive": true,
   "clips": {
     "cast": {
@@ -17,12 +17,12 @@
     "flight": {
       "duration": 0.6,
       "loop": true,
-      "triangles": 13514
+      "triangles": 5132
     },
     "impact": {
       "duration": 1.0,
       "loop": false,
-      "triangles": 18608
+      "triangles": 14492
     }
   },
   "blend": {

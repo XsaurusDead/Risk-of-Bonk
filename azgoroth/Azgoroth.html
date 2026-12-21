@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Azgoroth · High-Poly-Lavadrache</title>
-<meta name="claude:search" content="Interaktive 3D-Ansicht eines hochaufgelösten roten Lavadrachen als Endboss für ein Fantasyspiel: Man dreht ihn mit der Maus, spielt zehn Bewegungen wie Feueratem, Sprung und Gebrüll ab und sieht acht Angriffseffekte wie Eruption und Meteor. Dunkles Basaltbraun mit Glutorange.">
+<title>Azgoroth · Lavadrache und Phönix</title>
+<meta name="claude:search" content="Interaktive 3D-Ansicht eines hochaufgelösten Drachen-Endbosses in zwei Formen für ein Fantasyspiel: roter Lavadrache und gefiederter Phönixdrache. Man dreht sie mit der Maus, spielt Bewegungen wie Feueratem, Wiedergeburt, Flug und Sturzflug ab und sieht 22 Angriffseffekte. Dunkles Basaltbraun mit Glutorange.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -52,13 +52,13 @@ footer code{color:var(--ink)}
 <body>
 <header>
   <div>
-    <h1>Azgoroth, der Lavadrache</h1>
-    <p>High-Poly-Endboss für Ebene 5 „Der Höllenschlund“ in Runenwächter 2. Ziehe zum Drehen, scrolle zum Zoomen und spiele unten die Bewegungen ab. Unter „Angriffe“ stehen die Effekte.</p>
+    <h1>Azgoroth · Lavadrache und Phönix</h1>
+    <p>High-Poly-Endboss in zwei Formen für Ebene 5 „Der Höllenschlund“ in Runenwächter 2: Der Lavadrache stirbt, rollt sich ein und steht als fliegender Phönixdrache wieder auf. Ziehe zum Drehen, scrolle zum Zoomen und spiele unten die Bewegungen ab. Unter „Angriffe“ stehen die Effekte.</p>
   </div>
   <div class="stats">
-    <div><b>144.430</b><span>Dreiecke</span></div>
-    <div><b>10</b><span>Bewegungen</span></div>
-    <div><b>8</b><span>Effekte</span></div>
+    <div><b>2</b><span>Formen</span></div>
+    <div><b>36</b><span>Bewegungen</span></div>
+    <div><b>22</b><span>Effekte</span></div>
   </div>
 </header>
 <main>
@@ -73,7 +73,7 @@ footer code{color:var(--ink)}
   </section>
   <aside>
     <div class="tabs" role="group" aria-label="Bereich">
-      <button data-tab="kreaturen" aria-pressed="true">Drache</button>
+      <button data-tab="kreaturen" aria-pressed="true">Drachen</button>
       <button data-tab="angriffe" aria-pressed="false">Angriffe</button>
     </div>
     <input type="search" id="q" placeholder="Suchen, z. B. Atem, Meteor" aria-label="Suchen">
@@ -118,8 +118,10 @@ function rows() {
   return man.angriffe.map(f => ({ key: 'fx-' + f.id, title: f.name, group: 'Angriffe von Azgoroth', small: f.art, url: f.datei, desc: f.beschreibung, meta: `${f.id} · Phasen: ${Object.keys(f.clips).join(', ')}`, kind: 'fx', fx: f }));
 }
 const NAMES = {
-  Azgoroth: ['Azgoroth (volle Auflösung)', 'Endboss mit S-Hals, Schuppen, Bauchplatten, Hörnerkrone, Halskrause und Flughäuten. Schlüssel azgor. Attack = Hieb, Leap = Sprung, Volley = Glutbälle, Roar = Ruf und Phasenwechsel, Breath = Feueratem.', 'Endboss'],
-  AzgorothQuest: ['Azgoroth (leicht, für die Brille)', 'Dieselben Knochen und Bewegungen mit weniger Dreiecken.', 'Endboss'],
+  Azgoroth: ['Lavadrache', 'Erste Form (Schlüssel azgor). Zwölf Angriffe: Attack, Leap, Volley, Roar, Breath, Bite, Combo, TailSwipe, WingGust, Stomp, Charge, BreathSweep. Rebirth zeigt, wie er stirbt und sich einrollt.', 'Volle Auflösung'],
+  AzgorothPhoenix: ['Phönixdrache', 'Zweite Form (Schlüssel phoenix) auf demselben Skelett. Rise ist die Auferstehung, Fly und Glide der Flug. Angriffe aus der Luft: Dive, FlyVolley, FlyBreath, Sow, FireRing, Nova, FeatherStorm, Spin. DeathFinal ist der endgültige Tod.', 'Volle Auflösung'],
+  AzgorothQuest: ['Lavadrache, leicht', 'Gleiche Knochen und Bewegungen, weniger Dreiecke für die Brille.', 'Für die Quest'],
+  AzgorothPhoenixQuest: ['Phönixdrache, leicht', 'Gleiche Knochen und Bewegungen, weniger Dreiecke für die Brille.', 'Für die Quest'],
 };
 
 function renderList() {
@@ -137,7 +139,7 @@ function frame(o) {
   const box = new THREE.Box3().setFromObject(o, true), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   const r = Math.max(0.6, size.length() * 0.5);
   ground.scale.setScalar(Math.max(4, r * 3)); grid.scale.setScalar(Math.max(1, Math.round(r * 1.4)));
-  const d = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.05;
+  const d = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * (tab === 'kreaturen' ? 0.62 : 1.05);
   cam.position.set(c.x + d * 0.62, c.y + d * 0.38, c.z + d * 0.68); ctl.target.copy(c); cam.near = d / 100; cam.far = d * 20; cam.updateProjectionMatrix(); scene.fog.near = d * 0.9; scene.fog.far = d * 4;
   sun.position.set(c.x + r * 3, c.y + r * 6, c.z + r * 4); sun.target.position.copy(c);
   const s = sun.shadow.camera; s.left = s.bottom = -r * 2; s.right = s.top = r * 2; s.far = r * 20; s.updateProjectionMatrix();

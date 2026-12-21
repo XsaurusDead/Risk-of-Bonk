@@ -68,7 +68,7 @@ def tube(pts, rad, rings=16, seg=12, stops=None, flat=1.0, flat_dir=None, sharp=
     F = np.array(F)
     vol = np.einsum('ij,ij->i', V[F[:, 0]] - P[0], np.cross(V[F[:, 1]] - P[0], V[F[:, 2]] - P[0])).sum()
     if vol < 0: F = F[:, ::-1]
-    m = Teil(V, F, C=None if stops is None else ramp(tt, stops)); m.t = tt
+    m = Teil(V, F, C=None if stops is None else ramp(tt, stops)); m.t = tt; m.st = stops
     return m
 
 

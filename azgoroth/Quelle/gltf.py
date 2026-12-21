@@ -25,7 +25,7 @@ class GLB:
     def acc(self, arr, ctype=FLOAT, normalized=False, target=None, minmax=False):
         arr = np.asarray(arr)
         n = 1 if arr.ndim == 1 else arr.shape[1]
-        dt = {FLOAT: np.float32, U8: np.uint8, U16: np.uint16, U32: np.uint32}[ctype]
+        dt = {FLOAT: np.float32, U8: np.uint8, U16: np.uint16, U32: np.uint32, 5122: np.int16, 5120: np.int8}[ctype]
         a = np.ascontiguousarray(arr.astype(dt))
         bv = self._view(a.tobytes(), target)
         A = {'bufferView': bv, 'componentType': ctype, 'count': int(a.shape[0]), 'type': TYPES[n]}
@@ -84,14 +84,16 @@ class GLB:
                 if p.get('targets'): p['targets'] = [(np.asarray(d)[first], None if n is None else np.asarray(n)[first]) for d, n in p['targets']]
                 p['idx'] = inv.ravel()
             at = {'POSITION': self.acc(p['pos'], FLOAT, target=34962, minmax=True)}
-            if p.get('nrm') is not None: at['NORMAL'] = self.acc(p['nrm'], FLOAT, target=34962)
+            if p.get('nrm') is not None and p.get('klein'):   # Normalen als Bytes, UV als 16 Bit (KHR_mesh_quantization)
+                n4 = np.zeros((len(p['nrm']), 4)); n4[:, :3] = p['nrm']; at['NORMAL'] = self.acc(np.round(n4 * 127), 5120, True, 34962); self.j['accessors'][-1]['type'] = 'VEC3'; self.j['bufferViews'][self.j['accessors'][-1]['bufferView']]['byteStride'] = 4; self.ext.add('KHR_mesh_quantization'); self.need = {'KHR_mesh_quantization'}
+            elif p.get('nrm') is not None: at['NORMAL'] = self.acc(p['nrm'], FLOAT, target=34962)
             if p.get('col') is not None:
                 c = np.clip(np.asarray(p['col'], np.float64), 0, 1)
                 if p.get('col16'): at['COLOR_0'] = self.acc((c * 65535 + 0.5).astype(np.uint16), U16, True, 34962)
                 else:
                     if c.shape[1] == 3: c = np.hstack([c, np.ones((len(c), 1))])
                     at['COLOR_0'] = self.acc((c * 255 + 0.5).astype(np.uint8), U8, True, 34962)
-            if p.get('uv') is not None: at['TEXCOORD_0'] = self.acc(p['uv'], FLOAT, target=34962)
+            if p.get('uv') is not None: at['TEXCOORD_0'] = self.acc(np.round(np.asarray(p['uv']) * 65535), U16, True, 34962) if p.get('klein') else self.acc(p['uv'], FLOAT, target=34962)
             if p.get('joints') is not None:
                 w = np.asarray(p['weights'], np.float64); q = np.floor(w * 255 + 1e-9).astype(int); q[np.arange(len(q)), np.argmax(w, 1)] += 255 - q.sum(1)   # als Bytes, Summe genau 255
                 J = np.where(q > 0, np.asarray(p['joints']), 0)
@@ -154,7 +156,9 @@ class GLB:
             v = np.asarray(vals, np.float32)
             if path == 'weights': v = v.reshape(-1)
             si = len(samplers)
-            s = {'input': tcache[key], 'output': self.acc(v if v.ndim > 1 or path == 'weights' else v.reshape(-1, 1), FLOAT)}
+            if path == 'rotation': out_ = self.acc(np.round(np.clip(v, -1, 1) * 32767).astype(np.int16), 5122, True)   # 16-Bit-Quaternionen: halbe Größe
+            else: out_ = self.acc(v if v.ndim > 1 or path == 'weights' else v.reshape(-1, 1), FLOAT)
+            s = {'input': tcache[key], 'output': out_}
             if interp != 'LINEAR': s['interpolation'] = interp
             samplers.append(s)
             chans.append({'sampler': si, 'target': {'node': node, 'path': path}})
@@ -164,6 +168,7 @@ class GLB:
     def bytes(self):
         j = dict(self.j)
         if self.ext: j['extensionsUsed'] = sorted(self.ext)
+        if getattr(self, 'need', None): j['extensionsRequired'] = sorted(self.need)
         for k in ['materials', 'meshes', 'accessors', 'bufferViews']:
             if not j.get(k): j.pop(k, None)
         while len(self.bin) % 4: self.bin += b'\0'

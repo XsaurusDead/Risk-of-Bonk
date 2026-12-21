@@ -6,7 +6,7 @@
     "area"
   ],
   "frames": {},
-  "fps": 30,
+  "fps": 20,
   "additive": true,
   "clips": {
     "cast": {
@@ -17,7 +17,7 @@
     "impact": {
       "duration": 1.5,
       "loop": false,
-      "triangles": 27208
+      "triangles": 15864
     },
     "area": {
       "duration": 2.0,

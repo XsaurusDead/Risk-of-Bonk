@@ -16,7 +16,8 @@ mixc = lambda a, b, t: a + (b - a) * np.asarray(t)[:, None]
 def raw():
     """Rohnetze, zwischengespeichert nach dem Inhalt der Quelldateien."""
     h = hashlib.sha1()
-    for f in ('koerper.py', 'skelett.py', 'sdf.py'): h.update(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), 'rb').read())
+    for f in ('koerper.py', 'sdf.py'): h.update(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), 'rb').read())
+    h.update(repr([(n, x.tolist(), p) for n, x, p in BONES[:N_LAVA]]).encode())
     p = os.path.join(tempfile.gettempdir(), f'azgoroth_{h.hexdigest()[:12]}.npz')
     if not os.path.exists(p):
         ms = KP.build_raw(); np.savez(p, **{f'{k}{i}': a for i, m in enumerate(ms) for k, a in zip('VF', m)})
@@ -65,7 +66,8 @@ def paint(V, N):
     return col, G
 
 
-def body_parts(q):
+def body_parts(q, paint=None):
+    paint = paint or globals()['paint']
     (Vb, Fb), (Vh, Fh), (Vj, Fj) = raw(); out = []
     for (V, F), n in (((Vb, Fb), 46000), ((Vh, Fh), 15000)):
         V, _, _ = displace(V, F); V, F = simplify(V, F, int(n * q)); N = vnormals(V, F)
