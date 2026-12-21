@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonnengrab · Wüsten-Paket</title>
+<meta name="claude:search" content="Interaktive 3D-Galerie eines Wüsten-Asset-Pakets für ein Low-Poly-Fantasyspiel: 100 animierte Modelle für eine unterirdische Wüstenhöhle mit begehbarer Pyramide, Sarkophagen, Pharaonenstatuen, Oase und Schätzen, zehn animierte Gegner mit Mini-Boss und Skarabäuskönig als Boss sowie 20 Angriffseffekte. Man wählt ein Modell aus der Liste, dreht es mit der Maus und spielt seine Animationen ab. Warmes Sandbraun mit Gold und Türkis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a120b;--bg2:#251a11;--line:#4a3725;--ink:#fbf1df;--mute:#cdb895;--ice:#f2c35a;--gold:#5fe0cf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);letter-spacing:.01em}
+h2{font-size:22px}
+header{padding:20px clamp(16px,3vw,32px) 14px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between;background:linear-gradient(180deg,#120c07,var(--bg))}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stats b{display:block;font:700 30px/1 Cinzel,serif;color:var(--ice)}
+.stats span{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;max-width:1600px;margin:0 auto;border-top:1px solid var(--line)}
+#stage{position:relative;height:min(74vh,760px);background:radial-gradient(ellipse at 50% 30%,#6a4a2a,#1c130b 70%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#load{position:absolute;left:16px;top:14px;color:var(--mute);font-size:14px}
+#info{padding:16px clamp(16px,3vw,28px) 24px;border-top:1px solid var(--line);background:var(--bg2)}
+#info .top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+#info .meta{color:var(--mute);font-size:14px}
+#info p{margin:8px 0 12px;max-width:80ch}
+.clips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "Nunito Sans",sans-serif;color:var(--ink);background:#33251a;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ice)}
+button[aria-pressed=true]{background:var(--ice);color:#1c1207;border-color:var(--ice)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.nav{display:flex;gap:8px;margin-left:auto}
+aside{border-left:1px solid var(--line);display:flex;flex-direction:column;max-height:calc(min(74vh,760px) + 170px);background:var(--bg)}
+.tabs{display:flex;gap:6px;padding:12px 12px 8px;flex-wrap:wrap}
+.tabs button{flex:1 1 auto;min-height:38px;font-size:14px}
+input[type=search]{margin:0 12px 8px;font:16px "Nunito Sans",sans-serif;color:var(--ink);background:#140e08;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+#list{overflow-y:auto;padding:0 6px 12px;flex:1}
+#list h3{font:700 13px "Nunito Sans",sans-serif;color:var(--gold);margin:14px 8px 4px}
+#list a{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:15px}
+#list a:hover{background:#2c2014}
+#list a[aria-current=true]{background:#3a2a1a;box-shadow:inset 3px 0 var(--ice)}
+#list small{color:var(--mute);white-space:nowrap}
+footer{max-width:1600px;margin:0 auto;padding:18px clamp(16px,3vw,32px) 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer code{color:var(--ink)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);max-height:60vh}#stage{height:58vh}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Sonnengrab · Wüsten-Paket</h1>
+    <p>Modelle, Gegner und Angriffe für die unterirdische Wüste „Die versunkene Wüste“ in Runenwächter 2. Wähle rechts ein Teil, ziehe zum Drehen, scrolle zum Zoomen.</p>
+  </div>
+  <div class="stats">
+    <div><b>100</b><span>Modelle</span></div>
+    <div><b>10</b><span>Kreaturen</span></div>
+    <div><b>20</b><span>Angriffe</span></div>
+  </div>
+</header>
+<main>
+  <section>
+    <div id="stage"><div id="load">Lade Three.js …</div></div>
+    <div id="info">
+      <div class="top"><h2 id="name">–</h2><span class="meta" id="meta"></span>
+        <div class="nav"><button id="prev" aria-label="Vorheriges">‹ Zurück</button><button id="next" aria-label="Nächstes">Weiter ›</button></div></div>
+      <p id="desc"></p>
+      <div class="clips" id="clips"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="tabs" role="group" aria-label="Bereich">
+      <button data-tab="modelle" aria-pressed="true">Modelle</button>
+      <button data-tab="kreaturen" aria-pressed="false">Gegner</button>
+      <button data-tab="angriffe" aria-pressed="false">Angriffe</button>
+    </div>
+    <input type="search" id="q" placeholder="Suchen, z. B. Pyramide, Mumie, Gold" aria-label="Suchen">
+    <nav id="list"></nav>
+  </aside>
+</main>
+<footer>Alle Teile liegen als GLB im Paket: <code>Modelle/</code>, <code>v2/assets/creatures/</code> und <code>v2/assets/spells/</code>. Angriffe werden wie im Spiel über ihre Phasen (cast, flight, area, impact) abgespielt; Flächen sind hier mit 1 m Radius gezeigt, das Raster hat 1 m Abstand. Die große Pyramide ist 60 m breit; zum Hineinsehen nah heranzoomen.</footer>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+{
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const stage = $('stage'), loadEl = $('load');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x2a1c10, 60, 260);
+const cam = new THREE.PerspectiveCamera(40, 1, 0.05, 400);
+const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffeccc, 0x3a2a1a, 1.5));
+const sun = new THREE.DirectionalLight(0xfff2e0, 2.3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); scene.add(sun, sun.target);
+const rim = new THREE.DirectionalLight(0xffb470, 1.0); rim.position.set(-6, 4, -8); scene.add(rim);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({ color: 0xe2c99a, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const grid = new THREE.PolarGridHelper(1, 8, 4, 48, 0x9a7a4a, 0x9a7a4a); grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
+const loader = new GLTFLoader(), cache = new Map();
+const MAP = (() => { try { return JSON.parse(document.getElementById('assetmap')?.textContent || '{}'); } catch (e) { return {}; } })();
+const load = (url) => { if (!cache.has(url)) cache.set(url, loader.loadAsync(MAP[url] || url)); return cache.get(url); };
+
+let man, tab = 'modelle', items = [], cur = -1, obj = null, mixer = null, clipsOf = {}, active = null, token = 0;
+const clock = new THREE.Clock();
+
+function rows() {
+  if (tab === 'modelle') return man.modelle.map(m => ({ key: m.name.toLowerCase().replace(/_/g, '-'), title: m.titel, group: m.gruppe, small: m.clip ? '∿ ' + m.dreiecke : String(m.dreiecke), url: m.datei, desc: m.beschreibung, meta: `${m.name} · ${m.dreiecke} Dreiecke · ${m.kb} KB`, kind: 'model' }));
+  if (tab === 'kreaturen') return man.kreaturen.map(c => ({ key: c.name.toLowerCase(), title: NAMES[c.name][0], group: NAMES[c.name][2], small: c.hoehe + ' m', url: c.datei, desc: NAMES[c.name][1], meta: `${c.name}.glb · ${c.dreiecke} Dreiecke · ${c.knochen} Knochen · ${Object.keys(c.clips).length} Clips`, kind: 'creature' }));
+  return man.angriffe.map(f => ({ key: 'fx-' + f.id, title: f.name, group: f.nutzer === 'alle' ? 'Für alle' : (NAMES[f.nutzer]?.[0] || f.nutzer), small: f.art, url: f.datei, desc: f.beschreibung, meta: `${f.id} · Phasen: ${Object.keys(f.clips).join(', ')}`, kind: 'fx', fx: f }));
+}
+const NAMES = {
+  MummyGuard: ['Mumie', 'Bandagierter Grabwächter mit Türkisamulett. Schlüssel mumie. Wankt heran, schlägt zu und kann aus dem Sarg steigen.', 'Gegner'],
+  SandScorpion: ['Sandskorpion', 'Sandfarbener Skorpion mit Giftstachel. Schlüssel sandskorpion. Springt an, sticht und kneift, bricht aus dem Sand hervor.', 'Gegner'],
+  SandCobra: ['Wüstenkobra', 'Kobra mit Goldkopf und Brillenzeichnung. Schlüssel wuestenkobra. Spuckt Gift im Bogen und beißt aus der Nähe.', 'Gegner'],
+  DesertJackal: ['Schakal', 'Schwarzer Schakal mit Goldkragen. Schlüssel schakal. Schneller Rudeljäger, schnappt zu und heult.', 'Gegner'],
+  TombWraith: ['Grabgeist', 'Schwebender Fluchgeist in violetten Tüchern. Schlüssel grabgeist. Schießt Flüche und kratzt mit Klauen.', 'Gegner'],
+  TombGuardian: ['Grabwächter', 'Anubis-Krieger mit Chepesch und Horus-Schild. Schlüssel grabwaechter. Hieb, Rundhieb und Abwehr.', 'Gegner'],
+  SwarmScarab: ['Skarabäus', 'Kleiner Schwarmkäfer, den der Boss ruft. Schlüssel skarabaeus_klein. Krabbelt schnell und beißt.', 'Gegner'],
+  SandGolem: ['Sandgolem', 'Mini-Boss aus Sandstein mit glühendem Sonnenkern. Schlüssel sandgolem. Faustschlag, Sandstampfen und Brüllen.', 'Mini-Boss'],
+  ScarabKing: ['Kheret, der Skarabäuskönig', 'Endgegner: Riesenkäfer mit Goldscheren, Krone und Sonnenscheibe. Schlüssel skarabaeus. Scherenhieb, Eingraben, Giftsalve, Sandwirbel, Skarabäenschwarm und Phasenwechsel.', 'Boss'],
+  Fennec: ['Fennek', 'Wüstenfuchs mit riesigen Ohren. Schlüssel fennek. Läuft, galoppiert und frisst.', 'Tier'],
+  Falle: ['Fallen'], SG_Sonnenstein: ['Relikt'], SG_Einsturzboden: ['Einsturz'],
+};
+
+function renderList() {
+  const q = $('q').value.trim().toLowerCase();
+  items = rows().filter(r => !q || (r.title + ' ' + r.group + ' ' + r.meta).toLowerCase().includes(q));
+  let html = '', g = null;
+  items.forEach((r, i) => {
+    if (r.group !== g) { g = r.group; html += `<h3>${esc(g)}</h3>`; }
+    html += `<a href="#${esc(r.key)}" data-i="${i}" aria-current="${i === cur}"><span>${esc(r.title)}</span><small>${esc(r.small)}</small></a>`;
+  });
+  $('list').innerHTML = html || '<p style="padding:8px 12px;color:var(--mute)">Nichts gefunden.</p>';
+}
+
+function frame(o) {
+  const box = new THREE.Box3().setFromObject(o, true), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const r = Math.max(0.6, size.length() * 0.5);
+  ground.scale.setScalar(Math.max(4, r * 3)); grid.scale.setScalar(Math.max(1, Math.round(r * 1.4)));
+  const d = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.05;
+  cam.position.set(c.x + d * 0.62, c.y + d * 0.38, c.z + d * 0.68); ctl.target.copy(c); cam.near = d / 100; cam.far = d * 20; cam.updateProjectionMatrix(); scene.fog.near = d * 0.9; scene.fog.far = d * 4;
+  sun.position.set(c.x + r * 3, c.y + r * 6, c.z + r * 4); sun.target.position.copy(c);
+  const s = sun.shadow.camera; s.left = s.bottom = -r * 2; s.right = s.top = r * 2; s.far = r * 20; s.updateProjectionMatrix();
+}
+
+async function show(i) {
+  if (!items[i]) return;
+  cur = i; const r = items[i], my = ++token;
+  document.querySelectorAll('#list a').forEach(a => a.setAttribute('aria-current', String(+a.dataset.i === i)));
+  document.querySelector(`#list a[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest' });
+  if (location.hash.slice(1) !== r.key) history.replaceState(null, '', '#' + r.key);
+  $('name').textContent = r.title; $('meta').textContent = r.meta; $('desc').textContent = r.desc;
+  $('clips').innerHTML = ''; loadEl.textContent = 'Lade ' + r.title + ' …'; loadEl.hidden = false;
+  let g;
+  try { g = await load(r.url); } catch (e) { loadEl.textContent = 'Konnte ' + r.url + ' nicht laden.'; return; }
+  if (my !== token) return;
+  if (obj) scene.remove(obj);
+  mixer = null; active = null; clipsOf = {};
+  if (r.kind === 'fx') { showFx(g, r.fx); loadEl.hidden = true; return; }
+  obj = r.kind === 'creature' ? SkeletonUtils.clone(g.scene) : g.scene.clone(true);
+  obj.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
+  scene.add(obj); mixer = new THREE.AnimationMixer(obj);
+  for (const c of g.animations) clipsOf[c.name] = c;
+  frame(obj); ground.visible = grid.visible = true; ground.material.color.set(0xe2c99a);
+  const names = Object.keys(clipsOf);
+  $('clips').innerHTML = names.length ? names.map(n => `<button data-clip="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('') : '<span class="meta">Statisches Modell</span>';
+  if (names.length) play(names.includes('Idle') ? 'Idle' : names[0]);
+  loadEl.hidden = true;
+}
+
+function play(name) {
+  const c = clipsOf[name]; if (!c || !mixer) return;
+  const a = mixer.clipAction(c); a.reset(); a.setLoop(THREE.LoopRepeat, Infinity);
+  if (active && active !== a) a.crossFadeFrom(active, 0.2, false);
+  a.play(); active = a;
+  document.querySelectorAll('#clips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.clip === name)));
+}
+
+// Angriffe wie RunePlayer: nur Tor und Mesh der gewählten Phase, Glow additiv
+function showFx(g, f) {
+  const phases = Object.keys(f.clips);
+  const holder = new THREE.Group(); obj = holder; scene.add(holder);
+  const build = (ph) => {
+    holder.clear();
+    const src = new THREE.Group(), mesh = g.scene.getObjectByName(ph), gate = g.scene.getObjectByName('gate_' + ph);
+    const clip = g.animations.find(a => a.name === ph);
+    const home = mesh.parent;
+    src.add(mesh, gate);
+    const inst = SkeletonUtils.clone(src);
+    home.add(mesh, gate);
+    inst.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; if (o.material.name === 'Glow') { o.material = o.material.clone(); o.material.blending = THREE.AdditiveBlending; o.material.depthWrite = false; o.material.transparent = true; o.renderOrder = 3; } });
+    const tracks = clip.tracks.filter(t => !t.name.startsWith('gate_') || t.name === 'gate_' + ph + '.scale');
+    holder.add(inst); mixer = new THREE.AnimationMixer(inst);
+    const a = mixer.clipAction(new THREE.AnimationClip(ph, clip.duration, tracks)); a.setLoop(THREE.LoopRepeat, Infinity); a.play(); active = a;
+    if (ph === 'flight') holder.position.set(0, 1, 0); else if (ph === 'cast') holder.position.set(0, 1, 0); else holder.position.set(0, 0, 0);
+    document.querySelectorAll('#clips button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.clip === ph)));
+  };
+  $('clips').innerHTML = phases.map(p => `<button data-clip="${esc(p)}" aria-pressed="false">${esc(p)} · ${f.clips[p].duration} s</button>`).join('');
+  $('clips').onclick = (e) => { const b = e.target.closest('button'); if (b) build(b.dataset.clip); };
+  build(phases.includes('impact') && phases.length === 1 ? 'impact' : phases.find(p => p === 'area') || phases[0]);
+  const fake = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 2.6)); fake.position.y = 1.0; fake.updateMatrixWorld();
+  frame(fake); ground.visible = grid.visible = true; grid.scale.setScalar(1); ground.scale.setScalar(6); ground.material.color.set(0x3a2a1c);
+}
+
+$('clips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && items[cur]?.kind !== 'fx') play(b.dataset.clip); });
+$('list').addEventListener('click', (e) => { const a = e.target.closest('a[data-i]'); if (!a) return; e.preventDefault(); show(+a.dataset.i); });
+$('q').addEventListener('input', () => { renderList(); });
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab, 0)));
+function setTab(t, i) {
+  tab = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+  cur = -1; renderList(); show(i);
+}
+$('prev').onclick = () => show((cur - 1 + items.length) % items.length);
+$('next').onclick = () => show((cur + 1) % items.length);
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); $('next').click(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); $('prev').click(); }
+});
+function fromHash() {
+  const k = decodeURIComponent(location.hash.slice(1)); if (!k) return false;
+  for (const t of ['modelle', 'kreaturen', 'angriffe']) { tab = t; const i = rows().findIndex(r => r.key === k); if (i >= 0) { $('q').value = ''; setTab(t, i); return true; } }
+  tab = 'modelle'; return false;
+}
+addEventListener('hashchange', () => { const k = location.hash.slice(1); if (!items[cur] || items[cur].key !== k) fromHash(); });
+addEventListener('claude:export', (e) => e.detail.setRows('#list', rows().map(r => ({ Name: r.title, Gruppe: r.group, Datei: r.url, Info: r.meta, Beschreibung: r.desc }))));
+
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+renderer.setAnimationLoop(() => { const dt = Math.min(0.05, clock.getDelta()); mixer?.update(dt); ctl.update(); renderer.render(scene, cam); });
+
+loadEl.textContent = 'Lade Liste …';
+fetch('manifest.json').then(r => r.json()).then(m => { man = m; if (!fromHash()) setTab('modelle', 8); })
+  .catch(() => { loadEl.textContent = 'manifest.json fehlt. Die Galerie braucht einen lokalen Server (python3 -m http.server).'; });
+}
+</script>
+</body>
+</html>
