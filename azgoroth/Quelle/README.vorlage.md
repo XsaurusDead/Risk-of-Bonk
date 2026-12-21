@@ -1,6 +1,6 @@
 # Azgoroth · Endboss in zwei Formen für Runenwächter 2
 
-High-Poly-Endboss für Ebene 5 „Der Höllenschlund“: zuerst der **Lavadrache** (`azgor`), nach seinem Tod die **Wiedergeburt**, dann der **Phönixdrache** (`phoenix`), der über der Arena fliegt. Dazu {NFX} Effekte. Alles ist prozedural in Python gebaut, ein eigener Entwurf nach dem Vorbild klassischer roter Drachen. Die Zeiten passen zur Kampflogik in `level5.js`.
+High-Poly-Endboss für Ebene 5 „Der Höllenschlund“: zuerst der **Lavadrache** (`azgor`), nach seinem Tod die **Wiedergeburt**, dann der **Phönixdrache** (`phoenix`), der in der Luft und am Boden kämpft. Dazu {NFX} Effekte. Alles ist prozedural in Python gebaut, ein eigener Entwurf nach dem Vorbild klassischer roter Drachen. Nummern und Zeiten passen zur Kampflogik in `level5.js` und `feuerkampf.js`.
 
 ![Kopf](Kopf.png)
 
@@ -25,6 +25,8 @@ Zum Vergleich: Der bisherige `LavaDragon.glb` hat 8.676 Dreiecke und 3 Bewegunge
 
 Die Spalte „Ausholen“ ist die Zeit für `setWind`, bei der Bewegung und Treffer genau zusammenfallen (Abspielrate 1,2). Dieselben Werte stehen als `AZGOR_ZEITEN` im Modul.
 
+Die Nummern (`atk`) sind dieselben wie in `level5.js` und `feuerkampf.js`, dort muss an der Kampflogik nichts geändert werden.
+
 ### Erste Form · `azgor`
 
 | atk | Clip | Angriff | Ausholen |
@@ -34,32 +36,40 @@ Die Spalte „Ausholen“ ist die Zeit für `setWind`, bei der Bewegung und Tref
 | 2 | `Volley` | Glutbälle, zweite Salve 0,55 s später | 0,8 s |
 | 3 | `Roar` | Gebrüll: Eruptionen, Meteore, Stufenwechsel | 0,9 bis 1,3 s |
 | 4 | `Breath` | Feueratem | 1,05 s, dann 1,7 s aktiv |
-| 5 | `Bite` | schneller Biss, Reichweite etwa 4,8 m | 0,45 s |
-| 6 | `Combo` | rechts, links, Biss von oben | 0,55 s, weitere Treffer +0,5 s und +1,05 s |
-| 7 | `TailSwipe` | Schwanzfeger rundherum | 0,95 s |
-| 8 | `WingGust` | zwei Druckwellen nach vorn (gut zum Wegstoßen) | 0,8 s, zweite +0,55 s |
-| 9 | `Stomp` | Lavaspur, Erdriss | 0,7 s |
-| 10 | `ChargeWind`, dann `Charge` | scharrt, stürmt mit gesenkten Hörnern, etwa 7 m/s | 1,0 s, dann `setActive` bis 4 s |
-| 11 | `BreathSweep` | Feuerwalze, schwenkt von rechts nach links (±0,85 rad) | 0,9 s, dann 1,35 s aktiv |
+| 5 | `TailSwipe` | Schwanzfeger rundherum | 0,95 s |
+| 6 | `Stomp` | Lavaspur, Erdriss | 0,7 s |
+| 7 | `Bite` | Zugabe: schneller Biss, Reichweite etwa 4,8 m | 0,45 s |
+| 8 | `Combo` | Zugabe: Krallenfolge aus drei Hieben | 0,7 s, dann je 0,2 s nachsetzen und 0,45 s (Takt von `claw()`) |
+| 9 | `WingGust` | Zugabe: zwei Druckwellen nach vorn (gut zum Wegstoßen) | 0,8 s, zweite +0,55 s |
+| 10 | `ChargeWind`, dann `Charge` | Zugabe: scharrt und stürmt mit gesenkten Hörnern | 1,0 s, dann aktiv wie `charge()` |
+| 11 | `BreathSweep` | Zugabe: Feuerwalze, der Kopf schwenkt von rechts nach links (±0,85 rad) | 0,9 s, dann 1,35 s aktiv |
 
 Dazu `Idle`, `Walk`, `Move`, `Hit`, `Rebirth` (stirbt und rollt sich ein) und `Death` (gewöhnlicher Tod, falls gebraucht).
 
 ### Zweite Form · `phoenix`
 
-| atk | Clip | Angriff | Ablauf |
+| atk | Clip | Muster | Ablauf |
 | --- | --- | --- | --- |
+| 0 | `Combo` | Krallenfolge am Boden | 0,7 s, dann je 0,2 s und 0,45 s |
 | 1 | `Dive` | Sturzflug über die Bahn | 1,15 s, dann 0,6 bis 1,1 s aktiv |
-| 2 | `FlyVolley` | Feuerspucke, Salven alle 0,45 s | 0,55 s |
-| 3 | `FlyRoar` | Schrei: Glutbrut, Stufenwechsel | 0,6 bis 1,0 s |
+| 2 | `FlyVolley` / `Salvo` | Feuerspucke im Stand / Salve im Bogenflug (ohne Ausholen) | 0,55 s / bis 3,6 s aktiv |
+| 3 | `FlyRoar` | Ruf der Glutbrut, Stufenwechsel | 0,6 bis 1,0 s |
 | 4 | `FlyBreath` | Flammenbahn | Anflug 0,8 s, 1,25 s, dann 1,7 s aktiv |
-| 5 | `Sow` | Glutsaat im Kreisflug | bis 4,6 s aktiv |
-| 6 | `FireRing` | Feuerkranz, ein Schwingenschlag je Welle (0,55 s) | Anflug 0,9 s, 0,7 s |
-| 7 | `Nova` | Sonnennova: hüllt sich ein, bebt, explodiert | Anflug 1,0 s, 2,3 s |
-| 8 | `FeatherStorm` | Zugabe: Federhagel, zwei Schläge | 0,7 s, zweiter +0,6 s |
-| 9 | `Spin` | Zugabe: Feuerrad | 0,6 s, dann 0,9 s aktiv |
-| 10 | `DiveSlam` | Zugabe: Sturzflug mit Einschlag auf der Stelle | 1,2 s |
+| 5 | `FireRing` | Feuerkranz, ein Schwingenschlag je Welle (0,6 s) | Anflug 0,9 s, 0,7 s |
+| 6 | `Nova` | Sonnennova: hüllt sich ein, bebt, explodiert | Anflug 0,9 s, 2,5 s |
+| 7 | `Sow` | Glutsaat im Kreisflug | bis 4,4 s aktiv |
+| 8 | `ChargeWind`, dann `Charge` | Sturmlauf | 1,0 s, dann aktiv |
+| 9 | `WingStorm` | Flügelsturm, ein Schlag je Welle (0,55 s) | 0,7 s |
+| 10 | `TailSwipe` | Schwanzfeger | 0,85 s |
+| 11 | `Breath` | Feueratem am Boden, das Spiel schwenkt | 1,1 s, dann 1,9 s aktiv |
+| 12 | `Quake` | Stampfer, ein bis drei Schläge | 0,75 s, weitere je 0,8 s |
+| 13 | `SkyFall` / `Land` | Himmelssturz / Landung nach dem Sturzflug | Anflug 1,0 s, 0,75 s, 0,25 s Sturz |
+| 14 | `TakeOff` | Abheben | 0,85 s |
+| 15 | `Stagger` | benommen nach dem Aufprall an einer Säule | 3 s |
+| 16 | `FeatherStorm` | Zugabe: Federhagel, zwei Schläge | 0,7 s, zweiter +0,6 s |
+| 17 | `Spin` | Zugabe: Feuerrad | 0,6 s, dann 0,9 s aktiv |
 
-Dazu `Rise` (Auferstehung, 3,4 s), `Fly`, `Glide`, `TakeOff`, `Land`, `FlyHit`, `DeathFinal` (stürzt ab, flackert auf, erlischt) und die Bodenbewegungen `Idle`, `Move`, `Attack`, `Roar`, `TailSwipe`, `WingGust`, `Hit`. Die Flughöhe kommt immer vom Spiel (`e.fly`).
+Dazu `Rise` (Auferstehung, 3,4 s), `Fly`, `Glide`, `FlyHit`, `DeathFinal` (stürzt ab, flackert auf, erlischt) und am Boden `Idle`, `Walk`, `Move`, `Hit`. Die Flughöhe kommt immer vom Spiel (`e.fly`).
 
 ## Wiedergeburt
 
@@ -79,25 +89,31 @@ Der Phönix stirbt in der Luft. Das Modul lässt ihn auf den Boden stürzen, zei
 | --- | --- | --- |
 {FT}
 
-**Augenschutz:** Glut blendet zwischen 4,5 m und 0,6 m vor der Kamera aus. Ohne das war im Test das ganze Bild weiß, wenn man im Feueratem stand.
+**Augenschutz:** Glut blendet zwischen 4,5 m und 0,6 m vor der Kamera aus. Sonnennova und Schlüpfen leuchten von innen nur mit 35 %. Ohne das war im Test das ganze Bild weiß, wenn man im Feueratem oder im sicheren Kreis der Nova stand.
 
 ## Einbau
 
 1. `v2/assets/creatures/*.glb`, die Ordner aus `v2/assets/spells/` und `v2/js/azgoroth.js` an dieselben Stellen kopieren. Es wird nichts überschrieben.
 2. In `level5.js`:
-   - `load()`: `loadAzgor({ loadCreature }, preloadRunes, { light: lightKits() })`, dafür `azgor` und `phoenix` aus `FILES` nehmen und die Umfärbung von `creatures.phoenix` löschen.
-   - `register()`: nach `registerBossFx()` `azgorRegister({ registerLooks, registerFx, registerRuneProj })`. Das ersetzt die Looks und die Darstellungen von `l3erupt`, `l3wedge`, `l5rebirth`, `l5trail`, `l5nova` und legt `l5riss`, `l5meteor`, `l5phase`, `l5tornado` neu an.
-   - eigene Nummern: Schwanzfeger `atk 7`, Lavaspur `atk 9`, Glutsaat `atk 5`, Feuerkranz `atk 6`, Sonnennova `atk 7`.
-   - `eruption()` sendet `l5riss` statt `ring`, `meteors()` sendet `l5meteor` statt `meteor`, bei jedem Stufenwechsel zusätzlich `l5phase`.
-3. `view.js` braucht den Aufruf `L.tick?.(this, v, dt)` je Bild.
+   - `azgor` und `phoenix` aus `FILES` nehmen und den Aufruf `phoenixColors(creatures.phoenix)` löschen.
+   - in `load({ loadCreature, loadKit, light })` zusätzlich `loadAzgor({ loadCreature }, preloadRunes, { light })` abwarten.
+   - `register()` **ganz am Ende**, also nach `registerBossFx()` und nach den Darstellungen von `l3erupt` und `l3wedge`: `azgorRegister({ registerLooks, registerFx, registerRuneProj })`. Die letzte Anmeldung gewinnt. Das ersetzt beide Looks und die Darstellungen von `l3erupt`, `l3wedge`, `l5rebirth`, `l5trail`, `l5nova`, `l5wave` und legt `l5riss`, `l5meteor`, `l5phase`, `l5tornado` neu an.
+   - beim Stufenwechsel zusätzlich `{ t: 'fx', k: 'l5phase', x: e.x, z: e.z }` senden.
+3. In `feuerkampf.js`:
+   - `eruption()` sendet `l5riss` statt `ring`, `meteors()` sendet `l5meteor` statt `meteor` (gleiche Felder).
+   - beim Stufenwechsel ebenfalls `l5phase` senden.
+
+`registerRuneProj` kommt aus `rune-bridge.js`, `preloadRunes` aus `rune-player.js`.
 
 ## Prüfung
 
 - Alle 26 GLB-Dateien bestehen den Khronos glTF Validator ohne Fehler und Warnungen.
-- Alle Bewegungen sind auf Bodenkontakt geprüft: Füße, Schwanz und Flügel bleiben über dem Boden.
-- In einer Kopie des echten Spiels wurde Ebene 5 im Browser gespielt: Angriffe beider Formen, Wiedergeburt und endgültiger Tod, ohne Fehlermeldungen. Die Bilder stehen in [ImSpiel.png](ImSpiel.png).
-- Noch nicht getestet: auf der Quest und im Mehrspielerbetrieb. Biss, Dreierfolge, Flügelsturm, Sturmangriff, Feuerwalze, Federhagel, Feuerrad und Feuertornado sind als Bewegung und Effekt fertig, haben in `level5.js` aber noch keine Spiellogik.
+- Bodenkontakt aller Bewegungen gemessen: Füße, Schwanz und Flügel bleiben über dem Boden. Ausnahme sind kurze Berührungen der Unterarme beim Schlüpfen (`Rise`, bis 0,3 m) und beim Zusammenbrechen (`DeathFinal`, bis 0,2 m).
+- In einer Kopie des veröffentlichten Spiels (Stand fb3eb53) mit genau diesen Einbauschritten im Browser gespielt: alle sieben Angriffe der ersten Form, alle 15 Kampfmuster des Phönix, Abheben, Wiedergeburt und endgültiger Tod, ohne Fehlermeldungen. Der Großteil lief mit den Quest-Fassungen, Feueratem, Wiedergeburt und Ruf auch mit den vollen Modellen. Aufnahmen: [ImSpiel.png](ImSpiel.png).
+- Alle Effekte der 12 und 18 Angriffe enden sauber, nichts läuft danach weiter.
+- Noch nicht getestet: auf der Quest und im Mehrspielerbetrieb.
+- Die Zugaben (erste Form 7 bis 11, zweite Form 16 und 17, `l5tornado`) sind als Bewegung und Effekt fertig, haben im Spiel aber noch keine Kampflogik.
 
 ## Neu bauen
 
-`python3 Quelle/build.py`, danach `python3 Quelle/readme.py` (Python 3.12+, numpy, Pillow, scikit-image, fast-simplification). Körper: `koerper.py`, Anbauteile und Flügel: `drache.py`, Phönix: `phoenix.py`, Bewegungen: `anim.py`, Effekte: `effekte.py`.
+`python3 Quelle/build.py`, danach `python3 Quelle/readme.py` (Python 3.12+, numpy, Pillow, scikit-image, fast-simplification). Körper: `koerper.py`, Anbauteile und Flügel: `drache.py`, Phönix: `phoenix.py` (nach Änderungen an den Flügeln `federkanten.py` aufrufen), Bewegungen: `anim.py`, Effekte: `effekte.py`.

@@ -156,7 +156,7 @@ def rauch(add, n, R, seed, r0=0.35, rise=0.6, a=0.28, col=(('#5a3a30', '#2a1a18'
 
 @fx
 def drachenhieb():
-    f = FX('drachenhieb', 'Drachenhieb', 'Nahkampf', 'Atk 0: vier glühende Krallenspuren reißen von rechts nach links durch die Luft (area, Radius 1, vorn = -Z) und Treffer mit Funken (impact).'); add = f.phase('area', 0.6)
+    f = FX('drachenhieb', 'Drachenhieb', 'Nahkampf', 'Prankenhieb und Krallenfolge: vier glühende Krallenspuren reißen von rechts nach links durch die Luft (area, Radius 1, vorn = -Z) und Treffer mit Funken (impact).'); add = f.phase('area', 0.6)
     for k in range(4):
         n = 64; ph = np.linspace(np.radians(-65), np.radians(65), n); q = np.linspace(-1, 1, 7); R = 0.98 - 0.075 * k; y = 0.42 - 0.085 * k; w = 0.036 * np.sin(np.linspace(0, np.pi, n)) ** 0.6; tilt = 0.16 * np.linspace(1, -1, n)
         V = np.array([[np.sin(p) * (R + w[i] * c), y + tilt[i] + w[i] * c * 0.5, -np.cos(p) * (R + w[i] * c)] for i, p in enumerate(ph) for c in q]); vv = np.tile(np.abs(q), n); uu = np.repeat(np.linspace(0, 1, n), 7)
@@ -171,7 +171,7 @@ def drachenhieb():
 
 @fx
 def drachensturz():
-    f = FX('drachensturz', 'Drachensturz', 'Fläche', 'Atk 1, Landung nach dem Sprung: Druckwelle, aufbrechende Basaltzacken, glühende Risse und hochspritzende Lavabrocken (area, Radius 1 = Trefferradius, im Spiel 4,4) sowie die Staubwolke beim Absprung (cast).'); add = f.phase('area', 1.8)
+    f = FX('drachensturz', 'Drachensturz', 'Fläche', 'Landung nach Sprung, Sturzflug und Stampfer: Druckwelle, aufbrechende Basaltzacken, glühende Risse und hochspritzende Lavabrocken (area, Radius 1 = Trefferradius, im Spiel 4,4) sowie die Staubwolke beim Absprung (cast).'); add = f.phase('area', 1.8)
     add(welle(1.0, 0.34), True, lambda u: {'s': np.array([1, 1.4, 1]) * (0.12 + 1.0 * out(u / 0.3)) * (1 - ease((u - 0.28) / 0.22))}); add(welle(0.8, 0.25, LAVA, 0.7), True, lambda u: {'s': (0.1 + 1.1 * out((u - 0.06) / 0.34)) * (1 - ease((u - 0.34) / 0.2)) * (u > 0.06)}); add(risse(13), True, lambda u: {'s': np.array([1, 1, 1]) * out(u / 0.2) * (1 - 0.0 * u), 't': (0, -0.05 * ease((u - 0.75) / 0.25), 0)}); add(scheibe(0.95, LAVA, 48, 10, 0.4).r(-90, 0, 0).t(0, 0.02, 0), True, lambda u: {'s': pop(u, 0, 0.12, 0.45, 1.0)})
     r = rnd(8)
     for k in range(20):
@@ -183,7 +183,7 @@ def drachensturz():
 
 @fx
 def hoellenglut():
-    f = FX('hoellenglut', 'Höllenglut', 'Geschoss', 'Atk 2: Glut sammelt sich im Maul (cast), der Lavaball fliegt mit langem Flammenschweif (flight, Projektil hglut) und zerplatzt (impact).'); add = f.phase('cast', 0.8)
+    f = FX('hoellenglut', 'Höllenglut', 'Geschoss', 'Glutbälle: Glut sammelt sich im Maul (cast), der Lavaball fliegt mit langem Flammenschweif (flight, Projektil hglut) und zerplatzt (impact).'); add = f.phase('cast', 0.8)
     add(puff(0.42, a=0.75, seed=1, n=32, rings=8), True, lambda u: {'s': 0.15 + 0.95 * ease(u) + 0.06 * np.sin(u * 40), 'r': (0, 120 * u, 200 * u)}); add(brocken(0.17, 4, 3, 1.0), False, lambda u: {'s': ease((u - 0.15) / 0.8) + 1e-3, 'r': (200 * u, 300 * u, 0)}); r = rnd(2)
     for k in range(22): d = r.normal(size=3); d /= np.linalg.norm(d); s0 = r.uniform(0, 0.45); add(puff(0.05, a=0.9, seed=k, n=10, rings=4), True, lambda u, d=d, s0=s0: {'t': d * 0.9 * (1 - ease((u - s0) / 0.5)), 's': pop(u, s0, s0 + 0.15, s0 + 0.4, s0 + 0.5)})
     add = f.phase('flight', 0.6, True); add(brocken(0.21, 3, 7, 1.0), False, lambda u: {'r': (360 * u, 0, 360 * u)}); add(puff(0.5, a=0.6, seed=5, n=32, rings=8), True, lambda u: {'s': 1 + 0.08 * np.sin(12.566 * u), 'r': (0, 0, 360 * u)})
@@ -197,7 +197,7 @@ def hoellenglut():
 
 @fx
 def hoellenatem():
-    f = FX('hoellenatem', 'Höllenatem', 'Kegel', 'Atk 4: Glutfunken strömen ins Maul (cast, 1,05 s Ausholen), dann der Feuerstrom als Kegel nach -Z (area, Schleife, 1 m lang und am Ende 0,45 m Radius; im Spiel scale = [12, 12, 12]) und züngelnde Flammen am Boden (impact).'); add = f.phase('cast', 1.05); r = rnd(1)
+    f = FX('hoellenatem', 'Höllenatem', 'Kegel', 'Feueratem beider Formen: Glutfunken strömen ins Maul (cast, 1,05 s Ausholen), dann der Feuerstrom als Kegel nach -Z (area, Schleife, 1 m lang und am Ende 0,45 m Radius; im Spiel scale = [12, 12, 12]) und züngelnde Flammen am Boden (impact).'); add = f.phase('cast', 1.05); r = rnd(1)
     for k in range(40): d = r.normal(size=3); d[2] = -abs(d[2]) - 0.3; d /= np.linalg.norm(d); s0 = r.uniform(0, 0.6); R = r.uniform(0.7, 1.3); add(funke(0.16, 0.02).r(np.degrees(np.arccos(d[1])), np.degrees(np.arctan2(d[0], d[2])), 0), True, lambda u, d=d, s0=s0, R=R: {'t': d * R * (1 - ease((u - s0) / 0.38)), 's': 1.2 * pop(u, s0, s0 + 0.1, s0 + 0.28, s0 + 0.38)})
     add(puff(0.4, a=0.85, seed=2, n=32, rings=8), True, lambda u: {'s': 0.1 + 0.9 * ease(u) + 0.05 * np.sin(u * 50), 'r': (0, 0, 300 * u)}); add = f.phase('area', 0.8, True)
     for k in range(6): add(zunge(0.98 - 0.05 * (k % 2), 0.1, [(0, '#ffe9a0'), (0.3, '#ffb840'), (0.7, '#ff7a1c'), (1, '#ff5a10')], 0.14, k + 50, 34, 9, 3, 0.05).r(-90, 0, 0), True, lambda u, k=k: {'r': (0, 0, 360 * u * (1 if k % 2 else -1) + 60 * k), 's': np.array([1 + 0.15 * np.sin(6.283 * (2 * u + k / 6)), 1 + 0.15 * np.cos(6.283 * (2 * u + k / 6)), 1])})
@@ -212,7 +212,7 @@ def hoellenatem():
 
 @fx
 def lavaeruption():
-    f = FX('lavaeruption', 'Lavaeruption', 'Fläche', 'Atk 3: der Boden reißt auf und blubbert (cast, Ansage, Radius 1; im Spiel 2,7), dann schießt eine Lavafontäne hoch (impact) und ein Glutsee bleibt stehen (area, Schleife; im Spiel 2,2).'); add = f.phase('cast', 1.2)
+    f = FX('lavaeruption', 'Lavaeruption', 'Fläche', 'Eruption (Ruf, Lavaspur, Glutsaat): der Boden reißt auf und blubbert (cast, Ansage, Radius 1; im Spiel 2,7), dann schießt eine Lavafontäne hoch (impact) und ein Glutsee bleibt stehen (area, Schleife; im Spiel 2,2).'); add = f.phase('cast', 1.2)
     add(risse(11, 5), True, lambda u: {'s': np.array([1, 1, 1]) * (0.1 + 0.9 * out(u / 0.8)), 'r': (0, 0, 0)}); add(welle(1.0, 0.09, LAVA, 0.95), True); add(welle(1.0, 0.16, LAVA, 0.7), True, lambda u: {'s': np.array([1, 1, 1]) * (1 - 0.93 * u)}); add(scheibe(1.0, LAVA, 48, 9, 0.45).r(-90, 0, 0).t(0, 0.015, 0), True, lambda u: {'s': 0.2 + 0.8 * ease(u) + 0.03 * np.sin(u * 45)}); r = rnd(7)
     for k in range(14): x, z = r.uniform(-0.55, 0.55, 2); s0 = r.uniform(0, 0.7); add(brocken(0.07, 2, k + 40, 0.5), False, lambda u, x=x, z=z, s0=s0: {'t': (x, 0.09 * ease((u - s0) / 0.2) - 0.09, z), 's': np.array([1, 0.6, 1]) * (0.1 + 1.3 * ease((u - s0) / 0.2)) * (u < s0 + 0.28)})
     add = f.phase('impact', 1.5)
@@ -226,7 +226,7 @@ def lavaeruption():
 
 @fx
 def hoellenmeteor():
-    f = FX('hoellenmeteor', 'Höllenmeteor', 'Geschoss', 'Atk 3 in der letzten Phase: Ansage mit zusammenlaufendem Glutring (area, Radius 1; im Spiel 3), der brennende Fels mit Feuerschweif (flight, fällt nach -Z, also dir nach unten) und der Einschlag (impact).'); add = f.phase('area', 1.2)
+    f = FX('hoellenmeteor', 'Höllenmeteor', 'Geschoss', 'Meteorregen in der letzten Stufe: Ansage mit zusammenlaufendem Glutring (area, Radius 1; im Spiel 3), der brennende Fels mit Feuerschweif (flight, fällt nach -Z, also dir nach unten) und der Einschlag (impact).'); add = f.phase('area', 1.2)
     add(welle(1.0, 0.08, LAVA, 1.0), True); add(scheibe(1.0, LAVA, 48, 9, 0.35).r(-90, 0, 0).t(0, 0.015, 0), True, lambda u: {'s': 0.4 + 0.6 * u + 0.03 * np.sin(u * 40)})
     for k in range(3): add(welle(1.0, 0.12, LAVA, 0.75), True, lambda u, k=k: (lambda v: {'s': np.array([1, 1, 1]) * (1.0 - 0.95 * ease(v)) * (v > 0)})(np.clip(u * 1.6 - 0.3 * k, 0, 1)))
     for k in range(12): an = k / 12 * 360; add(zunge(0.3, 0.05, LAVA, 0.95, 5, 12, 5, 1, 0.0).r(-90, 0, 0).t(0, 0.03, 0.98).r(0, an, 0), True, lambda u: {'r': (0, 60 * u, 0), 's': np.array([1, 1, 1]) * (1 + 0.04 * np.sin(u * 40))})
@@ -276,7 +276,7 @@ def band(turns=1.5, h=2.0, r0=0.3, r1=1.0, w=0.12, st=FIRE, a=0.6, ph=0.0, n=70,
 
 @fx
 def schwanzfeger():
-    f = FX('schwanzfeger', 'Schwanzfeger', 'Fläche', 'Atk 7: der Schwanz fegt einmal rundherum (area, Radius 1; im Spiel etwa 7), Glutbogen, Funken und Staub laufen mit; dazu der Treffer (impact).'); add = f.phase('area', 0.75); r = rnd(41)
+    f = FX('schwanzfeger', 'Schwanzfeger', 'Fläche', 'Schwanzfeger beider Formen: der Schwanz fegt einmal rundherum (area, Radius 1; im Spiel etwa 7), Glutbogen, Funken und Staub laufen mit; dazu der Treffer (impact).'); add = f.phase('area', 0.75); r = rnd(41)
     for k in range(5):
         n = 80; ph = np.linspace(0, np.radians(150 - 14 * k), n); q = np.linspace(-1, 1, 7); R = 0.96 - 0.13 * k; w = (0.055 - 0.004 * k) * np.linspace(0.05, 1, n) ** 0.7; y = 0.06 + 0.045 * k; V = np.array([[np.sin(-p) * (R + w[i] * c), y + w[i] * c * 0.7, -np.cos(p) * (R + w[i] * c)] for i, p in enumerate(ph) for c in q]); vv = np.tile(np.abs(q), n); uu = np.repeat(np.linspace(0, 1, n), 7)
         add(Netz(V, gridF(n, 7), ramp(np.clip(vv * 0.6 + (1 - uu) * 0.5, 0, 1), FIRE), 0.8 * (1 - vv ** 2) * uu ** 1.4), True, lambda u, k=k: {'r': (0, 60 - 430 * ease(u / 0.8) + 6 * k, 0), 's': np.array([1, 1, 1]) * pop(u, 0, 0.12, 0.72, 1.0)})
@@ -287,7 +287,7 @@ def schwanzfeger():
 
 @fx
 def fluegelsturm():
-    f = FX('fluegelsturm', 'Flügelsturm', 'Kegel', 'Atk 8: Druckwelle der Schwingen nach -Z (area, einmalig, 1 m lang, am Ende 0,6 m breit; im Spiel scale = [12, 12, 12]) mit Glutfetzen, Windschlieren und rollendem Staub.'); add = f.phase('area', 1.0); r = rnd(51)
+    f = FX('fluegelsturm', 'Flügelsturm', 'Kegel', 'Flügelsturm und Federhagel: Druckwelle der Schwingen nach -Z (area, einmalig, 1 m lang, am Ende 0,6 m breit; im Spiel scale = [12, 12, 12]) mit Glutfetzen, Windschlieren und rollendem Staub.'); add = f.phase('area', 1.0); r = rnd(51)
     for k in range(3):
         n, m = 48, 8; ph = np.linspace(-0.62, 0.62, n); q = np.linspace(0, 1, m); V = np.array([[np.sin(p) * (0.9 + 0.1 * c), 0.02 + 0.32 * np.sin(np.pi * c) * np.cos(p * 1.8), -np.cos(p) * (0.9 + 0.1 * c)] for c in q for p in ph]); t = np.repeat(q, n); e = np.tile(np.abs(ph) / 0.62, m)
         add(Netz(V, gridF(m, n), ramp(1 - t * 0.8, [(0, '#ffe2a8'), (0.4, '#ff9a3a'), (1, '#a83a12')]), 0.38 * np.sin(np.pi * t) * (1 - e ** 4)), True, lambda u, k=k: (lambda v: {'s': np.array([1, 1, 1]) * (0.08 + 1.0 * out(v)) * (v > 0) * (1 - ease((v - 0.55) / 0.45)) + 1e-3})(np.clip((u - 0.12 * k) / 0.7, 0, 1)))
@@ -300,7 +300,7 @@ def fluegelsturm():
 
 @fx
 def erdriss():
-    f = FX('erdriss', 'Erdriss', 'Linie', 'Atk 9: vom Aufstampfen läuft ein Riss nach -Z (area, einmalig, 1 m lang, 0,16 m breit; im Spiel scale = [14, 14, 14] oder mehrere Risse im Fächer), Basaltzacken brechen auf, Lava schießt hoch.'); add = f.phase('area', 1.9); r = rnd(61); zv = lambda z: 0.02 + 0.34 * z
+    f = FX('erdriss', 'Erdriss', 'Linie', 'Lavaspur: vom Aufstampfen läuft ein Riss nach -Z (area, einmalig, 1 m lang, 0,16 m breit; im Spiel scale = [14, 14, 14] oder mehrere Risse im Fächer), Basaltzacken brechen auf, Lava schießt hoch.'); add = f.phase('area', 1.9); r = rnd(61); zv = lambda z: 0.02 + 0.34 * z
     for s_ in (0.0, 0.33, 0.66):
         n = 24; t = np.linspace(0, 1, n); q = np.linspace(-1, 1, 5); x = 0.018 * np.cumsum(rnd(int(62 + s_ * 9)).normal(0, 0.35, n)); x -= np.linspace(x[0], x[-1], n); w = 0.022 * np.sin(np.pi * np.clip(t * 0.9 + 0.05, 0, 1)) + 0.004; V = np.array([[x[i] + w[i] * c, 0.004, -(s_ + 0.36 * t[i])] for i in range(n) for c in q]); vv = np.tile(np.abs(q), n)
         add(Netz(V, gridF(n, 5), ramp(vv * 0.9, LAVA), 1 - vv ** 2), True, lambda u, s_=s_: {'s': np.array([ease((u - zv(s_)) / 0.08) * (1 - ease((u - 0.72) / 0.28)) + 1e-3, 1, 1])})
@@ -314,7 +314,7 @@ def erdriss():
 
 @fx
 def glutspur():
-    f = FX('glutspur', 'Glutspur', 'Spur', 'Atk 10: Bugwelle aus Feuer vor den Hörnern (cast als Schleife, nach -Z, mit follow mitführen) und brennende Fußspuren hinter dem Sturmangriff (area, Schleife, Radius 1).'); add = f.phase('cast', 0.6, True); r = rnd(71)
+    f = FX('glutspur', 'Glutspur', 'Spur', 'Sturmlauf: Bugwelle aus Feuer vor den Hörnern (cast als Schleife, nach -Z, mit follow mitführen) und brennende Fußspuren hinter dem Sturmangriff (area, Schleife, Radius 1).'); add = f.phase('cast', 0.6, True); r = rnd(71)
     for k in range(4):
         n, m = 40, 8; ph = np.linspace(-1.15, 1.15, n); q = np.linspace(0, 1, m); V = np.array([[np.sin(p) * (0.75 + 0.55 * c), 0.35 + (0.55 * np.cos(p * 0.9)) * (c - 0.5), -np.cos(p) * (0.95 - 0.75 * c) + 0.35 * c] for c in q for p in ph]); t = np.repeat(q, n); e = np.tile(np.abs(ph) / 1.15, m)
         add(Netz(V, gridF(m, n), ramp(np.clip(t * 0.8 + e * 0.3, 0, 1), FIRE), 0.42 * (1 - t) ** 0.8 * np.minimum(1, t * 7) * (1 - e ** 3)), True, lambda u, k=k: {'s': np.array([1, 1, 1]) * (0.85 + 0.2 * np.sin(6.283 * (u + k / 4))), 'r': (0, 0, 30 * (k - 1.5) + 8 * np.sin(6.283 * u + k))})
@@ -423,11 +423,11 @@ def feuertornado():
 
 @fx
 def sonnennova():
-    f = FX('sonnennova', 'Sonnennova', 'Fläche', 'Stärkster Angriff des Phönix: Licht und Feuer werden zur Sonne verdichtet (cast, 1,6 s, um den Körper), Sonnenrad als Warnung am Boden (area, Schleife, Radius 1; im Spiel 14) mit grün leuchtender sicherer Mitte (Radius 0,286, im Spiel 4) und die Explosion (impact, Radius 1).'); add = f.phase('cast', 1.6); r = rnd(121)
+    f = FX('sonnennova', 'Sonnennova', 'Fläche', 'Stärkster Angriff des Phönix: Licht und Feuer werden zur Sonne verdichtet (cast, 1,6 s, um den Körper), Sonnenrad als Warnung am Boden (area, Schleife, Radius 1; im Spiel 14) mit grün leuchtender sicherer Mitte (Radius 0,329, im Spiel 4,6) und die Explosion (impact, Radius 1).'); add = f.phase('cast', 1.6); r = rnd(121)
     V, F = kugel(4); n1 = sum(np.sin(V @ d * w + p) for d, w, p in (([1, .3, .2], 9, 0), ([.2, 1, .4], 11, 2), ([.5, .2, 1], 13, 4))) / 3; sonne = Netz(V * (1 + 0.03 * n1)[:, None], F, ramp(np.clip(0.42 - 0.35 * n1, 0, 1), [(0, '#fff6d0'), (0.35, '#ffd050'), (0.7, '#ff8a1c'), (1, '#e03c08')])); add(Netz(sonne.V * 0.42, F, sonne.C), False, lambda u: {'s': np.array([1, 1, 1]) * (ease((u - 0.1) / 0.9) * (1 + 0.04 * np.sin(u * 60))) + 1e-3, 'r': (40 * u, 200 * u, 0)}); add(puff(1.1, a=0.6, seed=22, n=44, rings=9), True, lambda u: {'s': 0.15 + 0.95 * ease(u) + 0.04 * np.sin(u * 70), 'r': (0, 90 * u, 0)})
     for k in range(48): d = r.normal(size=3); d /= np.linalg.norm(d); s0 = r.uniform(0, 0.65); R = r.uniform(1.6, 3.0); add(zunge(0.55, 0.05, FIRE, 0.7, k + 800, 12, 3, 2, 0.1).r(np.degrees(np.arccos(d[1])), np.degrees(np.arctan2(d[0], d[2])), 0), True, lambda u, d=d, s0=s0, R=R: (lambda v: {'t': d * R * (1 - ease(v)), 's': pop(v, 0, 0.2, 0.7, 1.0) + 1e-3})(np.clip((u - s0) / 0.33, 0, 1)))
     for k in range(4): add(band(1.2, 0.0, 1.5, 0.35, 0.1, FIRE, 0.7, k * 1.571, 60, 6), True, lambda u, k=k: {'r': (90 * (k % 2), -500 * u, 45 * k), 's': np.array([1, 1, 1]) * pop(u, 0, 0.3, 0.85, 1.0) + 1e-3})
-    add = f.phase('area', 1.2, True); add(welle(1.0, 0.035, LAVA, 1.0, 128), True); add(scheibe(1.0, LAVA, 72, 8, 0.5, 0.9, 0.0, 1, 0.31).r(-90, 0, 0).t(0, 0.004, 0), True, lambda u: {'s': np.array([1, 1, 1]) * (1 + 0.004 * np.sin(6.283 * u))}); SICHER = [(0, '#f0ffd0'), (0.5, '#9dffb0'), (1, '#2ac070')]; add(welle(0.286, 0.018, SICHER, 1.0, 72), True); add(scheibe(0.27, SICHER, 40, 6, 0.35, 0.7, 0.0).r(-90, 0, 0).t(0, 0.004, 0), True, lambda u: {'s': np.array([1, 1, 1]) * (0.94 + 0.05 * np.sin(12.566 * u))})
+    add = f.phase('area', 1.2, True); add(welle(1.0, 0.035, LAVA, 1.0, 128), True); add(scheibe(1.0, LAVA, 72, 8, 0.5, 0.9, 0.0, 1, 0.35).r(-90, 0, 0).t(0, 0.004, 0), True, lambda u: {'s': np.array([1, 1, 1]) * (1 + 0.004 * np.sin(6.283 * u))}); SICHER = [(0, '#f0ffd0'), (0.5, '#9dffb0'), (1, '#2ac070')]; add(welle(0.3286, 0.018, SICHER, 1.0, 72), True); add(scheibe(0.312, SICHER, 40, 6, 0.35, 0.7, 0.0).r(-90, 0, 0).t(0, 0.004, 0), True, lambda u: {'s': np.array([1, 1, 1]) * (0.94 + 0.05 * np.sin(12.566 * u))})
     for k in range(24): an = k * 15; L = 0.33 if k % 2 else 0.24; add(zunge(L, 0.028, LAVA, 0.95, 3, 14, 5, 1, 0.0).r(-90, 0, 0).t(0, 0.008, -0.64).r(0, an, 0), True, lambda u, k=k: {'r': (0, 15 * u, 0), 's': np.array([1, 1, 1])})
     for k in range(3): add(welle(1.0, 0.07, LAVA, 0.7, 110), True, lambda u, k=k: (lambda v: {'s': np.array([1, 1, 1]) * (0.05 + 0.95 * v) * (np.sin(np.pi * v) > 0.03) + 1e-4})((u + k / 3) % 1))
     add = f.phase('impact', 2.4); add(Netz(sonne.V, F, ramp(np.clip(0.3 - 0.3 * n1, 0, 1), FIRE), 0.45), True, lambda u: {'s': np.array([1, 0.62, 1]) * (0.1 + 0.9 * out(u / 0.25)) * (1 - ease((u - 0.2) / 0.2)) + 1e-3, 'r': (0, 100 * u, 0)}); add(puff(1.15, a=0.75, seed=24, n=56, rings=11), True, lambda u: {'s': (0.1 + 1.0 * out(u / 0.16)) * (1 - ease((u - 0.14) / 0.3))})

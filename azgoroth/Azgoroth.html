@@ -57,7 +57,7 @@ footer code{color:var(--ink)}
   </div>
   <div class="stats">
     <div><b>2</b><span>Formen</span></div>
-    <div><b>36</b><span>Bewegungen</span></div>
+    <div><b>40</b><span>Bewegungen</span></div>
     <div><b>22</b><span>Effekte</span></div>
   </div>
 </header>
@@ -118,8 +118,8 @@ function rows() {
   return man.angriffe.map(f => ({ key: 'fx-' + f.id, title: f.name, group: 'Angriffe von Azgoroth', small: f.art, url: f.datei, desc: f.beschreibung, meta: `${f.id} · Phasen: ${Object.keys(f.clips).join(', ')}`, kind: 'fx', fx: f }));
 }
 const NAMES = {
-  Azgoroth: ['Lavadrache', 'Erste Form (Schlüssel azgor). Zwölf Angriffe: Attack, Leap, Volley, Roar, Breath, Bite, Combo, TailSwipe, WingGust, Stomp, Charge, BreathSweep. Rebirth zeigt, wie er stirbt und sich einrollt.', 'Volle Auflösung'],
-  AzgorothPhoenix: ['Phönixdrache', 'Zweite Form (Schlüssel phoenix) auf demselben Skelett. Rise ist die Auferstehung, Fly und Glide der Flug. Angriffe aus der Luft: Dive, FlyVolley, FlyBreath, Sow, FireRing, Nova, FeatherStorm, Spin. DeathFinal ist der endgültige Tod.', 'Volle Auflösung'],
+  Azgoroth: ['Lavadrache', 'Erste Form (Schlüssel azgor). Zwölf Angriffe: Attack, Leap, Volley, Roar, Breath, TailSwipe, Stomp, Bite, Combo, WingGust, Charge, BreathSweep. Rebirth zeigt, wie er stirbt und sich einrollt.', 'Volle Auflösung'],
+  AzgorothPhoenix: ['Phönixdrache', 'Zweite Form (Schlüssel phoenix) auf demselben Skelett. Rise ist die Auferstehung, Fly und Glide der Flug. Aus der Luft: Dive, FlyVolley, Salvo, FlyBreath, FireRing, Nova, Sow, SkyFall, FeatherStorm, Spin. Am Boden: Combo, Charge, Breath, WingStorm, TailSwipe, Quake. Stagger zeigt ihn benommen. DeathFinal ist der endgültige Tod.', 'Volle Auflösung'],
   AzgorothQuest: ['Lavadrache, leicht', 'Gleiche Knochen und Bewegungen, weniger Dreiecke für die Brille.', 'Für die Quest'],
   AzgorothPhoenixQuest: ['Phönixdrache, leicht', 'Gleiche Knochen und Bewegungen, weniger Dreiecke für die Brille.', 'Für die Quest'],
 };

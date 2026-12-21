@@ -1,5 +1,6 @@
 """Bewegungen von Azgoroth. Rumpf, Hals, Schwanz und Flügel vorwärts, Beine per inverser Kinematik (Füße bleiben am Boden).
 Zeiten in Sekunden Clipzeit; das Spiel spielt Angriffe mit Rate 1,2 ab, Treffer liegen also bei Ausholzeit x 1,2."""
+import json, os
 import numpy as np
 from skelett import *
 
@@ -114,16 +115,16 @@ class Pose:
                     if sn > 1e-9: WR[i] = aa(ax, np.degrees(np.arctan2(sn, v @ w))) @ WR[i]; L[i] = WR[p].T @ WR[i]
             if self.floor and nm[:-1] == 'Wing':   # Flügel anheben, bis alle Fingerspitzen über dem Boden sind
                 s = nm[-1]; sg = 1 if s == 'L' else -1; lf = self.r[f'WingFore{s}']; lh = self.r[f'WingHand{s}']; f0 = IDX['WingFore' + s]; h0 = IDX['WingHand' + s]
-                pts = [(np.array(q) * [sg, 1, 1] * REACH[0] - HD[h0], self.r[f'Finger{k + 1}{s}']) for k, q in enumerate(FINGER_TIPS)]
-                arm = []
-                if REACH[0] > 1.1:   # Armschwingen des Phönix hängen tiefer als die Fingerspitzen
-                    f4 = unit(np.array(FINGER_TIPS[3]) * [sg, 1, 1] - HD[h0]); dE = np.array([-sg * 0.12, -0.62, -0.78])
-                    for u in (0.2, 0.45, 0.7, 1.0): d_ = unit(f4 * (1 - u) + dE * u); arm.append(HD[h0] + (HD[f0] - HD[h0]) * u + d_ * (4.7 * (1 - u) ** 1.5 + 2.2 * (1 - (1 - u) ** 1.5)) - HD[f0])
+                PH = REACH[0] > 1.1; pts = [(np.array(q) * [sg, 1, 1] * REACH[0] - HD[h0], self.r[f'Finger{k + 1}{s}']) for k, q in enumerate(FINGER_TIPS)]
+                if PH: V_, G_ = FEDERN[s]; ks = [IDX['Wing' + s], f0, h0] + [IDX[f'Finger{k + 1}{s}'] for k in range(4)]
 
                 def low(d):
                     R = WR[p] @ RY(sg * self.sweep[s]) @ RZ(sg * (self.flap[s] + d)) @ RX(self.twist[s]) @ aa(WING[s][0], np.sign(WING[s][1][0]) * 34 * self.fold[s])
-                    e = WP[i] + R @ (HD[f0] - HD[i]); Rf = R @ lf; w = e + Rf @ (HD[h0] - HD[f0]); Rh = Rf @ lh
-                    return min([w[1]] + [(w + Rh @ Fk @ q)[1] for q, Fk in pts] + [(e + Rf @ q)[1] for q in arm]) - 0.06 - self.air, R
+                    e = WP[i] + R @ (HD[f0] - HD[i]); Rf = R @ lf; w = e + Rf @ (HD[h0] - HD[f0]); Rh = Rf @ lh; frei = 0.06 + self.air
+                    if PH:   # Federkanten des Phönix mit ihren echten Gewichten
+                        Rs = [R, Rf, Rh] + [Rh @ self.r[f'Finger{k + 1}{s}'] for k in range(4)]; Ps = [WP[i], e, w] + [w + Rh @ (HD[ks[3 + k]] - HD[h0]) for k in range(4)]
+                        return float(min(w[1], sum(G_[:, q] * (Ps[q][1] + (V_ - HD[ks[q]]) @ Rs[q][1]) for q in range(7)).min())) - frei, R
+                    return min([w[1]] + [(w + Rh @ Fk @ q)[1] for q, Fk in pts]) - frei, R
                 m, R = low(0.0)
                 if m < 0:
                     a_, b_ = 0.0, 80.0
@@ -145,6 +146,8 @@ class Pose:
 
 CLIPS = []
 REACH = [1.03]   # Reichweite der Fingerspitzen über dem Boden: Flughaut 1,03, Federn 1,34
+_F = np.array(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'federkanten.json')))['punkte']) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'federkanten.json')) else np.zeros((1, 10))
+FEDERN = {'L': (_F[:, :3], _F[:, 3:]), 'R': (_F[:, :3] * [-1, 1, 1], _F[:, 3:])}   # äußerste Punkte der Federflügel (federkanten.py)
 
 
 def clip(name, dur, loop=False, form='LP'):
@@ -181,7 +184,7 @@ def gait(p, t, T, S, duty, lift, ph, bend=1.0):
     return p
 
 
-@clip('Walk', 1.15, True, form='L')
+@clip('Walk', 1.15, True)
 def walk(t):
     T = 1.15; a = W2 * t / T; p = base(0, 1); p.t['Hips'] = np.array([0.05 * np.sin(a), -0.13 + 0.035 * np.cos(2 * a), 0]); p.rot('Hips', 1.5 * np.sin(2 * a), 4 * np.sin(a), -3 * np.cos(a)); p.rot('Spine', 0, -3 * np.sin(a)); p.rot('Chest', -1.5 * np.sin(2 * a), -5 * np.sin(a + 0.4), 5 * np.cos(a + 0.4))
     gait(p, t, T, 1.4, 0.58, 0.32, {'HL': 0, 'FL': 0.75, 'HR': 0.5, 'FR': 0.25}); p.neck([6, 5, 2, -2 + 2 * np.sin(2 * a)], [2 * np.sin(a), 1.5 * np.sin(a), 0, 0]); p.rot('Head', -3 - 2.5 * np.sin(2 * a), 1.5 * np.sin(a)); p.tail(t, 8, W2 / T, 0.7)
@@ -195,7 +198,7 @@ def move(t):
     p.wings(4 + 9 * np.sin(2 * a), 0.5, 22); return p
 
 
-@clip('Attack', 1.7)
+@clip('Attack', 1.7, form='L')
 def attack(t):   # 0 Hieb: Prankenschlag mit Biss, Treffer bei 0,78 s
     p = base(0, 1); q = key(t, (0, 0), (0.5, 1), (0.6, 1), (0.8, -1), (1.02, -0.8), (1.6, 0)); w = max(q, 0); h = max(-q, 0)
     p.t['Hips'] = np.array([0.12 * h - 0.05 * w, -0.06 + 0.03 * w - 0.14 * h, -0.42 * w + 0.6 * h]); p.rot('Hips', -9 * w + 5 * h, -5 * w + 7 * h); p.rot('Spine', -7 * w + 3 * h, -7 * w + 9 * h); p.rot('Chest', -8 * w + 5 * h, -9 * w + 13 * h, 9 * w - 9 * h)
@@ -227,7 +230,7 @@ def volley(t):   # 2 Glutbälle: Stöße bei 0,96 s und 1,62 s (zweite Salve ab 
     s = 1 + 0.3 * g; p.s['Throat'] = (s, s, s * 1.1); p.wings(-4 + 20 * w - 8 * h, 0.55 - 0.3 * w - 0.12 * h, 14 - 8 * w); p.tail(t * 2, 5, 1.8, 0.6); return p
 
 
-@clip('Roar', 2.2)
+@clip('Roar', 2.2, form='L')
 def roar(t):   # 3 Ruf, Eruption, Meteore: steht bei 0,55 s aufgebäumt, brüllt bis 1,2 s (Wirkung bei 1,08 bis 1,56 s), stampft bei 1,45 s auf
     t = float(np.interp(t, [0, 0.55, 1.2, 1.45, 2.2], [0, 0.95, 2.0, 2.32, 3.2]))
     p = base(0, 1); r = key(t, (0, 0), (0.25, -0.22), (0.95, 1), (2.0, 1), (2.3, -0.28), (2.55, -0.18), (3.15, 0)); u, d = max(r, 0), max(-r, 0); j = key(t, (0, 0), (0.75, 0.15), (1.0, 1), (2.05, 1), (2.35, 0.5), (2.9, 0)); sh = j * np.sin(t * 46) * 0.8
@@ -238,13 +241,13 @@ def roar(t):   # 3 Ruf, Eruption, Meteore: steht bei 0,55 s aufgebäumt, brüllt
     p.wings(-4 + 36 * u - 26 * d + 5 * j * np.sin(t * 7), key(t, (0, 0.55), (0.9, 0.0), (2.4, 0.0), (3.1, 0.55)), key(t, (0, 14), (0.95, -12), (2.0, -12), (2.4, 4), (3.1, 14)), -6 * u); p.tail(t * 2, 5, 1.8, 0.6, lift=13 * u + 2 * d); return p
 
 
-@clip('Breath', 4.0, form='L')
-def breath(t):   # 4 Feueratem: atmet bis 1,26 s ein, speit bis 3,3 s
-    p = base(0, 1); w = key(t, (0, 0), (1.0, 1), (1.14, 1), (1.3, 0)); f = key(t, (1.12, 0), (1.34, 1), (3.25, 1), (3.8, 0)); sh = f * np.sin(t * 38)
+@clip('Breath', 4.3)
+def breath(t):   # Feueratem: atmet bis 1,26 s ein, speit bis 3,6 s
+    p = base(0, 1); w = key(t, (0, 0), (1.0, 1), (1.14, 1), (1.3, 0)); f = key(t, (1.12, 0), (1.34, 1), (3.6, 1), (4.1, 0)); sh = f * np.sin(t * 38)
     p.t['Hips'] = np.array([0, -0.06 + 0.04 * w - 0.2 * f, -0.4 * w + 0.12 * f]); p.rot('Hips', -10 * w + 4 * f); p.rot('Spine', -5 * w); p.rot('Chest', -12 * w + 7 * f + 0.4 * sh)
-    p.neck([-17 * w + 20 * f, -15 * w + 19 * f, -8 * w + 12 * f, 6 * w + 2 * f + 0.4 * sh], [0, 1.5 * f * np.sin(t * 2.6), 2 * f * np.sin(t * 2.6), 0]); p.rot('Head', 26 * w - 44 * f + 0.6 * sh, 1.5 * f * np.sin(t * 2.6)); p.rot('Jaw', 8 * w + 43 * f + 0.8 * sh); p.aim = (14 * w - 10 * f + 0.7 * sh, 4 * f * np.sin(t * 2.6), 0, key(t, (0, 0), (0.5, 1), (3.35, 1), (3.9, 0))); g = 1 + 0.25 * w + 0.4 * f + 0.05 * sh; p.s['Throat'] = (g, g, g * 1.1)
+    p.neck([-17 * w + 20 * f, -15 * w + 19 * f, -8 * w + 12 * f, 6 * w + 2 * f + 0.4 * sh], [0, 1.5 * f * np.sin(t * 2.6), 2 * f * np.sin(t * 2.6), 0]); p.rot('Head', 26 * w - 44 * f + 0.6 * sh, 1.5 * f * np.sin(t * 2.6)); p.rot('Jaw', 8 * w + 43 * f + 0.8 * sh); p.aim = (14 * w - 10 * f + 0.7 * sh, 4 * f * np.sin(t * 2.6), 0, key(t, (0, 0), (0.5, 1), (3.65, 1), (4.2, 0))); g = 1 + 0.25 * w + 0.4 * f + 0.05 * sh; p.s['Throat'] = (g, g, g * 1.1)
     p.wings(-4 + 22 * w + 14 * f + 2 * f * np.sin(t * 9), 0.55 - 0.35 * w - 0.33 * f, 14 - 12 * w - 4 * f)
-    for k, sg in (('FL', 1), ('FR', -1)): st = key(t, (1.05, 0), (1.3, 1), (3.35, 1), (3.75, 0)); p.foot(k, (sg * 0.18 * st, 0.16 * np.sin(np.pi * smooth((t - 1.05) / 0.25)) + 0.16 * np.sin(np.pi * smooth((t - 3.35) / 0.4)), 0.3 * st))
+    for k, sg in (('FL', 1), ('FR', -1)): st = key(t, (1.05, 0), (1.3, 1), (3.65, 1), (4.05, 0)); p.foot(k, (sg * 0.18 * st, 0.16 * np.sin(np.pi * smooth((t - 1.05) / 0.25)) + 0.16 * np.sin(np.pi * smooth((t - 3.65) / 0.4)), 0.3 * st))
     p.tail(t * 2, 5, W2 / 4, 0.6); return p
 
 
@@ -294,12 +297,13 @@ def beissen(auf=1.0, vor=1.0, tief=1.0):
 
 
 @clip('Bite', 1.35, form='L')
-def bite(t):   # 5 Biss: schneller Ausfall, Treffer bei 0,54 s
+def bite(t):   # Biss: schneller Ausfall, Treffer bei 0,54 s
     return folge(t, (0, stand()), (0.34, beissen(0.35, 0.0)), (0.54, beissen(1.0, 1.0), 1.8), (0.62, beissen(0.02, 1.0)), (0.82, beissen(0.05, 0.8)), (1.35, stand()))
 
 
-@clip('Combo', 2.7, form='L')
-def combo(t):   # 6 Dreierfolge: rechts 0,66 s, links 1,26 s, Biss von oben 1,92 s
+@clip('Combo', 3.3)
+def combo(t):   # Krallenfolge: rechts 0,84 s, links 1,62 s, Biss von oben 2,40 s (Ausholen 0,7 s, dann alle 0,65 s)
+    t = float(np.interp(t, [0, 0.84, 1.62, 2.4, 3.3], [0, 0.66, 1.26, 1.92, 2.7]))
     hoch = stand(); hoch.rot('Hips', -16); hoch.rot('Chest', -12); hoch.neck([-18, -16, -8, 8]); hoch.rot('Jaw', 30); hoch.aim = (14, 0, 0, 1); hoch.wings(34, 0.15, -4)
     for f, sg in (('FL', 1), ('FR', -1)): hoch.foot(f, (sg * 0.2, 0.7, 0.3), 40, 30)
     return folge(t, (0, stand()), (0.44, ausholen(-1)), (0.66, schlagen(-1), 1.6), (0.78, schlagen(-1, 0.3)), (1.04, ausholen(1)), (1.26, schlagen(1), 1.6), (1.36, schlagen(1, 0.3)), (1.68, hoch), (1.92, beissen(1.0, 1.05, 2.0), 1.9), (2.0, beissen(0.0, 1.05, 2.0)), (2.2, beissen(0.05, 0.9, 1.6)), (2.7, stand()))
@@ -314,7 +318,7 @@ def tailswipe(t):   # 7 Schwanzfeger: volle Drehung, der Schwanz trifft von 0,85
     p.plumes(t, 6, 5 + 6 * h); return p
 
 
-@clip('WingGust', 2.6)
+@clip('WingGust', 2.6, form='L')
 def winggust(t):   # 8 Flügelsturm: zwei Schläge nach vorn bei 0,96 s und 1,62 s
     a = stand(); a.t['Hips'] = np.array([0, -0.05, -0.35]); a.rot('Hips', -24); a.rot('Chest', -14); a.neck([2, 0, -4, 2]); a.aim = (4, 0, 0, 1); a.rot('Jaw', 12); a.wings(46, 0.04, 16, -12); a.rot('Tail1', 12); a.rot('Tail2', 8)
     b = stand(); b.t['Hips'] = np.array([0, -0.16, 0.05]); b.rot('Hips', -14); b.rot('Chest', 2); b.neck([16, 12, 6, 0]); b.aim = (2, 0, 0, 1); b.rot('Jaw', 40); b.wings(-6, 0.0, -46, 22); b.rot('Tail1', 8)
@@ -340,13 +344,13 @@ def stomp(t):   # 9 Lavaspur/Erdriss: bäumt sich auf und stampft beide Pranken 
     return folge(t, (0, stand()), (0.52, aufbaeumen()), (0.62, aufbaeumen()), (0.84, niederschlag(), 1.9), (1.15, niederschlag(0.92)), (1.9, stand()))
 
 
-@clip('ChargeWind', 1.2, form='L')
+@clip('ChargeWind', 1.2)
 def chargewind(t):   # Anlauf: senkt die Hörner, scharrt zweimal mit der Pranke
     p = stand(); k = key(t, (0, 0), (0.35, 1)); p.t['Hips'] = np.array([0, -0.22 * k, -0.35 * k]); p.rot('Hips', 5 * k); p.rot('Chest', 6 * k); p.neck([26 * k, 18 * k, 6 * k, -2 * k]); p.aim = (34 * k + 4, 0, 5 * np.sin(t * 9) * k, 1); p.rot('Jaw', 8 * k); p.wings(6 * k, 0.55, 26 * k)
     u = np.clip((t - 0.2) / 0.5, 0, 1) if t < 0.7 else np.clip((t - 0.7) / 0.5, 0, 1); p.foot('FR', (0, 0.45 * np.sin(np.pi * u) ** 1.0, 0.45 * np.cos(2 * np.pi * u) - 0.45 + 0.35 * np.sin(np.pi * u)), 45 * np.sin(np.pi * u)); p.tail(t * 3, 7, 2, 0.6); return p
 
 
-@clip('Charge', 0.64, True, 'L')
+@clip('Charge', 0.64, True)
 def charge(t):   # 10 Sturmangriff: gestreckter Galopp mit gesenkten Hörnern (Schleife, passt zu etwa 7 m/s)
     T = 0.64; a = W2 * t / T; p = stand(); p.t['Hips'] = np.array([0, -0.22 + 0.13 * np.sin(a + 0.4), 0]); p.rot('Hips', 5 * np.sin(a + 1.2)); p.rot('Spine', -9 * np.sin(a + 0.4)); p.rot('Chest', 5 - 6 * np.sin(a + 0.9)); gait(p, t, T, 2.1, 0.42, 0.55, {'HL': 0.0, 'HR': 0.12, 'FL': 0.5, 'FR': 0.62})
     p.neck([24, 18, 8, 0]); p.aim = (30 + 4 * np.sin(a), 0, 0, 1); p.rot('Jaw', 14); p.wings(8 + 6 * np.sin(a), 0.62, 34); p.tail(t, 4, W2 / T, 0.5, lift=6); return p
@@ -421,10 +425,10 @@ def rise(t):   # Auferstehung aus der platzenden Hülle: Flügel sprengen auf (0
     return folge(t, (0, kokon(0)), (0.08, kokon(z)), (0.34, sprung, 0.7), (0.5, sprung), (0.75, schrei), (1.45, schrei), (1.8, duck), (2.12, luft(t - 1.8), 0.9), (3.4, luft(t - 1.8)))
 
 
-@clip('TakeOff', 1.75, form='P')
-def takeoff(t):   # vom Boden in die Luft: Absprung bei 0,5 s (ab hier Höhe steigern)
-    d = stand(); d.t['Hips'] = np.array([0, -0.65, -0.2]); d.rot('Hips', 5); d.rot('Chest', 6); d.neck([12, 6, 0, 0]); d.aim = (-4, 0, 0, 1); d.wings(48, 0.06, -6)
-    return folge(t, (0, stand()), (0.42, d), (0.5, d), (0.85, luft(t - 0.5, neig=-26.0), 0.8), (1.75, luft(t - 0.5)))
+@clip('TakeOff', 2.6, form='P')
+def takeoff(t):   # 14 Abheben: duckt sich, erster Schlag bläst bei 1,02 s alles weg, steigt mit schnellen Schlägen (0,9 s Aufstieg durch das Spiel)
+    d = stand(); d.t['Hips'] = np.array([0, -0.65, -0.2]); d.rot('Hips', 5); d.rot('Chest', 6); d.neck([12, 6, 0, 0]); d.aim = (-4, 0, 0, 1); d.wings(50, 0.04, -6); b = luft(0, 1.25, 0.0, -26.0); b.wings(-34, 0.0, 4, 12); b.rot('Jaw', 26); b.aim = (-14, 0, 0, 1)
+    return folge(t, (0, stand()), (0.62, d), (0.88, d), (1.06, b, 1.3), (1.32, steigen(t)), (2.0, steigen(t)), (2.6, luft(t)))
 
 
 @clip('Land', 1.7, form='P')
@@ -467,6 +471,10 @@ def krallen():
     return p
 
 
+def steigen(t):   # steiler Steigflug mit kräftigen Schlägen
+    p = luft(t, 0.62, 1.15, -40.0); p.neck([-8, -8, -6, 0]); p.aim = (-18, 0, 0, 1); return p
+
+
 def sammeln():
     s = luft(0, 1.25, 0.0, -38.0); s.wings(54, 0.1, -10); s.neck([-10, -8, -2, 6]); s.aim = (34, 0, 0, 1); s.t['Hips'] = np.array([0, 0.4, -0.5]); return s
 
@@ -484,22 +492,54 @@ def dive(t):   # 1 Sturzflug: sammelt sich bis 1,3 s, stürzt ab 1,38 s und fegt
     return folge(t, (0, luft(t)), (0.55, s), (1.28, s), (1.48, stoss()), (1.62, stoss()), (1.82, c), (2.62, c), (2.95, h, 1.2), (3.6, luft(t - 2.9)))
 
 
-@clip('DiveSlam', 3.0, form='P')
-def diveslam(t):   # Zugabe: Sturzflug mit Einschlag auf der Stelle bei 1,44 s
-    n = niederschlag(1.0); n.wings(46, 0.0, -14); h = luft(0, 1.25, 0.0, -24.0); h.wings(-44, 0.0, 6)
-    return folge(t, (0, luft(t)), (0.55, sammeln()), (0.72, sammeln()), (0.98, stoss()), (1.36, stoss()), (1.44, n), (1.72, n), (2.05, h, 1.2), (3.0, luft(t - 1.9)))
+@clip('SkyFall', 3.6, form='P')
+def skyfall(t):   # 13 Himmelssturz: steigt bis 1,2 s, dreht ab, stürzt ab 2,1 s senkrecht, Aufprall bei 2,40 s
+    s = sammeln(); s.aim = (58, 0, 0, 1); f = stoss(); f.rot('Hips', 26); f.aim = (50, 0, 0, 1); n = niederschlag(1.0); n.wings(48, 0.0, -14)
+    return folge(t, (0, luft(t)), (0.25, steigen(t)), (1.15, steigen(t)), (1.6, s), (2.0, s), (2.14, f), (2.36, f), (2.4, n), (2.72, n), (3.6, stand()))
+
+
+@clip('Salvo', 4.8, form='P')
+def salvo(t):   # 2 Salve im Bogenflug: ein Feuerstoß alle 0,41 s, der Kopf zielt, die Flügel schlagen durch
+    p = luft(t, 0.95, 0.85, -8.0); u = key(t, (0, 0), (0.2, 1), (4.5, 1), (4.8, 0)); b = max(0, np.sin(W2 * (t - 0.16) / 0.408)) ** 2 * u; p.neck([10 * u + 9 * b, 8 * u + 9 * b, 4 * b, 0]); p.rot('Chest', 3 * u + 3 * b); p.rot('Jaw', 10 * u + 26 * b); p.aim = (18 * u + 8, 0, 0, 1); s = 1.1 + 0.2 * b; p.s['Throat'] = (s, s, s); return p
+
+
+@clip('Quake', 4.1, form='P')
+def quake(t):   # 12 Stampfer: beide Pranken bei 0,90 s, 2,04 s und 3,18 s
+    a, n = aufbaeumen(0.95), niederschlag(1.0); a.wings(40, 0.0, -10); kf = [(0, stand())]
+    for z in (0.9, 2.04, 3.18): kf += [(z - 0.36, a), (z - 0.24, a), (z, n, 1.9), (z + 0.16, niederschlag(0.94))]
+    return folge(t, *kf, (4.1, stand()))
+
+
+@clip('WingStorm', 3.5, form='P')
+def wingstorm(t):   # 9 Schwingensturm: Schläge nach vorn bei 0,84 s, 1,50 s, 2,16 s und 2,82 s
+    a = stand(); a.t['Hips'] = np.array([0, -0.05, -0.35]); a.rot('Hips', -24); a.rot('Chest', -14); a.neck([2, 0, -4, 2]); a.aim = (4, 0, 0, 1); a.rot('Jaw', 12); a.wings(48, 0.04, 16, -12); a.rot('Tail1', 12); a.rot('Tail2', 8)
+    b = stand(); b.t['Hips'] = np.array([0, -0.16, 0.05]); b.rot('Hips', -14); b.rot('Chest', 2); b.neck([16, 12, 6, 0]); b.aim = (2, 0, 0, 1); b.rot('Jaw', 40); b.wings(0, 0.0, -46, 22); b.rot('Tail1', 8); kf = [(0, stand()), (0.6, a)]
+    for p, y in ((a, 1.35), (b, 0.95)):
+        for f, sg in (('FL', 1), ('FR', -1)): p.foot(f, (sg * 0.3, y, 0.25), 45, 40)
+    for z in (0.84, 1.5, 2.16, 2.82): kf += [(z, b, 1.5), (z + 0.1, b)] + ([(z + 0.44, a)] if z < 2.8 else [])
+    return folge(t, *kf, (3.5, stand()))
+
+
+@clip('Stagger', 4.0, form='P')
+def stagger(t):   # 15 benommen: prallt zurück, taumelt mit hängendem Kopf und schleifenden Flügeln (3,3 s), schüttelt sich
+    r = key(t, (0, 0), (0.1, 1), (0.45, 0)); k = key(t, (0.15, 0), (0.6, 1), (3.0, 1), (3.5, 0)); sch = key(t, (3.0, 0), (3.2, 1), (3.6, 0)); a, b = np.sin(t * 2.6), np.sin(t * 4.1 + 1)
+    p = stand(); p.t['Hips'] = np.array([0.16 * a * k, -0.38 * k - 0.1 * r, -0.5 * r - 0.1 * k]); p.rot('Hips', -8 * r + 2 * k, 3 * a * k, 5 * a * k); p.rot('Spine', 0, 0, 3 * b * k); p.rot('Chest', 6 * k - 10 * r, 5 * a * k, -6 * a * k)
+    p.neck([24 * k - 16 * r, 18 * k - 12 * r, 8 * k, -4 * k], [6 * b * k + 14 * sch * np.sin(t * 34)] * 4, [3 * a * k] * 4); p.aim = (30 * k - 24 * r, 22 * b * k + 26 * sch * np.sin(t * 34), 18 * a * k, 1); p.rot('Jaw', 20 * k + 24 * r); p.wings(-24 * k + 20 * r, 0.42, 16); p.fold['L'] += 0.1 * a * k; p.fold['R'] -= 0.1 * a * k; p.tail(t * 2, 6 * k, 1.6, 0.6)
+    for f, sg in (('FL', 1), ('FR', -1)): p.foot(f, (sg * 0.45 * k, 0.16 * max(0, sg * a) * k, 0.3 * k + 0.1 * b * k))
+    for f, sg in (('HL', 1), ('HR', -1)): p.foot(f, (sg * 0.25 * k, 0, 0.1 * k))
+    return p
 
 
 @clip('Sow', 5.6, form='P')
-def sow(t):   # 5 Glutsaat: schneller Kreisflug, schleudert im Takt Glut nach unten
+def sow(t):   # 7 Glutsaat: schneller Kreisflug, schleudert im Takt Glut nach unten
     p = gleiten(t, 1.0, 0.75); u = key(t, (0, 0), (0.3, 1), (5.2, 1), (5.6, 0)); b = max(0, np.sin(W2 * t / 0.46)) ** 3 * u; g = np.sin(W2 * t / 0.92) * u; p.neck([10 * b, 10 * b, 8 * b, 6 * b], [5 * g] * 4); p.rot('Jaw', 12 * u + 28 * b); p.aim = (12 * u + 30 * b, 26 * g, 0, 1); s = 1.1 + 0.25 * b; p.s['Throat'] = (s, s, s); return p
 
 
-@clip('FireRing', 5.8, form='P')
-def firering(t):   # 6 Feuerkranz: Anflug bis 1,08 s, lädt mit erhobenen Schwingen, schlägt bei 1,92 / 2,58 / 3,24 / 3,90 / 4,56 s
+@clip('FireRing', 5.4, form='P')
+def firering(t):   # 5 Feuerkranz: Anflug bis 1,08 s, lädt mit erhobenen Schwingen, schlägt bei 1,92 / 2,64 / 3,36 / 4,08 s
     a = luft(0, 1.25, 0.0, -30.0); a.wings(56, 0.0, -8, -8); a.neck([-6, -6, -2, 2]); a.aim = (2, 0, 0, 1); a.rot('Jaw', 10); a.t['Hips'] = np.array([0, 0.25, -0.1]); b = luft(0, 1.25, 0.0, -16.0); b.wings(-40, 0.0, 2, 12); b.neck([-8, -8, -6, -2]); b.aim = (-20, 0, 0, 1); b.rot('Jaw', 42); b.t['Hips'] = np.array([0, -0.1, 0.05]); s = 1.35; b.s['Throat'] = (s, s, s); kf = [(0, gleiten(t)), (0.6, gleiten(t)), (1.08, luft(t, 1.1)), (1.55, a), (1.74, a)]
-    for i in range(5): z = 1.92 + 0.66 * i; kf += [(z, b, 1.4), (z + 0.1, b)] + ([(z + 0.46, a)] if i < 4 else [])
-    return folge(t, *kf, (5.3, luft(t, 1.1)), (5.8, luft(t, 1.1)))
+    for i in range(4): z = 1.92 + 0.72 * i; kf += [(z, b, 1.4), (z + 0.1, b)] + ([(z + 0.5, a)] if i < 3 else [])
+    return folge(t, *kf, (4.9, luft(t, 1.1)), (5.4, luft(t, 1.1)))
 
 
 @clip('Spin', 2.3, form='P')
@@ -511,15 +551,15 @@ def spin(t):   # Feuerrad: zwei schnelle Drehungen mit gestreckten Schwingen, 0,
 
 
 @clip('Nova', 6.0, form='P')
-def nova(t):   # 7 Sonnennova: Anflug bis 1,2 s, hüllt sich in die Schwingen und lädt, Explosion bei 3,96 s
-    z = np.sin(t * 34) * key(t, (1.8, 0), (2.4, 0.5), (3.8, 1.7), (3.94, 0)); e = luft(0, 1.25, 0.0, -30.0); e.t['Hips'] = np.array([0.02 * z, 0.3 + 0.03 * z, 0]); e.wings(-34 + z, 0.38, -62, 24); e.neck([40, 34, 22, 10]); e.aim = (74, 0, 3 * z, 1); e.rot('Jaw', -4); s = 1.35; e.s['Throat'] = (s, s, s)
+def nova(t):   # 6 Sonnennova: Anflug bis 1,08 s, hüllt sich in die Schwingen und lädt, Explosion bei 4,08 s
+    z = np.sin(t * 34) * key(t, (1.8, 0), (2.4, 0.5), (3.9, 1.7), (4.06, 0)); e = luft(0, 1.25, 0.0, -30.0); e.t['Hips'] = np.array([0.02 * z, 0.3 + 0.03 * z, 0]); e.wings(-34 + z, 0.38, -62, 24); e.neck([40, 34, 22, 10]); e.aim = (74, 0, 3 * z, 1); e.rot('Jaw', -4); s = 1.35; e.s['Throat'] = (s, s, s)
     for k, sg in (('FL', 1), ('FR', -1)): e.foot(k, (sg * -0.2, 1.1, 0.35), 70, 60)
     for k, sg in (('HL', 1), ('HR', -1)): e.foot(k, (0, 0.9, 0.35), 50, 50)
     for i in range(1, 9): e.rot(f'Tail{i}', 17 if i < 6 else 10)
     o = luft(0, 1.25, 0.0, -34.0); o.wings(26 + 3 * np.sin(t * 20), 0.0, -6); o.neck([-14, -14, -12, -6]); o.aim = (-52, 0, 0, 1); o.rot('Jaw', 44); o.t['Hips'] = np.array([0, 0.45, 0]); o.s['Throat'] = (s, s, s)
     for k, sg in (('FL', 1), ('FR', -1)): o.foot(k, (sg * 0.75, 0.9, 0.7), 0, -20)
     for k, sg in (('HL', 1), ('HR', -1)): o.foot(k, (sg * 0.5, 0.15, -0.2), 50, 10)
-    return folge(t, (0, gleiten(t)), (0.7, gleiten(t)), (1.15, luft(t)), (1.45, vorhang(True)), (2.05, e), (3.9, e), (4.08, o, 0.7), (4.9, o), (5.8, luft(t)), (6.0, luft(t)))
+    return folge(t, (0, gleiten(t)), (0.7, gleiten(t)), (1.15, luft(t)), (1.45, vorhang(True)), (2.05, e), (4.02, e), (4.2, o, 0.7), (5.0, o), (5.8, luft(t)), (6.0, luft(t)))
 
 
 @clip('FlyRoar', 2.6, form='P')
