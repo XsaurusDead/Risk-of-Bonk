@@ -1,0 +1,2910 @@
+{
+ "paket": "Raureif",
+ "fuer": "Runenwächter 2, Ebene 3 (Das Frostschloss)",
+ "einheiten": "Meter, Y oben, Vorderseite +Z",
+ "modelle": [
+  {
+   "name": "RF_Turm",
+   "titel": "Spitzturm",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Schlanker Turm mit blauem Spitzdach und Goldspitze, 17 m",
+   "datei": "Modelle/RF_Turm.glb",
+   "dreiecke": 1420,
+   "kb": 94.6,
+   "min": [
+    -1.785,
+    0.0,
+    -1.785
+   ],
+   "max": [
+    1.968,
+    17.4,
+    1.785
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "fahne"
+   ]
+  },
+  {
+   "name": "RF_Mauer",
+   "titel": "Ringmauer",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Mauerstück 7,6 m mit Zinnen, Wehrgang und Eiszapfen",
+   "datei": "Modelle/RF_Mauer.glb",
+   "dreiecke": 592,
+   "kb": 41.3,
+   "min": [
+    -3.875,
+    0.0,
+    -0.825
+   ],
+   "max": [
+    3.875,
+    6.55,
+    0.84
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Mauerturm",
+   "titel": "Mauerturm",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Runder Wehrturm für die Ringmauer, 12 m",
+   "datei": "Modelle/RF_Mauerturm.glb",
+   "dreiecke": 1048,
+   "kb": 70.0,
+   "min": [
+    -2.57,
+    0.0,
+    -2.5
+   ],
+   "max": [
+    2.57,
+    13.32,
+    2.5
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Tor",
+   "titel": "Schlosstor",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Torbau mit Spitzbogen (3,6 × 5 m Durchgang), Runen-Schlussstein und Türmchen",
+   "datei": "Modelle/RF_Tor.glb",
+   "dreiecke": 2776,
+   "kb": 177.3,
+   "min": [
+    -6.5,
+    -0.034,
+    -1.25
+   ],
+   "max": [
+    6.5,
+    14.84,
+    1.72
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_Treppe",
+   "titel": "Prunktreppe",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Treppenlauf 8,4 m breit, 10 Stufen auf 2,5 m Höhe, Ursprung an der untersten Stufe",
+   "datei": "Modelle/RF_Treppe.glb",
+   "dreiecke": 264,
+   "kb": 21.7,
+   "min": [
+    -4.9,
+    0.0,
+    -5.5
+   ],
+   "max": [
+    4.9,
+    2.7,
+    0.04
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Gelaender",
+   "titel": "Balustrade",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Geländerstück 2,4 m mit gedrechselten Docken und Schneehaube",
+   "datei": "Modelle/RF_Gelaender.glb",
+   "dreiecke": 536,
+   "kb": 47.5,
+   "min": [
+    -1.31,
+    0.0,
+    -0.245
+   ],
+   "max": [
+    1.29,
+    1.215,
+    0.221
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Pfosten",
+   "titel": "Treppenpfeiler",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Endpfeiler der Balustrade mit Schneekissen und Eiszapfen",
+   "datei": "Modelle/RF_Pfosten.glb",
+   "dreiecke": 320,
+   "kb": 24.4,
+   "min": [
+    -0.515,
+    0.0,
+    -0.466
+   ],
+   "max": [
+    0.46,
+    1.804,
+    0.51
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Kandelaber",
+   "titel": "Goldkandelaber",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Dreiarmige Goldlaterne für die Treppe, Flammen flackern",
+   "datei": "Modelle/RF_Kandelaber.glb",
+   "dreiecke": 760,
+   "kb": 57.1,
+   "min": [
+    -0.593,
+    0.0,
+    -0.597
+   ],
+   "max": [
+    0.593,
+    3.31,
+    0.607
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "flackern"
+   ]
+  },
+  {
+   "name": "RF_Bergfried",
+   "titel": "Bergfried",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Hauptburg aus sieben Türmen, Mittelturm 27 m, Grundfläche etwa 14 × 12 m",
+   "datei": "Modelle/RF_Bergfried.glb",
+   "dreiecke": 7954,
+   "kb": 503.1,
+   "min": [
+    -7.385,
+    -0.026,
+    -5.185
+   ],
+   "max": [
+    7.385,
+    27.8,
+    5.0
+   ],
+   "clip": "Idle",
+   "dauer": 10,
+   "bewegung": [
+    "fahne"
+   ]
+  },
+  {
+   "name": "RF_Tuermchen",
+   "titel": "Ecktürmchen",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Kleiner Erkerturm für Mauerkronen, 4,6 m",
+   "datei": "Modelle/RF_Tuermchen.glb",
+   "dreiecke": 416,
+   "kb": 30.4,
+   "min": [
+    -0.677,
+    0.0,
+    -0.766
+   ],
+   "max": [
+    0.663,
+    6.24,
+    0.766
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Thron",
+   "titel": "Eisthron",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Thron des Frostkolosses aus Eis und Gold, 5,5 m hoch",
+   "datei": "Modelle/RF_Thron.glb",
+   "dreiecke": 328,
+   "kb": 32.2,
+   "min": [
+    -2.689,
+    -0.67,
+    -1.6
+   ],
+   "max": [
+    2.689,
+    7.4,
+    1.6
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "drehen"
+   ]
+  },
+  {
+   "name": "RF_Saeule",
+   "titel": "Hofsäule",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Säule 5 m mit Frostkapitell, Deckung im Bosskampf (Durchmesser 1,2 m)",
+   "datei": "Modelle/RF_Saeule.glb",
+   "dreiecke": 640,
+   "kb": 45.1,
+   "min": [
+    -0.847,
+    0.0,
+    -0.86
+   ],
+   "max": [
+    0.847,
+    5.233,
+    0.86
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_SaeuleBruch",
+   "titel": "Gebrochene Säule",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Umgestürzte Säule mit Trümmern, für Ruinen",
+   "datei": "Modelle/RF_SaeuleBruch.glb",
+   "dreiecke": 400,
+   "kb": 34.4,
+   "min": [
+    -1.077,
+    -0.293,
+    -0.8
+   ],
+   "max": [
+    2.939,
+    2.496,
+    1.651
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Bogen",
+   "titel": "Spitzbogen",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Freistehender Spitzbogen 4 m Durchgang, 6,5 m hoch",
+   "datei": "Modelle/RF_Bogen.glb",
+   "dreiecke": 480,
+   "kb": 40.2,
+   "min": [
+    -2.95,
+    -0.045,
+    -0.7
+   ],
+   "max": [
+    2.95,
+    6.74,
+    0.7
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Banner",
+   "titel": "Frostbanner",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Wandbanner 1,4 × 3,6 m mit Schneeflockenwappen, weht im Wind",
+   "datei": "Modelle/RF_Banner.glb",
+   "dreiecke": 408,
+   "kb": 28.1,
+   "min": [
+    -1.035,
+    0.4,
+    -0.085
+   ],
+   "max": [
+    1.035,
+    4.085,
+    0.085
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "fahne"
+   ]
+  },
+  {
+   "name": "RF_Rosette",
+   "titel": "Rosettenfenster",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Rundes Buntglasfenster aus Eis, Durchmesser 2,6 m, leuchtet",
+   "datei": "Modelle/RF_Rosette.glb",
+   "dreiecke": 504,
+   "kb": 35.4,
+   "min": [
+    -1.41,
+    -0.01,
+    -0.152
+   ],
+   "max": [
+    1.41,
+    2.81,
+    0.152
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "drehen"
+   ]
+  },
+  {
+   "name": "RF_Wappen",
+   "titel": "Wappenschild",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Wappen des Frostreichs mit gekreuzten Speeren, 2,2 m",
+   "datei": "Modelle/RF_Wappen.glb",
+   "dreiecke": 184,
+   "kb": 13.8,
+   "min": [
+    -0.893,
+    0.189,
+    -0.18
+   ],
+   "max": [
+    0.893,
+    2.243,
+    0.43
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Statue",
+   "titel": "Wächterstatue",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Eisritter mit Schwert auf Sockel, 4,2 m",
+   "datei": "Modelle/RF_Statue.glb",
+   "dreiecke": 314,
+   "kb": 30.6,
+   "min": [
+    -0.878,
+    0.0,
+    -0.8
+   ],
+   "max": [
+    0.878,
+    4.32,
+    0.8
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Brunnen",
+   "titel": "Gefrorener Brunnen",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Hofbrunnen, das Wasser ist mitten im Sprung gefroren, Durchmesser 4 m",
+   "datei": "Modelle/RF_Brunnen.glb",
+   "dreiecke": 868,
+   "kb": 67.6,
+   "min": [
+    -2.0,
+    0.0,
+    -2.0
+   ],
+   "max": [
+    2.0,
+    3.42,
+    2.0
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "schweben"
+   ]
+  },
+  {
+   "name": "RF_Bodenplatte",
+   "titel": "Runenplatte",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Bodenmosaik 4 × 4 m mit eingelegter Schneeflocke, leuchtende Fugen",
+   "datei": "Modelle/RF_Bodenplatte.glb",
+   "dreiecke": 420,
+   "kb": 32.8,
+   "min": [
+    -2.025,
+    0.0,
+    -2.025
+   ],
+   "max": [
+    2.025,
+    0.14,
+    2.025
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Siegel",
+   "titel": "Frostsiegel",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Eines der drei Siegel, die das Tor verschließen: Runenobelisk mit kreisenden Ringen, 5,2 m",
+   "datei": "Modelle/RF_Siegel.glb",
+   "dreiecke": 736,
+   "kb": 57.8,
+   "min": [
+    -1.6,
+    0.0,
+    -1.6
+   ],
+   "max": [
+    1.6,
+    5.25,
+    1.6
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "drehen",
+    "schweben"
+   ]
+  },
+  {
+   "name": "RF_SiegelBruch",
+   "titel": "Gebrochenes Siegel",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Siegel nach dem Brechen: gespaltener Obelisk, erloschene Runen",
+   "datei": "Modelle/RF_SiegelBruch.glb",
+   "dreiecke": 392,
+   "kb": 31.3,
+   "min": [
+    -2.128,
+    -0.628,
+    -1.998
+   ],
+   "max": [
+    2.015,
+    2.556,
+    1.747
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Portal",
+   "titel": "Heimkehrportal",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Eisring mit Wirbel, erscheint nach dem Sieg. Innendurchmesser 3 m",
+   "datei": "Modelle/RF_Portal.glb",
+   "dreiecke": 852,
+   "kb": 67.1,
+   "min": [
+    -2.806,
+    -0.9,
+    -0.8
+   ],
+   "max": [
+    2.806,
+    4.5,
+    0.8
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "drehen"
+   ]
+  },
+  {
+   "name": "RF_Eisbruecke",
+   "titel": "Eisbrücke",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Gewölbte Eisbrücke über die Gletscherspalte, 12 m lang, 3 m breit",
+   "datei": "Modelle/RF_Eisbruecke.glb",
+   "dreiecke": 904,
+   "kb": 74.1,
+   "min": [
+    -6.126,
+    -2.312,
+    -1.537
+   ],
+   "max": [
+    6.117,
+    2.66,
+    1.538
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisnadel",
+   "titel": "Eisnadel",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Hohe, leicht geneigte Eisspitze aus dem Gletscher, 9 m",
+   "datei": "Modelle/RF_Eisnadel.glb",
+   "dreiecke": 200,
+   "kb": 18.7,
+   "min": [
+    -1.81,
+    -0.448,
+    -1.564
+   ],
+   "max": [
+    1.522,
+    9.105,
+    1.73
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisnadeln",
+   "titel": "Nadelgruppe",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Gruppe aus fünf Eisnadeln, 6 m",
+   "datei": "Modelle/RF_Eisnadeln.glb",
+   "dreiecke": 230,
+   "kb": 22.2,
+   "min": [
+    -1.987,
+    -0.707,
+    -1.949
+   ],
+   "max": [
+    1.794,
+    5.707,
+    1.759
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Gletscherfels",
+   "titel": "Gletscherblock",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Großer Gletscherblock mit Schneedecke, 5 × 3,4 m",
+   "datei": "Modelle/RF_Gletscherfels.glb",
+   "dreiecke": 336,
+   "kb": 31.0,
+   "min": [
+    -3.398,
+    0.0,
+    -2.514
+   ],
+   "max": [
+    3.33,
+    3.627,
+    2.553
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisfels",
+   "titel": "Eisfels",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Mittelgroßer Eisfels, 2,2 m",
+   "datei": "Modelle/RF_Eisfels.glb",
+   "dreiecke": 160,
+   "kb": 16.0,
+   "min": [
+    -1.36,
+    0.0,
+    -1.192
+   ],
+   "max": [
+    1.408,
+    1.676,
+    1.281
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisbrocken",
+   "titel": "Eisbrocken",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Kleine Eisbrocken als Streugut, 1,3 m Fläche",
+   "datei": "Modelle/RF_Eisbrocken.glb",
+   "dreiecke": 80,
+   "kb": 9.0,
+   "min": [
+    -0.628,
+    0.0,
+    -0.767
+   ],
+   "max": [
+    0.901,
+    0.475,
+    0.653
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_KristallGross",
+   "titel": "Großer Kristallstock",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Leuchtender Kristallstock, 3,8 m. Der Kern pulsiert",
+   "datei": "Modelle/RF_KristallGross.glb",
+   "dreiecke": 272,
+   "kb": 26.2,
+   "min": [
+    -1.212,
+    -0.36,
+    -1.337
+   ],
+   "max": [
+    1.191,
+    3.6,
+    1.213
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_KristallMittel",
+   "titel": "Kristallgruppe",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Kristallgruppe 1,8 m, Leuchtkristall in der Mitte",
+   "datei": "Modelle/RF_KristallMittel.glb",
+   "dreiecke": 224,
+   "kb": 22.0,
+   "min": [
+    -0.639,
+    -0.18,
+    -0.622
+   ],
+   "max": [
+    0.569,
+    1.8,
+    0.615
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_KristallKlein",
+   "titel": "Kristallsplitter",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Kleine Leuchtkristalle am Boden, 0,8 m",
+   "datei": "Modelle/RF_KristallKlein.glb",
+   "dreiecke": 140,
+   "kb": 12.6,
+   "min": [
+    -0.325,
+    -0.073,
+    -0.375
+   ],
+   "max": [
+    0.319,
+    0.655,
+    0.338
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eiszapfen",
+   "titel": "Eiszapfen",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Großer hängender Eiszapfen, 3 m. Ursprung oben (Decke)",
+   "datei": "Modelle/RF_Eiszapfen.glb",
+   "dreiecke": 176,
+   "kb": 18.9,
+   "min": [
+    -0.6,
+    -3.123,
+    -0.589
+   ],
+   "max": [
+    0.646,
+    0.25,
+    0.622
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "tropfen"
+   ]
+  },
+  {
+   "name": "RF_Zapfenreihe",
+   "titel": "Zapfenreihe",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Reihe hängender Eiszapfen für Dachkanten und Höhlendecken, 3 m lang",
+   "datei": "Modelle/RF_Zapfenreihe.glb",
+   "dreiecke": 232,
+   "kb": 16.7,
+   "min": [
+    -1.563,
+    -1.4,
+    -0.172
+   ],
+   "max": [
+    1.573,
+    0.129,
+    0.162
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Tropfeis",
+   "titel": "Eisstalagmit",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Eis-Stalagmiten vom Höhlenboden, 2,6 m",
+   "datei": "Modelle/RF_Tropfeis.glb",
+   "dreiecke": 224,
+   "kb": 20.9,
+   "min": [
+    -0.953,
+    -0.273,
+    -0.875
+   ],
+   "max": [
+    0.832,
+    2.591,
+    0.883
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisscholle",
+   "titel": "Eisscholle",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Treibende Eisscholle für den See, 3,4 m. Schaukelt sanft",
+   "datei": "Modelle/RF_Eisscholle.glb",
+   "dreiecke": 164,
+   "kb": 18.7,
+   "min": [
+    -1.682,
+    -0.192,
+    -1.16
+   ],
+   "max": [
+    1.718,
+    0.868,
+    1.26
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "schaukeln"
+   ]
+  },
+  {
+   "name": "RF_Duenneis",
+   "titel": "Dünnes Eis",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Rissige Eisplatte, 4 m. Für Stellen, an denen das Eis bricht",
+   "datei": "Modelle/RF_Duenneis.glb",
+   "dreiecke": 70,
+   "kb": 6.3,
+   "min": [
+    -1.901,
+    -0.067,
+    -1.95
+   ],
+   "max": [
+    1.904,
+    0.058,
+    1.95
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Schneewehe",
+   "titel": "Schneewehe",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Langgezogene Schneewehe, 5 m",
+   "datei": "Modelle/RF_Schneewehe.glb",
+   "dreiecke": 320,
+   "kb": 29.3,
+   "min": [
+    -2.791,
+    0.0,
+    -1.106
+   ],
+   "max": [
+    2.796,
+    0.542,
+    1.201
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Schneehaufen",
+   "titel": "Schneehaufen",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Runder Schneehaufen mit Klumpen, 2 m",
+   "datei": "Modelle/RF_Schneehaufen.glb",
+   "dreiecke": 240,
+   "kb": 17.3,
+   "min": [
+    -1.142,
+    0.0,
+    -1.024
+   ],
+   "max": [
+    1.212,
+    0.569,
+    0.947
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisklippe",
+   "titel": "Eisklippe",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Steile Gletscherwand, 8 m breit, 7 m hoch, Vorderseite +Z",
+   "datei": "Modelle/RF_Eisklippe.glb",
+   "dreiecke": 612,
+   "kb": 49.2,
+   "min": [
+    -4.912,
+    -0.119,
+    -1.886
+   ],
+   "max": [
+    4.743,
+    7.095,
+    1.134
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Hoehle",
+   "titel": "Eishöhlen-Eingang",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Höhlenmaul aus Eis, Durchgang 4 × 3,5 m, mit hängenden Zapfen",
+   "datei": "Modelle/RF_Hoehle.glb",
+   "dreiecke": 1300,
+   "kb": 112.4,
+   "min": [
+    -5.145,
+    -0.196,
+    -2.571
+   ],
+   "max": [
+    5.241,
+    5.108,
+    1.849
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_Geysir",
+   "titel": "Eisgeysir",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Frostgeysir mit Eiskrater; schießt alle 8 s eine Fontäne aus Eisnebel (Schaden und Verlangsamung im Spiel)",
+   "datei": "Modelle/RF_Geysir.glb",
+   "dreiecke": 740,
+   "kb": 66.6,
+   "min": [
+    -1.424,
+    -0.047,
+    -1.453
+   ],
+   "max": [
+    1.549,
+    6.18,
+    1.465
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "fontaene"
+   ]
+  },
+  {
+   "name": "RF_Quelle",
+   "titel": "Heiße Quelle",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Dampfende Thermalquelle (heilt im Spiel), Becken 3,6 m",
+   "datei": "Modelle/RF_Quelle.glb",
+   "dreiecke": 484,
+   "kb": 50.7,
+   "min": [
+    -2.029,
+    0.0,
+    -2.19
+   ],
+   "max": [
+    2.142,
+    0.715,
+    2.142
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "dampf"
+   ]
+  },
+  {
+   "name": "RF_Eisbogen",
+   "titel": "Natürlicher Eisbogen",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Vom Wind geformter Eisbogen, 7 m Spannweite",
+   "datei": "Modelle/RF_Eisbogen.glb",
+   "dreiecke": 468,
+   "kb": 39.5,
+   "min": [
+    -4.799,
+    -0.203,
+    -1.466
+   ],
+   "max": [
+    5.218,
+    5.066,
+    1.444
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisader",
+   "titel": "Felsen mit Eisader",
+   "gruppe": "Eis und Gletscher",
+   "beschreibung": "Dunkler Fels, von leuchtenden Eisadern durchzogen, 2,6 m",
+   "datei": "Modelle/RF_Eisader.glb",
+   "dreiecke": 220,
+   "kb": 21.5,
+   "min": [
+    -1.892,
+    0.0,
+    -1.961
+   ],
+   "max": [
+    1.941,
+    1.85,
+    1.829
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_TanneGross",
+   "titel": "Große Schneetanne",
+   "gruppe": "Frostwald",
+   "beschreibung": "Verschneite Tanne, 11 m. Wiegt sich im Wind",
+   "datei": "Modelle/RF_TanneGross.glb",
+   "dreiecke": 312,
+   "kb": 53.2,
+   "min": [
+    -3.261,
+    0.0,
+    -3.152
+   ],
+   "max": [
+    3.064,
+    11.254,
+    3.147
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_TanneMittel",
+   "titel": "Schneetanne",
+   "gruppe": "Frostwald",
+   "beschreibung": "Verschneite Tanne, 7 m",
+   "datei": "Modelle/RF_TanneMittel.glb",
+   "dreiecke": 264,
+   "kb": 45.6,
+   "min": [
+    -2.388,
+    0.0,
+    -2.379
+   ],
+   "max": [
+    2.35,
+    7.111,
+    2.541
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_TanneKlein",
+   "titel": "Junge Tanne",
+   "gruppe": "Frostwald",
+   "beschreibung": "Kleine Tanne, fast ganz im Schnee, 3 m",
+   "datei": "Modelle/RF_TanneKlein.glb",
+   "dreiecke": 248,
+   "kb": 42.9,
+   "min": [
+    -1.237,
+    -0.521,
+    -1.36
+   ],
+   "max": [
+    1.162,
+    3.26,
+    1.38
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_TanneKahl",
+   "titel": "Erfrorener Baum",
+   "gruppe": "Frostwald",
+   "beschreibung": "Kahler, vereister Baum mit Raureif, 7 m",
+   "datei": "Modelle/RF_TanneKahl.glb",
+   "dreiecke": 476,
+   "kb": 38.0,
+   "min": [
+    -1.493,
+    -0.048,
+    -1.389
+   ],
+   "max": [
+    2.207,
+    6.208,
+    1.852
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Frostbirke",
+   "titel": "Frostbirke",
+   "gruppe": "Frostwald",
+   "beschreibung": "Weiße Birke mit eisblauem Laub, 8 m",
+   "datei": "Modelle/RF_Frostbirke.glb",
+   "dreiecke": 788,
+   "kb": 119.7,
+   "min": [
+    -2.179,
+    0.0,
+    -1.241
+   ],
+   "max": [
+    2.125,
+    6.575,
+    2.73
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_Rankenbaum",
+   "titel": "Rankenbaum",
+   "gruppe": "Frostwald",
+   "beschreibung": "Märchenbaum mit eingerollten, verschneiten Ästen wie am Schlossweg, 7 m",
+   "datei": "Modelle/RF_Rankenbaum.glb",
+   "dreiecke": 3476,
+   "kb": 543.3,
+   "min": [
+    -2.474,
+    -0.147,
+    -2.183
+   ],
+   "max": [
+    3.268,
+    7.023,
+    2.881
+   ],
+   "clip": "Idle",
+   "dauer": 10,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_Busch",
+   "titel": "Schneebusch",
+   "gruppe": "Frostwald",
+   "beschreibung": "Verschneiter Busch, 1,6 m",
+   "datei": "Modelle/RF_Busch.glb",
+   "dreiecke": 480,
+   "kb": 79.8,
+   "min": [
+    -0.886,
+    -0.22,
+    -1.097
+   ],
+   "max": [
+    1.035,
+    1.352,
+    0.95
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_Frostbeeren",
+   "titel": "Frostbeerenstrauch",
+   "gruppe": "Frostwald",
+   "beschreibung": "Strauch mit leuchtend blauen Frostbeeren, 1,4 m",
+   "datei": "Modelle/RF_Frostbeeren.glb",
+   "dreiecke": 1008,
+   "kb": 160.0,
+   "min": [
+    -0.622,
+    -0.015,
+    -0.581
+   ],
+   "max": [
+    0.473,
+    1.227,
+    0.597
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_Eisblume",
+   "titel": "Eisblume",
+   "gruppe": "Frostwald",
+   "beschreibung": "Leuchtende Kristallblüte, 0,9 m. Öffnet und schließt sich langsam",
+   "datei": "Modelle/RF_Eisblume.glb",
+   "dreiecke": 164,
+   "kb": 18.0,
+   "min": [
+    -0.227,
+    -0.004,
+    -0.232
+   ],
+   "max": [
+    0.227,
+    0.904,
+    0.292
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_Frostfarn",
+   "titel": "Frostfarn",
+   "gruppe": "Frostwald",
+   "beschreibung": "Farnwedel mit Raureif, 1,1 m",
+   "datei": "Modelle/RF_Frostfarn.glb",
+   "dreiecke": 420,
+   "kb": 68.3,
+   "min": [
+    -0.632,
+    0.0,
+    -0.459
+   ],
+   "max": [
+    0.64,
+    1.2,
+    0.371
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_Schneegras",
+   "titel": "Schneegras",
+   "gruppe": "Frostwald",
+   "beschreibung": "Bereiftes Grasbüschel, 0,7 m",
+   "datei": "Modelle/RF_Schneegras.glb",
+   "dreiecke": 112,
+   "kb": 20.1,
+   "min": [
+    -0.258,
+    -0.012,
+    -0.234
+   ],
+   "max": [
+    0.216,
+    0.667,
+    0.233
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_Leuchtpilze",
+   "titel": "Eislichtpilze",
+   "gruppe": "Frostwald",
+   "beschreibung": "Gruppe blau leuchtender Pilze, 0,6 m",
+   "datei": "Modelle/RF_Leuchtpilze.glb",
+   "dreiecke": 490,
+   "kb": 37.7,
+   "min": [
+    -0.445,
+    -0.147,
+    -0.443
+   ],
+   "max": [
+    0.448,
+    0.63,
+    0.42
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_Stumpf",
+   "titel": "Baumstumpf",
+   "gruppe": "Frostwald",
+   "beschreibung": "Verschneiter Baumstumpf mit Wurzeln, 1,2 m",
+   "datei": "Modelle/RF_Stumpf.glb",
+   "dreiecke": 270,
+   "kb": 25.6,
+   "min": [
+    -0.883,
+    -0.043,
+    -0.96
+   ],
+   "max": [
+    0.959,
+    1.102,
+    0.865
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Baumstamm",
+   "titel": "Liegender Stamm",
+   "gruppe": "Frostwald",
+   "beschreibung": "Umgestürzter, verschneiter Stamm, 5 m",
+   "datei": "Modelle/RF_Baumstamm.glb",
+   "dreiecke": 152,
+   "kb": 15.1,
+   "min": [
+    -2.539,
+    -0.04,
+    -0.452
+   ],
+   "max": [
+    2.539,
+    1.609,
+    0.484
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_FelsGross",
+   "titel": "Verschneiter Fels",
+   "gruppe": "Frostwald",
+   "beschreibung": "Großer Granitfels mit Schneekappe, 3,5 m",
+   "datei": "Modelle/RF_FelsGross.glb",
+   "dreiecke": 160,
+   "kb": 15.1,
+   "min": [
+    -1.567,
+    0.0,
+    -1.508
+   ],
+   "max": [
+    2.464,
+    2.276,
+    1.974
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_FelsKlein",
+   "titel": "Kleiner Fels",
+   "gruppe": "Frostwald",
+   "beschreibung": "Kleiner Fels mit Schnee, 1 m",
+   "datei": "Modelle/RF_FelsKlein.glb",
+   "dreiecke": 80,
+   "kb": 8.9,
+   "min": [
+    -0.716,
+    0.0,
+    -0.733
+   ],
+   "max": [
+    0.66,
+    0.691,
+    0.625
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Trittsteine",
+   "titel": "Trittsteine",
+   "gruppe": "Frostwald",
+   "beschreibung": "Flache Trittsteine für Pfade, 2,4 m",
+   "datei": "Modelle/RF_Trittsteine.glb",
+   "dreiecke": 320,
+   "kb": 28.5,
+   "min": [
+    -1.32,
+    0.0,
+    -0.948
+   ],
+   "max": [
+    1.362,
+    0.183,
+    1.286
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisschilf",
+   "titel": "Eisschilf",
+   "gruppe": "Frostwald",
+   "beschreibung": "Gefrorenes Schilf am Seeufer, 1,6 m",
+   "datei": "Modelle/RF_Eisschilf.glb",
+   "dreiecke": 352,
+   "kb": 36.8,
+   "min": [
+    -0.6,
+    -0.064,
+    -0.6
+   ],
+   "max": [
+    0.6,
+    1.548,
+    0.6
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "wind"
+   ]
+  },
+  {
+   "name": "RF_Zelt",
+   "titel": "Fellzelt",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Expeditionszelt aus Fellen auf Stangen, 3,2 m. Eingangsplane weht",
+   "datei": "Modelle/RF_Zelt.glb",
+   "dreiecke": 304,
+   "kb": 21.4,
+   "min": [
+    -1.973,
+    -0.473,
+    -1.973
+   ],
+   "max": [
+    1.973,
+    3.42,
+    1.973
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "wehen"
+   ]
+  },
+  {
+   "name": "RF_Lagerfeuer",
+   "titel": "Lagerfeuer",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Heilendes Lagerfeuer mit Steinring, Flammen tanzen",
+   "datei": "Modelle/RF_Lagerfeuer.glb",
+   "dreiecke": 428,
+   "kb": 44.4,
+   "min": [
+    -0.915,
+    -0.041,
+    -0.953
+   ],
+   "max": [
+    0.9,
+    1.4,
+    0.905
+   ],
+   "clip": "Idle",
+   "dauer": 4,
+   "bewegung": [
+    "flackern",
+    "funken"
+   ]
+  },
+  {
+   "name": "RF_Schlitten",
+   "titel": "Lastschlitten",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Beladener Schlitten mit Kufen, 2,8 m",
+   "datei": "Modelle/RF_Schlitten.glb",
+   "dreiecke": 396,
+   "kb": 28.5,
+   "min": [
+    -1.42,
+    0.012,
+    -0.66
+   ],
+   "max": [
+    1.485,
+    1.13,
+    0.662
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Kiste",
+   "titel": "Vorratskiste",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Verschneite Holzkiste mit Eisenbeschlägen, 1 m",
+   "datei": "Modelle/RF_Kiste.glb",
+   "dreiecke": 176,
+   "kb": 15.0,
+   "min": [
+    -0.555,
+    0.0,
+    -0.43
+   ],
+   "max": [
+    0.545,
+    0.984,
+    0.43
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Fass",
+   "titel": "Fass",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Holzfass mit Schneehaube und Eiszapfen, 1,1 m",
+   "datei": "Modelle/RF_Fass.glb",
+   "dreiecke": 212,
+   "kb": 19.5,
+   "min": [
+    -0.437,
+    0.0,
+    -0.46
+   ],
+   "max": [
+    0.437,
+    1.141,
+    0.46
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Laterne",
+   "titel": "Weglaterne",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Pfahl mit hängender Frostlaterne für den Hauptweg, 3 m. Laterne pendelt",
+   "datei": "Modelle/RF_Laterne.glb",
+   "dreiecke": 338,
+   "kb": 28.0,
+   "min": [
+    -0.278,
+    0.0,
+    -0.285
+   ],
+   "max": [
+    0.819,
+    3.111,
+    0.304
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "pendeln"
+   ]
+  },
+  {
+   "name": "RF_Wegweiser",
+   "titel": "Wegweiser",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Verschneiter Wegweiser mit drei Brettern, 2,4 m",
+   "datei": "Modelle/RF_Wegweiser.glb",
+   "dreiecke": 172,
+   "kb": 15.7,
+   "min": [
+    -0.773,
+    -0.01,
+    -0.773
+   ],
+   "max": [
+    0.841,
+    2.486,
+    0.207
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Holzstapel",
+   "titel": "Holzstapel",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Gestapeltes Feuerholz unter Schnee, 1,8 m",
+   "datei": "Modelle/RF_Holzstapel.glb",
+   "dreiecke": 500,
+   "kb": 41.7,
+   "min": [
+    -0.763,
+    0.0,
+    -0.843
+   ],
+   "max": [
+    0.77,
+    1.291,
+    0.869
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Kochtopf",
+   "titel": "Kochstelle",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Dreibein mit dampfendem Kessel über Glut, 1,6 m",
+   "datei": "Modelle/RF_Kochtopf.glb",
+   "dreiecke": 552,
+   "kb": 47.2,
+   "min": [
+    -0.641,
+    -0.016,
+    -0.45
+   ],
+   "max": [
+    0.645,
+    1.616,
+    0.737
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "dampf"
+   ]
+  },
+  {
+   "name": "RF_Schlafplatz",
+   "titel": "Fellschlafplatz",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Fellrollen und Decken am Lager, 2,2 m",
+   "datei": "Modelle/RF_Schlafplatz.glb",
+   "dreiecke": 88,
+   "kb": 9.7,
+   "min": [
+    -1.006,
+    -0.027,
+    -0.529
+   ],
+   "max": [
+    1.029,
+    0.55,
+    0.526
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Eisangel",
+   "titel": "Eisloch mit Angel",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Angelloch im Seeeis mit Rute und wippender Schnur, 2 m",
+   "datei": "Modelle/RF_Eisangel.glb",
+   "dreiecke": 150,
+   "kb": 13.2,
+   "min": [
+    -1.073,
+    -0.1,
+    -1.0
+   ],
+   "max": [
+    0.951,
+    1.104,
+    1.0
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "wippen"
+   ]
+  },
+  {
+   "name": "RF_Waffenstaender",
+   "titel": "Speerständer",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Ständer mit Speeren und Schild der Expedition, 2,2 m",
+   "datei": "Modelle/RF_Waffenstaender.glb",
+   "dreiecke": 240,
+   "kb": 15.5,
+   "min": [
+    -0.8,
+    0.0,
+    -0.25
+   ],
+   "max": [
+    0.8,
+    2.486,
+    0.398
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Mammutschaedel",
+   "titel": "Mammutschädel",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Halb im Schnee steckender Mammutschädel mit Stoßzähnen, 3,5 m",
+   "datei": "Modelle/RF_Mammutschaedel.glb",
+   "dreiecke": 680,
+   "kb": 61.8,
+   "min": [
+    -1.268,
+    -0.43,
+    -1.532
+   ],
+   "max": [
+    1.414,
+    1.537,
+    2.627
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Riesenrippen",
+   "titel": "Riesenrippen",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Brustkorb eines gefallenen Frostriesen, 9 m lang, begehbar",
+   "datei": "Modelle/RF_Riesenrippen.glb",
+   "dreiecke": 2676,
+   "kb": 229.4,
+   "min": [
+    -5.456,
+    -0.304,
+    -3.408
+   ],
+   "max": [
+    5.47,
+    3.408,
+    3.414
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Riesenschaedel",
+   "titel": "Riesenschädel",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Gehörnter Schädel des Frostriesen, 3,2 m. Augenhöhlen glimmen",
+   "datei": "Modelle/RF_Riesenschaedel.glb",
+   "dreiecke": 626,
+   "kb": 58.1,
+   "min": [
+    -2.31,
+    -0.579,
+    -1.798
+   ],
+   "max": [
+    2.31,
+    3.626,
+    1.954
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_Eisgrab",
+   "titel": "Eingefrorener Abenteurer",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Eisblock mit eingefrorenem Krieger, 2,4 m",
+   "datei": "Modelle/RF_Eisgrab.glb",
+   "dreiecke": 276,
+   "kb": 24.8,
+   "min": [
+    -1.222,
+    -0.423,
+    -1.114
+   ],
+   "max": [
+    1.242,
+    2.632,
+    1.175
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Steinmann",
+   "titel": "Steinmann",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Aufgeschichteter Wegstein mit Runenmarke, 1,7 m",
+   "datei": "Modelle/RF_Steinmann.glb",
+   "dreiecke": 112,
+   "kb": 12.2,
+   "min": [
+    -0.414,
+    0.0,
+    -0.486
+   ],
+   "max": [
+    0.377,
+    1.191,
+    0.583
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Zaun",
+   "titel": "Lagerzaun",
+   "gruppe": "Lager und Expedition",
+   "beschreibung": "Pfahlzaun mit Querlatten, 3 m Raster, verschneit",
+   "datei": "Modelle/RF_Zaun.glb",
+   "dreiecke": 196,
+   "kb": 14.5,
+   "min": [
+    -1.578,
+    0.0,
+    -0.09
+   ],
+   "max": [
+    1.578,
+    1.6,
+    0.145
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Runenstein",
+   "titel": "Runenstein",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Menhir für den Steinkreis mit pulsierender Rune, 3,2 m",
+   "datei": "Modelle/RF_Runenstein.glb",
+   "dreiecke": 180,
+   "kb": 18.1,
+   "min": [
+    -0.953,
+    -0.27,
+    -0.893
+   ],
+   "max": [
+    0.853,
+    3.266,
+    0.817
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_Runenkreis",
+   "titel": "Runenkreis",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Leuchtender Bodenkreis, Durchmesser 5 m. Die Ringe drehen gegenläufig",
+   "datei": "Modelle/RF_Runenkreis.glb",
+   "dreiecke": 1080,
+   "kb": 71.0,
+   "min": [
+    -2.6,
+    0.005,
+    -2.6
+   ],
+   "max": [
+    2.6,
+    0.09,
+    2.6
+   ],
+   "clip": "Idle",
+   "dauer": 12,
+   "bewegung": [
+    "drehen"
+   ]
+  },
+  {
+   "name": "RF_Frostaltar",
+   "titel": "Frostaltar",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Opferaltar mit schwebender Eiskugel, 2,4 m",
+   "datei": "Modelle/RF_Frostaltar.glb",
+   "dreiecke": 292,
+   "kb": 32.2,
+   "min": [
+    -1.244,
+    0.0,
+    -0.7
+   ],
+   "max": [
+    1.244,
+    2.413,
+    0.7
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "schweben"
+   ]
+  },
+  {
+   "name": "RF_Schwebekristall",
+   "titel": "Schwebekristall",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Über einem Sockel schwebender, kreisender Großkristall, 4 m",
+   "datei": "Modelle/RF_Schwebekristall.glb",
+   "dreiecke": 240,
+   "kb": 26.6,
+   "min": [
+    -1.039,
+    0.0,
+    -1.0
+   ],
+   "max": [
+    1.039,
+    3.9,
+    1.2
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "kreisen",
+    "schweben"
+   ]
+  },
+  {
+   "name": "RF_Eisspiegel",
+   "titel": "Eisspiegel",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Magischer Spiegel aus geschliffenem Eis, 2,6 m. Die Oberfläche schimmert",
+   "datei": "Modelle/RF_Eisspiegel.glb",
+   "dreiecke": 356,
+   "kb": 26.9,
+   "min": [
+    -0.873,
+    -0.017,
+    -0.358
+   ],
+   "max": [
+    0.873,
+    3.15,
+    0.35
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "schimmern"
+   ]
+  },
+  {
+   "name": "RF_Glocke",
+   "titel": "Eisglocke",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Glocke aus Eis im Holzgestell, 3,4 m. Schwingt leise",
+   "datei": "Modelle/RF_Glocke.glb",
+   "dreiecke": 210,
+   "kb": 21.1,
+   "min": [
+    -1.6,
+    -0.05,
+    -0.75
+   ],
+   "max": [
+    1.6,
+    4.2,
+    0.75
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "schwingen"
+   ]
+  },
+  {
+   "name": "RF_Kronleuchter",
+   "titel": "Eiskronleuchter",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Hängender Kronleuchter aus Eiskristallen, Ursprung oben (Aufhängung), 2,8 m",
+   "datei": "Modelle/RF_Kronleuchter.glb",
+   "dreiecke": 920,
+   "kb": 62.0,
+   "min": [
+    -1.06,
+    -2.8,
+    -1.06
+   ],
+   "max": [
+    1.06,
+    0.0,
+    1.06
+   ],
+   "clip": "Idle",
+   "dauer": 10,
+   "bewegung": [
+    "drehen"
+   ]
+  },
+  {
+   "name": "RF_Frostfackel",
+   "titel": "Frostfackel",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Wandfackel mit eisblauer Flamme, Ursprung an der Wand (Vorderseite +Z)",
+   "datei": "Modelle/RF_Frostfackel.glb",
+   "dreiecke": 112,
+   "kb": 11.1,
+   "min": [
+    -0.125,
+    -0.2,
+    -0.005
+   ],
+   "max": [
+    0.125,
+    1.07,
+    0.5
+   ],
+   "clip": "Idle",
+   "dauer": 4,
+   "bewegung": [
+    "flackern"
+   ]
+  },
+  {
+   "name": "RF_Kerzen",
+   "titel": "Kerzengruppe",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Kerzen mit Wachsfluss und Frostflammen auf einem Eisblock, 0,8 m",
+   "datei": "Modelle/RF_Kerzen.glb",
+   "dreiecke": 244,
+   "kb": 21.5,
+   "min": [
+    -0.421,
+    -0.018,
+    -0.26
+   ],
+   "max": [
+    0.424,
+    1.0,
+    0.268
+   ],
+   "clip": "Idle",
+   "dauer": 4,
+   "bewegung": [
+    "flackern"
+   ]
+  },
+  {
+   "name": "RF_Truhe",
+   "titel": "Frosttruhe",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Schatztruhe mit Eisbeschlägen, 1,2 m. Clip Idle: Runen glimmen; Deckel als eigener Knoten (Drehpunkt hinten oben)",
+   "datei": "Modelle/RF_Truhe.glb",
+   "dreiecke": 300,
+   "kb": 25.9,
+   "min": [
+    -0.6,
+    0.0,
+    -0.385
+   ],
+   "max": [
+    0.6,
+    1.064,
+    0.435
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "deckel"
+   ]
+  },
+  {
+   "name": "RF_Schluessel",
+   "titel": "Eisschlüssel",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Großer Schlüssel aus Eis und Gold (Torschlüssel), 0,9 m. Dreht und schwebt",
+   "datei": "Modelle/RF_Schluessel.glb",
+   "dreiecke": 188,
+   "kb": 16.5,
+   "min": [
+    -0.22,
+    0.4,
+    -0.22
+   ],
+   "max": [
+    0.22,
+    1.229,
+    0.13
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "schweben"
+   ]
+  },
+  {
+   "name": "RF_Trank",
+   "titel": "Frosttrank",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Trankflasche mit leuchtendem Frostelixier, 0,35 m",
+   "datei": "Modelle/RF_Trank.glb",
+   "dreiecke": 150,
+   "kb": 11.9,
+   "min": [
+    -0.107,
+    0.0,
+    -0.099
+   ],
+   "max": [
+    0.107,
+    0.34,
+    0.11
+   ],
+   "clip": "Idle",
+   "dauer": 4,
+   "bewegung": [
+    "pulsieren"
+   ]
+  },
+  {
+   "name": "RF_Zauberbuch",
+   "titel": "Zauberbuch auf Pult",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Lesepult mit aufgeschlagenem Frostgrimoire, 1,5 m. Seiten blättern",
+   "datei": "Modelle/RF_Zauberbuch.glb",
+   "dreiecke": 260,
+   "kb": 25.3,
+   "min": [
+    -0.4,
+    0.0,
+    -0.35
+   ],
+   "max": [
+    0.4,
+    1.871,
+    0.35
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "blaettern",
+    "funkeln"
+   ]
+  },
+  {
+   "name": "RF_Herzkristall",
+   "titel": "Herzkristall",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Pochendes Herz des Frostschlosses für die Bossarena, 5 m, mit kreisenden Splittern",
+   "datei": "Modelle/RF_Herzkristall.glb",
+   "dreiecke": 392,
+   "kb": 38.4,
+   "min": [
+    -2.0,
+    0.0,
+    -2.02
+   ],
+   "max": [
+    2.0,
+    4.2,
+    2.02
+   ],
+   "clip": "Idle",
+   "dauer": 8,
+   "bewegung": [
+    "kreisen",
+    "pochen"
+   ]
+  },
+  {
+   "name": "RF_Kette",
+   "titel": "Hängende Kette",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Kette mit Eiszapfen und Runenanhänger, Ursprung oben, 3 m. Pendelt",
+   "datei": "Modelle/RF_Kette.glb",
+   "dreiecke": 624,
+   "kb": 43.4,
+   "min": [
+    -0.125,
+    -3.15,
+    -0.125
+   ],
+   "max": [
+    0.125,
+    -0.078,
+    0.125
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "pendeln"
+   ]
+  },
+  {
+   "name": "RF_Frostrad",
+   "titel": "Frostrad",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Großes Runenrad an der Mauer (Vorderseite +Z), 3,4 m. Dreht sich",
+   "datei": "Modelle/RF_Frostrad.glb",
+   "dreiecke": 696,
+   "kb": 49.8,
+   "min": [
+    -2.05,
+    0.025,
+    -0.44
+   ],
+   "max": [
+    2.05,
+    3.575,
+    0.4
+   ],
+   "clip": "Idle",
+   "dauer": 12,
+   "bewegung": [
+    "drehen"
+   ]
+  },
+  {
+   "name": "RF_Grabstein",
+   "titel": "Grabstein",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Verwitterter Grabstein mit Schnee und Eiskranz, 1,4 m",
+   "datei": "Modelle/RF_Grabstein.glb",
+   "dreiecke": 116,
+   "kb": 11.1,
+   "min": [
+    -0.478,
+    -0.009,
+    -0.387
+   ],
+   "max": [
+    0.4,
+    1.228,
+    0.433
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Sarkophag",
+   "titel": "Eissarkophag",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Sarkophag eines Frostkönigs mit Eisdeckel und liegender Figur, 2,8 m",
+   "datei": "Modelle/RF_Sarkophag.glb",
+   "dreiecke": 328,
+   "kb": 27.1,
+   "min": [
+    -1.4,
+    0.0,
+    -0.7
+   ],
+   "max": [
+    1.4,
+    1.466,
+    0.7
+   ],
+   "clip": null,
+   "dauer": null,
+   "bewegung": []
+  },
+  {
+   "name": "RF_Schatzhaufen",
+   "titel": "Schatzhaufen",
+   "gruppe": "Magie und Beute",
+   "beschreibung": "Goldmünzen, Edelsteine und ein Kelch im Eis, 1,6 m. Edelsteine funkeln",
+   "datei": "Modelle/RF_Schatzhaufen.glb",
+   "dreiecke": 667,
+   "kb": 42.5,
+   "min": [
+    -0.89,
+    -0.024,
+    -0.885
+   ],
+   "max": [
+    0.932,
+    0.774,
+    0.883
+   ],
+   "clip": "Idle",
+   "dauer": 6,
+   "bewegung": [
+    "funkeln"
+   ]
+  }
+ ],
+ "kreaturen": [
+  {
+   "datei": "v2/assets/creatures/FrostWolf.glb",
+   "name": "FrostWolf",
+   "dreiecke": 1212,
+   "knochen": 14,
+   "kb": 205.3,
+   "hoehe": 1.41,
+   "min": [
+    -0.37,
+    0.0,
+    -1.42
+   ],
+   "max": [
+    0.37,
+    1.41,
+    1.16
+   ],
+   "clips": {
+    "Idle": 2.8,
+    "Move": 0.72,
+    "Attack": 0.9,
+    "Howl": 2.0,
+    "Hit": 0.4,
+    "Death": 1.4
+   }
+  },
+  {
+   "datei": "v2/assets/creatures/FrostKnight.glb",
+   "name": "FrostKnight",
+   "dreiecke": 1096,
+   "knochen": 12,
+   "kb": 203.4,
+   "hoehe": 2.49,
+   "min": [
+    -0.83,
+    0.0,
+    -0.36
+   ],
+   "max": [
+    0.86,
+    2.49,
+    1.24
+   ],
+   "clips": {
+    "Idle": 2.8,
+    "Move": 1.0,
+    "Attack": 1.0,
+    "Sweep": 1.1,
+    "Block": 1.0,
+    "Hit": 0.4,
+    "Death": 1.5
+   }
+  },
+  {
+   "datei": "v2/assets/creatures/SnowWraith.glb",
+   "name": "SnowWraith",
+   "dreiecke": 656,
+   "knochen": 9,
+   "kb": 135.8,
+   "hoehe": 2.34,
+   "min": [
+    -0.63,
+    0.02,
+    -0.38
+   ],
+   "max": [
+    0.63,
+    2.34,
+    0.4
+   ],
+   "clips": {
+    "Idle": 3.2,
+    "Move": 1.2,
+    "Attack": 1.0,
+    "Cast": 1.3,
+    "Hit": 0.4,
+    "Death": 1.4
+   }
+  },
+  {
+   "datei": "v2/assets/creatures/FrostLantern.glb",
+   "name": "FrostLantern",
+   "dreiecke": 752,
+   "knochen": 8,
+   "kb": 118.6,
+   "hoehe": 2.27,
+   "min": [
+    -0.81,
+    0.02,
+    -0.38
+   ],
+   "max": [
+    0.81,
+    2.27,
+    0.38
+   ],
+   "clips": {
+    "Idle": 3.0,
+    "Move": 1.5,
+    "Attack": 1.1,
+    "Hit": 0.4,
+    "Death": 1.2
+   }
+  },
+  {
+   "datei": "v2/assets/creatures/IceScorpion.glb",
+   "name": "IceScorpion",
+   "dreiecke": 1128,
+   "knochen": 18,
+   "kb": 206.6,
+   "hoehe": 1.78,
+   "min": [
+    -1.05,
+    0.01,
+    -1.07
+   ],
+   "max": [
+    1.05,
+    1.78,
+    1.6
+   ],
+   "clips": {
+    "Idle": 2.4,
+    "Move": 0.8,
+    "Attack": 1.0,
+    "Pinch": 0.8,
+    "Hit": 0.4,
+    "Death": 1.3
+   }
+  },
+  {
+   "datei": "v2/assets/creatures/PolarFox.glb",
+   "name": "PolarFox",
+   "dreiecke": 550,
+   "knochen": 9,
+   "kb": 117.3,
+   "hoehe": 0.69,
+   "min": [
+    -0.16,
+    0.0,
+    -0.94
+   ],
+   "max": [
+    0.16,
+    0.69,
+    0.63
+   ],
+   "clips": {
+    "Idle": 3.0,
+    "Walk": 0.9,
+    "Gallop": 0.45,
+    "Move": 0.45,
+    "Eating": 3.0,
+    "Attack": 0.6,
+    "Death": 1.0
+   }
+  },
+  {
+   "datei": "v2/assets/creatures/FrostGiant.glb",
+   "name": "FrostGiant",
+   "dreiecke": 1990,
+   "knochen": 13,
+   "kb": 370.5,
+   "hoehe": 4.95,
+   "min": [
+    -1.38,
+    0.0,
+    -1.02
+   ],
+   "max": [
+    1.34,
+    4.95,
+    2.75
+   ],
+   "clips": {
+    "Idle": 3.2,
+    "Move": 1.4,
+    "Attack": 1.5,
+    "Stomp": 1.4,
+    "Throw": 1.5,
+    "Roar": 2.0,
+    "Hit": 0.5,
+    "Death": 2.2
+   }
+  },
+  {
+   "datei": "v2/assets/creatures/FrostColossus.glb",
+   "name": "FrostColossus",
+   "dreiecke": 2798,
+   "knochen": 17,
+   "kb": 554.8,
+   "hoehe": 6.9,
+   "min": [
+    -2.58,
+    -0.17,
+    -2.7
+   ],
+   "max": [
+    2.63,
+    6.9,
+    2.7
+   ],
+   "clips": {
+    "Idle": 3.6,
+    "Move": 1.6,
+    "Attack": 1.4,
+    "Leap": 2.0,
+    "Volley": 1.4,
+    "Cast": 1.8,
+    "Breath": 2.4,
+    "Slam": 1.6,
+    "Roar": 2.4,
+    "Hit": 0.5,
+    "Death": 2.8
+   }
+  }
+ ],
+ "angriffe": [
+  {
+   "id": "wolfsbiss",
+   "name": "Frostbiss",
+   "nutzer": "FrostWolf",
+   "art": "Nahkampf",
+   "beschreibung": "Biss des Frostwolfs: zwei Eis-Sicheln schnappen zu, Splitter fliegen. Abspielen am Treffpunkt vor dem Maul.",
+   "datei": "v2/assets/spells/wolfsbiss/wolfsbiss.glb",
+   "kb": 30.0,
+   "clips": {
+    "impact": {
+     "duration": 0.5,
+     "loop": false,
+     "triangles": 436
+    }
+   }
+  },
+  {
+   "id": "frostgeheul",
+   "name": "Frostgeheul",
+   "nutzer": "FrostWolf",
+   "art": "Ruf",
+   "beschreibung": "Heulen des Frostwolfs: Kälteringe wandern nach außen (Radius 1, im Spiel skalieren). Für Clip Howl.",
+   "datei": "v2/assets/spells/frostgeheul/frostgeheul.glb",
+   "kb": 53.0,
+   "clips": {
+    "area": {
+     "duration": 1.6,
+     "loop": false,
+     "triangles": 632
+    }
+   }
+  },
+  {
+   "id": "eisklinge",
+   "name": "Eisklinge",
+   "nutzer": "FrostKnight",
+   "art": "Nahkampf",
+   "beschreibung": "Schwerthiebe des Frostritters: senkrechte Sichel (cast, Clip Attack), waagerechter Rundhieb (area, Clip Sweep), Eissplitter beim Treffer (impact).",
+   "datei": "v2/assets/spells/eisklinge/eisklinge.glb",
+   "kb": 63.3,
+   "clips": {
+    "cast": {
+     "duration": 0.45,
+     "loop": false,
+     "triangles": 216
+    },
+    "area": {
+     "duration": 0.55,
+     "loop": false,
+     "triangles": 304
+    },
+    "impact": {
+     "duration": 0.5,
+     "loop": false,
+     "triangles": 240
+    }
+   }
+  },
+  {
+   "id": "geisterhauch",
+   "name": "Geisterhauch",
+   "nutzer": "SnowWraith",
+   "art": "Kegel",
+   "beschreibung": "Eisiger Atem des Schneegeists: Kegel entlang -Z mit Länge 1 (im Spiel auf die Reichweite skalieren). Für Clip Cast; Klauenhieb als impact.",
+   "datei": "v2/assets/spells/geisterhauch/geisterhauch.glb",
+   "kb": 85.1,
+   "clips": {
+    "cast": {
+     "duration": 0.5,
+     "loop": false,
+     "triangles": 256
+    },
+    "area": {
+     "duration": 1.0,
+     "loop": true,
+     "triangles": 310
+    },
+    "impact": {
+     "duration": 0.45,
+     "loop": false,
+     "triangles": 276
+    }
+   }
+  },
+  {
+   "id": "frostfunke",
+   "name": "Frostfunke",
+   "nutzer": "FrostLantern",
+   "art": "Geschoss",
+   "beschreibung": "Blaue Irrlichtflamme der Frostlaterne: Aufladen (cast), Flug mit Funkenschweif (flight, Spitze bei 0, Schweif nach +Z), Einschlag (impact).",
+   "datei": "v2/assets/spells/frostfunke/frostfunke.glb",
+   "kb": 71.4,
+   "clips": {
+    "cast": {
+     "duration": 0.55,
+     "loop": false,
+     "triangles": 256
+    },
+    "flight": {
+     "duration": 0.6,
+     "loop": true,
+     "triangles": 304
+    },
+    "impact": {
+     "duration": 0.5,
+     "loop": false,
+     "triangles": 352
+    }
+   }
+  },
+  {
+   "id": "eisstachel",
+   "name": "Eisstachel",
+   "nutzer": "IceScorpion",
+   "art": "Geschoss",
+   "beschreibung": "Gespuckter Eisdorn des Eisskorpions (flight) und Stich-Einschlag (impact). Clip Attack.",
+   "datei": "v2/assets/spells/eisstachel/eisstachel.glb",
+   "kb": 22.2,
+   "clips": {
+    "flight": {
+     "duration": 0.5,
+     "loop": true,
+     "triangles": 32
+    },
+    "impact": {
+     "duration": 0.45,
+     "loop": false,
+     "triangles": 160
+    }
+   }
+  },
+  {
+   "id": "riesenstampf",
+   "name": "Riesenstampf",
+   "nutzer": "FrostGiant",
+   "art": "Fläche",
+   "beschreibung": "Stampfen des Frostriesen: Schockwelle mit aufbrechenden Eisdornen (area, Radius 1) und Staub-Einschlag (impact). Clip Stomp.",
+   "datei": "v2/assets/spells/riesenstampf/riesenstampf.glb",
+   "kb": 85.5,
+   "clips": {
+    "area": {
+     "duration": 1.2,
+     "loop": false,
+     "triangles": 444
+    },
+    "impact": {
+     "duration": 0.7,
+     "loop": false,
+     "triangles": 720
+    }
+   }
+  },
+  {
+   "id": "eisbrocken",
+   "name": "Eisbrocken",
+   "nutzer": "FrostGiant",
+   "art": "Geschoss",
+   "beschreibung": "Geschleuderter Eisbrocken des Frostriesen: wächst in der Hand (cast), taumelt im Flug (flight), zerschellt (impact). Clip Throw.",
+   "datei": "v2/assets/spells/eisbrocken/eisbrocken.glb",
+   "kb": 85.1,
+   "clips": {
+    "cast": {
+     "duration": 0.6,
+     "loop": false,
+     "triangles": 160
+    },
+    "flight": {
+     "duration": 0.8,
+     "loop": true,
+     "triangles": 180
+    },
+    "impact": {
+     "duration": 0.7,
+     "loop": false,
+     "triangles": 392
+    }
+   }
+  },
+  {
+   "id": "kolosshieb",
+   "name": "Kolosshieb",
+   "nutzer": "FrostColossus",
+   "art": "Nahkampf",
+   "beschreibung": "Weiter Rundschlag des Frostkolosses (area, Radius 1 um den Boss, im Spiel skalieren) mit Treffer-Splittern (impact). Clip Attack.",
+   "datei": "v2/assets/spells/kolosshieb/kolosshieb.glb",
+   "kb": 63.0,
+   "clips": {
+    "area": {
+     "duration": 0.7,
+     "loop": false,
+     "triangles": 408
+    },
+    "impact": {
+     "duration": 0.55,
+     "loop": false,
+     "triangles": 272
+    }
+   }
+  },
+  {
+   "id": "eisdornen",
+   "name": "Eisdornen",
+   "nutzer": "FrostColossus",
+   "art": "Linie",
+   "beschreibung": "Reihe aufbrechender Eisdornen nach dem Bodenstoß: läuft von 0 entlang -Z bis 1 (Länge im Spiel skalieren). Clip Slam; impact = einzelner Dorn.",
+   "datei": "v2/assets/spells/eisdornen/eisdornen.glb",
+   "kb": 97.6,
+   "clips": {
+    "area": {
+     "duration": 1.6,
+     "loop": false,
+     "triangles": 336
+    },
+    "impact": {
+     "duration": 0.8,
+     "loop": false,
+     "triangles": 244
+    }
+   }
+  },
+  {
+   "id": "kristallsalve",
+   "name": "Kristallsalve",
+   "nutzer": "FrostColossus",
+   "art": "Geschoss",
+   "beschreibung": "Fächer aus kreisenden Eiskristallen des Frostkolosses: Sammeln (cast), Flug (flight), Einschlag (impact). Clip Volley.",
+   "datei": "v2/assets/spells/kristallsalve/kristallsalve.glb",
+   "kb": 50.3,
+   "clips": {
+    "cast": {
+     "duration": 0.7,
+     "loop": false,
+     "triangles": 200
+    },
+    "flight": {
+     "duration": 0.5,
+     "loop": true,
+     "triangles": 36
+    },
+    "impact": {
+     "duration": 0.5,
+     "loop": false,
+     "triangles": 224
+    }
+   }
+  },
+  {
+   "id": "frostatem",
+   "name": "Frostatem",
+   "nutzer": "FrostColossus",
+   "art": "Kegel",
+   "beschreibung": "Frostatem des Kolosses: Glühen am Mund (cast), Kegel aus Eisnebel und Flocken entlang -Z, Länge 1, Öffnungswinkel etwa 2 × 24 Grad (area). Clip Breath.",
+   "datei": "v2/assets/spells/frostatem/frostatem.glb",
+   "kb": 75.4,
+   "clips": {
+    "cast": {
+     "duration": 0.9,
+     "loop": false,
+     "triangles": 240
+    },
+    "area": {
+     "duration": 0.8,
+     "loop": true,
+     "triangles": 396
+    }
+   }
+  },
+  {
+   "id": "eissturm",
+   "name": "Eissturm",
+   "nutzer": "FrostColossus",
+   "art": "Fläche",
+   "beschreibung": "Kreisender Schneesturm um eine Zone (Radius 1, Höhe 2,4), bleibt aktiv. Clip Cast in Phase 2.",
+   "datei": "v2/assets/spells/eissturm/eissturm.glb",
+   "kb": 119.4,
+   "clips": {
+    "area": {
+     "duration": 2.0,
+     "loop": true,
+     "triangles": 556
+    }
+   }
+  },
+  {
+   "id": "zapfenregen",
+   "name": "Zapfenregen",
+   "nutzer": "FrostColossus",
+   "art": "Fläche",
+   "beschreibung": "Eiszapfenregen: Warnkreis am Boden (area, Radius 1), fallender Zapfen (flight: Spitze bei 0 nach -Z, im Spiel nach unten ausrichten) und Zersplittern (impact).",
+   "datei": "v2/assets/spells/zapfenregen/zapfenregen.glb",
+   "kb": 66.6,
+   "clips": {
+    "area": {
+     "duration": 1.2,
+     "loop": true,
+     "triangles": 336
+    },
+    "flight": {
+     "duration": 0.4,
+     "loop": true,
+     "triangles": 36
+    },
+    "impact": {
+     "duration": 0.7,
+     "loop": false,
+     "triangles": 448
+    }
+   }
+  },
+  {
+   "id": "bannkreis",
+   "name": "Bannkreis",
+   "nutzer": "alle",
+   "art": "Warnung",
+   "beschreibung": "Allgemeiner Warnkreis für Flächenangriffe (Radius 1): pulsiert und zieht sich zusammen. Mit der Ansagezeit als life abspielen.",
+   "datei": "v2/assets/spells/bannkreis/bannkreis.glb",
+   "kb": 33.7,
+   "clips": {
+    "area": {
+     "duration": 1.0,
+     "loop": true,
+     "triangles": 508
+    }
+   }
+  },
+  {
+   "id": "phasensturm",
+   "name": "Phasensturm",
+   "nutzer": "FrostColossus",
+   "art": "Fläche",
+   "beschreibung": "Phasenwechsel des Kolosses: Lichtsäule und große Frostnova (area, Radius 1, einmalig). Clip Roar.",
+   "datei": "v2/assets/spells/phasensturm/phasensturm.glb",
+   "kb": 74.6,
+   "clips": {
+    "area": {
+     "duration": 1.8,
+     "loop": false,
+     "triangles": 628
+    }
+   }
+  },
+  {
+   "id": "sprungschlag",
+   "name": "Sprungschlag",
+   "nutzer": "FrostColossus",
+   "art": "Einschlag",
+   "beschreibung": "Landung nach dem Sprung des Kolosses: Krater aus Eisschollen, Schockring und Schneewolke (impact, Durchmesser etwa 2,7). Clip Leap.",
+   "datei": "v2/assets/spells/sprungschlag/sprungschlag.glb",
+   "kb": 72.0,
+   "clips": {
+    "impact": {
+     "duration": 1.2,
+     "loop": false,
+     "triangles": 984
+    }
+   }
+  }
+ ],
+ "kit": {
+  "datei": "v2/assets/raureif.glb",
+  "objekte": 100,
+  "kb": 4248.6,
+  "materialien": [
+   "RF_Fels",
+   "RF_Eis",
+   "RF_Schnee",
+   "RF_Runen",
+   "RF_Flamme",
+   "RF_Polar",
+   "RF_Gold"
+  ],
+  "dreiecke": 55457
+ }
+}
