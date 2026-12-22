@@ -37,16 +37,21 @@ def sockel8(h, r0, r1, seed=1, c=NACHTS, n=8, zeichen_=True):
     return m
 def pharao_(h=1.0, **k):
     """Pharaonenkopf mit geschlossenem Scheitel."""
-    c, c2 = k.get('tuch') or (GOLD, LAPIS); st, gg = lack(c); m = pharao(h, **k)
+    c, c2 = k.get('tuch') or (GOLD, LAPIS); st, gg = lack(c); m = pharao_offen(h, **k)
     if k.get('kragen', True) and nah(): hc = k.get('haut', GOLD); m = m + dreh([(.17, -.01), (.142, .06), (.130, .16), (.128, .32)], seg(24, 9, 5), *lack(hc)[:1], hc, lack(hc)[1], laengs=False).t(0, 0, .02).s_(h)
     if fein_(): return m + dreh([(.108, .918), (.075, .938), (0, .946)], seg(20, 8, 5), st, c, gg, laengs=False).t(0, 0, .02).s_(h)
     return m + dreh([(.30, .14), (.29, .48), (.24, .78), (0, .93)], 7 / max(S.q, 1e-6), 'email', c2, .3, laengs=False).s_(1.12, 1, .80).t(0, 0, -.05).s_(h)   # Quest und Ferne: das Tuch als geschlossene Form
 
 
 _gefaess = gefaess
-def gefaess(prof, *a, **k):
-    """Wie wueste.gefaess, aber das Innenprofil läuft bis zur Achse (kein Durchblick von oben)."""
-    x, y = prof[-1][:2]; return _gefaess(list(prof) + ([(0, y - min(.3 * x, .02))] if x > 1e-6 else []), *a, **k)
+def gefaess(prof, c=KARNEOL, n=28, baender=(), stoff='email', g=0.35, henkel=None, rille=0.0, ecken=()):
+    """Wie wueste.gefaess, aber innen geschlossen (kein Durchblick), und Schriftbänder folgen in Teilringen der Wölbung, Ecke auf Ecke mit dem Gefäß."""
+    x, y = prof[-1][:2]; P = list(prof) + ([(0, y - min(.3 * x, .02))] if x > 1e-6 else []); m = _gefaess(P, c, n, [b for b in baender if b[2] not in STREIFEN], stoff, g, henkel, rille, ecken)
+    if fern(): return m
+    Q = np.asarray(prof, float)[:, :2]; i = int(np.argmax(Q[:, 1])) + 1; fe = spline(Q[:i], 6); R = lambda y: float(np.interp(y, fe[:, 1], fe[:, 0])); k = je(voll=4, pc=2, q=2); nr = je(voll=n, pc=max(8, n // 3), q=6); auf = .003 + .012 * R(np.mean([b[0] for b in baender] or [0])) * (S.art != 'voll')
+    for yb, h, f in [b for b in baender if b[2] in STREIFEN]:
+        for q in range(k): o, u = yb + h / 2 - h * q / k, yb + h / 2 - h * (q + 1) / k; m = m + friesring(R(u) + auf, (o + u) / 2, h / k, f, nr, R(o) + auf, v0=q / k, v1=(q + 1) / k, wdh=max(1, round(TAU * R(yb) * STREIFEN[f][3] / h / STREIFEN[f][2] * 4)) / 4).r(0, 90, 0)
+    return m
 
 
 # ------------------------------------------------------------------ Mumienleib
@@ -132,7 +137,6 @@ def tierkopf(art='schakal', c=None, tuch=LAPIS, tri=(7000, 320, 90, 36, 24), vox
             g.ei('k', (0, .42, -.13), (.25, .30, .17), tuch, k=.04)
     email = (tuch, B) if tuch else (B,); rille = (lambda P: .010 * np.sign(np.sin(P[:, 1] * 62)) * (P[:, 1] < .46) * (np.abs(P[:, 0]) > .10)) if S.art == 'voll' and tuch and streif else None
     m = bildwerk(g, (-.46, -.06, -.40), (.46, 1.08, .66), vox, tri, patina=0, skal=.5, email=email)
-    if tuch and nah(): m = m + sum((rohr([(s * .105, .04 - .0, .20), (s * .185, .015, .225), (s * .265, .04, .18)], .016, seg(6, 4, 3), 'metall', GOLD, 1.0) for s in (-1, 1)), M()) + dreh([(.262, .60), (.272, .615), (.262, .63)], seg(24, 10, 6), 'metall', GOLD, 1.0, hart=80).s_(1, 1, .9).t(0, -.02, -.05) * 0 if False else m
     return m
 
 
@@ -329,7 +333,7 @@ def weihrauch(a):
 
 @modell('Sonnenbarke', 'Sonnenbarke', G, 'SG_Sonnenbarke', stufen=2, ao=0.4, note='Prozessionsbarke mit Schrein, Rudern und Sonnenscheibe; sie wiegt sich auf zwei Ständern')
 def sonnenbarke(a):
-    for s in (-1, 1): a += sockel8(.98, .36, .27, 8 + s, NACHTS, 8).t(s * 1.18, 0, 0) + brett(s * 1.18 - .24, s * 1.18 + .24, .97, 1.05, -.21, .21, GOLD, .01, 'metall', 1.0) + (sum((brett(s * 1.18 - .20, s * 1.18 + .20, 1.05, 1.20, q * .17 - .035, q * .17 + .035, LAPIS, .01, 'email', .3) for q in (-1, 1)), M()) if nah() else M())
+    for s in (-1, 1): a += sockel8(.98, .36, .27, 8 + s, NACHTS, 8).t(s * 1.18, 0, 0) + brett(s * 1.18 - .24, s * 1.18 + .24, .97, 1.05, -.21, .21, GOLD, .01, 'metall', 1.0) + (sum((brett(s * 1.18 - .20, s * 1.18 + .20, 1.05, 1.20, q * .17 - .035, q * .17 + .035, LAPIS, .01, 'email', .3) for q in (-1, 1)), M()) if nah() else brett(s * 1.18 - .20, s * 1.18 + .20, 1.05, 1.21, -.18, .18, LAPIS, 0, 'email', .3))
     m = M(); nu = je(voll=56, pc=14, q=8, pcf=6, qf=5); u = np.linspace(-1, 1, nu + 1); X = 2.42 * u; kiel = lambda u: 1.12 + .62 * np.abs(u) ** 3.0; bord = lambda u: 1.66 + .34 * np.abs(u) ** 2.4; br = lambda u: .54 * np.sqrt(np.clip(1 - np.abs(u) ** 2.6, 0, 1)) + .035
     nl = je(voll=8, pc=4, q=2, pcf=1, qf=1); cs = [HOLZ, GOLD, '#d89a60', '#c98a54']; v0 = lambda t: np.sin(t * np.pi / 2)
     for s in (-1, 1):   # Planken

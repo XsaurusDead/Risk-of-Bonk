@@ -71,7 +71,7 @@ def fennek():
         C = misch(C, '#7a2c30', .8 * maske(np.abs(y - .985), .010, .004) * maske(z, .80, .85)); return misch(C, '#4a2c22', .92 * maske(z + .02 * n, -1.12, -1.20))
     g.malen += [mal, hohlfarbe(.012 * k)]; w.haut = 'leib'
     for s in (1, -1):
-        w.lid(g, 'Head', v(s * .098, 1.088, .765), .044 * k, (s * .60, .10, .80), O, .92, 4); w.auge('Head', v(s * .098, 1.088, .765), .044 * k, (s * .60, .10, .80), '#a8642a', gross=1.18, pup=.72, platt=.85, form=(1.06, 1))
+        w.lid(g, 'Head', v(s * .098, 1.088, .765), .044 * k, (s * .60, .10, .80), O, .92, 4); w.auge('Head', v(s * .106, 1.090, .776), .045 * k, (s * .60, .10, .80), '#a8642a', gross=1.18, pup=.72, platt=.85, form=(1.06, 1))
         for i, (dy, dz) in enumerate(((0, 0), (-.013, -.016), (.013, -.014))): p = v(s * .040, 1.012 + dy, .915 + dz); w.teil(dorn(p, p + v(s * .17, .016 + dy * 2.4, -.045), .0032 * k, '#fff8ea', '#ffffff', (0, .05, 0), 3, 3, 'weiss', .5), 'Head')
     w.teil(kugelteil(v(0, 1.018, 1.012), tuple(v(.027, .022, .020)), '#1c1416', 12), 'Head', matt=1.0); w.teil(kugelteil(v(.008, 1.030, 1.024), tuple(v(.007, .005, .005)), '#e8dcd8', 6), 'Head')
     # Goldreif mit kleinem Skarabäus: das Tier des Königs

@@ -122,12 +122,12 @@ def kolonnade(a):
 
 def fahne(a, w, h, p, c=LAPIS, bild='ankh', seed=1, stange=True, rand=GOLD, fransen=True):
     """Hängendes Tuch mit Spitze, Goldborte, gesticktem Zeichen und Fransen; weht im Shader. p = Mitte der Oberkante."""
-    nx, ny = je(voll=14, pc=5, q=3, pcf=1, qf=1), je(voll=22, pc=8, q=4, pcf=2, qf=2); un = lambda x: h - 0.42 * w * np.abs(x) ** 1.0; falt = lambda x, y: 0.030 * w * np.sin(x * 7 + seed) * (0.3 + 0.7 * y)
+    nx, ny = je(voll=14, pc=5, q=3, pcf=1, qf=1), je(voll=22, pc=8, q=4, pcf=2, qf=2); un = lambda x: h - 0.42 * w * np.abs(x) ** 1.0; falt = lambda x, y: 0.030 * je(voll=1, pc=1, q=0.35) * w * np.sin(x * 7 + seed) * (0.3 + 0.7 * y)
     def lage(z0, x0=-1, x1=1, y0=0, y1=1, col=None): return lambda u, v: np.stack([(x0 + (x1 - x0) * u) * w / 2, -(y0 + (y1 - y0) * v) * un(x0 + (x1 - x0) * u), falt(x0 + (x1 - x0) * u, y0 + (y1 - y0) * v) + z0], -1)
     tx = lambda f, n, m, st, co, beid=False, g=0.0: _tuch(f, n, m, st, co, beid, g); T = _tuch(lage(0), nx, ny, 'samt', c, True)
     if nah():
         for s in (-1, 1): T = T + _tuch(lage(0.006, *((-0.98, -0.80) if s < 0 else (0.80, 0.98))), 1, ny, 'samt', rand, g=0.4)
-        T = T + _tuch(lage(0.007, -0.98, 0.98, 0.02, 0.10), nx, 1, 'borte', '#ffffff', borte=(w, 0.08 * h)) + _tuch(lage(0.006, -0.98, 0.98, 0.93, 0.995), nx, 1, 'samt', rand, g=0.4); z = zeichen(bild, w * 0.62, 0.006, rand, 'samt', 0.4, 0).t(0, -h * 0.50, 0); z.P[:, 2] += falt(z.P[:, 0] / (w / 2), -z.P[:, 1] / h) + 0.008; T = T + z
+        T = T + _tuch(lage(0.007, -0.98, 0.98, 0.02, 0.10), nx, 1, 'borte', '#ffffff', borte=(w, 0.08 * h)) + _tuch(lage(0.006, -0.98, 0.98, 0.93, 0.995), nx, 1, 'samt', rand, g=0.4); z = zeichen(bild, w * 0.62, 0.006, rand, 'samt', 0.4, 0).t(0, -h * 0.50, 0); gx = np.linspace(-1, 1, nx + 1); z.P[:, 2] += np.interp(z.P[:, 0] / (w / 2), gx, falt(gx, 0 * gx)) / 0.3 * (0.3 - 0.7 * z.P[:, 1] / h) + je(voll=0.008, pc=0.013 * w, q=0.018 * w); T = T + z   # auf dieselben Knicke wie das Tuch gelegt
         if S.art == 'voll' and fransen:
             for i in range(26): x = -0.96 + 1.92 * i / 25; y = -un(x); T = T + rohr([(x * w / 2, y, falt(x, 1)), (x * w / 2, y - 0.05 * h, falt(x, 1) + 0.004)], lambda t: 0.010 * (0.6 + 0.6 * t), 5, 'seil', KORDEL)
     if stange:

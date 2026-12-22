@@ -17,8 +17,8 @@ feder = lambda x, f=3.0, d=5.0: 1 - np.exp(-d * max(0, x)) * np.cos(f * TAU * ma
 E3 = np.ones(3)
 
 # Farbwelt
-SAND = [(0, '#fbe4b2'), (0.28, '#e0b876'), (0.62, '#b98a4e'), (1, '#74502e')]
-STAUB = [(0, '#efd3a0'), (0.5, '#d2a96e'), (1, '#a97c4a')]
+SAND = [(0, '#e2b06c'), (0.28, '#c4894a'), (0.62, '#93602f'), (1, '#57361a')]   # Effekte sind unbeleuchtet: Sand hier so dunkel und warm, wie der Boden im Fackellicht wirkt
+STAUB = [(0, '#cf9f64'), (0.5, '#a9773f'), (1, '#7a5029')]
 STEIN = [(0, '#6b4a2e'), (0.35, '#a97c4c'), (0.7, '#dcb47a'), (1, '#fff0cc')]
 GOLD = [(0, '#fffbe2'), (0.22, '#ffe38a'), (0.55, '#ffb52e'), (1, '#b45a08')]
 GIFT = [(0, '#e8ffc4'), (0.22, '#a4e840'), (0.6, '#48981c'), (1, '#143f0e')]

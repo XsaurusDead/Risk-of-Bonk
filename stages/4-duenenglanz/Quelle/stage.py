@@ -11,20 +11,23 @@ STREIFEN = muster.belegen([('stein', 256, 1.6, 0.20), ('schicht', 256, 3.2, 0.40
     ('metall', 96, 0.8, 0.0375), ('eiche', 128, 1.6, 0.10), ('rinde', 128, 1.2, 0.075), ('samt', 128, 1.0, 0.0625), ('blatt', 96, 1.0, 0.046875), ('halm', 48, 1.0, 0.0234375), ('bluete', 48, 1.0, 0.0234375),
     ('papier', 64, 0.8, 0.025), ('leder', 32, 0.8, 0.0125), ('seil', 32, 0.25, 0.012), ('knochen', 48, 0.8, 0.01875), ('weiss', 16, 0.8, 0.00625), ('email', 32, 0.8, 0.0125)])
 grund.einrichten(PFX, STREIFEN, extra={
-    'sonne': dict(name=PFX + '_Sonne', emissive=(0.62, 0.33, 0.07), rough=0.35),          # Bernstein, Sonnenkristalle, Lichtscheiben
+    'sonne': dict(name=PFX + '_Sonne', emissive=(0.55, 0.14, 0.01), rough=0.35),          # Bernstein, Sonnenkristalle, Lichtscheiben
     'licht': dict(name=PFX + '_Licht', emissive=(0.95, 0.80, 0.46), rough=1.0),           # Lichtschacht, Sterne
     'strahl': dict(name=PFX + '_Strahl', emissive=(0.80, 0.56, 0.24), rough=1.0, double=True),   # durchscheinendes Licht im Lichtschacht
     'wasser': dict(name=PFX + '_Wasser', emissive=(0.02, 0.12, 0.13), rough=0.12)})
-grund.ALIAS.update(moos='sand')
+grund.ALIAS.update(moos='sand'); import asset; asset.STOFFE['flamme']['emissive'] = (0.80, 0.22, 0.015)   # satt orange: mit mehr Grün und Blau macht die Tonkurve des Spiels daraus Creme
 import gltf
+LEUCHT = {PFX + '_Flamme': [0.55, 0.42, 0.30, 1], PFX + '_Sonne': [0.60, 0.46, 0.32, 1]}   # Eckfarbe leuchtender Stoffe gedämpft, damit Licht von außen sie nicht ausbleicht
 def _durchscheinend(alt):   # die Werkstatt kennt nur deckende Stoffe: hier bekommt „Strahl“ seine Deckung
     def material(g, name, *a, **k):
         i = alt(g, name, *a, **k)
         if name == PFX + '_Strahl': m = g.j['materials'][i]; m['alphaMode'] = 'BLEND'; m['pbrMetallicRoughness']['baseColorFactor'] = [1, 1, 1, 0.10]
+        if name in LEUCHT: g.j['materials'][i]['pbrMetallicRoughness']['baseColorFactor'] = LEUCHT[name]
         return i
     return material
 if not getattr(gltf.GLB.material, 'strahl', 0): gltf.GLB.material = _durchscheinend(gltf.GLB.material); gltf.GLB.material.strahl = 1
 import textur; textur.STREIFEN.setdefault('moos', STREIFEN['sand']); textur.STREIFEN.setdefault('pilz', STREIFEN['bluete']); textur.STREIFEN.setdefault('erde', STREIFEN['sand']); textur.STREIFEN['runen'] = STREIFEN['hiero']
+if os.path.basename(sys.argv[0]) == 'bauen.py' or os.environ.get('ENTZERREN'): import entzerren; entzerren.einhaengen()   # nur für die Bausteine: keine Schlieren auf runden Körpern
 
 
 def _korn(h, s): return rausch(h, W, 3, 3, s, 2)

@@ -1,0 +1,32 @@
+{
+  "id": "grabfluch",
+  "parts": [
+    "cast",
+    "flight",
+    "impact"
+  ],
+  "frames": {},
+  "fps": 24,
+  "additive": true,
+  "clips": {
+    "cast": {
+      "duration": 0.55,
+      "loop": false,
+      "triangles": 1596
+    },
+    "flight": {
+      "duration": 0.6,
+      "loop": true,
+      "triangles": 2932
+    },
+    "impact": {
+      "duration": 0.6,
+      "loop": false,
+      "triangles": 3119
+    }
+  },
+  "blend": {
+    "Core": "opaque",
+    "Glow": "additive"
+  }
+}

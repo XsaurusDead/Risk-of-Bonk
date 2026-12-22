@@ -2,6 +2,7 @@
 Relieffiguren, Flügelsonne, Bildwerke aus Abstandsfeldern, Feuer und Sandwehen. Alles in den Stufen voll, pc, pcf, q, qf."""
 import numpy as np
 import mapbox_earcut as earcut
+import ding, os
 from teile import *
 from natur import *
 from gestein import *
@@ -12,6 +13,20 @@ HELLS, ST, OCKER, ROT, TIEF = '#f6dcab', '#ecc48a', '#d8a062', '#bc7046', '#8a5a
 SANDF, SANDH = '#eac48a', '#f8dca8'; LAPIS, TUERKIS, KARNEOL, CREME_, NACHTS, GRANIT = '#2c56c0', '#2cbcab', '#d6482e', '#f8ecd0', '#20305e', '#c07a66'
 STEINE = ['#ecc48a', '#f3d3a0', '#e2b478', '#d8a468', '#f0cc94']; PALETTE = [LAPIS, GOLD, TUERKIS, KARNEOL, GOLD, CREME_]
 A = lambda *p: np.array(p, float)
+# Schmuckstücke mit Gesicht, Bemalung oder Schrift: die Quest bekommt aus der Nähe die Form der PC-Fassung, damit nichts davon verschwindet
+QUEST_FEIN = set('Hallensaeule Saeule Goldsarg Goldmaske Anubis Bastet Sternkarte Totenbuch Lotuslaterne Skarabaeus Sonnenscheibe Kelch Sonnenzeichen Trank_Ganz Kanopen'.split()) if not os.environ.get('OHNE_FEIN') else set()
+_modell = modell
+def modell(name, *a, **k):
+    dek = _modell(name, *a, **k)
+    def f(fn):
+        if name not in QUEST_FEIN: return dek(fn)
+        def g(d):
+            if S.art != 'q': return fn(d)
+            q = S.q; S.art, S.q = 'pc', ding.STUFEN['pc'][0]
+            try: return fn(d)
+            finally: S.art, S.q = 'q', q
+        dek(g); return fn
+    return f
 def rng(s): return np.random.default_rng(s)
 def seg(voll, pc, q, pcf=None, qf=None): n = je(voll=voll, pc=pc, q=q, pcf=pcf or max(4, q - 2), qf=qf or max(3, (pcf or q) - 2)); return n / max(S.q, 1e-6) / (0.72 if S.spar and S.q > 0.5 else 1)
 def ohne_unten(m, y=0.004, grenze=-0.9): k = (m.N[m.F][:, :, 1] < grenze).all(1) & (m.P[m.F][:, :, 1] < y).all(1); m = m.kopie(); m.F = m.F[~k]; m.K = m.K[~k]; return m
@@ -357,7 +372,12 @@ def pharao(h=1.0, haut=GOLD, tuch=(GOLD, LAPIS), bart=True, kragen=True, schlang
     if schlange: m = m + uraeus(.23).t(0, .745, .275)
     if kragen and nah(): m = m + halskragen(.19, .44, 0.17).t(0, .06, 0)
     return m.s_(h)
-
+pharao_offen = pharao
+def pharao(h=1.0, haut=GOLD, tuch=(GOLD, LAPIS), **k):
+    """Kopf mit geschlossenem Scheitel (das Tuch allein lässt über der Stirn einen Spalt); in den leichten Fassungen liegt unter dem Tuch eine geschlossene Form."""
+    m = pharao_offen(h, haut, tuch, **k)
+    if S.art in ('voll', 'pc'): st, gg = lack(tuch[0]); return m + dreh([(.108, .918), (.075, .938), (0, .946)], seg(20, 8, 5), st, tuch[0], gg, laengs=False).t(0, 0, .02).s_(h)
+    return m + dreh([(.30, .14), (.29, .48), (.24, .78), (0, .93)], 7 / max(S.q, 1e-6), 'email', tuch[1], .3, laengs=False).s_(1.12, 1, .80).t(0, 0, -.05).s_(h)
 
 def halskragen(ri, ra, fall=0.15, farben=(GOLD, LAPIS, TUERKIS, KARNEOL, LAPIS, GOLD), w0=-115, w1=115):
     """Breiter Perlenkragen (Usech): Ringe in wechselnden Farben, vorn gewölbt; Hals im Ursprung."""
@@ -428,7 +448,7 @@ def staender(h, r0, r1, seed=1, c=NACHTS, n=8, ringe=True, stoff='stein'):
     k = n / max(S.q, 1e-6); P = [(0, 0), (r0 * 1.16, 0), (r0 * 1.16, h * 0.055), (r0 * 1.02, h * 0.075), (r0 * 1.02, h * 0.14), (r0 * 0.88, h * 0.16), (r1 * 0.74, h * 0.80), (r1 * 0.92, h * 0.86), (r1, h * 0.92), (r1, h), (0, h)]; P = P if not fern() else [(0, 0), (r0 * 1.1, 0), (r1 * 0.8, h * 0.8), (r1, h), (0, h)]; m = ohne_unten(dreh(P, k, stoff, c, 0.12, hart=12, laengs=False, streu=0.03)).r(0, 180 / n, 0); m = wackel(m, 0.0015, 6) if S.art == 'voll' else m
     if not ringe or fern(): return m
     for y, q, b in ((0.107, r0 * 1.02, 0.026), (0.80, r1 * 0.75, 0.028), (0.96, r1, 0.022)): m = m + dreh([(q, h * (y - b)), (q + 0.014, h * (y - b * 0.6)), (q + 0.014, h * (y + b * 0.6)), (q, h * (y + b))] if S.art != 'q' else [(q + 0.012, h * (y - b)), (q + 0.012, h * (y + b))], k, 'metall', GOLD, 1.0, hart=20, laengs=False).r(0, 180 / n, 0)
-    s_ = (r1 * 0.74 - r0 * 0.88) / (h * 0.64); rf = r0 * 0.88 + s_ * h * 0.28; hf = min(h * 0.20, rf * 0.62); return m + friesring(rf - s_ * hf / 2 + 0.006, h * 0.44, hf, 'gold', n, rf + s_ * hf / 2 + 0.006)
+    s_ = (r1 * 0.74 - r0 * 0.88) / (h * 0.64); rf = r0 * 0.88 + s_ * h * 0.28; hf = min(h * 0.20, rf * 0.62); return m + friesring(rf - s_ * hf / 2 + 0.006, h * 0.44, hf, 'gold', n, rf + s_ * hf / 2 + 0.006, w0=180 / n, w1=360 + 180 / n)   # Ecken des Frieses auf den Ecken des Sockels
 def ankh(h=0.5, d=0.05, c=GOLD, stein_=TUERKIS):
     """Vollplastisches Henkelkreuz, Fuß y = 0, Mitte z = 0."""
     w = np.linspace(-np.pi / 2 + 0.28, 1.5 * np.pi - 0.28, je(voll=30, pc=14, q=8)); st = 'metall' if edel(c) else 'email'; m = rohr(np.stack([np.cos(w) * h * 0.175 * (1 - 0.18 * np.clip(-np.sin(w), 0, 1)), h * 0.745 + np.sin(w) * h * 0.225, 0 * w], 1), d * 0.48, seg(12, 6, 4), st, c, 1.0)
@@ -441,4 +461,13 @@ def gefaess(prof, c=KARNEOL, n=28, baender=(), stoff='email', g=0.35, henkel=Non
         if f in STREIFEN: m = m + friesring(R(y - b / 2) + 0.004, y, b, f, je(voll=n, pc=max(8, n // 3), q=6), R(y + b / 2) + 0.004)
         else: st, gg = lack(f); m = m + dreh([(R(y - b / 2) + 0.001, y - b / 2), (R(y) + 0.006, y), (R(y + b / 2) + 0.001, y + b / 2)], seg(n, max(8, n // 3), 6), st, f, gg, hart=80, laengs=False)
     for L, d in henkel or (): q = rohr(spline([(x, y, 0) for x, y in L], je(voll=5, pc=2, q=1)), d, seg(9, 5, 3), 'metall' if not edel(c) else 'email', GOLD if not edel(c) else LAPIS, 1.0); m = m + q + q.sx()
+    return m
+_gefaess_glatt = gefaess
+def gefaess(prof, c=KARNEOL, n=28, baender=(), stoff='email', g=0.35, henkel=None, rille=0.0, ecken=()):
+    """Wie oben; Schriftbänder folgen in Teilringen der Wölbung, Ecke auf Ecke mit dem Gefäß, statt darin zu versinken."""
+    m = _gefaess_glatt(prof, c, n, [b for b in baender if b[2] not in STREIFEN], stoff, g, henkel, rille, ecken); B = [b for b in baender if b[2] in STREIFEN]
+    if fern() or not B: return m
+    Q = np.asarray(prof, float)[:, :2]; i = int(np.argmax(Q[:, 1])) + 1; fe = spline(Q[:i], 6); R = lambda y: float(np.interp(y, fe[:, 1], fe[:, 0])); k = je(voll=4, pc=2, q=2); nr = je(voll=n, pc=max(8, n // 3), q=6); auf = .003 + .012 * R(np.mean([b[0] for b in B])) * (S.art != 'voll')
+    for yb, h, f in B:
+        for q in range(k): o, u = yb + h / 2 - h * q / k, yb + h / 2 - h * (q + 1) / k; m = m + friesring(R(u) + auf, (o + u) / 2, h / k, f, nr, R(o) + auf, v0=q / k, v1=(q + 1) / k, wdh=max(1, round(TAU * R(yb) * STREIFEN[f][3] / h / STREIFEN[f][2] * 4)) / 4).r(0, 90, 0)
     return m

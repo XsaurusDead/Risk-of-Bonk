@@ -7,6 +7,29 @@ from wesen import Wesen, V3, rotm
 from wteile import *
 from bewegung import bein as beinchen, gelenk
 from k_bewegung import *
+import wesen as _ws
+
+
+BLOCK = 200000
+
+
+def _stuecke(n): return [slice(i, i + BLOCK) for i in range(0, n, BLOCK)]
+def _grundfarbe(g, P, saum, seed=3, _alt=_ws.Gruppe.grundfarbe):
+    """Wie Gruppe.grundfarbe, aber in Blöcken: Punkte × Bauteile bei 3072² sprengt sonst den Speicher (Golem 9,8 GB). Die Einflusswerte braucht beim Backen niemand, darum nur bei kleinen Mengen."""
+    return _alt(g, P, saum, seed) if len(P) <= BLOCK else (np.concatenate([_alt(g, P[q], saum, seed)[0] for q in _stuecke(len(P))]), None)
+def _oberflaeche(g, P, gr, _alt=_ws.oberflaeche):
+    if len(P) <= BLOCK: return _alt(g, P, gr)
+    T = [_alt(g, P[q], gr) for q in _stuecke(len(P))]; return tuple(np.concatenate([t[k] for t in T]) for k in (0, 1))
+def _geblockt(fn):
+    if getattr(fn, 'geblockt', 0): return fn
+    def f(P, C, N, g): return fn(P, C, N, g) if len(P) <= BLOCK else np.concatenate([fn(P[q], C[q], N[q], g) for q in _stuecke(len(P))])
+    f.geblockt = 1; return f
+def _backen(s, n, _alt=_ws.Wesen.backen):
+    for g in s.gl: g.malen = [_geblockt(f) for f in g.malen]; g.glut = g.glut and _geblockt(g.glut)
+    return _alt(s, n)
+
+
+_ws.Gruppe.grundfarbe, _ws.oberflaeche, _ws.Wesen.backen = _grundfarbe, _oberflaeche, _backen
 ALT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alt'); LR = ((1, 'L'), (-1, 'R'))
 GOLD, GOLDH, GOLDD, LAPIS, LAPISD, TUERKIS, KARNEOL, CREME, NACHT = '#f0b440', '#ffe08a', '#a8661c', '#2a58cc', '#152c74', '#27c4b0', '#d8452c', '#f6e6c4', '#1a1830'
 MAG, MAGH, SONNE = '#5af0dc', '#e8fffa', '#ffb52e'
@@ -101,7 +124,7 @@ def kaefer(w, k, koenig):
     def deckelfein(P, g):
         m, i, d, ho, cx, fe = dm(P); n = S3.nz(P / k, 18, 3, 3); return k * (.0075 * m + (.0075 * ho * fe if koenig else .010 * ho * (1 - m)) + .0012 * n), (1 + .08 * n)[:, None]
     for s, L in LR:
-        d = w.g('deckel' + L, 'chitin', anteil=.52 if koenig else .55, k=.01 * k, vox=.0125 * k); B = f'Shell{L}'; d.ei(B, v(0, .80, -.135), tuple(v(.565, .385, .70)), LAPIS if koenig else '#2c58b8'); d.ei(B, v(0, .775, -.135), tuple(v(.515, .345, .645)), D, None, .01 * k, 1); d.quader(B, v(-s * 1.0, .8, 0), tuple(v(1.0 - (-.006), 2, 2)) if False else tuple(v(.994, 2, 2)), .002 * k, GOLD, None, .008 * k, 1); d.quader(B, v(0, -.34, 0), tuple(v(2, 1, 2)), .002 * k, GOLD, None, .02 * k, 1); d.malen.append(deckelfarbe); d.fein = deckelfein
+        d = w.g('deckel' + L, 'chitin', anteil=.52 if koenig else .55, k=.01 * k, vox=.0125 * k); B = f'Shell{L}'; d.ei(B, v(0, .80, -.135), tuple(v(.565, .385, .70)), LAPIS if koenig else '#2c58b8'); d.ei(B, v(0, .775, -.135), tuple(v(.515, .345, .645)), D, None, .01 * k, 1); d.quader(B, v(-s * 1.0, .8, 0), tuple(v(.994, 2, 2)), .002 * k, GOLD, None, .008 * k, 1); d.quader(B, v(0, -.34, 0), tuple(v(2, 1, 2)), .002 * k, GOLD, None, .02 * k, 1); d.malen.append(deckelfarbe); d.fein = deckelfein
         # Hautflügel unter der Decke
         W_ = f'Wing{L}'; w.knochen(f'Schwinge{L}', W_, v(s * .20, .90, -.25))
         def fl(a, b, s=s): W = .06 + .36 * np.sin(np.pi * np.clip(a, 0, 1) ** .8) ** .7 * (1 - .25 * a); return np.stack([k * s * (.045 + b * W), k * (.905 - .10 * b ** 2 - .05 * a + .010 * np.sin(b * 9 + a * 4)), k * (.30 - 1.02 * a)], -1)
@@ -367,7 +390,7 @@ def waechter():
     # Gürtel, Schurzbahn
     w.teil(richten(dreh([(.200, -.045), (.234, -.040), (.242, -.025), (.228, -.012), (.228, .012), (.242, .025), (.234, .040), (.200, .045)][::-1], 32 / S.q, 'metall', GOLD, hart=50).s_(1.06, 1, .84), (0, 1.115, 0), (0, 1, 0)), 'Hips', lambda P, N, C: misch(C, LAPIS, maske(np.abs(P[:, 1] - 1.115), .013, .011) * maske(np.sin(np.arctan2(P[:, 0], P[:, 2]) * 20), -.2, .1))); m0, m1 = stein((0, 1.115, .204), (0, 0, 1), (0, 1, 0), .046, .052, .022, KARNEOL, GOLD, .3); w.teil(m0, 'Hips', glut='#8a2410'); w.teil(m1, 'Hips')
     kb = lambda P: (lambda t, q: {'Schurz': (1 - t) * (1 - q), 'Schurz2': t * (1 - q), 'LegL': q / (1 + np.exp(-22 * P[:, 0])), 'LegR': q / (1 + np.exp(22 * P[:, 0]))})(maske(P[:, 1], .92, .80), .96 * maske(P[:, 1], 1.0, .87)); w.teil(flaeche(lambda u, v: np.stack([(v - .5) * (.165 + .07 * u), 1.085 - .49 * u - .035 * (1 - np.abs(2 * v - 1)) * u ** 8, .256 + .095 * u ** .8 - .02 * np.abs(2 * v - 1) ** 2], -1), 10 / S.q, 4 / S.q, 'email', LAPIS, dick=.012), kb, lambda P, N, C: misch(misch(C * 0 + lin(LAPIS), GOLD, np.maximum(linie(((1.085 - P[:, 1]) / .082) % 1, .5, .15), maske(np.abs(P[:, 0]) / (.082 + (1.085 - P[:, 1]) * .07), .84, .90))), KARNEOL, linie(((1.085 - P[:, 1]) / .082) % 1, 0, .12) * maske(np.abs(P[:, 0]), .062, .055)))
-    w.teil(streifen([(0, 1.08, -.165), (0, .90, -.225), (0, .68, -.27)], .17, (1, 0, 0), LAPIS, NACHT, 7, .8), 'RockH')
+    w.teil(streifen([(0, 1.075, -.212), (0, .90, -.268), (0, .665, -.328)], .15, (1, 0, 0), LAPIS, NACHT, 7, .8), 'RockH')
     # Schulterplatten aus Federn, Armschienen, Beinschienen
     for s, L in LR:
         a = P['Arm' + L]
@@ -393,7 +416,7 @@ def waechter():
 # ------------------------------------------------------------------ Grabgeist: schwebende Königsrobe mit Goldmaske
 @wesen('TombWraith', 'Grabgeist')
 def geist():
-    w = Wesen('TombWraith', 'Grabgeist', f'{ALT}/TombWraith.json', 1.9, (13000, 3700), 1024, 3, .020); R0, R1, RD, KN = '#3a4e98', '#5a78c6', '#1a2250', '#d8c69c'; P = w.P
+    w = Wesen('TombWraith', 'Grabgeist', f'{ALT}/TombWraith.json', 1.9, (13000, 4000), 1024, 3, .020); R0, R1, RD, KN = '#3a4e98', '#5a78c6', '#1a2250', '#d8c69c'; P = w.P
     for s, L in LR:
         P['Hand' + L] = V3(s * .485, 1.23, .20); w.knochen('Finger' + L, 'Hand' + L, (s * .500, 1.135, .255)); w.knochen('Aermel' + L, 'Arm' + L, (s * .45, 1.27, .10), (70, 5, 1.0)); w.knochen('Fetzen' + L, 'Tail1', (s * .20, .62, -.10), (55, 4, .6)); w.knochen('Bahn' + L, 'Head', (s * .115, 1.72, .15), (90, 7, 1.0))
     w.knochen('Fetzen', 'Tail1', (0, .60, -.20), (55, 4, .6)); w.knochen('Kreis', 'Body', (0, 1.36, 0)); w.spitze = {'AermelL': V3(.04, -.25, -.04), 'AermelR': V3(-.04, -.25, -.04), 'FetzenL': V3(.03, -.34, -.08), 'FetzenR': V3(-.03, -.34, -.08), 'Fetzen': V3(0, -.36, -.12), 'BahnL': V3(0, -.35, .03), 'BahnR': V3(0, -.35, .03)}
@@ -417,7 +440,7 @@ def geist():
     br = []
     for s in (1, -1): br.extend(range(len(m.Q), len(m.Q) + 2)); m.kette('Head', [(s * .020, 2.058, .184, .008), (s * .056, 2.074, .174, .010), (s * .096, 2.054, .138, .006)], GOLD, k=.004); m.ei('Head', (s * .052, 2.022, .186), (.032, .019, .026), '#101430', (0, s * 12, 0), .006, 1); br.append(len(m.Q)); m.kette('Head', [(s * .082, 2.012, .150, .006), (s * .112, 1.998, .105, .005)], GOLD, k=.003); m.ei('Head', (s * .058, 1.955, .150), (.036, .030, .030), GOLD, k=.02); m.ei('Head', (s * .118, 2.010, .070), (.018, .036, .024), GOLD, k=.01)
     str_ = lambda P: np.sin(np.arctan2(P[:, 0], P[:, 1] - 1.95) * 24) * maske(P[:, 1], 2.088, 2.100); m.fein = lambda P, g: (.0034 * np.clip(str_(P) * 2, -1, 1) + .0006 * S3.nz(P, 20, 3, 2), (1 + .10 * S3.nz(P, 9, 3, 3))[:, None]); m.malen.append(lambda P, C, N, g: misch(misch(misch(C, LAPIS, nahe(g, P, br, .004)), LAPIS, .95 * maske(str_(P), -.05, -.2)), '#8a5216', .35 * maske(-N[:, 1], .2, .8)))
-    for s in (1, -1): leuchtauge(w, 'Head', (s * .052, 2.022, .163), .024, (s * .18, -.05, 1), (1.45, .72), 12)
+    for s in (1, -1): leuchtauge(w, 'Head', (s * .052, 2.022, .173), .025, (s * .18, -.05, 1), (1.45, .72), 12)
     w.teil(rohr([(0, 1.872, .170), (0, 1.80, .190), (0, 1.745, .212), (0, 1.728, .236)], .017, 8, 'metall', LAPIS), 'Head'); [w.teil(reif((0, y, z), (0, 1, -.3), .017, .010, .006, GOLD, 9), 'Head') for y, z in ((1.848, .176), (1.810, .186), (1.775, .200))]; w.teil(WU.uraeus(.105).t(0, 2.150, .150), 'Head', rund=False)
     w.teil(richten(dreh([(.120, -.012), (.132, -.010), (.132, .010), (.120, .012)][::-1], 22 / S.q, 'metall', GOLD, hart=40).s_(1, 1, .95), (0, 2.108, .070), (0, 1, .22)), 'Head')
     kragen(w, 'Body', (0, 1.765, .0), .165, .325, .130, .70, (LAPIS, TUERKIS, KARNEOL, LAPIS, TUERKIS), 30); m0, m1 = stein((0, 1.555, .205), (0, .1, 1), (0, 1, 0), .046, .062, .028, MAG, GOLD, .34); w.teil(m0, 'Body', glut='#48e8d4'); w.teil(m1, 'Body'); fl = WU.fluegel(.17, .095, .011, 2, 6); [w.teil(q, 'Body', rund=False) for q in (fl.t(.048, 1.556, .200), fl.sx().t(-.048, 1.556, .200))]
@@ -427,7 +450,7 @@ def geist():
         w.teil(streifen([(s * .115, 1.73, .165), (s * .135, 1.60, .205), (s * .130, 1.44, .222), (s * .125, 1.28, .235)], .058, (1, 0, -s * .3), LAPIS, TUERKIS, 7, .85), 'Bahn' + L, lambda P, N, C: misch(C, GOLD, linie((P[:, 1] / .055) % 1, .5, .17)))
         for i, (dx, l, c) in enumerate(((0, .36, R0), (.07, .28, R1), (-.09, .31, R0))): w.teil(streifen([(s * (.20 + dx), .58, .05 - .10 * i), (s * (.225 + dx), .46, .02 - .12 * i), (s * (.225 + dx), .34, -.02 - .12 * i), (s * (.25 + dx), .58 - l, -.05 - .12 * i)], .075, (1, 0, -s * .8), c, MAG, 7, .25), zb('Tail1', 'Fetzen' + L, .58, .48), glut=lambda P, N, C: lin('#1fa898') * maske(P[:, 1], .48, .24)[:, None])
         # Knochenhand
-        h = P['Hand' + L]; F = 'Finger' + L; v = norm(V3(s * .06, -.62, .72)); q = norm(np.cross(v, [s * .9, 0, .1])); q = norm(V3(s * .30, .45, .80) - v * (V3(s * .30, .45, .80) @ v)); aus = np.cross(v, q); w.teil(rohr([P['Arm' + L] * .3 + h * .7, h - v * .02], .020, 7, 'weiss', KN), 'Hand' + L)
+        h = P['Hand' + L]; F = 'Finger' + L; v = norm(V3(s * .06, -.62, .72)); q = norm(np.cross(v, [s * .9, 0, .1])); q = norm(V3(s * .30, .45, .80) - v * (V3(s * .30, .45, .80) @ v)); aus = np.cross(v, q); w.teil(rohr([P['Arm' + L] * .13 + h * .87, h - v * .02], .017, 7, 'weiss', KN), 'Hand' + L)
         for i, x in enumerate((-.036, -.012, .012, .036)): a, b = h + q * x * .7, h + v * .075 + q * x * 1.15; w.teil(rohr([a, b], .0095, 6, 'weiss', KN), 'Hand' + L); w.teil(kugelteil(b, .0135, KN, 7), F); c = b + v * .060 + q * x * .20; w.teil(rohr([b, c], .0085, 6, 'weiss', KN), F); w.teil(kugelteil(c, .0115, KN, 6), F); w.teil(dorn(c, c + v * .078 + V3(0, -.018, 0), .0105, '#e6dcc0', GOLD, (0, .10, .06), 6, 4), F)
         a = h + q * .040 + v * .015; b = a + q * .042 + v * .035; w.teil(rohr([h, a, b], .0095, 6, 'weiss', KN), 'Hand' + L); w.teil(dorn(b, b + v * .062, .010, '#e6dcc0', GOLD, (0, .06, 0), 6, 3), 'Hand' + L); w.teil(reif(h - v * .035, v, .030, .030, .010, GOLD, 14), 'Hand' + L); w.teil(kugelteil(h - v * .035 + V3(0, .036, .012), .014, KARNEOL, 8, 'email'), 'Hand' + L)
     w.teil(streifen([(0, .56, -.36), (.03, .42, -.40), (-.02, .30, -.40), (.02, .21, -.375)], .11, (1, 0, 0), R0, MAG, 7, .3), 'Fetzen', glut=lambda P, N, C: lin('#1fa898') * maske(P[:, 1], .46, .22)[:, None])

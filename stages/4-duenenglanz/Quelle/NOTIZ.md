@@ -24,3 +24,18 @@ Dieses Paket baut keine Wasserfläche: der See behält im Spiel seine bisherige 
 - Sandboden und Höhlendecke bleiben die gemalten und gerechneten Netze der Karte; dazu kommt Feinstruktur (`DG_Boden`, `DG_Fels`, je mit Relief) über einen Zusatz im Shader. Die Decke ist jetzt glatt schattiert und hat Buckel (`deckenbuckel`), auf dem PC feiner unterteilt.
 - Warnkreis und Pfeil aus einfachen Körpern standen nur als Ersatz im Code, falls ein Effekt fehlt; auch dafür gibt es jetzt Modelle (`DG_Warnkreis`, `DG_Pfeil`).
 - Umschaltgrenzen je Batch stehen in `GRENZEN`; Innenräume schalten früher um als Bauten im Freien.
+- Truhendeckel: `L.chestLid` zeigt auf `DG_Truhe_Teil0` (Drehpunkt 0 / 0,6 / −0,375). Goldschlüssel als Beute (`KeyGold`) gibt es nur in Ebene 1; hier wird keiner gebraucht.
+- Felswände (`Hoehlenwand`) stehen am Hang so tief, dass auch die talseitige Kante im Sand steckt.
+- Flammen, Glut und Sonnen leuchten im Spiel in ihren Eckfarben (`glutstoff` in `duenenglanz.js`). Mit einer einzigen Leuchtfarbe und den Lichtern der Feuer daneben liefen sie in der Tonkurve zu Creme aus. In den GLB-Dateien selbst steht dafür eine satt orange Leuchtfarbe (`stage.py`).
+- `LAUF` in `level4.js` spielt die Laufclips schneller, damit die Füße weniger gleiten. Bei Mumie, Skorpion und kleinem Skarabäus bleibt ein Rest, weil das Spiel sie schneller bewegt, als sie schreiten können.
+
+## Bauweise
+
+- `entzerren.py`: Drehkörper und Rohre bekommen eine Kachelzahl, bei der die Spiegelkanten auf Ecken fallen; danach werden Dreiecke, deren Textur noch gestreckt ist, neu aufgetragen (ohne ein Dreieck mehr). Vorher waren an groben Stufen bis zu 100 Prozent der Fläche verschmiert, jetzt 0, außer an Blättern (Lotus, Papyrus, Wüstenbusch), wo die Längsfaser gewollt ist. Greift nur beim Bauen (`bauen.py` oder `ENTZERREN=1`).
+- `QUEST_FEIN` in `wueste.py`: Bei diesen Modellen nimmt die Quest aus der Nähe die PC-Form, weil sonst Gesicht, Bemalung oder Zeichen verschwinden (Goldsarg, Goldmaske, Säulen, Anubis …). Alles andere ist auf der Quest gröber. `OHNE_FEIN=1` schaltet das zum Vergleich ab.
+- Stoffe mit eigener Aufgabe haben eigene Namen (`DG_Sonne`, `DG_Flamme`, `DG_Glut`, `DG_Staub`, `DG_Strahl`, `DG_Wasser`), Gold bleibt im Atlas und leuchtet nie.
+- Sandeffekte (`fx_kern.py`, `SAND`, `STAUB`) sind dunkler und wärmer als gemalt gedacht: Effekte bekommen im Spiel kein Licht und wirkten sonst weiß.
+- Alle Sandverwehungen kommen aus `wehen` (`wueste.py`) und sinken am Rand unter den Boden.
+- `eigenlicht.py`: Nach dem Bau der Kreaturen kommt ein schwacher Anteil der Farbe in ihr Leuchtbild (dunkle Stellen mehr, helle kaum). Im roten Licht von „Glutsand“ stand Kheret sonst als schwarzer Schattenriss in der Halle. Nur in den Spieldateien, `Modelle/Kreaturen/` ist unverändert.
+- Eingegraben senkt das Spiel Kheret 5,5 m ab (vorher 4), weil die Sonnenscheibe bis 5,1 m hoch reicht und sonst aus dem Boden ragte.
+- `liegen` (Sekunden bis zum Auflösen) steht je Figur in `LIEGEN` (`level4.js`); `view.js` liest den Wert in derselben Zeile wie bei Stage 2. Vorher löste sich jeder Körper nach 0,9 s auf und schnitt die Sterbeclips ab.

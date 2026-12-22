@@ -8,6 +8,57 @@ PALM = ['#123c2a', '#2a7242', '#68aa3c', '#d2e478']; DUERR = ['#5a3c1c', '#9a6c3
 FELSC = '#fff2e2'; BERN = ('#a02c04', '#ff8a18', '#ffe07a')
 
 
+
+# ------------------------------------------------------------------ Durchscheinender Sand
+import asset, gltf, ding, functools
+if 'dunst' not in bau.MATS: bau.MATS.append('dunst')
+asset.STOFFE['dunst'] = dict(name=asset.PFX + 'Staub', emissive=(0.07, 0.048, 0.024), rough=1.0)      # eine Lage deckt zu 42 Prozent, dichter wird der Sand durch mehrere Lagen
+if not getattr(gltf.GLB.material, 'dunst', 0):
+    def _duenn(alt):
+        @functools.wraps(alt)
+        def material(g, name, *a, **k):
+            i = alt(g, name, *a, **k)
+            if name == asset.STOFFE['dunst']['name']: m = g.j['materials'][i]; m['alphaMode'] = 'BLEND'; m['pbrMetallicRoughness']['baseColorFactor'] = [1, 1, 1, 0.42]
+            return i
+        material.dunst = 1; return material
+    gltf.GLB.material = _duenn(gltf.GLB.material)
+if not getattr(ding.Ding.backen, 'dunst', 0):
+    def _beiseite(alt):
+        """Schwebender Sand wirft keinen Umgebungsschatten, trägt keinen und behält beide Seiten: für die Dauer des Schritts zur Seite legen."""
+        @functools.wraps(alt)
+        def f(s, *a, **k):
+            i = bau.MATS.index('dunst'); weg = []
+            def teil_(m, q): u, f_ = np.unique(m.F[q], return_inverse=True); return M(m.P[u], m.N[u], m.U[u], m.C[u], m.G[u], f_.reshape(-1, 3), m.K[q])
+            for d, n in [(s.__dict__, 'fest')] + [(t, 'm') for t in s.teile + s.tuecher + s.wiegt]:
+                m = d[n]; q = m.K == i
+                if len(m.F) and q.any(): weg.append((d, n, teil_(m, q), q.all())); d[n] = teil_(m, ~q) if not q.all() else m; m.F = m.F[~q] if q.all() else m.F; m.K = m.K[~q] if q.all() else m.K
+            r = alt(s, *a, **k)
+            for d, n, m, ganz_ in weg: d[n] = m if ganz_ else d[n] + m
+            return r
+        f.dunst = 1; return f
+    for _n in ('heilen', 'backen', 'ausmisten'): setattr(ding.Ding, _n, _beiseite(getattr(ding.Ding, _n)))
+def rein(m):
+    """Dreiecke ohne Fläche und unbenutzte Ecken entfernen."""
+    k = np.linalg.norm(np.cross(m.P[m.F[:, 1]] - m.P[m.F[:, 0]], m.P[m.F[:, 2]] - m.P[m.F[:, 0]]), axis=1) > 1e-10; u, i = np.unique(m.F[k], return_inverse=True)
+    return M(m.P[u], m.N[u], m.U[u], m.C[u], m.G[u], i.reshape(-1, 3), m.K[k])
+def dunstnetz(P, F, aus, C):
+    """Offenes Blatt aus schwebendem Sand, von beiden Seiten hell. aus = Richtung nach außen je Ecke."""
+    N = normalen(P, F); f = np.sign((N[F].sum(1) * aus[F].sum(1)).sum(1)); F = np.where(f[:, None] < 0, F[:, ::-1], F); N = np.where((N * aus).sum(1)[:, None] < 0, -N, N)
+    return rein(M(np.vstack([P, P]), np.vstack([norm(0.7 * N + [0, 0.6, 0]), norm([0, 0.9, 0] - 0.45 * N)]), None, np.vstack([C, C * [0.93, 0.89, 0.84]]), None, np.vstack([F, F[:, ::-1] + len(P)])).stoff('dunst'))
+def straehnen(fl, n, seed, k, br, farbe, v=(0, 1), start=0.35, ende=0.35, dicht=1.0):
+    """n feine Strähnen auf der Fläche fl(t, v) → P: verschieden lang, an beiden Enden spitz. start, ende = Anteil, um den sie später beginnen oder früher aufhören; br(t) = halbe Breite in Metern; farbe(t, v, P)."""
+    if n < 1 or k < 1: return M()
+    g = rng(seed); q = (np.arange(n) + g.uniform(0, 1, n)) / n; vm = (v[0] + (v[1] - v[0]) * (0.5 + 0.5 * np.sign(q - 0.5) * np.abs(2 * q - 1) ** dicht))[:, None]; t0 = start * g.uniform(0, 1, n) ** 1.8; t1 = 1 - ende * g.uniform(0, 1, n) ** 1.8
+    s = np.linspace(0, 1, k + 1)[None]; t = t0[:, None] + (t1 - t0)[:, None] * s; ph = g.uniform(0, TAU, (n, 2)); vv = vm + 0.018 * (v[1] - v[0]) * (np.sin(9 * t + ph[:, :1]) + 0.6 * np.sin(23 * t + ph[:, 1:])) * (S.art == 'voll') + 0.02 * np.sin(5 * t + ph[:, 1:]); P = fl(t, vv); Q = norm(fl(t, vv + 1e-3) - P); T = norm(fl(t + 1e-3, vv) - P); Q = norm(Q - T * (Q * T).sum(-1, keepdims=True))
+    b = (br(t) * g.uniform(0.45, 1.5, (n, 1)) * np.sin(np.pi * np.clip(s, 0, 1)) ** 0.55 * (1 + 0.35 * np.sin(17 * t + ph[:, :1])))[..., None]; X = np.stack([P - Q * b, P + Q * b], 2).reshape(-1, 3); a = np.cross(T, Q); a = np.repeat((a * np.sign((a * (P * [1, 0, 1])).sum(-1, keepdims=True) + 1e-9))[:, :, None], 2, 2).reshape(-1, 3)
+    i = (np.arange(n)[:, None] * (k + 1) + np.arange(k)[None]).ravel() * 2; F = np.concatenate([np.stack([i, i + 1, i + 3], 1), np.stack([i, i + 3, i + 2], 1)]); C = np.repeat((farbe(t, vv, P) * g.uniform(0.86, 1.10, (n, 1, 1)))[:, :, None], 2, 2).reshape(-1, 3); return dunstnetz(X, F, a, np.clip(C, 0, 1))
+def schleiertuch(fl, seed, nt, nv, farbe, v=(0, 1), t=(0, 1), franse=0.25, spitz=(0.25, 0.25)):
+    """Zusammenhängende dünne Lage auf fl(t, v); beide Längsränder ausgefranst, die Enden laufen aus."""
+    g = rng(seed); ph = g.uniform(0, TAU, 6); s = np.linspace(0, 1, nt + 1)[:, None]; tt = t[0] + (t[1] - t[0]) * s; w = np.clip(s / max(spitz[0], 1e-6), 0, 1) ** 0.6 * np.clip((1 - s) / max(spitz[1], 1e-6), 0, 1) ** 0.6
+    fr = lambda a, b: 1 + franse * (0.55 * np.sin(13 * s + ph[a]) + 0.30 * np.sin(31 * s + ph[b])) + franse * 0.55 * (np.abs(((s * 23 + ph[a]) % 1) * 2 - 1) - 0.5) * (S.art == 'voll')
+    r = np.linspace(-1, 1, nv + 1)[None]; h = np.where(r > 0, fr(0, 1), fr(2, 3)) * w * 0.5 * r; vv = (v[0] + v[1]) / 2 + (v[1] - v[0]) * h; P = fl(np.broadcast_to(tt, vv.shape), vv); Pn = P.reshape(-1, 3); F = bau._gitter(nt + 1, nv + 1); C = farbe(np.broadcast_to(tt, vv.shape), vv, P).reshape(-1, 3); return dunstnetz(Pn, F, Pn * [1, 0, 1] - (Pn * [1, 0, 1]).mean(0) * 0, np.clip(C, 0, 1))
+
+
 # ------------------------------------------------------------------ Bauteile
 def achsen(Y, w=None):
     """Drehmatrizen, deren y-Achse nach Y zeigt; w = Drehung um diese Achse."""
@@ -315,18 +366,12 @@ def oase(a):
     gras(a, [(2.95, 0.10, 0.9), (-2.7, 0.10, 1.2), (-2.9, 0.1, -0.85), (1.6, 0.1, -2.2), (2.3, 0.1, 1.75), (-0.9, 0.1, -2.4)][:je(voll=6, pc=6, q=4, pcf=3, qf=2)], 0.62, 550, 22, br=0.026); an_mass(a, (-3.512, -0.133, -2.845), (3.476, 0.9, 2.865)); a.teil(wa, (0, 0.125, 0), None, name='DG_Oase_Wasser')
 
 
-@modell('Oasenufer', 'Seeufer der Oase', G, 'SZ_Oasensee', stufen=2, ao=0.5, note='Uferring mit Steinen, Schilf, Papyrus, treibenden Seerosen und Lotus; ohne Wasserfläche')
+@modell('Oasenufer', 'Seeufer der Oase', G, 'SZ_Oasensee', stufen=2, ao=0.5, note='Uferring mit Steinen, Schilf und Papyrus; Wasser, Seerosen und Lotus kommen aus wasser.js')
 def oasenufer(a):
     uferkranz(a, 9.45, 9.45, 64, 600, 0.26, 0.62, 0.95, 0.20, 0.55, 0.0, 1.0); g = rng(601)
     for k in range(je(voll=7, pc=7, q=5, pcf=3, qf=0)):   # Schilfgürtel
         w = k * TAU / 7 + 0.35 + g.uniform(-0.2, 0.2)
         for j in range(je(voll=4, pc=2, q=2, pcf=1)): u = w + (j - 1.2) * 0.085; r = 8.95 + g.uniform(-0.25, 0.25); p = (np.cos(u) * r, -0.08, np.sin(u) * r); papyrus_(a, p, 610 + k * 5 + j, 9, 0.9, 1.75, 0.34, 0.75, 0.19, 34) if j % 2 == 0 else schilf(a, p, 640 + k * 5 + j)
-    for k in range(je(voll=12, pc=12, q=8, pcf=5, qf=3)):   # treibende Seerosen
-        w = k * TAU / 12 + 0.1 * g.uniform(-1, 1); r = g.uniform(5.9, 8.1); x, z = np.cos(w) * r, np.sin(w) * r; m = M()
-        for j in range(je(voll=4, pc=3, q=2, pcf=1, qf=1)): v = j * 2.4 + k; q = 0.0 if j == 0 else 0.62 + 0.06 * j; m = m + pad((0.46 - 0.05 * j) * je(voll=1, pc=1, q=1, pcf=1.2, qf=1.5), 660 + k * 6 + j).t(x + np.cos(v) * q, 0.025 + 0.006 * j, z + np.sin(v) * q)
-        m = m + lotus_(0.34, 740 + k, [LOTUS, BLAUL, ('#ffd6a0', '#fffaf0')][k % 3], 0.25 + 0.05 * (k % 3)).t(x + 0.05, 0.05, z)
-        if nah() and k % 2: m = m + knospe((x + 0.42, 0.02, z - 0.22), 0.055, 0.16, k, [LOTUS, BLAUL][k % 2])
-        a.teil(m, (x, 0.02, z), Motion('starr', bob=0.018, bob_c=2 + k % 2, osc=10, osc_c=1, axis=(0, 1, 0), ph=k / 12))
     gras(a, [(np.cos(w) * 10.0, 0.05, np.sin(w) * 10.0) for w in np.linspace(0, TAU, je(voll=19, pc=11, q=8, pcf=5, qf=4))[:-1] + 0.2], 0.55, 760, je(voll=18, pc=12, q=18), br=0.030)
 def schilf(a, p, seed, n=16, h=1.5):
     """Rohrkolben: lange Blätter und braune Kolben."""
@@ -365,7 +410,7 @@ def wurzelhang(a):
     a.fest = L[0] + L[1]; an_mass(a, (-1.77, -5.73, -1.74), (1.77, 0.169, 1.74)); m = a.fest; a.fest = M(); k = len(L[0].F); a.teil(M(m.P, m.N, m.U, m.C, m.G, m.F[:k], m.K[:k]), (0, 0.1, 0), pendelt(1.3, 2, (1, 0, 0.3))); a.teil(M(m.P, m.N, m.U, m.C, m.G, m.F[k:], m.K[k:]), (0, 0.1, 0), pendelt(1.6, 1, (0.2, 0, 1), ph=0.35))
 
 
-def leuchtpilz(h, r, seed=1, neig=(0, 0), farben=('#c83c04', '#ff9a24', '#ffe28a')):
+def leuchtpilz(h, r, seed=1, neig=(0, 0), farben=('#8c2404', '#e06a14', '#ffb648')):
     """Pilz mit Lamellen, Ring und getupftem, glimmendem Hut. Ergibt (Stiel, Hut), Fuß im Ursprung."""
     g = rng(seed); e = A(neig[0] * h, h, neig[1] * h); n = je(voll=18, pc=8, q=5, pcf=4, qf=3); st = rohr(spline([(0, -0.03, 0), (e[0] * 0.15, h * 0.45, e[2] * 0.15), e], je(voll=5, pc=2, q=1)), lambda t: r * (0.26 - 0.10 * np.sin(np.pi * min(1, t * 1.1)) + 0.06 * (t > 0.9)), n / S.q, 'halm', '#ffe8c8', zu=False); st.C = st.C * rampe(['#a87850', '#fff4e0'], st.P[:, 1] / h)
     if S.art == 'voll': st = st + dreh([(r * 0.15, 0), (r * 0.30, -r * 0.14), (r * 0.27, -r * 0.05), (r * 0.16, r * 0.04)], 18, 'bluete', '#fff0d8', laengs=False).t(e[0] * 0.8, h * 0.80, e[2] * 0.8)
@@ -380,7 +425,7 @@ def leuchtpilz(h, r, seed=1, neig=(0, 0), farben=('#c83c04', '#ff9a24', '#ffe28a
 def glutpilze(a):
     H = M(); L = [(-0.02, -0.02, 0.62, 0.225, 0.02, 0.0), (-0.30, 0.20, 0.42, 0.18, -0.10, 0.08), (0.17, 0.24, 0.36, 0.165, 0.10, 0.12), (0.18, -0.24, 0.50, 0.17, 0.06, -0.12), (-0.28, -0.22, 0.54, 0.19, -0.08, -0.06), (0.02, 0.36, 0.17, 0.085, 0.0, 0.2), (-0.12, 0.27, 0.13, 0.065, 0, 0.1), (0.30, 0.02, 0.15, 0.07, 0.2, 0)]
     for i, (x, z, h, r, nx, nz) in enumerate(L[:je(voll=8, pc=7, q=5, pcf=5, qf=4)]): s, hu = leuchtpilz(h, r, 100 + i, (nx, nz)); a += s.t(x, 0, z); H = H + hu.t(x, 0, z)
-    if nah(): a += wehenkreis(0.10, 0.36, 0.07, 101)
+    if nah(): a += wehenkreis(0.012, 0.45, 0.07, 101)
     a.teil(H, (0, 0.4, 0), pulst(0.05, 3)); an_mass(a, (-0.543, 0, -0.469), (0.379, 0.855, 0.478)); g = rng(105)
     for i in range(3 if S.art in ('voll', 'pc') else 1 if S.art == 'q' else 0): p = (0.25 * np.cos(i * 2.1), 0.55, 0.25 * np.sin(i * 2.1)); a.teil(viele(kristall(0.012, 0.028, 4, 'sonne', '#ffe08a'), g.uniform(-0.16, 0.16, (je(voll=6, pc=3, q=2), 3)) + p), p, Motion('funken', bob=0.45, bob_c=4, smax=1.0, ph=i / 3))
 
@@ -415,39 +460,69 @@ def sandhaufen(a):
         for i in range(3): p = (0.05 * i, 2.22, 0); a.teil(koerner(je(voll=16, pc=5, q=2), (0.05, 0.27, 0.05), 0.022, SANDF, 126 + i).t(*p), p, Motion('tropfen', bob=0.72, bob_c=8, smin=0.7, ph=i / 3))
 
 
-@modell('Sandfall', 'Sandfall', G, 'SG_Sandfall', stufen=2, ao=0.6, note='Strähnen aus fallendem Sand in drehenden Schleiern, Staub am Fuß')
+@modell('Sandfall', 'Sandfall', G, 'SG_Sandfall', stufen=2, ao=0.6, note='Sand rinnt aus einem Felsspalt: durchscheinende Schleier aus feinen Strähnen drehen sich, Körner fallen, Staub stiebt auf')
 def sandfall(a):
-    H = 12.0; ph = rng(130).uniform(0, 6, 5)
+    ph = rng(130).uniform(0, 6, 5)
     def fn(u, v): w = u * TAU; e = 1 + 0.05 * np.sin(3 * w + ph[0]) + 0.03 * np.sin(6 * w + ph[1]); h = 1.05 * np.clip(1 - v, 0, 1) ** 1.25 - 0.30 * np.exp(-(v / 0.12) ** 2); ru = (0.05 * np.sin(11 * w + ph[2]) + 0.025 * np.sin(27 * w)) * np.sin(np.pi * v) * (S.art in ('voll', 'pc')); return np.stack([np.cos(w) * v * 2.2 * e, h + ru - 0.03 * v ** 4, np.sin(w) * v * 2.18 * e], -1)
     a += sandflaeche(fn, je(voll=120, pc=22, q=12, pcf=8, qf=6), je(voll=30, pc=7, q=4, pcf=3, qf=2), 131); g = rng(132)
-    def strang(n, r, seed, y0=0.55, y1=12.7, br=0.05):   # Bänder mit gefaltetem Querschnitt
-        g = rng(seed); k = je(voll=26, pc=7, q=4, pcf=2, qf=1); out = M(); t = np.linspace(0, 1, k + 1)
-        for i in range(n):
-            w = i * TAU / n + g.uniform(-0.3, 0.3); p = g.uniform(0, 6, 2); R = r * (0.75 + 0.35 * (1 - t) ** 2 + 0.12 * np.sin(t * 9 + p[0])); v = w + 0.5 * t + 0.10 * np.sin(t * 13 + p[1]); y = y0 + (y1 - y0) * t; b = br * (1 + 0.5 * np.sin(t * 17 + p[0])) * (0.7 + 0.6 * (1 - t)); T = np.stack([-np.sin(v), 0 * v, np.cos(v)], 1); D = np.stack([np.cos(v), 0 * v, np.sin(v)], 1); C_ = D * R[:, None] + A(0, 1, 0) * y[:, None]; PP = np.stack([C_ - T * b[:, None], C_ + D * b[:, None] * 0.5, C_ + T * b[:, None]], 1); Pn = PP.reshape(-1, 3); F = bau._gitter(k + 1, 3); N = normalen(Pn, F); s = (N * np.repeat(D, 3, 0)).sum()
-            if s < 0: F = F[:, ::-1]; N = -N
-            m = M(Pn, N, uv('sand', np.repeat(y, 3), np.tile([0.0, 0.0375, 0.075], k + 1), None), np.repeat((np.tile([0.86, 1.12, 0.86], k + 1) * (0.9 + 0.12 * np.sin(np.repeat(t, 3) * 40 + i)))[:, None], 3, 1), None, F).f(SANDH); out = out + m
-        return out
-    a.teil(strang(je(voll=20, pc=9, q=5, pcf=4, qf=3), 0.26, 133, br=je(voll=0.036, pc=0.07, q=0.13, pcf=0.17, qf=0.2)), (0, 0, 0), dreht(2)); a.teil(strang(je(voll=15, pc=6, q=3, pcf=0, qf=0), 0.40, 134, 0.35, 12.79, je(voll=0.024, pc=0.045, q=0.09)), (0, 0, 0), dreht(-1)) if nah() else None
-    for i in range(8 if nah() else 0):   # fallende Strähnen
-        x, z = np.sin(i * 1.7) * 0.25, np.cos(i * 2.3) * 0.25; y = H - 0.19 * i; m = koerner(je(voll=22, pc=7, q=2), (0.20, 0.9, 0.20), 0.035, SANDF, 140 + i); q = je(voll=7, pc=3, q=2); m = m + viele(kristall(0.020, 1.5, 4, 'atlas', SANDH), g.uniform(-0.2, 0.2, (q, 3)) * [1, 3, 1]); a.teil(m.t(x, y - 0.6, z), (x, y, z), Motion('tropfen', bob=5.28, bob_c=6, smin=0.45, ph=i / 8))
-    for i in range(3 if nah() else 0): w = i * 2.1; p = (0.5 * np.cos(w), 0.75, 0.5 * np.sin(w)); a.teil(staub(0.30, 150 + i).t(*p), p, Motion('dampf', bob=0.67, bob_c=4, smax=2.0, ph=i / 3))
-def staub(r, seed=1, farben=('#b88448', '#e8bc7c', '#fff0d0')):
-    """Aufgewirbelter Sand: ineinander greifende, nach außen gerollte Schwaden mit spitz auslaufenden Enden und fliegenden Körnern."""
-    g = rng(seed); k = je(voll=26, pc=7, q=5, pcf=3, qf=3); q = je(voll=7, pc=2, q=1); u = np.linspace(0, 1, k + 1)[:, None]; v = np.linspace(0, 1, q + 1)[None]; out = M()
-    for j in range(je(voll=5, pc=3, q=2, pcf=1, qf=1)):
-        ph = g.uniform(0, TAU, 3); sp = 1.15 + 0.35 * g.uniform(); w = j * 2.399963 + ph[0] * 0.1 + sp * 1.7 * (u - 0.5) + 0.35 * v; gl = np.sin(np.pi * np.clip(u * 0.96 + 0.02, 0, 1)) ** 0.8; R = r * (0.42 + 0.13 * j ** 0.7) * (1 + 0.45 * v ** 2 * gl + 0.25 * u) + 0.03 * r * np.sin(9 * u + ph[1]) * (S.art == 'voll'); y = r * (-0.12 + gl * (0.50 + 0.16 * np.sin(5 * u + ph[2]) + 0.07 * np.sin(19 * u + ph[1]) * (S.art == 'voll')) * (1.25 * v - 0.45 * v ** 3)); P = np.stack([np.cos(w) * R, y, np.sin(w) * R], -1).reshape(-1, 3); F = bau._gitter(k + 1, q + 1); N = normalen(P, F); D = np.stack([np.cos(w), 0 * w + 0.4, np.sin(w)], -1).reshape(-1, 3)
-        if (N * D).sum() < 0: F = F[:, ::-1]; N = -N
-        C = rampe(list(farben), np.clip(0.18 + 0.72 * np.broadcast_to(v, w.shape) ** 1.3 + 0.08 * np.sin(11 * u + ph[0]), 0, 1).reshape(-1)); U = uv('sand', (w * 0.3).reshape(-1), np.broadcast_to(v * STREIFEN['sand'][3] * 0.9, w.shape).reshape(-1), None); out = out + M(np.vstack([P, P]), np.vstack([N, -N]), np.tile(U, (2, 1)), np.vstack([C, C * [0.78, 0.70, 0.64]]), None, np.vstack([F, F[:, ::-1] + len(P)]))
+    # Felsspalt, aus dem der Sand rinnt: Brocken im Kranz, innen eine Sandzunge
+    for i in range(je(voll=6, pc=6, q=5, pcf=4, qf=4)): w = i * TAU / je(voll=6, pc=6, q=5, pcf=4, qf=4) + 0.35 * np.sin(i * 2.7); s_ = 0.74 + 0.10 * np.sin(i * 4.1 + 1); f_ = 0.42 + 0.07 * np.sin(i * 1.9); a += wackerstein(s_, 620 + i, flach=f_, lagen=4, ecken=je(voll=8, pc=7, q=6, pcf=6, qf=6)).r(0, 47 * i, 0).t(np.cos(w) * 1.02, 12.77 - 2 * s_ * f_, np.sin(w) * 1.0)
+    for i in range(je(voll=7, pc=5, q=3, pcf=0, qf=0)): w = i * TAU / je(voll=7, pc=5, q=3, pcf=3, qf=3) + 0.6 + 0.3 * np.sin(i * 1.7); s_ = 0.34 + 0.11 * np.sin(i * 2.9); a += wackerstein(s_, 640 + i, flach=0.75, lagen=3, ecken=je(voll=7, pc=6, q=6)).r(180 + 9 * np.sin(i * 5.0), 63 * i, 8 * np.cos(i * 3.0)).t(np.cos(w) * (0.46 + s_ * 0.8), 12.34 + 0.05 * np.sin(i * 3.3), np.sin(w) * (0.46 + s_ * 0.8))
+    if nah(): a += sandflaeche(lambda u, v: np.stack([np.cos(u * TAU) * (0.34 + 0.34 * v + 0.05 * np.sin(3 * u * TAU)), 11.90 + 0.42 * v ** 0.6 + 0.05 * np.sin(5 * u * TAU), np.sin(u * TAU) * (0.34 + 0.34 * v + 0.05 * np.sin(3 * u * TAU))], -1), je(voll=40, pc=12, q=7), je(voll=8, pc=2, q=1), 133)
+    farbe = lambda t, v, P: rampe(['#d89c58', '#ecc080', '#f8dcaa'], 0.45 + 0.35 * np.sin(v * 9.0) + 0.22 * np.sin(v * 31.0 + 4 * t)) * (0.80 + 0.22 * t)[..., None]
+    def vorhang(w0, breit, r0, r1, dreh, seed, ho=12.05):
+        """Ein Schleier: v = Lage quer dazu, t = 0 an der Kante, 1 über dem Sandkegel; wird im Fallen breiter und lockerer."""
+        p = rng(seed).uniform(0, TAU, 4)
+        def fl(t, v):
+            w = w0 + dreh * t + breit * (0.62 + 0.75 * t ** 1.6) * (v - 0.5) * 2 + 0.05 * np.sin(5 * t + p[0]); R = r0 + (r1 - r0) * (0.16 * t ** 0.5 + 0.34 * t + 0.50 * t ** 3) + (0.035 + 0.05 * t) * np.sin(7 * v + p[1] + 3 * t) + 0.05 * t * np.sin(17 * v + p[2]); y = ho + 0.10 * np.sin(6 * v + p[3]) * (1 - t) - (ho - 1.02 + 0.62 * np.clip(R - 0.30, 0, 2)) * t
+            return np.stack([np.cos(w) * R, y, np.sin(w) * R], -1)
+        return fl
+    def gruppe(L, faeden, breite, tuch=True):
+        m = M()
+        for k, (w0, breit, r0, r1, dr, seed) in enumerate(L):
+            fl = vorhang(w0, breit, r0, r1, dr, seed); q = breit / 0.6
+            if tuch: m = m + schleiertuch(fl, seed, je(voll=44, pc=12, q=6, pcf=4, qf=2), je(voll=5, pc=2, q=2, pcf=1, qf=1), farbe, (0.16, 0.84), (0, 1), 0.32, (0.03, 0.16))
+            if tuch and S.art in ('voll', 'pc'): m = m + schleiertuch(vorhang(w0 + 0.05, breit * 0.62, r0 * 0.92, r1 * 0.90, dr, seed + 7), seed + 1, je(voll=40, pc=9, q=5), je(voll=4, pc=2, q=1), farbe, (0.10, 0.90), (0, 0.80), 0.45, (0.02, 0.45))
+            m = m + straehnen(fl, max(2, int(round(faeden * q))) if faeden else 0, seed + 2, je(voll=16, pc=6, q=4, pcf=0, qf=0), lambda t: breite * (0.45 + 0.9 * t), farbe, (-0.10, 1.10), 0.45, 0.40, 0.8)
+        return m
+    a.teil(gruppe([(0.2, 0.60, 0.32, 1.18, 1.15, 210), (1.85, 0.30, 0.26, 0.80, 1.45, 220), (3.3, 0.66, 0.33, 1.32, 0.95, 230), (5.05, 0.26, 0.30, 1.00, 1.30, 240)][:je(voll=4, pc=4, q=4, pcf=3, qf=3)], je(voll=44, pc=8, q=3, pcf=0, qf=0), je(voll=0.017, pc=0.036, q=0.055)), (0, 0, 0), dreht(2))
+    if S.art != 'qf': a.teil(gruppe([(1.0, 0.55, 0.15, 0.50, -0.9, 250), (4.1, 0.80, 0.17, 0.66, -0.7, 260)], je(voll=34, pc=6, q=2, pcf=0), je(voll=0.014, pc=0.030, q=0.045, pcf=0.05)), (0, 0, 0), dreht(-1))
+    for i in range(8 if nah() else 0):   # fallende Fetzen und Körner
+        q = 0.30 if i % 3 else 0.72; x, z = np.sin(i * 1.7) * q, np.cos(i * 2.3) * q; y = 12.0 - 0.19 * i; m = koerner(je(voll=26, pc=5, q=1), (0.26, 0.9, 0.26), je(voll=0.022, pc=0.030, q=0.038), SANDH, 140 + i); pp = g.uniform(0, TAU, 2)
+        def fetzen(t, v, pp=pp): w = v * TAU; return np.stack([0.20 * np.cos(w) + 0.03 * np.sin(7 * t + pp[0]), 1.15 - 2.3 * t + 0.5 * np.sin(w * 2 + pp[1]), 0.20 * np.sin(w) + 0.03 * np.cos(6 * t)], -1)
+        m = m + straehnen(fetzen, je(voll=9, pc=2, q=1), 270 + i, je(voll=8, pc=4, q=2), lambda t: je(voll=0.022, pc=0.035, q=0.05) + 0 * t, farbe, (0, 1), 0.5, 0.5); a.teil(m.t(x, y - 0.6, z), (x, y, z), Motion('tropfen', bob=5.28, bob_c=6, smin=0.45, ph=i / 8))
+    # aufstiebender Kranz um die Fallstelle: nach außen gebogene Schwaden, davor aufquellender Staub
+    hell = lambda t, v, P: rampe(['#c8945a', '#e6bc80', '#f8e0b4'], 0.15 + 0.85 * t)
+    def kranz(seed, r0, r1, h, n=5, wind=0.5):
+        p = rng(seed).uniform(0, TAU, 3)
+        def fl(t, v): w = v * TAU + wind * t; f = 0.72 + 0.28 * np.sin(n * v * TAU + p[0]) + 0.12 * np.sin(2 * n * v * TAU + p[1]); R = r0 + (r1 - r0) * t ** 0.85 * (0.8 + 0.25 * f); return np.stack([np.cos(w) * R, 1.05 * np.clip(1 - R / 2.2, 0, 1) ** 1.25 - 0.10 + h * f * np.sin(np.pi * np.clip(t, 0, 1.05) * 0.62) ** 0.9, np.sin(w) * R], -1)
+        return fl
+    if nah():
+        K = M()
+        for j, (r0, r1, h, wd) in enumerate(((0.62, 1.55, 0.80, 0.55), (0.50, 1.10, 1.15, 0.75))[:je(voll=2, pc=2, q=1)]):
+            fl = kranz(280 + j, r0, r1, h, 5 + 2 * j, wd); nl = je(voll=9, pc=6, q=5)
+            for q in range(nl): K = K + schleiertuch(lambda t, v, fl=fl: fl(t, v), 290 + 10 * j + q, je(voll=14, pc=5, q=3), je(voll=6, pc=3, q=2), hell, ((q + 0.02) / nl, (q + 1.28) / nl), (0, 1), 0.30, (0.02, 0.65))
+            K = K + straehnen(fl, je(voll=90, pc=16, q=5), 310 + j, je(voll=9, pc=3, q=2), lambda t: je(voll=0.020, pc=0.038, q=0.055) * (0.6 + 0.8 * t), hell, (0, 1), 0.35, 0.45)
+        a.teil(K, (0, 0.5, 0), Motion('starr', spin=1, smin=0.93, smax=1.07, s_c=4)); 
+    for i in range(je(voll=6, pc=4, q=3, pcf=0, qf=0)): w = i * TAU / je(voll=6, pc=4, q=3, pcf=3, qf=3) + 0.4; r = 0.85 + 0.15 * np.sin(i * 2.2); p = (r * np.cos(w), 0.72, r * np.sin(w)); a.teil(staub(0.42, 150 + i).t(*p), p, Motion('dampf', bob=0.55, bob_c=4, smax=1.9, ph=i * 0.618 % 1))
+    if fern(): a += schleiertuch(kranz(280, 0.5, 1.6, 0.9, 3, 0.3), 291, 3, 5, hell, (0, 1), (0, 1), 0.0, (0.01, 0.4)) if S.art == 'pcf' else M()
+def staub(r, seed=1, farben=('#b88448', '#dcb074', '#eccd9c')):
+    """Aufgewirbelter Staub: durchscheinende, ineinander gerollte Schwaden, am Rand in Strähnen zerfasert, mit fliegenden Körnern."""
+    g = rng(seed); out = M(); f = lambda t, v, P: rampe(list(farben), 0.15 + 0.85 * np.clip(v, 0, 1))
+    for j in range(je(voll=5, pc=2, q=2, pcf=1, qf=1)):
+        p = g.uniform(0, TAU, 3); w0 = j * 2.399963 + p[0] * 0.1; sp = 1.15 + 0.35 * g.uniform(); Rj = r * (0.36 + 0.16 * j ** 0.7)
+        def fl(t, v, p=p, w0=w0, sp=sp, Rj=Rj): gl = np.sin(np.pi * np.clip(t, 0, 1)) ** 0.7; w = w0 + sp * 1.8 * (t - 0.5) + 0.45 * v; R = Rj * (1 + 0.55 * v ** 2 * gl + 0.25 * t); return np.stack([np.cos(w) * R, r * (-0.10 + gl * (0.55 + 0.16 * np.sin(5 * t + p[2])) * (1.30 * v - 0.42 * v ** 3)), np.sin(w) * R], -1)
+        out = out + schleiertuch(fl, seed + 11 * j, je(voll=18, pc=5, q=4, pcf=3, qf=2), je(voll=6, pc=2, q=1), f, (0.0, 0.95), (0, 1), 0.30, (0.3, 0.3)) + straehnen(fl, je(voll=9, pc=2, q=0), seed + 11 * j + 1, je(voll=8, pc=4, q=0), lambda t: 0.042 * r * (1 + 0 * t), f, (0.55, 1.20), 0.5, 0.5)
     z = je(voll=34, pc=8, q=3, pcf=0, qf=0)
-    if z: w = g.uniform(0, TAU, z); q = r * g.uniform(0.5, 1.35, z); out = out + viele(kristall(1.0, 3.0, 4, 'atlas', '#ffffff'), np.stack([np.cos(w) * q, r * g.uniform(-0.05, 0.80, z), np.sin(w) * q], 1), achsen(np.stack([-np.sin(w), 0.6 + 0 * w, np.cos(w)], 1)), r * g.uniform(0.022, 0.055, z), rampe(['#c08a50', '#ffe6b8'], g.uniform(0, 1, z)))
+    if z: w = g.uniform(0, TAU, z); q = r * g.uniform(0.5, 1.35, z); out = out + viele(kristall(1.0, 3.0, 4, 'atlas', '#ffffff'), np.stack([np.cos(w) * q, r * g.uniform(-0.05, 0.80, z), np.sin(w) * q], 1), achsen(np.stack([-np.sin(w), 0.6 + 0 * w, np.cos(w)], 1)), r * g.uniform(0.016, 0.040, z), rampe(['#c08a50', '#ffe6b8'], g.uniform(0, 1, z)))
     return out
 
 
 @modell('Treibsand', 'Treibsand', G, 'SG_Treibsand', stufen=2, ao=0.25, note='Spiralrippen drehen sich nach innen; Schädel, Krug und Speer versinken')
 def treibsand(a):
     g = rng(160); n = je(voll=130, pc=26, q=14, pcf=10, qf=8); k = je(voll=34, pc=8, q=4, pcf=3, qf=2); arme = je(voll=5, pc=5, q=3, pcf=0, qf=0)
-    def fn(u, v): w = u * TAU; r = 0.04 + 0.96 * (1 - v); s = np.sin(arme * w + 9.0 * np.log(r + 0.12)) if arme else 0; f = np.sin(np.pi * np.clip(r, 0, 1)) ** 0.6; return np.stack([np.cos(w) * r * 2.30, 0.015 + 0.075 * r ** 2 + 0.034 * s * f + 0.010 * np.sin(3 * arme * w + 27 * np.log(r + 0.12)) * f * (S.art == 'voll') - 0.05 * np.exp(-(r / 0.12) ** 2), np.sin(w) * r * 2.30], -1)
-    m = sandflaeche(fn, n, k, 161, '#e4b878'); y = m.P[:, 1] - 0.015 - 0.075 * (np.hypot(m.P[:, 0], m.P[:, 2]) / 2.3) ** 2; q = np.hypot(m.P[:, 0], m.P[:, 2]) / 2.3; m.C = m.C * (0.62 + 0.38 * np.clip(q * 1.6, 0, 1) + 6 * np.clip(y, -0.04, 0.04))[:, None]
+    def fn(u, v): w = u * TAU; r = 0.002 + 0.998 * (1 - v); s = np.sin(arme * w + 9.0 * np.log(r + 0.12)) if arme else 0; f = np.sin(np.pi * np.clip(r, 0, 1)) ** 0.6; return np.stack([np.cos(w) * r * 2.30, 0.046 + 0.044 * r ** 2 + 0.026 * s * f + 0.006 * np.sin(3 * arme * w + 27 * np.log(r + 0.12)) * f * (S.art == 'voll') - 0.024 * np.exp(-(r / 0.10) ** 2), np.sin(w) * r * 2.30], -1)
+    m = sandflaeche(fn, n, k, 161, '#e4b878'); y = m.P[:, 1] - 0.046 - 0.044 * (np.hypot(m.P[:, 0], m.P[:, 2]) / 2.3) ** 2; q = np.hypot(m.P[:, 0], m.P[:, 2]) / 2.3; m.C = m.C * (0.50 + 0.50 * np.clip(q * 1.8, 0, 1) + 8 * np.clip(y, -0.03, 0.03))[:, None]
     if nah():
         m = m + gefaess([(0, 0), (0.08, 0.01), (0.15, 0.10), (0.16, 0.22), (0.09, 0.34), (0.065, 0.39), (0.085, 0.43), (0.06, 0.42), (0.04, 0.34)], KARNEOL, 24, [(0.22, 0.05, GOLD)]).r(38, 0, 15).t(1.05, -0.12, 0.30).r(0, 40, 0); m = m + rohr([(-0.2, -0.05, 0.1), (0.35, 0.10, 0.25), (0.75, 0.14, 0.38)], 0.018, 7, 'eiche', '#b88454').t(-1.4, 0, -0.5)
         z = je(voll=26, pc=9, q=4); w = g.uniform(0, TAU, z); r = g.uniform(0.5, 2.1, z); m = m + viele(brocken_(1.0, 5, '#ffffff', 0.7, ab=3) if S.art == 'voll' else kristall(1.0, 1.4, 5, 'atlas', '#ffffff'), np.stack([np.cos(w) * r, 0.02 + 0.075 * (r / 2.3) ** 2, np.sin(w) * r], 1), achsen(g.normal(0, 1, (z, 3))), g.uniform(0.02, 0.05, z), rampe(['#c08050', '#ffe0b0'], g.uniform(0, 1, z)))
@@ -457,22 +532,26 @@ def treibsand(a):
     if nah(): z = je(voll=18, pc=12, q=6); a += sum((wackerstein(g.uniform(0.09, 0.20), 170 + i, flach=0.40).t(np.cos(w) * 2.38, 0.03, np.sin(w) * 2.38) for i, w in enumerate(np.linspace(0, TAU, z + 1)[:-1] + g.uniform(-0.12, 0.12, z))), M())
 
 
-@modell('Sandwirbel', 'Sandteufel', G, 'SG_Sandwirbel', stufen=2, ao=0.3, note='Trichter aus überlappenden Spiralschleiern, innen gegenläufig, Kiesel und Körner kreisen, Staub steigt auf')
+@modell('Sandwirbel', 'Sandteufel', G, 'SG_Sandwirbel', stufen=2, ao=0.3, note='Trichter aus durchscheinenden, ausgefransten Sandschleiern, innen gegenläufig, Kiesel und Körner kreisen, Staub steigt auf')
 def sandwirbel(a):
-    H = 3.45; mitte = lambda s: np.stack([0.11 * np.sin(s * 4.0), 0 * s, 0.08 * np.sin(s * 5.2)], -1); rad = lambda s, r0, r1: r0 + (r1 - r0) * s ** 1.55 + 0.10 * np.exp(-s / 0.05)
-    def schleier(n, seed, r0, r1, wind, deck, lippe, dy=0.0, farben=('#c48c50', '#f0c484', '#fff6dc')):
-        """n Schleier, jeder ein schräg aufsteigendes Band; deck = Bandhöhe je Ganghöhe (über 1 überlappt), Oberkante franst als Lippe nach außen."""
-        g = rng(seed); k = je(voll=72, pc=15, q=9, pcf=6, qf=5); q = je(voll=8, pc=3, q=2, pcf=1, qf=1); t = np.linspace(0, 1, k + 1)[:, None]; v = np.linspace(0, 1, q + 1)[None]; out = M(); gang = H * TAU / wind / n
+    H = 3.45; mitte = lambda s: np.stack([0.11 * np.sin(s * 4.0), 0 * s, 0.08 * np.sin(s * 5.2)], -1); rad = lambda s, r0, r1: r0 + (r1 - r0) * np.clip(s, 0, 2) ** 1.45 + 0.12 * np.exp(-np.clip(s, 0, 2) / 0.05)
+    def bahn_(w0, wind, gang, r0, r1, lippe, seed, s0=0.0, s1=1.0):
+        """Ein schräg aufsteigendes Band: t läuft nach oben, v quer dazu; die Oberkante rollt nach außen."""
+        p = rng(seed).uniform(0, TAU, 4)
+        def fl(t, v): s = np.clip(s0 + (s1 - s0) * t + gang / H * (v - 0.45) * (0.55 + 0.75 * t) + 0.012 * np.sin(11 * t + p[2]), 0.004, 1.07); w = w0 + wind * (s0 + (s1 - s0) * t) + 0.20 * v; R = rad(s, r0, r1) * (1 + 0.06 * np.sin(5 * t + p[3]) + 0.035 * np.sin(7 * v + p[0] + 4 * t)) + lippe * (0.20 + s) * np.clip(v, 0, 2) ** 2.2 - 0.30 * lippe * np.clip(1 - v, 0, 2) ** 2; return mitte(s) + np.stack([np.cos(w) * R, H * s, np.sin(w) * R], -1)
+        return fl
+    def farbe(unten, oben): return lambda t, v, P: rampe([unten, '#cf9a58', '#e4b87a', oben], np.clip(P[..., 1] / H, 0, 1) * 0.78 + 0.18 * v + 0.10 * np.sin(v * 23 + 7 * t))
+    def wirbel(n, seed, r0, r1, wind, breit, lippe, faeden, br, fb):
+        g = rng(seed); m = M(); gang = H * TAU / wind / n * breit
         for i in range(n):
-            w0 = i * TAU / n + g.uniform(-0.12, 0.12); ph = g.uniform(0, TAU, 4); b = gang * deck * (0.55 + 0.6 * t) * np.sin(np.pi * np.clip(t * 0.90 + 0.07, 0, 1)) ** 0.55; fr = (0.10 * np.sin(t * 31 + ph[0]) + 0.06 * np.sin(t * 57 + ph[1])) * (S.art == 'voll') + 0.10 * np.sin(t * 13 + ph[2]); y = np.clip(H * (0.01 + 0.93 * t) + b * (v - 0.4 + fr * v ** 2), 0.0, H * 1.07); s = y / H; w = w0 + wind * t + 0.25 * v
-            R = rad(s, r0, r1) * (1 + 0.05 * np.sin(5 * t + ph[3])) + lippe * (0.25 + s) * v ** 2.5 - 0.35 * lippe * (1 - v) ** 2 + 0.012 * np.sin(v * 21 + 6 * t) * (S.art == 'voll'); P = mitte(s) + np.stack([np.cos(w) * R, y + dy, np.sin(w) * R], -1); Pn = P.reshape(-1, 3); F = bau._gitter(k + 1, q + 1); N = normalen(Pn, F); D = np.stack([np.cos(w), 0 * w, np.sin(w)], -1).reshape(-1, 3)
-            if (N * D).sum() < 0: F = F[:, ::-1]; N = -N
-            C = rampe(list(farben), np.clip(0.12 + 0.30 * s + 0.50 * v ** 1.5 + 0.10 * np.sin(v * 17 + 9 * t + ph[0]), 0, 1).reshape(-1)); U = uv('sand', (w * 0.55 + 0 * v).reshape(-1), np.broadcast_to(v * STREIFEN['sand'][3] * 0.96, w.shape).reshape(-1), None); out = out + M(np.vstack([Pn, Pn]), np.vstack([N, -N]), np.tile(U, (2, 1)), np.vstack([C, C * [0.74, 0.66, 0.60]]), None, np.vstack([F, F[:, ::-1] + len(Pn)]))
-        return out
-    a.teil(schleier(je(voll=6, pc=5, q=4, pcf=3, qf=3), 180, 0.10, 1.02, 7.4, je(voll=0.86, pc=0.90, q=1.0, pcf=1.1, qf=1.1), 0.13, 0.04), (0, 0, 0), Motion('starr', spin=6, bob=0.05, bob_c=2)); g = rng(181)
+            s0 = 0.34 * (i % 3) / 2 * (i > 0) * nah(); s1 = 1.0 - 0.16 * ((i * 2) % 3) / 2; fl = bahn_(i * TAU / n + g.uniform(-0.2, 0.2), wind, gang * g.uniform(0.85, 1.2), r0, r1, lippe, seed + 3 * i, s0, s1); k = s1 - s0
+            m = m + schleiertuch(fl, seed + 5 * i, max(3, int(je(voll=84, pc=20, q=11, pcf=7, qf=5) * k)), je(voll=7, pc=3, q=2, pcf=1, qf=1), fb, (0.02, 0.98), (0, 1), 0.34, (0.10, 0.42))
+            m = m + straehnen(fl, int(faeden * 0.55), seed + 5 * i + 1, je(voll=22, pc=8, q=5, pcf=0, qf=0), lambda t: br * (0.45 + 1.0 * t), fb, (0.70, 1.16), 0.65, 0.50, 0.7) + straehnen(fl, int(faeden * 0.45), seed + 5 * i + 2, je(voll=22, pc=8, q=5, pcf=0, qf=0), lambda t: br * (0.35 + 0.8 * t), fb, (-0.18, 0.55), 0.55, 0.55, 0.7)
+        return m
+    a.teil(wirbel(je(voll=6, pc=5, q=4, pcf=4, qf=3), 180, 0.10, 0.93, 6.6, 1.15, 0.08, je(voll=34, pc=9, q=3, pcf=0, qf=0), je(voll=0.015, pc=0.026, q=0.040), farbe('#a06a34', '#fae4bc')), (0, 0, 0), Motion('starr', spin=6, bob=0.05, bob_c=2)); g = rng(181)
     if nah():
-        a.teil(schleier(je(voll=4, pc=3, q=2), 182, 0.05, 0.66, 9.5, 1.0, 0.08, 0.02, ('#9c6838', '#d8a462', '#f8dcA8')), (0, 0, 0), Motion('starr', spin=10, bob=0.04, bob_c=3))
-        for j, (z, k, r_) in enumerate(((je(voll=46, pc=14, q=5), 4, (0.020, 0.050)), (je(voll=130, pc=26, q=6), 7, (0.010, 0.020)))):   # Kiesel und feine Körner auf Kreisbahnen
-            w = g.uniform(0, TAU, z); s = g.uniform(0.02, 1.0, z); R = rad(s, 0.10, 1.02) + g.uniform(0.10, 0.30, z); a.teil(viele(kristall(1.0, (1.5, 3.4)[j], je(voll=(6, 4)[j], pc=(4, 3)[j], q=3), 'atlas', '#ffffff'), mitte(s) + np.stack([np.cos(w) * R, 0.06 + H * s, np.sin(w) * R], 1), achsen(g.normal(0, 1, (z, 3)) if j == 0 else np.stack([-np.sin(w), 0.25 + 0 * w, np.cos(w)], 1)), g.uniform(*r_, z), rampe([('#8a5230', '#d8a468'), ('#d8a868', '#fff0cc')][j], g.uniform(0, 1, z))), (0, 0, 0), Motion('starr', spin=k, bob=0.12, bob_c=2 + j, ph=0.4 * j))
-    a += wehenkreis(0.12, 1.1, 0.16, 183) if nah() else M()
-    for i in range(je(voll=5, pc=4, q=3, pcf=0, qf=0)): w = i * 2.2; p = (0.50 * np.cos(w), 0.16, 0.50 * np.sin(w)); a.teil(staub(0.24, 185 + i).t(*p), p, Motion('dampf', bob=0.55, bob_c=3, smax=1.3, ph=i / 5))
+        a.teil(wirbel(je(voll=4, pc=3, q=2), 182, 0.05, 0.62, 8.6, 1.20, 0.07, je(voll=22, pc=6, q=2), je(voll=0.013, pc=0.022, q=0.034), farbe('#7c4c22', '#ecca92')), (0, 0, 0), Motion('starr', spin=10, bob=0.04, bob_c=3))
+        for j, (z, k, r_) in enumerate(((je(voll=52, pc=16, q=6), 4, (0.016, 0.042)), (je(voll=190, pc=40, q=10), 7, (0.008, 0.017)))):   # Kiesel und feine Körner auf Kreisbahnen
+            w = g.uniform(0, TAU, z); s = g.uniform(0.02, 1.0, z); R = rad(s, 0.10, 0.98) * g.uniform(0.75, 1.15, z) + g.uniform(0.04, 0.26, z); a.teil(viele(kristall(1.0, (1.5, 3.4)[j], je(voll=(6, 4)[j], pc=(4, 3)[j], q=3), 'atlas', '#ffffff'), mitte(s) + np.stack([np.cos(w) * R, 0.06 + H * s, np.sin(w) * R], 1), achsen(g.normal(0, 1, (z, 3)) if j == 0 else np.stack([-np.sin(w), 0.25 + 0 * w, np.cos(w)], 1)), g.uniform(*r_, z), rampe([('#8a5230', '#d8a468'), ('#d8a868', '#fff0cc')][j], g.uniform(0, 1, z))), (0, 0, 0), Motion('starr', spin=k, bob=0.12, bob_c=2 + j, ph=0.4 * j))
+    a += wehenkreis(0.012, 1.2, 0.16, 183) if nah() else M()
+    for i in range(je(voll=6, pc=5, q=3, pcf=0, qf=0)): w = i * 2.4; p = (0.46 * np.cos(w), 0.12, 0.46 * np.sin(w)); a.teil(staub(0.30, 185 + i).t(*p), p, Motion('dampf', bob=0.42, bob_c=3, smax=1.5, ph=i * 0.618 % 1))

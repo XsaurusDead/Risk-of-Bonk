@@ -1,0 +1,33 @@
+{
+  "id": "chepesch",
+  "parts": [
+    "cast",
+    "area",
+    "impact"
+  ],
+  "frames": {},
+  "fps": 24,
+  "additive": true,
+  "clips": {
+    "cast": {
+      "duration": 0.45,
+      "loop": false,
+      "triangles": 1614
+    },
+    "area": {
+      "duration": 0.55,
+      "loop": false,
+      "triangles": 3874
+    },
+    "impact": {
+      "duration": 0.45,
+      "loop": false,
+      "triangles": 1906
+    }
+  },
+  "blend": {
+    "Core": "opaque",
+    "Glow": "additive",
+    "Staub": "alpha"
+  }
+}

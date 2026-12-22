@@ -4,7 +4,7 @@ from wueste import _netz
 from dach import balken
 import wueste as _w
 def seg(voll, pc, q=None, pcf=None, qf=None): return _w.seg(voll, pc, max(3, int(pc * 0.55 + 0.5)) if q is None else q, pcf or max(3, (q or pc) - 1), qf or 3)
-from m_natur import zier_, viele, achsen, wackerstein, koerner, felsstock, an_mass, pad
+from m_natur import zier_, viele, achsen, wackerstein, koerner, felsstock, an_mass, pad, rein
 G = 'Karawanenlager'
 HOLZ, HOLZD, HOLZH = '#b0703c', '#7a4826', '#d49a5c'; LEIN = '#f6e8c8'; WEIN = '#8e1a30'; ROTT = '#e0304a'; TUER = '#18a89c'; MESS = GOLD
 KORDEL = '#e6c07a'
@@ -67,7 +67,7 @@ def zelt(a):
         a.tuch(V, 0.022, 4, (0, 0, 1), 2.4)
     dk = '#a02a3c'; falt = lambda u, v, k, am: am * np.sin(u * k) * (0.35 + 0.65 * v)
     for s in (-1, 1): a += streifenbahn(lambda u, v: np.stack([s * (X - 0.02) + falt(u, v, 34, 0.030), Hh - 0.03 - (Hh - 0.05) * v, Zh + (Zv - Zh) * u], -1), [dk, WEIN, dk] if nah() else [dk], je(voll=16, pc=4, q=2, pcf=1), je(voll=12, pc=2, q=1), (s, 0, 0))
-    a += streifenbahn(lambda u, v: (lambda x: np.stack([x, 0.02 + (dachh(x, Zh) - 0.05) * (1 - v), Zh + falt(u, v, 40, 0.028)], -1))((u * 2 - 1) * X), [WEIN, dk, LAPIS, dk, WEIN, dk] if nah() else [dk, dk], je(voll=8, pc=3, q=1), je(voll=12, pc=3, q=1), (0, 0, -1))
+    a += streifenbahn(lambda u, v: (lambda x: np.stack([x, 0.02 + (dachh(x, Zh) - 0.05) * (1 - v), Zh + falt(u, v, 40, 0.028)], -1))((u * 2 - 1) * X), [WEIN, dk, LAPIS, dk, WEIN, dk] if nah() else [dk, dk], je(voll=8, pc=3, q=1), je(voll=12, pc=2, q=1), (0, 0, -1))
     # Gestänge
     for s in (-1, 1): a += pfosten((s * X, -0.05, Zv), Hh + 0.09, 0.050) + pfosten((s * X, -0.05, Zh), Hh + 0.05, 0.045, baender=False) + brett((s * X, Hh, Zh), (s * X, Hh, Zv), 0.05, 0.05, HOLZD)
     a += pfosten((0, -0.05, Zh + 0.05), Hf + 0.02, 0.05, baender=False) + brett((0, Hf - 0.05, Zh - 0.05), (0, Hf - 0.05, Zv + 0.12), 0.07, 0.06, HOLZ, (1, 0, 0)) + brett((-X, Hh - 0.02, Zv), (X, Hh - 0.02, Zv), 0.055, 0.05, HOLZ); a += ankh(0.24, 0.024).t(0, Hf + 0.0, Zv + 0.10) if S.art in ('voll', 'pc') else M()
@@ -139,6 +139,14 @@ def haengelampe(h=0.4, c=GOLD, glas='#ffb040'):
     return m
 
 
+def rauchfahne(h, r, seed=1):
+    """Gekräuselte, durchscheinende Rauchfahne: ineinander gedrehte, spitz auslaufende Schwaden; Mitte im Ursprung."""
+    g = rng(seed); m = M(); k = je(voll=22, pc=7, q=5); t = np.linspace(0, 1, k + 1)
+    for j in range(je(voll=3, pc=2, q=1)):
+        ph = j * 2.3 + g.uniform(0, TAU); w = ph + 5.2 * t; R = r * (0.5 + 1.5 * t); y = h * ((t - 0.5) * (1 - 0.16 * j) + 0.06 * j); s = rohr(np.stack([np.cos(w) * R, y, np.sin(w) * R], 1), lambda q: r * (0.10 + 0.95 * np.sin(np.pi * np.clip(q, 0, 1)) ** 0.8 * (0.65 + 0.5 * q)), seg(12, 5, 4), 'weiss', None); s.C = rampe(['#8c8078', '#c4b8ac', '#f0e8dc'], np.clip((s.P[:, 1] / h + 0.5) * 0.8 + 0.25 * s.N[:, 1], 0, 1)); m = m + s.stoff('dunst')
+    return m
+
+
 @modell('Lagerfeuer', 'Lagerfeuer', G, 'SG_Lagerfeuer', stufen=2, ao=0.35, note='Steinkranz, verkohlte Scheite, Glut; Flammen, Rauch und Funken')
 def lagerfeuer(a):
     g = rng(41); n = je(voll=13, pc=12, q=9, pcf=7, qf=6)
@@ -149,7 +157,8 @@ def lagerfeuer(a):
         w = i * TAU / 6 + 0.3; d = A(np.cos(w), 0, np.sin(w)); q = A(d[2], 0, -d[0]); L = [d * 0.62 + A(0, 0.06, 0), d * 0.36 + A(0, 0.20, 0) + q * 0.02, d * 0.06 + A(0, 0.36 + 0.05 * (i % 3), 0) - q * 0.09]; s = rohr(spline(L, je(voll=5, pc=1, q=1)), lambda t: 0.060 - 0.016 * t, seg(12, 6, 4), 'rinde', None); h = np.clip(s.P[:, 1] / 0.42, 0, 1); br = np.clip(1.25 - 1.7 * np.abs(h - 0.05) + 0.4 * rauschen(s.P, 9, 45 + i, 2), 0, 1)[:, None]; s.C = rampe(['#8a5a34', '#c89058'], h) * (1 - br) + lin('#2a1c18') * br; a += s
         if S.art == 'voll': e = L[-1]; t = norm(e - L[-2]); a += dreh([(0.044, 0), (0.026, 0.004), (0, 0.005)], 14, 'eiche', '#f0c890', laengs=False).mat(achsen(t)[0]).t(*e)
     if S.art in ('voll', 'pc'): a += rohr([(-0.95, 0.05, 0.10), (-0.55, 0.10, 0.62), (-0.30, 0.05, 0.92)], 0.035, seg(9, 5), 'rinde', '#b07c4c').r(0, 100, 0).t(0.05, 0, -0.02)
-    an_mass(a, (-0.94, -0.16, -0.97), (0.96, 0.44, 0.95)); feuer(a, (0, 0.12, 0), 0.40, 0.98, 46, funken=2); rauch(a, (0.05, 0.98, 0), 0.055, 1.5, je(voll=3, pc=3, q=1), '#a89a8c', 3, 2.0)
+    an_mass(a, (-0.94, -0.16, -0.97), (0.96, 0.44, 0.95)); feuer(a, (0, 0.12, 0), 0.40, 0.98, 46, funken=2); nr = je(voll=3, pc=3, q=1)
+    for i in range(nr if nah() else 0): p = (0.05, 1.0, 0); a.teil(rauchfahne(0.42, 0.042, 48 + i).t(*p), p, Motion('dampf', bob=0.62, bob_c=3, smax=1.7, ph=i / nr))
 
 
 @modell('Amphoren', 'Amphoren', G, 'SG_Amphoren', stufen=2, ao=0.25, note='Bemalte Krüge mit Goldhenkeln, einer liegt zerbrochen; einer kippelt')
@@ -175,43 +184,72 @@ def teppich(a):
     an_mass(a, (-1.31, 0, -0.80), (1.31, 0.52, 0.80)) if S.art not in ('q', 'pcf', 'qf') else None
 
 
-def kiste(w, h, d, seed=1, c=HOLZ, offen=False):
-    """Bretterkiste mit Rahmen, Kreuzstreben, Lapisbändern und Messingecken; Boden im Ursprung."""
-    g = rng(seed); m = M(); f = 0.022
-    if S.art not in ('voll', 'pc'):
-        m = block(w - 0.02, h, d - 0.02, seed, c, 0.0, 0, 'eiche', ohne='-y', bahn=0.30, lf=True).t(0, h / 2, 0); st, gl = lack(LAPIS)
-        if S.art == 'q': m = m + sum((block(0.055, h + 0.012, d + 0.006, 3, LAPIS, 0, 0, st, ohne='-y', g=gl, bahn=0.4).t(s * w * 0.40, h / 2 + 0.006, 0) for s in (-1, 1)), M())
-        return m
-    if S.art == 'pc' and not offen: return kiste_pc(w, h, d, seed, c)
-    k = je(voll=5, pc=2); bh = h / k; q = quader(w - 0.05, h - 0.03, d - 0.05, 'eiche', 0, 0, HOLZD).t(0, h / 2 - 0.004, 0) if not offen else M(); m = m + q
-    for s in (-1, 1):
-        for i in range(k): cc = [c, HOLZH, '#a4683a'][int(g.integers(3))]; y = (i + 0.5) * bh; m = m + brett((-w / 2 + 0.02, y, s * (d / 2 - 0.03)), (w / 2 - 0.02, y + g.uniform(-0.002, 0.002), s * (d / 2 - 0.03)), bh * 0.96, 0.020, cc, (0, 0, s)) + brett((s * (w / 2 - 0.03), y, -d / 2 + 0.02), (s * (w / 2 - 0.03), y, d / 2 - 0.02), bh * 0.96, 0.020, cc, (s, 0, 0))
-        m = m + sum((brett((x * (w / 2 - 0.035), 0.005, s * (d / 2 - 0.012)), (x * (w / 2 - 0.035), h - 0.005, s * (d / 2 - 0.012)), 0.07, f, HOLZD, (0, 0, s)) for x in (-1, 1)), M()) + sum((brett((-w / 2 + 0.07, y, s * (d / 2 - 0.012)), (w / 2 - 0.07, y, s * (d / 2 - 0.012)), 0.06, f, HOLZD, (0, 0, s)) for y in (0.035, h - 0.035)), M())
-        m = m + brett((-w / 2 + 0.08, 0.07, s * (d / 2 - 0.013)), (w / 2 - 0.08, h - 0.07, s * (d / 2 - 0.013)), 0.05, f * 0.8, HOLZH, (0, 0, s)) + brett((-w / 2 + 0.08, h - 0.07, s * (d / 2 - 0.013)), (w / 2 - 0.08, 0.07, s * (d / 2 - 0.013)), 0.05, f, HOLZH, (0, 0, s))
-    if not offen: m = m + sum((brett((-w / 2 + 0.01, h - 0.012, z), (w / 2 - 0.01, h - 0.012, z), d / k * 0.96, 0.024, [c, HOLZH][i % 2], (0, 1, 0)) for i, z in enumerate((np.arange(k) + 0.5) / k * d - d / 2)), M())
-    st, gl = lack(LAPIS)
-    for x in (-0.36, 0.36): m = m + sum((block(0.050, h + 0.02, 0.012, 3, LAPIS, 0.003, 0, st, g=gl, bahn=0.3).t(x * w, h / 2 + 0.004, s * (d / 2 + 0.014)) for s in (-1, 1)), M()) + (block(0.050, 0.012, d + 0.04, 3, LAPIS, 0.003, 0, st, g=gl, bahn=0.3).t(x * w, h + 0.018, 0) if not offen else M()); m = m + nagel([(x * w, y, s * (d / 2 + 0.021)) for y in (0.05, h * 0.5, h - 0.04) for s in (-1, 1)], 0.011)
-    for sx in (-1, 1):
-        for sz in (-1, 1): m = m + sum((quader(0.10, 0.10, 0.010, 'metall', 0.003, 0, GOLD, g=1.0).t(sx * (w / 2 - 0.045), y, sz * (d / 2 + 0.012)) for y in (0.055, h - 0.045)), M())
-    return m
+ZEDER = ['#fff4e4', '#ffe6c8', '#f2d2ac', '#fffaf0', '#f8dcb8']; ZEDERD = '#e2b88c'; SCHLIFF = '#f2c088'
+def abgewetzt(m, c=SCHLIFF, hell=0.10):
+    """Runde Kanten achsparalleler Hölzer hell scheuern: Fasendreiecke bekommen blanke, trockene Holzfarbe statt der Lasur."""
+    if not len(m.F): return m
+    y0, hh, *_ = STREIFEN['eiche']; q = np.abs(m.N[m.F].mean(1)); q = q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9); k = (q.max(1) < 0.93) & (m.K == 0)
+    if not k.any(): return m
+    a = m.kopie(); a.F = m.F[~k]; a.K = m.K[~k]; b = m.kopie(); b.F = m.F[k]; b.K = m.K[k]; u, i = np.unique(b.F, return_inverse=True); P = m.P[u]; o = np.argsort(-np.ptp(P, 0))
+    b = M(P, m.N[u], uv('knochen', P[:, 0] + P[:, 1] + P[:, 2], 0.6 * (P[:, 0] - P[:, 2]) + 0.2 * P[:, 1], None), lin(c) * (0.88 + hell + 0.16 * rauschen(P, 9, 5, 2)[:, None]), None, i.reshape(-1, 3), b.K); return a + b
+def eckkeil(l, h, t, seed=1):
+    """Sand in einer Kehle: liegt auf y = 0 und an z = 0 an, läuft nach +z und zu den Enden aus. Länge in x."""
+    p = rng(seed).uniform(0, 6, 2); hoehe = lambda x: (0.55 + 0.30 * np.sin(5 * x + p[0]) + 0.15 * np.sin(11 * x + p[1])) * np.clip(1 - np.abs(x) ** 3, 0, 1)
+    return sandflaeche(lambda u, v: np.stack([(u - 0.5) * l, h * hoehe(2 * u - 1) * (1 - v) ** 1.5 + 0.002, t * v * (0.4 + 0.6 * hoehe(2 * u - 1))], -1), je(voll=18, pc=5, q=3), je(voll=5, pc=2, q=1), seed, '#f6dcae')
+def eckhaufen(r, h, seed=1):
+    """Vom Wind in eine Ecke gelegter Sand (Ecke im Ursprung, offen nach +x und +z)."""
+    p = rng(seed).uniform(0, 6, 2); return sandflaeche(lambda u, v: np.stack([np.sin(u * np.pi / 2) * r * v * (0.85 + 0.2 * np.sin(5 * u + p[0])), h * (1 - v) ** 1.4 + 0.002, np.cos(u * np.pi / 2) * r * v * (0.85 + 0.2 * np.sin(5 * u + p[0]))], -1), je(voll=12, pc=4, q=2), je(voll=6, pc=2, q=1), seed, '#f6dcae')
+def kiste(w, h, d, seed=1, c=0, offen=False):
+    """Bretterkiste aus trockenem Zedernholz: einzelne Bretter mit Maserung und blanken Kanten, Rahmen, Streben, Lapisbänder, Messingecken, Sand in den Ecken; Boden im Ursprung."""
+    g = rng(seed); m = M(); st, gl = lack(LAPIS); x0, z0 = w / 2, d / 2; voll_ = S.art == 'voll'; ton_ = lambda: ZEDER[(c + int(g.integers(len(ZEDER)))) % len(ZEDER)]; o = 0.8
+    if fern():
+        m = block(w - 0.02, h, d - 0.02, seed, '#f4d8b4', 0.0, 0, 'eiche', ohne='-y', bahn=0.30, lf=True).t(0, h / 2, 0)
+        return m + sum((block(0.055, h + 0.012, d + 0.006, 3, LAPIS, 0, 0, st, ohne='-y', g=gl, bahn=0.4).t(s * w * 0.36, h / 2 + 0.006, 0) for s in (-1, 1)), M()) if S.art == 'pcf' else m
+    n = je(voll=5, pc=4, q=0); H_ = M()
+    if voll_ or S.art == 'pc':
+        bh = h / n; H_ = H_ + (quader(w - 0.06, h - 0.03, d - 0.06, 'eiche', 0, 0, ZEDERD).f('#6a5040').t(0, h / 2 - 0.006, 0) if not offen else M())
+        for s in (-1, 1):   # Bretter ringsum: jedes mit eigenem Ton und eigener Maserung, leicht verzogen
+            for i in range(n):
+                y = (i + 0.5) * bh; dv = g.uniform(-0.004, 0.004, 2); b_ = bh - 0.009 - g.uniform(0, 0.006); f_ = je(voll=0.007, pc=0.0)
+                if voll_: H_ = H_ + quader(w - 0.04, b_, 0.022, 'eiche', f_, 0, ton_(), tl=0.12, skal=o, lf=True).t(0, y + dv[0], s * (z0 - 0.020)) + quader(0.022, b_, d - 0.05, 'eiche', f_, 2, ton_(), tl=0.12, skal=o, lf=True).t(s * (x0 - 0.020), y + dv[1], 0)
+                else: H_ = H_ + block(w - 0.04, b_, 0.022, seed + i, ton_(), 0, 0, 'eiche', ohne='-x +x ' + ('-z' if s > 0 and not offen else '+z' if s < 0 and not offen else '-y'), bahn=0.12).t(0, y + dv[0], s * (z0 - 0.020)) + block(0.022, b_, d - 0.05, seed + 9 + i, ton_(), 0, 0, 'eiche', ohne='-z +z ' + ('-x' if s > 0 and not offen else '+x' if s < 0 and not offen else '-y'), bahn=0.12).t(s * (x0 - 0.020), y + dv[1], 0)
+        if not offen:
+            for i in range(n): z = (i + 0.5) / n * d - z0; H_ = H_ + (quader(w - 0.01, 0.024, d / n - 0.010, 'eiche', 0.007, 0, ton_(), tl=0.12, skal=o, lf=True) if voll_ else block(w - 0.01, 0.024, d / n - 0.010, seed + 20 + i, ton_(), 0, 0, 'eiche', ohne='-y', bahn=0.12)).t(0, h - 0.012 + g.uniform(-0.002, 0.002), z)
+    elif offen: H_ = H_ + block(w - 0.03, h - 0.09, d - 0.03, seed, ton_(), 0.0, 0, 'eiche', ohne='-y', bahn=0.30).t(0, h / 2 - 0.045, 0) + sum((block(w - 0.03, 0.10, 0.03, seed + 1, ton_(), 0, 0, 'eiche', ohne='-x +x -y', bahn=0.12).t(0, h - 0.05, k * (z0 - 0.03)) + block(0.03, 0.10, d - 0.03, seed + 2, ton_(), 0, 0, 'eiche', ohne='-z +z -y', bahn=0.12).t(k * (x0 - 0.03), h - 0.05, 0) for k in (-1, 1)), M())
+    else: H_ = H_ + block(w - 0.03, h - 0.004, d - 0.03, seed, ton_(), 0.0, 0, 'eiche', ohne='-y', bahn=0.30).t(0, h / 2 - 0.002, 0)
+    def leiste(l, b, t, ax, f=0.008): q = (l, b, t) if ax == 0 else (b, l, t) if ax == 1 else (t, b, l); return quader(*q, 'eiche', f, ax, ZEDERD if ax == 1 else ton_(), tl=0.14, skal=o, lf=True) if voll_ else kantholz_(q, f if S.art == 'pc' else 0, ZEDERD if ax == 1 else ZEDER[2], seed + ax)
+    for s in (-1, 1):   # Rahmen
+        H_ = H_ + sum((leiste(h - 0.006, 0.075, 0.030, 1).t(x * (x0 - 0.037), h / 2, s * (z0 - 0.004)) for x in (-1, 1)), M()) + sum((leiste(w - 0.15, 0.062, 0.026, 0).t(0, y, s * (z0 - 0.006)) for y in (0.036, h - 0.036)), M())
+        if nah() and S.art != 'q': H_ = H_ + sum((leiste(d - 0.05, 0.062, 0.024, 2).t(s * (x0 - 0.006), y, 0) for y in (0.036, h - 0.036)), M())
+    m = m + abgewetzt(H_)
+    if nah():
+        for s in ((-1, 1) if S.art != 'q' else (1,)): m = m + sum((abgewetzt(balken((-x0 + 0.08, 0.07 if q else h - 0.07, 0), (x0 - 0.08, h - 0.07 if q else 0.07, 0), 0.052, 0.013 + 0.004 * q, ZEDER[3 * q], (0, 0, s), je(voll=0.006, pc=0.0), skal=o)).t(0, 0, s * (z0 - 0.009)) for q in (0, 1)), M())
+    for x in (-0.36, 0.36): m = m + (block(0.050, h + 0.018, d + 0.044, 3, LAPIS, je(voll=0.004, pc=0.004, q=0), 0, st, ohne='-y', g=gl, bahn=0.3 if nah() and S.art != 'q' else 1.0).t(x * w, h / 2 + 0.009, 0) if not offen else sum((block(0.050, h + 0.012, 0.014, 3, LAPIS, je(voll=0.004, pc=0, q=0), 0, st, g=gl, bahn=je(voll=0.3, pc=0.3, q=1.0), ohne='-y').t(x * w, h / 2 + 0.002, s * (z0 + 0.015)) for s in (-1, 1)), M()))
+    if S.art != 'q': m = m + nagel([(x * w, y, s * (z0 + 0.024)) for x in (-0.36, 0.36) for y in (0.05, h * 0.5, h - 0.04) for s in ((-1, 1) if voll_ else (1,))], 0.011)
+    for sx in (-1, 1):   # Messingecken, um die Kante gebogen
+        for sz in (-1, 1): m = m + sum(((block(0.10, 0.10, 0.012, 5, GOLD, 0, 0, 'metall', ohne='-x +x -y +y ' + ('-z' if sz > 0 else '+z'), g=1.0, bahn=0.2) if S.art == 'q' else quader(0.10, 0.10, 0.012, 'metall', je(voll=0.003, pc=0), 0, GOLD, g=1.0)).t(sx * (x0 - 0.046), y, sz * (z0 + 0.014)) for y in (0.055, h - 0.045)), M()) + (sum((quader(0.012, 0.10, 0.10, 'metall', je(voll=0.003, pc=0, q=0), 1, GOLD, g=1.0).t(sx * (x0 + 0.002), y, sz * (z0 - 0.030)) for y in (0.055, h - 0.045)), M()) if S.art != 'q' else M())
+    # Sand: auf den unteren Leisten, in den Kehlen des Rahmens, auf dem Deckel in den Ecken
+    for s in (-1, 1): m = m + eckkeil(w - 0.17, 0.060, 0.024, seed + 30 + s).r(0, 0 if s > 0 else 180, 0).t(0, 0.067, s * (z0 - 0.009))
+    if not offen and S.art != 'q': m = m + sum((eckhaufen(r_, h_, seed + 40 + k).r(0, w_, 0).t(px * (x0 - 0.02), h + 0.004, pz * (z0 - 0.02)) for k, (px, pz, w_, r_, h_) in enumerate(((-1, -1, 0, 0.26, 0.030), (1, -1, -90, 0.20, 0.024), (-1, 1, 90, 0.17, 0.020)))), M())
+    return rein(m)
+def kantholz_(q, f, c, seed=1):
+    """Leiste fürs Spiel: Kasten, im PC-Spiel mit schräg geschnittenen Längskanten."""
+    ax = int(np.argmax(q)); b, t = [q[i] / 2 for i in range(3) if i != ax]; f = min(f, b * 0.6, t * 0.6); R = np.array([(b, t), (b, -t), (-b, -t), (-b, t)]) if not f else np.array([(b - f, t), (b, t - f), (b, f - t), (b - f, -t), (f - b, -t), (-b, f - t), (-b, t - f), (f - b, t)]); P, N, U, F, C, K = [], [], [], [], [], []; l = q[ax] / 2; v = 0.0; o = [i for i in range(3) if i != ax]; r = rng(seed); u0, v0 = r.uniform(0, 9), r.uniform(0, 0.1); n = 0; T = 1 + r.uniform(-0.08, 0.08)
+    for i in range(len(R)):
+        a, e = R[i], R[(i + 1) % len(R)]; L = np.linalg.norm(e - a); no = np.array([(a - e)[1], (e - a)[0]]) / max(L, 1e-9); no = no if no @ (a + e) > 0 else -no; E_ = np.zeros((4, 3)); E_[:, ax] = [-l, l, l, -l]; E_[:, o] = [a, a, e, e]; nn = np.zeros(3); nn[o] = no; f_ = np.array([[0, 1, 2], [0, 2, 3]]); f_ = f_ if np.cross(E_[1] - E_[0], E_[2] - E_[0]) @ nn > 0 else f_[:, ::-1]; kante = f > 0 and i % 2 == 0
+        P.append(E_); N.append(np.tile(nn, (4, 1))); U.append(uv('knochen' if kante else 'eiche', np.array([-l, l, l, -l]), np.array([0, 0, L, L]) * (1.0 if kante else 0.8) + v0 + v, u0)); C.append(np.tile(lin(SCHLIFF) if kante else lin(c) * T, (4, 1))); F.append(f_ + n); n += 4; v += L
+    return M(np.concatenate(P), np.concatenate(N), np.concatenate(U), np.concatenate(C), None, np.concatenate(F))
 
 
-def kiste_pc(w, h, d, seed, c):
-    """Kiste fürs PC-Spiel: Bretter aus dem Atlas, Rahmen, Streben und Bänder als Körper."""
-    m = block(w - 0.05, h - 0.01, d - 0.05, seed, c, 0.0, 0, 'eiche', ohne='-y', bahn=0.16, lf=True).t(0, h / 2, 0); st, gl = lack(LAPIS)
-    for s in (-1, 1):
-        m = m + sum((quader(0.07, h, 0.03, 'eiche', 0, 0, HOLZD).t(x * (w / 2 - 0.035), h / 2, s * (d / 2 - 0.010)) for x in (-1, 1)), M()) + sum((quader(w - 0.12, 0.06, 0.026, 'eiche', 0, 0, HOLZD).t(0, y, s * (d / 2 - 0.012)) for y in (0.035, h - 0.035)), M()) + sum((brett((-w / 2 + 0.08, 0.07 if q else h - 0.07, s * (d / 2 - 0.018)), (w / 2 - 0.08, h - 0.07 if q else 0.07, s * (d / 2 - 0.018)), 0.05, 0.014 + 0.003 * q, HOLZH, (0, 0, s), 0.0) for q in (0, 1)), M())
-        m = m + block(0.050, h + 0.016, d + 0.035, 3, LAPIS, 0.004, 0, st, ohne='-y', g=gl, bahn=0.3).t(s * 0.36 * w, h / 2 + 0.008, 0) + sum((quader(0.10, 0.10, 0.012, 'metall', 0, 0, GOLD, g=1.0).t(s * (w / 2 - 0.045), y, z * (d / 2 + 0.010)) for y in (0.055, h - 0.045) for z in (-1, 1)), M())
-    return m
-
-
-@modell('Kisten', 'Handelskisten', G, 'SG_Kisten', stufen=2, ao=0.3, note='Bretterkisten mit Lapisbändern und Messingecken, offene Kiste mit Papyrusrollen; Tuch weht')
+@modell('Kisten', 'Handelskisten', G, 'SG_Kisten', stufen=2, ao=0.3, note='Kisten aus trockenem Zedernholz mit blanken Kanten, Lapisbändern und Messingecken, Sand in den Ecken; offene Kiste mit Papyrusrollen; Tuch weht')
 def kisten(a):
-    a += kiste(0.94, 0.66, 0.94, 71).r(0, 3, 0).t(-0.98, 0, 0.0) + kiste(0.90, 0.64, 0.92, 72, '#c07c48', offen=S.art in ('voll', 'pc')).r(0, -4, 0).t(1.00, 0, 0.02); a += kiste(0.92, 0.65, 0.92, 73, '#a4683a').t(0.0, 0, -0.03); a += kiste(0.90, 0.63, 0.88, 74, '#bc7844').r(0, -3, 0).t(-0.42, 0.665, -0.02)
-    if S.art in ('voll', 'pc'):
-        a += quader(0.82, 0.02, 0.84, 'eiche', 0, 0, HOLZD).t(1.0, 0.10, 0.02); g = rng(75)
-        for i in range(je(voll=15, pc=8)): p = A(1.0 + g.uniform(-0.28, 0.28), 0.24 + 0.09 * (i % 4), 0.02 + g.uniform(-0.26, 0.26)); w = g.uniform(0, 180); l = g.uniform(0.40, 0.62); q = rohr([(-l / 2, 0, 0), (l / 2, 0, 0)], 0.045, seg(14, 6), 'papier', '#f6e2b0') + sum((dreh([(0.046, -0.02), (0.052, 0), (0.046, 0.02)], seg(14, 6), 'samt', [KARNEOL, LAPIS, TUER][i % 3], laengs=False).r(0, 0, 90).t(x, 0, 0) for x in (-0.03, 0.03)), M()); a += q.r(0, w, g.uniform(-22, 32)).t(*p)
-        a += krug(0.42, 0, TUERKIS).r(-14, 0, 12).t(1.25, 0.30, -0.18); a += seil([(-1.30, 0.67, 0.46), (-1.32, 0.40, 0.55), (-1.22, 0.10, 0.56), (-1.05, 0.012, 0.58), (-0.85, 0.015, 0.60)], 0.014); a += sack(0.42, 76).t(0.42, 0.66, -0.12)
+    a += kiste(0.94, 0.66, 0.94, 71, 0).r(0, 3, 0).t(-0.98, 0, 0.0) + kiste(0.90, 0.64, 0.92, 72, 1, offen=nah()).r(0, -4, 0).t(1.00, 0, 0.02); a += kiste(0.92, 0.65, 0.92, 73, 2).t(0.0, 0, -0.03); a += kiste(0.90, 0.63, 0.88, 74, 3).r(0, -3, 0).t(-0.42, 0.665, -0.02)
+    if nah():
+        a += sandflaeche(lambda u, v: np.stack([(u - 0.5) * 0.80, je(voll=0.13, pc=0.13, q=0.56) + 0.05 * np.sin(5 * u + 1) * np.sin(4 * v) + 0.07 * np.abs(2 * u - 1) ** 3 + 0.05 * np.abs(2 * v - 1) ** 3, (v - 0.5) * 0.82], -1), je(voll=20, pc=5, q=2), je(voll=20, pc=5, q=2), 70, '#f0d2a0').r(0, -4, 0).t(1.0, 0, 0.02); g = rng(75)
+        for i in range(je(voll=15, pc=5, q=4)): p = A(1.0 + g.uniform(-0.26, 0.26), je(voll=0.24, pc=0.24, q=0.50) + 0.09 * (i % 4) * je(voll=1, pc=1, q=0.4), 0.02 + g.uniform(-0.24, 0.24)); w = g.uniform(0, 180); l = g.uniform(0.40, 0.60); q = rohr([(-l / 2, 0, 0), (l / 2, 0, 0)], je(voll=0.045, pc=0.045, q=0.055), seg(14, 6, 5), 'papier', '#f6e2b0') + (sum((dreh([(0.046, -0.02), (0.052, 0), (0.046, 0.02)], seg(14, 6), 'samt', [KARNEOL, LAPIS, TUER][i % 3], laengs=False).r(0, 0, 90).t(x, 0, 0) for x in (-0.03, 0.03)), M()) if S.art != 'q' else M()); a += q.r(0, w, g.uniform(-22, 32) * je(voll=1, pc=1, q=0.5)).t(*p)
+        a += krug(0.42, 0, TUERKIS).r(-14, 0, 12).t(1.25, je(voll=0.30, pc=0.30, q=0.48), -0.18); a += sack(0.42, 76).t(0.42, 0.66, -0.12)
+        if S.art != 'q': a += seil([(-1.30, 0.67, 0.46), (-1.32, 0.40, 0.55), (-1.22, 0.10, 0.56), (-1.05, 0.012, 0.58), (-0.85, 0.015, 0.60)], 0.014)
+        a += sum((eckkeil(l, 0.10, t, 80 + k).r(0, w, 0).t(x, -0.004, z) for k, (l, t, w, x, z) in enumerate(((1.30, 0.12, 2, -0.72, 0.46), (0.86, 0.13, -4, 0.98, 0.475), (0.80, 0.12, 90, 1.44, 0.03), (2.60, 0.13, 180, 0.0, -0.475), (0.80, 0.11, -90, -1.45, 0.0)))), M())
     x0 = -0.42; T = bahn(lambda u, v: np.stack([x0 + (u - 0.5) * 0.52, 1.318 + 0.004 * np.sin(u * 9), -0.42 + 0.86 * v], -1), je(voll=8, pc=2, q=1), je(voll=8, pc=2, q=1), LAPIS, (0, 1, 0), False); a += T if nah() else M(); a.tuch(fahnennetz(0.52, 0.52, LAPIS, 77).t(x0, 1.316, 0.455), 0.022, 3, (0, 0, 1), 1.316); an_mass(a, (-1.48, -0.02, -0.53), (1.48, 1.33, 0.63))
 
 

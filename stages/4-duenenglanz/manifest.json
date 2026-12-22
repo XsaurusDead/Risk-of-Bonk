@@ -1,0 +1,4442 @@
+{
+ "paket": "Dünenglanz",
+ "fuer": "Runenwächter 2, Ebene 4 (Die versunkene Wüste)",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "ScarabKing",
+   "titel": "Kheret, der Skarabäuskönig",
+   "gruppe": "Endgegner",
+   "beschreibung": "Kheret, Endgegner der Ebene: Skarabäuskönig mit Lapispanzer, Goldkrone und Sonnenscheibe; Scherenhieb, Eingraben, Giftsalve, Sandwirbel, Käferschwarm und Brüllen",
+   "bewegung": "10 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Burrow",
+    "Volley",
+    "Whirl",
+    "Swarm",
+    "Roar",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Move": 1.2,
+    "Attack": 1.3,
+    "Burrow": 3.0,
+    "Volley": 1.5,
+    "Whirl": 1.8,
+    "Swarm": 2.0,
+    "Roar": 2.2,
+    "Hit": 0.5,
+    "Death": 2.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 127684,
+    "pc": 23498,
+    "quest": 7800
+   },
+   "datei": "Modelle/Kreaturen/ScarabKing.glb",
+   "kb": 9597,
+   "min": [
+    -2.7214,
+    0.0089,
+    -2.2936
+   ],
+   "max": [
+    2.7204,
+    6.331,
+    5.8848
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "TombGuardian",
+   "titel": "Grabwächter",
+   "gruppe": "Gegner",
+   "beschreibung": "Grabwächter mit Schakalmaske und Chepesch: Hieb, Rundschlag und Schildblock",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Sweep",
+    "Block",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 1.0,
+    "Attack": 1.0,
+    "Sweep": 1.1,
+    "Block": 1.0,
+    "Hit": 0.4,
+    "Death": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 138643,
+    "pc": 15405,
+    "quest": 4300
+   },
+   "datei": "Modelle/Kreaturen/TombGuardian.glb",
+   "kb": 6741,
+   "min": [
+    -0.5686,
+    -0.0011,
+    -0.3308
+   ],
+   "max": [
+    0.652,
+    2.4724,
+    1.1263
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "SandGolem",
+   "titel": "Sandgolem",
+   "gruppe": "Mini-Boss",
+   "beschreibung": "Mini-Boss aus Sandsteinblöcken, Zeichen und rieselndem Sand: Faust, Stampfen, Brüllen; bewacht das dritte Relikt",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Stomp",
+    "Roar",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.4,
+    "Move": 1.5,
+    "Attack": 1.4,
+    "Stomp": 1.5,
+    "Roar": 2.2,
+    "Hit": 0.5,
+    "Death": 2.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 77666,
+    "pc": 19420,
+    "quest": 5799
+   },
+   "datei": "Modelle/Kreaturen/SandGolem.glb",
+   "kb": 7136,
+   "min": [
+    -1.4356,
+    -0.023,
+    -0.7146
+   ],
+   "max": [
+    1.4353,
+    3.8895,
+    0.7859
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "TombWraith",
+   "titel": "Grabgeist",
+   "gruppe": "Gegner",
+   "beschreibung": "Schwebender Grabgeist in zerrissenen Binden mit Goldmaske, schleudert einen Fluch",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Claw",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Move": 1.2,
+    "Attack": 1.2,
+    "Claw": 1.0,
+    "Hit": 0.4,
+    "Death": 1.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 116442,
+    "pc": 12938,
+    "quest": 4000
+   },
+   "datei": "Modelle/Kreaturen/TombWraith.glb",
+   "kb": 6674,
+   "min": [
+    -0.592,
+    0.2078,
+    -0.4067
+   ],
+   "max": [
+    0.5947,
+    2.327,
+    0.3909
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "MummyGuard",
+   "titel": "Mumienwache",
+   "gruppe": "Gegner",
+   "beschreibung": "Mumie, jede Binde einzeln gewickelt, steigt aus dem Sarg",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Rise",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.0,
+    "Move": 1.4,
+    "Attack": 1.1,
+    "Rise": 1.6,
+    "Hit": 0.45,
+    "Death": 1.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 112431,
+    "pc": 12493,
+    "quest": 3599
+   },
+   "datei": "Modelle/Kreaturen/MummyGuard.glb",
+   "kb": 6116,
+   "min": [
+    -0.5165,
+    0.0024,
+    -0.2682
+   ],
+   "max": [
+    0.5125,
+    1.9791,
+    0.2258
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "SandCobra",
+   "titel": "Wüstenkobra",
+   "gruppe": "Gegner",
+   "beschreibung": "Kobra mit gespreizter Haube, spuckt Gift im Bogen und beißt",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Bite",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.0,
+    "Move": 1.0,
+    "Attack": 1.1,
+    "Bite": 0.8,
+    "Hit": 0.4,
+    "Death": 1.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 111610,
+    "pc": 12403,
+    "quest": 3600
+   },
+   "datei": "Modelle/Kreaturen/SandCobra.glb",
+   "kb": 5898,
+   "min": [
+    -0.6239,
+    0.0015,
+    -2.2205
+   ],
+   "max": [
+    0.6368,
+    2.2552,
+    0.7253
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "SandScorpion",
+   "titel": "Sandskorpion",
+   "gruppe": "Gegner",
+   "beschreibung": "Skorpion mit Panzerplatten, sticht, kneift und bricht aus dem Sand",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Pinch",
+    "Emerge",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.4,
+    "Move": 0.7,
+    "Attack": 1.0,
+    "Pinch": 0.8,
+    "Emerge": 1.2,
+    "Hit": 0.4,
+    "Death": 1.3
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 120828,
+    "pc": 13429,
+    "quest": 3799
+   },
+   "datei": "Modelle/Kreaturen/SandScorpion.glb",
+   "kb": 6357,
+   "min": [
+    -0.9957,
+    0.0136,
+    -1.1128
+   ],
+   "max": [
+    0.9965,
+    1.7873,
+    1.571
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "DesertJackal",
+   "titel": "Wüstenschakal",
+   "gruppe": "Gegner",
+   "beschreibung": "Schakal, jagt im Rudel, heult und galoppiert",
+   "bewegung": "9 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Walk",
+    "Gallop",
+    "Attack",
+    "Howl",
+    "Eating",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.62,
+    "Walk": 1.0,
+    "Gallop": 0.5,
+    "Attack": 0.9,
+    "Howl": 2.0,
+    "Eating": 3.0,
+    "Hit": 0.4,
+    "Death": 1.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 102050,
+    "pc": 11339,
+    "quest": 3399
+   },
+   "datei": "Modelle/Kreaturen/DesertJackal.glb",
+   "kb": 4629,
+   "min": [
+    -0.2217,
+    0.001,
+    -1.2179
+   ],
+   "max": [
+    0.2248,
+    1.4696,
+    1.192
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "SwarmScarab",
+   "titel": "Schwarmkäfer",
+   "gruppe": "Gegner",
+   "beschreibung": "Kleiner Skarabäus aus dem Schwarm des Königs",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Death",
+    "Hit"
+   ],
+   "dauer": {
+    "Idle": 1.6,
+    "Move": 0.4,
+    "Attack": 0.6,
+    "Death": 0.8,
+    "Hit": 0.3
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 68936,
+    "pc": 7662,
+    "quest": 1899
+   },
+   "datei": "Modelle/Kreaturen/SwarmScarab.glb",
+   "kb": 3622,
+   "min": [
+    -0.3218,
+    0.0011,
+    -0.2822
+   ],
+   "max": [
+    0.3218,
+    0.381,
+    0.4279
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Fennec",
+   "titel": "Fennek",
+   "gruppe": "Tiere",
+   "beschreibung": "Wüstenfuchs mit großen Ohren, streift um die Oase",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Walk",
+    "Gallop",
+    "Attack",
+    "Eating",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.62,
+    "Walk": 1.0,
+    "Gallop": 0.5,
+    "Attack": 0.9,
+    "Eating": 3.0,
+    "Hit": 0.4,
+    "Death": 1.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 16380,
+    "pc": 4095,
+    "quest": 1300
+   },
+   "datei": "Modelle/Kreaturen/Fennec.glb",
+   "kb": 2242,
+   "min": [
+    -0.1381,
+    0.0004,
+    -0.5528
+   ],
+   "max": [
+    0.1375,
+    0.7233,
+    0.4334
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sarkophag",
+   "titel": "Steinsarkophag",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Sarkophag",
+   "beschreibung": "Eingemeißelte Zeichen, Goldbänder und Flügelsonne auf dem Deckel; im Spalt pulsiert ein Fluch",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 57689,
+    "pc": 9059,
+    "quest": 746
+   },
+   "datei": "Modelle/DG_Sarkophag.glb",
+   "kb": 2542,
+   "min": [
+    -1.447,
+    0.003,
+    -0.777
+   ],
+   "max": [
+    1.446,
+    1.288,
+    0.777
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Goldsarg",
+   "titel": "Goldener Sarg",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Goldsarg",
+   "beschreibung": "Pharao mit Krummstab und Geißel, Federkleid aus Email; die Augen glimmen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 66170,
+    "pc": 4887,
+    "quest": 4887
+   },
+   "datei": "Modelle/DG_Goldsarg.glb",
+   "kb": 2616,
+   "min": [
+    -0.455,
+    0.004,
+    -0.324
+   ],
+   "max": [
+    0.455,
+    2.357,
+    0.403
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_SarkophagOffen",
+   "titel": "Offener Sarkophag",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_SarkophagOffen",
+   "beschreibung": "Mumie mit Goldmaske im offenen Kasten, daneben lehnt der Innensarg; Grabstaub steigt auf",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 120177,
+    "pc": 11414,
+    "quest": 1699
+   },
+   "datei": "Modelle/DG_SarkophagOffen.glb",
+   "kb": 4449,
+   "min": [
+    -1.366,
+    -0.024,
+    -0.762
+   ],
+   "max": [
+    2.433,
+    2.705,
+    0.829
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Mumie",
+   "titel": "Mumie auf der Bahre",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Mumie",
+   "beschreibung": "Löwenbahre aus Gold, jede Binde einzeln gewickelt; das Bahrtuch weht",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 75361,
+    "pc": 6583,
+    "quest": 1678
+   },
+   "datei": "Modelle/DG_Mumie.glb",
+   "kb": 2047,
+   "min": [
+    -1.424,
+    -0.002,
+    -0.553
+   ],
+   "max": [
+    1.425,
+    1.262,
+    0.553
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Kanopen",
+   "titel": "Kanopenkrüge",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Kanopen",
+   "beschreibung": "Vier Krüge der Horussöhne auf einem Goldschlitten; Seelenlichter steigen auf",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 52805,
+    "pc": 4166,
+    "quest": 4166
+   },
+   "datei": "Modelle/DG_Kanopen.glb",
+   "kb": 1604,
+   "min": [
+    -0.64,
+    0.0,
+    -0.18
+   ],
+   "max": [
+    0.64,
+    1.034,
+    0.231
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schrein",
+   "titel": "Goldschrein",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Schrein",
+   "beschreibung": "Vier Lotossäulen, Uräenfries und geflügelte Sonne; innen schwebt das Ankh",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 64934,
+    "pc": 9822,
+    "quest": 2080
+   },
+   "datei": "Modelle/DG_Schrein.glb",
+   "kb": 2235,
+   "min": [
+    -0.703,
+    0.002,
+    -0.647
+   ],
+   "max": [
+    0.705,
+    2.495,
+    0.68
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Totenbuch",
+   "titel": "Totenbuch",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Totenbuch",
+   "beschreibung": "Aufgeschlagenes Buch mit Tuschezeichen und Totengericht; eine Seite blättert um",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 17768,
+    "pc": 4516,
+    "quest": 4516
+   },
+   "datei": "Modelle/DG_Totenbuch.glb",
+   "kb": 718,
+   "min": [
+    -0.445,
+    -0.001,
+    -0.403
+   ],
+   "max": [
+    0.445,
+    1.184,
+    0.453
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schriftrollen",
+   "titel": "Schriftrollen-Regal",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Schriftrollen",
+   "beschreibung": "Zedernregal mit Rollen und Krügen, eine Rolle hängt beschrieben herab und schwingt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 79250,
+    "pc": 9449,
+    "quest": 2296
+   },
+   "datei": "Modelle/DG_Schriftrollen.glb",
+   "kb": 3364,
+   "min": [
+    -0.968,
+    0.0,
+    -0.273
+   ],
+   "max": [
+    0.968,
+    1.97,
+    0.324
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Opfertisch",
+   "titel": "Opfertisch",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Opfertisch",
+   "beschreibung": "Brote, Früchte, Lotos und Weinkrug; Weihrauch steigt aus der Schale",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 38912,
+    "pc": 4407,
+    "quest": 1668
+   },
+   "datei": "Modelle/DG_Opfertisch.glb",
+   "kb": 1229,
+   "min": [
+    -0.8,
+    0.0,
+    -0.426
+   ],
+   "max": [
+    0.8,
+    1.481,
+    0.425
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Weihrauch",
+   "titel": "Räucherständer",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Weihrauch",
+   "beschreibung": "Krug auf dem Ständer, glimmende Stäbchen, kräuselnder Rauch",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 11382,
+    "pc": 2751,
+    "quest": 750
+   },
+   "datei": "Modelle/DG_Weihrauch.glb",
+   "kb": 456,
+   "min": [
+    -0.25,
+    -0.002,
+    -0.211
+   ],
+   "max": [
+    0.25,
+    1.871,
+    0.208
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sonnenbarke",
+   "titel": "Sonnenbarke",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Sonnenbarke",
+   "beschreibung": "Prozessionsbarke mit Schrein, Rudern und Sonnenscheibe; sie wiegt sich auf zwei Ständern",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 95396,
+    "pc": 13992,
+    "quest": 3028
+   },
+   "datei": "Modelle/DG_Sonnenbarke.glb",
+   "kb": 4123,
+   "min": [
+    -2.763,
+    -0.002,
+    -0.612
+   ],
+   "max": [
+    2.767,
+    3.109,
+    0.612
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Uschebti",
+   "titel": "Uschebti-Kasten",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Uschebti",
+   "beschreibung": "Sechs Dienerfiguren aus Fayence auf bemaltem Kasten; sie wippen und drehen sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 60063,
+    "pc": 5306,
+    "quest": 1720
+   },
+   "datei": "Modelle/DG_Uschebti.glb",
+   "kb": 1775,
+   "min": [
+    -0.455,
+    0.0,
+    -0.27
+   ],
+   "max": [
+    0.455,
+    0.602,
+    0.27
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Seelenwaage",
+   "titel": "Seelenwaage",
+   "gruppe": "Grabkammer",
+   "ersetzt": "SG_Seelenwaage",
+   "beschreibung": "Herz gegen Feder, Anubiskopf auf dem Mast; der Balken schwingt mit Schalen an Ketten",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 34202,
+    "pc": 3121,
+    "quest": 1000
+   },
+   "datei": "Modelle/DG_Seelenwaage.glb",
+   "kb": 1049,
+   "min": [
+    -1.128,
+    -0.002,
+    -0.323
+   ],
+   "max": [
+    1.128,
+    2.359,
+    0.323
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_PalmeGross",
+   "titel": "Dattelpalme",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_PalmeGross",
+   "beschreibung": "Gefiederte Wedel wiegen sich, trockene Wedel hängen, Fruchtstände mit Datteln",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 56664,
+    "pc": 3672,
+    "quest": 590
+   },
+   "datei": "Modelle/DG_PalmeGross.glb",
+   "kb": 1684,
+   "min": [
+    -1.2,
+    -0.058,
+    -2.84
+   ],
+   "max": [
+    3.99,
+    8.64,
+    2.48
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_PalmeKlein",
+   "titel": "Junge Palme",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_PalmeKlein",
+   "beschreibung": "Kurzer, gebogener Stamm, volle Krone, wiegt sich",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 49452,
+    "pc": 2872,
+    "quest": 460
+   },
+   "datei": "Modelle/DG_PalmeKlein.glb",
+   "kb": 1490,
+   "min": [
+    -1.2,
+    -0.07,
+    -2.84
+   ],
+   "max": [
+    3.99,
+    5.08,
+    2.48
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Palmengruppe",
+   "titel": "Palmenhain",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Palmengruppe",
+   "beschreibung": "Drei Palmen mit Agaven und Gras am Fuß, Wedel wiegen sich",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 170080,
+    "pc": 5960,
+    "quest": 1268
+   },
+   "datei": "Modelle/DG_Palmengruppe.glb",
+   "kb": 6309,
+   "min": [
+    -2.5,
+    -0.08,
+    -3.57
+   ],
+   "max": [
+    4.99,
+    7.47,
+    4.18
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Wuestenbusch",
+   "titel": "Wüstenagave",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Wuestenbusch",
+   "beschreibung": "Gezähnte Blattrosette mit roten Blütenglocken, wiegt sich",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 70,
+   "dreiecke": {
+    "einzeln": 14490,
+    "pc": 708,
+    "quest": 168
+   },
+   "datei": "Modelle/DG_Wuestenbusch.glb",
+   "kb": 835,
+   "min": [
+    -0.502,
+    -0.054,
+    -0.52
+   ],
+   "max": [
+    0.55,
+    0.907,
+    0.52
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Papyrus",
+   "titel": "Papyrusstaude",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Papyrus",
+   "beschreibung": "Dreikantige Halme mit fein gestrahlten Dolden, schwankt",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 12472,
+    "pc": 540,
+    "quest": 226
+   },
+   "datei": "Modelle/DG_Papyrus.glb",
+   "kb": 521,
+   "min": [
+    -0.425,
+    -0.002,
+    -0.45
+   ],
+   "max": [
+    0.46,
+    2.237,
+    0.45
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Lotus",
+   "titel": "Lotusblüten",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Lotus",
+   "beschreibung": "Schwimmblätter mit drei Blüten, die sich öffnen und schließen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 9060,
+    "pc": 560,
+    "quest": 228
+   },
+   "datei": "Modelle/DG_Lotus.glb",
+   "kb": 458,
+   "min": [
+    -0.847,
+    0.009,
+    -0.791
+   ],
+   "max": [
+    0.847,
+    0.545,
+    0.791
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Oase",
+   "titel": "Quellbecken",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Oase",
+   "beschreibung": "Steinkranz mit Schilf, Seerosen treiben; Wasser als eigenes Teil „DG_Oase_Wasser“",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 64994,
+    "pc": 3656,
+    "quest": 684
+   },
+   "datei": "Modelle/DG_Oase.glb",
+   "kb": 2153,
+   "min": [
+    -3.512,
+    -0.133,
+    -2.845
+   ],
+   "max": [
+    3.476,
+    0.792,
+    2.865
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Oasenufer",
+   "titel": "Seeufer der Oase",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SZ_Oasensee",
+   "beschreibung": "Uferring mit Steinen, Schilf und Papyrus; Wasser, Seerosen und Lotus kommen aus wasser.js",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 151526,
+    "pc": 9164,
+    "quest": 1908
+   },
+   "datei": "Modelle/DG_Oasenufer.glb",
+   "kb": 5421,
+   "min": [
+    -10.249,
+    -0.55,
+    -10.36
+   ],
+   "max": [
+    10.273,
+    1.883,
+    10.372
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Wuestenrose",
+   "titel": "Wüstenrose",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SZ_Wuestenrose",
+   "beschreibung": "Rosette aus linsenförmigen Sandkristallen auf Felsgrund",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 15,
+   "dreiecke": {
+    "einzeln": 13494,
+    "pc": 696,
+    "quest": 208
+   },
+   "datei": "Modelle/DG_Wuestenrose.glb",
+   "kb": 391,
+   "min": [
+    -0.783,
+    -0.18,
+    -0.725
+   ],
+   "max": [
+    0.699,
+    0.813,
+    0.692
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Wurzelhang",
+   "titel": "Hängende Wurzeln",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SZ_Wurzelhang",
+   "beschreibung": "Verdrehte Wurzelstränge von der Decke, schwingen langsam",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 18,
+   "dreiecke": {
+    "einzeln": 20094,
+    "pc": 2086,
+    "quest": 398
+   },
+   "datei": "Modelle/DG_Wurzelhang.glb",
+   "kb": 537,
+   "min": [
+    -1.77,
+    -5.73,
+    -1.74
+   ],
+   "max": [
+    1.77,
+    0.245,
+    1.74
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Glutpilze",
+   "titel": "Glutpilze",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Glutpilze",
+   "beschreibung": "Glimmende Hüte mit Lamellen atmen, Sporen steigen auf",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 18,
+   "dreiecke": {
+    "einzeln": 24176,
+    "pc": 2220,
+    "quest": 559
+   },
+   "datei": "Modelle/DG_Glutpilze.glb",
+   "kb": 571,
+   "min": [
+    -0.543,
+    -0.031,
+    -0.469
+   ],
+   "max": [
+    0.385,
+    0.855,
+    0.478
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Duene",
+   "titel": "Sanddüne",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Duene",
+   "beschreibung": "Geschwungener Kamm, Windrippeln, feiner Sand weht vom Grat",
+   "bewegung": "Funken steigen, Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 42120,
+    "pc": 2258,
+    "quest": 424
+   },
+   "datei": "Modelle/DG_Duene.glb",
+   "kb": 1048,
+   "min": [
+    -5.3,
+    -0.07,
+    -2.81
+   ],
+   "max": [
+    5.3,
+    2.259,
+    2.81
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sandhaufen",
+   "titel": "Rieselhaufen",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Sandhaufen",
+   "beschreibung": "Kegel mit Rutschungen, halb verschütteter Krug und Münzen; Sand rieselt nach",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 16378,
+    "pc": 1348,
+    "quest": 577
+   },
+   "datei": "Modelle/DG_Sandhaufen.glb",
+   "kb": 641,
+   "min": [
+    -1.3,
+    -0.039,
+    -1.19
+   ],
+   "max": [
+    1.3,
+    2.514,
+    1.19
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sandfall",
+   "titel": "Sandfall",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Sandfall",
+   "beschreibung": "Sand rinnt aus einem Felsspalt: durchscheinende Schleier aus feinen Strähnen drehen sich, Körner fallen, Staub stiebt auf",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 90640,
+    "pc": 5991,
+    "quest": 1418
+   },
+   "datei": "Modelle/DG_Sandfall.glb",
+   "kb": 2834,
+   "min": [
+    -2.243,
+    -0.03,
+    -2.125
+   ],
+   "max": [
+    2.275,
+    13.02,
+    2.259
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Treibsand",
+   "titel": "Treibsand",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Treibsand",
+   "beschreibung": "Spiralrippen drehen sich nach innen; Schädel, Krug und Speer versinken",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 37422,
+    "pc": 2188,
+    "quest": 658
+   },
+   "datei": "Modelle/DG_Treibsand.glb",
+   "kb": 1098,
+   "min": [
+    -2.648,
+    -0.165,
+    -2.573
+   ],
+   "max": [
+    2.578,
+    0.262,
+    2.632
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sandwirbel",
+   "titel": "Sandteufel",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SG_Sandwirbel",
+   "beschreibung": "Trichter aus durchscheinenden, ausgefransten Sandschleiern, innen gegenläufig, Kiesel und Körner kreisen, Staub steigt auf",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 69480,
+    "pc": 4924,
+    "quest": 970
+   },
+   "datei": "Modelle/DG_Sandwirbel.glb",
+   "kb": 2099,
+   "min": [
+    -1.266,
+    -0.03,
+    -1.238
+   ],
+   "max": [
+    1.221,
+    3.698,
+    1.091
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_FelsGross",
+   "titel": "Großer Schichtfels",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_FelsGross",
+   "beschreibung": "Harte und weiche Lagen, Klüfte, Sand auf den Absätzen; Bernstein glimmt",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 26,
+   "dreiecke": {
+    "einzeln": 43610,
+    "pc": 3918,
+    "quest": 444
+   },
+   "datei": "Modelle/DG_FelsGross.glb",
+   "kb": 1181,
+   "min": [
+    -2.28,
+    -0.13,
+    -2.29
+   ],
+   "max": [
+    2.45,
+    2.6,
+    2.2
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_FelsKlein",
+   "titel": "Kleiner Schichtfels",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_FelsKlein",
+   "beschreibung": "Ein Skarabäus zieht oben auf dem Stein seine Kreise",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 36,
+   "dreiecke": {
+    "einzeln": 16974,
+    "pc": 1726,
+    "quest": 441
+   },
+   "datei": "Modelle/DG_FelsKlein.glb",
+   "kb": 467,
+   "min": [
+    -0.965,
+    -0.075,
+    -0.94
+   ],
+   "max": [
+    0.91,
+    0.939,
+    0.93
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Kiesel",
+   "titel": "Kieselgruppe",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "Pebble_Round_2",
+   "beschreibung": "Drei flache Kiesel mit Adern und etwas Splitt",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 14568,
+    "pc": 878,
+    "quest": 96
+   },
+   "datei": "Modelle/DG_Kiesel.glb",
+   "kb": 325,
+   "min": [
+    -0.312,
+    -0.075,
+    -0.361
+   ],
+   "max": [
+    0.439,
+    0.265,
+    0.42
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Geroell",
+   "titel": "Geröllhaufen",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Geroell",
+   "beschreibung": "Lose Brocken; der oberste wackelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 27384,
+    "pc": 1706,
+    "quest": 464
+   },
+   "datei": "Modelle/DG_Geroell.glb",
+   "kb": 776,
+   "min": [
+    -1.493,
+    -0.2,
+    -1.607
+   ],
+   "max": [
+    1.72,
+    0.96,
+    1.467
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Felsnadel",
+   "titel": "Felsnadel",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Felsnadel",
+   "beschreibung": "Schlanke Nadeln mit Deckstein, Sand weht um die Spitze",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 61904,
+    "pc": 3211,
+    "quest": 1015
+   },
+   "datei": "Modelle/DG_Felsnadel.glb",
+   "kb": 1724,
+   "min": [
+    -1.29,
+    -0.33,
+    -1.28
+   ],
+   "max": [
+    1.024,
+    5.78,
+    1.23
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Felsbogen",
+   "titel": "Naturbogen",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Felsbogen",
+   "beschreibung": "Verwitterter Bogen mit Schichten und Zäpfchen, es tropft",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 67414,
+    "pc": 5194,
+    "quest": 753
+   },
+   "datei": "Modelle/DG_Felsbogen.glb",
+   "kb": 1874,
+   "min": [
+    -5.64,
+    -0.168,
+    -1.52
+   ],
+   "max": [
+    5.63,
+    5.64,
+    1.64
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Felssaeule",
+   "titel": "Große Felssäule",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Felssaeule",
+   "beschreibung": "32 Meter bis zur Decke, unten Felsstufen, oben Zapfen; Sand rieselt, Bernstein glimmt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 139918,
+    "pc": 5927,
+    "quest": 1489
+   },
+   "datei": "Modelle/DG_Felssaeule.glb",
+   "kb": 4654,
+   "min": [
+    -7.59,
+    -0.45,
+    -7.75
+   ],
+   "max": [
+    7.75,
+    32.2,
+    7.82
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Tropfstein",
+   "titel": "Hängende Zapfen",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Tropfstein",
+   "beschreibung": "Gerippte Zapfen mit Sinterfahnen, Tropfen fallen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 46,
+   "dreiecke": {
+    "einzeln": 54915,
+    "pc": 2146,
+    "quest": 496
+   },
+   "datei": "Modelle/DG_Tropfstein.glb",
+   "kb": 1454,
+   "min": [
+    -1.48,
+    -4.18,
+    -1.44
+   ],
+   "max": [
+    1.18,
+    0.32,
+    1.48
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Stalagmit",
+   "titel": "Stehende Zapfen",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Stalagmit",
+   "beschreibung": "Tropfsteine auf Sinterstufen mit pulsierendem Bernstein",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 14,
+   "dreiecke": {
+    "einzeln": 40515,
+    "pc": 2129,
+    "quest": 466
+   },
+   "datei": "Modelle/DG_Stalagmit.glb",
+   "kb": 1094,
+   "min": [
+    -1.08,
+    -0.25,
+    -1.16
+   ],
+   "max": [
+    0.92,
+    3.04,
+    1.16
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Bernstein",
+   "titel": "Bernsteinhort",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Bernstein",
+   "beschreibung": "Leuchtende Kristallsäulen auf Fels, der Kern pulsiert, Funken steigen auf",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 7168,
+    "pc": 1110,
+    "quest": 304
+   },
+   "datei": "Modelle/DG_Bernstein.glb",
+   "kb": 287,
+   "min": [
+    -0.82,
+    -0.21,
+    -0.81
+   ],
+   "max": [
+    0.736,
+    1.88,
+    0.79
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Deckenzapfen",
+   "titel": "Große Deckenzapfen",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SZ_Deckenzapfen",
+   "beschreibung": "Bis sieben Meter lange Zapfen, Tropfen fallen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 67,
+   "dreiecke": {
+    "einzeln": 62023,
+    "pc": 2050,
+    "quest": 513
+   },
+   "datei": "Modelle/DG_Deckenzapfen.glb",
+   "kb": 1618,
+   "min": [
+    -1.981,
+    -7.01,
+    -1.89
+   ],
+   "max": [
+    1.981,
+    0.111,
+    1.89
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Glutader",
+   "titel": "Glutader",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SZ_Glutader",
+   "beschreibung": "Aufgerissene Felskruste, darin fließt glühender Bernstein; Verzweigungen pulsieren",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 22302,
+    "pc": 2262,
+    "quest": 326
+   },
+   "datei": "Modelle/DG_Glutader.glb",
+   "kb": 646,
+   "min": [
+    -15.471,
+    -0.8,
+    -3.803
+   ],
+   "max": [
+    13.421,
+    0.56,
+    3.119
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sternenhimmel",
+   "titel": "Sternenhimmel",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SZ_Sternenhimmel",
+   "beschreibung": "Goldene Sterne und Sternbilder an der Höhlendecke, funkeln gruppenweise",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 2362,
+    "pc": 1672,
+    "quest": 394
+   },
+   "datei": "Modelle/DG_Sternenhimmel.glb",
+   "kb": 148,
+   "min": [
+    -11.063,
+    -0.051,
+    -11.168
+   ],
+   "max": [
+    11.25,
+    0.88,
+    10.868
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Lichtschacht",
+   "titel": "Lichtschacht",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Lichtschacht",
+   "beschreibung": "Sonnenstrahlen durch ein Loch in der Decke, Staub glitzert im Licht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 9302,
+    "pc": 1542,
+    "quest": 232
+   },
+   "datei": "Modelle/DG_Lichtschacht.glb",
+   "kb": 305,
+   "min": [
+    -1.71,
+    0.0,
+    -1.71
+   ],
+   "max": [
+    1.71,
+    14.25,
+    1.71
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Steinbloecke",
+   "titel": "Gestapelte Quader",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Steinbloecke",
+   "beschreibung": "Behauene Blöcke mit eingelassenen Zeichen, Seil und Steinmetzkeil; ein Skarabäus krabbelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 17140,
+    "pc": 3079,
+    "quest": 1048
+   },
+   "datei": "Modelle/DG_Steinbloecke.glb",
+   "kb": 565,
+   "min": [
+    -1.96,
+    -0.03,
+    -0.84
+   ],
+   "max": [
+    1.96,
+    3.16,
+    1.05
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Hoehlenwand",
+   "titel": "Höhlenwand",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Hoehlenwand",
+   "beschreibung": "Felspfeiler mit Absätzen; Bernsteinadern pulsieren in den Klüften",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 124434,
+    "pc": 5951,
+    "quest": 1332
+   },
+   "datei": "Modelle/DG_Hoehlenwand.glb",
+   "kb": 4144,
+   "min": [
+    -5.51,
+    -0.07,
+    -2.01
+   ],
+   "max": [
+    5.76,
+    8.57,
+    2.0
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Tunnel",
+   "titel": "Tunnelportal",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Tunnel",
+   "beschreibung": "Portal mit Inschriften und Flügelsonne im Fels, zwei Feuerschalen flackern",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 100997,
+    "pc": 5900,
+    "quest": 1503
+   },
+   "datei": "Modelle/DG_Tunnel.glb",
+   "kb": 3454,
+   "min": [
+    -4.72,
+    -0.13,
+    -4.37
+   ],
+   "max": [
+    4.61,
+    5.35,
+    1.55
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Knochen",
+   "titel": "Knochenreste",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Knochen",
+   "beschreibung": "Gazellenschädel mit Hörnern, Rippen und Türkise; ein Skarabäus kreist",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 26,
+   "dreiecke": {
+    "einzeln": 31337,
+    "pc": 2611,
+    "quest": 698
+   },
+   "datei": "Modelle/DG_Knochen.glb",
+   "kb": 872,
+   "min": [
+    -0.78,
+    -0.03,
+    -0.93
+   ],
+   "max": [
+    0.9,
+    0.56,
+    0.75
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Riesengerippe",
+   "titel": "Riesengerippe",
+   "gruppe": "Felsen und Höhle",
+   "ersetzt": "SG_Riesengerippe",
+   "beschreibung": "Skelett eines Sandwurms: Schädel mit Horn, Wirbel mit Dornen, Rippen im Sand; Sand rieselt, in den Augen glimmt es",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 98258,
+    "pc": 6014,
+    "quest": 1515
+   },
+   "datei": "Modelle/DG_Riesengerippe.glb",
+   "kb": 4954,
+   "min": [
+    -10.66,
+    -0.183,
+    -5.36
+   ],
+   "max": [
+    10.33,
+    3.81,
+    5.36
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Zelt",
+   "titel": "Karawanenzelt",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Zelt",
+   "beschreibung": "Gestreiftes Dach mit Volants, Banner mit Ankh, innen Teppich, Kissen und Lampe; Stoff weht",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 91556,
+    "pc": 6003,
+    "quest": 1393
+   },
+   "datei": "Modelle/DG_Zelt.glb",
+   "kb": 3114,
+   "min": [
+    -2.44,
+    -0.3,
+    -2.189
+   ],
+   "max": [
+    2.44,
+    2.62,
+    2.16
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Lagerfeuer",
+   "titel": "Lagerfeuer",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Lagerfeuer",
+   "beschreibung": "Steinkranz, verkohlte Scheite, Glut; Flammen, Rauch und Funken",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 37944,
+    "pc": 3432,
+    "quest": 925
+   },
+   "datei": "Modelle/DG_Lagerfeuer.glb",
+   "kb": 962,
+   "min": [
+    -0.94,
+    -0.078,
+    -0.97
+   ],
+   "max": [
+    0.96,
+    1.246,
+    0.95
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Amphoren",
+   "titel": "Amphoren",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Amphoren",
+   "beschreibung": "Bemalte Krüge mit Goldhenkeln, einer liegt zerbrochen; einer kippelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 40956,
+    "pc": 2798,
+    "quest": 1082
+   },
+   "datei": "Modelle/DG_Amphoren.glb",
+   "kb": 1948,
+   "min": [
+    -1.04,
+    -0.034,
+    -0.98
+   ],
+   "max": [
+    1.06,
+    1.22,
+    0.87
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Teppich",
+   "titel": "Teppich mit Teegeschirr",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Teppich",
+   "beschreibung": "Geknüpftes Sternmuster, Fransen, Kissen, Goldtablett; aus der Kanne steigt Dampf",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 22168,
+    "pc": 1896,
+    "quest": 550
+   },
+   "datei": "Modelle/DG_Teppich.glb",
+   "kb": 700,
+   "min": [
+    -1.31,
+    -0.004,
+    -0.8
+   ],
+   "max": [
+    1.31,
+    0.565,
+    0.8
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Kisten",
+   "titel": "Handelskisten",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Kisten",
+   "beschreibung": "Kisten aus trockenem Zedernholz mit blanken Kanten, Lapisbändern und Messingecken, Sand in den Ecken; offene Kiste mit Papyrusrollen; Tuch weht",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 142864,
+    "pc": 5937,
+    "quest": 1211
+   },
+   "datei": "Modelle/DG_Kisten.glb",
+   "kb": 5900,
+   "min": [
+    -1.48,
+    -0.008,
+    -0.53
+   ],
+   "max": [
+    1.48,
+    1.33,
+    0.63
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Brunnen",
+   "titel": "Papyrusbrunnen",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Brunnen",
+   "beschreibung": "Eimer schwingt am Seil über der Winde; Wasser als eigenes Teil „DG_Brunnen_Wasser“",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 41010,
+    "pc": 5938,
+    "quest": 1420
+   },
+   "datei": "Modelle/DG_Brunnen.glb",
+   "kb": 1379,
+   "min": [
+    -0.99,
+    0.007,
+    -0.948
+   ],
+   "max": [
+    0.994,
+    2.783,
+    0.948
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Handkarren",
+   "titel": "Handkarren",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Handkarren",
+   "beschreibung": "Speichenräder, Ladung aus Säcken, Krug und Teppichrolle; Laterne schaukelt, Räder ruckeln",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 28284,
+    "pc": 4064,
+    "quest": 616
+   },
+   "datei": "Modelle/DG_Handkarren.glb",
+   "kb": 885,
+   "min": [
+    -0.72,
+    -0.03,
+    -0.622
+   ],
+   "max": [
+    1.616,
+    1.08,
+    0.632
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Marktstand",
+   "titel": "Marktstand",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Marktstand",
+   "beschreibung": "Gewürze, Früchte, Krüge und Waage unter gestreiftem Tuch; Dach weht, Waage und Lampe pendeln",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 60007,
+    "pc": 6004,
+    "quest": 1254
+   },
+   "datei": "Modelle/DG_Marktstand.glb",
+   "kb": 2312,
+   "min": [
+    -1.166,
+    0.0,
+    -0.697
+   ],
+   "max": [
+    1.166,
+    2.444,
+    0.697
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Laterne",
+   "titel": "Weglaterne",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Laterne",
+   "beschreibung": "Lapissockel, bemalter Pfosten, durchbrochene Goldlaterne schaukelt und leuchtet",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 7436,
+    "pc": 1080,
+    "quest": 530
+   },
+   "datei": "Modelle/DG_Laterne.glb",
+   "kb": 231,
+   "min": [
+    -0.27,
+    -0.03,
+    -0.262
+   ],
+   "max": [
+    0.77,
+    2.77,
+    0.26
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Kamel",
+   "titel": "Lastkamel",
+   "gruppe": "Karawanenlager",
+   "ersetzt": "SG_Kamel",
+   "beschreibung": "Kaut, dreht den Kopf, wedelt mit dem Schwanz und zuckt mit den Ohren; Sattel, Decke, Krüge und Quasten",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 90785,
+    "pc": 6084,
+    "quest": 1527
+   },
+   "datei": "Modelle/DG_Kamel.glb",
+   "kb": 2762,
+   "min": [
+    -0.747,
+    0.004,
+    -1.2
+   ],
+   "max": [
+    0.744,
+    1.88,
+    1.81
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Wandfackel",
+   "titel": "Wandfackel",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SG_Wandfackel",
+   "beschreibung": "Kobra aus Gold hält die Fackel, Ursprung an der Wand (Vorderseite +Z)",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 18,
+   "dreiecke": {
+    "einzeln": 12016,
+    "pc": 1918,
+    "quest": 370
+   },
+   "datei": "Modelle/DG_Wandfackel.glb",
+   "kb": 288,
+   "min": [
+    -0.121,
+    -0.201,
+    0.002
+   ],
+   "max": [
+    0.12,
+    0.866,
+    0.42
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Feuerschale",
+   "titel": "Feuerschale",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SG_Feuerschale",
+   "beschreibung": "Große Goldschale mit Türkisspitzen auf dunklem Sockel, tanzende Flammen und Funken",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 19,
+   "dreiecke": {
+    "einzeln": 32474,
+    "pc": 3684,
+    "quest": 680
+   },
+   "datei": "Modelle/DG_Feuerschale.glb",
+   "kb": 943,
+   "min": [
+    -0.884,
+    -0.002,
+    -0.809
+   ],
+   "max": [
+    0.809,
+    2.458,
+    0.809
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Oellampe",
+   "titel": "Öllampe",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SG_Oellampe",
+   "beschreibung": "Goldene Lampe mit drei Tüllen, Widderkopf am Griff; Flämmchen flackern",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 17746,
+    "pc": 1808,
+    "quest": 506
+   },
+   "datei": "Modelle/DG_Oellampe.glb",
+   "kb": 475,
+   "min": [
+    -0.411,
+    0.0,
+    -0.191
+   ],
+   "max": [
+    0.374,
+    0.392,
+    0.191
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Glutbecken",
+   "titel": "Glutbecken",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SZ_Glutbecken",
+   "beschreibung": "Sechs Skarabäusbeine aus Gold halten die Glutschale, hohe Flammen",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 29358,
+    "pc": 3984,
+    "quest": 976
+   },
+   "datei": "Modelle/DG_Glutbecken.glb",
+   "kb": 808,
+   "min": [
+    -0.875,
+    -0.001,
+    -1.01
+   ],
+   "max": [
+    0.875,
+    2.655,
+    1.01
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Lotuslaterne",
+   "titel": "Lotuslaterne",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SZ_Lotuslaterne",
+   "beschreibung": "Aufgeblühte Seerose um eine leuchtende Kugel auf dunklem Sockel; das Licht atmet",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 11102,
+    "pc": 2236,
+    "quest": 2236
+   },
+   "datei": "Modelle/DG_Lotuslaterne.glb",
+   "kb": 375,
+   "min": [
+    -0.452,
+    -0.002,
+    -0.445
+   ],
+   "max": [
+    0.425,
+    1.135,
+    0.445
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schlangenfackel",
+   "titel": "Schlangenfackel",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SZ_Schlangenfackel",
+   "beschreibung": "Zwei Kobras winden sich um die Säule und halten die Flamme zwischen ihren Hauben",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 14,
+   "dreiecke": {
+    "einzeln": 15620,
+    "pc": 2174,
+    "quest": 842
+   },
+   "datei": "Modelle/DG_Schlangenfackel.glb",
+   "kb": 385,
+   "min": [
+    -0.306,
+    0.0,
+    -0.249
+   ],
+   "max": [
+    0.306,
+    2.374,
+    0.249
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schreiberpult",
+   "titel": "Schreiberpult",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SZ_Schreiberpult",
+   "beschreibung": "Tisch des Schreibers: Papyrus, Palette mit Farben, Tuschekrug mit wippender Feder, Öllampe",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 22328,
+    "pc": 3914,
+    "quest": 1144
+   },
+   "datei": "Modelle/DG_Schreiberpult.glb",
+   "kb": 887,
+   "min": [
+    -0.97,
+    0.0,
+    -0.43
+   ],
+   "max": [
+    0.77,
+    1.712,
+    0.43
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sonnenkristall",
+   "titel": "Sonnenkristall",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SZ_Sonnenkristall",
+   "beschreibung": "Hängender Kranz glühender Kristallsäulen unter dem Höhlendach, die großen drehen sich langsam",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 18976,
+    "pc": 7552,
+    "quest": 1232
+   },
+   "datei": "Modelle/DG_Sonnenkristall.glb",
+   "kb": 622,
+   "min": [
+    -8.29,
+    -15.0,
+    -8.29
+   ],
+   "max": [
+    8.29,
+    0.521,
+    8.29
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sonnenuhr",
+   "titel": "Sonnenuhr",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SZ_Sonnenuhr",
+   "beschreibung": "Stundenplatte mit zwölf Zeichen, goldener Schattenzeiger mit Skarabäus; ein Lichtpunkt wandert",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 13757,
+    "pc": 4775,
+    "quest": 774
+   },
+   "datei": "Modelle/DG_Sonnenuhr.glb",
+   "kb": 599,
+   "min": [
+    -0.773,
+    -0.002,
+    -0.772
+   ],
+   "max": [
+    0.771,
+    1.86,
+    0.772
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sonnenzeichen",
+   "titel": "Sonnenzeichen",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SZ_Sonnenzeichen",
+   "beschreibung": "Drei Sonnen über dem Tor: Strahlenkränze um geschliffene Sonnensteine auf Lapisgrund",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 8412,
+    "pc": 1580,
+    "quest": 1580
+   },
+   "datei": "Modelle/DG_Sonnenzeichen.glb",
+   "kb": 327,
+   "min": [
+    -1.731,
+    -0.493,
+    -0.097
+   ],
+   "max": [
+    1.734,
+    0.493,
+    0.295
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Gong",
+   "titel": "Tempelgong",
+   "gruppe": "Leuchten und Geräte",
+   "ersetzt": "SG_Gong",
+   "beschreibung": "Gehämmerter Bronzegong mit Sonnenrelief zwischen Papyrussäulen; er schwingt nach",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 57040,
+    "pc": 6730,
+    "quest": 1410
+   },
+   "datei": "Modelle/DG_Gong.glb",
+   "kb": 2120,
+   "min": [
+    -1.105,
+    -0.03,
+    -0.288
+   ],
+   "max": [
+    1.12,
+    2.65,
+    0.306
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Obelisk",
+   "titel": "Obelisk",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Obelisk",
+   "beschreibung": "Schaft mit eingemeißelten Zeichen auf allen vier Seiten, glimmende Goldspitze",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 15506,
+    "pc": 7990,
+    "quest": 1516
+   },
+   "datei": "Modelle/DG_Obelisk.glb",
+   "kb": 642,
+   "min": [
+    -1.433,
+    -0.03,
+    -1.517
+   ],
+   "max": [
+    1.446,
+    9.01,
+    1.472
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Saeule",
+   "titel": "Papyrussäule",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Saeule",
+   "beschreibung": "Bündelschaft, bemaltes Kelchkapitell, glimmender Stein",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 18,
+   "dreiecke": {
+    "einzeln": 10874,
+    "pc": 1624,
+    "quest": 1624
+   },
+   "datei": "Modelle/DG_Saeule.glb",
+   "kb": 336,
+   "min": [
+    -1.02,
+    -0.03,
+    -0.954
+   ],
+   "max": [
+    1.038,
+    5.752,
+    0.896
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_SaeuleBruch",
+   "titel": "Umgestürzte Säule",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_SaeuleBruch",
+   "beschreibung": "Stumpf mit Bruchfläche, liegende Trommeln mit Kapitell, rieselnder Sand",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 13696,
+    "pc": 2142,
+    "quest": 525
+   },
+   "datei": "Modelle/DG_SaeuleBruch.glb",
+   "kb": 397,
+   "min": [
+    -0.987,
+    -0.096,
+    -0.957
+   ],
+   "max": [
+    3.55,
+    1.937,
+    2.603
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Tempelwand",
+   "titel": "Tempelwand mit Reliefs",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Tempelwand",
+   "beschreibung": "Horus und Anubis verehren die geflügelte Sonne; zwei Fackeln brennen",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 89379,
+    "pc": 20203,
+    "quest": 1683
+   },
+   "datei": "Modelle/DG_Tempelwand.glb",
+   "kb": 3366,
+   "min": [
+    -4.457,
+    -0.03,
+    -1.051
+   ],
+   "max": [
+    4.352,
+    6.45,
+    1.17
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Wandrelief",
+   "titel": "Wandrelief mit Horusauge",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Wandrelief",
+   "beschreibung": "Großes Udjat-Auge über der Flügelsonne, das Auge glimmt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 48803,
+    "pc": 9958,
+    "quest": 676
+   },
+   "datei": "Modelle/DG_Wandrelief.glb",
+   "kb": 1876,
+   "min": [
+    -2.259,
+    -0.03,
+    -0.508
+   ],
+   "max": [
+    2.259,
+    3.4,
+    0.488
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Siegeltuer",
+   "titel": "Versiegelte Tür",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Siegeltuer",
+   "beschreibung": "Zwei Steinflügel mit Schnur und Lehmsiegel, das Siegel glimmt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 29060,
+    "pc": 6846,
+    "quest": 1033
+   },
+   "datei": "Modelle/DG_Siegeltuer.glb",
+   "kb": 912,
+   "min": [
+    -2.246,
+    -0.03,
+    -0.856
+   ],
+   "max": [
+    2.312,
+    3.91,
+    0.922
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Grabtor",
+   "titel": "Tor des Pharaonengrabs",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Grabtor",
+   "beschreibung": "Zwei geböschte Pfeiler, Sturz mit Kranzgesims, drehende Sonnenscheibe",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 59008,
+    "pc": 9911,
+    "quest": 1009
+   },
+   "datei": "Modelle/DG_Grabtor.glb",
+   "kb": 1963,
+   "min": [
+    -3.9,
+    -0.08,
+    -1.089
+   ],
+   "max": [
+    3.7,
+    6.0,
+    1.85
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Kolonnade",
+   "titel": "Kolonnade mit Bannern",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Kolonnade",
+   "beschreibung": "Vier Papyrussäulen unter bemaltem Gebälk, drei Banner wehen",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 73529,
+    "pc": 16420,
+    "quest": 1522
+   },
+   "datei": "Modelle/DG_Kolonnade.glb",
+   "kb": 2510,
+   "min": [
+    -6.139,
+    -0.03,
+    -0.921
+   ],
+   "max": [
+    6.139,
+    6.61,
+    0.923
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Banner",
+   "titel": "Wandbanner",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Banner",
+   "beschreibung": "Leinen mit Goldborte, Ankh und Fransen, weht",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 3296,
+    "pc": 491,
+    "quest": 213
+   },
+   "datei": "Modelle/DG_Banner.glb",
+   "kb": 148,
+   "min": [
+    -0.91,
+    0.162,
+    -0.05
+   ],
+   "max": [
+    0.91,
+    4.02,
+    0.118
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sonnenstein",
+   "titel": "Sonnenstein",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Sonnenstein",
+   "beschreibung": "Schwebende Sonnenkugel im Strahlenkranz, Horizontring dreht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 19550,
+    "pc": 5402,
+    "quest": 1032
+   },
+   "datei": "Modelle/DG_Sonnenstein.glb",
+   "kb": 708,
+   "min": [
+    -1.545,
+    -0.03,
+    -1.407
+   ],
+   "max": [
+    1.587,
+    3.901,
+    1.457
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sonnenscheibe",
+   "titel": "Flügelsonne",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Sonnenscheibe",
+   "beschreibung": "Hängt über Toren; die Flügel heben und senken sich, die Scheibe dreht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 25732,
+    "pc": 1138,
+    "quest": 1138
+   },
+   "datei": "Modelle/DG_Sonnenscheibe.glb",
+   "kb": 1076,
+   "min": [
+    -3.624,
+    -1.156,
+    -0.088
+   ],
+   "max": [
+    3.624,
+    1.02,
+    0.367
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Thron",
+   "titel": "Thron des Pharaos",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Thron",
+   "beschreibung": "Löwenfüße, Goldlehnen mit Pharaonenköpfen, Flügelsonne, drehender Kristall",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 77712,
+    "pc": 7354,
+    "quest": 1962
+   },
+   "datei": "Modelle/DG_Thron.glb",
+   "kb": 2915,
+   "min": [
+    -1.792,
+    -0.03,
+    -1.523
+   ],
+   "max": [
+    1.792,
+    3.41,
+    1.403
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Treppe",
+   "titel": "Tempeltreppe",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Treppe",
+   "beschreibung": "Ausgetretene Stufen, Wangen mit Schrift, Sand auf den Stufen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 32682,
+    "pc": 5770,
+    "quest": 1468
+   },
+   "datei": "Modelle/DG_Treppe.glb",
+   "kb": 796,
+   "min": [
+    -3.884,
+    -0.1,
+    -5.72
+   ],
+   "max": [
+    3.883,
+    3.502,
+    1.195
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Pylon",
+   "titel": "Tempelpylon",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Pylon",
+   "beschreibung": "Geböschte Tortürme mit Götterreliefs, Schriftbändern, Flaggenmasten und wehenden Wimpeln",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 130892,
+    "pc": 30711,
+    "quest": 1998
+   },
+   "datei": "Modelle/DG_Pylon.glb",
+   "kb": 5108,
+   "min": [
+    -7.575,
+    -0.09,
+    -2.05
+   ],
+   "max": [
+    7.55,
+    13.0,
+    2.65
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Stufenpyramide",
+   "titel": "Stufenpyramide",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Stufenpyramide",
+   "beschreibung": "Sechs geböschte Stufen aus Quadern, Prozessionstreppe, Feuer auf der Spitze",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 165016,
+    "pc": 24752,
+    "quest": 868
+   },
+   "datei": "Modelle/DG_Stufenpyramide.glb",
+   "kb": 5047,
+   "min": [
+    -7.821,
+    -0.093,
+    -7.752
+   ],
+   "max": [
+    7.848,
+    10.702,
+    7.777
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Hallensaeule",
+   "titel": "Hallensäule",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Hallensaeule",
+   "beschreibung": "16,7 m hohe Papyrussäule der Halle: Bündelschaft, drei Schriftbänder, Relieffiguren, Kelchkapitell; das Skarabäus-Juwel glimmt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 34478,
+    "pc": 4308,
+    "quest": 4308
+   },
+   "datei": "Modelle/DG_Hallensaeule.glb",
+   "kb": 1385,
+   "min": [
+    -2.228,
+    -0.03,
+    -2.075
+   ],
+   "max": [
+    2.268,
+    16.673,
+    1.942
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sonnentor",
+   "titel": "Sonnentor",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SZ_Sonnentor",
+   "beschreibung": "Torplatte der großen Pyramide (Clip „Open“ senkt sie 5,6 m ab): Lapis mit Goldrahmen, Horusauge im Strahlenrad, Wächterfiguren, Schriftbänder",
+   "bewegung": "",
+   "clips": [
+    "Open"
+   ],
+   "dauer": {
+    "Open": 2.86
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 41838,
+    "pc": 5303,
+    "quest": 1183
+   },
+   "datei": "Modelle/DG_Sonnentor.glb",
+   "kb": 1549,
+   "min": [
+    -3.0,
+    -0.07,
+    -0.405
+   ],
+   "max": [
+    2.7,
+    5.403,
+    0.76
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Zwischenwand",
+   "titel": "Zwischenwand der Gruft",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SZ_Zwischenwand",
+   "beschreibung": "Quaderwand mit Schriftband und Sockelborte, von beiden Seiten gearbeitet",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 20930,
+    "pc": 11348,
+    "quest": 180
+   },
+   "datei": "Modelle/DG_Zwischenwand.glb",
+   "kb": 721,
+   "min": [
+    -3.002,
+    -0.002,
+    -0.303
+   ],
+   "max": [
+    2.999,
+    2.999,
+    0.302
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Pyramide",
+   "titel": "Große Pyramide",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_Pyramide",
+   "beschreibung": "Begehbar: 60 m breit, 40 m hoch, versetzte Steinlagen, Schriftbänder, Goldmantel, Horusauge, Portalbau mit Kolossen und Obelisken, Halle mit Relieffries und Sternendecke, Schacht; Goldspitze, Flammen und Banner bewegt",
+   "bewegung": "Flammen flackern, Funken steigen, Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 632428,
+    "pc": 96703,
+    "quest": 15726
+   },
+   "datei": "Modelle/DG_Pyramide.glb",
+   "kb": 23259,
+   "min": [
+    -32.4,
+    -16.919,
+    -30.287
+   ],
+   "max": [
+    32.4,
+    41.52,
+    46.782
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_PyramideKlein",
+   "titel": "Begehbare Pyramide",
+   "gruppe": "Pyramide und Tempel",
+   "ersetzt": "SG_PyramideKlein",
+   "beschreibung": "Gebaut für S = 24 m, mit S/24 skaliert: Halle bis 9,4 m mit Relieffries und Sternendecke, Portal mit Flügelsonne, vier Fackeln, glimmende Goldspitze",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 190600,
+    "pc": 24147,
+    "quest": 4121
+   },
+   "datei": "Modelle/DG_PyramideKlein.glb",
+   "kb": 6846,
+   "min": [
+    -13.2,
+    -0.15,
+    -12.166
+   ],
+   "max": [
+    13.2,
+    15.18,
+    14.552
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Portal",
+   "titel": "Sonnenportal",
+   "gruppe": "Magie und Mechanik",
+   "ersetzt": "SG_Portal",
+   "beschreibung": "Zwei Papyrussäulen unter bemaltem Sturz, Flügelsonne, Strahlenring und drehender Sandwirbel; erscheint nach dem Sieg",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 55467,
+    "pc": 9240,
+    "quest": 2040
+   },
+   "datei": "Modelle/DG_Portal.glb",
+   "kb": 2023,
+   "min": [
+    -2.941,
+    -0.03,
+    -1.009
+   ],
+   "max": [
+    2.894,
+    5.19,
+    1.008
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Hoellenportal",
+   "titel": "Rotes Portal",
+   "gruppe": "Magie und Mechanik",
+   "ersetzt": "SG_Hoellenportal",
+   "beschreibung": "Liegt am Grund des Schachts: Basaltkranz mit Dornen, glühender Runenring, dreifacher Strudel, steigende Glut",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 13926,
+    "pc": 4750,
+    "quest": 3520
+   },
+   "datei": "Modelle/DG_Hoellenportal.glb",
+   "kb": 475,
+   "min": [
+    -4.285,
+    -0.543,
+    -4.48
+   ],
+   "max": [
+    4.208,
+    0.965,
+    4.428
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sonnenkreis",
+   "titel": "Sonnenkreis",
+   "gruppe": "Magie und Mechanik",
+   "ersetzt": "SG_Sonnenkreis",
+   "beschreibung": "Bodenmosaik, 5 m: Strahlenkranz aus Fayence und Gold, zwei gegenläufig drehende Zeichenringe, glimmendes Sonnenherz",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 8124,
+    "pc": 2376,
+    "quest": 1473
+   },
+   "datei": "Modelle/DG_Sonnenkreis.glb",
+   "kb": 290,
+   "min": [
+    -2.59,
+    -0.03,
+    -2.59
+   ],
+   "max": [
+    2.59,
+    0.095,
+    2.59
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Einsturzboden",
+   "titel": "Einsturzboden",
+   "gruppe": "Magie und Mechanik",
+   "ersetzt": "SG_Einsturzboden",
+   "beschreibung": "Runde Platte über dem Schacht der Halle, r 4,6: zwölf Keile und Mittelstück als eigene Teile (fallen einzeln), Glut in den Fugen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 9422,
+    "pc": 2688,
+    "quest": 1541
+   },
+   "datei": "Modelle/DG_Einsturzboden.glb",
+   "kb": 419,
+   "min": [
+    -4.66,
+    -0.2,
+    -4.66
+   ],
+   "max": [
+    4.66,
+    0.455,
+    4.66
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Ankunft",
+   "titel": "Glühender Durchgang",
+   "gruppe": "Höhle",
+   "ersetzt": "SG_Ankunft",
+   "beschreibung": "Felsdurchgang aus der Mine: geschichtete Pfeiler und Sturz, Glutadern in den Rissen, Glutschleier in der Öffnung (3 × 4 m)",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 34364,
+    "pc": 18263,
+    "quest": 4684
+   },
+   "datei": "Modelle/DG_Ankunft.glb",
+   "kb": 834,
+   "min": [
+    -4.468,
+    -0.776,
+    -3.176
+   ],
+   "max": [
+    4.417,
+    5.722,
+    2.042
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sphinx",
+   "titel": "Sphinx",
+   "gruppe": "Standbilder",
+   "ersetzt": "SG_Sphinx",
+   "beschreibung": "Löwenleib mit Pranken und Schweif, bemaltes Nemes-Tuch, Traumstele zwischen den Pranken; Augen glimmen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 122528,
+    "pc": 19716,
+    "quest": 1991
+   },
+   "datei": "Modelle/DG_Sphinx.glb",
+   "kb": 4459,
+   "min": [
+    -3.6,
+    -0.08,
+    -6.718
+   ],
+   "max": [
+    3.55,
+    4.982,
+    6.125
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Kolossstatue",
+   "titel": "Pharaonenkoloss",
+   "gruppe": "Standbilder",
+   "ersetzt": "SG_Kolossstatue",
+   "beschreibung": "Sitzender Pharao auf dem Reichsthron, Flammen in goldenen Schalen; die Augen glimmen",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 135657,
+    "pc": 18139,
+    "quest": 2725
+   },
+   "datei": "Modelle/DG_Kolossstatue.glb",
+   "kb": 4385,
+   "min": [
+    -3.832,
+    -0.08,
+    -3.193
+   ],
+   "max": [
+    3.832,
+    9.679,
+    3.6
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Anubis",
+   "titel": "Anubiswächter",
+   "gruppe": "Standbilder",
+   "ersetzt": "SG_Anubis",
+   "beschreibung": "Schakalgott aus dunklem Stein mit Gold; Augen glimmen, das Juwel am Zepter pulsiert",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 53618,
+    "pc": 6808,
+    "quest": 6808
+   },
+   "datei": "Modelle/DG_Anubis.glb",
+   "kb": 1405,
+   "min": [
+    -1.193,
+    -0.03,
+    -1.217
+   ],
+   "max": [
+    1.161,
+    5.174,
+    1.117
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Horus",
+   "titel": "Falkenstatue",
+   "gruppe": "Standbilder",
+   "ersetzt": "SG_Horus",
+   "beschreibung": "Horusfalke mit Doppelkrone auf Säulenstumpf; die Schwingen heben sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 48971,
+    "pc": 3503,
+    "quest": 1170
+   },
+   "datei": "Modelle/DG_Horus.glb",
+   "kb": 1471,
+   "min": [
+    -1.049,
+    -0.03,
+    -0.924
+   ],
+   "max": [
+    1.036,
+    3.95,
+    0.993
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Widdersphinx",
+   "titel": "Widdersphinx",
+   "gruppe": "Standbilder",
+   "ersetzt": "SG_Widdersphinx",
+   "beschreibung": "Widder der Prozessionsallee mit Königsfigur zwischen den Pranken; die Sonnenscheibe glimmt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 11,
+   "dreiecke": {
+    "einzeln": 66782,
+    "pc": 8256,
+    "quest": 1046
+   },
+   "datei": "Modelle/DG_Widdersphinx.glb",
+   "kb": 1974,
+   "min": [
+    -1.014,
+    -0.03,
+    -1.99
+   ],
+   "max": [
+    1.059,
+    2.72,
+    1.82
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Druckplatte",
+   "titel": "Druckplatte",
+   "gruppe": "Fallen",
+   "ersetzt": "SG_Druckplatte",
+   "beschreibung": "Sonnenplatte in goldener Fassung, die Rillen glimmen warnend",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 11192,
+    "pc": 2618,
+    "quest": 702
+   },
+   "datei": "Modelle/DG_Druckplatte.glb",
+   "kb": 416,
+   "min": [
+    -0.704,
+    -0.048,
+    -0.703
+   ],
+   "max": [
+    0.704,
+    0.117,
+    0.704
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Speerfalle",
+   "titel": "Speerfalle",
+   "gruppe": "Fallen",
+   "ersetzt": "SG_Speerfalle",
+   "beschreibung": "25 Bronzespeere stoßen aus gefassten Löchern in einer Steinplatte",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 31556,
+    "pc": 6932,
+    "quest": 1218
+   },
+   "datei": "Modelle/DG_Speerfalle.glb",
+   "kb": 1228,
+   "min": [
+    -1.0,
+    -0.49,
+    -1.0
+   ],
+   "max": [
+    1.0,
+    0.352,
+    1.0
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Pfeilfalle",
+   "titel": "Pfeilfalle",
+   "gruppe": "Fallen",
+   "ersetzt": "SG_Pfeilfalle",
+   "beschreibung": "Wand mit sieben Löwenmäulern, darin die Pfeilspitzen; dahinter glimmt es",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 53804,
+    "pc": 10054,
+    "quest": 1181
+   },
+   "datei": "Modelle/DG_Pfeilfalle.glb",
+   "kb": 1988,
+   "min": [
+    -2.039,
+    -0.03,
+    -0.679
+   ],
+   "max": [
+    2.035,
+    3.6,
+    0.645
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schatzhaufen",
+   "titel": "Pharaonenschatz",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Schatzhaufen",
+   "beschreibung": "Hunderte geprägter Münzen, Maske, Kelche, Krone, Kästchen und Perlenketten; die Edelsteine funkeln",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 109419,
+    "pc": 10164,
+    "quest": 1950
+   },
+   "datei": "Modelle/DG_Schatzhaufen.glb",
+   "kb": 4681,
+   "min": [
+    -1.137,
+    -0.135,
+    -1.098
+   ],
+   "max": [
+    1.142,
+    1.0,
+    1.121
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Goldmaske",
+   "titel": "Goldene Totenmaske",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Goldmaske",
+   "beschreibung": "Totenmaske mit gestreiftem Kopftuch und Perlenkragen, sie dreht sich über dem Sockel",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 40277,
+    "pc": 3564,
+    "quest": 3564
+   },
+   "datei": "Modelle/DG_Goldmaske.glb",
+   "kb": 1185,
+   "min": [
+    -0.425,
+    -0.002,
+    -0.424
+   ],
+   "max": [
+    0.426,
+    1.757,
+    0.424
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Insignien",
+   "titel": "Krummstab und Geißel",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Insignien",
+   "beschreibung": "Gekreuzte Herrscherzeichen mit Lapisringen, sie glühen auf",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 9054,
+    "pc": 2946,
+    "quest": 1180
+   },
+   "datei": "Modelle/DG_Insignien.glb",
+   "kb": 373,
+   "min": [
+    -0.431,
+    -0.002,
+    -0.337
+   ],
+   "max": [
+    0.371,
+    1.54,
+    0.339
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Ankh",
+   "titel": "Schwebendes Ankh",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Ankh",
+   "beschreibung": "Großes Henkelkreuz mit Lapisfeldern, ein Kranz aus Splittern kreist gegenläufig",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 14954,
+    "pc": 3214,
+    "quest": 592
+   },
+   "datei": "Modelle/DG_Ankh.glb",
+   "kb": 604,
+   "min": [
+    -0.449,
+    -0.003,
+    -0.451
+   ],
+   "max": [
+    0.452,
+    2.422,
+    0.452
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Skarabaeus",
+   "titel": "Skarabäus-Idol",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Skarabaeus",
+   "beschreibung": "Großer Lapiskäfer hebt die drehende Sonne, seine Flügel zittern",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 46110,
+    "pc": 5358,
+    "quest": 5358
+   },
+   "datei": "Modelle/DG_Skarabaeus.glb",
+   "kb": 1968,
+   "min": [
+    -1.334,
+    -0.002,
+    -0.736
+   ],
+   "max": [
+    1.334,
+    2.495,
+    0.98
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_HorusAuge",
+   "titel": "Schwebendes Horusauge",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_HorusAuge",
+   "beschreibung": "Udjat-Auge aus Gold und Lapis mit leuchtender Iris, schwebt und pulsiert",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 7646,
+    "pc": 2760,
+    "quest": 578
+   },
+   "datei": "Modelle/DG_HorusAuge.glb",
+   "kb": 349,
+   "min": [
+    -0.59,
+    -0.002,
+    -0.473
+   ],
+   "max": [
+    0.7,
+    2.112,
+    0.471
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schluessel",
+   "titel": "Skarabäus-Schlüssel",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Schluessel",
+   "beschreibung": "Schlüssel zur Grabkammer mit Lapiskäfer im Henkelkreuz, schwebt und dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 8924,
+    "pc": 2984,
+    "quest": 598
+   },
+   "datei": "Modelle/DG_Schluessel.glb",
+   "kb": 281,
+   "min": [
+    -0.172,
+    0.478,
+    -0.042
+   ],
+   "max": [
+    0.172,
+    1.198,
+    0.042
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Salbgefaesse",
+   "titel": "Salbgefäße",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Salbgefaesse",
+   "beschreibung": "Drei Krüge auf einem Tablett mit Löwenfüßen, aus dem goldenen steigt heilendes Licht",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 22922,
+    "pc": 3116,
+    "quest": 974
+   },
+   "datei": "Modelle/DG_Salbgefaesse.glb",
+   "kb": 824,
+   "min": [
+    -0.458,
+    -0.001,
+    -0.238
+   ],
+   "max": [
+    0.458,
+    0.439,
+    0.238
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Kelch",
+   "titel": "Lotuskelch",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Kelch",
+   "beschreibung": "Kelch in Form einer Lotosblüte, darin wirbelt leuchtender Trank",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 13502,
+    "pc": 2038,
+    "quest": 2038
+   },
+   "datei": "Modelle/DG_Kelch.glb",
+   "kb": 560,
+   "min": [
+    -0.305,
+    -0.001,
+    -0.308
+   ],
+   "max": [
+    0.307,
+    1.462,
+    0.306
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schmuck",
+   "titel": "Schmuckständer",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Schmuck",
+   "beschreibung": "Halskragen, Perlenketten und Armreife; die Ketten schaukeln",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 20602,
+    "pc": 5072,
+    "quest": 1692
+   },
+   "datei": "Modelle/DG_Schmuck.glb",
+   "kb": 687,
+   "min": [
+    -0.54,
+    -0.001,
+    -0.311
+   ],
+   "max": [
+    0.54,
+    1.54,
+    0.311
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Bastet",
+   "titel": "Bastet-Statue",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Bastet",
+   "beschreibung": "Sitzende Katze aus dunklem Stein mit Goldkragen und Ohrringen; die Augen glühen, der Schwanz zuckt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 35193,
+    "pc": 3501,
+    "quest": 3501
+   },
+   "datei": "Modelle/DG_Bastet.glb",
+   "kb": 857,
+   "min": [
+    -0.434,
+    0.0,
+    -0.486
+   ],
+   "max": [
+    0.505,
+    2.056,
+    0.486
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Siegelstein",
+   "titel": "Sonnensiegel",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Siegelstein",
+   "beschreibung": "Obelisk mit kreisendem Türkisring voller Goldspitzen, darüber schwebt der Sonnenkern",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 23038,
+    "pc": 4984,
+    "quest": 1070
+   },
+   "datei": "Modelle/DG_Siegelstein.glb",
+   "kb": 1046,
+   "min": [
+    -1.19,
+    -0.002,
+    -1.183
+   ],
+   "max": [
+    1.19,
+    3.78,
+    1.183
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Sternkarte",
+   "titel": "Sternenuhr",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Sternkarte",
+   "beschreibung": "Himmelsscheibe mit Sternbildern, Mond, Dekanzeichen und Strahlenkranz, dreht sich langsam an der Wand",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 22340,
+    "pc": 7386,
+    "quest": 7386
+   },
+   "datei": "Modelle/DG_Sternkarte.glb",
+   "kb": 984,
+   "min": [
+    -1.6,
+    -0.004,
+    -0.352
+   ],
+   "max": [
+    1.6,
+    3.2,
+    0.104
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Truhe",
+   "titel": "Grabtruhe",
+   "gruppe": "Schatz und Magie",
+   "ersetzt": "SG_Truhe",
+   "beschreibung": "Lapistruhe mit Goldbeschlag, Schriftband und geflügeltem Skarabäus; Clip „Oeffnen“, innen Münzen und Juwelen",
+   "bewegung": "",
+   "clips": [
+    "Idle",
+    "Oeffnen"
+   ],
+   "dauer": {
+    "Idle": 12.0,
+    "Oeffnen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 84655,
+    "pc": 7269,
+    "quest": 860
+   },
+   "datei": "Modelle/DG_Truhe.glb",
+   "kb": 3937,
+   "min": [
+    -0.673,
+    -0.004,
+    -0.427
+   ],
+   "max": [
+    0.673,
+    0.921,
+    0.443
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schriftrolle",
+   "titel": "Zauberrolle der Pharaonen",
+   "gruppe": "Beute",
+   "ersetzt": "Zauberrolle",
+   "beschreibung": "Papyrus auf Goldstäben, Lapisband mit leuchtendem Skarabäus; schwebt leicht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11718,
+    "pc": 1291,
+    "quest": 682
+   },
+   "datei": "Modelle/DG_Schriftrolle.glb",
+   "kb": 443,
+   "min": [
+    -0.15,
+    -0.039,
+    -0.03
+   ],
+   "max": [
+    0.15,
+    0.03,
+    0.039
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Trank_Ganz",
+   "titel": "Lotostrank",
+   "gruppe": "Beute",
+   "ersetzt": "Trank",
+   "beschreibung": "Flakon mit Goldblättern und Kobrahenkeln; Stopfen als eigenes Teil",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11260,
+    "pc": 1538,
+    "quest": 1538
+   },
+   "datei": "Modelle/DG_Trank_Ganz.glb",
+   "kb": 351,
+   "min": [
+    -0.063,
+    -0.0,
+    -0.05
+   ],
+   "max": [
+    0.063,
+    0.161,
+    0.051
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Muenze",
+   "titel": "Pharaonenmünze",
+   "gruppe": "Beute",
+   "ersetzt": "Muenze",
+   "beschreibung": "Vorn das Horusauge, hinten das Ankh, Perlrand und geriffelte Kante; dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9054,
+    "pc": 1662,
+    "quest": 662
+   },
+   "datei": "Modelle/DG_Muenze.glb",
+   "kb": 306,
+   "min": [
+    -0.369,
+    -0.369,
+    -0.089
+   ],
+   "max": [
+    0.369,
+    0.369,
+    0.089
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Muenzen",
+   "titel": "Münzhäufchen",
+   "gruppe": "Beute",
+   "ersetzt": "Muenzen",
+   "beschreibung": "Goldstücke mit Edelstein, darüber dreht sich eine große Münze",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 15762,
+    "pc": 2387,
+    "quest": 1109
+   },
+   "datei": "Modelle/DG_Muenzen.glb",
+   "kb": 560,
+   "min": [
+    -0.216,
+    -0.003,
+    -0.154
+   ],
+   "max": [
+    0.216,
+    0.286,
+    0.241
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Pfeil",
+   "titel": "Fallenpfeil",
+   "gruppe": "Beute",
+   "ersetzt": "Pfeil (aus Code)",
+   "beschreibung": "Bronzespitze, Rohrschaft mit Bindung, Federn in Lapis und Karneol; Spitze zeigt nach +z, dreht sich im Flug",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1552,
+    "pc": 316,
+    "quest": 274
+   },
+   "datei": "Modelle/DG_Pfeil.glb",
+   "kb": 53,
+   "min": [
+    -0.048,
+    -0.029,
+    -0.45
+   ],
+   "max": [
+    0.048,
+    0.055,
+    0.53
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}
