@@ -2,6 +2,7 @@
 from teile import *
 from natur import *
 from gestein import *
+from dach import putzflaeche
 
 GRAU, BLAU, WARM, LILA = ('#a9a7a4', '#8d8b92'), ('#a3a6b2', '#80828e'), ('#b8ac9c', '#94897e'), ('#a89cae', '#847a90')
 HALM = ['#33561c', '#6ca030', '#aed84c', '#eefa9c']
@@ -191,7 +192,7 @@ def oeffnungsform(w, yb, y0, n=20): import shapely.geometry as sg; t = np.linspa
 
 def bruchwand(a, seed, oeff=None):
     """Turmwand 2 x 3 m: außen (+Z) Bruchstein bis 0.09, innen verputzt bei -0.20, oben ein Balken."""
-    import shapely.geometry as sg; w = sg.box(-1, 0, 1, 2.90); o = oeffnungsform(*oeff) if oeff else None; f = w.difference(o) if o else w; a += bruchfeld(f.buffer(-0.004), seed); a += scheiben(f, 0.02, -0.01, 'putz', '#b8965c'); a += scheiben(f, 0.19, -0.20, 'putz', '#ecdcb8', streu=0, u0=0.1)
+    import shapely.geometry as sg; w = sg.box(-1, 0, 1, 2.90); o = oeffnungsform(*oeff) if oeff else None; f = w.difference(o) if o else w; a += bruchfeld(f.buffer(-0.004), seed); a += scheiben(f, 0.02, -0.01, 'putz', '#b8965c'); a += scheiben(f, 0.19, -0.20, 'putz', '#ecdcb8', streu=0, u0=0.1); a += putzflaeche(f, 0.34, '#fbecca', '#d8c294', seed=seed + 5).mat(np.diag([-1, 1, -1.0])).t(0, 0, -0.211)
     if o:   # Laibung aus Keilsteinen
         B, yb, y0 = oeff; n = 11
         for i in range(n): t = np.pi * (i + 0.5) / n; a += brocken((0.055, B * np.pi / n / 2 - 0.004, 0.155), seed + i, 6, 14, 2, 0.05, (0.9, 1.0), 0.02, BRUCH[i % 5]).r(0, 0, np.degrees(t)).t(np.cos(t) * (B + 0.035), y0 + np.sin(t) * (B + 0.035), -0.06)

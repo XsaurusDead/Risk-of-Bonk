@@ -28,6 +28,16 @@ def rauschen(P, f=2.0, seed=0, okt=3):
     return s / sm_
 
 
+def feldnetz(P, N, F, stoff, skal, W):
+    """Würfelabwicklung ohne Schlieren: je Blickachse eben abgewickelt und an den Kachelgrenzen geschnitten. W (n,k) = Werte je Ecke, laufen mit. Ergibt (Netz, W)."""
+    fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); ax = np.argmax(np.abs(fn), 1); u0 = bau.zuf(); bahn = STREIFEN[stoff][3] / skal; T, WW = [], []
+    for a in range(3):
+        f = F[ax == a]
+        if not len(f): continue
+        i, inv = np.unique(f, return_inverse=True); p = P[i]; u, v = {0: (p[:, 2], p[:, 1]), 1: (p[:, 0], p[:, 2]), 2: (p[:, 0], p[:, 1])}[a]; p, n, X, f = _schneiden(p, N[i], np.c_[u, v - v.min() + 2.02 * bahn, W[i]], inv.reshape(-1, 3), 1, bahn); T.append(M(p, n, uv(stoff, X[:, 0], X[:, 1], u0 + a * 0.3, skal), None, None, f)); WW.append(X[:, 2:])
+    return sum(T[1:], T[0]), np.concatenate(WW)
+
+
 def brocken(halb, seed=1, n=20, p=11, ecken=6, schief=0.22, schnitt=(0.80, 1.05), rau=0.018, c='#9a9690', c2=None, stoff='stein', skal=1.0, moos=None, mh=0.45, unten=None, hell=0.22, schicht=0.0, risse=0.0, mat='atlas', nmin=2, streu=0.10, fuss='#6a6660', moosdick=0.0):
     """Ein Stein mit Halbmaßen halb: sechs leicht schiefe Seiten plus abgeschlagene Ecken. n = Felder je Seite in der vollen Fassung."""
     g = np.random.default_rng(seed); h = np.asarray(halb, float); nn = max(nmin, int(round(n * {'voll': 1, 'pc': 0.44, 'pcm': 0.25, 'pcf': 0.12, 'q': 0.24, 'qm': 0.16, 'qf': 0.09}[S.art]))); V, F = wuerfelkugel(nn); Q = V * h; r0 = np.linalg.norm(Q, axis=1); d = Q / r0[:, None]
@@ -37,13 +47,13 @@ def brocken(halb, seed=1, n=20, p=11, ecken=6, schief=0.22, schnitt=(0.80, 1.05)
     ri = np.zeros(len(P))
     if schicht: P = P + d * (schicht * gr * np.sign(np.sin(P[:, 1] * 9 / gr + 1.2 * np.sin(P[:, 0] * 2 / gr))) * np.abs(np.sin(P[:, 1] * 9 / gr + 1.2 * np.sin(P[:, 0] * 2 / gr))) ** 0.4 * 0.5)[:, None]
     if risse and S.art == 'voll': q = np.abs(rauschen(P, 1.7 / gr, seed + 7, 2)); ri = np.clip(1 - q / 0.045, 0, 1); P = P - d * (ri * risse * gr)[:, None]
-    sk = lambda st: min(skal, STREIFEN[st][3] / max(1e-6, 2.6 * 2 * gr / nn), 0.42 / max(0.42, gr)); NN = normalen(P, F); m = wuerfeluv(P, NN, F, stoff, sk(stoff)); lo, hi = P[:, 1].min(), P[:, 1].max(); y = (m.P[:, 1] - lo) / max(1e-6, hi - lo); C = lin(c) if not c2 else lin(c) + (lin(c2) - lin(c)) * np.clip(0.5 + 0.8 * rauschen(m.P, 1.3 / gr, seed + 3, 2), 0, 1)[:, None]
-    from scipy.spatial import cKDTree; ix = cKDTree(P).query(m.P)[1]; k = kante[ix][:, None]; q = np.clip(np.minimum(1, y * 2.2), 0, 1)[:, None]; C = C * (1 + g.uniform(-streu, streu)) * (1 + hell * np.clip(k * 1.6, 0, 1)) * (0.72 + 0.28 * q) * (1 - 0.45 * ri[ix][:, None]) * (1 + 0.10 * rauschen(m.P, 3.0 / gr, seed + 4, 1))[:, None]
+    sk = lambda st: min(skal, 0.42 / max(0.42, gr), STREIFEN[st][3] / (gr * je(voll=0.5, pc=1.1, q=2.4, qm=3.2, pcf=3.2, qf=3.2))); NN = normalen(P, F); m, W = feldnetz(P, NN, F, stoff, sk(stoff), np.c_[kante, ri]); lo, hi = P[:, 1].min(), P[:, 1].max(); y = (m.P[:, 1] - lo) / max(1e-6, hi - lo); C = lin(c) if not c2 else lin(c) + (lin(c2) - lin(c)) * np.clip(0.5 + 0.8 * rauschen(m.P, 1.3 / gr, seed + 3, 2), 0, 1)[:, None]
+    k = W[:, :1]; q = np.clip(np.minimum(1, y * 2.2), 0, 1)[:, None]; C = C * (1 + g.uniform(-streu, streu)) * (1 + hell * np.clip(k * 1.6, 0, 1)) * (0.72 + 0.28 * q) * (1 - 0.45 * W[:, 1:]) * (1 + 0.10 * rauschen(m.P, 3.0 / gr, seed + 4, 1))[:, None]
     if moos:
         w = np.clip((m.N[:, 1] - mh + 0.36 * rauschen(m.P, 2.4 / gr, seed + 5, 2)) * 3.2, 0, 1); b = np.clip((0.34 - y) * 2.6 + 0.4 * rauschen(m.P, 2.0 / gr, seed + 6, 2), 0, 0.75) * (unten if unten is not None else 0); w = np.maximum(w, b)[:, None]; C = C * (1 - w) + rampe(moos, 0.35 + 0.35 * m.N[:, 1] + 0.30 * rauschen(m.P, 5 / gr, seed + 8, 2)) * w
         if moosdick and nah():   # aufliegendes Polster mit eigener Oberfläche
             wV = np.clip((NN[:, 1] - mh + 0.36 * rauschen(P, 2.4 / gr, seed + 5, 2)) * 3.2, 0, 1); keep = (wV[F] > 0.25).all(1)
-            if keep.any(): dk = moosdick * gr * (np.clip(wV * 1.5 - 0.35, -0.25, 1)); P2 = P + NN * (dk * (1 + 0.5 * rauschen(P, 7 / gr, seed + 9, 1)))[:, None]; F2 = F[keep]; mm = wuerfeluv(P2, normalen(P2, F2) * 0.6 + NN * 0.4, F2, 'moos', sk('moos')); mm.C = rampe(moos, 0.45 + 0.30 * mm.N[:, 1] + 0.35 * rauschen(mm.P, 6 / gr, seed + 8, 2)); m.C = np.clip(C, 0, 1); return (m.stoff(mat) + mm.stoff(mat))
+            if keep.any(): dk = moosdick * gr * (np.clip(wV * 1.5 - 0.35, -0.25, 1)); P2 = P + NN * (dk * (1 + 0.5 * rauschen(P, 7 / gr, seed + 9, 1)))[:, None]; F2 = F[keep]; mm = feldnetz(P2, normalen(P2, F2) * 0.6 + NN * 0.4, F2, 'moos', sk('moos'), np.zeros((len(P2), 1)))[0]; mm.C = rampe(moos, 0.45 + 0.30 * mm.N[:, 1] + 0.35 * rauschen(mm.P, 6 / gr, seed + 8, 2)); m.C = np.clip(C, 0, 1); return (m.stoff(mat) + mm.stoff(mat))
     m.C = np.clip(C, 0, 1); return m.stoff(mat)
 
 

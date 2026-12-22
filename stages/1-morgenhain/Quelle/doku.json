@@ -1,0 +1,411 @@
+{
+ "datei": "Morgenhain",
+ "fuer": "Runenwächter 2, Ebene 1 (Offenes Grasland)",
+ "zaehlung": "$S/z1.json",
+ "altvorsatz": [
+  "RW"
+ ],
+ "gruppen": [
+  "Bäume",
+  "Büsche",
+  "Gräser",
+  "Blumen",
+  "Stauden",
+  "Pilze",
+  "Dorf",
+  "Handwerk",
+  "Vorräte",
+  "Ruinen",
+  "Architektur",
+  "Felsen",
+  "Fallen",
+  "Lager",
+  "Angriffe",
+  "Schatz",
+  "Himmel"
+ ],
+ "weglassen": [
+  "Truhe_Korpus",
+  "Truhe_Deckel",
+  "Trank",
+  "Trank_Korken"
+ ],
+ "kreaturen": [
+  "ForestGiant",
+  "BriarWolf",
+  "BrambleSpider",
+  "SporeDuelist",
+  "ThornScout",
+  "GroveSpirit",
+  "stag",
+  "deer",
+  "fox",
+  "frog",
+  "sky_swallow",
+  "blue_wing",
+  "ladybug",
+  "glowfly"
+ ],
+ "texte": {
+  "ForestGiant": "Endgegner der Ebene: Körper aus gewundenem Holz, Laubschultern mit Beeren, Geweih aus Ästen und Kristallherz",
+  "BriarWolf": "Wolf aus Wurzeln mit Dornenkamm und glühenden Augen, zwei verschiedene Bisse",
+  "BrambleSpider": "Spinne aus Ranken, acht einzeln laufende Beine, Rosendornen auf dem Rücken",
+  "SporeDuelist": "Pilz mit getupftem Hut und Rapier, Ausfallschritt und Sporenhieb",
+  "ThornScout": "Bogenschütze mit Dornenköcher, spannt die Sehne sichtbar",
+  "GroveSpirit": "Schwebender Geist aus Laub und Licht",
+  "stag": "Großer Hirsch mit bemoostem Geweih, galoppiert, springt und grast",
+  "deer": "Reh, galoppiert, springt und grast",
+  "fox": "Fuchs mit buschigem Schweif",
+  "frog": "Laubfrosch, bläht die Kehle und springt",
+  "sky_swallow": "Schwalbe mit Gabelschwanz",
+  "blue_wing": "Blauer Schmetterling, klappt beim Sitzen die Flügel",
+  "ladybug": "Marienkäfer, hebt die Deckflügel zum Abflug",
+  "glowfly": "Glühkäfer mit pulsierendem Hinterleib",
+  "Truhe": "Eisenbeschlagen, mit Münzen und Edelsteinen",
+  "Menhir": "Runenstein mit schwebendem Kristall, die Runen pulsieren"
+ },
+ "ansicht": {
+  "Lantern": {
+   "dir": [
+    0.9,
+    0.2,
+    0.7
+   ]
+  },
+  "Leine": {
+   "floor": false,
+   "dir": [
+    0.9,
+    0.1,
+    0.6
+   ]
+  },
+  "Wolke_1": {
+   "bg": 6990520,
+   "floor": false
+  },
+  "Wolke_2": {
+   "bg": 6990520,
+   "floor": false
+  },
+  "Wolke_3": {
+   "bg": 6990520,
+   "floor": false
+  },
+  "Wolke_4": {
+   "bg": 6990520,
+   "floor": false
+  },
+  "BearTrapOpen": {
+   "dir": [
+    0.5,
+    0.8,
+    1
+   ]
+  },
+  "Trittplatte": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Trittplatte_Rahmen": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "FloorSquareLarge": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "FloorSquares": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "FloorDiamond": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "RockPath_Round_Small_2": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "RockPath_Round_Wide": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "RockPath_Square_Small_1": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "RockPath_Square_Small_2": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "RockPath_Square_Wide": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Path": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "sky_swallow": {
+   "clip": "Fly",
+   "floor": false,
+   "dir": [
+    0.5,
+    0.6,
+    1
+   ]
+  },
+  "Vogel": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.6,
+    1
+   ]
+  },
+  "Falter": {
+   "floor": false,
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Giftdorn": {
+   "floor": false
+  },
+  "Fallenpfeil": {
+   "floor": false
+  },
+  "Muenze": {
+   "floor": false,
+   "dir": [
+    0.3,
+    0.2,
+    1
+   ]
+  },
+  "Waesche_Hemd": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.1,
+    1
+   ]
+  },
+  "Waesche_Hose": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.1,
+    1
+   ]
+  },
+  "Waesche_Kleid": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.1,
+    1
+   ]
+  },
+  "Waesche_Decke": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.1,
+    1
+   ]
+  },
+  "Waesche_Tuch_1": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.1,
+    1
+   ]
+  },
+  "Waesche_Tuch_2": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.1,
+    1
+   ]
+  },
+  "Waesche_Tuch_3": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.1,
+    1
+   ]
+  },
+  "Waesche_Socken": {
+   "floor": false,
+   "dir": [
+    0.5,
+    0.1,
+    1
+   ]
+  },
+  "Felsbrocken": {
+   "floor": false
+  },
+  "blue_wing": {
+   "clip": "Fly",
+   "t": 0.12,
+   "dir": [
+    0.3,
+    1,
+    0.9
+   ],
+   "floor": false
+  }
+ },
+ "kachelfarbe": 11065049,
+ "kachelboden": 7313994,
+ "kachelfarbe_css": "#a8d6d9",
+ "farben": {
+  "bg": "#2b4a36",
+  "tief": "#182c20",
+  "feld": "#3a6048",
+  "line": "#568464",
+  "ink": "#fdf9ea",
+  "mute": "#c6dcc1",
+  "kristall": "#f6cf62",
+  "samt": "#8f3f1c",
+  "licht": "#7fb3b0",
+  "dunkel": "#2a2408"
+ },
+ "raeume": {
+  "dorf": "Dorf",
+  "tor": "Portaltor",
+  "start": "Startweg",
+  "wald": "Lager im Wald",
+  "nacht": "Dorf bei Nacht"
+ },
+ "sicht": [
+  [
+   "Startweg",
+   607416,
+   106,
+   1164601,
+   98,
+   566665,
+   94
+  ],
+  [
+   "Dorf",
+   384126,
+   72,
+   1137582,
+   78,
+   391815,
+   72
+  ],
+  [
+   "Lager im Wald",
+   228120,
+   69,
+   672542,
+   65,
+   232742,
+   63
+  ],
+  [
+   "Portaltor",
+   157419,
+   68,
+   747434,
+   55,
+   240544,
+   52
+  ],
+  [
+   "Teich",
+   280610,
+   69,
+   669736,
+   59,
+   249188,
+   55
+  ],
+  [
+   "Blick auf den Boden",
+   68489,
+   43,
+   310052,
+   49,
+   90771,
+   44
+  ]
+ ],
+ "start": "ForestGiant",
+ "boden": "#4f7a3a",
+ "clips": {
+  "Move": "Laufen",
+  "Attack": "Angriff",
+  "Attack2": "Angriff 2",
+  "Attack_Sprung": "Sprungangriff",
+  "Attack_Wurf": "Felswurf",
+  "Schrei": "Schrei",
+  "Hit": "Treffer",
+  "Death": "Tod",
+  "Oeffnen": "Öffnen",
+  "Gallop": "Galopp",
+  "Eating": "Grasen",
+  "Walk": "Gehen",
+  "Jump": "Springen",
+  "Fly": "Fliegen",
+  "Land": "Landen",
+  "Hop": "Hüpfen"
+ },
+ "gruppenlos": {
+  "Gegner": "im Kampf",
+  "Himmel": "am Himmel",
+  "Angriffe": "im Kampf",
+  "Schatz": "als Beute",
+  "Endgegner": "Endgegner der Ebene",
+  "Tiere": "läuft durch die Ebene",
+  "Kleintiere": "fliegt durch die Ebene"
+ },
+ "suche": "Interaktive 3D-Galerie und Liste eines High-Poly-Pakets für eine sonnige Graslandebene in einem Fantasy-VR-Spiel: Laubbäume, Blumen, Fachwerkhäuser, Ruinen, Statuen, Waldtiere, Dornenwolf und Waldriese. Man wählt ein Modell aus der bebilderten Liste, dreht es und spielt seine Bewegungen ab. Darunter ein Schieberegler mit Vorher-Nachher-Bildern der Ebene. Waldgrün mit Rostrot und Honiggelb.",
+ "unter": "Alle Bausteine, Tiere und Gegner der ersten Ebene in High Poly. Tippe auf ein Modell, dann kannst du es drehen und seine Bewegungen sehen.",
+ "suchbeispiel": "Suchen, z. B. Baum, Wolf, Haus",
+ "text": "<h2>Drei Detailstufen</h2><p>Die Modelle in dieser Galerie sind die volle Fassung. Im Spiel lädt der PC eine mittlere Fassung, die Quest eine leichte. Bäume, Gräser und Büsche wechseln mit der Entfernung auf schlankere Stufen.</p><p>Auf der Quest zeigt der weite Blick vom Start weniger Dreiecke als bisher, trotz der feineren Modelle. Auf einer echten Brille ist das noch nicht getestet.</p>"
+}

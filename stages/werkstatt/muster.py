@@ -25,7 +25,7 @@ def birke(h, seed=430):
 
 def putz(h, seed=440):
     n = rausch(h, W, 90, 70, seed, 3); k = rausch(h, W, 7, 7, seed + 1, 2); t = 0.76 + 0.05 * n + 0.035 * k
-    return verlauf(t, [(0, '#a8987e'), (0.5, '#e0d2b4'), (0.8, '#f8eed6'), (1, '#fffaec')]), 0.9 * n + 0.7 * k
+    return verlauf(t, [(0, '#a8987e'), (0.5, '#e0d2b4'), (0.8, '#f8eed6'), (1, '#fffaec')]), 0.40 * n + 0.55 * k
 
 
 def moos(h, seed=450):

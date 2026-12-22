@@ -88,7 +88,8 @@ class GLB:
                 if p.get('targets'): p['targets'] = [(np.asarray(d)[first], None if n is None else np.asarray(n)[first]) for d, n in p['targets']]
                 p['idx'] = inv.ravel()
             at = {'POSITION': self.acc(p['pos'], FLOAT, target=34962, minmax=True)}
-            if p.get('nrm') is not None: at['NORMAL'] = self.acc(p['nrm'], FLOAT, target=34962)
+            if p.get('nrm') is not None:   # immer Länge 1; leere oder kaputte zeigen nach oben
+                _n = np.nan_to_num(np.asarray(p['nrm'], float), nan=0, posinf=0, neginf=0); _l = np.linalg.norm(_n, axis=1, keepdims=True); at['NORMAL'] = self.acc(np.where(_l > 1e-6, _n / np.maximum(_l, 1e-6), [0, 1.0, 0]).astype(np.float32), FLOAT, target=34962)
             if p.get('col') is not None:
                 c = np.clip(np.asarray(p['col'], np.float64), 0, 1)
                 if p.get('col16'): at['COLOR_0'] = self.acc((np.hstack([c, np.ones((len(c), 1))])[:, :4] * 65535 + 0.5).astype(np.uint16), U16, True, 34962)
