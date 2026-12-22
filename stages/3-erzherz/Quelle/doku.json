@@ -214,6 +214,38 @@
     0.3,
     1
    ]
+  },
+  "Grubentelefon": {
+   "dir": [
+    -0.55,
+    0.25,
+    -1
+   ],
+   "floor": false
+  },
+  "Uhr": {
+   "dir": [
+    -0.55,
+    0.25,
+    -1
+   ],
+   "floor": false
+  },
+  "Fahne": {
+   "dir": [
+    -0.55,
+    0.25,
+    -1
+   ],
+   "floor": false
+  },
+  "Seil_Haken": {
+   "dir": [
+    -0.55,
+    0.25,
+    -1
+   ],
+   "floor": false
   }
  },
  "kachelfarbe": 3813171,
@@ -239,7 +271,62 @@
   "floez": "Kohleflöz",
   "stapel": "Holzlager"
  },
- "sicht": [],
+ "sicht": [
+  [
+   "Dampfwinde",
+   84481,
+   21,
+   389483,
+   23,
+   96356,
+   23
+  ],
+  [
+   "Geode",
+   14362,
+   12,
+   156988,
+   12,
+   40703,
+   12
+  ],
+  [
+   "Brücke über die Schlucht",
+   100109,
+   28,
+   302750,
+   36,
+   73330,
+   33
+  ],
+  [
+   "Lorenstrecke",
+   86239,
+   23,
+   300595,
+   25,
+   81182,
+   24
+  ],
+  [
+   "Kohleflöz",
+   104861,
+   39,
+   571468,
+   76,
+   135658,
+   68
+  ],
+  [
+   "Holzlager",
+   89298,
+   38,
+   98152,
+   32,
+   24300,
+   30
+  ]
+ ],
  "start": "SkeletonCoalMiner",
  "boden": "#4a3b34",
  "clips": {

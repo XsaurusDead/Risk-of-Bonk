@@ -1,0 +1,156 @@
+diff --git a/v2/js/assets.js b/v2/js/assets.js
+index c57bf46..bad9b56 100644
+--- a/v2/js/assets.js
++++ b/v2/js/assets.js
+@@ -189,7 +189,7 @@ export function spawnCreature(key) {
+   const src = creatures[key];
+   const root = SkeletonUtils.clone(src.scene);
+   const mats = [];
+-  root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); mats.push(o.material); if (o.geometry.userData.figur) { o.onBeforeRender = figurVor; o.onAfterRender = figurNach; } } });
++  root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); src.stoff?.(o.material); mats.push(o.material); if (o.geometry.userData.figur) { o.onBeforeRender = figurVor; o.onAfterRender = figurNach; } } });
+   const mixer = new THREE.AnimationMixer(root);
+   const actions = {};
+   for (const [n, c] of Object.entries(src.clips)) actions[n] = mixer.clipAction(c);
+diff --git a/v2/js/erzherz.js b/v2/js/erzherz.js
+index 4bbcb94..8ab1462 100644
+--- a/v2/js/erzherz.js
++++ b/v2/js/erzherz.js
+@@ -63,17 +63,19 @@ export function grubenlicht(m, glanz = null) {
+   };
+   m.customProgramCacheKey = function () { return 'erzlicht' + G + leucht + (key0 ? key0.call(this) : ''); }; m.needsUpdate = true; return m;
+ }
++// Figuren lesen dasselbe Lichtfeld: Wer an einer Lampe vorbeigeht, wird von ihr beschienen (creatures[…].stoff, siehe spawnCreature)
++export const figurenlicht = (m) => { if (!EH.an) return; m.userData.ehLicht = false; grubenlicht(m, 0.22); };
+ // Lampen der Grube in die 3D-Textur rechnen. AMB: Grundlicht, staerke(l), weich(l): wie in world3.js
+ export function lichtfeld(L, AMB, VC, LR) {
+   const { GS, X0, Z0, CW, CH, walk } = L, n = CW * CH * HOCH, A = new Uint8Array(n * 4), B = new Uint8Array(n * 4), F = new Float32Array(CW * CH * HOCH * 6), da = new Uint8Array(CW * CH), LB = 8, E = new Map(), Y = Array.from({ length: HOCH }, (_, k) => k < 4 ? (k - 4) * 1.75 : (k - 4) * 0.7);
+-  const ag = (AMB[0] * 0.3 + AMB[1] * 0.59 + AMB[2] * 0.11) * 0.45, GL = AMB.map(q => (q * 0.55 + ag) * 2.2);   // Grundlicht heller und weniger rot als früher
++  const ag = (AMB[0] * 0.3 + AMB[1] * 0.59 + AMB[2] * 0.11) * 0.45, GL = AMB.map(q => (q * 0.55 + ag) * 4.2);   // Grundlicht heller und weniger rot als früher, sonst versinken Fels und Holz zwischen den Lampen im Schwarz
+   for (const l of L.lamps) { const R = l.R || LR; for (let bx = Math.floor((l.x - R) / LB); bx <= Math.floor((l.x + R) / LB); bx++) for (let bz = Math.floor((l.z - R) / LB); bz <= Math.floor((l.z + R) / LB); bz++) { const k = bx * 1000 + bz; if (!E.has(k)) E.set(k, []); E.get(k).push(l); } }
+   for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
+     if (!walk(i, j)) continue; const c = j * CW + i, x = X0 + (i + 0.5) * GS, z = Z0 + (j + 0.5) * GS, o = c * HOCH * 6; da[c] = 1; for (let k = 0; k < HOCH; k++) for (let q = 0; q < 3; q++) F[o + k * 6 + q] = GL[q];
+     for (const l of E.get(Math.floor(x / LB) * 1000 + Math.floor(z / LB)) || []) {
+       const dx = x - l.x, dz = z - l.z, dh = Math.hypot(dx, dz), R = l.R || LR; if (dh > R) continue;
+       if (dh > 1.2) { const m = Math.ceil(dh / 0.45); let zu = false; for (let q = 1; q < m - 1; q++) if (!L.walkAt(l.x + dx * q / m, l.z + dz * q / m)) { zu = true; break; } if (zu) continue; }
+-      const kalt = l.c[2] > l.c[0] * 1.05, s = l.k * (kalt ? 2.1 : l.crystal ? 1.4 : 1.15) * (l.hidden ? 1 : VC.lk), w = l.soft || VC.soft, mix = kalt ? 0 : l.c[0] > l.c[1] ? 0.54 : 0.24, hell = (l.c[0] * 0.3 + l.c[1] * 0.59 + l.c[2] * 0.11) * mix, C = l.c.map(q => q * (1 - mix) + hell);   // etwas entsättigt, sonst wird alles Holz orange
++      const kalt = l.c[2] > l.c[0] * 1.05, s = l.k * (kalt ? 2.3 : l.crystal ? 1.6 : 1.7) * (l.hidden ? 1 : VC.lk), w = l.soft || VC.soft, mix = kalt ? 0 : l.c[0] > l.c[1] ? 0.54 : 0.24, hell = (l.c[0] * 0.3 + l.c[1] * 0.59 + l.c[2] * 0.11) * mix, C = l.c.map(q => q * (1 - mix) + hell);   // etwas entsättigt, sonst wird alles Holz orange
+       for (let k = 0; k < HOCH; k++) { const dy = Y[k] - l.y, d = Math.hypot(dh, dy); if (d > R) continue; const e = s / (1 + d * d / w) * (1 - d / R) ** 2, h = e * (l.c[0] * 0.3 + l.c[1] * 0.59 + l.c[2] * 0.11) / Math.max(0.5, d), p = o + k * 6; F[p] += C[0] * e; F[p + 1] += C[1] * e; F[p + 2] += C[2] * e; F[p + 3] -= dx * h; F[p + 4] -= dy * h; F[p + 5] -= dz * h; }
+     }
+   }
+@@ -97,7 +99,7 @@ export function sichtfeld(L, reich) {
+   };
+   return (cx, cy, cz, B, b) => {
+     if (Math.abs(cx - ax) > 0.12 || Math.abs(cz - az) > 0.12) neu(cx, cz); if (frei) return false;
+-    const i0 = Math.max(0, Math.floor((B[b] - X0) / GS - 0.4)), i1 = Math.min(CW - 1, Math.floor((B[b + 3] - X0) / GS + 0.4)), j0 = Math.max(0, Math.floor((B[b + 2] - Z0) / GS - 0.4)), j1 = Math.min(CH - 1, Math.floor((B[b + 5] - Z0) / GS + 0.4));
++    const i0 = Math.max(0, Math.floor((B[b] - X0) / GS - 1.1)), i1 = Math.min(CW - 1, Math.floor((B[b + 3] - X0) / GS + 1.1)), j0 = Math.max(0, Math.floor((B[b + 2] - Z0) / GS - 1.1)), j1 = Math.min(CH - 1, Math.floor((B[b + 5] - Z0) / GS + 1.1));
+     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (S[j * CW + i] === m) return false; return true;
+   };
+ }
+diff --git a/v2/js/level3.js b/v2/js/level3.js
+index ec021cc..3335ef8 100644
+--- a/v2/js/level3.js
++++ b/v2/js/level3.js
+@@ -4,9 +4,10 @@ import { registerEnemies, registerProj } from './sim.js';
+ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+ import { makeLayout3, PIT_EDGE } from './layout3.js';
+ import { buildWorld3, loadErzLive } from './world3.js';
+-import { loadFauna, addFauna } from './fauna.js';
+-import { lib } from './assets.js';
+-import { ladeErzherz } from './erzherz.js';
++import { FAUNA, loadFauna, addFauna } from './fauna.js';
++import { lib, creatures, figurStufen } from './assets.js';
++import { gangart } from './gang.js';
++import { ladeErzherz, figurenlicht } from './erzherz.js';
+ import { ladeErzkampf, KAMPF, EREIGNISSE, erzsicht } from './erzkampf.js';
+ 
+ const r2 = (v) => Math.round(v * 100) / 100;
+@@ -299,6 +300,9 @@ export async function load({ loadKit, loadCreature, light }) {
+   const hd = (k, f) => loadCreature(k, `assets/erzherz/${f}${light ? '_mobil' : ''}.glb`).catch(() => loadCreature(k, `assets/creatures/${f}.glb`));   // Erzherz-Fassung, sonst die bisherige
+   const ganz = await ladeErzherz(loadKit, light);   // vollständig? Dann braucht die Mine die alten Bausätze nicht mehr
+   await Promise.all([ladeWasser(light), lib.Portalbogen || ganz ? null : loadKit('assets/stage2.glb'), ganz ? null : loadKit('assets/erzlicht.glb'), ganz ? null : loadErzLive(), loadFauna(3, light), ladeErzkampf(light), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]);
++  await figurStufen(`assets/erzherz/figuren${light ? '_mobil' : ''}_fern.bin`, { ...FILES, ...Object.fromEntries(FAUNA[3].map(id => [id, id])) }, light ? 14 : 20).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
++  for (const k of [...Object.keys(FILES), ...FAUNA[3]]) if (creatures[k]) creatures[k].stoff = figurenlicht;
++  gangart('kumpel', { weit: 1.6 }); gangart('skorpion', { weit: 1.5, sprung: 0 }); gangart('waechter', { weit: 1.5, sprung: 0 });
+ }
+ 
+ export function build(scene, Q, seed) {
+@@ -306,6 +310,7 @@ export function build(scene, Q, seed) {
+   layout.script = script3;
+   layout.goal = (s) => s.boss === 'dead' ? 'Ziel: Geh durch den rot glühenden Durchgang in der Wächterhalle' : 'Ziel: Folge den Gleisen durch den Irrgarten zum Grubenwächter';
+   const world = buildWorld3(layout, scene, Q);
++  const weg = world.dispose; world.dispose = () => { erzsicht(null); weg.call(world); };   // der letzte Blick hielte sonst die ganze Grube im Speicher
+   addFauna(3, layout, world);   // Grubenmäuse, Kupferratten, Geodenschnecken, Laternenasseln
+   return { layout, world };
+ }
+diff --git a/v2/js/view.js b/v2/js/view.js
+index 7cae81b..8797b6b 100644
+--- a/v2/js/view.js
++++ b/v2/js/view.js
+@@ -56,8 +56,9 @@ export function dissolvable(m, geo) {
+   if (!geo.boundingBox) geo.computeBoundingBox();
+   const bb = geo.boundingBox, h = Math.max(1e-4, bb.max.y - bb.min.y);
+   const u = m.userData.dis = { uTon: { value: new THREE.Color(0) }, uDis: { value: 0 }, uDisCol: { value: new THREE.Color(0xffd080) }, uDisBox: { value: new THREE.Vector3(bb.min.y, h, 7 / h) } };
+-  m.onBeforeCompile = (sh) => {
+-    Object.assign(sh.uniforms, u);
++  const vor = Object.hasOwn(m, 'onBeforeCompile') ? m.onBeforeCompile : null, schluessel = vor ? m.customProgramCacheKey.call(m) : '';   // vorhandene Zusätze der Ebene bleiben erhalten
++  m.onBeforeCompile = (sh, r) => {
++    vor?.call(m, sh, r); Object.assign(sh.uniforms, u);
+     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDisP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDisP = position;');
+     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+       uniform float uDis; uniform vec3 uTon; uniform vec3 uDisCol; uniform vec3 uDisBox; varying vec3 vDisP;
+@@ -72,7 +73,7 @@ export function dissolvable(m, geo) {
+       .replace('#include <dithering_fragment>', `if (uDis > 0.0 && disE < 0.09) gl_FragColor.rgb = mix(gl_FragColor.rgb, uDisCol * 1.6 + 0.25, 1.0 - disE / 0.09);
+       #include <dithering_fragment>`);
+   };
+-  m.customProgramCacheKey = () => 'aufloesen';
++  m.customProgramCacheKey = () => 'aufloesen' + schluessel;
+ }
+ 
+ // Truhen bekommen die Holztextur des Dorf-Pakets (die Modelle bringen dafür passende Koordinaten mit). In Ebene 1 stehen
+diff --git a/v2/js/world3.js b/v2/js/world3.js
+index 2ca48d2..78b6d4c 100644
+--- a/v2/js/world3.js
++++ b/v2/js/world3.js
+@@ -10,7 +10,7 @@ import { lib as allKits, StaticBatch, updateChunks, disposeGroup } from './asset
+ import { GLOW } from './fx.js';
+ import { NOISE } from './hubsky.js';
+ import { Zellwerk } from './cells.js';
+-import { hatWasser, pfuetzen, lichtAus } from './wasser.js';
++import { hatWasser, pfuetzen } from './wasser.js';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { makeRng } from './rng.js';
+ import { PIT_FALL } from './layout3.js';
+@@ -133,18 +133,21 @@ function paintFloor(r, S = 1024) {
+ }
+ // Aufleger für die Sohle, vier Felder: Pfütze | Ruß / Kalkspur | Kohlestaub
+ function paintDecals(r) {
+-  const c = canvas(512), g = c.getContext('2d');
++  const c = canvas(1024), g = c.getContext('2d'); g.scale(2, 2);
+   const blob = (cx, cy, R, n, fill, sq = 1) => { g.fillStyle = fill; for (let i = 0; i < n; i++) { const a = r() * 6.283, d = r() * R * 0.5, s = R * (0.3 + r() * 0.35); g.beginPath(); g.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d * sq, s, s * (0.6 + r() * 0.4) * sq, r() * 3, 0, 7); g.fill(); } };
+   // Pfütze: nasser Rand, dunkles Wasser, darin Spiegelungen
+   blob(128, 128, 104, 9, 'rgba(10,13,18,0.3)'); blob(128, 128, 84, 9, 'rgba(5,8,13,0.86)');
+   g.save(); g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 9; i++) { const x = 60 + r() * 136, y = 60 + r() * 136, w = 12 + r() * 30; const gr = g.createRadialGradient(x, y, 0, x, y, w); gr.addColorStop(0, `rgba(150,196,214,${0.22 + r() * 0.3})`); gr.addColorStop(1, 'rgba(150,196,214,0)'); g.fillStyle = gr; g.fillRect(x - w, y - w, w * 2, w * 2); }
+   g.strokeStyle = 'rgba(190,225,240,0.5)'; g.lineWidth = 1.4; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(90 + r() * 76, 90 + r() * 76, 8 + r() * 22, 3 + r() * 8, r() * 3, r() * 3, r() * 3 + 2); g.stroke(); } g.restore();
+   // Ruß
+-  { const gr = g.createRadialGradient(384, 128, 4, 384, 128, 112); gr.addColorStop(0, 'rgba(4,4,6,0.78)'); gr.addColorStop(0.5, 'rgba(4,4,6,0.4)'); gr.addColorStop(1, 'rgba(4,4,6,0)'); g.fillStyle = gr; g.fillRect(266, 10, 236, 236); }
++  // Ein geschlossener dunkler Kreis sieht aus wie ein Loch: Ruß und Kohlestaub liegen deshalb in vielen dünnen, unruhigen Wolken mit einzelnen Körnern
++  const wolke = (cx, cy, R, n, a, farbe) => { for (let i = 0; i < n; i++) { const w = r() * 6.283, d = Math.sqrt(r()) * R * 0.72, x = cx + Math.cos(w) * d, y = cy + Math.sin(w) * d, s = Math.min(R - d, R * (0.10 + r() * 0.24)), gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, `rgba(${farbe},${a * (0.5 + r())})`); gr.addColorStop(1, `rgba(${farbe},0)`); g.fillStyle = gr; g.fillRect(x - s, y - s, s * 2, s * 2); } };
++  const korn = (cx, cy, R, n) => { for (let i = 0; i < n; i++) { const w = r() * 6.283, d = Math.sqrt(r()) * R, x = cx + Math.cos(w) * d, y = cy + Math.sin(w) * d, s = 0.5 + r() * r() * 2.6; g.fillStyle = `rgba(18,17,20,${0.35 + r() * 0.4})`; g.beginPath(); for (let k = 0; k < 5; k++) { const q = k * 1.257 + r() * 0.7, l = s * (0.6 + r() * 0.6); g.lineTo(x + Math.cos(q) * l, y + Math.sin(q) * l); } g.fill(); g.fillStyle = `rgba(120,118,126,${r() * 0.4})`; g.fillRect(x - s * 0.4, y - s * 0.6, s * 0.7, s * 0.35); } };
++  wolke(384, 128, 112, 46, 0.075, '12,10,12'); korn(384, 128, 96, 120);
+   // Kalkspur: heller, streifiger Belag quer über die Sohle (hier schlägt der Dampf auf)
+   for (let i = 0; i < 46; i++) { const y = 296 + r() * 176, x0 = 30 + r() * 40, x1 = 226 - r() * 40, a = 0.05 + r() * 0.12; const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(196,208,206,0)'); gr.addColorStop(0.3, `rgba(196,208,206,${a})`); gr.addColorStop(0.8, `rgba(196,208,206,${a})`); gr.addColorStop(1, 'rgba(196,208,206,0)'); g.fillStyle = gr; g.fillRect(x0, y, x1 - x0, 2 + r() * 9); }
+   // Kohlestaub
+-  blob(384, 384, 100, 26, 'rgba(6,6,9,0.2)'); for (let i = 0; i < 160; i++) { const a = r() * 6.283, d = r() * 96; g.fillStyle = 'rgba(5,5,8,0.7)'; g.fillRect(384 + Math.cos(a) * d, 384 + Math.sin(a) * d, 1.5 + r() * 4, 1.5 + r() * 3); }
++  wolke(384, 384, 114, 60, 0.11, '10,10,13'); korn(384, 384, 104, 420);
+   return c;
+ }
+ function paintWeb() {
+@@ -623,7 +626,7 @@ export function buildWorld3(L, scene, Q = 1) {
+ 
+   // ================================================================ Echte Lichter: Himmelslicht (schwach), Lampe am Spieler, Portal, Laterne der Lore
+   group.add(new THREE.HemisphereLight(VC.hemi[0], VC.hemi[1], VC.hemi[2]));
+-  const wasserlachen = pfuetzen(group, lachen, { licht: lichtAus(group), lichter: L.lamps.filter(l => !l.deep).map(l => ({ x: l.x, y: l.y, z: l.z, k: l.k * (l.hidden ? 0.5 : 0.8), c: new THREE.Color(...l.c).getHex() })), farben: { tief: [0.03, 0.05, 0.07], flach: [0.12, 0.16, 0.18], grund: [0.42, 0.42, 0.45], klar: 1 }, himmel: [VC.fog, VC.bg] });
++  const wasserlachen = pfuetzen(group, lachen.filter(l => !(L.moebel || []).some(q => Math.hypot(q[0] - l.x, q[1] - l.z) < l.r + 1.0)), { licht: { hemi: new THREE.HemisphereLight(0xffe6cc, 0x8a7a6a, 0.95) }, lichter: L.lamps.filter(l => !l.deep).map(l => ({ x: l.x, y: l.y, z: l.z, k: l.k * (l.hidden ? 0.7 : 1.5), c: new THREE.Color(...l.c).getHex() })), farben: { tief: [0.03, 0.05, 0.07], flach: [0.12, 0.16, 0.18], grund: [0.42, 0.42, 0.45], klar: 1 }, himmel: [VC.fog, VC.bg].map(c => new THREE.Color(c).lerp(new THREE.Color(0x9a8c7e), 0.55).getHex()) });   // im Wasser steht der beleuchtete Fels, nicht der schwarze Nebel
+   const myLamp = new THREE.PointLight(VC.lamp, LAMP, 13, 1.25); group.add(myLamp);
+   // Glutschacht: in jeder Schlucht brodelt tief unten Lava
+   let lavaMat = null;

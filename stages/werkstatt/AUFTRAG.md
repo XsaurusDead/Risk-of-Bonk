@@ -27,8 +27,8 @@ Davor, gilt weiter: allein arbeiten, ohne Helfer („Ja weniger helfer, mach all
 | 0 | Hub-Zauberbilder | fertig, geschickt (5df1b03) |
 | 1a | Stage 5 | fertig, geschickt (d82b7c3), Galerie ABLzuxC7nnvnSWRWegjAnb |
 | 1b | Stage 4 | fertig, geschickt (b1d608a), Galerie EcwETbLPRhU94dHEtw9SQh |
-| 1c | Stage 3 | in Arbeit |
-| 1d | Stage 2 | offen |
+| 1c | Stage 3 | fertig, geschickt |
+| 1d | Stage 2 | in Arbeit |
 | 2 | Bosse: Phase 1 mit 3–5, ab halbem Leben Phase 2 mit 5–8 neuen Angriffen, Strich im Lebensbalken | offen |
 | 3 | Minibosse: 5–8 Angriffe, eine Phase | offen |
 | 4 | Endboss: je Phase 2–3 Angriffe mehr | offen |

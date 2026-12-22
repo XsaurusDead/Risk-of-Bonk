@@ -33,3 +33,6 @@
 - Effektfarben: `hexc` liefert Werte, die der Effektstoff unverändert zeigt. Brocken sind deshalb heller angelegt, als sie im Kit wären, sonst wirken sie wie schwarze Scherenschnitte. Staub und helle Ringe sind stark zurückgenommen, bei mehreren Einschlägen zugleich war das Bild weiß.
 - Geisterschädel der Effekte stammen jetzt vom Schädel des Kits (`m_fels.schaedel`), mit offenem Kiefer.
 - Trefferzonen: Das Spiel rechnet mit Halbmesser und Höhe aus `level3.js`, nicht mit dem Modell. Ritter (Halbmesser 0,5 m) und Fledermaus (0,4 m um 1,5 m Höhe) decken sich damit weiter mit dem sichtbaren Körper.
+- Licht der Figuren: `dissolvable` in `view.js` überschrieb fremde Shader-Zusätze. Es reicht sie jetzt weiter, dadurch können Figuren das Lichtfeld lesen (`figurenlicht`).
+- Pfützen bekommen ein eigenes, helleres Umgebungslicht. Mit dem Licht der Grube waren sie schwarz und sahen aus wie Löcher. Unter Möbeln entfallen sie.
+- Sichtfeld: Der Zuschlag um jede Zelle ist 1,1 statt 0,4 Rasterfelder. Die Schale beult bis 0,3 m aus, mit dem kleineren Wert fehlten an Ecken schmale Streifen.

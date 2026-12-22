@@ -20,15 +20,18 @@ Im Paketordner `python3 -m http.server` starten und `http://localhost:8000/Erzhe
 
 ## Einbauen
 
-Stand des Spiels: Commit `806bfc3` (`3e20c82` auf `main` mit eingebauter Ebene 1 aus `../1-morgenhain/`, dort kommen `hd.js` und die Fernstufen her).
+Stand des Spiels: `main` bei `ed9d80c`, darauf zuerst die Pakete `../5-glutthron/` und `../4-duenenglanz/`, danach dieses.
+
+Neu gegenüber der ersten Fassung, die dort schon live ist: Die Mine ist deutlich heller, Gegner und Tiere lesen das Lampenlicht der Grube mit (vorher waren sie fast schwarz), Pfützen zeigen Grund und Spiegelung, Ruß und Kohlestaub sind weiche Schleier mit Körnern statt dunkler Kreise, an Gangecken fehlen keine Felsstreifen mehr, dazu Fernstufen für Figuren und Laufclips mit passender Schrittlänge.
 
 1. Im Spielordner `git apply Einbau/einbau.diff`.
 2. Den Inhalt von `v2/assets/` nach `v2/assets/` kopieren.
-3. Vor dem Hochladen `node tools/fassung.mjs` ausführen, sonst behalten Browser alte Skripte.
+3. `v2/js/vorrat.js` mit `tools/vorladen.cjs` neu erzeugen, weil `erzherz/figuren_fern.bin` und `figuren_mobil_fern.bin` dazukommen.
+4. Vor dem Hochladen `node tools/fassung.mjs` ausführen, sonst behalten Browser alte Skripte.
 
 - **Austausch je Ebene:** `v2/js/hd.js` tauscht die Bausteine nur für die Ebene, zu der ein Paket gehört, und nimmt den Tausch beim Verlassen zurück. Fehlt eine Paketdatei, zeigt das Spiel das bisherige Modell.
 - **Fels:** Wände, Decke und Sohle bleiben im Raster der Karte, `erzherz.js` (`felsschale`) unterteilt sie aber feiner und beult sie aus. Die Bilder dazu sind `EH_Fels.jpg` und `EH_Boden.jpg` mit eigenem Relief (2048 px, für die Quest `_mobil` mit 1024 px).
-- **Licht:** Lampen, Kristalle und Glut werden beim Laden in ein Lichtfeld gerechnet (`lichtfeld`, 13 Höhenschichten). Alle Bausteine lesen daraus Farbe und Richtung des Lampenscheins, Kohle und Erz glänzen dadurch passend zur nächsten Lampe.
+- **Licht:** Lampen, Kristalle und Glut werden beim Laden in ein Lichtfeld gerechnet (`lichtfeld`, 13 Höhenschichten). Alle Bausteine und Figuren (`creatures[…].stoff`, siehe `spawnCreature`) lesen daraus Farbe und Richtung des Lampenscheins, Kohle und Erz glänzen dadurch passend zur nächsten Lampe.
 - **Entfernung und Verdeckung:** Stein, Holz und Gleis wechseln schon nach wenigen Metern auf schlankere Fassungen (`GRENZEN_EH` in `erzherz.js`). Was hinter einer Biegung liegt, wird gar nicht gezeichnet (`sichtfeld`).
 - **Zusätze in `view.js`:** `look.rise` spielt das Aufstehen, `look.tarn` das Lauern, `look.tod` gibt an, wie lange die eigene Sterbebewegung läuft. Andere Ebenen nutzen diese Felder nicht und bleiben unverändert.
 - **Bewegung:** Winde, Bohrer, Lampen, Seile, Kristalle und Pilze bewegen sich im Shader. Tiere und Gegner haben Skelette und dieselben Clip-Namen wie bisher, dazu neue Clips für Treffer, Tod und die sechs Angriffe des Grubenwächters.
@@ -57,7 +60,7 @@ Schrittweite: Weg am Boden je Umlauf des Clips `Move` (zwei Schritte), bei Grö�
 | Morl | 1,25 s | 1,20 m | 0,96 m/s | 0,85 |
 | Laternengeist, Höhlenfledermaus | 0,82 s | schwebt, fliegt | – | 1 |
 
-In dieser Fassung läuft das Rennen mit festem Tempo (Tabelle oben), die Füße gleiten dabei noch. Grubenmaus (0,19 m/s) und Schachtratte (0,26 m/s) laufen genau im Tempo des Spiels. Ritter und Geist steigen bei Hinterhalt und Totenruf mit `Aufstehen` aus dem Boden (1,95 s, 1,2-fach gespielt, passt zu den 1,6 s des Spiels). Der Truhenschnapper sitzt mit `Lauern` reglos da, bis ihm jemand zu nahe kommt. Maus und Ratte putzen sich bei jeder zweiten Rast (`Putzen`).
+Gruftritter, Amethystskorpion und Morl laufen über `gangart()`: Clip und Tempo richten sich nach der wirklichen Geschwindigkeit, die Füße gleiten nicht mehr. Die Tabelle zeigt die Werte des Grundclips. Grubenmaus (0,19 m/s) und Schachtratte (0,26 m/s) laufen genau im Tempo des Spiels. Ritter und Geist steigen bei Hinterhalt und Totenruf mit `Aufstehen` aus dem Boden (1,95 s, 1,2-fach gespielt, passt zu den 1,6 s des Spiels). Der Truhenschnapper sitzt mit `Lauern` reglos da, bis ihm jemand zu nahe kommt. Maus und Ratte putzen sich bei jeder zweiten Rast (`Putzen`).
 
 ## Leistung
 
