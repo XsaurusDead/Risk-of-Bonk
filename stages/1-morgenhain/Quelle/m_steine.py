@@ -16,7 +16,7 @@ def tuffs(a, P, h=0.22, n=9, seed=1, br=0.02):
 
 def felsen(a, L, moosdick=0.05, tuff=()):
     """L = [(Mitte, Halbmaße, Seed, Farben, Moos-Schwelle oder None, Felder)]"""
-    for m, h, s, c, mo, n in L: a += brocken(h, s, n, 17, 15, 0.30, (0.76, 0.98), 0.022, c[0], c[1], moos=MOOS if mo is not None else None, mh=mo or 0, unten=0.55, risse=0.018, moosdick=moosdick if mo is not None else 0).t(*m)
+    for m, h, s, c, mo, n in L: a += klotz(np.asarray(h) * 1.06, s, 9 + n // 5, c[0], c[1], moos=MOOS if mo is not None else None, mh=mo or 0, unten=0.55, moosdick=moosdick if mo is not None else 0).t(*m)
     tuffs(a, tuff)
 
 
@@ -63,10 +63,16 @@ def zellen(b, t, nx, nz, seed, eck=False, fuge=0.035):
     return out
 
 
+def ohne_boden(m):
+    """Unterseite weglassen (liegt immer in der Erde)."""
+    if S.art == 'voll': return m
+    n = np.cross(m.P[m.F[:, 1]] - m.P[m.F[:, 0]], m.P[m.F[:, 2]] - m.P[m.F[:, 0]]); k = n[:, 1] > -0.75 * np.linalg.norm(n, axis=1); m.F = m.F[k]; m.K = m.K[k]; return m
+
+
 def weg(a, Z, seed, h=0.055, p=10, rund=False, c=GRAU, n=14, moos_=True):
     g = np.random.default_rng(seed)
     for k, ((x, z), (bx, bz)) in enumerate(Z):
-        cc = [GRAU, BLAU, WARM, GRAU][int(g.integers(4))]; m = brocken((bx * 1.10, h * g.uniform(0.8, 1.1), bz * 1.10), seed * 31 + k, n, 4.2 if rund else p, 5, 0.16, (0.82, 1.02), 0.035, cc[0], cc[1], moos=MOOS if moos_ else None, mh=1.5, unten=1.4, hell=0.16, nmin=2); a += m.r(0, g.uniform(-9, 9) if rund else g.uniform(-2.5, 2.5), g.uniform(-2, 2)).t(x, h * 0.45, z)
+        cc = [GRAU, BLAU, WARM, GRAU][int(g.integers(4))]; m = brocken((bx * 1.10, h * g.uniform(0.8, 1.1), bz * 1.10), seed * 31 + k, n, 4.2 if rund else p, 5, 0.16, (0.82, 1.02), 0.035, cc[0], cc[1], moos=MOOS if moos_ else None, mh=1.5, unten=1.4, hell=0.16, nmin=1 if S.art == 'qf' else 2); m = ohne_boden(m); a += m.r(0, g.uniform(-9, 9) if rund else g.uniform(-2.5, 2.5), g.uniform(-2, 2)).t(x, h * 0.45, z)
     if S.art == 'voll' or S.art == 'pc': tuffs(a, [(Z[i][0][0] + Z[i][1][0] + 0.02, 0, Z[i][0][1]) for i in range(0, len(Z), je(voll=3, pc=7))], 0.12, 6, seed, 0.014)
 
 

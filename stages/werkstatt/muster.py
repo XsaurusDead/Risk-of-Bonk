@@ -29,7 +29,7 @@ def putz(h, seed=440):
 
 
 def moos(h, seed=450):
-    a = rausch(h, W, 11, 11, seed, 2); b = rausch(h, W, 46, 40, seed + 1, 2); c = sm(rausch(h, W, 4, 4, seed + 2), 0.8, 2.2); t = 0.56 + 0.13 * a + 0.10 * b + 0.22 * c
+    a = rausch(h, W, 11, 11, seed, 2); b = rausch(h, W, 46, 40, seed + 1, 2); c = sm(rausch(h, W, 4, 4, seed + 2), 0.8, 2.2); t = 0.68 + 0.075 * a + 0.06 * b + 0.16 * c
     return grau(t, (1, 1, 0.96)), 1.7 * a + 1.0 * b + 0.8 * c
 
 
@@ -69,11 +69,28 @@ def ziegel(h):
     n = rausch(h, W, 70, 50, 510, 2); k = rausch(h, W, 6, 6, 511, 2); p = sm(rausch(h, W, 5, 5, 512), 1.9, 2.6); t = 0.76 + 0.08 * n + 0.05 * k - 0.24 * p; return grau(t, (1, 0.985, 0.97)), 0.8 * n + 0.8 * k - 1.8 * p
 
 
+def _risse(h, n, seed, dick=1.0):
+    """Kurze, zackige Risse mit Ästen, in U nahtlos: Deckung 0..1."""
+    from PIL import Image, ImageDraw
+    g = np.random.default_rng(seed); s = 2; B = Image.new('L', (W * s, h * s)); D = ImageDraw.Draw(B)
+    def zug(x, y, a, l, d):
+        while l > 0 and d > 0.4:
+            st = g.uniform(5, 17); a2 = a + g.normal(0, 0.55); x1, y1 = x + np.cos(a2) * st, y + np.sin(a2) * st
+            for o in (-W, 0, W): D.line([((x + o) * s, y * s), ((x1 + o) * s, y1 * s)], fill=int(min(255, 110 + 60 * d)), width=max(1, int(round(d * s * 0.8))))
+            if g.random() < 0.16 and d > 0.8: zug(x1, y1, a + g.choice([-1, 1]) * g.uniform(0.6, 1.2), l * 0.4, d * 0.65)
+            x, y = x1, y1; l -= st; d *= 0.965
+    for _ in range(n): zug(g.uniform(0, W), g.uniform(-0.1, 1.1) * h, g.uniform(0, 6.283), g.uniform(45, 170), dick * g.uniform(1.0, 2.0))
+    return np.asarray(B.resize((W, h), Image.BOX), float) / 255
+
+
 def fels(h, seed=520):
-    """Heller, tönbarer Fels: grobe Flecken, Adern, Risse, Körnung."""
-    n = rausch(h, W, 150, 110, seed, 3); k = rausch(h, W, 6, 6, seed + 1, 2); gr = rausch(h, W, 460, 170, seed + 2); r = 1 - sm(np.abs(rausch(h, W, 240, 120, seed + 3, 2)), 0.0, 0.05); hell = 1 - sm(np.abs(rausch(h, W, 300, 60, seed + 4)), 0.0, 0.03)
-    po = sm(rausch(h, W, 9, 7, seed + 5), 2.1, 2.9); t = 0.72 + 0.07 * n + 0.05 * k + 0.04 * gr - 0.24 * r + 0.08 * hell - 0.10 * po
-    return verlauf(t, [(0, '#6c6864'), (0.35, '#a8a49e'), (0.65, '#dad6ce'), (0.85, '#f1eee8'), (1, '#ffffff')]), 1.0 * n + 0.7 * k - 2.2 * r - 1.6 * po
+    """Heller, tönbarer Fels: kleine Bruchflächen mit eigener Neigung, zackige Risse mit heller Kante, Körnung. Keine durchlaufenden Adern."""
+    from scipy.spatial import cKDTree
+    g = np.random.default_rng(seed); x, y = xy(h); wx = x + 9 * rausch(h, W, 60, 60, seed + 6, 2); wy = y + 9 * rausch(h, W, 60, 60, seed + 7, 2); m = int(W * h / 2600); K = np.stack([g.uniform(0, W, m), g.uniform(-0.1 * h, 1.1 * h, m)], 1); A = np.concatenate([K + [o, 0] for o in (-W, 0, W)]); d, i = cKDTree(A).query(np.stack([wx, wy * 1.35], -1), k=2); i0 = i[..., 0] % m
+    nei = g.normal(0, 1, (m, 2)); flach = nei[i0, 0] * (wx - A[i[..., 0], 0]) / 26 + nei[i0, 1] * (wy * 1.35 - A[i[..., 0], 1]) / 26; grat = 1 - sm(d[..., 1] - d[..., 0], 0.0, 5.0); stufe = g.normal(0, 1, m)[i0]
+    n = rausch(h, W, 150, 110, seed, 3); k = rausch(h, W, 5, 5, seed + 1, 2); gr = rausch(h, W, 460, 170, seed + 2); r = np.clip(_risse(h, int(W * h / 21000), seed + 3), 0, 1); licht = np.clip(np.roll(np.roll(r, 2, 0), 1, 1) - r, 0, 1); po = sm(rausch(h, W, 8, 6, seed + 5), 2.2, 3.0)
+    t = 0.74 + 0.045 * n + 0.035 * k + 0.035 * gr + 0.030 * np.clip(flach, -2, 2) + 0.022 * stufe + 0.05 * grat - 0.40 * r + 0.13 * licht - 0.10 * po
+    return verlauf(t, [(0, '#6c6864'), (0.35, '#a8a49e'), (0.65, '#dad6ce'), (0.85, '#f1eee8'), (1, '#ffffff')]), 1.0 * n + 0.55 * k + 1.5 * np.clip(flach, -2, 2) + 0.5 * stufe + 0.5 * grat - 3.0 * r - 1.4 * po
 
 
 def weiss(h): return np.ones((h, W, 3)), np.zeros((h, W))

@@ -70,6 +70,19 @@ def fence(a):
     a += holz((-0.90, 0.22, 0.055), (0.90, 0.66, 0.055), 0.095, 0.045, MITTEL); a += nieten([((s * 0.93, y, 0.150), (0, 0, 1)) for s in (-1, 1) for y in (0.65, 0.25)], 0.020, GOLD) if nah() else M()
 
 
+@modell('Bench', 'Holzbank', 'Dorf', stufen=2, ao=0.35, note='Halbstamm-Bank mit Keilzapfen, Moos an der Rinde')
+def bank(a):
+    for z, c, k in ((-0.128, HELL, 0.006), (0.128, '#f4d0a4', -0.006)): a += holz((-1.39, 0.485 + k, z), (1.39, 0.485 - k, z), 0.235, 0.085, c, n=(0, 1, 0), f=0.016, krumm=0.006)
+    for s in (-1, 1):
+        a += holz((s * 1.02, 0.41, -0.235), (s * 1.02, 0.41, 0.235), 0.13, 0.075, MITTEL, n=(0, 1, 0))
+        for z in (-1, 1): a += holz((s * 1.06, -0.01, z * 0.215), (s * 0.98, 0.43, z * 0.135), 0.095, 0.095, DUNKEL, f=0.016)
+        a += holz((s * 1.035, 0.17, -0.19), (s * 1.035, 0.17, 0.19), 0.075, 0.05, MITTEL)
+        if nah(): a += nieten([((s * 1.02, 0.531, z), (0, 1, 0)) for z in (-0.17, -0.09, 0.09, 0.17)], 0.013, EI)
+    a += holz((-1.10, 0.17, 0), (1.10, 0.17, 0), 0.085, 0.05, MITTEL, krumm=0.01)
+    if nah():
+        for s in (-1, 1): a += holz((s * 1.115, 0.10, 0), (s * 1.115, 0.25, 0), 0.05, 0.028, HELL)
+
+
 @modell('Lantern', 'Dorflaterne', 'Dorf', 'RW_Lantern', stufen=2, ao=0.35, note='Leuchtet nachts im Spiel; Lampe pendelt')
 def lantern(a):
     n = 8 / max(S.q, 1e-6); a += dreh([(0.17, -0.15), (0.155, 0.05), (0.14, 0.6), (0.115, 2.2), (0.105, 3.62)], n, 'eiche', DUNKEL, hart=20)
@@ -392,8 +405,8 @@ def banner(a):
     def fn(u, v): x = (u - 0.5) * 0.92; y = -2.10 * v - 0.20 * np.abs(2 * u - 1) * np.clip((v - 0.9) * 10, 0, 1); return np.stack([x, y, 0.022 + 0.020 * np.sin(u * 13 + 2 * v) * v ** 0.5], -1)
     m = flaeche(fn, je(voll=34, pc=16, q=7), je(voll=64, pc=28, q=10), 'samt', '#ff8440', minu=4, minv=6); x, y = m.P[:, 0], m.P[:, 1]; rand_b = (np.abs(x) > 0.385) & (np.abs(x) < 0.425) | (y > -0.10) & (y < -0.055); m.C = np.where(rand_b[:, None], lin('#ffd060') * m.C.mean(1, keepdims=True) * 2.0, m.C); m.C = np.clip(m.C, 0, 1); r = m.kopie(); r.F = r.F[:, ::-1]; r.N = -r.N
     zf = lambda x, y: 0.022 + 0.020 * np.sin((x / 0.92 + 0.5) * 13 + 2 * -y / 2.1) * np.clip(-y / 2.1, 0, 1) ** 0.5
-    def polar(r0, r1, n, k): w = np.linspace(0, TAU, n + 1); q = np.linspace(0, 1, k + 1); W, Q_ = np.meshgrid(w, q, indexing='ij'); R = r0(W) + (r1(W) - r0(W)) * Q_; X, Y = np.cos(W) * R, np.sin(W) * R - 0.85; P = np.stack([X, Y, zf(X, Y) + 0.006], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(n), np.arange(k), indexing='ij'); a0 = (i * (k + 1) + j).ravel(); F = np.concatenate([np.stack([a0, a0 + 1, a0 + k + 2], 1), np.stack([a0, a0 + k + 2, a0 + k + 1], 1)]); return M(P, np.tile([0, 0, 1.0], (len(P), 1)), uv('samt', P[:, 0], P[:, 1] + 2), None, None, F).f('#ffdc70')
-    zi = lambda W, n: np.abs(((W / TAU * n + 0.25) % 1) * 2 - 1); n8 = je(voll=64, pc=32, q=16); W0 = np.pi / 2
+    def polar(r0, r1, n, k): w = np.linspace(0, TAU, n + 1); q = np.linspace(0, 1, k + 1); W, Q_ = np.meshgrid(w, q, indexing='ij'); R = r0(W) + (r1(W) - r0(W)) * Q_; X, Y = np.cos(W) * R, np.sin(W) * R - 0.85; P = np.stack([X, Y, zf(X, Y) + je(voll=0.006, pc=0.009, q=0.020)], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(n), np.arange(k), indexing='ij'); a0 = (i * (k + 1) + j).ravel(); F = np.concatenate([np.stack([a0, a0 + 1, a0 + k + 2], 1), np.stack([a0, a0 + k + 2, a0 + k + 1], 1)]); return M(P, np.tile([0, 0, 1.0], (len(P), 1)), uv('samt', P[:, 0], P[:, 1] + 2), None, None, F).f('#ffdc70')
+    zi = lambda W, n: np.abs(((W / TAU * n) % 1) * 2 - 1); n8 = je(voll=64, pc=32, q=16); W0 = np.pi / 2
     for A in (polar(lambda W: 0 * W, lambda W: 0.10 + 0.13 * zi(W, 8) ** 1.3, n8, je(voll=5, pc=3, q=2)), polar(lambda W: 0 * W + 0.255, lambda W: 0 * W + 0.285, n8, 1)):
         if np.cross(A.P[A.F[-1, 1]] - A.P[A.F[-1, 0]], A.P[A.F[-1, 2]] - A.P[A.F[-1, 0]])[2] < 0: A.F = A.F[:, ::-1]
         m = m + A
