@@ -61,3 +61,26 @@ def stein(p, normale, oben, b, h, d, c='#7fe8f0', fassung=None, fd=0.35, tief=0.
 def kugelteil(p, r, c, n=14, stoff='weiss'): r = a3(r) if np.ndim(r) else a3([r, r, r]); return kugel(1.0, n / S.q, stoff, c).s_(*r).t(*p)
 def maske(x, a, b): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def misch(C, c, m): m = np.asarray(m, float).reshape(-1, 1); return C * (1 - m) + (lin(c) if isinstance(c, str) else c) * m
+
+
+def skelett(name, L, box):
+    """Eigenes Skelett für eine neue Kreatur: L = [(Knochen, Eltern, (x, y, z) in der Welt), …]. Rückgabe: Pfad für Wesen(…, alt=…)."""
+    import json, os, tempfile; P = {n: a3(p) for n, _, p in L}; K = [dict(name=n, eltern=e, t=list(map(float, P[n] - (P[e] if e else 0)))) for n, e, _ in L]
+    f = os.path.join(tempfile.gettempdir(), f'skelett_{name}_{os.getpid()}.json'); json.dump(dict(knochen=K, clips={}, box=box), open(f, 'w')); return f
+
+
+def zotteln(w, g, P, D, l, b, c0, c1, kn, auf=0.45, form='lanze', nu=3, stoff='halm', falz=0.35, haeng=0.22, dick=0.05, tief=0.012):
+    """Fellbüschel, die wirklich auf der Oberfläche der Gruppe sitzen: P Ausgangspunkte (werden auf die Haut gezogen), D Wuchsrichtung, auf = wie weit sie abstehen, kn = Knochen oder Funktion (Punkt) -> Knochen."""
+    g.fertig(); P = np.atleast_2d(a3(P)).copy(); D = np.broadcast_to(np.atleast_2d(a3(D)), P.shape); l = np.broadcast_to(l, len(P)); b = np.broadcast_to(b, len(P)); auf = np.broadcast_to(auf, len(P)); Q, N = g.drauf(P, 0.006, 14)
+    for i in range(len(P)): n = N[i]; d = D[i] - n * (D[i] @ n); d = norm(norm(d) + n * auf[i]); c = c1 if isinstance(c1, str) else c1[i % len(c1)]; w.teil(blatt3(Q[i] - n * tief, d, n, float(l[i]), float(b[i]), c0, c, form, nu, falz, haeng, dick, stoff), kn(Q[i]) if callable(kn) else kn)
+    return Q, N
+
+
+def tuch(fn, gew, nu=16, nv=24, dick=.010, stoff='samt', kachel=(.9, 1.6)):
+    """Stoffbahn aus einem Guss (Umhang, Schurz, Banner): fn(u, v) -> Punkte (u hinab, v quer, je 0…1), gew(u, v) -> {Knochen: Gewicht}. Rückgabe: Netz, Gewichtsfunktion, Lage (u, v) auf dem Tuch."""
+    import bau; from scipy.spatial import cKDTree
+    U, V = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij'); X = np.asarray(fn(U, V), float); du, dv = np.gradient(X, axis=0), np.gradient(X, axis=1); N = norm(np.cross(du, dv) + 1e-12); i = np.arange(U.size).reshape(U.shape); a, b, c, d = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel(); F = np.r_[np.c_[a, b, c], np.c_[a, c, d]]; r = np.minimum(np.minimum(U, 1 - U) * nu, np.minimum(V, 1 - V) * nv); k = np.clip(r, 0, 1)[..., None]
+    P = np.concatenate([(X + N * dick / 2 * k).reshape(-1, 3), (X - N * dick / 2 * k).reshape(-1, 3)]); m = M(P, np.concatenate([N.reshape(-1, 3), -N.reshape(-1, 3)]), np.tile(bau.uv(stoff, (U * kachel[0]).ravel(), (V * .05).ravel(), .1), (2, 1)), np.ones((len(P), 3)), np.zeros(len(P)), np.concatenate([F, F[:, ::-1] + U.size]))
+    W = gew(U.ravel(), V.ravel()); kn = list(W); A = np.tile(np.stack([W[b] for b in kn] + [U.ravel(), V.ravel()], 1), (2, 1)); T = cKDTree(P)
+    def an(Q): e, j = T.query(Q, k=4); w = 1 / (e + 1e-5) ** 2; w /= w.sum(1, keepdims=True); return np.einsum('nk,nkj->nj', w, A[j])
+    return m, lambda Q: {b: x for b, x in zip(kn, an(Q).T)}, lambda Q: an(Q)[:, -2:]
