@@ -208,6 +208,12 @@ def dreh(prof, n=32, stoff='nuss', c=None, g=0.0, hart=38, mod=None, laengs=True
 def bogen(pts, n=12): return spline(pts, n)
 
 
+def _spiegel(z, n):
+    """Wie oft das gespiegelte Muster um n Ecken läuft: nur Zahlen, bei denen jede Spiegelkante auf einer Ecke liegt – sonst wäre die Fläche darüber verzogen."""
+    z = min(z, max(1, n // 2)); L = [r for r in range(1, n // 2 + 1) if n % (2 * r) == 0]
+    return min(L, key=lambda r: abs(np.log(r / max(z, 1e-6)))) if L else round(z)
+
+
 def rohr(pfad, r=0.01, n=10, stoff='metall', c=None, g=0.0, quer=None, dreh_=0.0, zu=True, geschlossen=False, up=None, skal=1.0, band=False, streu=0.05, runde=True):
     """Querschnitt (Kreis oder Punkte quer [(x, y)...]) entlang pfad ziehen. r: Zahl oder Funktion t->Radius. dreh_: Verdrehung in Umdrehungen."""
     A = np.asarray(pfad, float)
@@ -233,7 +239,7 @@ def rohr(pfad, r=0.01, n=10, stoff='metall', c=None, g=0.0, quer=None, dreh_=0.0
     P = A[:, None] + (X[:, None] * qx[..., None] + Y[:, None] * qy[..., None]) * rad[:, None, None]; N = X[:, None] * nx[..., None] + Y[:, None] * ny[..., None]
     um = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; um = um / um[-1]
     if band: U = uv(stoff, s[:, None] * np.ones((1, k)), pingpong(um * 2)[None] * np.ones((m, 1)), band=True, skal=skal)
-    else: umf = um * 2 * np.pi * rad.mean() * 1.0; rep = STREIFEN[stoff][3] * 2 / skal; umf = um * max(rep * min(round(umf[-1] / rep), max(1, (len(Q) - 1) // 2)), min(rep, umf[-1] * 2)); U = uv(stoff, s[:, None] * np.ones((1, k)), umf[None] * np.ones((m, 1)), None, skal)
+    else: umf = um * 2 * np.pi * rad.mean() * 1.0; rep = STREIFEN[stoff][3] * 2 / skal; umf = um * max(rep * _spiegel(umf[-1] / rep, len(Q) - 1), min(rep, umf[-1] * 2)); U = uv(stoff, s[:, None] * np.ones((1, k)), umf[None] * np.ones((m, 1)), None, skal)
     F = _gitter(m, k)[:, ::-1]; out = M(P.reshape(-1, 3), N.reshape(-1, 3), U.reshape(-1, 2), ton(m * k, streu), np.full(m * k, g), F)
     fn = np.cross(out.P[F[:, 1]] - out.P[F[:, 0]], out.P[F[:, 2]] - out.P[F[:, 0]])
     if (fn * out.N[F[:, 0]]).sum() < 0: out.F = F[:, ::-1]

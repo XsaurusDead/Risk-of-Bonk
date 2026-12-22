@@ -25,11 +25,8 @@ Arbeitsskripte dieser Runde: `werkstatt/arbeitsplatz/` (Pfade in den Skripten ze
 
 ## Stage 2 (`2-reifkrone`)
 
-- Burg: Loch im Geländer, gestreckte Turmtextur in der Quest-Fernstufe, graues Pflaster, goldene Rahmen.
-- Lager und Mine: Fassdeckel, Stammenden in den Fernstufen. Die Arbeit daran wurde mittendrin unterbrochen: erst prüfen, ob die Quellen vollständig sind und bauen.
-- Loch in `SiegelBruch_fern`. Füße des Kolosses beim Sprung (−0,52 m unter dem Boden). Rüstung soll kräftig dunkelblau bleiben.
-- Drei Karten prüfen, alle Bossangriffe im Kampf ansehen.
-- Warnungen zu `RK_Flamme`, `RK_Fenster`, `RK_Atlas`, `RK_Lila` (Fernfassung mit eigenem Stoff) lösen. Alte Dateien `raureif` und `nordlicht` nicht mehr laden. Schlosshof auf der Quest nachmessen.
+- Fertig. Rest für die Boss-Aufgabe: Füße des Kolosses beim Sprung (−0,52 m unter dem Boden, Clip `Leap`).
+- Die Rinde am Stamm war bei manchen Eckenzahlen quer verzogen (Spiegelkante mitten auf einer Fläche). `rohr()` in `mondschloss/Quelle/bau.py` ist behoben. Die Kits der Stages 1, 3, 4 und 5 sind noch mit der alten Fassung gebaut: bei der nächsten Überarbeitung neu bauen.
 
 ## Stage 3 (`3-erzherz`)
 

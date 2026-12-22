@@ -1,0 +1,4333 @@
+{
+ "paket": "Reifkrone",
+ "fuer": "Runenwächter 2, Ebene 2 (Das Frostschloss)",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "FrostColossus",
+   "titel": "Hrimgar, der Frostkoloss",
+   "gruppe": "Endgegner",
+   "beschreibung": "Hrimgar, Endgegner der Ebene: Koloss aus Gletschereis mit glühendem Kern",
+   "bewegung": "11 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Leap",
+    "Volley",
+    "Cast",
+    "Breath",
+    "Slam",
+    "Roar",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.6,
+    "Move": 1.6,
+    "Attack": 1.4,
+    "Leap": 2.0,
+    "Volley": 1.4,
+    "Cast": 1.8,
+    "Breath": 3.6,
+    "Slam": 1.6,
+    "Roar": 2.4,
+    "Hit": 0.5,
+    "Death": 2.8
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 127160,
+    "pc": 27996,
+    "quest": 8990
+   },
+   "datei": "Modelle/Kreaturen/FrostColossus.glb",
+   "kb": 13579,
+   "min": [
+    -2.4953,
+    -0.0721,
+    -1.7034
+   ],
+   "max": [
+    2.4976,
+    7.1895,
+    1.3353
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "FrostGiant",
+   "titel": "Frostriese",
+   "gruppe": "Mini-Boss",
+   "beschreibung": "Mini-Boss: Frostriese mit Eisbart, stampft und wirft Brocken",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Stomp",
+    "Throw",
+    "Roar",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Move": 1.4,
+    "Attack": 1.5,
+    "Stomp": 1.4,
+    "Throw": 1.5,
+    "Roar": 2.0,
+    "Hit": 0.5,
+    "Death": 2.2
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 89416,
+    "pc": 19499,
+    "quest": 6000
+   },
+   "datei": "Modelle/Kreaturen/FrostGiant.glb",
+   "kb": 10082,
+   "min": [
+    -1.6982,
+    -0.0738,
+    -1.0653
+   ],
+   "max": [
+    1.7891,
+    4.9343,
+    2.7023
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "FrostKnight",
+   "titel": "Frostritter",
+   "gruppe": "Gegner",
+   "beschreibung": "Ritter in bereifter Rüstung, blockt mit dem Schild und schlägt rundum",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Sweep",
+    "Block",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 1.0,
+    "Attack": 1.0,
+    "Sweep": 1.1,
+    "Block": 1.0,
+    "Hit": 0.4,
+    "Death": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 53646,
+    "pc": 12000,
+    "quest": 4000
+   },
+   "datei": "Modelle/Kreaturen/FrostKnight.glb",
+   "kb": 5452,
+   "min": [
+    -1.0414,
+    -0.0341,
+    -0.5828
+   ],
+   "max": [
+    0.8228,
+    2.4654,
+    1.2272
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "FrostWolf",
+   "titel": "Frostwolf",
+   "gruppe": "Gegner",
+   "beschreibung": "Wolf mit dichtem Winterfell und Eiskamm, heult das Rudel herbei",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Howl",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.72,
+    "Attack": 1.3,
+    "Attack2": 1.2,
+    "Howl": 2.0,
+    "Hit": 0.4,
+    "Death": 1.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 107019,
+    "pc": 11891,
+    "quest": 4319
+   },
+   "datei": "Modelle/Kreaturen/FrostWolf.glb",
+   "kb": 6427,
+   "min": [
+    -0.3427,
+    -0.005,
+    -1.4871
+   ],
+   "max": [
+    0.3387,
+    1.3643,
+    1.151
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "SnowWraith",
+   "titel": "Schneegeist",
+   "gruppe": "Gegner",
+   "beschreibung": "Schwebender Geist aus Schnee und zerrissenem Tuch",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Cast",
+    "Attack",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Move": 1.2,
+    "Cast": 1.3,
+    "Attack": 1.5,
+    "Hit": 0.4,
+    "Death": 1.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 119803,
+    "pc": 12000,
+    "quest": 4000
+   },
+   "datei": "Modelle/Kreaturen/SnowWraith.glb",
+   "kb": 6583,
+   "min": [
+    -0.6608,
+    0.1112,
+    -0.6755
+   ],
+   "max": [
+    0.6639,
+    2.3089,
+    0.6725
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "FrostLantern",
+   "titel": "Frostlaterne",
+   "gruppe": "Gegner",
+   "beschreibung": "Wandelnde Laterne mit eisblauer Flamme",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.0,
+    "Move": 1.5,
+    "Attack": 1.35,
+    "Hit": 0.4,
+    "Death": 1.2
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 141399,
+    "pc": 13000,
+    "quest": 4296
+   },
+   "datei": "Modelle/Kreaturen/FrostLantern.glb",
+   "kb": 7828,
+   "min": [
+    -0.7102,
+    0.0334,
+    -0.5812
+   ],
+   "max": [
+    0.7114,
+    2.2801,
+    0.5898
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "IceScorpion",
+   "titel": "Eisskorpion",
+   "gruppe": "Gegner",
+   "beschreibung": "Skorpion aus Kristall mit Giftstachel aus Eis",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Pinch",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.4,
+    "Move": 0.8,
+    "Attack": 1.25,
+    "Pinch": 1.35,
+    "Hit": 0.4,
+    "Death": 1.3
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 129064,
+    "pc": 12499,
+    "quest": 3999
+   },
+   "datei": "Modelle/Kreaturen/IceScorpion.glb",
+   "kb": 6882,
+   "min": [
+    -1.031,
+    0.0103,
+    -1.2018
+   ],
+   "max": [
+    1.0316,
+    1.8241,
+    1.5928
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "PolarFox",
+   "titel": "Polarfuchs",
+   "gruppe": "Tiere",
+   "beschreibung": "Schneefuchs, läuft, galoppiert und schnuppert",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Gallop",
+    "Move",
+    "Eating",
+    "Attack",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.0,
+    "Walk": 0.9,
+    "Gallop": 0.45,
+    "Move": 0.45,
+    "Eating": 3.0,
+    "Attack": 0.6,
+    "Hit": 0.4,
+    "Death": 1.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 67153,
+    "pc": 7464,
+    "quest": 2499
+   },
+   "datei": "Modelle/Kreaturen/PolarFox.glb",
+   "kb": 4100,
+   "min": [
+    -0.1597,
+    -0.002,
+    -0.9061
+   ],
+   "max": [
+    0.1636,
+    0.6971,
+    0.5315
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Turm",
+   "titel": "Spitzturm",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Turm",
+   "beschreibung": "Rundturm aus behauenen Eissteinen, Lisenen, Goldbänder, Ziegeldach mit Schnee; die Fahne weht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 125124,
+    "pc": 9505,
+    "quest": 2488
+   },
+   "datei": "Modelle/RK_Turm.glb",
+   "kb": 4070,
+   "min": [
+    -1.944,
+    0.0,
+    -1.944
+   ],
+   "max": [
+    2.063,
+    17.404,
+    1.944
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Mauerturm",
+   "titel": "Mauerturm",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Mauerturm",
+   "beschreibung": "Wehrturm mit fünf Erkerfenstern unter eigenen Dächlein; vom Kranz rieselt Schnee",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 157223,
+    "pc": 11151,
+    "quest": 3273
+   },
+   "datei": "Modelle/RK_Mauerturm.glb",
+   "kb": 5188,
+   "min": [
+    -2.675,
+    0.0,
+    -2.675
+   ],
+   "max": [
+    2.675,
+    13.338,
+    2.675
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Tuermchen",
+   "titel": "Ecktürmchen",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Tuermchen",
+   "beschreibung": "Kleiner Turm auf der Mauerkrone; vier Eiskristalle hängen am Kranz und glimmen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 53576,
+    "pc": 4656,
+    "quest": 1513
+   },
+   "datei": "Modelle/RK_Tuermchen.glb",
+   "kb": 1484,
+   "min": [
+    -0.768,
+    0.0,
+    -0.768
+   ],
+   "max": [
+    0.768,
+    6.181,
+    0.768
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Mauer",
+   "titel": "Ringmauer",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Mauer",
+   "beschreibung": "Mauerstück 7,75 m: Quader beidseitig, Pfeiler mit Rautenkristall, Wehrgang mit Zinnen, Schnee und Zapfen; die Kristalle glimmen, vom Gesims rieselt Schnee",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 83752,
+    "pc": 5740,
+    "quest": 1050
+   },
+   "datei": "Modelle/RK_Mauer.glb",
+   "kb": 2442,
+   "min": [
+    -3.87,
+    0.0,
+    -1.04
+   ],
+   "max": [
+    3.87,
+    6.506,
+    1.065
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Pfosten",
+   "titel": "Treppenpfeiler",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Pfosten",
+   "beschreibung": "Achteckpfeiler mit Eiskristall auf dem Kopf; Runensteine am Schaft und Splitter in der Druse pulsieren",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 16,
+   "dreiecke": {
+    "einzeln": 12802,
+    "pc": 1167,
+    "quest": 554
+   },
+   "datei": "Modelle/RK_Pfosten.glb",
+   "kb": 444,
+   "min": [
+    -0.467,
+    0.0,
+    -0.468
+   ],
+   "max": [
+    0.479,
+    1.81,
+    0.48
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Gelaender",
+   "titel": "Balustrade",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Gelaender",
+   "beschreibung": "Geländerstück 2,6 m mit gedrechselten Docken, Goldringen, Schneepolster und Zapfen; von den Spitzen tropft es",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 85,
+   "dreiecke": {
+    "einzeln": 19116,
+    "pc": 811,
+    "quest": 212
+   },
+   "datei": "Modelle/RK_Gelaender.glb",
+   "kb": 482,
+   "min": [
+    -1.302,
+    -0.003,
+    -0.221
+   ],
+   "max": [
+    1.3,
+    1.247,
+    0.217
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Tor",
+   "titel": "Schlosstor",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Tor",
+   "beschreibung": "Torbau 13 m: Spitzbogen aus Keilsteinen, Rosette mit leuchtendem Glas, zwei Türme, fünf Spitzen; der Runenkristall im Schlussstein pulst, Glimmerreif dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 113210,
+    "pc": 10698,
+    "quest": 3360
+   },
+   "datei": "Modelle/RK_Tor.glb",
+   "kb": 4140,
+   "min": [
+    -6.5,
+    -0.017,
+    -1.411
+   ],
+   "max": [
+    6.5,
+    14.72,
+    1.411
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Bergfried",
+   "titel": "Bergfried",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Bergfried",
+   "beschreibung": "Hauptburg aus sieben Türmen, 27,8 m: Fensterfront, große Rosette, Lisenen, Gesimse, Schnee auf jedem Dach; Fahnen wehen, der Glimmerreif der Rosette dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 212275,
+    "pc": 13877,
+    "quest": 4975
+   },
+   "datei": "Modelle/RK_Bergfried.glb",
+   "kb": 8344,
+   "min": [
+    -7.612,
+    0.0,
+    -5.312
+   ],
+   "max": [
+    7.732,
+    28.032,
+    5.261
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Treppe",
+   "titel": "Prunktreppe",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Treppe",
+   "beschreibung": "15 Stufen aus einzelnen Werksteinen, blauer Läufer mit Goldborte und gestickten Flocken, Wangen mit Schnee; Runensteine neben dem Läufer leuchten auf und ab",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 68280,
+    "pc": 2401,
+    "quest": 642
+   },
+   "datei": "Modelle/RK_Treppe.glb",
+   "kb": 2026,
+   "min": [
+    -4.901,
+    -0.061,
+    -5.586
+   ],
+   "max": [
+    4.9,
+    2.718,
+    0.07
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Saeule",
+   "titel": "Hofsäule",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Saeule",
+   "beschreibung": "Gekehlte Säule mit Kelchkapitell, Rauten, Zapfen und Schneekissen; Rauten und Eisadern im Schaft pulsieren",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 18760,
+    "pc": 1658,
+    "quest": 753
+   },
+   "datei": "Modelle/RK_Saeule.glb",
+   "kb": 478,
+   "min": [
+    -0.834,
+    0.0,
+    -0.834
+   ],
+   "max": [
+    0.834,
+    5.303,
+    0.839
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_SaeuleBruch",
+   "titel": "Gebrochene Säule",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_SaeuleBruch",
+   "beschreibung": "Stumpf mit Eisdruse, gestürzte Trommel mit Kapitell, Trümmer im Schnee; an der Bruchstelle glimmen Kristalle und Eisadern",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 33494,
+    "pc": 3448,
+    "quest": 1340
+   },
+   "datei": "Modelle/RK_SaeuleBruch.glb",
+   "kb": 808,
+   "min": [
+    -0.766,
+    -0.1,
+    -0.753
+   ],
+   "max": [
+    2.919,
+    2.56,
+    1.718
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Bogen",
+   "titel": "Spitzbogen",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Bogen",
+   "beschreibung": "Freistehender Bogen auf gekehlten Pfeilern, Keilsteine mit Goldband, Fialen; der Kristall im Scheitel pulst",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 52724,
+    "pc": 4491,
+    "quest": 2027
+   },
+   "datei": "Modelle/RK_Bogen.glb",
+   "kb": 1317,
+   "min": [
+    -2.915,
+    0.0,
+    -0.778
+   ],
+   "max": [
+    2.913,
+    6.842,
+    0.778
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Banner",
+   "titel": "Frostbanner",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Banner",
+   "beschreibung": "Samtbanner mit Goldborte, gestickter Schneeflocke, Fransen und Quasten; das Tuch weht",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 15055,
+    "pc": 2005,
+    "quest": 535
+   },
+   "datei": "Modelle/RK_Banner.glb",
+   "kb": 625,
+   "min": [
+    -1.07,
+    0.35,
+    -0.085
+   ],
+   "max": [
+    1.07,
+    4.088,
+    0.165
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Rosette",
+   "titel": "Rosettenfenster",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Rosette",
+   "beschreibung": "Freistehendes Eisfenster: blauer Steinring mit Goldreifen, innen dreht sich die leuchtende Schneeflocke",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 16568,
+    "pc": 2234,
+    "quest": 1166
+   },
+   "datei": "Modelle/RK_Rosette.glb",
+   "kb": 540,
+   "min": [
+    -1.407,
+    -0.01,
+    -0.15
+   ],
+   "max": [
+    1.409,
+    2.839,
+    0.15
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Wappen",
+   "titel": "Wappenschild",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Wappen",
+   "beschreibung": "Gewölbter Schild mit Goldrand, Nieten und Schneeflocke; der Kristall darüber pulst",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 10288,
+    "pc": 1073,
+    "quest": 477
+   },
+   "datei": "Modelle/RK_Wappen.glb",
+   "kb": 270,
+   "min": [
+    -0.944,
+    0.158,
+    -0.14
+   ],
+   "max": [
+    0.944,
+    2.238,
+    0.358
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Statue",
+   "titel": "Wächterstatue",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Statue",
+   "beschreibung": "Eisritter aus Stein und Eis auf rundem Sockel: Faltenrock, Schuppenpanzer, Umhang, Flügelhelm, Schwert aus klarem Eis; Visier und Knauf glimmen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 39318,
+    "pc": 2752,
+    "quest": 1184
+   },
+   "datei": "Modelle/RK_Statue.glb",
+   "kb": 1123,
+   "min": [
+    -0.86,
+    0.0,
+    -0.86
+   ],
+   "max": [
+    0.86,
+    4.209,
+    0.86
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Brunnen",
+   "titel": "Gefrorener Brunnen",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Brunnen",
+   "beschreibung": "Mitten im Sprung gefroren: gewölbte Eisstrahlen mit Zapfen, Becken aus Keilsteinen mit Eisfläche (kein flüssiges Wasser); der Runenkristall schwebt und dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 63570,
+    "pc": 4476,
+    "quest": 1679
+   },
+   "datei": "Modelle/RK_Brunnen.glb",
+   "kb": 1663,
+   "min": [
+    -1.987,
+    0.0,
+    -1.985
+   ],
+   "max": [
+    1.985,
+    3.56,
+    1.989
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Bodenplatte",
+   "titel": "Runenplatte",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Bodenplatte",
+   "beschreibung": "Mosaik 4 × 4 m: blaue Platten, Goldreif, leuchtender Runenring, eingelegte Schneeflocke; der Runenring glimmt in Bögen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 17119,
+    "pc": 2384,
+    "quest": 485
+   },
+   "datei": "Modelle/RK_Bodenplatte.glb",
+   "kb": 584,
+   "min": [
+    -2.036,
+    0.0,
+    -2.029
+   ],
+   "max": [
+    2.038,
+    0.118,
+    2.034
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Thron",
+   "titel": "Eisthron",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Thron",
+   "beschreibung": "Thron des Frostkolosses: drei Stufen, Samtpolster, Goldlehnen, Fächer aus Eiskristallen; das Runenherz schwebt im Strahlenkranz",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 39719,
+    "pc": 3597,
+    "quest": 990
+   },
+   "datei": "Modelle/RK_Thron.glb",
+   "kb": 1108,
+   "min": [
+    -2.725,
+    0.0,
+    -1.604
+   ],
+   "max": [
+    2.727,
+    7.38,
+    1.623
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Kandelaber",
+   "titel": "Goldkandelaber",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Kandelaber",
+   "beschreibung": "Kleine Säule mit vier geschwungenen Goldarmen, Tropfschalen und Kerzen; alle Flammen flackern",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 30318,
+    "pc": 2144,
+    "quest": 1037
+   },
+   "datei": "Modelle/RK_Kandelaber.glb",
+   "kb": 746,
+   "min": [
+    -0.596,
+    0.0,
+    -0.599
+   ],
+   "max": [
+    0.599,
+    3.33,
+    0.597
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Kronleuchter",
+   "titel": "Eiskronleuchter",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Kronleuchter",
+   "beschreibung": "Hängt an einer Kette: Goldreif mit acht Kerzen, Streben, Eiskristallbehang; der ganze Leuchter schwingt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 22214,
+    "pc": 2807,
+    "quest": 1266
+   },
+   "datei": "Modelle/RK_Kronleuchter.glb",
+   "kb": 608,
+   "min": [
+    -1.035,
+    -2.82,
+    -1.035
+   ],
+   "max": [
+    1.035,
+    0.074,
+    1.035
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Hof",
+   "titel": "Schlosshof",
+   "gruppe": "Schloss",
+   "ersetzt": "NZ_Hof",
+   "beschreibung": "Rundes Hofpflaster mit Runenring, zwölf eingelegten Schneeflocken, Kristallzinnen und verwehtem Rand; Eissplitter schweben über dem Ring",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 115036,
+    "pc": 10683,
+    "quest": 2232
+   },
+   "datei": "Modelle/RK_Hof.glb",
+   "kb": 3810,
+   "min": [
+    -17.0,
+    -0.3,
+    -17.0
+   ],
+   "max": [
+    17.0,
+    1.305,
+    17.0
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Ruine",
+   "titel": "Mauerruine",
+   "gruppe": "Schloss",
+   "ersetzt": "NZ_Ruine",
+   "beschreibung": "Gestuft abgebrochene Quadermauer mit blauem Band, Resten eines Spitzfensters, Schnee auf jeder Stufe; Eisadern pulsen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 39644,
+    "pc": 2153,
+    "quest": 555
+   },
+   "datei": "Modelle/RK_Ruine.glb",
+   "kb": 968,
+   "min": [
+    -3.233,
+    -0.01,
+    -0.578
+   ],
+   "max": [
+    3.064,
+    3.507,
+    0.578
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Portalbogen",
+   "titel": "Stollenportal",
+   "gruppe": "Schloss",
+   "ersetzt": "NZ_Portalbogen",
+   "beschreibung": "Schweres Balkentor mit Eisenbändern, Goldnägeln, Streben, Zapfen und Schneelast; die Laterne schwingt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 17754,
+    "pc": 1430,
+    "quest": 313
+   },
+   "datei": "Modelle/RK_Portalbogen.glb",
+   "kb": 505,
+   "min": [
+    -2.963,
+    0.0,
+    -0.621
+   ],
+   "max": [
+    2.947,
+    4.29,
+    0.692
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Glocke",
+   "titel": "Schlossglocke",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Glocke",
+   "beschreibung": "Schwingt im Joch, der Klöppel schlägt nach",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 62482,
+    "pc": 7163,
+    "quest": 3372
+   },
+   "datei": "Modelle/RK_Glocke.glb",
+   "kb": 1747,
+   "min": [
+    -1.633,
+    0.0,
+    -0.858
+   ],
+   "max": [
+    1.619,
+    4.183,
+    0.858
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Frostfackel",
+   "titel": "Frostfackel",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Frostfackel",
+   "beschreibung": "Kristalle glimmen, kalte Flamme flackert, Reif funkelt",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 12307,
+    "pc": 2109,
+    "quest": 481
+   },
+   "datei": "Modelle/RK_Frostfackel.glb",
+   "kb": 326,
+   "min": [
+    -0.126,
+    -0.202,
+    -0.033
+   ],
+   "max": [
+    0.127,
+    1.049,
+    0.583
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Kerzen",
+   "titel": "Kerzengruppe",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Kerzen",
+   "beschreibung": "Vier Flammen flackern, Wachsnasen, Goldteller",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 18696,
+    "pc": 2990,
+    "quest": 896
+   },
+   "datei": "Modelle/RK_Kerzen.glb",
+   "kb": 525,
+   "min": [
+    -0.355,
+    -0.001,
+    -0.16
+   ],
+   "max": [
+    0.322,
+    1.035,
+    0.253
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Zauberbuch",
+   "titel": "Buch des Winters",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Zauberbuch",
+   "beschreibung": "Eine Seite blättert um, Kristall dreht sich über dem Buch, Flocken steigen",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 23402,
+    "pc": 3662,
+    "quest": 658
+   },
+   "datei": "Modelle/RK_Zauberbuch.glb",
+   "kb": 746,
+   "min": [
+    -0.41,
+    0.0,
+    -0.35
+   ],
+   "max": [
+    0.41,
+    1.85,
+    0.353
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Kette",
+   "titel": "Frostkette",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Kette",
+   "beschreibung": "Pendelt; geschmiedete Glieder mit Reif und Zapfen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 14046,
+    "pc": 2430,
+    "quest": 816
+   },
+   "datei": "Modelle/RK_Kette.glb",
+   "kb": 341,
+   "min": [
+    -0.12,
+    -3.273,
+    -0.12
+   ],
+   "max": [
+    0.12,
+    0.04,
+    0.12
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Frostrad",
+   "titel": "Gefrorenes Wasserrad",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Frostrad",
+   "beschreibung": "Dreht sich, Eis hängt an Schaufeln und Kranz",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 79082,
+    "pc": 7963,
+    "quest": 1590
+   },
+   "datei": "Modelle/RK_Frostrad.glb",
+   "kb": 1917,
+   "min": [
+    -1.978,
+    -0.066,
+    -0.395
+   ],
+   "max": [
+    1.998,
+    3.542,
+    0.581
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisspiegel",
+   "titel": "Eisspiegel",
+   "gruppe": "Schloss",
+   "ersetzt": "RF_Eisspiegel",
+   "beschreibung": "Lichtschein wandert über das Spiegeleis, Flocken steigen auf",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 59058,
+    "pc": 6457,
+    "quest": 1322
+   },
+   "datei": "Modelle/RK_Eisspiegel.glb",
+   "kb": 1837,
+   "min": [
+    -0.868,
+    -0.006,
+    -0.13
+   ],
+   "max": [
+    0.858,
+    3.22,
+    0.287
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eissperre",
+   "titel": "Eissperre im Schlosstor",
+   "gruppe": "Schloss",
+   "ersetzt": "NZ_Eissperre",
+   "beschreibung": "Clip „Open“ (2,2 s): dreizehn Eisdornen beben, bekommen Sprünge und fahren in den Boden",
+   "bewegung": "",
+   "clips": [
+    "Open"
+   ],
+   "dauer": {
+    "Open": 2.2
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 77562,
+    "pc": 5914,
+    "quest": 1969
+   },
+   "datei": "Modelle/RK_Eissperre.glb",
+   "kb": 1830,
+   "min": [
+    -1.853,
+    -0.024,
+    -0.271
+   ],
+   "max": [
+    1.916,
+    5.0,
+    0.356
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Torrune",
+   "titel": "Siegelrune am Tor",
+   "gruppe": "Schloss",
+   "ersetzt": "Tor-Runen (aus Code)",
+   "beschreibung": "Schneeflocke im Ring; die Farbe setzt das Spiel, wenn ein Siegel bricht",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 2731,
+    "pc": 868,
+    "quest": 478
+   },
+   "datei": "Modelle/RK_Torrune.glb",
+   "kb": 67,
+   "min": [
+    -0.42,
+    -0.42,
+    -0.021
+   ],
+   "max": [
+    0.42,
+    0.42,
+    0.032
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Siegel",
+   "titel": "Frostsiegel",
+   "gruppe": "Magie",
+   "ersetzt": "RF_Siegel",
+   "beschreibung": "Runenreife kreisen gegenläufig, Runen pulsieren, Spitze schwebt, Funken steigen",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 65438,
+    "pc": 10564,
+    "quest": 4020
+   },
+   "datei": "Modelle/RK_Siegel.glb",
+   "kb": 1839,
+   "min": [
+    -1.537,
+    0.0,
+    -1.541
+   ],
+   "max": [
+    1.542,
+    5.28,
+    1.537
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_SiegelBruch",
+   "titel": "Gebrochenes Siegel",
+   "gruppe": "Magie",
+   "ersetzt": "RF_SiegelBruch",
+   "beschreibung": "Schaft gespalten, Runen erloschen, letzte Funken steigen aus dem Bruch",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 85394,
+    "pc": 10198,
+    "quest": 3746
+   },
+   "datei": "Modelle/RK_SiegelBruch.glb",
+   "kb": 2115,
+   "min": [
+    -1.984,
+    -0.101,
+    -2.011
+   ],
+   "max": [
+    1.939,
+    2.538,
+    1.967
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Runenkreis",
+   "titel": "Runenkreis",
+   "gruppe": "Magie",
+   "ersetzt": "RF_Runenkreis",
+   "beschreibung": "Drei Kreise aus Runen, Stern und Schneeflocke drehen gegenläufig",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 16217,
+    "pc": 4945,
+    "quest": 2207
+   },
+   "datei": "Modelle/RK_Runenkreis.glb",
+   "kb": 525,
+   "min": [
+    -2.53,
+    0.052,
+    -2.53
+   ],
+   "max": [
+    2.53,
+    0.076,
+    2.53
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Schluessel",
+   "titel": "Torschlüssel",
+   "gruppe": "Magie",
+   "ersetzt": "RF_Schluessel",
+   "beschreibung": "Eis und Gold, Flocke in der Reide, dreht sich und schwebt",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 14976,
+    "pc": 2730,
+    "quest": 1298
+   },
+   "datei": "Modelle/RK_Schluessel.glb",
+   "kb": 417,
+   "min": [
+    -0.206,
+    0.39,
+    -0.146
+   ],
+   "max": [
+    0.206,
+    1.234,
+    0.151
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Herzkristall",
+   "titel": "Herzkristall",
+   "gruppe": "Magie",
+   "ersetzt": "RF_Herzkristall",
+   "beschreibung": "Das Herz pocht, Goldreif und Splitter kreisen, Runen und Funken",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 53148,
+    "pc": 10866,
+    "quest": 3358
+   },
+   "datei": "Modelle/RK_Herzkristall.glb",
+   "kb": 1523,
+   "min": [
+    -1.875,
+    0.0,
+    -1.876
+   ],
+   "max": [
+    1.875,
+    3.92,
+    1.877
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Schwebekristall",
+   "titel": "Schwebekristall",
+   "gruppe": "Magie",
+   "ersetzt": "RF_Schwebekristall",
+   "beschreibung": "Großkristall schwebt über dem Sockel, Goldreif mit Zacken kreist",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 39720,
+    "pc": 6245,
+    "quest": 2514
+   },
+   "datei": "Modelle/RK_Schwebekristall.glb",
+   "kb": 1124,
+   "min": [
+    -1.022,
+    0.0,
+    -1.024
+   ],
+   "max": [
+    1.018,
+    3.92,
+    1.018
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Portal",
+   "titel": "Heimkehrportal",
+   "gruppe": "Magie",
+   "ersetzt": "RF_Portal",
+   "beschreibung": "Runenring aus Eisstein, der Wirbel dreht sich in zwei Lagen, Schnee und Zapfen am Scheitel",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 101912,
+    "pc": 15599,
+    "quest": 5785
+   },
+   "datei": "Modelle/RK_Portal.glb",
+   "kb": 2538,
+   "min": [
+    -2.883,
+    -0.246,
+    -0.63
+   ],
+   "max": [
+    2.873,
+    4.497,
+    0.667
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Runenstein",
+   "titel": "Runenstein",
+   "gruppe": "Magie",
+   "ersetzt": "RF_Runenstein",
+   "beschreibung": "Menhir mit pulsierender Rune, Schneehaube und Eiskristallen",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 27300,
+    "pc": 6353,
+    "quest": 2105
+   },
+   "datei": "Modelle/RK_Runenstein.glb",
+   "kb": 646,
+   "min": [
+    -0.776,
+    0.0,
+    -0.789
+   ],
+   "max": [
+    0.79,
+    3.28,
+    0.779
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Frostaltar",
+   "titel": "Frostaltar",
+   "gruppe": "Magie",
+   "ersetzt": "RF_Frostaltar",
+   "beschreibung": "Eiskugel schwebt über dem Runenkreis der Goldplatte, blaue Flammen, Zapfen an der Kante",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 64248,
+    "pc": 7990,
+    "quest": 3339
+   },
+   "datei": "Modelle/RK_Frostaltar.glb",
+   "kb": 1613,
+   "min": [
+    -1.25,
+    0.0,
+    -0.722
+   ],
+   "max": [
+    1.25,
+    2.39,
+    0.811
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisnadel",
+   "titel": "Eisnadel",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisnadel",
+   "beschreibung": "Hoher Kristall mit hellen Kanten",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 21,
+   "dreiecke": {
+    "einzeln": 6493,
+    "pc": 1879,
+    "quest": 799
+   },
+   "datei": "Modelle/RK_Eisnadel.glb",
+   "kb": 186,
+   "min": [
+    -1.559,
+    -0.269,
+    -1.506
+   ],
+   "max": [
+    1.576,
+    9.05,
+    1.565
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisnadeln",
+   "titel": "Eisnadelgruppe",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisnadeln",
+   "beschreibung": "Fächer aus Kristallen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 7445,
+    "pc": 2287,
+    "quest": 887
+   },
+   "datei": "Modelle/RK_Eisnadeln.glb",
+   "kb": 212,
+   "min": [
+    -1.854,
+    -0.288,
+    -1.813
+   ],
+   "max": [
+    1.95,
+    5.65,
+    1.854
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_KristallGross",
+   "titel": "Großer Leuchtkristall",
+   "gruppe": "Eis",
+   "ersetzt": "RF_KristallGross",
+   "beschreibung": "Leuchtende Säulen pulsieren sacht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 6349,
+    "pc": 1755,
+    "quest": 677
+   },
+   "datei": "Modelle/RK_KristallGross.glb",
+   "kb": 183,
+   "min": [
+    -1.184,
+    -0.166,
+    -1.148
+   ],
+   "max": [
+    1.083,
+    3.55,
+    1.153
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_KristallMittel",
+   "titel": "Leuchtkristall",
+   "gruppe": "Eis",
+   "ersetzt": "RF_KristallMittel",
+   "beschreibung": "Leuchtende Säulen pulsieren sacht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 5092,
+    "pc": 1507,
+    "quest": 597
+   },
+   "datei": "Modelle/RK_KristallMittel.glb",
+   "kb": 153,
+   "min": [
+    -0.597,
+    -0.102,
+    -0.532
+   ],
+   "max": [
+    0.563,
+    1.78,
+    0.546
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_KristallKlein",
+   "titel": "Kleiner Leuchtkristall",
+   "gruppe": "Eis",
+   "ersetzt": "RF_KristallKlein",
+   "beschreibung": "Leuchtende Säulen pulsieren sacht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4086,
+    "pc": 1137,
+    "quest": 527
+   },
+   "datei": "Modelle/RK_KristallKlein.glb",
+   "kb": 126,
+   "min": [
+    -0.332,
+    -0.103,
+    -0.331
+   ],
+   "max": [
+    0.332,
+    0.64,
+    0.331
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Gletscherfels",
+   "titel": "Gletscherblock",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Gletscherfels",
+   "beschreibung": "Klares Eis mit Schneepolster",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 32716,
+    "pc": 3477,
+    "quest": 664
+   },
+   "datei": "Modelle/RK_Gletscherfels.glb",
+   "kb": 705,
+   "min": [
+    -2.988,
+    -0.952,
+    -1.924
+   ],
+   "max": [
+    3.561,
+    3.947,
+    2.465
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisfels",
+   "titel": "Eisfels",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisfels",
+   "beschreibung": "Klares Eis mit Schneepolster",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 23,
+   "dreiecke": {
+    "einzeln": 27382,
+    "pc": 1090,
+    "quest": 524
+   },
+   "datei": "Modelle/RK_Eisfels.glb",
+   "kb": 577,
+   "min": [
+    -1.176,
+    -0.731,
+    -0.93
+   ],
+   "max": [
+    1.594,
+    1.699,
+    1.229
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisbrocken",
+   "titel": "Eisbrocken",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisbrocken",
+   "beschreibung": "Klares Eis mit Schneepolster",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 27,
+   "dreiecke": {
+    "einzeln": 7077,
+    "pc": 1065,
+    "quest": 494
+   },
+   "datei": "Modelle/RK_Eisbrocken.glb",
+   "kb": 172,
+   "min": [
+    -0.684,
+    -0.353,
+    -0.568
+   ],
+   "max": [
+    0.814,
+    0.553,
+    0.72
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eiszapfen",
+   "titel": "Fallender Eiszapfen",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eiszapfen",
+   "beschreibung": "Dickes Bündel, ein Tropfen fällt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 4689,
+    "pc": 797,
+    "quest": 288
+   },
+   "datei": "Modelle/RK_Eiszapfen.glb",
+   "kb": 113,
+   "min": [
+    -0.538,
+    -3.022,
+    -0.467
+   ],
+   "max": [
+    0.537,
+    0.26,
+    0.467
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Zapfenreihe",
+   "titel": "Zapfenkante",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Zapfenreihe",
+   "beschreibung": "Schneewulst mit dichter Zapfenreihe",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 5118,
+    "pc": 712,
+    "quest": 196
+   },
+   "datei": "Modelle/RK_Zapfenreihe.glb",
+   "kb": 119,
+   "min": [
+    -1.741,
+    -1.394,
+    -0.236
+   ],
+   "max": [
+    1.531,
+    0.196,
+    0.249
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Tropfeis",
+   "titel": "Tropfeis",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Tropfeis",
+   "beschreibung": "Stehende Eiskegel mit Ringwülsten",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 10245,
+    "pc": 1933,
+    "quest": 801
+   },
+   "datei": "Modelle/RK_Tropfeis.glb",
+   "kb": 249,
+   "min": [
+    -0.951,
+    -0.15,
+    -1.039
+   ],
+   "max": [
+    1.025,
+    2.55,
+    1.073
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisscholle",
+   "titel": "Eisscholle",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisscholle",
+   "beschreibung": "Schaukelt sacht, mit kleinem Kristall",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 1856,
+    "pc": 775,
+    "quest": 217
+   },
+   "datei": "Modelle/RK_Eisscholle.glb",
+   "kb": 53,
+   "min": [
+    -0.964,
+    -0.237,
+    -1.045
+   ],
+   "max": [
+    1.464,
+    0.84,
+    1.019
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Duenneis",
+   "titel": "Dünneis",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Duenneis",
+   "beschreibung": "Sternförmig gesprungene Platte, bricht beim Betreten",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 4368,
+    "pc": 3288,
+    "quest": 1232
+   },
+   "datei": "Modelle/RK_Duenneis.glb",
+   "kb": 163,
+   "min": [
+    -1.868,
+    -0.044,
+    -1.869
+   ],
+   "max": [
+    1.868,
+    0.052,
+    1.868
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisklippe",
+   "titel": "Eisklippe",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisklippe",
+   "beschreibung": "Gestaffelte Säulen, Schneewächten und Zapfen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 82871,
+    "pc": 9696,
+    "quest": 2718
+   },
+   "datei": "Modelle/RK_Eisklippe.glb",
+   "kb": 1909,
+   "min": [
+    -5.769,
+    -0.763,
+    -1.946
+   ],
+   "max": [
+    6.639,
+    5.872,
+    1.295
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisbogen",
+   "titel": "Eisbogen",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisbogen",
+   "beschreibung": "Natürlicher Bogen aus Blöcken, Zapfen darunter",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 37488,
+    "pc": 9520,
+    "quest": 1682
+   },
+   "datei": "Modelle/RK_Eisbogen.glb",
+   "kb": 884,
+   "min": [
+    -5.058,
+    -0.943,
+    -1.351
+   ],
+   "max": [
+    5.003,
+    4.995,
+    1.393
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Hoehle",
+   "titel": "Höhlenmund",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Hoehle",
+   "beschreibung": "Dicker Eiskranz mit Zapfenvorhang",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 99975,
+    "pc": 15480,
+    "quest": 4350
+   },
+   "datei": "Modelle/RK_Hoehle.glb",
+   "kb": 2346,
+   "min": [
+    -4.958,
+    -1.106,
+    -2.705
+   ],
+   "max": [
+    5.076,
+    4.987,
+    2.405
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisbruecke",
+   "titel": "Eisbrücke",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisbruecke",
+   "beschreibung": "Gewölbte Eisbohlen, Kristallpfosten, Zapfen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 101118,
+    "pc": 12859,
+    "quest": 2572
+   },
+   "datei": "Modelle/RK_Eisbruecke.glb",
+   "kb": 2243,
+   "min": [
+    -6.092,
+    -1.927,
+    -1.652
+   ],
+   "max": [
+    6.092,
+    2.59,
+    1.649
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisader",
+   "titel": "Eisader",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Eisader",
+   "beschreibung": "Fels, aus dem leuchtende Kristalle brechen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 25707,
+    "pc": 2572,
+    "quest": 580
+   },
+   "datei": "Modelle/RK_Eisader.glb",
+   "kb": 555,
+   "min": [
+    -1.768,
+    -0.63,
+    -1.35
+   ],
+   "max": [
+    1.894,
+    1.75,
+    1.289
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Geysir",
+   "titel": "Eisgeysir",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Geysir",
+   "beschreibung": "Kraterrand mit Sinterstufen; die Fontäne steuert das Spiel",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 31197,
+    "pc": 8139,
+    "quest": 1969
+   },
+   "datei": "Modelle/RK_Geysir.glb",
+   "kb": 722,
+   "min": [
+    -1.561,
+    -0.208,
+    -1.571
+   ],
+   "max": [
+    1.621,
+    5.5,
+    1.541
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Quelle",
+   "titel": "Heiße Quelle",
+   "gruppe": "Eis",
+   "ersetzt": "RF_Quelle",
+   "beschreibung": "Warme Steine, Sinterrand und Dampf; die Wasserfläche ist ein schlichtes eigenes Teil",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 48504,
+    "pc": 9193,
+    "quest": 2439
+   },
+   "datei": "Modelle/RK_Quelle.glb",
+   "kb": 1168,
+   "min": [
+    -2.157,
+    -0.272,
+    -2.155
+   ],
+   "max": [
+    2.169,
+    0.518,
+    2.238
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Tunnel",
+   "titel": "Eistunnel",
+   "gruppe": "Eis",
+   "ersetzt": "NZ_Tunnel",
+   "beschreibung": "Begehbar: verkeilte Eisblöcke, glatte Innenhaut, Zapfen und Leuchtkristalle",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 130408,
+    "pc": 18158,
+    "quest": 5440
+   },
+   "datei": "Modelle/RK_Tunnel.glb",
+   "kb": 4076,
+   "min": [
+    -5.195,
+    -1.123,
+    -8.92
+   ],
+   "max": [
+    5.28,
+    5.138,
+    8.582
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Spalte",
+   "titel": "Gletscherspalte",
+   "gruppe": "Eis",
+   "ersetzt": "NZ_Spalte",
+   "beschreibung": "Tiefe Wände aus geschichtetem Blaueis, Schneelippen, Simse und Zapfen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 82548,
+    "pc": 9306,
+    "quest": 2244
+   },
+   "datei": "Modelle/RK_Spalte.glb",
+   "kb": 1891,
+   "min": [
+    -4.894,
+    -10.3,
+    -0.87
+   ],
+   "max": [
+    6.692,
+    0.425,
+    11.23
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_See",
+   "titel": "Eisdecke und Ufer des Sees",
+   "gruppe": "Eis",
+   "ersetzt": "NZ_See",
+   "beschreibung": "Feste Eisdecke mit Rissen, Schneeufer, angefrorene Schollen; offene Löcher zeichnet das Spiel",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 29189,
+    "pc": 4492,
+    "quest": 2176
+   },
+   "datei": "Modelle/RK_See.glb",
+   "kb": 743,
+   "min": [
+    -10.649,
+    -0.388,
+    -10.614
+   ],
+   "max": [
+    10.772,
+    0.534,
+    10.796
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Schneewehe",
+   "titel": "Schneewehe",
+   "gruppe": "Schnee",
+   "ersetzt": "RF_Schneewehe",
+   "beschreibung": "Windgeformter Rücken mit Riffeln",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 22,
+   "dreiecke": {
+    "einzeln": 2703,
+    "pc": 306,
+    "quest": 81
+   },
+   "datei": "Modelle/RK_Schneewehe.glb",
+   "kb": 57,
+   "min": [
+    -2.794,
+    -0.13,
+    -1.126
+   ],
+   "max": [
+    3.03,
+    0.716,
+    1.124
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Schneehaufen",
+   "titel": "Schneehaufen",
+   "gruppe": "Schnee",
+   "ersetzt": "RF_Schneehaufen",
+   "beschreibung": "Weicher Hügel mit losen Klumpen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 22,
+   "dreiecke": {
+    "einzeln": 3943,
+    "pc": 814,
+    "quest": 589
+   },
+   "datei": "Modelle/RK_Schneehaufen.glb",
+   "kb": 97,
+   "min": [
+    -1.254,
+    -0.13,
+    -1.065
+   ],
+   "max": [
+    1.093,
+    0.616,
+    1.064
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_FelsGross",
+   "titel": "Verschneiter Findling",
+   "gruppe": "Fels",
+   "ersetzt": "RF_FelsGross",
+   "beschreibung": "Bruchkanten, dickes Schneepolster",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 11,
+   "dreiecke": {
+    "einzeln": 33268,
+    "pc": 2334,
+    "quest": 494
+   },
+   "datei": "Modelle/RK_FelsGross.glb",
+   "kb": 701,
+   "min": [
+    -1.74,
+    -0.905,
+    -1.548
+   ],
+   "max": [
+    2.107,
+    2.384,
+    1.836
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_FelsKlein",
+   "titel": "Verschneiter Stein",
+   "gruppe": "Fels",
+   "ersetzt": "RF_FelsKlein",
+   "beschreibung": "Bruchkanten, dickes Schneepolster",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 25,
+   "dreiecke": {
+    "einzeln": 5908,
+    "pc": 2157,
+    "quest": 548
+   },
+   "datei": "Modelle/RK_FelsKlein.glb",
+   "kb": 145,
+   "min": [
+    -0.623,
+    -0.266,
+    -0.501
+   ],
+   "max": [
+    0.758,
+    0.746,
+    0.686
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Trittsteine",
+   "titel": "Verschneite Trittsteine",
+   "gruppe": "Fels",
+   "ersetzt": "RF_Trittsteine",
+   "beschreibung": "Sechs Platten mit Schneekissen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 9247,
+    "pc": 1224,
+    "quest": 924
+   },
+   "datei": "Modelle/RK_Trittsteine.glb",
+   "kb": 219,
+   "min": [
+    -1.311,
+    -0.154,
+    -1.065
+   ],
+   "max": [
+    1.365,
+    0.219,
+    0.972
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Steinmann",
+   "titel": "Steinmännchen",
+   "gruppe": "Fels",
+   "ersetzt": "RF_Steinmann",
+   "beschreibung": "Geschichtete Steine, oben eine Schneemütze",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 8282,
+    "pc": 2351,
+    "quest": 614
+   },
+   "datei": "Modelle/RK_Steinmann.glb",
+   "kb": 197,
+   "min": [
+    -0.478,
+    -0.118,
+    -0.393
+   ],
+   "max": [
+    0.367,
+    1.146,
+    0.4
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Geroell",
+   "titel": "Geröll",
+   "gruppe": "Fels",
+   "ersetzt": "NZ_Geroell",
+   "beschreibung": "Abgerutschte Blöcke vor der Mine",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 12227,
+    "pc": 1501,
+    "quest": 934
+   },
+   "datei": "Modelle/RK_Geroell.glb",
+   "kb": 294,
+   "min": [
+    -1.809,
+    -0.506,
+    -1.483
+   ],
+   "max": [
+    1.544,
+    1.653,
+    1.695
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Gipfel",
+   "titel": "Berggipfel",
+   "gruppe": "Fels",
+   "ersetzt": "NZ_Gipfel",
+   "beschreibung": "Schroffe Felsgipfel mit Schneefeldern, stehen am Horizont",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 9879,
+    "pc": 2130,
+    "quest": 565
+   },
+   "datei": "Modelle/RK_Gipfel.glb",
+   "kb": 201,
+   "min": [
+    -36.0,
+    -6.2,
+    -16.5
+   ],
+   "max": [
+    42.5,
+    50.768,
+    16.5
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_TanneGross",
+   "titel": "Alte Frosttanne",
+   "gruppe": "Bäume",
+   "ersetzt": "RF_TanneGross",
+   "beschreibung": "Zweiglagen mit Schneepolstern wiegen sich im Wind",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 72,
+   "dreiecke": {
+    "einzeln": 32612,
+    "pc": 4542,
+    "quest": 1380
+   },
+   "datei": "Modelle/RK_TanneGross.glb",
+   "kb": 1340,
+   "min": [
+    -3.078,
+    -0.281,
+    -3.242
+   ],
+   "max": [
+    2.911,
+    11.18,
+    2.816
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_TanneMittel",
+   "titel": "Frosttanne",
+   "gruppe": "Bäume",
+   "ersetzt": "RF_TanneMittel",
+   "beschreibung": "Zweiglagen mit Schneepolstern wiegen sich im Wind",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 124,
+   "dreiecke": {
+    "einzeln": 23868,
+    "pc": 3434,
+    "quest": 1022
+   },
+   "datei": "Modelle/RK_TanneMittel.glb",
+   "kb": 981,
+   "min": [
+    -2.172,
+    -0.281,
+    -2.359
+   ],
+   "max": [
+    2.506,
+    7.06,
+    2.53
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_TanneKlein",
+   "titel": "Junge Frosttanne",
+   "gruppe": "Bäume",
+   "ersetzt": "RF_TanneKlein",
+   "beschreibung": "Zweiglagen mit Schneepolstern wiegen sich im Wind",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 51,
+   "dreiecke": {
+    "einzeln": 14708,
+    "pc": 2010,
+    "quest": 664
+   },
+   "datei": "Modelle/RK_TanneKlein.glb",
+   "kb": 602,
+   "min": [
+    -1.224,
+    -0.28,
+    -1.128
+   ],
+   "max": [
+    1.123,
+    3.22,
+    1.216
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_TanneKahl",
+   "titel": "Kahler Winterbaum",
+   "gruppe": "Bäume",
+   "ersetzt": "RF_TanneKahl",
+   "beschreibung": "Feines Astwerk mit Schnee auf jedem Ast",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 25,
+   "dreiecke": {
+    "einzeln": 14264,
+    "pc": 2814,
+    "quest": 1242
+   },
+   "datei": "Modelle/RK_TanneKahl.glb",
+   "kb": 362,
+   "min": [
+    -1.076,
+    -0.338,
+    -1.576
+   ],
+   "max": [
+    1.669,
+    6.341,
+    1.511
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Frostbirke",
+   "titel": "Frostbirke",
+   "gruppe": "Bäume",
+   "ersetzt": "RF_Frostbirke",
+   "beschreibung": "Reifblätter unter Schneehauben, jede Wolke wiegt sich",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 24,
+   "dreiecke": {
+    "einzeln": 103424,
+    "pc": 12915,
+    "quest": 2797
+   },
+   "datei": "Modelle/RK_Frostbirke.glb",
+   "kb": 3740,
+   "min": [
+    -2.585,
+    -0.275,
+    -1.962
+   ],
+   "max": [
+    2.628,
+    6.565,
+    1.779
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Rankenbaum",
+   "titel": "Lichterbaum",
+   "gruppe": "Bäume",
+   "ersetzt": "RF_Rankenbaum",
+   "beschreibung": "Hängende Ranken mit Leuchtkristallen schwingen sacht",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 113726,
+    "pc": 15433,
+    "quest": 3274
+   },
+   "datei": "Modelle/RK_Rankenbaum.glb",
+   "kb": 4209,
+   "min": [
+    -3.519,
+    -0.413,
+    -2.738
+   ],
+   "max": [
+    3.477,
+    7.17,
+    2.643
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Busch",
+   "titel": "Schneebusch",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Busch",
+   "beschreibung": "Dichtes Reiflaub, Schnee auf jeder Kuppe",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 33,
+   "dreiecke": {
+    "einzeln": 52399,
+    "pc": 6786,
+    "quest": 1676
+   },
+   "datei": "Modelle/RK_Busch.glb",
+   "kb": 1906,
+   "min": [
+    -1.42,
+    -0.089,
+    -1.011
+   ],
+   "max": [
+    1.399,
+    1.472,
+    1.069
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Frostbeeren",
+   "titel": "Frostbeerenstrauch",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Frostbeeren",
+   "beschreibung": "Rote Beeren mit Schneemützen",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 16650,
+    "pc": 2745,
+    "quest": 1626
+   },
+   "datei": "Modelle/RK_Frostbeeren.glb",
+   "kb": 510,
+   "min": [
+    -0.551,
+    -0.061,
+    -0.506
+   ],
+   "max": [
+    0.553,
+    1.218,
+    0.476
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisblume",
+   "titel": "Eisblume",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Eisblume",
+   "beschreibung": "Durchscheinende Blütenblätter, Kelch leuchtet",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 19,
+   "dreiecke": {
+    "einzeln": 1040,
+    "pc": 288,
+    "quest": 96
+   },
+   "datei": "Modelle/RK_Eisblume.glb",
+   "kb": 44,
+   "min": [
+    -0.161,
+    -0.021,
+    -0.184
+   ],
+   "max": [
+    0.243,
+    0.855,
+    0.2
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Frostfarn",
+   "titel": "Frostfarn",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Frostfarn",
+   "beschreibung": "Gefiederte Wedel mit Reifspitzen",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 25,
+   "dreiecke": {
+    "einzeln": 5248,
+    "pc": 840,
+    "quest": 330
+   },
+   "datei": "Modelle/RK_Frostfarn.glb",
+   "kb": 219,
+   "min": [
+    -0.63,
+    -0.032,
+    -0.478
+   ],
+   "max": [
+    0.629,
+    1.151,
+    0.573
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Schneegras",
+   "titel": "Schneegras",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Schneegras",
+   "beschreibung": "Bereifte Halme in einem Schneepolster",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 93,
+   "dreiecke": {
+    "einzeln": 1638,
+    "pc": 403,
+    "quest": 90
+   },
+   "datei": "Modelle/RK_Schneegras.glb",
+   "kb": 62,
+   "min": [
+    -0.271,
+    -0.024,
+    -0.319
+   ],
+   "max": [
+    0.324,
+    0.51,
+    0.291
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Leuchtpilze",
+   "titel": "Leuchtpilze",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Leuchtpilze",
+   "beschreibung": "Hüte glimmen, Lamellen und Reifperlen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 24,
+   "dreiecke": {
+    "einzeln": 14406,
+    "pc": 1695,
+    "quest": 1006
+   },
+   "datei": "Modelle/RK_Leuchtpilze.glb",
+   "kb": 327,
+   "min": [
+    -0.431,
+    -0.036,
+    -0.376
+   ],
+   "max": [
+    0.405,
+    0.624,
+    0.4
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Stumpf",
+   "titel": "Baumstumpf mit Schnee",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Stumpf",
+   "beschreibung": "Jahresringe, Wurzeln, halb verschneit",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 3114,
+    "pc": 1017,
+    "quest": 394
+   },
+   "datei": "Modelle/RK_Stumpf.glb",
+   "kb": 74,
+   "min": [
+    -1.024,
+    -0.156,
+    -0.905
+   ],
+   "max": [
+    0.994,
+    1.102,
+    0.944
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Baumstamm",
+   "titel": "Umgestürzter Stamm",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Baumstamm",
+   "beschreibung": "Mit Schneerücken, Aststumpf und Pilzen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 5802,
+    "pc": 1176,
+    "quest": 338
+   },
+   "datei": "Modelle/RK_Baumstamm.glb",
+   "kb": 135,
+   "min": [
+    -2.498,
+    -0.026,
+    -0.42
+   ],
+   "max": [
+    2.492,
+    1.601,
+    0.49
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisschilf",
+   "titel": "Eisschilf",
+   "gruppe": "Pflanzen",
+   "ersetzt": "RF_Eisschilf",
+   "beschreibung": "Rohrkolben mit Schneemützen",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 14,
+   "dreiecke": {
+    "einzeln": 3272,
+    "pc": 1410,
+    "quest": 670
+   },
+   "datei": "Modelle/RK_Eisschilf.glb",
+   "kb": 133,
+   "min": [
+    -0.448,
+    -0.036,
+    -0.553
+   ],
+   "max": [
+    0.42,
+    1.485,
+    0.399
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Zelt",
+   "titel": "Jagdzelt",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Zelt",
+   "beschreibung": "Türtuch und Wimpel wehen, Rauch zieht aus der Spitze",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 59858,
+    "pc": 7968,
+    "quest": 2906
+   },
+   "datei": "Modelle/RK_Zelt.glb",
+   "kb": 1542,
+   "min": [
+    -2.259,
+    -0.16,
+    -2.23
+   ],
+   "max": [
+    2.217,
+    3.443,
+    2.24
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Lagerfeuer",
+   "titel": "Lagerfeuer",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Lagerfeuer",
+   "beschreibung": "Flammen züngeln, Funken steigen, Glut in den Holzrissen",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 48013,
+    "pc": 7930,
+    "quest": 3106
+   },
+   "datei": "Modelle/RK_Lagerfeuer.glb",
+   "kb": 1114,
+   "min": [
+    -0.882,
+    -0.071,
+    -0.891
+   ],
+   "max": [
+    0.902,
+    1.367,
+    0.876
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Schlitten",
+   "titel": "Lastenschlitten",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Schlitten",
+   "beschreibung": "Glöckchen am Zugseil, Kisten verzurrt, Fellrolle",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 64344,
+    "pc": 6944,
+    "quest": 2512
+   },
+   "datei": "Modelle/RK_Schlitten.glb",
+   "kb": 1586,
+   "min": [
+    -1.401,
+    0.007,
+    -0.592
+   ],
+   "max": [
+    1.489,
+    1.07,
+    0.588
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Kiste",
+   "titel": "Vorratskiste",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Kiste",
+   "beschreibung": "Bohlen, Eisenecken, Seilgriffe, Schneehaube mit Zapfen",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 55815,
+    "pc": 3040,
+    "quest": 1213
+   },
+   "datei": "Modelle/RK_Kiste.glb",
+   "kb": 1391,
+   "min": [
+    -0.547,
+    -0.005,
+    -0.447
+   ],
+   "max": [
+    0.608,
+    1.05,
+    0.499
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Fass",
+   "titel": "Frostfass",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Fass",
+   "beschreibung": "Einzelne Dauben, Eisenreifen, gefrorene Rinnsale, Schneehaube",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 22765,
+    "pc": 2895,
+    "quest": 1142
+   },
+   "datei": "Modelle/RK_Fass.glb",
+   "kb": 640,
+   "min": [
+    -0.476,
+    -0.02,
+    -0.472
+   ],
+   "max": [
+    0.461,
+    1.209,
+    0.461
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Laterne",
+   "titel": "Winterlaterne",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Laterne",
+   "beschreibung": "Lampe pendelt an der Kette, leuchtet nachts",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 25216,
+    "pc": 1720,
+    "quest": 767
+   },
+   "datei": "Modelle/RK_Laterne.glb",
+   "kb": 741,
+   "min": [
+    -0.268,
+    -0.024,
+    -0.263
+   ],
+   "max": [
+    0.942,
+    3.16,
+    0.262
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Wegweiser",
+   "titel": "Wegweiser",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Wegweiser",
+   "beschreibung": "Bretter wippen im Wind, Rauten aus Eis",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 19244,
+    "pc": 1992,
+    "quest": 485
+   },
+   "datei": "Modelle/RK_Wegweiser.glb",
+   "kb": 529,
+   "min": [
+    -0.816,
+    -0.045,
+    -0.186
+   ],
+   "max": [
+    0.816,
+    2.371,
+    0.38
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Holzstapel",
+   "titel": "Brennholzstapel",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Holzstapel",
+   "beschreibung": "Vierzehn Stämme mit Rinde und Jahresringen, dicke Schneehaube",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 28310,
+    "pc": 4014,
+    "quest": 1370
+   },
+   "datei": "Modelle/RK_Holzstapel.glb",
+   "kb": 655,
+   "min": [
+    -0.784,
+    -0.006,
+    -0.809
+   ],
+   "max": [
+    0.785,
+    1.369,
+    0.883
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Kochtopf",
+   "titel": "Kochkessel am Dreibein",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Kochtopf",
+   "beschreibung": "Suppe brodelt, Dampf steigt, Kelle schaukelt, Glut unter dem Kessel",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 39238,
+    "pc": 6370,
+    "quest": 2101
+   },
+   "datei": "Modelle/RK_Kochtopf.glb",
+   "kb": 1083,
+   "min": [
+    -0.448,
+    -0.033,
+    -0.698
+   ],
+   "max": [
+    0.792,
+    1.621,
+    0.697
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Schlafplatz",
+   "titel": "Schlaflager",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Schlafplatz",
+   "beschreibung": "Fellmatte, Steppdecke mit Zopfborte, Kissen; der Deckenzipfel regt sich im Wind",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 41919,
+    "pc": 7114,
+    "quest": 1098
+   },
+   "datei": "Modelle/RK_Schlafplatz.glb",
+   "kb": 1163,
+   "min": [
+    -1.115,
+    -0.048,
+    -0.574
+   ],
+   "max": [
+    1.119,
+    0.557,
+    0.574
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisangel",
+   "titel": "Eisloch mit Angel",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Eisangel",
+   "beschreibung": "Rute wippt, Pose tanzt, Ringe laufen über das Wasser, zwei gefrorene Fische",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 29670,
+    "pc": 6294,
+    "quest": 2027
+   },
+   "datei": "Modelle/RK_Eisangel.glb",
+   "kb": 709,
+   "min": [
+    -0.98,
+    -0.12,
+    -0.98
+   ],
+   "max": [
+    1.023,
+    1.082,
+    1.02
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Waffenstaender",
+   "titel": "Waffenständer",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Waffenstaender",
+   "beschreibung": "Drei Runenschwerter aus Eis, Funkeln läuft über die Klingen",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 37350,
+    "pc": 3466,
+    "quest": 1382
+   },
+   "datei": "Modelle/RK_Waffenstaender.glb",
+   "kb": 1025,
+   "min": [
+    -0.863,
+    -0.001,
+    -0.29
+   ],
+   "max": [
+    0.86,
+    2.488,
+    0.397
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Zaun",
+   "titel": "Schneezaun",
+   "gruppe": "Lager",
+   "ersetzt": "RF_Zaun",
+   "beschreibung": "Behauene Pfosten, Riegel mit Seil verbunden, Schnee und Zapfen",
+   "bewegung": "Funken steigen, Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 27124,
+    "pc": 2992,
+    "quest": 1076
+   },
+   "datei": "Modelle/RK_Zaun.glb",
+   "kb": 691,
+   "min": [
+    -1.573,
+    -0.024,
+    -0.133
+   ],
+   "max": [
+    1.574,
+    1.655,
+    0.154
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Gleis",
+   "titel": "Grubengleis",
+   "gruppe": "Mine",
+   "ersetzt": "NZ_Gleis",
+   "beschreibung": "Schwellen, geschmiedete Schienen mit Nägeln, Schnee und Schotter",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 26456,
+    "pc": 4288,
+    "quest": 767
+   },
+   "datei": "Modelle/RK_Gleis.glb",
+   "kb": 785,
+   "min": [
+    -0.886,
+    -0.039,
+    -1.2
+   ],
+   "max": [
+    0.896,
+    0.248,
+    1.2
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Lore",
+   "titel": "Kristalllore",
+   "gruppe": "Mine",
+   "ersetzt": "NZ_Lore",
+   "beschreibung": "Voll Eiskristalle, die leise glimmen; Kettenglied schaukelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 75137,
+    "pc": 7878,
+    "quest": 3025
+   },
+   "datei": "Modelle/RK_Lore.glb",
+   "kb": 1927,
+   "min": [
+    -0.699,
+    0.001,
+    -0.865
+   ],
+   "max": [
+    0.699,
+    1.79,
+    0.844
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Grubenlampe",
+   "titel": "Grubenlampe",
+   "gruppe": "Mine",
+   "ersetzt": "NZ_Grubenlampe",
+   "beschreibung": "Clip „Idle“ (8 s): schwingt am Haken, Flamme flackert",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 22578,
+    "pc": 3430,
+    "quest": 1016
+   },
+   "datei": "Modelle/RK_Grubenlampe.glb",
+   "kb": 614,
+   "min": [
+    -0.224,
+    -0.815,
+    -0.226
+   ],
+   "max": [
+    0.224,
+    0.007,
+    0.225
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Minentor",
+   "titel": "Vernageltes Minentor",
+   "gruppe": "Mine",
+   "ersetzt": "NZ_Minentor",
+   "beschreibung": "Clip „Break“ (1,5 s): fünf Bohlen zerbersten in zehn Stücke, Splitter und Eis fliegen",
+   "bewegung": "",
+   "clips": [
+    "Break"
+   ],
+   "dauer": {
+    "Break": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 79686,
+    "pc": 5868,
+    "quest": 1277
+   },
+   "datei": "Modelle/RK_Minentor.glb",
+   "kb": 1934,
+   "min": [
+    -2.695,
+    -0.149,
+    -0.3
+   ],
+   "max": [
+    2.695,
+    3.927,
+    0.475
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Stollen",
+   "titel": "Stollen hinter dem Minentor",
+   "gruppe": "Mine",
+   "ersetzt": "dunkler Kasten (aus Code)",
+   "beschreibung": "Türstöcke, Bohlen und Fels, die sich im Dunkel verlieren",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 31540,
+    "pc": 3304,
+    "quest": 308
+   },
+   "datei": "Modelle/RK_Stollen.glb",
+   "kb": 697,
+   "min": [
+    -2.073,
+    -0.156,
+    -3.25
+   ],
+   "max": [
+    2.045,
+    3.311,
+    -0.25
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Mammutschaedel",
+   "titel": "Mammutschädel",
+   "gruppe": "Gebeine",
+   "ersetzt": "RF_Mammutschaedel",
+   "beschreibung": "Stoßzähne mit Wachstumsringen, Schnee, Zapfen und aufsteigende Lichter",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 52165,
+    "pc": 5610,
+    "quest": 1735
+   },
+   "datei": "Modelle/RK_Mammutschaedel.glb",
+   "kb": 1198,
+   "min": [
+    -1.323,
+    -0.12,
+    -1.102
+   ],
+   "max": [
+    1.354,
+    1.766,
+    2.659
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Riesenrippen",
+   "titel": "Riesenrippen",
+   "gruppe": "Gebeine",
+   "ersetzt": "RF_Riesenrippen",
+   "beschreibung": "Wirbel mit Dornfortsätzen, elf Rippenpaare unter Schnee, Zapfen und aufsteigende Lichter",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 88732,
+    "pc": 9689,
+    "quest": 4373
+   },
+   "datei": "Modelle/RK_Riesenrippen.glb",
+   "kb": 2127,
+   "min": [
+    -5.513,
+    -0.108,
+    -3.31
+   ],
+   "max": [
+    5.513,
+    3.374,
+    3.306
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Riesenschaedel",
+   "titel": "Riesenschädel",
+   "gruppe": "Gebeine",
+   "ersetzt": "RF_Riesenschaedel",
+   "beschreibung": "Augenhöhlen glimmen, geringelte Hörner, Zahnreihen, Eis wächst aus dem Bruch im Schädeldach",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 68274,
+    "pc": 8010,
+    "quest": 2691
+   },
+   "datei": "Modelle/RK_Riesenschaedel.glb",
+   "kb": 1540,
+   "min": [
+    -2.381,
+    -0.148,
+    -1.997
+   ],
+   "max": [
+    2.381,
+    3.685,
+    1.67
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Eisgrab",
+   "titel": "Eingefrorener Ritter",
+   "gruppe": "Gebeine",
+   "ersetzt": "RF_Eisgrab",
+   "beschreibung": "Ritter auf sein Schwert gestützt, halb im Eisblock; sein Amulett glimmt noch",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 65265,
+    "pc": 8653,
+    "quest": 2976
+   },
+   "datei": "Modelle/RK_Eisgrab.glb",
+   "kb": 1556,
+   "min": [
+    -1.196,
+    0.0,
+    -1.194
+   ],
+   "max": [
+    1.19,
+    2.63,
+    1.192
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Grabstein",
+   "titel": "Grabstein",
+   "gruppe": "Gebeine",
+   "ersetzt": "RF_Grabstein",
+   "beschreibung": "Rundbogenstein mit pulsierender Flocke, Runenzeile, Eiskranz und Schnee",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 21031,
+    "pc": 4697,
+    "quest": 1611
+   },
+   "datei": "Modelle/RK_Grabstein.glb",
+   "kb": 554,
+   "min": [
+    -0.39,
+    -0.024,
+    -0.221
+   ],
+   "max": [
+    0.407,
+    1.225,
+    0.381
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Sarkophag",
+   "titel": "Sarkophag des Frostkönigs",
+   "gruppe": "Gebeine",
+   "ersetzt": "RF_Sarkophag",
+   "beschreibung": "Der König liegt mit seinem Schwert auf dem Deckel, Runen am Rand pulsieren, Kälte steigt auf",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 134040,
+    "pc": 10607,
+    "quest": 4051
+   },
+   "datei": "Modelle/RK_Sarkophag.glb",
+   "kb": 4620,
+   "min": [
+    -1.398,
+    0.0,
+    -0.708
+   ],
+   "max": [
+    1.409,
+    1.473,
+    0.708
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Truhe",
+   "titel": "Frosttruhe",
+   "gruppe": "Schatz",
+   "ersetzt": "RF_Truhe",
+   "beschreibung": "Deckel klappt auf (Clip „Oeffnen“), klappert leicht; Gold, Edelsteine, Eisrauten",
+   "bewegung": "",
+   "clips": [
+    "Idle",
+    "Oeffnen"
+   ],
+   "dauer": {
+    "Idle": 12.0,
+    "Oeffnen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 78090,
+    "pc": 4970,
+    "quest": 1294
+   },
+   "datei": "Modelle/RK_Truhe.glb",
+   "kb": 2237,
+   "min": [
+    -0.628,
+    0.0,
+    -0.432
+   ],
+   "max": [
+    0.628,
+    1.071,
+    0.486
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Trank",
+   "titel": "Frosttrank",
+   "gruppe": "Schatz",
+   "ersetzt": "RF_Trank",
+   "beschreibung": "Bauchige Flasche, Eisraute in Goldfassung, Inhalt pulsiert",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 11074,
+    "pc": 1446,
+    "quest": 800
+   },
+   "datei": "Modelle/RK_Trank.glb",
+   "kb": 243,
+   "min": [
+    -0.104,
+    -0.0,
+    -0.104
+   ],
+   "max": [
+    0.104,
+    0.346,
+    0.122
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Beutetrank",
+   "titel": "Heiltrank, Flakon",
+   "gruppe": "Schatz",
+   "ersetzt": "Trank",
+   "beschreibung": "Beute; Etikett mit Schneeflocke, Inhalt färbbar",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9801,
+    "pc": 1586,
+    "quest": 890
+   },
+   "datei": "Modelle/RK_Beutetrank.glb",
+   "kb": 260,
+   "min": [
+    -0.047,
+    -0.0,
+    -0.047
+   ],
+   "max": [
+    0.047,
+    0.132,
+    0.051
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Beutetrank_Korken",
+   "titel": "Heiltrank, Korken",
+   "gruppe": "Schatz",
+   "ersetzt": "Trank_Korken",
+   "beschreibung": "Beute; verschneiter Korken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1038,
+    "pc": 231,
+    "quest": 112
+   },
+   "datei": "Modelle/RK_Beutetrank_Korken.glb",
+   "kb": 27,
+   "min": [
+    -0.022,
+    0.112,
+    -0.022
+   ],
+   "max": [
+    0.022,
+    0.161,
+    0.022
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Schatzhaufen",
+   "titel": "Schatzhaufen",
+   "gruppe": "Schatz",
+   "ersetzt": "RF_Schatzhaufen",
+   "beschreibung": "Münzen, Kelch, Krone und Schmuck; Kristalle glimmen, Goldfunken steigen",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 79518,
+    "pc": 7882,
+    "quest": 2688
+   },
+   "datei": "Modelle/RK_Schatzhaufen.glb",
+   "kb": 3081,
+   "min": [
+    -0.823,
+    -0.05,
+    -0.803
+   ],
+   "max": [
+    0.824,
+    0.684,
+    0.848
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Zauberrolle",
+   "titel": "Winterrolle",
+   "gruppe": "Schatz",
+   "ersetzt": "Zauberrolle",
+   "beschreibung": "Pergament mit blauem Rand, Goldknäufe, Siegel aus Eis",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13865,
+    "pc": 2152,
+    "quest": 1294
+   },
+   "datei": "Modelle/RK_Zauberrolle.glb",
+   "kb": 437,
+   "min": [
+    -0.149,
+    -0.044,
+    -0.029
+   ],
+   "max": [
+    0.149,
+    0.029,
+    0.035
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_KeyGold",
+   "titel": "Goldener Winterschlüssel",
+   "gruppe": "Schatz",
+   "ersetzt": "KeyGold",
+   "beschreibung": "Reide als Ring mit Schneeflocke, Eisraute, Kristall im Schaft",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 8176,
+    "pc": 1519,
+    "quest": 800
+   },
+   "datei": "Modelle/RK_KeyGold.glb",
+   "kb": 219,
+   "min": [
+    -0.026,
+    -0.007,
+    -0.057
+   ],
+   "max": [
+    0.026,
+    0.007,
+    0.072
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Muenze",
+   "titel": "Wintermünze",
+   "gruppe": "Schatz",
+   "ersetzt": "Muenze",
+   "beschreibung": "Geprägte Schneeflocke, Perlrand, geriffelte Kante; dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10496,
+    "pc": 1696,
+    "quest": 1180
+   },
+   "datei": "Modelle/RK_Muenze.glb",
+   "kb": 316,
+   "min": [
+    -0.369,
+    -0.369,
+    -0.089
+   ],
+   "max": [
+    0.369,
+    0.369,
+    0.089
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Wolke_1",
+   "titel": "Winterwolke",
+   "gruppe": "Himmel",
+   "ersetzt": "Wolke_1",
+   "beschreibung": "Geschlossene Haufenform, Licht steckt in den Ecken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7488,
+    "pc": 1011,
+    "quest": 401
+   },
+   "datei": "Modelle/RK_Wolke_1.glb",
+   "kb": 179,
+   "min": [
+    -7.191,
+    0.075,
+    -4.18
+   ],
+   "max": [
+    7.515,
+    5.379,
+    4.923
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Wolke_2",
+   "titel": "Winterwolke",
+   "gruppe": "Himmel",
+   "ersetzt": "Wolke_2",
+   "beschreibung": "Geschlossene Haufenform, Licht steckt in den Ecken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 5760,
+    "pc": 957,
+    "quest": 362
+   },
+   "datei": "Modelle/RK_Wolke_2.glb",
+   "kb": 138,
+   "min": [
+    -5.136,
+    0.054,
+    -3.12
+   ],
+   "max": [
+    5.394,
+    3.881,
+    4.227
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Wolke_3",
+   "titel": "Winterwolke",
+   "gruppe": "Himmel",
+   "ersetzt": "Wolke_3",
+   "beschreibung": "Geschlossene Haufenform, Licht steckt in den Ecken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9216,
+    "pc": 1256,
+    "quest": 459
+   },
+   "datei": "Modelle/RK_Wolke_3.glb",
+   "kb": 220,
+   "min": [
+    -9.263,
+    0.042,
+    -5.243
+   ],
+   "max": [
+    9.299,
+    5.76,
+    5.808
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "RK_Wolke_4",
+   "titel": "Winterwolke",
+   "gruppe": "Himmel",
+   "ersetzt": "Wolke_4",
+   "beschreibung": "Geschlossene Haufenform, Licht steckt in den Ecken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4608,
+    "pc": 635,
+    "quest": 365
+   },
+   "datei": "Modelle/RK_Wolke_4.glb",
+   "kb": 111,
+   "min": [
+    -3.815,
+    0.047,
+    -2.669
+   ],
+   "max": [
+    3.665,
+    2.805,
+    2.482
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

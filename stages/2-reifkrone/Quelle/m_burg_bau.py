@@ -87,7 +87,7 @@ def pfosten(a):
 def gelaender(a):
     L = 2.6
     if fern():
-        a += quader(L, 0.17, 0.42, 'schnee', 0, 0, SCHNEE[2], tl=9, skal=0.2).t(0, 1.09, 0) + (quader(L, 0.18, 0.42, 'eisstein', 0, 0, NAVY_ST[0], tl=9).t(0, 0.09, 0) if S.art == 'pcf' else M())   # vier Seiten je Pfosten
+        a += quader(L, 0.17, 0.42, 'schnee', 0, 0, SCHNEE[2], tl=9, skal=0.2).t(0, 1.09, 0) + (quader(L, 0.18, 0.42, 'eisstein', 0, 0, NAVY_ST[0], tl=9).t(0, 0.09, 0) if S.art == 'pcf' else sum((flach(L, 0.18, 0.21, NAVY_ST[0], y=0, grad=q) for q in (0, 180)), M()))   # vier Seiten je Pfosten
         for i in range(6 if S.art == 'pcf' else 3): x = -1.08 + i * 0.432 if S.art == 'pcf' else -0.86 + i * 0.86; b = 0.17 if S.art == 'pcf' else 0.28; a += sum((flach(b, 0.86, 0.06, HELL_ST[1], y=0.17, grad=q) if q % 180 == 0 else flach(0.12, 0.86, b / 2, HELL_ST[3], y=0.17, grad=q) for q in (0, 90, 180, 270)), M()).t(x, 0, 0)
         return
     v = S.art == 'voll'

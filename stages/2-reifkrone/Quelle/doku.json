@@ -177,16 +177,119 @@
   "dunkel": "#0e1a30"
  },
  "raeume": {
-  "start": "Startweg",
-  "tor": "Schlosstor",
+  "start": "Start im Tal",
+  "treppe": "Aufgang zum Schloss",
+  "tor": "Vereistes Tor",
   "hof": "Schlosshof",
+  "thron": "Thron",
   "siegel": "Frostsiegel",
-  "spalte": "Gletscherspalte",
+  "spalte": "Eisbrücke",
   "see": "Zugefrorener See",
   "hoehle": "Eishöhle",
-  "wald": "Frostwald"
+  "ruine": "Ruine",
+  "mine": "Mineneingang"
  },
- "sicht": [],
+ "sicht": [
+  [
+   "Start im Tal",
+   534384,
+   76,
+   500046,
+   103,
+   267678,
+   98
+  ],
+  [
+   "Aufgang zum Schloss",
+   493229,
+   38,
+   541479,
+   121,
+   133523,
+   93
+  ],
+  [
+   "Vereistes Tor",
+   361030,
+   28,
+   547388,
+   39,
+   140651,
+   38
+  ],
+  [
+   "Schlosshof",
+   273659,
+   21,
+   493793,
+   33,
+   149914,
+   30
+  ],
+  [
+   "Thron",
+   205772,
+   18,
+   257434,
+   31,
+   79270,
+   25
+  ],
+  [
+   "Frostsiegel",
+   624963,
+   88,
+   510275,
+   123,
+   281571,
+   118
+  ],
+  [
+   "Eisbrücke",
+   431420,
+   42,
+   419126,
+   133,
+   133479,
+   94
+  ],
+  [
+   "Zugefrorener See",
+   182990,
+   44,
+   312281,
+   74,
+   138106,
+   69
+  ],
+  [
+   "Eishöhle",
+   202773,
+   41,
+   288704,
+   71,
+   140565,
+   51
+  ],
+  [
+   "Ruine",
+   113872,
+   23,
+   233160,
+   47,
+   99242,
+   41
+  ],
+  [
+   "Mineneingang",
+   506489,
+   45,
+   573226,
+   87,
+   148505,
+   67
+  ]
+ ],
  "start": "FrostColossus",
  "boden": "#dfe8f4",
  "clips": {

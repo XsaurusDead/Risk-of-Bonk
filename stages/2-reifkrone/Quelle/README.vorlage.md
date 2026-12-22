@@ -20,14 +20,18 @@ Im Paketordner `python3 -m http.server` starten und `http://localhost:8000/Reifk
 
 ## Einbauen
 
-Grundlage ist das Spiel mit eingebautem Morgenhain (`../1-morgenhain/`).
+Grundlage ist main `ed9d80c` mit den drei Paketen davor. Reihenfolge der Patches: Stage 5 (`../5-glutthron/`), Stage 4 (`../4-duenenglanz/`), Stage 3 (`../3-erzherz/`), dann dieses hier.
 
 1. Im Spielordner `git apply Einbau/einbau.diff`.
 2. Den Inhalt von `v2/assets/` nach `v2/assets/` kopieren.
-3. Vor dem Hochladen `node tools/fassung.mjs` ausführen, sonst behalten Browser alte Skripte.
+3. Die Dateilisten zum Vorladen neu erzeugen (`tools/vorladen.cjs`), weil Dateien dazugekommen sind und andere nicht mehr geladen werden.
+4. Vor dem Hochladen `node tools/fassung.mjs` ausführen, sonst behalten Browser alte Skripte.
 
 - **Austausch je Ebene:** `v2/js/hd.js` setzt die Bausteine nur in der Frostebene ein. Fehlt eine Paketdatei, zeigt das Spiel das bisherige Modell.
 - **Entfernung:** Bäume, Mauern, Eis und Kleinteile wechseln in zwei Schritten auf schlankere Fassungen. Die Grenzen stehen in `GRENZEN2` in `reifkrone.js`.
+- **Alte Pakete:** `raureif` und `nordlicht` lädt das Spiel nur noch, wenn das neue Kit fehlt oder unvollständig ist.
+- **Figuren:** `reifkrone/figuren_fern.bin` liefert schlankere Dreieckslisten, die das Spiel ab 26 m nimmt (Quest ab 18 m).
+- **Laufen:** `gangart()` in `level2.js` erzeugt aus `Move` und `Idle` einen Clip `Lauf` mit längeren Schritten. Wolf, Ritter, Skorpion, Riese und Koloss nutzen ihn, wenn sie schnell sind.
 - **Wasser:** Die offenen Wasserflächen (Löcher im See, Quellen, Brunnen) gehören zum gemeinsamen Wasserpaket, hier sind nur Becken, Ufer und Eis enthalten.
 
 ## Gegner und Bewegungen
