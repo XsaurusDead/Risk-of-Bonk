@@ -1,0 +1,1106 @@
+{
+ "paket": "Bosswerk",
+ "fuer": "Runenwächter 2, Bosse der Ebenen 1 bis 4",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "ForestGiant",
+   "titel": "Eichbart, der Waldriese",
+   "gruppe": "Endgegner",
+   "beschreibung": "Eichbart, Ebene 1: 4 Angriffe, ab halbem Leben 8 neue dazu. Wurzeln, Ranken, Sporen, Wirbel und Sturmlauf",
+   "bewegung": "16 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack_Sprung",
+    "Attack_Wurf",
+    "Schrei",
+    "Hit",
+    "Death",
+    "Attack_Wurzel",
+    "Attack_Dreier",
+    "Attack_Stampf",
+    "Attack_Wirbel",
+    "Attack_Sturm",
+    "Attack_Ranken",
+    "Attack_Sporen",
+    "Erwachen"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 1.25,
+    "Attack": 1.55,
+    "Attack_Sprung": 2.1,
+    "Attack_Wurf": 1.75,
+    "Schrei": 2.2,
+    "Hit": 0.5,
+    "Death": 3.0,
+    "Attack_Wurzel": 1.8,
+    "Attack_Dreier": 2.6,
+    "Attack_Stampf": 2.9,
+    "Attack_Wirbel": 4.2,
+    "Attack_Sturm": 3.4,
+    "Attack_Ranken": 2.8,
+    "Attack_Sporen": 3.3,
+    "Erwachen": 3.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 95922,
+    "pc": 23986,
+    "quest": 7500
+   },
+   "datei": "Modelle/Kreaturen/ForestGiant.glb",
+   "kb": 8419,
+   "min": [
+    -2.4018,
+    -0.0476,
+    -0.8129
+   ],
+   "max": [
+    2.3599,
+    4.9764,
+    0.897
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "FrostColossus",
+   "titel": "Hrimgar, der Frostkoloss",
+   "gruppe": "Endgegner",
+   "beschreibung": "Hrimgar, Ebene 2: 5 Angriffe, ab halbem Leben 8 neue dazu. Frostatem, Gletscherwand, Eiskäfig, Beben",
+   "bewegung": "16 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Volley",
+    "Cast",
+    "Breath",
+    "Slam",
+    "Roar",
+    "Hit",
+    "Death",
+    "Triple",
+    "Charge",
+    "Pound",
+    "Glacier",
+    "Grip",
+    "Leap"
+   ],
+   "dauer": {
+    "Idle": 3.6,
+    "Move": 1.6,
+    "Attack": 1.4,
+    "Volley": 1.4,
+    "Cast": 1.8,
+    "Breath": 3.6,
+    "Slam": 1.6,
+    "Roar": 2.4,
+    "Hit": 0.5,
+    "Death": 2.8,
+    "Triple": 3.0,
+    "Charge": 3.8,
+    "Pound": 3.0,
+    "Glacier": 2.4,
+    "Grip": 2.3,
+    "Leap": 2.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 127160,
+    "pc": 27996,
+    "quest": 8990
+   },
+   "datei": "Modelle/Kreaturen/FrostColossus.glb",
+   "kb": 14001,
+   "min": [
+    -2.4953,
+    -0.0721,
+    -1.7034
+   ],
+   "max": [
+    2.4976,
+    7.1895,
+    1.3353
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "SkeletonCoalMiner",
+   "titel": "Morl, der Skelett-Kumpel",
+   "gruppe": "Endgegner",
+   "beschreibung": "Morl, Ebene 3: 5 Angriffe, ab halbem Leben 8 neue dazu. Wurfhacke, Sprengfass, Grubenlicht, Geisterlore",
+   "bewegung": "19 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack_Hieb",
+    "Attack_Sprung",
+    "Attack_Wirbel",
+    "Attack_Wirbel_Raserei",
+    "Attack_Totenruf",
+    "Attack_Steinschlag",
+    "Attack_Raserei",
+    "Schrei",
+    "Hit",
+    "Death",
+    "Attack_Hackenwurf",
+    "Attack_Fasswurf",
+    "Attack_Laterne",
+    "Attack_Kristallader",
+    "Attack_Lorenpfiff",
+    "Attack_Dreier"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 1.25,
+    "Attack": 1.35,
+    "Attack_Hieb": 1.35,
+    "Attack_Sprung": 2.35,
+    "Attack_Wirbel": 2.05,
+    "Attack_Wirbel_Raserei": 3.15,
+    "Attack_Totenruf": 2.6,
+    "Attack_Steinschlag": 1.95,
+    "Attack_Raserei": 2.9,
+    "Schrei": 2.3,
+    "Hit": 0.5,
+    "Death": 3.2,
+    "Attack_Hackenwurf": 2.75,
+    "Attack_Fasswurf": 2.5,
+    "Attack_Laterne": 6.3,
+    "Attack_Kristallader": 1.95,
+    "Attack_Lorenpfiff": 2.5,
+    "Attack_Dreier": 2.75
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 139639,
+    "pc": 27500,
+    "quest": 8999
+   },
+   "datei": "Modelle/Kreaturen/SkeletonCoalMiner.glb",
+   "kb": 12873,
+   "min": [
+    -2.4806,
+    -0.0493,
+    -1.0183
+   ],
+   "max": [
+    1.3855,
+    3.6475,
+    0.939
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "ScarabKing",
+   "titel": "Kheret, der Skarabäuskönig",
+   "gruppe": "Endgegner",
+   "beschreibung": "Kheret, Ebene 4: 5 Angriffe, ab halbem Leben 8 neue dazu. Sonnenstrahl, Himmelssturz, Obelisken, Sandwoge",
+   "bewegung": "16 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Burrow",
+    "Volley",
+    "Whirl",
+    "Swarm",
+    "Roar",
+    "Hit",
+    "Death",
+    "Sonnenstrahl",
+    "Hornsturm",
+    "Himmelssturz",
+    "Sandstoss",
+    "Sandwoge",
+    "Scherentanz"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Move": 1.2,
+    "Attack": 1.3,
+    "Burrow": 3.0,
+    "Volley": 1.5,
+    "Whirl": 1.8,
+    "Swarm": 2.0,
+    "Roar": 2.2,
+    "Hit": 0.5,
+    "Death": 2.6,
+    "Sonnenstrahl": 6.7,
+    "Hornsturm": 3.6,
+    "Himmelssturz": 3.9,
+    "Sandstoss": 1.95,
+    "Sandwoge": 2.4,
+    "Scherentanz": 2.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 127684,
+    "pc": 23498,
+    "quest": 7800
+   },
+   "datei": "Modelle/Kreaturen/ScarabKing.glb",
+   "kb": 10029,
+   "min": [
+    -2.7214,
+    0.0089,
+    -2.2936
+   ],
+   "max": [
+    2.7204,
+    6.331,
+    5.8848
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Wurzel1",
+   "titel": "Dornenwurzel",
+   "gruppe": "Wald",
+   "ersetzt": "N_Wurzel1",
+   "beschreibung": "Bricht beim Wurzelstoß aus dem Boden",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13528,
+    "pc": 1513,
+    "quest": 384
+   },
+   "datei": "Modelle/BW_N_Wurzel1.glb",
+   "kb": 316,
+   "min": [
+    -0.301,
+    -0.087,
+    -0.303
+   ],
+   "max": [
+    0.228,
+    0.963,
+    0.262
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Wurzel2",
+   "titel": "Zwillingswurzel",
+   "gruppe": "Wald",
+   "ersetzt": "N_Wurzel2",
+   "beschreibung": "Gekrümmte Wurzel, dazwischen verteilt",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 15238,
+    "pc": 1814,
+    "quest": 461
+   },
+   "datei": "Modelle/BW_N_Wurzel2.glb",
+   "kb": 355,
+   "min": [
+    -0.238,
+    -0.089,
+    -0.296
+   ],
+   "max": [
+    0.267,
+    0.972,
+    0.284
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Brocken",
+   "titel": "Erdscholle",
+   "gruppe": "Wald",
+   "ersetzt": "N_Brocken",
+   "beschreibung": "Felsbrocken mit Moos, Trümmer beim Aufschlag",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7125,
+    "pc": 1425,
+    "quest": 322
+   },
+   "datei": "Modelle/BW_N_Brocken.glb",
+   "kb": 168,
+   "min": [
+    -0.484,
+    -0.442,
+    -0.562
+   ],
+   "max": [
+    0.58,
+    0.577,
+    0.5
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Eichel",
+   "titel": "Rieseneichel",
+   "gruppe": "Wald",
+   "ersetzt": "N_Eichel",
+   "beschreibung": "Riesige Eichel, fällt beim Eichelhagel vom Himmel",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7748,
+    "pc": 2256,
+    "quest": 811
+   },
+   "datei": "Modelle/BW_N_Eichel.glb",
+   "kb": 221,
+   "min": [
+    -0.465,
+    -0.634,
+    -0.465
+   ],
+   "max": [
+    0.461,
+    0.826,
+    0.462
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Ranke",
+   "titel": "Käfigranke",
+   "gruppe": "Wald",
+   "ersetzt": "N_Ranke",
+   "beschreibung": "Dornenranke mit Blättern, bildet den Käfig um den Spieler",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9486,
+    "pc": 1533,
+    "quest": 627
+   },
+   "datei": "Modelle/BW_N_Ranke.glb",
+   "kb": 228,
+   "min": [
+    -0.203,
+    -0.095,
+    -0.265
+   ],
+   "max": [
+    0.258,
+    1.114,
+    0.844
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Pilz",
+   "titel": "Sporenpilze",
+   "gruppe": "Wald",
+   "ersetzt": "N_Pilz",
+   "beschreibung": "Sporenpilz, wächst im Giftfeld",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 19496,
+    "pc": 4766,
+    "quest": 1012
+   },
+   "datei": "Modelle/BW_N_Pilz.glb",
+   "kb": 463,
+   "min": [
+    -0.507,
+    -0.095,
+    -0.508
+   ],
+   "max": [
+    0.529,
+    0.932,
+    0.449
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_E_Stachel1",
+   "titel": "Eisspieß",
+   "gruppe": "Eis",
+   "ersetzt": "E_Stachel1",
+   "beschreibung": "Schießt bei Eisbahnen und Spießen hoch",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11442,
+    "pc": 1536,
+    "quest": 364
+   },
+   "datei": "Modelle/BW_E_Stachel1.glb",
+   "kb": 326,
+   "min": [
+    -0.372,
+    -0.078,
+    -0.362
+   ],
+   "max": [
+    0.383,
+    0.984,
+    0.348
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_E_Stachel2",
+   "titel": "Eisklinge",
+   "gruppe": "Eis",
+   "ersetzt": "E_Stachel2",
+   "beschreibung": "Breite Eisklinge, dazwischen verteilt",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11309,
+    "pc": 1420,
+    "quest": 355
+   },
+   "datei": "Modelle/BW_E_Stachel2.glb",
+   "kb": 317,
+   "min": [
+    -0.394,
+    -0.08,
+    -0.337
+   ],
+   "max": [
+    0.313,
+    0.908,
+    0.376
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_E_Brocken",
+   "titel": "Eisbrocken",
+   "gruppe": "Eis",
+   "ersetzt": "E_Brocken",
+   "beschreibung": "Splitter beim Aufschlag",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 16125,
+    "pc": 1319,
+    "quest": 593
+   },
+   "datei": "Modelle/BW_E_Brocken.glb",
+   "kb": 342,
+   "min": [
+    -0.474,
+    -0.465,
+    -0.336
+   ],
+   "max": [
+    0.591,
+    0.493,
+    0.453
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_E_Zapfen",
+   "titel": "Stürzender Eiszapfen",
+   "gruppe": "Eis",
+   "ersetzt": "E_Zapfen",
+   "beschreibung": "Fällt in Phase 2 von oben",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6092,
+    "pc": 1555,
+    "quest": 466
+   },
+   "datei": "Modelle/BW_E_Zapfen.glb",
+   "kb": 215,
+   "min": [
+    -0.489,
+    -1.13,
+    -0.473
+   ],
+   "max": [
+    0.521,
+    0.974,
+    0.444
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_E_Kralle",
+   "titel": "Frostkralle",
+   "gruppe": "Eis",
+   "ersetzt": "E_Kralle",
+   "beschreibung": "Gebogene Eiskralle, schließt den Käfig",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9078,
+    "pc": 1213,
+    "quest": 365
+   },
+   "datei": "Modelle/BW_E_Kralle.glb",
+   "kb": 253,
+   "min": [
+    -0.221,
+    -0.151,
+    -0.271
+   ],
+   "max": [
+    0.227,
+    1.048,
+    0.94
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Stachel1",
+   "titel": "Erzspitze",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Stachel1",
+   "beschreibung": "Erzspitze der Kristallader",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10243,
+    "pc": 1162,
+    "quest": 314
+   },
+   "datei": "Modelle/BW_Z_Stachel1.glb",
+   "kb": 276,
+   "min": [
+    -0.325,
+    -0.095,
+    -0.347
+   ],
+   "max": [
+    0.45,
+    0.85,
+    0.437
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Stachel2",
+   "titel": "Kristalldruse",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Stachel2",
+   "beschreibung": "Druse mit Amethyst und Türkis",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10178,
+    "pc": 1236,
+    "quest": 283
+   },
+   "datei": "Modelle/BW_Z_Stachel2.glb",
+   "kb": 271,
+   "min": [
+    -0.358,
+    -0.089,
+    -0.329
+   ],
+   "max": [
+    0.364,
+    0.963,
+    0.342
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Brocken",
+   "titel": "Erzbrocken",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Brocken",
+   "beschreibung": "Trümmer mit Erzadern",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 20395,
+    "pc": 1557,
+    "quest": 662
+   },
+   "datei": "Modelle/BW_Z_Brocken.glb",
+   "kb": 435,
+   "min": [
+    -0.473,
+    -0.53,
+    -0.483
+   ],
+   "max": [
+    0.498,
+    0.426,
+    0.469
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Fels",
+   "titel": "Stürzender Fels",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Fels",
+   "beschreibung": "Stürzt beim Steinschlag von der Decke",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 18648,
+    "pc": 1866,
+    "quest": 842
+   },
+   "datei": "Modelle/BW_Z_Fels.glb",
+   "kb": 453,
+   "min": [
+    -0.685,
+    -1.19,
+    -0.716
+   ],
+   "max": [
+    0.703,
+    0.419,
+    0.693
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Hand",
+   "titel": "Totenhand",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Hand",
+   "beschreibung": "Greift in Phase 2 aus dem Boden",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 24360,
+    "pc": 3627,
+    "quest": 1809
+   },
+   "datei": "Modelle/BW_Z_Hand.glb",
+   "kb": 588,
+   "min": [
+    -0.238,
+    -0.221,
+    -0.259
+   ],
+   "max": [
+    0.324,
+    0.947,
+    0.352
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Hacke",
+   "titel": "Morls Wurfhacke",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Hacke",
+   "beschreibung": "Fliegt im Bogen und kehrt zu Morl zurück",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4020,
+    "pc": 1488,
+    "quest": 844
+   },
+   "datei": "Modelle/BW_Z_Hacke.glb",
+   "kb": 110,
+   "min": [
+    -0.803,
+    -0.807,
+    -0.102
+   ],
+   "max": [
+    0.803,
+    0.702,
+    0.102
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Fass",
+   "titel": "Sprengfass",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Fass",
+   "beschreibung": "Explodiert und hinterlässt brennendes Öl",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6218,
+    "pc": 2394,
+    "quest": 905
+   },
+   "datei": "Modelle/BW_Z_Fass.glb",
+   "kb": 187,
+   "min": [
+    -0.42,
+    -0.46,
+    -0.43
+   ],
+   "max": [
+    0.434,
+    0.857,
+    0.43
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Lore",
+   "titel": "Geisterlore",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Lore",
+   "beschreibung": "Durchscheinende Lore, rast über die Gleisbahn",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 71382,
+    "pc": 9175,
+    "quest": 1851
+   },
+   "datei": "Modelle/BW_Z_Lore.glb",
+   "kb": 1738,
+   "min": [
+    -0.63,
+    0.0,
+    -0.989
+   ],
+   "max": [
+    0.63,
+    1.524,
+    1.277
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_S_Stachel1",
+   "titel": "Sandsteinspitze",
+   "gruppe": "Wüste",
+   "ersetzt": "S_Stachel1",
+   "beschreibung": "Sandsteinspitze mit Goldkappe",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 16052,
+    "pc": 2365,
+    "quest": 528
+   },
+   "datei": "Modelle/BW_S_Stachel1.glb",
+   "kb": 421,
+   "min": [
+    -0.374,
+    -0.09,
+    -0.334
+   ],
+   "max": [
+    0.341,
+    0.943,
+    0.373
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_S_Stachel2",
+   "titel": "Lanzenstein",
+   "gruppe": "Wüste",
+   "ersetzt": "S_Stachel2",
+   "beschreibung": "Schiefe Platte mit Hieroglyphen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 16044,
+    "pc": 2495,
+    "quest": 519
+   },
+   "datei": "Modelle/BW_S_Stachel2.glb",
+   "kb": 417,
+   "min": [
+    -0.306,
+    -0.091,
+    -0.343
+   ],
+   "max": [
+    0.31,
+    0.892,
+    0.363
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_S_Obelisk",
+   "titel": "Sonnenobelisk",
+   "gruppe": "Wüste",
+   "ersetzt": "S_Obelisk",
+   "beschreibung": "Fährt aus dem Boden und verschießt Lichtringe",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 64237,
+    "pc": 5629,
+    "quest": 1432
+   },
+   "datei": "Modelle/BW_S_Obelisk.glb",
+   "kb": 1419,
+   "min": [
+    -0.548,
+    -0.077,
+    -0.59
+   ],
+   "max": [
+    0.5,
+    2.37,
+    0.527
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_S_Brocken",
+   "titel": "Sandsteinblock",
+   "gruppe": "Wüste",
+   "ersetzt": "S_Brocken",
+   "beschreibung": "Bruchstück beim Aufschlag",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10962,
+    "pc": 1276,
+    "quest": 290
+   },
+   "datei": "Modelle/BW_S_Brocken.glb",
+   "kb": 245,
+   "min": [
+    -0.706,
+    -0.417,
+    -0.503
+   ],
+   "max": [
+    0.64,
+    0.393,
+    0.411
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_S_Block",
+   "titel": "Deckenblock",
+   "gruppe": "Wüste",
+   "ersetzt": "S_Block",
+   "beschreibung": "Deckenblock, stürzt in Phase 2 herab",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 17311,
+    "pc": 2229,
+    "quest": 493
+   },
+   "datei": "Modelle/BW_S_Block.glb",
+   "kb": 403,
+   "min": [
+    -0.967,
+    -0.762,
+    -0.69
+   ],
+   "max": [
+    0.939,
+    0.319,
+    0.663
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_S_Sonne",
+   "titel": "Sonnenscheibe",
+   "gruppe": "Wüste",
+   "ersetzt": "S_Sonne",
+   "beschreibung": "Goldene Sonne über Kheret beim Sonnenstrahl",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4356,
+    "pc": 2158,
+    "quest": 1207
+   },
+   "datei": "Modelle/BW_S_Sonne.glb",
+   "kb": 163,
+   "min": [
+    -0.96,
+    -0.96,
+    -0.07
+   ],
+   "max": [
+    0.96,
+    0.96,
+    0.104
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Stachel1",
+   "titel": "Obsidianspitze",
+   "gruppe": "Glut",
+   "ersetzt": "G_Stachel1",
+   "beschreibung": "Obsidianspitze mit Lavaadern",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 15674,
+    "pc": 1573,
+    "quest": 431
+   },
+   "datei": "Modelle/BW_G_Stachel1.glb",
+   "kb": 382,
+   "min": [
+    -0.314,
+    -0.087,
+    -0.351
+   ],
+   "max": [
+    0.397,
+    0.952,
+    0.346
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Stachel2",
+   "titel": "Glutklinge",
+   "gruppe": "Glut",
+   "ersetzt": "G_Stachel2",
+   "beschreibung": "Doppelspitze aus Obsidian",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 15628,
+    "pc": 1565,
+    "quest": 436
+   },
+   "datei": "Modelle/BW_G_Stachel2.glb",
+   "kb": 380,
+   "min": [
+    -0.298,
+    -0.09,
+    -0.365
+   ],
+   "max": [
+    0.306,
+    0.886,
+    0.345
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Brocken",
+   "titel": "Schlacke",
+   "gruppe": "Glut",
+   "ersetzt": "G_Brocken",
+   "beschreibung": "Glühendes Bruchstück",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 21824,
+    "pc": 1376,
+    "quest": 490
+   },
+   "datei": "Modelle/BW_G_Brocken.glb",
+   "kb": 456,
+   "min": [
+    -0.56,
+    -0.401,
+    -0.455
+   ],
+   "max": [
+    0.532,
+    0.392,
+    0.398
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Meteor",
+   "titel": "Glutmeteor",
+   "gruppe": "Glut",
+   "ersetzt": "G_Meteor",
+   "beschreibung": "Glühender Brocken mit Lavarissen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 58100,
+    "pc": 5799,
+    "quest": 1361
+   },
+   "datei": "Modelle/BW_G_Meteor.glb",
+   "kb": 1297,
+   "min": [
+    -0.615,
+    -0.605,
+    -0.759
+   ],
+   "max": [
+    0.612,
+    0.622,
+    0.736
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

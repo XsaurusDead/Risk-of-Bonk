@@ -253,7 +253,7 @@ for _n, _d, _w, _l in (('Sockel_A', 'Hausfundament groß', 6.5, 8.5), ('Sockel_B
 @modell('Felsbrocken', 'Felsbrocken des Waldriesen', 'Angriffe', 'Felswurf (aus Code)', boden=False, ao=0.2, note='Aus dem Boden gerissen: Erde, Moos und Wurzeln')
 def felsbrocken(a):
     a += brocken((.40, .37, .39), 2081, 26, 9, 14, .35, (.72, .96), .035, WARM[0], WARM[1], moos=MOOS, mh=.35, risse=.03, moosdick=.07); a += brocken((.15, .13, .14), 2082, 12, 10, 8, .3, c=GRAU[0], c2=GRAU[1]).t(.30, -.16, .16)
-    e = brocken((.30, .13, .30), 2083, 16, 5, 8, .4, rau=.10, c='#5c3c28', c2='#3c2618', stoff='erde').t(0, -.29, 0); a += e; g = np.random.default_rng(2084)
+    e = brocken((.33, .19, .33), 2083, 22, 5, 8, .4, rau=.12, c='#a8744a', c2='#744c30', stoff='erde').t(0, -.25, 0); a += e; g = np.random.default_rng(2084)
     if nah():
         for i in range(je(voll=11, pc=7, q=4)): w = i * 2.4; d = np.array([np.cos(w), 0, np.sin(w)]); p = d * g.uniform(.08, .26) + [0, -.34, 0]; l = g.uniform(.12, .26); a += rohr(spline([p, p + d * .04 + [0, -l * .5, 0], p + d * .02 + [g.uniform(-.06, .06), -l, g.uniform(-.06, .06)]], 4), np.array([.016, .013, .010, .008, .006, .005, .004, .003, .002])[:9] if False else .009, 5, 'rinde', '#b08a60')
         tuffs(a, [(.05, .34, .02), (-.18, .28, .12), (.16, .27, -.16)], .16, 9, 2085)

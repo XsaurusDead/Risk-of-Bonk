@@ -51,6 +51,12 @@ input::placeholder{color:var(--mute)}
 #list a[aria-current=true] small{color:var(--ink)}
 #list em{font-style:normal;font-size:14px;color:var(--mute);text-align:right;white-space:nowrap}
 .band{padding:36px max(16px,3vw)}
+[hidden]{display:none!important}
+.filme{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px;margin-top:16px}
+.filme figure{margin:0}
+.filme video{width:100%;aspect-ratio:8/5;border-radius:6px;background:var(--tief);display:block}
+.filme figcaption{margin-top:8px;color:var(--mute)}
+.filme b{display:block;color:var(--ink)}
 .band>*{max-width:1240px;margin-inline:auto}
 #raum{background:var(--samt)}
 .bild{position:relative;margin-top:16px;aspect-ratio:1100/680;overflow:hidden;border-radius:6px;background:var(--tief)}
@@ -88,7 +94,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
     <nav id="list" aria-label="Modelle"></nav>
   </aside>
 </main>
-<section class="band" id="raum">
+@FILME@<section class="band" id="raum">
   <h2>Vorher und nachher im Spiel</h2>
   <div class="reihe" id="raeume"></div>
   <div class="bild"><img id="vor" alt="Bisheriger Stand"><img id="nach" alt="Mit den neuen Modellen"><input type="range" id="regler" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen"><i id="strich"></i><span style="left:12px">Vorher</span><span style="right:12px">Nachher</span></div>
@@ -112,11 +118,13 @@ const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
 const nf = (n) => n.toLocaleString('de-DE');
 // Räume: Regler für vorher/nachher
 const D = @DATEN@, RAUM = D.raeume, VOR = D.vorsatz + '_';
+if (!Object.keys(RAUM).length) $('raum').hidden = true;
 $('raeume').innerHTML = Object.entries(RAUM).map(([k, t], i) => `<button data-raum="${k}" aria-pressed="${!i}">${t}</button>`).join('');
 $('raeume').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $('vor').src = `Bilder/${b.dataset.raum}_vorher.jpg`; $('nach').src = `Bilder/${b.dataset.raum}_nachher.jpg`; for (const x of $('raeume').children) x.setAttribute('aria-pressed', x === b); };
 const teile = () => { const v = $('regler').value; $('nach').style.clipPath = `inset(0 0 0 ${v}%)`; $('strich').style.left = v + '%'; };
 $('regler').oninput = teile; teile(); $('raeume').firstElementChild?.click();
 const SICHT = D.sicht;
+if (!SICHT.length) $('tab').closest('div').hidden = true;
 $('tab').innerHTML = SICHT.map(r => `<tr>${r.map((c, i) => `<td>${i ? nf(c) : c}</td>`).join('')}</tr>`).join('');
 
 // 3D-Ansicht

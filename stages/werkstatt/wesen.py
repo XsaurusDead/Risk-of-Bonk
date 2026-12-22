@@ -166,6 +166,16 @@ class Wesen:
             else: T[b] = T[e] + np.einsum('nij,nj->ni', R[e], t); A = R[e] @ q
             R[b] = A * z[:, None, :]
         return R, T
+    # Ein federndes Teil schlägt höchstens 65° aus seiner Zielrichtung aus, sonst klappt es bei schnellen Schlägen um
+    @staticmethod
+    def _kegel(q, z, lim=1.13):
+        lq, lz = np.linalg.norm(q), np.linalg.norm(z)
+        if lq < 1e-9 or lz < 1e-9: return q
+        u, w = q / lq, z / lz; c = float(np.clip(u @ w, -1, 1))
+        if c >= np.cos(lim): return q
+        r = u - w * c; n = np.linalg.norm(r); r = r / n if n > 1e-6 else norm(np.cross(w, V3(0.3, 1, 0.2)))
+        return lq * (w * np.cos(lim) + r * np.sin(lim))
+
     def federn(s, schleifen=('Idle', 'Move', 'Walk', 'Fly', 'Gallop', 'Eating', 'Jump')):
         for nm, c in s.clips.items():
             loop = nm in schleifen
@@ -175,7 +185,7 @@ class Wesen:
                     for i in range(n - 1 if loop else n):
                         out[i] = x; j = min(i + 1, n - 1)
                         for u in range(8):
-                            w = (u + 1) / 8; z = ziel[i] * (1 - w) + ziel[j] * w; f_ = fest[i] * (1 - w) + fest[j] * w; a = k * (z - x) - d * v + V3(0, -gr * s.gr, 0); v = v + a * dt; x = x + v * dt; q = x - f_; ql = np.linalg.norm(q); x = f_ + q / ql * l if ql > 1e-9 else x
+                            w = (u + 1) / 8; z = ziel[i] * (1 - w) + ziel[j] * w; f_ = fest[i] * (1 - w) + fest[j] * w; a = k * (z - x) - d * v + V3(0, -gr * s.gr, 0); v = v + a * dt; x = x + v * dt; q = x - f_; q = s._kegel(q, z - f_); ql = np.linalg.norm(q); x = f_ + q / ql * l if ql > 1e-9 else x
                 if loop: out[-1] = out[0]
                 u0 = norm(np.einsum('nji,nj->ni', R[e] / np.linalg.norm(R[e], axis=1, keepdims=True), out - fest)); base = L / l; q = np.stack([zwischen(base, w_) for w_ in u0]); c['rot'][b] = q
     spitze = {}
