@@ -115,9 +115,131 @@
   "licht": "#8f9ad8",
   "dunkel": "#2a1c08"
  },
- "raeume": {},
- "sicht": [],
- "start": "Magier",
+ "raeume": {
+  "schloss": "Schloss Mondfels",
+  "muehle": "Mühle am Klarbach",
+  "see": "Abend am Schwanensee",
+  "magier": "Erzmagier Alwin",
+  "zauberin": "Sternhexe Liora",
+  "alchemist": "Meister Tobin",
+  "mine": "Die Silberader",
+  "vulkan": "Zorn des Aschenbergs",
+  "drachenhort": "Smargar träumt",
+  "sternkarte": "Karte der Wandelsterne",
+  "treppe": "Treppe links in der Halle",
+  "treppe2": "Treppe rechts in der Halle"
+ },
+ "sicht": [
+  [
+   "Schloss Mondfels",
+   246733,
+   70,
+   293935,
+   68,
+   86936,
+   68
+  ],
+  [
+   "Mühle am Klarbach",
+   301831,
+   72,
+   402467,
+   73,
+   90317,
+   73
+  ],
+  [
+   "Abend am Schwanensee",
+   197012,
+   62,
+   248240,
+   62,
+   58339,
+   62
+  ],
+  [
+   "Erzmagier Alwin",
+   401035,
+   72,
+   500087,
+   72,
+   108875,
+   72
+  ],
+  [
+   "Sternhexe Liora",
+   434353,
+   148,
+   570823,
+   147,
+   157453,
+   146
+  ],
+  [
+   "Meister Tobin",
+   393613,
+   139,
+   460730,
+   137,
+   125231,
+   137
+  ],
+  [
+   "Die Silberader",
+   332319,
+   71,
+   431314,
+   71,
+   94595,
+   71
+  ],
+  [
+   "Zorn des Aschenbergs",
+   433503,
+   75,
+   531300,
+   75,
+   112830,
+   75
+  ],
+  [
+   "Smargar träumt",
+   323202,
+   137,
+   399660,
+   134,
+   109988,
+   134
+  ],
+  [
+   "Karte der Wandelsterne",
+   160865,
+   62,
+   206451,
+   61,
+   67192,
+   61
+  ],
+  [
+   "Treppe links in der Halle",
+   425826,
+   88,
+   653691,
+   87,
+   145213,
+   86
+  ],
+  [
+   "Treppe rechts in der Halle",
+   432426,
+   85,
+   660243,
+   85,
+   144313,
+   84
+  ]
+ ],
+ "start": "ZB_Magier",
  "boden": "#3a2630",
  "clips": {
   "Idle": "Leben im Bild"
@@ -126,5 +248,27 @@
  "suche": "Interaktive 3D-Galerie und Liste von zehn verzauberten Bildern für ein Fantasy-VR-Spiel: Schloss Mondfels, Windmühle, Schwanensee, drei Porträts, Mine, Vulkan, Drachenhort und Sternkarte. Jedes Bild ist ein Schaukasten mit echter Tiefe in einem geschnitzten Goldrahmen. Man wählt ein Bild aus der Liste, dreht es und sieht seine Bewegung. Nachtblau mit Weinrot und Gold.",
  "unter": "Zehn lebendige Gemälde für das Magierschloss. Tippe auf ein Bild, dann kannst du es drehen und siehst, wie tief die Welt dahinter reicht.",
  "suchbeispiel": "Suchen, z. B. Drache, Mühle, Porträt",
- "text": ""
+ "text": "<h2>So lebt ein Bild</h2><p>Hinter jedem Rahmen liegt eine kleine Welt mit echter Tiefe. Gehst du einen Schritt zur Seite, verschiebt sich der Blick wie an einem Fenster.</p><p>Die drei Porträts atmen, blinzeln und sehen dir nach. Kommst du näher als etwa drei Meter, winken sie. Der Drache schläft und öffnet ab und zu ein Auge.</p><p>Was im Spiel der Shader rechnet, fehlt in dieser Galerie: fließendes Wasser, Lava, Rauch, Flackern und die wandernden Sternbilder.</p><p>Auf einer echten Brille sind die Bilder noch nicht getestet.</p>",
+ "bewegung": {
+  "Schloss": "Fahnen wehen, Fenster gehen an und aus, Wolken ziehen, ein Drache umkreist den Turm",
+  "Muehle": "Flügelrad dreht sich, Schafe grasen, Bach fließt, Schwalben fliegen, Laub und Gras wiegen sich",
+  "See": "Wasser spiegelt, Schwan zieht vorbei, Boot schaukelt, Rauch steigt, Gras wiegt sich",
+  "Magier": "Atmet, blinzelt, schaut dir nach und winkt; Eule und Buch bewegen sich",
+  "Zauberin": "Atmet, blinzelt, schaut dir nach und winkt; Funkenstab, Katze und Efeu bewegen sich",
+  "Alchemist": "Atmet, blinzelt, schaut dir nach und winkt; Tee dampft, Destille blubbert",
+  "Mine": "Lore fährt aus dem Stollen, Zwerg hackt, Laternen pendeln, Kristalle leuchten",
+  "Vulkan": "Lava fließt, Rauch steigt, Glut fliegt, ein Drache zieht Kreise",
+  "Drachenhort": "Drache atmet im Schlaf und öffnet ein Auge, Kerzen flackern",
+  "Sternkarte": "Planeten kreisen, sechs Sternbilder zeichnen sich nacheinander nach, ein Komet zieht vorbei"
+ },
+ "blick": [
+  0.22,
+  0.06,
+  1
+ ],
+ "kachelblick": [
+  0.12,
+  0.04,
+  1
+ ]
 }

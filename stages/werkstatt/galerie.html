@@ -166,14 +166,14 @@ function liste() {
   items.forEach((m, i) => {
     if (m.gruppe !== g) { g = m.gruppe; h += `<h3>${esc(g)}</h3>`; }
     const n = man.modelle.indexOf(m);
-    h += `<a href="#${key(m)}" data-i="${i}" aria-current="${i === cur}"><i style="background-position:${(n % @SP@) / (@SP@ - 1) * 100}% ${Math.floor(n / @SP@) / (@ZE@ - 1) * 100}%"></i><span>${esc(m.titel)}<small>${esc(m.bewegung || m.beschreibung || 'steht still')}</small></span><em>${nf(m.dreiecke.einzeln)}<br>Dreiecke</em></a>`;
+    h += `<a href="#${key(m)}" data-i="${i}" aria-current="${i === cur}"><i style="background-position:${(n % @SP@) / (@SP@ - 1) * 100}% ${Math.floor(n / @SP@) / Math.max(1, @ZE@ - 1) * 100}%"></i><span>${esc(m.titel)}<small>${esc(m.bewegung || m.beschreibung || 'steht still')}</small></span><em>${nf(m.dreiecke.einzeln)}<br>Dreiecke</em></a>`;
   });
   $('list').innerHTML = h || '<p style="padding:0 8px">Nichts gefunden. Versuch ein kürzeres Wort.</p>';
 }
 function rahmen(o) {
   const box = new THREE.Box3().setFromObject(o), s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), r = Math.max(0.05, s.length() / 2);
   const d = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * 0.95 * Math.max(1, 1.1 / cam.aspect), hoch = s.y < 0.15 * r ? 1.1 : 0.36;
-  const v = new THREE.Vector3(0.5, hoch, 1).normalize(); cam.position.copy(c).addScaledVector(v, d); ctl.target.copy(c); cam.near = d / 100; cam.far = d * 30; cam.updateProjectionMatrix(); ctl.minDistance = r * 0.4; ctl.maxDistance = d * 3; ctl.update();
+  const v = new THREE.Vector3(...(D.blick || [0.5, hoch, 1])).normalize(); cam.position.copy(c).addScaledVector(v, d); ctl.target.copy(c); cam.near = d / 100; cam.far = d * 30; cam.updateProjectionMatrix(); ctl.minDistance = r * 0.4; ctl.maxDistance = d * 3; ctl.update();
   boden.visible = box.min.y > -0.35 && box.min.y < 1; boden.position.y = box.min.y - 0.001 * r; boden.scale.setScalar(r * 2.6);
   sun.position.set(c.x + r * 2.4, c.y + r * 4.5, c.z + r * 3.4); sun.target.position.copy(c); const k = sun.shadow.camera; k.left = k.bottom = -r * 1.3; k.right = k.top = r * 1.3; k.near = r; k.far = r * 12; k.updateProjectionMatrix();
 }
@@ -186,7 +186,7 @@ async function zeige(i, scroll = true) {
   document.querySelectorAll('#list a').forEach(a => a.setAttribute('aria-current', +a.dataset.i === i));
   if (scroll && innerWidth > 900) { const a = $('list').querySelector(`a[data-i="${i}"]`); if (a) $('list').scrollTop += a.getBoundingClientRect().top - $('list').getBoundingClientRect().top - $('list').clientHeight / 2; }
   if (location.hash.slice(1) !== key(m)) history.replaceState(null, '', '#' + key(m));
-  $('name').textContent = m.titel; $('desc').textContent = [m.beschreibung, m.kreatur ? '' : m.bewegung].filter(Boolean).map(t => t.replace(/\.$/, '') + '.').join(' ');
+  $('name').textContent = m.titel; $('desc').textContent = [m.beschreibung, m.kreatur || D.kurz ? '' : m.bewegung].filter(Boolean).map(t => t.replace(/\.$/, '') + '.').join(' ');
   const maß = m.max.map((v, k) => (v - m.min[k]).toLocaleString('de-DE', { maximumFractionDigits: 2 })).join(' × ');
   $('meta').textContent = `${nf(m.dreiecke.einzeln)} Dreiecke` + (m.dreiecke.pc ? ` (PC ${nf(m.dreiecke.pc)}, Quest ${nf(m.dreiecke.quest)})` : '') + ` · ${maß} m · ` + (m.imSpiel ? `${m.imSpiel}-mal in der Ebene` : (D.gruppenlos?.[m.gruppe] || 'erscheint je nach Karte')) + ` · ${m.name}`;
   $('clips').innerHTML = $('farben').innerHTML = ''; loadEl.hidden = false; loadEl.textContent = `Lade ${m.titel} …`;
@@ -223,7 +223,7 @@ const groesse = () => { const w = stage.clientWidth, h = stage.clientHeight; if 
 const ro = new ResizeObserver(groesse); ro.observe(stage); groesse();
 const uhr = new THREE.Clock();
 renderer.setAnimationLoop(() => { mixer?.update(Math.min(0.05, uhr.getDelta())); ctl.update(); renderer.render(scene, cam); });
-fetch('manifest.json').then(r => r.json()).then(m => { man = m; filter(); liste(); if (!ausHash()) zeige(man.modelle.findIndex(x => x.name === D.start)); })
+fetch('manifest.json').then(r => r.json()).then(m => { man = m; filter(); liste(); if (!ausHash()) zeige(Math.max(0, man.modelle.findIndex(x => x.name === D.start))); })
   .catch(() => { loadEl.textContent = 'Die Liste (manifest.json) fehlt. Starte im Paketordner: python3 -m http.server'; });
 }
 </script>

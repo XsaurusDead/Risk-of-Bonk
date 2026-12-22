@@ -9,7 +9,7 @@
    "gruppe": "Landschaften",
    "ersetzt": "Gemälde schloss",
    "beschreibung": "Fenster gehen an und aus, Wolken ziehen vor dem Mond, ein kleiner Drache kreist, Fahnen wehen, ab und zu fällt eine Sternschnuppe",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Fahnen wehen, Fenster gehen an und aus, Wolken ziehen, ein Drache umkreist den Turm",
    "clips": [
     "Idle"
    ],
@@ -18,16 +18,16 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 185004,
-    "pc": 29363,
-    "quest": 6012
+    "einzeln": 184898,
+    "pc": 51913,
+    "quest": 8945
    },
    "datei": "Modelle/ZB_Schloss.glb",
-   "kb": 6977,
+   "kb": 6421,
    "min": [
     -0.9164464947521086,
     -0.656,
-    -0.502366428886444
+    -0.5029424499485655
    ],
    "max": [
     0.9164464947521086,
@@ -42,7 +42,7 @@
    "gruppe": "Landschaften",
    "ersetzt": "Gemälde wiese, Fassung 3",
    "beschreibung": "Die Windmühle dreht sich, Schafe grasen und heben den Kopf, der Bach glitzert, Vögel und Wolken ziehen",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Flügelrad dreht sich, Schafe grasen, Bach fließt, Schwalben fliegen, Laub und Gras wiegen sich",
    "clips": [
     "Idle"
    ],
@@ -51,16 +51,16 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 171615,
-    "pc": 31547,
-    "quest": 6228
+    "einzeln": 171866,
+    "pc": 52487,
+    "quest": 9070
    },
    "datei": "Modelle/ZB_Muehle.glb",
-   "kb": 6708,
+   "kb": 6395,
    "min": [
     -0.7975993901636211,
     -0.606,
-    -0.4806558089060262
+    -0.48185153262438574
    ],
    "max": [
     0.7975993901636211,
@@ -75,7 +75,7 @@
    "gruppe": "Landschaften",
    "ersetzt": "Gemälde wiese, übrige Fassungen",
    "beschreibung": "Der Schornstein raucht, das Boot schaukelt, ein Schwan zieht mit seinen Jungen Kreise, das Abendlicht glitzert im Wasser",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Wasser spiegelt, Schwan zieht vorbei, Boot schaukelt, Rauch steigt, Gras wiegt sich",
    "clips": [
     "Idle"
    ],
@@ -84,16 +84,16 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 171730,
-    "pc": 30527,
-    "quest": 6188
+    "einzeln": 171780,
+    "pc": 53722,
+    "quest": 9277
    },
    "datei": "Modelle/ZB_See.glb",
-   "kb": 6593,
+   "kb": 6320,
    "min": [
     -0.7975993901636211,
     -0.606,
-    -0.4749807161853927
+    -0.4739645426279564
    ],
    "max": [
     0.7975993901636211,
@@ -108,7 +108,7 @@
    "gruppe": "Porträts",
    "ersetzt": "Gemälde portrait, Fassung 4",
    "beschreibung": "Atmet, blinzelt, schaut dem Spieler nach und winkt; die Eule auf der Schulter putzt sich, ein Buch schwebt aus dem Regal",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Atmet, blinzelt, schaut dir nach und winkt; Eule und Buch bewegen sich",
    "clips": [
     "Idle"
    ],
@@ -117,21 +117,21 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 156756,
-    "pc": 29769,
-    "quest": 6065
+    "einzeln": 169051,
+    "pc": 52173,
+    "quest": 8971
    },
    "datei": "Modelle/ZB_Magier.glb",
-   "kb": 5628,
+   "kb": 6059,
    "min": [
-    -0.5544050237650472,
-    -0.6793540384153864,
-    -0.46433750488022385
+    -0.5559999999999998,
+    -0.6809999999999998,
+    -0.4643375071308893
    ],
    "max": [
-    0.5544050237650476,
+    0.5560000000000003,
     0.6995040019912413,
-    0.07415631981527682
+    0.07443149534998827
    ],
    "einfaerbbar": false
   },
@@ -141,7 +141,7 @@
    "gruppe": "Porträts",
    "ersetzt": "Gemälde portrait, Fassung 5",
    "beschreibung": "Atmet, blinzelt, schaut dem Spieler nach und winkt; der Zauberstab sprüht Funken",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Atmet, blinzelt, schaut dir nach und winkt; Funkenstab, Katze und Efeu bewegen sich",
    "clips": [
     "Idle"
    ],
@@ -150,12 +150,12 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 184646,
-    "pc": 29406,
-    "quest": 5973
+    "einzeln": 183608,
+    "pc": 51994,
+    "quest": 9001
    },
    "datei": "Modelle/ZB_Zauberin.glb",
-   "kb": 7877,
+   "kb": 7127,
    "min": [
     -0.5310000000000006,
     -0.656,
@@ -174,7 +174,7 @@
    "gruppe": "Porträts",
    "ersetzt": "Gemälde portrait, übrige Fassungen",
    "beschreibung": "Atmet, blinzelt, schaut dem Spieler nach und winkt; seine Tasse Tee dampft",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Atmet, blinzelt, schaut dir nach und winkt; Tee dampft, Destille blubbert",
    "clips": [
     "Idle"
    ],
@@ -183,12 +183,12 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 169520,
-    "pc": 29534,
-    "quest": 5958
+    "einzeln": 171000,
+    "pc": 52111,
+    "quest": 9067
    },
    "datei": "Modelle/ZB_Alchemist.glb",
-   "kb": 6605,
+   "kb": 6242,
    "min": [
     -0.5060000000000007,
     -0.6310000000000003,
@@ -207,7 +207,7 @@
    "gruppe": "Abenteuer",
    "ersetzt": "Gemälde mine",
    "beschreibung": "Eine Lore fährt aus dem Stollen und zurück, Laternen pendeln und flackern, Kristalle funkeln, ein Zwerg hackt Funken aus der Ader",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Lore fährt aus dem Stollen, Zwerg hackt, Laternen pendeln, Kristalle leuchten",
    "clips": [
     "Idle"
    ],
@@ -216,16 +216,16 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 182178,
-    "pc": 29384,
-    "quest": 5744
+    "einzeln": 178037,
+    "pc": 52437,
+    "quest": 8849
    },
    "datei": "Modelle/ZB_Mine.glb",
-   "kb": 6112,
+   "kb": 5873,
    "min": [
     -0.7975993901636211,
-    -0.606,
-    -0.50531475740173
+    -0.6060000000000001,
+    -0.5053667999253943
    ],
    "max": [
     0.7975993901636211,
@@ -240,7 +240,7 @@
    "gruppe": "Abenteuer",
    "ersetzt": "Gemälde lava, Fassung 4",
    "beschreibung": "Der Vulkan bricht aus, Lava fließt, Brocken und Funken fliegen, ein Feuerdrache kreist um die Aschewolke",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Lava fließt, Rauch steigt, Glut fliegt, ein Drache zieht Kreise",
    "clips": [
     "Idle"
    ],
@@ -249,12 +249,12 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 187605,
-    "pc": 29368,
-    "quest": 5875
+    "einzeln": 187045,
+    "pc": 52166,
+    "quest": 8882
    },
    "datei": "Modelle/ZB_Vulkan.glb",
-   "kb": 5715,
+   "kb": 5714,
    "min": [
     -0.7975993901636211,
     -0.6060000000000001,
@@ -262,7 +262,7 @@
    ],
    "max": [
     0.7975993901636211,
-    0.624504,
+    0.6245040019912445,
     0.09482023864984512
    ],
    "einfaerbbar": false
@@ -273,7 +273,7 @@
    "gruppe": "Abenteuer",
    "ersetzt": "Gemälde lava, übrige Fassungen",
    "beschreibung": "Der Drache schläft auf seinem Gold, atmet, zuckt mit dem Schwanz und öffnet ein Auge, wenn man nah herantritt",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Drache atmet im Schlaf und öffnet ein Auge, Kerzen flackern",
    "clips": [
     "Idle"
    ],
@@ -282,16 +282,16 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 181768,
-    "pc": 29544,
-    "quest": 5943
+    "einzeln": 177748,
+    "pc": 51956,
+    "quest": 8957
    },
    "datei": "Modelle/ZB_Drachenhort.glb",
-   "kb": 7654,
+   "kb": 7169,
    "min": [
     -0.7677649686587401,
     -0.5810000000000001,
-    -0.6194853111339427
+    -0.6201568053223112
    ],
    "max": [
     0.7677649686587401,
@@ -306,7 +306,7 @@
    "gruppe": "Karten",
    "ersetzt": "Gemälde sterne",
    "beschreibung": "Sieben Planeten kreisen um eine goldene Sonne, sechs Sternbilder zeichnen sich nach und werden zu Tieren aus Licht",
-   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "bewegung": "Planeten kreisen, sechs Sternbilder zeichnen sich nacheinander nach, ein Komet zieht vorbei",
    "clips": [
     "Idle"
    ],
@@ -315,12 +315,12 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 185453,
-    "pc": 29403,
-    "quest": 6079
+    "einzeln": 185396,
+    "pc": 52037,
+    "quest": 9099
    },
    "datei": "Modelle/ZB_Sternkarte.glb",
-   "kb": 5989,
+   "kb": 5873,
    "min": [
     -0.581,
     -0.7310000000000001,
@@ -328,8 +328,8 @@
    ],
    "max": [
     0.581,
-    0.749504,
-    0.07408398038850894
+    0.7495040019912429,
+    0.07408398030709318
    ],
    "einfaerbbar": false
   }

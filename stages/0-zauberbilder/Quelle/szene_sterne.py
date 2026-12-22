@@ -21,9 +21,9 @@ def baue():
     s = Szene('Sternkarte', 'Karte der Wandelsterne', .9, 1.2, .95, sonne=[-.35, .55, .76], licht='#fff2d8', schatten='#6a5a78', himmel='#c0a888', nebel='#101a48', dunst=.15, rand=.25, art=1, hell=1.0); q = np.random.default_rng(17); w, h = s.w, s.h; RM = .385; M0 = V(0, .02, 0); GO, GH = '#d8a03a', '#ffe08a'
     s.dazu(kuppel(lambda P: mix('#2a1c62', '#0a1442', stufe(rausch(P, 4, 2, 3), -.6, .6)) + lin('#7a3a9a') * (.35 * np.exp(-(rausch(P, 3, 5, 3) / .25) ** 2))[:, None], 1.1, 1.0, .85, n=44, m=30, tief=.5), art=HIMMEL)
     # Pergament mit rundem Ausschnitt, gewellt, Rand eingerollt
-    zp = lambda x, y: -.075 + .006 * np.sin(x * 9 + y * 5) + .005 * np.sin(y * 13 - x * 4)
+    zp = lambda x, y: -.075 + (.006 * np.sin(x * 9 + y * 5) + .005 * np.sin(y * 13 - x * 4)) * (1 - np.exp(-np.maximum(0, np.hypot(x, y - M0[1]) - RM - .03) / .05))
     def per(u, v):
-        a = u * TAU; c, si = np.cos(a), np.sin(a); k = np.minimum((w / 2 + .10) / np.maximum(np.abs(c), 1e-6), (h / 2 + .10) / np.maximum(np.abs(si), 1e-6)); r = RM + (k - RM) * v; x, y = c * r, si * r + M0[1] * (1 - v); return np.stack([x, y, zp(x, y) + .016 * np.exp(-v / .03)], -1)
+        a = u * TAU; c, si = np.cos(a), np.sin(a); k = np.minimum((w / 2 + .10) / np.maximum(np.abs(c), 1e-6), (h / 2 + .10) / np.maximum(np.abs(si), 1e-6)); r = RM + (k - RM) * v; x, y = c * r, si * r + M0[1] * (1 - v); return np.stack([x, y, zp(x, y) + .008 * np.exp(-v / .03)], -1)
     def pf(P, N): f = stufe(rausch(P, 7, 3, 4), -.7, .7); c = mix('#c89a5a', '#f6e4b8', f); r = np.hypot(P[:, 0], P[:, 1] - M0[1]); c = mix(c, '#7a4a20', np.exp(-(r - RM) / .012) * .8); fl = stufe(rausch(P, 16, 9, 2), .42, .62) * .30; return mix(c, '#8a5a2a', fl)
     s.dazu(land(per, 200, 34, pf, (0, 0, 1)), w=1.3)
     # Goldringe um das Fenster, Gradteilung, Tierkreiszeichen als Kerben
@@ -41,8 +41,8 @@ def baue():
         else: g += sum(platte(np.array([[-.0065, .0], [0, .058 if i % 2 == 0 else .036], [.0065, .0]]), .006, .001, c=[GO, '#a8402a'][i % 2], g=.7, woelb=.004).r(0, 0, i * 45) for i in range(8)) + ringrohr(.030, .0022, GH, 32, 6) + kugel((.008, .008, .006), (0, 0, .006), GH, 12, 7)
         s.dazu(g.t(*p), g=.85, w=1.5); ran = M()
         for j, (a0, l) in enumerate(((0, .20), (90, .22))):
-            sg = 1; z = rohr(spline([(.066, 0, 0), (.10, .012, 0), (.14, -.010, 0), (l, .006, 0)], 6), lambda t: .0024 * (1 - .7 * t) + .0004, 6, c='#7a3a1a') + sum(schnecke(.013, 1.3, .0022, farbe='#7a3a1a', seite=(-1) ** n_, start=n_).s_(1, 1, .3).t(.085 + n_ * .036, .014 * (-1) ** n_, -.002) for n_ in range(3)); z = z.mat([[0, 1, 0], [1, 0, 0], [0, 0, 1]]) if j else z; ran += z.s_(-sx, -sy, 1).t(p[0], p[1], p[2] - .010)
-        s.dazu(ran, w=.9)
+            sg = 1; z = rohr(spline([(.066, 0, 0), (.10, .012, 0), (.14, -.010, 0), (l, .006, 0)], 6), lambda t: .0040 * (1 - .6 * t) + .0006, 7, c='#a8701c') + sum(schnecke(.021, 1.4, .0036, farbe='#a8701c', seite=(-1) ** n_, start=n_).s_(1, 1, .4).t(.088 + n_ * .038, .021 * (-1) ** n_, -.002) for n_ in range(3)) + sum(blatt(.030, .012, .5, 1, '#c8902c', 6).r(0, 0, -70 * (-1) ** n_).t(.074 + n_ * .040, .004, .001) for n_ in range(3)); z = z.mat([[0, 1, 0], [1, 0, 0], [0, 0, 1]]) if j else z; ran += z.s_(-sx, -sy, 1).t(p[0], p[1], p[2] - .010)
+        s.dazu(ran, g=.7, w=2.4)
     # Planetenlauf: Sonne, sieben Bahnen auf gestaffelten Tiefen, Planeten mit Ringen und Monden
     SO = V(0, M0[1], -.36); s.dazu(faerbe(kugel(.040, (0, 0, 0), '#ffffff', 36, 24, ), lambda P, N, C: mix('#ff9a20', '#fff2a0', stufe(rausch(P, 60, 2, 2), -.5, .5))).t(*SO), art=GLUT, p=.2, q=.25, w=2); ST = s.teil('Strahlen', SO, [('d', 2, .12)]); s.dazu(sum(rohr([(0, .046, 0), (0, .060 if i % 2 else .078, 0)], lambda t: .0044 * (1 - t) + .0004, 7, c=GH).r(0, 0, i * 22.5) for i in range(16)).t(*SO), ST, GLUT, .5, .2, w=1.4); s.dazu(ringrohr(.046, .0028, GO, 40, 7).t(*SO), g=.9)
     PL = [(.085, .0085, '#b8a898', '#e8dcc8', .060, 0), (.125, .0125, '#e8a850', '#fff0c0', .042, 0), (.168, .0140, '#2a78c8', '#6ae0a0', .032, 1), (.206, .0110, '#c8482a', '#f09a6a', .025, 0), (.258, .0245, '#c88a5a', '#fff0d8', .017, 2), (.312, .0200, '#d8b060', '#fff4c8', .012, 3), (.352, .0140, '#3a8ad8', '#a8f0ff', .009, 0)]; neig = np.radians(24)

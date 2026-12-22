@@ -42,7 +42,7 @@ def figur(s, K, haut='#efc09a', rot='#d8705a', iris=('#2a6fb0', '#8fd0ff'), mass
     an(kopfform(haut, rot, mass), w=2.6)
     for n, x in (('R', -.0325), ('L', .0325)):
         p = K + V(x, .0145, .0665); a, g = auge(*iris); A = s.teil('Auge' + n, p, [], T); s.dazu(a.t(*p), A, g=1.0, starr=True); s.dazu(g.t(*p), A, GLUT, w=3, starr=True); L = s.teil('Lid' + n, p, [], T); s.dazu(lid(haut, 27, 150, wimper=wimper).t(*p), L, w=2.4); U = s.teil('Unterlid' + n, p, [], T); s.mild |= {A, L, U}; s.dazu(lid(haut, -27, -120, wimper=wimper, unten=True).t(*p), U, w=1.6)
-        B = s.teil('Braue' + n, K + V(x * 1.1, .044, .085), [], T); b = M(); sg = np.sign(x)
+        B = s.teil('Braue' + n, K + V(x * 1.1, .044, .085), [], T); sg = np.sign(x); ub = np.linspace(0, 1, 9); b = rohr(np.stack([sg * (.012 + .047 * ub), .0420 + .0078 * np.sin(ub * 2.4) - .004 * ub, .0905 - .022 * ub ** 1.6], 1), lambda t: .0004 + .0034 * braue_dick ** .7 * np.sin(np.pi * np.clip(t * .92 + .08, 0, 1)) ** .7, 7, c=brauen)   # Grundform, darauf die Haare
         for i in range(je(24, 12, 7)): u = i / (je(24, 12, 7) - 1); bx = sg * (.013 + .044 * u); by = .0415 + .0075 * np.sin(u * 2.4) - .004 * u; bz = .0905 - .022 * u ** 1.6; b += straehne([(bx, by - .003, bz), (bx + sg * .006, by + .002 + .002 * (i % 3), bz + .003 * braue_dick), (bx + sg * .015 * (1 + .2 * (i % 2)), by + .0015 + .003 * (i % 3) * braue_dick, bz - .002)], .0021 * je(1, 1.5, 2.2) * braue_dick * (1 - .35 * u), mix(brauen, '#ffffff', V(.1 * (i % 3)))[0] ** .4545 if False else brauen, 5)
         s.dazu(streu(b, .2, 300).t(*K), B, w=1.6)
     MU = s.teil('Mund', K + V(0, -.050, .085), [('s', 6, .015, .11, 0)], T); u = np.linspace(-1, 1, 15); ob = np.stack([u * .0235, -.0475 + .0036 * np.exp(-((np.abs(u) - .28) / .25) ** 2) + .0025 * u ** 2, .0905 - .012 * u ** 2], 1); un = np.stack([u * .021, -.0545 + .0035 * u ** 2, .0895 - .011 * u ** 2], 1); l = rohr(ob, lambda t: .0009 + .0036 * np.sin(np.pi * t) ** .7, 8, c=lippe) + rohr(un, lambda t: .0009 + .0046 * np.sin(np.pi * t) ** .8, 8, c=lippe) + rohr((ob + un) / 2 + V(0, .0004, .0012), .0012, 5, c='#5a2420'); s.dazu(l.t(*K), MU, g=.45, w=1.6)
@@ -131,7 +131,7 @@ def baue_magier():
     for sg in (1, -1): a = np.linspace(0, TAU, 25); h += rohr(np.stack([sg * .018 + np.cos(a) * .0165, .023 + np.sin(a) * .0165, .0375 - .004 * np.cos(a) * sg], 1), .0022, 6, geschlossen=True, c='#5a3a22')
     s.dazu(h.t(*EP), EK, w=1.8); s.dazu(sum(kugel((.0118, .0118, .007), (sg * .018, .023, .0345), '#ffb428', 14, 9) + kugel((.0062, .0062, .003), (sg * .018, .023, .0398), '#0a0808', 10, 6) + kugel(.0018, (sg * .018 - .003, .027, .0428), '#ffffff', 6, 4) for sg in (1, -1)).t(*EP), EK, g=1.0, w=2.4)
     # Hintergrund: Bücherwand, Fensternische mit Nacht, Kerzen
-    ZB = -.78; s.dazu(kiste((-1.7, -1.5, ZB - .24), (1.7, 1.3, ZB - .20), '#3a2438'), w=.6); 
+    ZB = -.78; nische(s, .80, ZB + .02, '#c08a60', '#e0a870'); s.dazu(kiste((-1.7, -1.5, ZB - .24), (1.7, 1.3, ZB - .20), '#3a2438'), w=.6); 
     for x in (-1.25, -.86, -.47, -.08, .31, .70, 1.09): s.dazu(kiste((x - .016, -.95, ZB - .18), (x + .016, .95, ZB + .03), '#6a3f26', .004), art=HOLZ); s.dazu(rohr([(x, -.9, ZB + .034), (x, .95, ZB + .034)], .008, 8, c='#a8703a'), w=.6)
     F_ = ['#8a2f3a', '#2f5a8a', '#3a7a4a', '#c8963a', '#6a3a7a', '#a85a2c', '#2a7a7a', '#d8c090']
     for iy, y in enumerate((-.78, -.50, -.22, .06, .34, .62)):
@@ -176,7 +176,9 @@ def baue_zauberin():
     for i in range(3): L = s.teil(f'Licht{i}', K + V(-.04, .05, -.02), [('o', .24 + .03 * i, .07, .17, .07 + .013 * i, i / 3, 0)]); s.dazu(karo(.0085, ['#aef8ff', '#ffe08a', '#ffb0e0'][i]).t(*(K + V(-.04, .05, -.02))) + kugel(.0040, K + V(-.04, .05, -.02), '#ffffff', 8, 6), L, GLUT, i / 3, .5, w=2)
     # Hintergrund: Steinbogen, Nachtgarten mit Leuchtblumen, Mond, Katze auf der Mauer
     s.dazu(kugel(.12, (-.30, .32, -1.10), '#fdf6d0', 34, 22) if je(1, 0, 0) else flach(np.stack([np.cos(np.arange(28) * TAU / 28), np.sin(np.arange(28) * TAU / 28)], 1) * .12, '#fdf6d0').t(-.30, .32, -1.10), art=GLUT, starr=True); s.dazu(gitter(lambda u, v: np.stack([np.cos(u * TAU) * (.122 + .05 * v) - .30, np.sin(u * TAU) * (.122 + .05 * v) + .32, 0 * v - 1.12], -1), 36, 1, '#4a7ab8'), art=GLUT)
-    for i in range(15): a = i / 14 * np.pi; rr = .50; s.dazu(quader(.115, .105, .16, f=.008, c=['#8a90b0', '#7a80a4', '#989cbc'][i % 3]).r(0, 0, np.degrees(a)).t(np.cos(a) * rr, .10 + np.sin(a) * rr, -.74), art=FEST, w=1.0)
+    for i in range(15): a = i / 14 * np.pi; rr = .50; st_ = quader(.125 if i % 7 else .15, .1105, .17 if i % 7 else .19, f=.008, c=['#8a90b0', '#7a80a4', '#989cbc'][i % 3]); st_.P[:, 1] *= (rr + st_.P[:, 0]) / rr; s.dazu(st_.r(0, 0, np.degrees(a)).t(np.cos(a) * rr, .10 + np.sin(a) * rr, -.74), art=FEST, w=1.0)   # Keilsteine ohne Lücken
+    def bogenwand(u, v): a = u * np.pi; c, si = np.cos(a), np.sin(a); k = np.minimum(1.06 / np.maximum(np.abs(c), 1e-6), 1.0 / np.maximum(si, 1e-6)); r = .452 + (k - .452) * v; return np.stack([c * r, .10 + si * r, 0 * r - .715], -1)
+    s.dazu(land(bogenwand, 60, 6, lambda P, N: mix('#565c80', '#7c82a6', stufe(P[:, 1] + .2 * rausch(P, 6, 4), -.1, .8)), (0, 0, 1)), art=MAUER, w=.8); [s.dazu(kiste((min(sg * .55, sg * 1.06), -.30, -.75), (max(sg * .55, sg * 1.06), .10, -.715), '#646a8e', 0), art=MAUER, w=.6) for sg in (1, -1)]; nische(s, 1.0, -.70, '#a8aed0', '#c4c8e4', MAUER, 1.05, -1.2)
     for sg in (1, -1):
         for j in range(7): s.dazu(quader(.13, .092, .17, f=.008, c=['#8a90b0', '#7a80a4', '#989cbc'][(j + (sg > 0)) % 3]).t(sg * .505, .05 - j * .097, -.74), w=.9)
         q2 = M()
@@ -214,9 +216,9 @@ def baue_alchemist():
     for i in range(4): y = .012 - i * .0125; hd.kette([(.052, y, -.004), (.040, y, .026), (.014, y - .001, .045), (-.014, y - .002, .044)], [.0098, .0095, .0088, .0074], HA, .004)
     hd.ei((.052, -.010, -.012), (.018, .032, .026), HA).kette([(.050, .020, -.014), (.044, .032, .012), (.032, .034, .030)], [.0105, .0092, .0078], HA, .006).kap((.060, -.02, -.02), (.085, -.10, -.05), .021, .030, HA); s.dazu(hd.netz(.0032, 7000).t(*P0), TT, w=1.8); ae = Ton(.02).kette([(.078, -.075, -.045), (.095, -.14, -.075), (.10, -.34, -.08)], [.042, .060, .075], '#e8d8b8').netz(.0062, 6000, lambda P: .005 * np.sin(P[..., 1] * 95)); s.dazu(faerbe(ae, lambda P, N, C: mix(C * .8, '#fff6e0', stufe(N[:, 2], 0, 1))).t(*P0), TT, w=1.2)
     key = _rauch_teil(s, 'Dampf', P0 + V(0, .03, 0), TT); 
-    for i in range(6): s.dazu(faerbe(_ball(.013, i), lambda P, N, C: C * .9).f('#f4ece6'), key, RAUCH, (i + .5) / 6, .17, w=2)
+    for i in range(6): s.dazu(faerbe(_ball(.013, i), lambda P, N, C: C * .9).f('#c4ab98'), key, RAUCH, (i + .5) / 6, .17, w=2)
     # Labor: Regal mit leuchtenden Fläschchen, Destille mit Blasen, Kräuterbündel
-    ZR_ = -.72; s.dazu(kiste((-1.6, -1.5, ZR_ - .24), (1.6, 1.2, ZR_ - .20), '#5a3828'), art=HOLZ, w=.6)
+    ZR_ = -.72; nische(s, .80, ZR_ + .02, '#d09a68', '#ecba80'); s.dazu(kiste((-1.6, -1.5, ZR_ - .24), (1.6, 1.2, ZR_ - .20), '#5a3828'), art=HOLZ, w=.6)
     FL = ['#5affb0', '#ff6ab0', '#ffb040', '#6ab8ff', '#c08aff', '#e8ff6a']
     for iy, y in enumerate((-.72, -.42, -.12, .18, .48)):
         s.dazu(kiste((-1.2, y - .022, ZR_ - .20), (1.2, y, ZR_ + .03), '#8a5a34', .004), art=HOLZ, w=.7); s.dazu(rohr([(-1.2, y - .011, ZR_ + .032), (1.2, y - .011, ZR_ + .032)], .006, 7, c='#b87a44'), w=.5); x = -1.1
@@ -236,5 +238,5 @@ def baue_alchemist():
     arm(s, K, HA, '#e8d8b8', '#fff6e0', '#5a2f4a', 1, (.29, -.42, .02)); s.licht['gruss'] = [0, 0, 2.85]; rahmen(s, 'portrait', 'Meister Tobin', '#3a2414', '#ffb04a'); return s
 
 
-def _ball(r, saat): q = np.random.default_rng(saat); t = Ton(r * .3).ei((0, 0, 0), r * .7); [t.ei(q.normal(size=3) * r * .45, r * q.uniform(.4, .65)) for _ in range(4)]; return t.netz(r * .17, 400)
+def _ball(r, saat): q = np.random.default_rng(saat); t = Ton(r * .3).ei((0, 0, 0), r * .7); [t.ei(q.normal(size=3) * r * .45, r * q.uniform(.4, .65)) for _ in range(4)]; return t.netz(r * .13, 900)
 def _rauch_teil(s, n, p, e): return s.teil(n, V(0, 0, 0), [('k', 1, 0, 0, [[0, *p, 0, 0, 0, 1]])], e)

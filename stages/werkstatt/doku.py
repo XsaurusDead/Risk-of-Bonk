@@ -29,7 +29,7 @@ def manifest():
             if e['gruppe'] != g or n not in B or n in D.get('weglassen', []): continue
             p = f"{ST}/Modelle/{PFX}_{n}.glb"
             if not os.path.exists(p): continue
-            b = B[n]; cl = clips_dauer(p); note = T.get(n, e['note']); aus.append(dict(name=f'{PFX}_{n}', titel=e['de'], gruppe=g, ersetzt=e['ersetzt'] or n, beschreibung=note, bewegung=', '.join(dict.fromkeys(BEW.get(a, '') for a in b['arten'] if a in BEW and a != 'starr')) if cl else '', clips=list(cl), dauer=cl, imSpiel=Z.get(n, 0),
+            b = B[n]; cl = clips_dauer(p); note = T.get(n, e['note']); aus.append(dict(name=f'{PFX}_{n}', titel=e['de'], gruppe=g, ersetzt=e['ersetzt'] or n, beschreibung=note, bewegung=D.get('bewegung', {}).get(n) or ', '.join(dict.fromkeys(BEW.get(a, '') for a in b['arten'] if a in BEW and a != 'starr')) if cl else '', clips=list(cl), dauer=cl, imSpiel=Z.get(n, 0),
                 dreiecke=dict(einzeln=b['tri']['voll'], pc=b['tri'].get('pc'), quest=b['tri'].get('q')), datei=f'Modelle/{PFX}_{n}.glb', kb=round(os.path.getsize(p) / 1024), min=b['min'], max=b['max'], einfaerbbar=n in D.get('einfaerbbar', [])))
     for n in D.get('kreaturen') or list(K):
         k = K[n]; f = k['fassungen']; p = f'{ST}/Modelle/Kreaturen/{n}.glb'; cl = clips_dauer(p)
@@ -46,7 +46,7 @@ def kacheln():
     from PIL import Image, ImageDraw, ImageFont
     M = json.load(open(f'{ST}/manifest.json'))['modelle']; w, h = 240, 192; items = []
     for m in M:
-        n = m['name'].split('_', 1)[1] if not m.get('kreatur') else m['name']; o = dict(url=f"/b/kreaturen/{n}.glb" if m.get('kreatur') else f"/b/stufen/{PFX}_{n}_pc.glb", dir=[.6, .32, 1], bg=D['kachelfarbe'], boden=D['kachelboden'], zoom=1.12); lo, hi = m['min'], m['max']; g = [b - a for a, b in zip(lo, hi)]; diag = sum(q * q for q in g) ** .5
+        n = m['name'].split('_', 1)[1] if not m.get('kreatur') else m['name']; o = dict(url=f"/b/kreaturen/{n}.glb" if m.get('kreatur') else f"/b/stufen/{PFX}_{n}_pc.glb", dir=D.get('kachelblick', [.6, .32, 1]), bg=D['kachelfarbe'], boden=D['kachelboden'], zoom=1.12); lo, hi = m['min'], m['max']; g = [b - a for a, b in zip(lo, hi)]; diag = sum(q * q for q in g) ** .5
         if g[1] > .8 * diag: o['zoom'] = .92   # hohe Dinge ganz zeigen
         if -lo[1] > .25 * g[1] or lo[1] > .4 * diag: o['floor'] = False   # hängt oder schwebt
         if not m.get('kreatur') and not os.path.exists(f'{BAU}/stufen/{PFX}_{n}_pc.glb'): o['url'] = '/m/' + m['datei']
@@ -73,7 +73,7 @@ def kacheln():
 
 def seite():
     M = json.load(open(f'{ST}/manifest.json'))['modelle']; s = open(f'{HIER}/galerie.html').read(); sp, ze = raster(len(M)); tri = sum(m['dreiecke']['einzeln'] for m in M) / 1e6
-    daten = dict(vorsatz=PFX, raeume=D['raeume'], sicht=[[r[0], r[1], r[3], r[5]] for r in D['sicht']], start=D['start'], boden=D['boden'], clips=D['clips'], farbstart=D.get('farbstart', {}), gruppenlos=D.get('gruppenlos', {}))
+    daten = dict(vorsatz=PFX, raeume=D['raeume'], sicht=[[r[0], r[1], r[3], r[5]] for r in D['sicht']], start=D['start'], boden=D['boden'], clips=D['clips'], farbstart=D.get('farbstart', {}), gruppenlos=D.get('gruppenlos', {}), blick=D.get('blick'), kurz=bool(D.get('bewegung')))
     E = {'@TITEL@': stage.TITEL, '@SUCHE@': D['suche'], '@FARBEN@': ';'.join(f'--{k}:{v}' for k, v in D['farben'].items()), '@UNTER@': D['unter'], '@SUCHBEISPIEL@': D['suchbeispiel'], '@SP@': str(sp), '@ZE@': str(ze), '@TEXT@': D['text'], '@DATEN@': json.dumps(daten, ensure_ascii=False).replace('</', '<\\/'),
          '@ZAHLEN@': f'<div><b>{len(M)}</b>Modelle</div><div><b>{sum(bool(m["clips"]) for m in M)}</b>animiert</div><div><b>{tri:.1f}'.replace('.', ',') + ' Mio.</b>Dreiecke</div>'}
     for a, b in E.items(): s = s.replace(a, b)

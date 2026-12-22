@@ -3,7 +3,7 @@ Ergebnis je Bild: Modelle/ZB_<Name>.glb (voll), Bau/<Name>.pkl (Fassungen pc, q,
 import sys, os, pickle, importlib, time, json
 from kern import *
 HIER = os.path.dirname(os.path.abspath(__file__)); BAU = os.environ.get('BAU', '/tmp/zb'); MOD = {'Schloss': 'szene_schloss', 'Muehle': 'szene_wiese', 'See': 'szene_wiese', 'Magier': 'szene_portrait', 'Zauberin': 'szene_portrait', 'Alchemist': 'szene_portrait', 'Mine': 'szene_mine', 'Vulkan': 'szene_lava', 'Drachenhort': 'szene_lava', 'Sternkarte': 'szene_sterne'}
-ZIEL = dict(pc=29500, q=5900, qf=2900)
+ZIEL = dict(pc=52000, q=9000, pf=12000, qf=3600)
 
 
 def szene(name, stufe):

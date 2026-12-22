@@ -50,7 +50,7 @@ class Ton:
         if os.path.exists(pf): P, F = pk.load(open(pf, 'rb'))
         else:
             P, F = s._roh(fein, ziel, rauh, rand); os.makedirs(os.path.dirname(pf), exist_ok=True); tmp = pf + str(os.getpid()); pk.dump((P.astype(np.float32), F.astype(np.int32)), open(tmp, 'wb')); os.replace(tmp, pf)
-        P = P.astype(float); F = F.astype(int); z = int(len(F) * je(1, .5, .16)); z = max(z, je(0, 160, 60))
+        P = P.astype(float); F = F.astype(int); z = int(len(F) * je(1, .8, .25)); z = max(z, je(0, 260, 90))
         if L.stufe != 'voll' and z < len(F): mi = P.mean(0); sk = 1 / np.ptp(P, axis=0).max(); P, F = fs.simplify(((P - mi) * sk).astype(np.float32), F.astype(np.int32), target_count=z, agg=4); P = P.astype(float) / sk + mi; F = np.asarray(F, int)
         _, C = s.wert(P, True); m = M(P, None, None, C, None, F); m.N = normalen(P, F, None); return m
     def _roh(s, fein, ziel, rauh, rand):
@@ -102,6 +102,16 @@ def kuppel(farbe, rx=2.6, ry=1.6, rz=1.9, zm=0.05, n=36, m=20, tief=0.4):
     return gitter(lambda u, v: np.stack([-np.cos(u * np.pi) * np.cos((v - tief) * np.pi / 2 / (1 - tief * 0) ) * rx, np.sin((v - tief) * np.pi / 2) * ry * 1.25, zm - np.sin(u * np.pi) * np.cos((v - tief) * np.pi / 2) * rz], -1), n, m, lambda P, N: farbe(P))
 
 
+def nische(s, xw, zt, farbe, leiste, art=HOLZ, oben=.98, unten=-.95, z0=-.03):
+    """Seitenwände, Decke und Boden hinter dem Rahmen: Wer schräg ins Bild schaut, sieht einen Raum statt leeren Himmel."""
+    for sg in (1, -1):
+        a, b = sorted((sg * xw, sg * (xw + .04))); s.dazu(kiste((a, unten, zt), (b, oben, z0), farbe, 0), art=art, w=.5)
+        for y in (unten + .06, -.36, oben - .06): s.dazu(kiste((min(sg * (xw - .014), sg * xw), y - .016, zt), (max(sg * (xw - .014), sg * xw), y + .016, z0), leiste, .003), w=.5)
+        if art == HOLZ:
+            for z in np.linspace(z0 - .06, zt + .10, 4): s.dazu(kiste((min(sg * (xw - .011), sg * xw), unten, z - .018), (max(sg * (xw - .011), sg * xw), oben, z + .018), leiste, .003), w=.5)
+    s.dazu(kiste((-xw - .04, oben, zt), (xw + .04, oben + .03, z0), farbe, 0), art=art, w=.4); s.dazu(kiste((-xw - .04, unten - .03, zt), (xw + .04, unten, z0), farbe, 0), art=art, w=.4)
+
+
 # ---------------------------------------------------------------- Bewegung: gleiche Rechnung wie in zauberbilder.js
 def stellung(b, t):
     """Bewegungsliste -> x y z rx ry rz s"""
@@ -138,7 +148,7 @@ class Szene:
         # Sicht: Augen vor dem Bild, Strahl vom Dreieck zum Auge durch die Öffnung; Beidseitiges und Bewegtes bleibt
         sc = rtcs.EmbreeScene(); T0 = np.concatenate([np.full(len(x['F']), x['t'] == 0 and x['a'] not in (RAUCH, FUNKE, STAUB, WIND, FAHNE, HIMMEL) and not (x['nur'] and 'voll' not in x['nur'])) for x in s.St]); fest = F[T0]; TriangleMesh(sc, P[fest].astype(np.float32)) if len(fest) else None
         ce = P[F].mean(1); fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12); sicht = np.zeros(len(F), bool); r = np.random.default_rng(3)
-        auge = [(x * d, y * d - 0.1, d) for d in (0.6, 1.6, 4.0) for x, y in ((0, 0), (0.9, 0), (-0.9, 0), (1.7, .1), (-1.7, .1), (0, .5), (0, -.6), (.6, -.4), (-.6, -.4), (.5, .4), (-.5, .4), (.3, 0), (-.3, 0))]
+        auge = [(x * d, y * d - 0.1, d) for d in (0.6, 1.6, 4.0) for x, y in ((3.4, 0), (-3.4, 0), (0, 0), (0.9, 0), (-0.9, 0), (1.7, .1), (-1.7, .1), (0, .5), (0, -.6), (.6, -.4), (-.6, -.4), (.5, .4), (-.5, .4), (.3, 0), (-.3, 0))]
         rah = np.concatenate([np.full(len(x['F']), x['a'] in (GOLD, KRISTALL, LACK)) for x in s.St])
         for a in auge:
             D = np.array(a) - ce; l = np.linalg.norm(D, axis=1); D /= l[:, None]; vorn = (fn * D).sum(1) > 0.0; k = -ce[:, 2] / np.where(np.abs(D[:, 2]) > 1e-9, D[:, 2], 1); q = ce + D * k[:, None]; drin = rah | ((np.abs(q[:, 0]) < s.w / 2 + .012) & (np.abs(q[:, 1]) < s.h / 2 + .012))
@@ -187,7 +197,13 @@ def kuerzer(x, ziel):
     # Normale: glatt aus den neuen Flächen, nur bis 45° Knick
     A = np.zeros_like(Q); 
     for k in range(3): np.add.at(A, H[:, k], fn * fl[ok][:, None])
-    A /= np.maximum(np.linalg.norm(A, axis=1, keepdims=True), 1e-12); NN = A[H].reshape(-1, 3); alt = x['N'][i]; NN = np.where((alt * FN).sum(1)[:, None] > 0.55, alt, np.where((NN * FN).sum(1)[:, None] > 0.7, NN, FN))
+    A /= np.maximum(np.linalg.norm(A, axis=1, keepdims=True), 1e-12); NN = A[H].reshape(-1, 3); alt = x['N'][i]; al_ = np.where((alt * FN).sum(1)[:, None] > 0.55, alt, np.where((NN * FN).sum(1)[:, None] > 0.7, NN, FN))
+    # Rundes (Laub, Wolken, Fell, Haut): eine gemittelte Normale je Ecke aus der feinen Vorlage, sonst sieht man jede Fläche einzeln
+    if len(np.unique(np.hstack([key[u], np.round(x['N'][u] * 6)]), axis=0)) < 1.12 * len(np.unique(key[u], axis=0)):
+        kl = np.linalg.norm(Q[H[:, 0]] - Q[H[:, 1]], axis=1) + np.linalg.norm(Q[H[:, 1]] - Q[H[:, 2]], axis=1); ra = np.zeros(len(Q)); nz = np.zeros(len(Q))
+        for k in range(3): np.add.at(ra, H[:, k], kl / 2); np.add.at(nz, H[:, k], 1)
+        ra = ra / np.maximum(nz, 1) * .55 + 1e-9; kk = min(40, len(u)); dd, j = cKDTree(P[u]).query(Q, k=kk); dd = dd.reshape(len(Q), -1); j = u[j.reshape(len(Q), -1)]; w = np.exp(-(dd / ra[:, None]) ** 2) + 1e-6; nj = x['N'][j]; w = w * np.clip((nj * A[:, None]).sum(-1) + .2, 0, 1) + 1e-9; Z = (nj * w[..., None]).sum(1); Z /= np.maximum(np.linalg.norm(Z, axis=1, keepdims=True), 1e-9); Z = Z[H].reshape(-1, 3); al_ = np.where((Z * FN).sum(1)[:, None] > .22, Z, al_)
+    NN = al_
     PP = Q[H].reshape(-1, 3); al = np.hstack([PP * 20000, NN * 40, x['C'][i] * 60, x['p'][i, None] * 100, x['q'][i, None] * 100]).round().astype(np.int64); _, e, inv = np.unique(al, axis=0, return_index=True, return_inverse=True); i2 = i[e]
     return dict(x, P=PP[e], N=NN[e], C=x['C'][i2], G=x['G'][i2], p=x['p'][i2], q=x['q'][i2], F=inv.reshape(-1, 3))
 
@@ -271,6 +287,7 @@ def einzeln(sz, pfad, f, dauer=8.0, takt=8):
             c, s_ = np.cos(o[3:6] / 2), np.sin(o[3:6] / 2); return [s_[0] * c[1] * c[2] - c[0] * s_[1] * s_[2], c[0] * s_[1] * c[2] + s_[0] * c[1] * s_[2], c[0] * c[1] * s_[2] - s_[0] * s_[1] * c[2], c[0] * c[1] * c[2] + s_[0] * s_[1] * s_[2]]
         Q = np.array([q(o) for o in O]); Q /= np.linalg.norm(Q, axis=1, keepdims=True)
         for A, typ, ziel in ((O[:, :3] + pp, 'VEC3', 'translation'), (Q, 'VEC4', 'rotation'), (np.repeat(O[:, 6:7], 3, 1), 'VEC3', 'scale')):
+            if ziel != 'translation' and np.abs(A[0] - ([0, 0, 0, 1] if ziel == 'rotation' else 1)).max() > 1e-6 or ziel == 'translation': J['nodes'][i][ziel] = A[0].tolist()   # Ruhestellung = Anfang der Bewegung
             if np.ptp(A, axis=0).max() < 1e-6: continue
             an['samplers'].append(dict(input=ia, output=g.acc(A.astype(np.float32), typ), interpolation='LINEAR')); an['channels'].append(dict(sampler=len(an['samplers']) - 1, target=dict(node=i, path=ziel)))
     if an['channels']: J['animations'] = [an]

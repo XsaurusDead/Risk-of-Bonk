@@ -54,8 +54,8 @@ def baue_muehle():
     frei = lambda x, z: abs(x - bx(z)) < .06 or (abs(x - X) < .14 and abs(z - Z) < .14)
     for x, z, h_, r_, sa, c in ((-.62, -.72, .13, .095, 1, ('#2f6e3a', '#8cc04e')), (-.44, -.92, .11, .080, 2, ('#3a7a3c', '#a8cc58')), (.66, -.86, .12, .085, 3, ('#2f6e3a', '#7fb84c')), (-.86, -.88, .13, .10, 4, ('#33723c', '#95c452')), (.10, -1.02, .08, .055, 5, ('#3a7a4a', '#9cc860')), (.92, -.95, .12, .09, 6, ('#3a7a3c', '#a0c858')), (.52, -1.05, .07, .05, 7, ('#3a7a4a', '#8cc05a'))):
         y = float(hoehe(x, z)); s.dazu(stamm(h_, h_ * .09, saat=sa).t(x, y, z), w=je(.8, .8, 3.0)); s.dazu(laub(r_, *c, sa, 5000, blaetter=160).t(x, y + h_ + r_ * .45, z), art=WIND, p=sa / 8, q=.35, w=je(.9, 1.0, 2.6))
-    y = float(hoehe(-.60, -.17)); s.dazu(stamm(.62, .030, '#7a5636', 5, 11, .14).t(-.62, y - .06, -.20), w=je(1.2, 1.2, 3.0))   # Apfelbaum vorn links rahmt das Bild
-    for i, (x, yy, z, r_) in enumerate(((-.64, .44, -.22, .16), (-.46, .47, -.27, .12), (-.80, .34, -.24, .14), (-.36, .52, -.24, .09))):
+    y = float(hoehe(-.60, -.17)); s.dazu(stamm(.78, .034, '#7a5636', 7, 11, .10).t(-.64, y - .06, -.21), w=je(1.2, 1.2, 3.0))   # Apfelbaum vorn links rahmt das Bild
+    for i, (x, yy, z, r_) in enumerate(((-.64, .37, -.21, .165), (-.44, .39, -.25, .12), (-.82, .30, -.23, .14), (-.34, .46, -.23, .09))):
         s.dazu(laub(r_, '#2c6a34', '#94c84a', 20 + i, 7000, blaetter=300).t(x, yy, z), art=WIND, p=i / 5, q=.5, w=je(1.1, 1.1, 2.0))
         for j in range(7): a = j * 2.4; p = V(x + np.cos(a) * r_ * .72, yy - r_ * (.35 + .4 * ((j * 7) % 5) / 5), z + r_ * (.35 + .3 * abs(np.sin(a)))); s.dazu(kugel(.0105, (0, 0, 0), lambda P, N: mix('#c8281e', '#ffb040', stufe(N[:, 0] + N[:, 1], .2, 1.4)), 10, 8).t(*p) + stab(p + V(0, .009, 0), p + V(.001, .016, 0), .0009, '#5a3a20', 4), art=WIND, p=i / 5, q=.5, w=1.4)
     za = M(); L = [(x, float(hoehe(x, -.24 - .10 * np.sin(x * 4))), -.24 - .10 * np.sin(x * 4)) for x in np.linspace(.26, .92, 8)]
@@ -82,7 +82,7 @@ def baue_see():
     def boden(P, N): x, y, z = P.T; c = mix('#4a6a3c', '#b8a850', stufe(rausch(P, 9, 2, 3), -.7, .7)); return mix(c, '#c8a070', 1 - stufe(y, WY - .005, WY + .022))
     s.dazu(land(lambda u, v: np.stack([(u * 2 - 1) * (1.0 + 1.9 * (1 - v)), hoehe((u * 2 - 1) * (1.0 + 1.9 * (1 - v)), -1.22 + 1.19 * v), -1.22 + 1.19 * v], -1), 190, 80, boden), w=1.4)
     X_ = np.linspace(-1.0, 1.0, je(151, 61, 31)); s.dazu(rand_(np.stack([X_, np.maximum(hoehe(X_, 0 * X_ - .03), WY) + .001, 0 * X_ - .029], 1), 0, '#7a7a42'), starr=True, beid=True); vorn(s, hoehe, '#4a6a34', '#e8c25a', ['#ff8a6a', '#ffe0a0', '#e07ab8'], 25)
-    s.dazu(land(lambda u, v: np.stack([(u * 2 - 1) * 1.5, WY + .003 * np.sin(u * 60 + v * 20) * np.sin(v * 34), -1.05 + 1.0 * v], -1), 70, 40, lambda P, N: mix(mix('#3a5f96', '#c88a9a', stufe(-P[:, 2], .3, .95)), '#ffd08a', np.exp(-((P[:, 0] - .36 - (P[:, 2] + 1) * -.10) / .07) ** 2) * .8)), art=FLUSS, g=.6, w=1.0)
+    s.dazu(land(lambda u, v: np.stack([(u * 2 - 1) * 1.5, WY + .003 * np.sin(u * 60 + v * 20) * np.sin(v * 34), -1.05 + 1.0 * v], -1), 70, 40, lambda P, N: mix(mix('#3a5f96', '#c88a9a', stufe(-P[:, 2], .3, .95)), '#ffd08a', np.exp(-((P[:, 0] - .36 - (P[:, 2] + 1) * -.10) / .07) ** 2) * .8)), art=FLUSS, q=1, g=.6, w=1.0)
     # Bauernhaus: Fachwerk, Reetdach, Schornstein
     HX, HZ = -.30, -.80; HY = float(hoehe(HX, HZ)) - .004; b, t_, h = .135, .085, .095; A = lambda m: m.r(0, 24, 0).t(HX, HY, HZ); w = kiste((-b, 0, -t_), (b, h, t_), '#f6e6c8', .003)
     gi = np.array([[-t_, h], [t_, h], [0, h + .115]]); w += flach(np.c_[gi[:, 0], gi[:, 1]], '#f6e6c8').r(0, 90, 0).t(b, 0, 0) + flach(np.c_[-gi[:, 0], gi[:, 1]], '#f6e6c8').r(0, -90, 0).t(-b, 0, 0); s.dazu(A(streu(w, .1, 40)), w=1.0); s.dazu(A(kiste((-b - .006, -.03, -t_ - .006), (b + .006, .018, t_ + .006), '#9a92a0', .003)), art=MAUER)

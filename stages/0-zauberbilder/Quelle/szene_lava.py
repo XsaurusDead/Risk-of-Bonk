@@ -66,10 +66,11 @@ def baue_vulkan():
 def baue_drachenhort():
     s = Szene('Drachenhort', 'Smargar träumt', 1.25, .90, 1.4, sonne=[-.25, .65, .70], licht='#ffd890', schatten='#3a1e3c', himmel='#d8743a', nebel='#2a1020', dunst=.5, rand=.7, art=2, hell=1.06); q = np.random.default_rng(14); G1, G2 = '#c8861e', '#ffd860'
     himmel(s, [(-.8, '#3a1410'), (.6, '#180a18')])
-    def hoehle(u, v): a = -.4 + u * (np.pi + .8); z = -.03 - 1.32 * v; e = 1 - .42 * v ** 2; P = np.stack([np.cos(a) * 1.15 * e, -.30 + np.sin(a) * .96 * e, z], -1); n = np.stack([np.cos(a), np.sin(a), 0 * a], -1); return P - n * (.11 * knitter(P, 5, 8) + .03 * rausch(P, 19, 2, 3))[..., None]
+    def hoehle(u, v): a = -.4 + u * (np.pi + .8); z = -.03 - 1.32 * v; e = 1 - .42 * v ** 2; P = np.stack([np.cos(a) * 1.35 * e, -.30 + np.sin(a) * 1.34 * e, z], -1); n = np.stack([np.cos(a), np.sin(a), 0 * a], -1); return P - n * (.11 * knitter(P, 5, 8) + .03 * rausch(P, 19, 2, 3))[..., None]
     def hf(P, N): c = mix('#3a2030', '#7a4a44', stufe(rausch(P * [1, 2, 1], 8, 3), -.6, .7)); return mix(c, '#d8642a', np.exp(-(P[:, 1] + .42) / .16) * .45)
     h = gitter(hoehle, 130, 80, hf)
     if (h.P * h.N)[:, :2].sum() > 0: h.F = h.F[:, ::-1]; h.N = -h.N
+    def decke(x, z): o_ = h.P[:, 1] > .05; Q_ = h.P[o_]; return Q_[(np.abs(Q_[:, [0, 2]] - [x, z])).sum(1).argmin(), 1]
     h.C = hf(h.P, h.N); s.dazu(h, w=1.0); s.dazu(land(lambda u, v: np.stack([(u * 2 - 1) * 1.1, -.18 - .26 * v + .22 * rausch(np.stack([u * 3, v, 0 * u], -1), 3, 5) * .25, -1.25 + .1 * v], -1), 50, 8, hf), w=.6)
     X_ = np.linspace(-1.1, 1.1, je(121, 51, 25))
     # Goldberg: Hügel aus Münzen
@@ -128,6 +129,6 @@ def baue_drachenhort():
     s.dazu((platte(np.array([[-.009, 0], [.009, 0], [.007, .20], [0, .23], [-.007, .20]]), .006, .002, c='#dfe6f4', g=1.0) + quader(.066, .010, .012, f=.003, c=G2, g=.9).t(0, 0, .003) + stab((0, 0, .003), (0, -.044, .003), .0055, '#7a2a2a', 9) + kugel(.0095, (0, -.052, .003), G2, 12, 8)).s_(1, -1, 1).r(6, 20, 14).t(-.405, -.155, -.20), g=.9, w=1.5, starr=je(0, 1, 1) == 1)
     for i, (x, y, z) in enumerate(((-.62, -.19, -.50), (-.58, -.24, -.46), (.62, -.20, -.52), (.66, -.27, -.46))): s.dazu(dreh([(.012, -.12), (.013, 0), (.009, .003), (0, 0)], 12, c='#f0dcb8').t(x, y, z) + dreh([(0, -.16), (.03, -.16), (.03, -.155), (.008, -.145), (.008, -.125), (.022, -.12), (0, -.12)], 16, c=G2, g=.9).t(x, y, z)); s.dazu(kugel((.0062, .017, .0062), (x, y + .018, z), lambda P, N: mix('#ff8a28', '#fff0a8', stufe(P[:, 1], y + .004, y + .03)), 9, 7), art=GLUT, p=x + .7, q=.8, w=2)
     funken(s, -.2, -.36, -.30, 12, '#ffd870', .0026, .55, saat=9); funken(s, .35, -.36, -.45, 10, '#ffd870', .0026, .55, saat=10)
-    for i in range(14): x, z = q.uniform(-.7, .7), q.uniform(-.6, -.18); l = q.uniform(.10, .26); s.dazu(faerbe(dreh([(0, -l), (.005, -l * .8), (.012, -l * .4), (.026, 0), (.030, .07)], 9, c='#5a3840', hart=80, mod=lambda a, y: 1 + .15 * np.sin(a * 3 + y * 60)), lambda P, N, C: mix(C, '#a86a58', stufe(-P[:, 1], 0, l))).t(x, .54 + .04 * np.cos(x * 2), z), w=.7)
+    for i in range(14): x, z = q.uniform(-.7, .7), q.uniform(-.6, -.18); l = q.uniform(.10, .26); s.dazu(faerbe(dreh([(0, -l), (.005, -l * .8), (.012, -l * .4), (.026, 0), (.030, .07)], 9, c='#5a3840', hart=80, mod=lambda a, y: 1 + .15 * np.sin(a * 3 + y * 60)), lambda P, N, C: mix(C, '#a86a58', stufe(-P[:, 1], 0, l))).s_(1.3, 1.5, 1.3).t(x, decke(x, z) - .02, z), w=.7)
     rahmen(s, 'lava', 'Smargar träumt', '#3a0c1c', '#ffb030'); return s
 def _kn(r, saat): q = np.random.default_rng(saat); t = Ton(r * .3).ei((0, 0, 0), r * .7, '#d8b8b0'); [t.ei(q.normal(size=3) * r * .45, r * q.uniform(.4, .65), '#d8b8b0') for _ in range(4)]; return t.netz(r * .17, 400)

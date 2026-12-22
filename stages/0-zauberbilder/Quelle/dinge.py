@@ -103,7 +103,7 @@ def balkenstueck(a, b, d, farbe='#6b4526', saat=0):
 
 
 def rauchzug(s, x, y, z, n=7, farbe='#e6e2ea', r=.030, hoch=.45, teil=0, saat=0):
-    for i in range(n): m = Ton(.01).ei((0, 0, 0), r * .7); q = np.random.default_rng(saat + i); [m.ei(q.normal(size=3) * r * .45, r * q.uniform(.45, .7)) for _ in range(5)]; k = m.netz(r * .16, 500).f(farbe); T = s.teil(f'Rauch{x:.2f}', (x, y, z), [('s', 0, 0, 1, 0)], teil) if False else teil; s.St.append(None); s.St.pop(); s.dazu(_versetzt(s, k, x, y, z), s._rauch, RAUCH, (i + .5) / n, min(1, hoch / 1.2), w=1.4)
+    for i in range(n): m = Ton(.01).ei((0, 0, 0), r * .7); q = np.random.default_rng(saat + i); [m.ei(q.normal(size=3) * r * .45, r * q.uniform(.45, .7)) for _ in range(5)]; k = m.netz(r * .13, 900).f(farbe); T = s.teil(f'Rauch{x:.2f}', (x, y, z), [('s', 0, 0, 1, 0)], teil) if False else teil; s.St.append(None); s.St.pop(); s.dazu(_versetzt(s, k, x, y, z), s._rauch, RAUCH, (i + .5) / n, min(1, hoch / 1.2), w=1.4)
 def _versetzt(s, m, x, y, z):
     """Rauch und Funken rechnen im Shader um den Ursprung; ein festes Teil mit Versatz bringt sie an ihren Ort."""
     key = (round(x, 3), round(y, 3), round(z, 3)); d = s.__dict__.setdefault('_orte', {})
