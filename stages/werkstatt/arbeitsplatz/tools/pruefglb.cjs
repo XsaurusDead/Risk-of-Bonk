@@ -1,0 +1,5 @@
+// node pruefglb.cjs <Ordner> <Teil> <Teile> – glTF-Prüfer von Khronos über alle GLB
+const fs=require('fs'),path=require('path'),V=require('/tmp/claude-0/s/770833075347/scratchpad/tools/node_modules/gltf-validator');
+const W=[]; (function f(d){ for(const n of fs.readdirSync(d).sort()){ const p=path.join(d,n); if(fs.statSync(p).isDirectory()) f(p); else if(n.endsWith('.glb')) W.push(p); } })(process.argv[2]);
+(async()=>{ let E=0,Wa={},k=0; for(let i=+process.argv[3];i<W.length;i+=+process.argv[4]){ const p=W[i]; const r=await V.validateBytes(new Uint8Array(fs.readFileSync(p)),{externalResourceFunction:u=>new Promise((ok,no)=>fs.readFile(path.join(path.dirname(p),decodeURIComponent(u)),(e,d)=>e?no(e.toString()):ok(new Uint8Array(d))))}); k++; E+=r.issues.numErrors; for(const m of r.issues.messages) if(m.severity<2){ const c=m.severity+' '+m.code; (Wa[c]??=[]).push(path.basename(p)); } }
+ console.log(k,'Dateien, Fehler',E,Object.entries(Wa).map(([c,l])=>c+' x'+l.length+' '+[...new Set(l)].slice(0,3)).join(' | ')); })();

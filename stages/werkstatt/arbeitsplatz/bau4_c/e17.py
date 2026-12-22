@@ -1,0 +1,11 @@
+D='/tmp/claude-0/s/770833075347/scratchpad/bau4_c/neu/'
+def ers(s,a,b,n=1): assert s.count(a)==n,(s.count(a),a[:90]); return s.replace(a,b)
+p=D+'m_lager.py'; s=open(p).read()
+s=ers(s,"ohne='-y', bahn=0.16).t(0, h / 2 - 0.045, 0)","ohne='-y', bahn=0.30).t(0, h / 2 - 0.045, 0)")
+s=ers(s,"ohne='-y', bahn=0.16).t(0, h / 2 - 0.002, 0)","ohne='-y', bahn=0.30).t(0, h / 2 - 0.002, 0)")
+s=ers(s,"st, ohne='-y', g=gl, bahn=0.3).t(x * w, h / 2 + 0.009, 0) if not offen","st, ohne='-y', g=gl, bahn=0.3 if nah() and S.art != 'q' else 1.0).t(x * w, h / 2 + 0.009, 0) if not offen")
+s=ers(s,"block(0.050, h + 0.012, 0.014, 3, LAPIS, je(voll=0.004, pc=0, q=0), 0, st, g=gl, bahn=0.3)","block(0.050, h + 0.012, 0.014, 3, LAPIS, je(voll=0.004, pc=0, q=0), 0, st, g=gl, bahn=je(voll=0.3, pc=0.3, q=1.0), ohne='-y')")
+s=ers(s,"        for sz in (-1, 1): m = m + sum((quader(0.10, 0.10, 0.012, 'metall', je(voll=0.003, pc=0, q=0), 0, GOLD, g=1.0).t(","        for sz in (-1, 1): m = m + sum(((block(0.10, 0.10, 0.012, 5, GOLD, 0, 0, 'metall', ohne='-x +x -y +y ' + ('-z' if sz > 0 else '+z'), g=1.0, bahn=0.2) if S.art == 'q' else quader(0.10, 0.10, 0.012, 'metall', je(voll=0.003, pc=0), 0, GOLD, g=1.0)).t(")
+s=ers(s,"    if not f: return block(*q, seed, c, 0, 0, 'eiche', bahn=0.12)\n","    if not f: return block(*q, seed, c, 0, 0, 'eiche', bahn=0.12, ohne={0: '-x +x', 1: '-y +y', 2: '-z +z'}[int(np.argmax(q))])\n")
+s=ers(s,"range(je(voll=15, pc=7, q=4))","range(je(voll=15, pc=5, q=4))")
+open(p,'w').write(s)

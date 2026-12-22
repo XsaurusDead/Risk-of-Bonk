@@ -1,0 +1,3 @@
+#!/bin/bash
+# bild.sh out spalten b h Namen…
+export S=/tmp/claude-0/s/770833075347/scratchpad; source $S/tools/st.sh 4; export BAU=$S/bau4_c B=$S/bau4_c PYTHONDONTWRITEBYTECODE=1; cd $S; exec tools/schwer.sh bild bau4/zeig.sh "$@" 2>&1

@@ -1,0 +1,9 @@
+// handy.cjs <Ordner> <bild> – Galerie in Handybreite: Maße der Teile
+const { chromium }=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'); const R=process.argv[2],NM=__dirname+'/node_modules';
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/')u='/index.html';fs.readFile(path.join(R,u),(e,d)=>{if(e){r.writeHead(404);return r.end();}r.writeHead(200,{'Content-Type':{'.html':'text/html','.jpg':'image/jpeg','.json':'application/json'}[path.extname(u)]||'application/octet-stream'});r.end(d);});});
+srv.listen(0,async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:390,height:844}});
+ await pg.route('https://cdn.jsdelivr.net/npm/three@0.180.0/**',o=>o.fulfill({path:path.join(NM,'three',new URL(o.request().url()).pathname.replace('/npm/three@0.180.0','')),contentType:'text/javascript'}));await pg.route('https://fonts.g*/**',r=>r.abort());
+ await pg.goto('http://localhost:'+srv.address().port+'/');await pg.waitForFunction(()=>document.getElementById('load').hidden,null,{timeout:60000});await pg.waitForTimeout(500);
+ console.log(await pg.evaluate(()=>['main','#schau','aside','#list','section'].map(s=>{const r=document.querySelector(s).getBoundingClientRect(),c=getComputedStyle(document.querySelector(s));return s+' '+[r.top,r.height].map(Math.round)+' '+c.display+' '+c.flex+' min '+c.minHeight+' max '+c.maxHeight+' h '+c.height}).join('\n')+'\nSeite '+document.documentElement.scrollHeight));
+ const B=[];for(const y of [0,700,1500]){await pg.evaluate(y=>scrollTo(0,y),y);await pg.waitForTimeout(400);B.push(process.argv[3]+y+'.png');await pg.screenshot({path:B.at(-1)});}
+ await b.close();srv.close();});

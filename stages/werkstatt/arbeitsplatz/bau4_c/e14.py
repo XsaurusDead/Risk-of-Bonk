@@ -1,0 +1,27 @@
+D='/tmp/claude-0/s/770833075347/scratchpad/bau4_c/neu/'
+p=D+'m_natur.py'; s=open(p).read()
+def ers(s,a,b,n=1): assert s.count(a)==n,(s.count(a),a[:90]); return s.replace(a,b)
+i=s.index("    for i in range(je(voll=6, pc=6, q=5, pcf=3, qf=0)): w = i * TAU"); j=s.index("    if nah(): a += sandflaeche(lambda u, v: np.stack([np.cos(u * TAU) * (0.34",i)
+s=s[:i]+'''    for i in range(je(voll=6, pc=6, q=5, pcf=4, qf=4)): w = i * TAU / je(voll=6, pc=6, q=5, pcf=4, qf=4) + 0.35 * np.sin(i * 2.7); s_ = 0.74 + 0.10 * np.sin(i * 4.1 + 1); f_ = 0.42 + 0.07 * np.sin(i * 1.9); a += wackerstein(s_, 620 + i, flach=f_, lagen=4, ecken=je(voll=8, pc=7, q=6, pcf=5, qf=4)).r(0, 47 * i, 0).t(np.cos(w) * 1.02, 12.77 - 2 * s_ * f_, np.sin(w) * 1.0)
+    for i in range(je(voll=7, pc=5, q=3, pcf=0, qf=0)): w = i * TAU / je(voll=7, pc=5, q=3, pcf=3, qf=3) + 0.6 + 0.3 * np.sin(i * 1.7); s_ = 0.34 + 0.11 * np.sin(i * 2.9); a += wackerstein(s_, 640 + i, flach=0.75, lagen=3, ecken=je(voll=7, pc=6, q=6)).r(180 + 9 * np.sin(i * 5.0), 63 * i, 8 * np.cos(i * 3.0)).t(np.cos(w) * (0.46 + s_ * 0.8), 12.34 + 0.05 * np.sin(i * 3.3), np.sin(w) * (0.46 + s_ * 0.8))
+'''+s[j:]
+s=ers(s,"[(0.2, 0.62, 0.30, 0.86, 1.15, 210), (1.9, 0.40, 0.27, 0.72, 1.35, 220), (3.3, 0.70, 0.31, 0.94, 1.05, 230), (5.05, 0.34, 0.28, 0.78, 1.25, 240)]","[(0.2, 0.60, 0.32, 1.18, 1.15, 210), (1.85, 0.30, 0.26, 0.80, 1.45, 220), (3.3, 0.66, 0.33, 1.32, 0.95, 230), (5.05, 0.26, 0.30, 1.00, 1.30, 240)]")
+s=ers(s,"[(1.0, 0.55, 0.16, 0.46, -0.9, 250), (4.1, 0.75, 0.18, 0.52, -0.7, 260)]","[(1.0, 0.55, 0.15, 0.50, -0.9, 250), (4.1, 0.80, 0.17, 0.66, -0.7, 260)]")
+s=ers(s,"je(voll=44, pc=9, q=4, pcf=0, qf=0), je(voll=0.016, pc=0.034, q=0.050)","je(voll=44, pc=8, q=3, pcf=0, qf=0), je(voll=0.017, pc=0.036, q=0.055)")
+s=ers(s,"    if nah(): a.teil(gruppe([(1.0,","    if S.art != 'qf': a.teil(gruppe([(1.0,")
+s=ers(s,"je(voll=34, pc=6, q=2), je(voll=0.014, pc=0.030, q=0.045)), (0, 0, 0), dreht(-1))","je(voll=34, pc=6, q=2, pcf=0), je(voll=0.014, pc=0.030, q=0.045, pcf=0.05)), (0, 0, 0), dreht(-1))")
+s=ers(s,"R = r0 + (r1 - r0) * (0.30 * t ** 0.5 + 0.25 * t + 0.45 * t ** 5)","R = r0 + (r1 - r0) * (0.16 * t ** 0.5 + 0.34 * t + 0.50 * t ** 3)")
+s=ers(s,"x, z = np.sin(i * 1.7) * 0.30, np.cos(i * 2.3) * 0.30","q = 0.30 if i % 3 else 0.72; x, z = np.sin(i * 1.7) * q, np.cos(i * 2.3) * q")
+s=ers(s,"farbe = lambda t, v, P: rampe(['#f2cf94', '#e6b878', '#f6dcae'], 0.5 + 0.32 * np.sin(v * 9.0) + 0.18 * np.sin(v * 31.0 + 4 * t)) * (0.84 + 0.20 * t)[..., None]","farbe = lambda t, v, P: rampe(['#d89c58', '#ecc080', '#f8dcaa'], 0.45 + 0.35 * np.sin(v * 9.0) + 0.22 * np.sin(v * 31.0 + 4 * t)) * (0.80 + 0.22 * t)[..., None]")
+s=ers(s,"rampe(['#d8ac70', '#f0cf98', '#fff2d6'], 0.25 + 0.75 * t)","rampe(['#c8945a', '#e6bc80', '#f8e0b4'], 0.15 + 0.85 * t)")
+s=ers(s,"je(voll=14, pc=4, q=3), je(voll=6, pc=2, q=2), hell","je(voll=14, pc=5, q=3), je(voll=6, pc=3, q=2), hell")
+# Staub
+s=ers(s,"farben=('#d0a468', '#eccb94', '#fff2da')","farben=('#c08c50', '#e2b87c', '#f6deb4')")
+# Wirbel
+s=ers(s,"rampe([unten, '#e4b878', oben, '#fff6e2'], np.clip(P[..., 1] / H, 0, 1) * 0.80 + 0.16 * v + 0.05 * np.sin(v * 23 + 7 * t))","rampe([unten, '#cf9a58', '#e4b87a', oben], np.clip(P[..., 1] / H, 0, 1) * 0.78 + 0.18 * v + 0.10 * np.sin(v * 23 + 7 * t))")
+s=ers(s,"farbe('#b07c44', '#f4d8a4')","farbe('#a06a34', '#fae4bc')"); s=ers(s,"farbe('#8c5a2c', '#e8c48a')","farbe('#7c4c22', '#ecca92')")
+s=ers(s,"fb, (0.72, 1.32), 0.65, 0.45, 0.7)","fb, (0.70, 1.16), 0.65, 0.50, 0.7)"); s=ers(s,"fb, (-0.30, 0.55), 0.55, 0.55, 0.7)","fb, (-0.18, 0.55), 0.55, 0.55, 0.7)")
+s=ers(s,"je(voll=34, pc=9, q=3, pcf=0, qf=0), je(voll=0.011, pc=0.020, q=0.032)","je(voll=34, pc=9, q=3, pcf=0, qf=0), je(voll=0.015, pc=0.026, q=0.040)")
+s=ers(s,"je(voll=22, pc=6, q=2), je(voll=0.010, pc=0.018, q=0.028)","je(voll=22, pc=6, q=2), je(voll=0.013, pc=0.022, q=0.034)")
+s=ers(s,"wirbel(je(voll=6, pc=5, q=4, pcf=3, qf=3), 180, 0.10, 0.98, 6.6, 1.15, 0.12,","wirbel(je(voll=6, pc=5, q=4, pcf=4, qf=3), 180, 0.10, 0.96, 6.6, 1.15, 0.10,")
+open(p,'w').write(s)

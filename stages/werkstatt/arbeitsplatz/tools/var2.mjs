@@ -1,0 +1,1 @@
+const [,,n]=process.argv; const m=await import(`/tmp/claude-0/s/770833075347/scratchpad/rw3/v2/js/layout${n}.js`); const f=m['makeLayout'+n]; for(let s=1;s<14;s++){ const L=f(s); console.log(s,L.variant||L.mood||''); }

@@ -1,0 +1,8 @@
+exec(open('e1.py').read().split("s=open(D+'m_natur.py')")[0]); s=open(D+'m_lager.py').read()
+s=ers(s,"nx, ny = je(voll=12, pc=4, q=2, pcf=2, qf=2), je(voll=20, pc=5, q=3, pcf=1, qf=1)","nx, ny = je(voll=12, pc=4, q=2, pcf=2, qf=2), je(voll=20, pc=4, q=3, pcf=1, qf=1)")
+s=ers(s,"m = m + rohr([(np.cos(w) * r * 0.95, -h * 0.83, np.sin(w) * r * 0.95), (np.cos(w) * r * 1.0, -h * 0.55, np.sin(w) * r * 1.0), (np.cos(w) * r * 0.95, -h * 0.29, np.sin(w) * r * 0.95)], h * 0.018, seg(7, 4, 3)","m = m + rohr([(np.cos(w) * r * 0.95, -h * 0.83, np.sin(w) * r * 0.95), (np.cos(w) * r * 1.0, -h * 0.55, np.sin(w) * r * 1.0), (np.cos(w) * r * 0.95, -h * 0.29, np.sin(w) * r * 0.95)][::2 if S.art == 'pc' and h < 0.5 else 1], h * 0.018, seg(7, 4 if h > 0.5 else 3, 3)")
+s=ers(s,"(1.20, -0.45, 70, '#f0a830'))[:je(voll=4, pc=3)]","(1.20, -0.45, 70, '#f0a830'))[:je(voll=4, pc=2)]")
+s=ers(s,"je(voll=16, pc=5, q=2, pcf=1), je(voll=12, pc=3, q=1), (s, 0, 0))","je(voll=16, pc=4, q=2, pcf=1), je(voll=12, pc=2, q=1), (s, 0, 0))")
+s=ers(s,"zb = je(voll=8, pc=6, q=4); vi","zb = je(voll=8, pc=5, q=4); vi"); s=s.replace("12 if S.art != 'q' else 6","je(voll=12, pc=9, q=6)")
+s=ers(s,"(24000, 1700, 420, 170, 100), 'samt'","(24000, 1560, 420, 170, 100), 'samt'")
+open(D+'m_lager.py','w').write(s)
