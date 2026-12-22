@@ -1,0 +1,778 @@
+diff --git a/v2/js/layout1.js b/v2/js/layout1.js
+index b848463..3e4e653 100644
+--- a/v2/js/layout1.js
++++ b/v2/js/layout1.js
+@@ -184,12 +184,14 @@ export function makeLayout1(seed = 1337) {
+   const raw = (x, z) => { let h = Math.sin(x * 0.045 + ph[0]) * Math.cos(z * 0.038 + ph[1]) * 1.4 + Math.sin(x * 0.11 + z * 0.07 + ph[2]) * 0.3 + Math.cos(z * 0.09 - x * 0.03 + ph[3]) * 0.45; for (const k of hills) { const d2 = (x - k.x) ** 2 + (z - k.z) ** 2; if (d2 < k.w * k.w * 6) h += k.h * Math.exp(-d2 / (k.w * k.w)); } return h; };
+   const pads = [];
+   const pad = (x, z, rad) => { const p = { x, z, r: rad, h: raw(x, z) }; pads.push(p); return p; };
++  const teichH = raw(L.pond.x, L.pond.z), tw = [ph[0], ph[2]];   // rund um den Teich eben, damit das Wasser auf allen Seiten ein Ufer hat
+   L.heightAt = (x, z) => {
+-    let h = raw(x, z);
++    let h = raw(x, z); const px = x - L.pond.x, pz = z - L.pond.z; let dp = Math.hypot(px, pz);
++    if (dp < L.pond.r + 13) h += (teichH - h) * smooth(L.pond.r + 13, L.pond.r + 3.5, dp);
+     for (const p of pads) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r + 7) h += (p.h - h) * smooth(p.r + 7, p.r, d); }
+     // Unter Häusern und Türmen gilt allein deren Höhe: die Ausläufer der Nachbarplätze hoben sonst den Boden bis zu 60 cm in die Stube
+     for (const p of pads) if (p.fest) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r + 4.6) h += (p.h - h) * smooth(p.r + 4.6, p.r + 1, d); }
+-    const dp = Math.hypot(x - L.pond.x, z - L.pond.z);
++    if (dp < L.pond.r + 6 && dp > 2) { const a = Math.atan2(pz, px); dp += 0.75 * Math.sin(a * 2 + tw[0]) + 0.5 * Math.sin(a * 3 + tw[1]) + 0.28 * Math.sin(a * 7 + tw[0] * 2); }   // Buchten statt eines Kreises
+     if (dp < L.pond.r + 4) h -= 1.5 * smooth(L.pond.r + 4, L.pond.r - 2, dp);
+     const d = Math.hypot(x, z);
+     if (d > 106) h += (d - 106) * 0.3 * (0.75 + 0.25 * Math.sin(x * 0.13 + z * 0.09));
+@@ -455,8 +457,12 @@ export function makeLayout1(seed = 1337) {
+   L.wheat = [];
+   for (let x = L.field.x0 + 1; x < L.field.x1; x += 1.7) for (let z = L.field.z0 + 1; z < L.field.z1; z += 1.7) L.wheat.push({ n: 'Grass_Wheat', x: x + (r() - 0.5) * 0.5, z: z + (r() - 0.5) * 0.5, rot: r() * 6.283, s: 1.3 + r() * 0.3 });
+   // Schilf am Teich
+-  for (let i = 0; i < 34; i++) { const a = r() * 6.283, d = L.pond.r - 0.6 + r() * 2.2; L.grass.push({ n: r() < 0.5 ? 'Grass_Common_Tall' : 'Grass_Wide_Tall', x: L.pond.x + Math.cos(a) * d, z: L.pond.z + Math.sin(a) * d, rot: r() * 6.283, s: 0.9 + r() * 0.5 }); }
++  for (let i = 0; i < 34; i++) { const a = r() * 6.283, d = L.pond.r + 0.5 + r() * 2.0; L.grass.push({ n: r() < 0.5 ? 'Grass_Common_Tall' : 'Grass_Wide_Tall', x: L.pond.x + Math.cos(a) * d, z: L.pond.z + Math.sin(a) * d, rot: r() * 6.283, s: 0.9 + r() * 0.5 }); }
+   L.col.addCircle(L.pond.x, L.pond.z, L.pond.r - 2.2, 'water');
++  // Steg mit Laterne und vertäutem Boot: am Ufer zum Wegkreuz hin (nicht beim Lager am Teich), die Spitze zeigt zur Mitte
++  { const P = L.pond, y = L.heightAt(P.x, P.z) + 1.05, wo = (a) => { let d = P.r - 1; for (; d < P.r + 4; d += 0.05) if (L.heightAt(P.x + Math.cos(a) * d, P.z + Math.sin(a) * d) > y) break; return d; }; let a = Math.atan2(L.cross.z - P.z, L.cross.x - P.x); if (Math.abs(a) < 0.95) a = a < 0 ? -0.95 : 0.95; const d = wo(a) - 1.25, c = Math.cos(a), s = Math.sin(a), b = d - 1.3;
++    L.steg = { x: P.x + c * d, z: P.z + s * d, y, a, rot: Math.atan2(-c, -s), boot: { x: P.x + c * b - s * 2.1, z: P.z + s * b + c * 2.1, rot: Math.atan2(-c, -s) + 0.35 }, ufer: wo };
++    for (const k of [-1.1, 0, 1.1]) L.col.addCircle(L.steg.x + c * k, L.steg.z + s * k, 0.62); L.col.addCircle(L.steg.boot.x, L.steg.boot.z, 0.75); }
+ 
+   // ---- Gegnergruppen (erwachen, wenn ein Spieler nahe kommt), Hinterhalte und friedliches Wild
+   L.camps = [];
+diff --git a/v2/js/layout4.js b/v2/js/layout4.js
+index 084a0c4..209370f 100644
+--- a/v2/js/layout4.js
++++ b/v2/js/layout4.js
+@@ -83,11 +83,12 @@ export function makeLayout4(seed = 9101) {
+   oasis.y = -0.9;
+   const flats = [];   // ebene Plätze: { x, z, r, y?, b } (Lager, Ruinen; b = Breite des Übergangs)
+   const dunes = (x, z) => { let h = 0; for (let i = 0; i < W.length; i++) { const w = W[i]; h += Math.sin(x * w[0] + w[1]) * Math.cos(z * w[2] + w[3]) * w[4]; } const u = x * wx + z * wz, v = -x * wz + z * wx; return h * 0.8 + (Math.sin(u * 0.11 + Math.sin(v * 0.035) * 2.2) * 0.5 + 0.5) ** 2 * 3.2; };
++  const ang0 = (x, z) => Math.atan2(z, x);
+   const baseH = (x, z) => {
+     let h = dunes(x, z);
+     const d = Math.hypot(x, z), ang = Math.atan2(z, x);
+     h += sm(R4 - 22, R4 + 4, d) * (14 + 6 * Math.sin(ang * 6 + wind) + 4 * Math.sin(ang * 13)) + sm(R4, R4 + 30, d) * 40;   // Felswand bis zur Decke
+-    const dl = Math.hypot(x - oasis.x, z - oasis.z); h += (oasis.y - h) * sm(oasis.r + 6, oasis.r - 0.5, dl);
++    const dl = Math.hypot(x - oasis.x, z - oasis.z); h += (oasis.y - h) * sm(oasis.r + 6, oasis.r - 0.5, dl); if (dl < oasis.r) h -= 0.8 * sm(oasis.r - 0.1, oasis.r - 5.5, dl + 0.35 * Math.sin(ang0(x - oasis.x, z - oasis.z) * 3 + wind) + 0.2 * Math.sin(ang0(x - oasis.x, z - oasis.z) * 7));   // Mulde für das Wasser
+     for (const f of flats) { const df = Math.hypot(x - f.x, z - f.z); if (df < f.r + f.b) h += (f.y - h) * sm(f.r + f.b, f.r, df); }
+     return h;
+   };
+diff --git a/v2/js/level1.js b/v2/js/level1.js
+index b3b36ed..e111b16 100644
+--- a/v2/js/level1.js
++++ b/v2/js/level1.js
+@@ -3,6 +3,7 @@ import { ladeMorgenhain } from './morgenhain.js';
+ import { makeLayout1 } from './layout1.js';
+ import { buildWorld1 } from './world1.js';
+ import { disposeGroup, lib } from './assets.js';
++import { ladeWasser, ladeWasserleben } from './wasser.js';
+ import { registerFx } from './view.js';
+ import { loadFauna, addFauna } from './fauna.js';
+ import { gangart } from './gang.js';
+@@ -113,7 +114,7 @@ export function register() { registerFx('pfeilplatte', (view, ev) => view.world.
+ const FILES = { spider: 'BrambleSpider', rat: 'SporeDuelist', wasp: 'GroveSpirit', snake: 'ThornScout', wolf: 'BriarWolf', orc: 'ForestGiant', frog: 'frog', stag: 'stag', deer: 'deer', fox: 'fox' };   // Schlüssel in der Simulation -> Modelldatei
+ export async function load({ loadKit, loadCreature, light }) {
+   const hd = (k, f) => loadCreature(k, `assets/morgenhain/${f}${light ? '_mobil' : ''}.glb`).catch(() => loadCreature(k, `assets/creatures/${f}.glb`));   // Morgenhain-Fassung, sonst die bisherige
+-  await Promise.all([lib.RW_Dead ? null : loadKit('assets/windhain.glb'), ladeMorgenhain(loadKit, light), loadFauna(1, light), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]);
++  await Promise.all([lib.RW_Dead ? null : loadKit('assets/windhain.glb'), ladeMorgenhain(loadKit, light), ladeWasser(light), ladeWasserleben(loadKit, light), loadFauna(1, light), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]);
+   gangart('wolf', { weit: 1.8 }); gangart('spider', { weit: 1.5, sprung: 0 }); gangart('snake', { weit: 1.6, sprung: 0.4 }); gangart('rat', { weit: 2 }); gangart('orc', { weit: 1.45, sprung: 0 });
+ }
+ export function build(scene, Q, seed) {
+diff --git a/v2/js/level2.js b/v2/js/level2.js
+index b2e7d74..b5df1f1 100644
+--- a/v2/js/level2.js
++++ b/v2/js/level2.js
+@@ -6,6 +6,7 @@
+ // Gegner, Boss und alle Angriffseffekte stammen aus dem Frost-Paket „Raureif“ (raureif.js): jede Figur mit ihren eigenen
+ // Bewegungen (Heulen, Rundhieb, Blocken, Zwicken, Stampfen, Wurf, Brüllen, Sprung, Salve, Atem, Bodenstoß …) und jeder Angriff
+ // mit seinem RuneFX-Effekt (Aufladen, Flug, Fläche, Einschlag).
++import { ladeWasser } from './wasser.js';
+ import * as THREE from 'three';
+ import { registerEnemies, registerProj } from './sim.js';
+ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+@@ -429,7 +430,7 @@ export async function load({ loadCreature, loadKit, light }) {
+   // Raureif: Bausteine, alle acht Kreaturen und die 17 Angriffseffekte
+   // dazu die Zusatzmodelle aus „Nordlicht“: feste (Tunnel, Ruine, See, Spalte, Gipfel, Hof, Frost-Minenteile) als Bausteine,
+   // bewegte (Eissperre „Open“, Minentor „Break“, Grubenlampe „Idle“) mit ihren Clips
+-  await Promise.all([loadFrost({ loadCreature, loadKit: lib.RF_Mauer ? async () => {} : loadKit, light }, preloadRunes),
++  await Promise.all([ladeWasser(light), loadFrost({ loadCreature, loadKit: lib.RF_Mauer ? async () => {} : loadKit, light }, preloadRunes),
+     ...NZ_FIX.map(n => lib['NZ_' + n] ? null : loadKit(`assets/nordlicht/NZ_${n}.glb`)),
+     ...NZ_ANIM.map(n => animated['NZ_' + n] ? null : loadAnimated('NZ_' + n, `assets/nordlicht/NZ_${n}.glb`))]);
+ }
+diff --git a/v2/js/level3.js b/v2/js/level3.js
+index c47be32..a537b82 100644
+--- a/v2/js/level3.js
++++ b/v2/js/level3.js
+@@ -1,4 +1,5 @@
+ // Ebene 3 – Die verlassene Kohlemine: Gegner, Wächter-Boss, Ablauf und Anbindung an das Spiel (Form siehe levels.js).
++import { ladeWasser } from './wasser.js';
+ import { registerEnemies, registerProj } from './sim.js';
+ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+ import { makeLayout3, PIT_EDGE } from './layout3.js';
+@@ -289,8 +290,8 @@ export function register() {
+ }
+ 
+ const FILES = { kumpel: 'CryptKnight', geist: 'LanternWraith', skorpion: 'AmethystScorpion', fledermaus: 'CaveBat', mimic: 'VaultMimic', waechter: 'SkeletonCoalMiner' };
+-export async function load({ loadKit, loadCreature }) {
+-  await Promise.all([lib.Portalbogen ? null : loadKit('assets/stage2.glb'), loadKit('assets/erzlicht.glb'), loadErzLive(), loadFauna(3), ...Object.entries(FILES).map(([k, f]) => loadCreature(k, `assets/creatures/${f}.glb`))]);
++export async function load({ loadKit, loadCreature, light }) {
++  await Promise.all([ladeWasser(light), lib.Portalbogen ? null : loadKit('assets/stage2.glb'), loadKit('assets/erzlicht.glb'), loadErzLive(), loadFauna(3), ...Object.entries(FILES).map(([k, f]) => loadCreature(k, `assets/creatures/${f}.glb`))]);
+ }
+ 
+ export function build(scene, Q, seed) {
+diff --git a/v2/js/level4.js b/v2/js/level4.js
+index 0f8249c..c6cf0fe 100644
+--- a/v2/js/level4.js
++++ b/v2/js/level4.js
+@@ -6,6 +6,7 @@
+ // Unterwegs: Treibsand, Pfeilfallen im Gang der großen Pyramide, Speerfallen in der Gruft, Hinterhalte aus dem Sand,
+ // Schakalrudel; die Oase und das Lagerfeuer der Karawane heilen. Gegner, Boss und Angriffseffekte stammen aus dem
+ // Wüsten-Paket „Sonnengrab“ (sonnengrab.js): zehn Kreaturen mit eigenen Clips und 20 Effekte im RuneFX-Format.
++import { ladeWasser, ladeWasserleben } from './wasser.js';
+ import * as THREE from 'three';
+ import { registerEnemies, registerProj } from './sim.js';
+ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+@@ -363,7 +364,7 @@ export async function load({ loadCreature, loadKit, light }) {
+   // Sonnengrab: 100 Bausteine, zehn Kreaturen und 20 Angriffseffekte (die Glutkrone liefert noch Fackeln und Becken für die Stimmungen)
+   // dazu die Zusatzmodelle aus „Sonnenfeuer“ (v2/assets/sonnenfeuer/SZ_*.glb): alle als Bausteine (ihre Bewegung läuft im Shader),
+   // das Sonnentor zusätzlich mit seinem Clip „Open“
+-  await Promise.all([loadDesert({ loadCreature, loadKit: lib.SG_Pyramide ? async () => {} : loadKit, light }, preloadRunes), lib.GK_Becken ? null : loadKit('assets/glutkrone.glb'),
++  await Promise.all([ladeWasser(light), ladeWasserleben(loadKit, light), loadDesert({ loadCreature, loadKit: lib.SG_Pyramide ? async () => {} : loadKit, light }, preloadRunes), lib.GK_Becken ? null : loadKit('assets/glutkrone.glb'),
+     ...SZ.map(n => lib['SZ_' + n] ? null : loadKit(`assets/sonnenfeuer/SZ_${n}.glb`)), animated.SZ_Sonnentor ? null : loadAnimated('SZ_Sonnentor', 'assets/sonnenfeuer/SZ_Sonnentor.glb')]);
+ }
+ 
+diff --git a/v2/js/wasser.js b/v2/js/wasser.js
+new file mode 100644
+index 0000000..b8fc1a9
+--- /dev/null
++++ b/v2/js/wasser.js
+@@ -0,0 +1,391 @@
++// Wasser für alle Ebenen: Teiche, Oasen, Becken, Pfützen, offene Stellen im Eis.
++//  • Wellen: eine in sich geschlossene Bewegung aus 32 berechneten Bildern (wasser/wellen.jpg: Neigung und Lichtnetz), in zwei Größen übereinander
++//  • Tiefe je Ecke aus dem Gelände: durchsichtig am Ufer, satt in der Mitte; der Grund (Kiesel, Sand) bricht sich in den Wellen, darauf tanzen Lichtnetze
++//  • Spiegelung: die echte Umgebung, einmal rundum aufgenommen (eine Seite je Bild) und auf den Ort bezogen; dazu Sonne, Mond, Laternen und Irrlichter
++//  • Zugefrorene Seen (Eis): Risse und Luftblasen in mehreren Tiefen, darunter Lichtnetze und Fischschatten, darüber Reif und wehender Schnee
++//  • Uferschaum schwappt, Ringe von Regen, springenden Fischen und watenden Spielern laufen auseinander
++// Ein Zeichenaufruf je Wasser-Objekt, beliebig viele Flächen darin.
++import * as THREE from 'three';
++import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
++import { lib } from './assets.js';
++import { ladeHD } from './hd.js';
++
++const ORT = 'assets/wasser/', BILDER = 32, DAUER = 6.4, RINGE = 8, LICHTER = 8;
++let TEX = null, laedt = null;
++const laden = (url) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
++
++// Einmal je Sitzung; leicht = Quest (halbe Auflösung). Fehlen die Bilder, bleibt hatWasser() false und die Welten zeichnen ihr altes Wasser.
++export function ladeWasser(leicht = false) {
++  return laedt ??= (async () => {
++    const bild = (n) => new THREE.TextureLoader().loadAsync(ORT + n).catch(() => null), [w, g, e] = await Promise.all([laden(ORT + 'wellen.jpg'), bild('grund.jpg'), bild('eis.jpg')]); if (!w || !g) { laedt = null; return false; }
++    const N = leicht ? 128 : 256, c = document.createElement('canvas'); c.width = N * 8; c.height = N * 4; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(w, 0, 0, c.width, c.height);
++    const D = new Uint8Array(N * N * 4 * BILDER); for (let i = 0; i < BILDER; i++) D.set(x.getImageData(i % 8 * N, (i >> 3) * N, N, N).data, i * N * N * 4);
++    const wellen = new THREE.DataArrayTexture(D, N, N, BILDER); wellen.wrapS = wellen.wrapT = THREE.RepeatWrapping; wellen.minFilter = THREE.LinearMipmapLinearFilter; wellen.magFilter = THREE.LinearFilter; wellen.generateMipmaps = true; wellen.anisotropy = leicht ? 2 : 8; wellen.needsUpdate = true;
++    g.wrapS = g.wrapT = THREE.RepeatWrapping; g.colorSpace = THREE.SRGBColorSpace; g.anisotropy = leicht ? 2 : 8; wellen.userData = { shared: true }; g.userData.shared = true; if (e) { e.wrapS = e.wrapT = THREE.RepeatWrapping; e.anisotropy = leicht ? 2 : 8; e.userData.shared = true; } TEX = { wellen, grund: g, eis: e, leicht }; return true;
++  })();
++}
++export const hatWasser = () => !!TEX, hatEis = () => !!TEX?.eis;
++// Himmelslicht und Sonne einer fertigen Welt
++export const lichtAus = (g) => ({ hemi: g.children.find(o => o.isHemisphereLight), sonne: g.children.find(o => o.isDirectionalLight) });
++
++// Hebung der Oberfläche (PC); Seerosen und Enten nehmen dieselbe Formel
++const HEBUNG = `float hebung(vec2 p, float t){ return 0.011 * sin(p.x * 1.7 + p.y * 0.9 + t * 1.55) + 0.008 * sin(p.x * -1.1 + p.y * 2.1 + t * 1.9) + 0.005 * sin(p.x * 3.3 + p.y * 2.6 - t * 2.6); }\n`;
++const VERT = HEBUNG + `attribute float tiefe; attribute float rand; attribute float nr; uniform float offen[8]; varying float vT; varying float vR; varying vec3 vW; uniform float t;
++  #include <fog_pars_vertex>
++  void main(){ vT = tiefe; vR = rand * offen[int(nr)]; vec4 w = modelMatrix * vec4(position, 1.0);
++    #if defined(HOCH) && !defined(EIS)
++    float k = smoothstep(0.02, 0.5, tiefe); w.y += k * hebung(w.xz, t);
++    #endif
++    vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
++    #include <fog_vertex>
++  }`;
++const FRAG = `precision highp sampler2DArray;
++  uniform sampler2DArray wellen; uniform sampler2D grund; uniform samplerCube spiegel; uniform float spiegelAn, spiegelR, t, regen, blitz, hub, klar, sonnenGlanz, saum, lichtGlanz; uniform vec3 spiegelM, tief, flach, grundTon, oben, seite, sonne, sonnenFarbe, umgebung, schaumTon;
++  uniform vec4 ringe[${RINGE}]; uniform vec4 lichtPos[${LICHTER}]; uniform vec3 lichtFarbe[${LICHTER}];
++  varying float vT; varying float vR; varying vec3 vW;
++  #include <fog_pars_fragment>
++  vec3 welle(vec2 p, float ab){ float f = fract(t / ${DAUER.toFixed(1)} + ab) * ${BILDER.toFixed(1)}, i = floor(f); return mix(texture(wellen, vec3(p, i)).xyz, texture(wellen, vec3(p, mod(i + 1.0, ${BILDER.toFixed(1)}))).xyz, f - i); }
++  float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
++  vec2 tropfen(vec2 p, float ab){ vec2 g = p * 1.9 + ab * 7.3, id = floor(g), f = fract(g) - 0.5; float n = t * 0.9 + h21(id + ab) * 7.0, r = floor(n), ph = n - r; vec2 o = (vec2(h21(id + r * 1.7 + ab), h21(id.yx + r * 2.3 + ab)) - 0.5) * 0.55, d = f - o; float l = length(d), x = l - ph * 0.42; return d / max(l, 0.02) * sin(x * 52.0) * exp(-x * x * 260.0) * (1.0 - ph) * (1.0 - ph); }
++  void main(){
++    vec3 V = cameraPosition - vW; float dist = length(V); V /= dist; vec2 p = vW.xz;
++    // Wellen in zwei Größen und Richtungen, in der Ferne ruhiger
++    vec3 a = welle(p * 0.29, 0.0), b = welle(vec2(p.x * 0.80 - p.y * 0.60, p.x * 0.60 + p.y * 0.80) * 0.107 + 0.37, 0.41);
++    vec2 s = (a.xy - 0.5) * 0.50 + vec2(b.x * 0.80 + b.y * 0.60 - 0.70, -b.x * 0.60 + b.y * 0.80 - 0.10) * 0.42;
++    vec2 sg = s * 0.42 * hub * smoothstep(-0.02, saum * 3.5, vT);
++    #ifdef HOCH
++    float fein = exp(-dist * 0.07); vec3 c0 = welle(vec2(p.x * 0.45 + p.y * 0.89, -p.x * 0.89 + p.y * 0.45) * 0.93 + 0.13, 0.23); s += (c0.xy - 0.5) * 0.42 * fein;
++    #endif
++    s *= hub * smoothstep(-0.02, saum * 3.5, vT) / (1.0 + dist * 0.018);
++    for (int i = 0; i < ${RINGE}; i++) { float w = ringe[i].w; if (w <= 0.0) continue; vec2 d = p - ringe[i].xy; float l = length(d), alt = t - ringe[i].z, x = l - alt * 0.62; s += d / max(l, 0.05) * sin(x * 21.0) * exp(-x * x * 16.0 - alt * 0.75) * w / (0.6 + l * 0.7); }
++    if (regen > 0.0) s += (tropfen(p, 0.0) + tropfen(p * 1.37 + 4.1, 3.0)) * 0.42 * regen * exp(-dist * 0.05);
++    vec3 N = normalize(vec3(-s.x, 1.0, -s.y));
++    // Blick unter Wasser: gebrochener Strahl bis zum Grund
++    float T = max(vT, 0.0); vec3 U = refract(-V, normalize(vec3(-sg.x, 1.0, -sg.y)), 0.752); float weg = T / max(-U.y, 0.42); vec2 pg = p + U.xz * weg;
++    vec3 boden = texture2D(grund, pg * 0.42).rgb * grundTon;
++    float netz = welle(pg * 0.26 + sonne.xz * T * 0.2, 0.0).z;
++    #ifdef HOCH
++    netz = netz * 0.75 + 0.55 * welle(pg.yx * 0.17 + 0.21, 0.63).z;
++    #endif
++    float hell = max(sonne.y, 0.0); vec3 licht = umgebung + sonnenFarbe * hell * (0.26 + (2.6 * netz * netz + 1.5 * netz) * smoothstep(0.0, 0.30, T) * exp(-T * 0.12)) + blitz;
++    vec3 durch = exp(-weg * (vec3(1.05) - flach / max(max(flach.r, max(flach.g, flach.b)), 0.05)) * 0.80 / klar - weg * 0.16 / klar);
++    vec3 streu = mix(flach, tief, 1.0 - exp(-T * 1.6)) * (umgebung + sonnenFarbe * (0.35 + 0.45 * hell) + blitz);
++    streu *= 1.0 + 0.55 * dot(s, sonne.xz);   // Licht fällt durch die Wellenkämme
++    vec3 wasser = boden * licht * durch + streu * (1.0 - dot(durch, vec3(0.333)));
++    // Spiegelung
++    float kos = max(dot(N, V), 0.0), F = 0.025 + 0.90 * pow(1.0 - kos, 4.2); vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.02; R = normalize(R);
++    vec3 q = vW - spiegelM; float bb = dot(q, R), cc = dot(q, q) - spiegelR * spiegelR; vec3 rr = q + R * (sqrt(max(bb * bb - cc, 0.0)) - bb);
++    vec3 bild = mix(mix(seite, oben, pow(clamp(R.y, 0.0, 1.0), 0.55)), texture(spiegel, rr, 0.5 + min(dist * 0.07, 2.2)).rgb, spiegelAn) + blitz * 0.5;
++    float so = max(dot(R, sonne), 0.0); vec3 glanz = sonnenFarbe * sonnenGlanz * (pow(so, 1800.0) * 9.0 + pow(so, 220.0) * 0.16 + pow(so, 14.0) * 0.05);
++    for (int i = 0; i < ${LICHTER}; i++) { float k = lichtPos[i].w; if (k <= 0.0) continue; vec3 l = lichtPos[i].xyz - vW; float d2 = dot(l, l), c = max(dot(R, l) / sqrt(d2), 0.0), nah = k / (1.0 + d2 * 0.012); glanz += lichtFarbe[i] * nah * lichtGlanz * (pow(c, 700.0) * 7.0 + pow(c, 50.0) * 0.45); wasser += lichtFarbe[i] * nah * 0.10 / (1.0 + d2 * 0.35) * (0.4 + netz * min(hub, 1.0)); }
++    vec3 col = mix(wasser, bild, F) + glanz * (0.09 + 1.5 * F);
++    // Uferschaum: schmale Kante, die schwappt, und ein Streifen, der hinausläuft
++    float muster = 0.5, schaum = 0.0;
++    if (T < 0.36 && schaumTon.r > 0.0) {   // nur am Ufer rechnen
++      float sp = 0.5 + 0.5 * sin(t * 0.75 + b.x * 9.0 + p.x * 0.6), e = T - 0.018 - 0.030 * sp, l2 = fract(t * 0.085 + b.y * 1.6), st = smoothstep(0.035, 0.0, abs(T - 0.05 - l2 * 0.24)) * (1.0 - l2) * l2 * 3.0; muster = a.z * 0.75 + welle(p * 0.83, 0.2).z * 0.6;
++      schaum = clamp(smoothstep(0.055, 0.0, e) * smoothstep(-0.03, 0.0, vT) * (0.45 + 1.2 * muster) + st * smoothstep(0.25, 0.8, muster), 0.0, 1.0) * schaumTon.r;
++      col = mix(col, vec3(0.92, 0.97, 1.0) * (umgebung * 1.25 + sonnenFarbe * (0.25 + 0.5 * hell) + blitz), schaum * 0.8);
++    }
++    float nass = smoothstep(-0.75 * saum, -0.004, vT) * smoothstep(0.03, -0.004, vT) * (0.75 + 0.25 * muster);
++    float al = max(max(smoothstep(0.0, saum, T), F * smoothstep(0.0, saum * 0.3, T)), schaum) * vR; if (vT < 0.004) { col = mix(vec3(0.030, 0.026, 0.016) * umgebung, col, al); al = max(al, nass * 0.52 * vR); }
++    gl_FragColor = vec4(col, al);
++    #include <tonemapping_fragment>
++    #include <colorspace_fragment>
++    #include <fog_fragment>
++  }`;
++// Eisdecke: loecher = Dünneisstellen (x, z, r, Zustand: -1 keine, 0 dünn, 1 offen), mitte = x, z, r des Sees
++const FRAG_EIS = `precision highp sampler2DArray;
++  uniform sampler2DArray wellen; uniform sampler2D eis; uniform samplerCube spiegel; uniform float spiegelAn, spiegelR, t, blitz, sonnenGlanz, schnee, lichtGlanz; uniform vec3 spiegelM, tief, flach, oben, seite, sonne, sonnenFarbe, umgebung, mitte;
++  uniform vec4 loecher[6]; uniform vec4 lichtPos[${LICHTER}]; uniform vec3 lichtFarbe[${LICHTER}];
++  varying float vT; varying float vR; varying vec3 vW;
++  #include <fog_pars_fragment>
++  vec3 welle(vec2 p, float ab){ float f = fract(t / ${DAUER.toFixed(1)} * 0.5 + ab) * ${BILDER.toFixed(1)}, i = floor(f); return mix(texture(wellen, vec3(p, i)).xyz, texture(wellen, vec3(p, mod(i + 1.0, ${BILDER.toFixed(1)}))).xyz, f - i); }
++  // Schatten eines Fisches, der unter dem Eis seine Runde zieht
++  float fisch(vec2 p, float n){ float w = t * (0.16 + 0.05 * n) + n * 2.1, rr = mitte.z * (0.30 + 0.17 * n) * (1.0 + 0.16 * sin(w * 1.7 + n)); vec2 o = mitte.xy + rr * vec2(cos(w), sin(w * (n > 0.5 ? 1.0 : 1.35))), v = normalize(vec2(-sin(w), cos(w * (n > 0.5 ? 1.0 : 1.35)))), d = p - o; float u = dot(d, v), q = dot(d, vec2(-v.y, v.x)) + 0.07 * sin(u * 5.0 - t * 5.0) * (0.5 - u); float g = 0.62 - 0.1 * n; u /= g; q /= g;
++    float leib = length(vec2(u * 0.85, q * (3.3 + 1.6 * smoothstep(0.1, -0.7, u)))) - 0.62, flosse = max(abs(q) - 0.36 * clamp(-(u + 0.55) * 1.9, 0.0, 1.0), abs(u + 0.82) - 0.24); return smoothstep(0.14, -0.08, min(leib, flosse)); }
++  void main(){
++    vec3 V = cameraPosition - vW; float dist = length(V); V /= dist; vec2 p = vW.xz; float d = length(p - mitte.xy) / mitte.z;
++    vec3 U = refract(-V, vec3(0.0, 1.0, 0.0), 0.763); vec2 k = U.xz / max(-U.y, 0.3); const float M = 0.155;   // je Meter Tiefe wandert das Bild um k
++    vec3 e = texture2D(eis, p * M).rgb, e2 = texture2D(eis, vec2(p.y, -p.x) * 0.043 + 0.31).rgb; float nah = exp(-dist * 0.055);
++    // Risse stehen als Wände im Eis: dieselbe Zeichnung in mehreren Tiefen, nach unten schwächer
++    float risse = e.r, wand = 0.0;
++    #ifdef HOCH
++    for (int i = 1; i <= 7; i++) { float h = float(i) * 0.045; wand += texture2D(eis, (p + k * h) * M, 0.6 + float(i) * 0.32).r * (1.0 - float(i) * 0.11); } wand *= 0.42;
++    float blasen = texture2D(eis, (p + k * 0.10) * M * 1.15 + 0.2).g * 0.85 + texture2D(eis, (p.yx + k.yx * 0.24) * M * 0.9 + 0.55).g * 0.6 + texture2D(eis, (p + k * 0.42) * M * 0.7 + 0.8).g * 0.38;
++    #else
++    for (int i = 1; i <= 3; i++) wand += texture2D(eis, (p + k * float(i) * 0.09) * M, 0.8 + float(i) * 0.6).r * (1.0 - float(i) * 0.24); wand *= 0.66;
++    float blasen = texture2D(eis, (p + k * 0.14) * M * 1.15 + 0.2).g * 0.9;
++    #endif
++    blasen = max(blasen - 0.07, 0.0) * 1.08;
++    // dünne und offene Stellen
++    float duenn = 0.0, offen = 0.0, rand = 0.0;
++    for (int i = 0; i < 6; i++) { vec4 l = loecher[i]; if (l.w < -0.5) continue; vec2 q = p - l.xy; float w = atan(q.y, q.x) * 3.0 + float(i), r = length(q) / l.z; if (r > 1.7) continue; r += 0.05 * sin(w) + 0.04 * sin(w * 2.3); if (l.w > 0.5) { offen = max(offen, smoothstep(1.03, 0.99, r)); rand = max(rand, smoothstep(1.32, 1.0, r)); } else duenn = max(duenn, smoothstep(1.15, 0.55, r)); }
++    // Tiefe: klares, dunkles Eis in der Mitte, milchig am Ufer; darunter bewegtes Wasser mit Lichtnetz und Fischen
++    vec2 pg = p + k * 0.9; float netz = welle(pg * 0.12 + e2.b * 0.05, 0.0).z, milch = clamp(smoothstep(0.35, 1.02, d + (e2.b - 0.4) * 0.7) * 0.75 + 0.10 + (e.b - 0.4) * 0.35, 0.0, 1.0); float hell = max(sonne.y, 0.0);
++    vec3 licht = umgebung + sonnenFarbe * (0.30 + 0.60 * hell) + blitz, col = mix(tief * (0.75 + 1.5 * netz), flach, milch * 0.62) * licht;
++    float f = max(fisch(pg, 0.0), max(fisch(pg, 1.0), fisch(pg, 2.0))); col *= 1.0 - 0.72 * f * (1.0 - milch * 0.8);
++    col = mix(col, tief * licht * 0.55, duenn * 0.55); wand *= 1.0 + duenn * 0.8;
++    vec3 weiss = vec3(0.80, 0.93, 1.0) * licht; col += flach * licht * (wand * 0.85 + blasen * 0.10) * (0.35 + 0.65 * nah); col = mix(col, weiss * 0.92, clamp(blasen * 0.62 + wand * 0.22, 0.0, 0.85) * (0.25 + 0.75 * nah)); col = mix(col, weiss, clamp(risse * 0.95 + texture2D(eis, p * 0.052 + 0.17).r * 0.8, 0.0, 1.0) * 0.85);
++    for (int i = 0; i < ${LICHTER}; i++) { float w = lichtPos[i].w; if (w <= 0.0) continue; vec3 l = lichtPos[i].xyz - vW; float d2 = dot(l, l); col += (flach + 0.1) * lichtFarbe[i] * w * 0.5 / (1.0 + d2 * 0.25) * (0.5 + wand + blasen); }
++    // Reif, Schneewehen und Schnee, der über das Eis zieht
++    float wehe = e2.b * 0.62 + e.b * 0.38 + smoothstep(0.60, 1.04, d) * 0.42 + rand * 0.10, reif = smoothstep(0.62 - 0.10 * schnee, 0.80 - 0.10 * schnee, wehe) * (1.0 - duenn * 0.9), hauch = smoothstep(0.34, 0.62, wehe) * 0.16;
++    vec2 wi = vec2(0.94, 0.34); float s1 = texture2D(eis, vec2(dot(p, wi) * 0.045 - t * 0.075, dot(p, vec2(-wi.y, wi.x)) * 0.21 + 0.06 * sin(t * 0.3 + p.x * 0.3))).b, s2 = texture2D(eis, vec2(dot(p, wi) * 0.09 - t * 0.17, dot(p, vec2(-wi.y, wi.x)) * 0.43 + 0.4)).b; float zug = smoothstep(0.42, 0.78, s1 * 0.62 + s2 * 0.45) * (0.13 + 0.60 * schnee);
++    float decke = clamp(max(reif, hauch) + zug * (1.0 - reif * 0.6), 0.0, 1.0); vec3 schneeTon = vec3(0.90, 0.95, 1.0) * (umgebung * 1.12 + sonnenFarbe * (0.18 + 0.72 * hell) + blitz) * (0.90 + 0.20 * e.b);
++    // Glätte: Eis spiegelt, Reif streut
++    vec2 sn = (texture(wellen, vec3(p * 0.37, 3.0)).xy - 0.5) * 0.10 + (texture(wellen, vec3(p.yx * 1.7, 9.0)).xy - 0.5) * 0.07 * nah + (e.b - 0.5) * 0.02; vec3 N = normalize(vec3(-sn.x - risse * 0.10, 1.0, -sn.y));
++    float F = (0.03 + 0.72 * pow(1.0 - max(dot(N, V), 0.0), 4.0)) * (1.0 - decke * 0.9); vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.02; R = normalize(R);
++    vec3 q = vW - spiegelM; float bb = dot(q, R), cc = dot(q, q) - spiegelR * spiegelR; vec3 rr = q + R * (sqrt(max(bb * bb - cc, 0.0)) - bb);
++    vec3 bild = mix(mix(seite, oben, pow(clamp(R.y, 0.0, 1.0), 0.55)), texture(spiegel, rr, 1.0 + e.b * 2.0 + min(dist * 0.05, 1.5)).rgb, spiegelAn) + blitz * 0.5; bild = mix(vec3(dot(bild, vec3(0.25, 0.6, 0.15))) * vec3(0.92, 1.04, 1.08), bild, 0.42);   // Eis nimmt dem Himmel die Farbe
++    float so = max(dot(R, sonne), 0.0); vec3 glanz = sonnenFarbe * sonnenGlanz * (pow(so, 700.0) * 5.0 + pow(so, 60.0) * 0.22); for (int i = 0; i < ${LICHTER}; i++) { float w = lichtPos[i].w; if (w <= 0.0) continue; vec3 l = lichtPos[i].xyz - vW; float d2 = dot(l, l), c = max(dot(R, l) / sqrt(d2), 0.0); glanz += lichtFarbe[i] * w / (1.0 + d2 * 0.012) * lichtGlanz * (pow(c, 500.0) * 5.0 + pow(c, 40.0) * 0.4); }
++    col = mix(col, bild, F) + glanz * (0.10 + 1.4 * F) * (1.0 - decke * 0.85); col = mix(col, schneeTon, decke * 0.94);
++    #ifdef HOCH
++    { vec2 z = floor(p * 46.0); float h = fract(sin(dot(z, vec2(12.9898, 78.233))) * 43758.5453), fk = step(0.988, h) * pow(0.5 + 0.5 * sin(dot(V, vec3(37.0, 11.0, 29.0)) + h * 900.0), 10.0) * exp(-dist * 0.13); col += (sonnenFarbe * hell + umgebung * 0.5) * fk * 1.6 * smoothstep(0.35, 0.2, length(fract(p * 46.0) - 0.5)); }   // Reif funkelt beim Gehen
++    #endif
++    col = mix(col, weiss * 1.05, rand * (1.0 - offen) * smoothstep(0.55, 1.0, rand) * 0.8);
++    gl_FragColor = vec4(col, smoothstep(0.0, 0.035, vT) * vR * (1.0 - offen));
++    #include <tonemapping_fragment>
++    #include <colorspace_fragment>
++    #include <fog_fragment>
++  }`;
++// Himmelskuppeln schreiben Bildschirmfarben; für die Spiegelaufnahme zurück ins Lineare (Umkehrung der Tonwertkurve)
++const RUECK = `vec3 zurueck(vec3 c){ vec3 y = clamp(mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)), 0.0, 0.96); y = clamp(mat3(0.64304, 0.05927, 0.00596, 0.31119, 0.93144, 0.06393, 0.04578, 0.00929, 0.93012) * y, 0.0, 0.97); vec3 A = 1.0 - 0.983729 * y, B = 0.0245786 - 0.432951 * y, C = 0.000090537 + 0.238081 * y; return max(mat3(1.76474, -0.14703, -0.03634, -0.67578, 1.16025, -0.16244, -0.08896, -0.01322, 1.19877) * ((sqrt(B * B + 4.0 * A * C) - B) / (2.0 * A)), 0.0) * 0.571; }\n`;
++
++const lin = (a) => new THREE.Vector3(...a.map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)), leer = () => new THREE.Vector4(0, 0, 0, 0);
++const farbe = (hex) => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r, c.g, c.b); };
++const V0 = new THREE.Vector3();
++
++// flaechen: [{ x, z, r, y, tiefe? (x, z) => m, frei? }] – y = Wasserspiegel. Ohne tiefe wird das Gelände H gefragt; das Wasser reicht genau bis ans Ufer
++//   (gesucht vom Rand r nach außen, höchstens frei Meter weiter; ist dort kein Ufer, blendet der Rand aus).
++// farben: { tief, flach } in Bildschirmfarben 0..1, grund (Ton des Bodens), klar (Sichttiefe, 1 = Teich) · licht: { hemi, sonne } three-Lichter der Welt
++export class Wasser {
++  constructor(parent, { flaechen, H, farben = {}, licht = {}, regen = 0, hub = 1, lichter = [], himmel = null, spiegel = true, schaum = 1, sonnenGlanz = 1, spiegelR = 30, nah = 48, saum = 0.1, fein = 1, folgt = 0, lichtGlanz = 1, eis = null }) {
++    const L = TEX.leicht, S = Math.round((L ? 48 : 96) * fein), P = [], T = [], R = [], I = [], NR = [];
++    flaechen.forEach((f, nr) => {
++      const tf = f.tiefe || ((x, z) => f.y - H(x, z)), mitte = P.length / 3, stufen = (fein < 0.5 ? [0.45, 0.8, 1] : L ? [0.3, 0.6, 0.8, 0.9, 0.97, 1] : [0.12, 0.25, 0.38, 0.5, 0.61, 0.71, 0.79, 0.86, 0.91, 0.95, 0.98, 1]); P.push(f.x, f.y, f.z); T.push(tf(f.x, f.z)); R.push(1);
++      for (let s = 0; s < S; s++) {
++        const a = s / S * 6.28318, ca = Math.cos(a), sa = Math.sin(a), max = f.r + (f.frei ?? 4.2); let d = f.r * (f.tiefe ? 0.3 : 0.55), ufer = false; for (; d < max; d += Math.min(0.08, f.r * 0.05)) if (tf(f.x + ca * d, f.z + sa * d) < -0.75 * saum) { ufer = true; break; } d = Math.min(d, max) + (ufer ? saum * 0.5 : 0);
++        for (let k = 0; k < stufen.length; k++) { const q = d * stufen[k], x = f.x + ca * q, z = f.z + sa * q; P.push(x, f.y, z); T.push(tf(x, z)); R.push(ufer ? 1 : Math.min(1, Math.max(0, (d - q) / Math.min(0.9, f.r * 0.3)))); }
++      }
++      const n = stufen.length; for (let s = 0; s < S; s++) { const u = mitte + 1 + s * n, v = mitte + 1 + (s + 1) % S * n; I.push(mitte, v, u); for (let k = 0; k < n - 1; k++) I.push(u + k, v + k, u + k + 1, v + k, v + k + 1, u + k + 1); }
++      while (NR.length < P.length / 3) NR.push(f.teil ?? 0);   // teil: 0–7, einzeln auf- und zuzudecken (oeffnen)
++    });
++    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('tiefe', new THREE.Float32BufferAttribute(T, 1)); geo.setAttribute('rand', new THREE.Float32BufferAttribute(R, 1)); geo.setAttribute('nr', new THREE.Float32BufferAttribute(NR, 1)); geo.setIndex(I); geo.computeBoundingSphere(); geo.boundingSphere.radius += 0.1;
++    const f0 = this.haupt = flaechen[0], m = new THREE.Vector3(f0.x, f0.y + 1.1, f0.z), U = this.u = { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), wellen: { value: TEX.wellen }, grund: { value: TEX.grund }, spiegel: { value: null }, spiegelAn: { value: 0 }, spiegelR: { value: spiegelR }, spiegelM: { value: m }, t: { value: 0 }, regen: { value: regen }, blitz: { value: 0 }, hub: { value: hub }, sonnenGlanz: { value: sonnenGlanz }, saum: { value: saum }, lichtGlanz: { value: lichtGlanz }, offen: { value: new Array(8).fill(1) }, klar: { value: farben.klar ?? 1 },
++      tief: { value: lin(farben.tief || [0.05, 0.24, 0.32]) }, flach: { value: lin(farben.flach || [0.35, 0.68, 0.66]) }, grundTon: { value: new THREE.Vector3(...(farben.grund || [1, 1, 1])) }, oben: { value: farbe(himmel?.[1] ?? 0x3378db) }, seite: { value: farbe(himmel?.[0] ?? 0xc7e3f7) }, schaumTon: { value: new THREE.Vector3(schaum, 0, 0) },
++      sonne: { value: new THREE.Vector3(0, 1, 0) }, sonnenFarbe: { value: new THREE.Vector3() }, umgebung: { value: new THREE.Vector3(0.3, 0.3, 0.3) }, ringe: { value: Array.from({ length: RINGE }, leer) }, lichtPos: { value: Array.from({ length: LICHTER }, leer) }, lichtFarbe: { value: Array.from({ length: LICHTER }, () => new THREE.Vector3()) } };
++    if (eis) { U.eis = { value: TEX.eis }; U.loecher = { value: eis.loecher }; U.schnee = { value: eis.schnee ?? 0.4 }; U.mitte = { value: new THREE.Vector3(f0.x, f0.z, f0.r) }; }   // eis: { loecher: [Vector4 × 6], schnee }
++    const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: eis ? FRAG_EIS : FRAG, transparent: true, depthWrite: false, fog: true, defines: { ...(L ? {} : { HOCH: 1 }), ...(eis ? { EIS: 1 } : {}) } }); this.eis = eis;
++    this.mesh = new THREE.Mesh(geo, mat); this.mesh.renderOrder = 1; this.mesh.name = 'Wasser'; parent.add(this.mesh); this.mesh.onBeforeRender = (r) => { this.renderer = r; }; geo.addEventListener('dispose', () => this.dispose());   // räumt mit der Ebene auf (disposeGroup)
++    this.flaechen = flaechen; this.licht = licht; this.n = 0; this.t = 0; this.zeit = 2; this.schritt = 0; this.px = this.pz = 0; this.nah = nah; this.seiten = spiegel ? 0 : 99; this.parent = parent;
++    this.folgt = L ? 0 : folgt; this.lichter = lichter.map(l => { const c = new THREE.Color(l.c ?? 0xffffff); return { x: l.x, y: l.y, z: l.z, k: l.k ?? 1, r: c.r, g: c.g, b: c.b, d: Math.hypot(l.x - f0.x, l.z - f0.z) }; }); this.wahl = 0; this.waehlen(f0.x, f0.z); this.beleuchten();
++  }
++  beleuchten() { const { hemi, sonne } = this.licht, U = this.u; if (hemi) { const c = hemi.color, g = hemi.groundColor, k = hemi.intensity / Math.PI; U.umgebung.value.set((c.r * 0.8 + g.r * 0.2) * k, (c.g * 0.8 + g.g * 0.2) * k, (c.b * 0.8 + g.b * 0.2) * k); } if (sonne) { const c = sonne.color, k = sonne.intensity / Math.PI; U.sonnenFarbe.value.set(c.r * k, c.g * k, c.b * k); U.sonne.value.copy(sonne.position).normalize(); } }
++  // die acht nächsten Lichter spiegeln sich
++  waehlen(x, z) { const l = this.lichter, U = this.u; if (l.length > LICHTER || !this.gewaehlt) { for (const q of l) q.d = (q.x - x) ** 2 + (q.z - z) ** 2; l.sort((a, b) => a.d - b.d); this.gewaehlt = true; for (let i = 0; i < LICHTER; i++) { const q = l[i]; if (q) { U.lichtPos.value[i].set(q.x, q.y, q.z, Math.min(1.5, q.k)); U.lichtFarbe.value[i].set(q.r, q.g, q.b); } else U.lichtPos.value[i].w = 0; } } }
++  oeffnen(teil, k) { this.u.offen.value[teil] = k; this.mesh.visible = this.u.offen.value.some(v => v > 0); }
++  // Kreise auf dem Wasser: Ort und Stärke (0.05 zart … 0.5 kräftig)
++  ring(x, z, k = 0.2) { this.u.ringe.value[this.n++ % RINGE].set(x, z, this.t, k); }
++  in(x, z, spiel = 0) { for (const f of this.flaechen) if (Math.hypot(x - f.x, z - f.z) < f.r + spiel) return f; return null; }
++  // Rundum-Aufnahme für die Spiegelung: eine Seite je Bild, ohne Wasser, Glühpunkte und Wesen
++  aufnehmen() {
++    const r = this.renderer, N = TEX.leicht ? 128 : 256; let sz = this.parent; while (sz.parent) sz = sz.parent; if (!r || !sz.isScene) return;
++    if (this.seiten === 0) this.ort = (this.orte ||= [new THREE.Vector3(), new THREE.Vector3()])[this.nrZiel = this.nrZiel ? 0 : 1].copy(this.neuOrt || this.u.spiegelM.value); const ziele = this.ziele ||= []; this.ziel = ziele[this.nrZiel];
++    if (!this.ziel) { this.ziel = ziele[this.nrZiel] = new THREE.WebGLCubeRenderTarget(N, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); }
++    if (!this.kamera) { this.kamera = new THREE.CubeCamera(0.25, 420, this.ziel); this.kamera.coordinateSystem = r.coordinateSystem; this.kamera.updateCoordinateSystem(); } this.kamera.position.copy(this.ort); this.kamera.updateMatrixWorld(true);
++    const weg = [], kuppel = []; sz.traverseVisible(o => { const m = o.material; if (!m || Array.isArray(m)) return; if (m.isShaderMaterial && m.side === THREE.BackSide) { if (!/colorspace_fragment/.test(m.fragmentShader)) kuppel.push([o, m]); } else if (o === this.mesh || o.isPoints || o.isSprite || o.isSkinnedMesh || m.isShaderMaterial || m.blending === THREE.AdditiveBlending) weg.push(o); });
++    for (const o of weg) o.visible = false; for (const k of kuppel) { const m = k[1], c = m.userData.spiegelbild ??= (() => { const c = m.clone(); c.fragmentShader = RUECK + m.fragmentShader.replace(/\}\s*$/, ' gl_FragColor.rgb = zurueck(gl_FragColor.rgb); }'); c.uniforms = m.uniforms; return c; })(); k[0].material = c; }
++    const alt = r.getRenderTarget(), xr = r.xr.enabled, sch = r.shadowMap.autoUpdate, an = this.seiten; r.xr.enabled = false; r.shadowMap.autoUpdate = false; this.ziel.texture.generateMipmaps = an === 5;
++    try { r.setRenderTarget(this.ziel, an); r.clear(); r.render(sz, this.kamera.children[an]); } finally { r.setRenderTarget(alt); r.xr.enabled = xr; r.shadowMap.autoUpdate = sch; for (const o of weg) o.visible = true; for (const [o, m] of kuppel) o.material = m; }
++    if (++this.seiten === 6) { this.u.spiegel.value = this.ziel.texture; this.u.spiegelM.value.copy(this.ort); for (const [, m] of kuppel) { m.userData.spiegelbild.dispose(); delete m.userData.spiegelbild; } }
++  }
++  update(dt, t, cam, fx) {
++    const U = this.u, f = this.haupt; this.t = U.t.value = t; const d = Math.hypot(cam.x - f.x, cam.z - f.z) - f.r;
++    if (this.folgt) { const o = this.u.spiegelM.value; if (this.seiten === 0 && !this.neuOrt) this.neuOrt = new THREE.Vector3(cam.x, f.y + 1.1, cam.z); if (this.seiten === 6 && Math.hypot(cam.x - o.x, cam.z - o.z) > this.folgt) { this.neuOrt.set(cam.x, f.y + 1.1, cam.z); this.seiten = 0; } }
++    if ((this.wahl -= dt) < 0) { this.wahl = 0.4; this.waehlen(cam.x, cam.z); }
++    if (this.seiten < 6 && d < this.nah && this.renderer) this.aufnehmen(); else if (this.seiten === 6 && U.spiegelAn.value < 1) U.spiegelAn.value = Math.min(1, U.spiegelAn.value + dt * 3);
++    this.beleuchten(); if (d > this.nah || this.eis) return;
++    // springende Fische und steigende Blasen
++    if (f.r > 3 && !U.regen.value && (this.zeit -= dt) < 0) { this.zeit = 2.5 + Math.random() * 5; const a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * f.r * 0.75, x = f.x + Math.cos(a) * q, z = f.z + Math.sin(a) * q, k = Math.random() < 0.3 ? 0.42 : 0.16; this.ring(x, z, k); if (fx && k > 0.3) fx.emit(V0.set(x, f.y + 0.05, z), 9, 0xdff6ff, { speed: 1.3, life: 0.5, gravity: 5, spread: 0.6 }); }
++    // wer durchs Wasser watet, zieht Ringe
++    const w = this.in(cam.x, cam.z, 1.2); if (w && cam.y - w.y < 2.4) { this.schritt += Math.hypot(cam.x - this.px, cam.z - this.pz); if (this.schritt > 0.5 && (w.tiefe ? w.tiefe(cam.x, cam.z) : 1) > 0) { this.schritt = 0; this.ring(cam.x, cam.z, 0.24); if (fx) fx.emit(V0.set(cam.x, w.y + 0.04, cam.z), 3, 0xdff6ff, { speed: 0.7, life: 0.4, gravity: 4, spread: 0.7 }); } } this.px = cam.x; this.pz = cam.z;
++  }
++  dispose() { for (const z of this.ziele || []) z?.dispose(); this.ziele = null; this.seiten = 99; }
++}
++
++// Höhe eines gerasterten Geländes (PlaneGeometry SIZE × SIZE mit n Feldern) genau so, wie es gezeichnet wird: Ufer und Wasserrand passen dann auf den Zentimeter
++export const rasterH = (H, SIZE, n) => { const s = SIZE / n, o = SIZE / 2, C = new Map(), h = (i, j) => { const k = i * 4096 + j; let v = C.get(k); if (v === undefined) C.set(k, v = H(i * s - o, j * s - o)); return v; };
++  return (x, z) => { const u = (x + o) / s, v = (z + o) / s, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, D = h(i + 1, j), B = h(i, j + 1); return a + b <= 1 ? h(i, j) + (D - h(i, j)) * a + (B - h(i, j)) * b : h(i + 1, j + 1) + (B - h(i + 1, j + 1)) * (1 - a) + (D - h(i + 1, j + 1)) * (1 - b); }; };
++
++// Moor- und Schlammlöcher: schmiegen sich ans Gelände, der Rand ist ausgefranst, Blasen wölben sich auf und platzen, Entengrütze treibt
++export function moor(parent, liste, H, licht) {
++  const P = [], Q = [], R = [], I = [], S = 28, K = [0.3, 0.55, 0.78, 1];
++  liste.forEach((b, nr) => { const m = P.length / 3; P.push(b.x, H(b.x, b.z) + 0.03, b.z); Q.push(0, 0); R.push(b.r, nr);
++    for (let s = 0; s < S; s++) for (const k of K) { const a = s / S * 6.28318, q = b.r * 1.12 * k, x = b.x + Math.cos(a) * q, z = b.z + Math.sin(a) * q; P.push(x, H(x, z) + 0.03 - 0.02 * k, z); Q.push(Math.cos(a) * k * 1.12, Math.sin(a) * k * 1.12); R.push(b.r, nr); }
++    for (let s = 0; s < S; s++) { const u = m + 1 + s * 4, v = m + 1 + (s + 1) % S * 4; I.push(m, v, u); for (let k = 0; k < 3; k++) I.push(u + k, v + k, u + k + 1, v + k, v + k + 1, u + k + 1); } });
++  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('ort', new THREE.Float32BufferAttribute(Q, 2)); geo.setAttribute('art', new THREE.Float32BufferAttribute(R, 2)); geo.setIndex(I); geo.computeBoundingSphere();
++  const U = { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), t: { value: 0 }, wellen: { value: TEX.wellen }, umgebung: { value: new THREE.Vector3(0.4, 0.4, 0.4) }, sonnenFarbe: { value: new THREE.Vector3() }, sonne: { value: new THREE.Vector3(0, 1, 0) }, himmel: { value: new THREE.Vector3(0.4, 0.5, 0.6) } };
++  const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
++    vertexShader: `attribute vec2 ort; attribute vec2 art; varying vec2 vO; varying vec2 vA; varying vec3 vW;
++      #include <fog_pars_vertex>
++      void main(){ vO = ort; vA = art; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
++      #include <fog_vertex>
++      }`,
++    fragmentShader: `precision highp sampler2DArray; uniform sampler2DArray wellen; uniform float t; uniform vec3 umgebung, sonnenFarbe, sonne, himmel; varying vec2 vO; varying vec2 vA; varying vec3 vW;
++      #include <fog_pars_fragment>
++      float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
++      float rausch(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + 1.0), f.x), f.y); }
++      void main(){ vec2 p = vW.xz; float d = length(vO) + (rausch(p * 2.3) - 0.5) * 0.22 + (rausch(p * 7.0) - 0.5) * 0.07, bild = floor(fract(t / 19.0) * 32.0), f = fract(fract(t / 19.0) * 32.0);
++        vec2 s = (mix(texture(wellen, vec3(p * 0.21, bild)).xy, texture(wellen, vec3(p * 0.21, mod(bild + 1.0, 32.0))).xy, f) - 0.5) * 0.35; float blase = 0.0, haut = 0.0;
++        for (int i = 0; i < 6; i++) { float fi = float(i), n = t * (0.22 + 0.05 * fi) + fi * 0.37, r = floor(n), ph = n - r; vec2 o = (vec2(h21(vec2(r, fi + vA.y * 7.0)), h21(vec2(fi + 3.0, r + vA.y * 5.0))) - 0.5) * 1.25 * vA.x, q = vO * vA.x - o; float l = length(q), g = (0.05 + 0.09 * h21(vec2(fi, r))) * smoothstep(0.0, 0.7, ph);
++          if (ph < 0.8) { float k = l / g; if (k < 1.0) { s -= q / g * 0.95 * k; blase = max(blase, 1.0 - k * k); haut = max(haut, smoothstep(0.75, 1.0, k)); } } else { float x = l - g - (ph - 0.8) * 1.1; s += q / max(l, 0.02) * exp(-x * x * 900.0) * (1.0 - ph) * 3.5; } }
++        vec3 N = normalize(vec3(-s.x, 1.0, -s.y)), V = normalize(cameraPosition - vW), R = reflect(-V, N); float F = 0.03 + 0.75 * pow(1.0 - max(dot(N, V), 0.0), 4.5);
++        float w1 = rausch(p * 1.7 + vec2(t * 0.05, -t * 0.03)), w2 = rausch(p * 4.1 - vec2(t * 0.04, t * 0.06)); vec3 c = mix(vec3(0.030, 0.021, 0.010), vec3(0.085, 0.066, 0.026), w1 * 0.7 + w2 * 0.4); c = mix(c, vec3(0.13, 0.11, 0.05), blase * 0.6 + haut * 0.3);
++        float dicht = smoothstep(0.42, 0.74, rausch(p * 1.9 + 9.0) * 0.7 + rausch(p * 5.3) * 0.38), gr = 0.0, ton = 0.0; for (int i = 0; i < 3; i++) { float fi = float(i), wi = 0.6 + fi * 1.1; vec2 gz = mat2(cos(wi), sin(wi), -sin(wi), cos(wi)) * p * (15.0 + fi * 7.0) + vec2(sin(t * 0.13 + fi), cos(t * 0.11 + fi)) * 0.8, gi = floor(gz), gf = fract(gz) - 0.5; float zu = h21(gi + fi * 7.0), ra = 0.12 + 0.16 * h21(gi + 4.0); vec2 o = (vec2(h21(gi + 2.0), h21(gi + 5.0)) - 0.5) * (1.0 - 2.0 * ra); float k = step(zu, dicht * 0.85) * smoothstep(ra, ra - 0.05, length(gf - o)); if (k > gr) { gr = k; ton = zu; } } gr *= 1.0 - blase;
++        vec3 L = umgebung + sonnenFarbe * max(dot(N, sonne), 0.0) * 0.8; c = c * L * 2.0; c = mix(c, vec3(0.10, 0.20, 0.035) * (0.6 + 0.9 * ton) * L * 1.6, gr);
++        c = mix(c, himmel * (umgebung + 0.35 * sonnenFarbe) * 1.3, F * (1.0 - gr * 0.8)) + sonnenFarbe * pow(max(dot(R, sonne), 0.0), 160.0) * 1.6 * (1.0 - gr);
++        gl_FragColor = vec4(c, smoothstep(1.02, 0.86, d) * 0.97);
++        #include <tonemapping_fragment>
++        #include <colorspace_fragment>
++        #include <fog_fragment>
++      }` });
++  const mesh = new THREE.Mesh(geo, mat); mesh.name = 'Moor'; parent.add(mesh); const w = { u: U, licht, beleuchten: Wasser.prototype.beleuchten };
++  return { mesh, update(t) { U.t.value = t; w.beleuchten(); } };
++}
++
++// ---- Leben im Wasser: Fische, Seerosen. ladeWasserleben(loadKit, leicht) holt das Kit (wasser.glb, Bausteine WA_…)
++export async function ladeWasserleben(loadKit, leicht) { return ladeHD(loadKit, 'wasser', 'WA', leicht); }
++export const hatWA = (name) => !!lib['WA_' + name];
++const EIGEN = (m) => { const n = m.clone(); n.userData = {}; return n; };
++
++// Teile eines Bausteins ohne eigene Bewegung, je Stoff ein Netz (spart Zeichenaufrufe)
++const RUHIG = new Map(); function ruhig(e) {
++  let l = RUHIG.get(e); if (l) return l; const je = new Map(); for (const p of e.parts) { const m = p.still || p.mat; if (!je.has(m)) je.set(m, []); je.get(m).push(p.geo); }
++  l = []; for (const [mat, g] of je) { const eins = g.length > 1 ? mergeGeometries(g.map(q => { const c = q.clone(); for (const k of Object.keys(c.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) c.deleteAttribute(k); return c; })) : g[0]; if (eins) { eins.userData.shared = true; l.push({ geo: eins, mat }); } else for (const q of g) l.push({ geo: q, mat }); }
++  RUHIG.set(e, l); return l;
++}
++// Zerbrochenes Eis: kantige Platten mit gebrochener Kante, oben verschneit, unten blau; vier Formen, einmal erzeugt
++let SCHOLLEN = null;
++export function schollen() {
++  return SCHOLLEN ||= [5, 6, 5, 7].map((n, j) => {
++    const L = TEX?.leicht, S = L ? 20 : 44, rr = (k) => { const x = Math.sin(k * 127.1 + j * 311.7) * 43758.5453; return x - Math.floor(x); }, E = [];
++    for (let i = 0; i < n; i++) { const a = (i + 0.7 * (rr(i) - 0.5)) / n * 6.283, q = 0.33 + 0.15 * rr(i + 20); E.push([Math.cos(a) * q * 1.25, Math.sin(a) * q]); }
++    const U = []; for (let k = 0; k < S; k++) { const t = k / S * n, i = Math.floor(t), f = t - i, A = E[i], B = E[(i + 1) % n], z = 1 + 0.05 * (rr(k + 50) - 0.5) - 0.05 * Math.sin(f * Math.PI) * rr(i + 9); U.push([(A[0] + (B[0] - A[0]) * f) * z, (A[1] + (B[1] - A[1]) * f) * z]); }
++    // Ringe von außen nach innen: Fuß unter Wasser, Bruchkante, verschneite Kuppe · [Größe, Höhe, Farbe]
++    const RI = [[1.20, 0.002, [0.10, 0.42, 0.52]], [1.05, 0.006, [0.30, 0.68, 0.76]], [1.0, 0.004, [0.34, 0.72, 0.82]], [0.99, 0.034, [0.56, 0.83, 0.92]], [0.955, 0.052, [0.86, 0.95, 1.0]], [0.90, 0.060, [0.93, 0.97, 1.0]], ...(L ? [[0.45, 0.068, [0.95, 0.98, 1.0]]] : [[0.72, 0.064, [0.90, 0.95, 0.99]], [0.5, 0.070, [0.95, 0.98, 1.0]], [0.26, 0.068, [0.93, 0.97, 1.0]]])], P = [], C = [], I = [];
++    const huegel = (x, z) => 0.012 * Math.sin(x * 11 + j * 2) * Math.cos(z * 9 - j) + 0.006 * Math.sin(x * 31 + z * 23 + j);
++    RI.forEach(([q, y, c], r) => { for (let k = 0; k < S; k++) { const x = U[k][0] * q, z = U[k][1] * q, w = r > 4 ? huegel(x, z) : r > 2 ? 0.010 * (rr(k + r * 60) - 0.5) : 0, h = 0.94 + 0.10 * rr(k * 3 + r * 17); P.push(x, y + w, z); C.push(c[0] * h, c[1] * h, Math.min(1, c[2] * h)); } });
++    P.push(0, 0.068 + huegel(0, 0), 0); C.push(0.95, 0.98, 1.0); const R = RI.length, M = R * S;
++    for (let r = 0; r < R - 1; r++) for (let k = 0; k < S; k++) { const a = r * S + k, b = r * S + (k + 1) % S; I.push(a, a + S, b, b, a + S, b + S); } for (let k = 0; k < S; k++) I.push((R - 1) * S + k, M, (R - 1) * S + (k + 1) % S);
++    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); g.userData.shared = true;
++    return { parts: [{ geo: g, mat: new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x0c2430, roughness: 0.55 }) }] };
++  });
++}
++// Seerosen und andere treibende Dinge: liste [{ n, x, z, rot, s }], wippen im Shader mit der Oberfläche und schaukeln leicht
++export function treibend(parent, see, liste, y) {
++  const je = new Map(), M = new THREE.Matrix4(); for (const o of liste) { if (typeof o.n === 'string' && !hatWA(o.n) && !lib[o.n]) continue; if (!je.has(o.n)) je.set(o.n, []); je.get(o.n).push(o); }
++  for (const [n, l] of je) for (const p of ruhig(n.parts ? n : lib['WA_' + n] || lib[n])) {
++    const m = EIGEN(p.mat); m.side = THREE.DoubleSide; m.onBeforeCompile = (sh) => { sh.uniforms.t = see.u.t; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float t;\n' + HEBUNG).replace('#include <begin_vertex>', `#include <begin_vertex>
++      vec3 oM = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float gr = length(instanceMatrix[0].xyz), ph = oM.x * 3.1 + oM.z * 1.7; transformed.y += (hebung(oM.xz, t) + transformed.x * gr * (0.012 * sin(t * 1.1 + ph)) + transformed.z * gr * (0.012 * cos(t * 0.93 + ph))) / gr;`); };
++    m.customProgramCacheKey = () => 'wasser-treibend'; const im = new THREE.InstancedMesh(p.geo, m, l.length); l.forEach((o, i) => im.setMatrixAt(i, M.compose(new THREE.Vector3(o.x, y + 0.012, o.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), o.rot || 0), new THREE.Vector3().setScalar(o.s || 1)))); im.computeBoundingSphere(); im.renderOrder = 2; parent.add(im);
++  }
++}
++
++// Fischschwarm: zieht Bögen, weicht dem Ufer und dem Spieler aus, kommt zum Schnappen an die Oberfläche. Der Leib schlängelt im Shader (attribut schwung);
++// gezeichnet nach dem Wasser, dabei mit Tiefe in dessen Farbe getaucht und von den Lichtnetzen überlaufen.
++export class Fische {
++  constructor(parent, see, arten, { x, z, r, y, H }) {
++    this.see = see; this.o = { x, z, r, y, H }; this.gruppen = [];
++    for (const { n, zahl, s = 1, tempo = 0.5, tiefe = 0.35, schwarm = false } of arten) {
++      if (!hatWA(n) || !zahl) continue; const b = lib['WA_' + n].box, L = b.max.z - b.min.z, tier = Array.from({ length: zahl }, (_, i) => { const a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * r * 0.7; return { x: x + Math.cos(a) * q, z: z + Math.sin(a) * q, y: y - tiefe * (0.7 + Math.random() * 0.7), w: Math.random() * 6.283, dw: 0, v: tempo, ph: Math.random() * 6.283, zeit: Math.random() * 4, hast: 0, s: s * (0.75 + Math.random() * 0.5), steig: 0 }; });
++      const schwung = new THREE.InstancedBufferAttribute(new Float32Array(zahl * 3), 3).setUsage(THREE.DynamicDrawUsage), netze = lib['WA_' + n].parts.map(p => {
++        const geo = p.geo.clone(); geo.setAttribute('schwung', schwung); const m = EIGEN(p.still || p.mat); m.transparent = true; m.depthWrite = true;
++        m.onBeforeCompile = (sh) => { for (const k of ['t', 'tief', 'flach', 'umgebung', 'sonnenFarbe', 'wellen', 'klar']) sh.uniforms['w_' + k] = see.u[k]; sh.uniforms.w_y = { value: y };
++          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 schwung; varying vec3 vWas;').replace('#include <begin_vertex>', `#include <begin_vertex>
++            float sT = clamp(0.5 - position.z / ${L.toFixed(4)}, 0.0, 1.0), sA = 0.16 + 0.10 * exp(-sT / 0.08) + pow(sT, 2.2); transformed.x += ${(L * 0.105).toFixed(5)} * sA * schwung.y * sin(5.4636 * sT - schwung.x) + schwung.z * sT * sT * ${L.toFixed(4)};`).replace('#include <project_vertex>', '#include <project_vertex>\n vWas = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;');
++          sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nprecision highp sampler2DArray; uniform sampler2DArray w_wellen; uniform float w_t, w_y, w_klar; uniform vec3 w_tief, w_flach, w_umgebung, w_sonnenFarbe; varying vec3 vWas;').replace('#include <opaque_fragment>', `float wT = max(w_y - vWas.y, 0.0); vec3 wV = normalize(cameraPosition - vWas); float wW = wT / max(sqrt(1.0 - (1.0 - wV.y * wV.y) * 0.5655), 0.42), wF = fract(w_t / ${DAUER.toFixed(1)}) * ${BILDER.toFixed(1)}; float wN = texture(w_wellen, vec3(vWas.xz * 0.31, floor(wF))).z;
++            outgoingLight *= 0.75 + 1.6 * wN * smoothstep(0.02, 0.3, wT); vec3 wD = exp(-wW * (vec3(1.05) - w_flach / max(max(w_flach.r, max(w_flach.g, w_flach.b)), 0.05)) * 0.55 / w_klar - wW * 0.30 / w_klar); outgoingLight = outgoingLight * wD + mix(w_flach, w_tief, 0.6) * (w_umgebung + w_sonnenFarbe * 0.6) * (1.0 - dot(wD, vec3(0.333)));
++            diffuseColor.a *= (1.0 - 0.95 * pow(1.0 - max(wV.y, 0.0), 4.2)) * smoothstep(2.4, 0.9, wW);\n#include <opaque_fragment>`); };
++        m.customProgramCacheKey = () => 'wasser-fisch' + n; const im = new THREE.InstancedMesh(geo, m, zahl); im.frustumCulled = false; im.renderOrder = 2; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); parent.add(im); return im; });
++      this.gruppen.push({ tier, netze, schwung, tempo, tiefe, schwarm, L, ziel: { x, z, zeit: 0 } });
++    }
++    this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.P = new THREE.Vector3(); this.S = new THREE.Vector3();
++  }
++  update(dt, t, cam) {
++    const { x: X, z: Z, r: RR, y: Y, H } = this.o, fern = Math.hypot(cam.x - X, cam.z - Z) > RR + 26; for (const g of this.gruppen) for (const m of g.netze) m.visible = !fern; if (fern) return;
++    const imWasser = cam.y - Y < 2.4;
++    for (const g of this.gruppen) {
++      if ((g.ziel.zeit -= dt) < 0) { const a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * RR * 0.62; g.ziel.x = X + Math.cos(a) * q; g.ziel.z = Z + Math.sin(a) * q; g.ziel.zeit = 5 + Math.random() * 6; }
++      g.tier.forEach((f, i) => {
++        if ((f.zeit -= dt) < 0) { f.zeit = 1.5 + Math.random() * 4; f.dreh = (Math.random() - 0.5) * 1.1; f.soll = g.tempo * (0.5 + Math.random() * 0.9); if (!g.schwarm && Math.random() < 0.13 && !this.see.u.regen.value) f.steig = 1; }
++        // Kurs: Zufallsbogen, zurück vom Ufer, im Schwarm zum gemeinsamen Ziel, weg vom Spieler
++        let wx = Math.sin(f.w), wz = Math.cos(f.w); const rx = f.x - X, rz = f.z - Z, rr = Math.hypot(rx, rz); let dx = Math.sin(f.w + (f.dreh || 0)), dz = Math.cos(f.w + (f.dreh || 0));
++        if (g.schwarm) { dx = dx * 0.6 + (g.ziel.x - f.x) * 0.5; dz = dz * 0.6 + (g.ziel.z - f.z) * 0.5; } const nahUfer = Y - H(f.x + wx * 0.7, f.z + wz * 0.7) < 0.42 || rr > RR * 0.86; if (nahUfer) { dx -= rx / rr * 2.6; dz -= rz / rr * 2.6; }
++        const px = f.x - cam.x, pz = f.z - cam.z, pd = Math.hypot(px, pz); if (imWasser && pd < 1.9) { dx += px / pd * 4; dz += pz / pd * 4; f.hast = 1; }
++        const w = Math.atan2(dx, dz), d = Math.atan2(Math.sin(w - f.w), Math.cos(w - f.w)), rate = 1.1 + f.hast * 5; const dreh = Math.max(-rate, Math.min(rate, d * 1.8)); f.dw += (dreh - f.dw) * Math.min(1, dt * 4); f.w += f.dw * dt; f.hast = Math.max(0, f.hast - dt * 0.8);
++        f.v += ((f.soll || g.tempo) * (1 + f.hast * 3.5) - f.v) * Math.min(1, dt * 2.5); f.x += Math.sin(f.w) * f.v * dt; f.z += Math.cos(f.w) * f.v * dt;
++        const boden = H(f.x, f.z) + 0.10 + g.L * 0.2; let ty = Math.max(boden, Y - g.tiefe * (0.8 + 0.35 * Math.sin(t * 0.23 + f.ph))); if (f.steig) { ty = Y - g.L * 0.10; if (f.y > Y - g.L * 0.22) { f.steig = 0; this.see.ring(f.x + Math.sin(f.w) * g.L * 0.5, f.z + Math.cos(f.w) * g.L * 0.5, 0.2); } } const alt = f.y; f.y += (Math.min(ty, Y - g.L * 0.10) - f.y) * Math.min(1, dt * 1.1);
++        f.ph2 = (f.ph2 || f.ph) + dt * (3.2 + f.v * 9 + f.hast * 8); g.schwung.setXYZ(i, f.ph2, 0.55 + Math.min(1, f.v * 0.9 + f.hast), -f.dw * 0.16);
++        this.E.set(-Math.max(-0.5, Math.min(0.5, (f.y - alt) / Math.max(dt, 0.004) * 0.9)), f.w, -f.dw * 0.12); this.M.compose(this.P.set(f.x, f.y, f.z), this.Q.setFromEuler(this.E), this.S.setScalar(f.s)); for (const m of g.netze) m.setMatrixAt(i, this.M);
++      });
++      g.schwung.needsUpdate = true; for (const m of g.netze) m.instanceMatrix.needsUpdate = true;
++    }
++  }
++}
++
++// Pfützen und Lachen: liste [{ x, z, r, y }] auf ebenem Boden, ausgefranster Rand, in Tropfsteinhöhlen fallen Tropfen hinein
++export function pfuetzen(parent, liste, { licht, lichter, farben, himmel, folgt = 9, regen = 0 }) {
++  if (!TEX || !liste.length) return null; const T = 0.05;
++  const see = new Wasser(parent, { flaechen: liste.map((p, i) => { const a = p.x * 3.7 + p.z * 1.9; return { x: p.x, z: p.z, r: p.r, y: p.y + 0.014, frei: p.r * 0.35, tiefe: (x, z) => { const dx = x - p.x, dz = z - p.z, w = Math.atan2(dz, dx), q = Math.hypot(dx, dz) / p.r; return T * (0.95 - q * q * (1 + 0.24 * Math.sin(w * 2 + a) + 0.17 * Math.sin(w * 3 + a * 2.3) + 0.09 * Math.sin(w * 6 + a * 1.7))); } }; }),
++    licht, lichter, farben, himmel, regen, hub: 0.3, lichtGlanz: 0.6, schaum: 0, saum: 0.016, fein: TEX.leicht ? 0.3 : 0.25, folgt, spiegelR: 5, nah: 1e6, spiegel: folgt > 0 && !TEX.leicht });
++  see.haupt = { ...see.haupt, r: 0 }; see.mesh.frustumCulled = false; const tropf = [];
++  return { see, update(dt, t, cam, fx) { see.update(dt, t, cam, fx); if (Math.random() < dt * 1.6) { const n = liste.filter(p => Math.abs(p.x - cam.x) < 9 && Math.abs(p.z - cam.z) < 9); if (n.length) { const p = n[Math.floor(Math.random() * n.length)], a = Math.random() * 6.283, q = Math.random() * p.r * 0.5; see.ring(p.x + Math.cos(a) * q, p.z + Math.sin(a) * q, 0.13); } } } };
++}
++
++// Tier aus mehreren Gliedern, n-mal: je Glied ein Netz. glied(i, name, x, y, z) dreht ein Glied um seinen Drehpunkt, setze(i, lage) stellt das Tier hin
++class Glieder {
++  constructor(parent, name, n, beidseitig = false) {
++    this.n = n; this.teile = lib['WA_' + name].parts.map(p => { const m = EIGEN(p.still || p.mat); if (beidseitig) m.side = THREE.DoubleSide; const im = new THREE.InstancedMesh(p.geo, m, n); im.frustumCulled = false; im.renderOrder = 2; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); parent.add(im); const v = p.mov?.piv || new THREE.Vector3(); return { im, k: String(p.node || '').replace(`WA_${name}_`, '').replace(/_\d+$/, ''), hin: new THREE.Matrix4().makeTranslation(v.x, v.y, v.z), zur: new THREE.Matrix4().makeTranslation(-v.x, -v.y, -v.z), w: Array.from({ length: n }, () => null) }; });
++    this.A = new THREE.Matrix4(); this.B = new THREE.Matrix4(); this.E = new THREE.Euler();
++  }
++  glied(i, k, x, y, z) { for (const p of this.teile) if (p.k === k) (p.w[i] ||= new THREE.Vector3()).set(x, y, z); }
++  setze(i, M) { for (const p of this.teile) { const w = p.w[i]; if (w) p.im.setMatrixAt(i, this.B.multiplyMatrices(M, this.A.multiplyMatrices(p.hin, this.B.makeRotationFromEuler(this.E.set(w.x, w.y, w.z)))).multiply(p.zur)); else p.im.setMatrixAt(i, M); } }
++  fertig(da) { for (const p of this.teile) { p.im.visible = da; p.im.instanceMatrix.needsUpdate = true; } }
++}
++const hebe = (x, z, t) => TEX?.leicht ? 0 : 0.011 * Math.sin(x * 1.7 + z * 0.9 + t * 1.55) + 0.008 * Math.sin(x * -1.1 + z * 2.1 + t * 1.9) + 0.005 * Math.sin(x * 3.3 + z * 2.6 - t * 2.6);
++
++// Entenfamilie: die Ente zieht ihre Bahn, die Küken folgen in ihrer Spur; ab und zu gründeln sie. Kommt jemand ins Wasser, paddeln sie schneller davon.
++export class Enten {
++  constructor(parent, see, { x, z, r, y, H, kueken = 3, frei = null }) {
++    this.see = see; this.o = { x, z, r, y, H, frei }; this.da = hatWA('Ente') && hatWA('Entlein'); if (!this.da) return; this.ente = new Glieder(parent, 'Ente', 1); this.kind = new Glieder(parent, 'Entlein', kueken);
++    const a = Math.random() * 6.283; this.p = { x: x + Math.cos(a) * r * 0.4, z: z + Math.sin(a) * r * 0.4, w: a, v: 0.25, dw: 0, zeit: 0, dreh: 0, ph: 0, gr: 0, rast: 0 }; this.k = Array.from({ length: kueken }, (_, i) => ({ x: this.p.x - (i + 1) * 0.35, z: this.p.z, w: a, v: 0.2, ph: i * 2.1, gr: 0 })); this.spur = 0; this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.V = new THREE.Vector3(); this.S = new THREE.Vector3(1, 1, 1);
++  }
++  stell(g, i, f, t, dt, gross) {
++    f.ph += dt * (2.2 + f.v * 14); f.gr = Math.max(0, f.gr - dt); const T = 4, u = f.gr > 0 ? Math.sin(Math.min(1, Math.min(f.gr, T - f.gr) / 0.7) * 1.571) : 0;   // Gründeln: Kopf hinab, Schwanz in die Höhe
++    this.E.set(u * 1.25 + 0.03 * Math.sin(t * 1.3 + i), f.w, 0.05 * Math.sin(f.ph * 0.5 + i) * (1 - u)); this.M.compose(this.V.set(f.x, this.o.y + hebe(f.x, f.z, t) - u * 0.03 * gross, f.z), this.Q.setFromEuler(this.E), this.S);
++    g.glied(i, 'Kopf', 0.10 * Math.sin(f.ph * 0.5) * (1 - u), 0.35 * Math.sin(t * 0.45 + i * 2) * Math.max(0, Math.sin(t * 0.21 + i)) * (1 - u) - (f.dw || 0) * 0.25, 0); g.glied(i, 'Schwanz', 0, 0.35 * Math.sin(t * 9 + i) * Math.max(0, Math.sin(t * 0.37 + i * 1.3) - 0.6) * 2.5, 0); g.glied(i, 'FussLinks', 0.7 * Math.sin(f.ph), 0, 0); g.glied(i, 'FussRechts', -0.7 * Math.sin(f.ph), 0, 0); g.setze(i, this.M);
++  }
++  update(dt, t, cam) {
++    if (!this.da) return; const o = this.o, p = this.p, da = Math.hypot(cam.x - o.x, cam.z - o.z) < o.r + 45; this.ente.fertig(da); this.kind.fertig(da); if (!da) return;
++    if ((p.zeit -= dt) < 0) { p.zeit = 2 + Math.random() * 4; p.dreh = (Math.random() - 0.5) * 1.6; p.soll = Math.random() < 0.25 ? 0.04 : 0.16 + Math.random() * 0.2; if (p.soll < 0.05 && Math.random() < 0.6) { p.gr = 4; this.see.ring(p.x, p.z, 0.3); } }
++    let dx = Math.sin(p.w + p.dreh), dz = Math.cos(p.w + p.dreh), hast = 0; const rx = p.x - o.x, rz = p.z - o.z, rr = Math.hypot(rx, rz); if (rr > o.r * 0.78 || o.y - o.H(p.x + dx * 0.8, p.z + dz * 0.8) < 0.2) { dx -= rx / rr * 2.4; dz -= rz / rr * 2.4; } for (const q of o.frei || []) { const ax = p.x - q.x, az = p.z - q.z, d = Math.hypot(ax, az); if (d < q.r + 0.8) { dx += ax / d * 3; dz += az / d * 3; } }
++    const cx = p.x - cam.x, cz = p.z - cam.z, cd = Math.hypot(cx, cz); if (cd < 3.2) { dx += cx / cd * 3; dz += cz / cd * 3; hast = 1; p.gr = 0; } const d = Math.atan2(dx, dz) - p.w, dd = Math.atan2(Math.sin(d), Math.cos(d)); p.dw += (Math.max(-1.1, Math.min(1.1, dd * 0.9)) - p.dw) * Math.min(1, dt * 2); p.w += p.dw * dt; p.v += (((p.soll || 0.2) + hast * 0.7) * (p.gr > 0 ? 0.1 : 1) - p.v) * Math.min(1, dt * 1.6); p.x += Math.sin(p.w) * p.v * dt; p.z += Math.cos(p.w) * p.v * dt; this.stell(this.ente, 0, p, t, dt, 1);
++    let vor = p, ab = 0.42; this.k.forEach((f, i) => { const ex = vor.x - f.x, ez = vor.z - f.z, e = Math.hypot(ex, ez), dw = Math.atan2(ex, ez) - f.w; f.dw = Math.max(-3, Math.min(3, Math.atan2(Math.sin(dw), Math.cos(dw)) * 2.5)); if (e > ab * 0.8) f.w += f.dw * dt; f.v += (Math.max(0, Math.min(1.4, (e - ab) * 1.6)) - f.v) * Math.min(1, dt * 3); f.x += Math.sin(f.w) * f.v * dt; f.z += Math.cos(f.w) * f.v * dt; if (f.v < 0.04 && f.gr <= 0 && Math.random() < dt * 0.05) f.gr = 4; this.stell(this.kind, i, f, t, dt, 0.4); vor = f; ab = 0.26; });
++    if ((this.spur += p.v * dt) > 0.55) { this.spur = 0; this.see.ring(p.x - Math.sin(p.w) * 0.2, p.z - Math.cos(p.w) * 0.2, 0.09); }
++  }
++}
++
++// Libellen: stehen schwirrend in der Luft, schießen zum nächsten Halt, ruhen auch einmal auf einem Seerosenblatt. halte: [{ x, y, z }]
++export class Libellen {
++  constructor(parent, halte, n = 4) {
++    this.da = hatWA('Libelle') && halte.length > 0; if (!this.da) return; this.g = new Glieder(parent, 'Libelle', n, true); this.halte = halte; this.l = Array.from({ length: n }, (_, i) => { const h = halte[i % halte.length]; return { x: h.x, y: h.y + 0.5, z: h.z, zx: h.x, zy: h.y + 0.5, zz: h.z, w: i, zeit: i * 0.7, sitzt: false, s: 1.15 + (i % 3) * 0.2 }; }); this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.V = new THREE.Vector3(); this.S = new THREE.Vector3();
++  }
++  update(dt, t, cam) {
++    if (!this.da) return; const h0 = this.halte[0], da = Math.hypot(cam.x - h0.x, cam.z - h0.z) < 26; this.g.fertig(da); if (!da) return;
++    this.l.forEach((l, i) => {
++      if ((l.zeit -= dt) < 0) { const h = this.halte[Math.floor(Math.random() * this.halte.length)]; l.sitzt = Math.random() < 0.3; l.zeit = l.sitzt ? 3 + Math.random() * 4 : 0.8 + Math.random() * 2.2; l.zx = h.x + (l.sitzt ? 0 : (Math.random() - 0.5) * 2.4); l.zz = h.z + (l.sitzt ? 0 : (Math.random() - 0.5) * 2.4); l.zy = h.y + (l.sitzt ? 0.05 : 0.25 + Math.random() * 0.8); }
++      const dx = l.zx - l.x, dy = l.zy - l.y, dz = l.zz - l.z, d = Math.hypot(dx, dz), k = Math.min(1, dt * 4.5); l.x += dx * k; l.y += dy * k; l.z += dz * k; if (d > 0.12) { const w = Math.atan2(dx, dz) - l.w; l.w += Math.atan2(Math.sin(w), Math.cos(w)) * Math.min(1, dt * 9); } const steht = l.sitzt && d < 0.05, b = steht ? 0 : 1;
++      this.E.set(Math.min(0.5, d * 0.5) * b, l.w + 0.2 * Math.sin(t * 1.7 + i) * b, 0.12 * Math.sin(t * 2.3 + i) * b); this.M.compose(this.V.set(l.x + 0.03 * Math.sin(t * 5.1 + i) * b, l.y + 0.03 * Math.sin(t * 6.3 + i * 2) * b, l.z), this.Q.setFromEuler(this.E), this.S.setScalar(l.s)); const f = steht ? -0.12 : 0.62 * Math.sin(t * 74 + i), g = steht ? -0.12 : 0.62 * Math.sin(t * 74 + i + 1.9);
++      this.g.glied(i, 'FluegelVornLinks', 0, 0, f); this.g.glied(i, 'FluegelVornRechts', 0, 0, -f); this.g.glied(i, 'FluegelHintenLinks', 0, 0, g); this.g.glied(i, 'FluegelHintenRechts', 0, 0, -g); this.g.setze(i, this.M);
++    });
++  }
++}
+diff --git a/v2/js/windhain.js b/v2/js/windhain.js
+index d02590a..18a8a3a 100644
+--- a/v2/js/windhain.js
++++ b/v2/js/windhain.js
+@@ -59,9 +59,13 @@ export function meadowView(L) {
+   for (const key of ['trees','flowers','wheat','bushes','small','stones','rocks','statics']) {
+     view[key] = L[key].map(replace);
+   }
++  const spiegel = L.heightAt(L.pond.x, L.pond.z) + 1.05;   // Wasserspiegel des Teichs
+   view.grass = L.grass.map(o => {
+-    const d = Math.hypot(o.x - L.pond.x, o.z - L.pond.z);
+-    if (Math.abs(d - L.pond.r) < 1.65 && o.n.endsWith('_Tall')) return { ...o, n:'RW_Reed' };
++    const P = L.pond, dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz);
++    if (Math.abs(d - P.r) < 1.65 && o.n.endsWith('_Tall')) {   // Schilf: höchstens knietief im Wasser, sonst weiter zum Ufer
++      let q = d; while (q < P.r + 5 && spiegel - L.heightAt(P.x + dx / d * q, P.z + dz / d * q) > 0.3) q += 0.15;
++      return { ...o, n:'RW_Reed', x: P.x + dx / d * q, z: P.z + dz / d * q };
++    }
+     return replace(o);
+   });
+   view.houses = L.houses.map(h => ({ ...h, pieces: [
+diff --git a/v2/js/world1.js b/v2/js/world1.js
+index 4ea42d7..c13d185 100644
+--- a/v2/js/world1.js
++++ b/v2/js/world1.js
+@@ -2,6 +2,7 @@
+ import * as THREE from 'three';
+ import { still } from './scenegraph.js';
+ import { kacheln } from './cells.js';
++import { hatWasser, hatWA, Wasser, Enten, Libellen, Fische, treibend, moor, rasterH } from './wasser.js';
+ import { lib, instantiate, instanzen, StaticBatch, Scatter, libMat, werte, WIND, FOLIAGE, FROST } from './assets.js';
+ import { meadowView } from './windhain.js';
+ import { prepareMood1, buildMood1 } from './mood1.js';
+@@ -73,6 +74,13 @@ function beam(a, b, w) { // Kantholz zwischen zwei Punkten
+ }
+ 
+ let FEUER = null;   // Flammenstoffe des Lagerfeuers (einmal, für alle Karten)
++// Wasser des Teichs je Stimmung (Bildschirmfarben): tief, flach, Ton des Grundes, Klarheit
++const WASSERTON = {
++  tag: { tief: [0.02, 0.36, 0.42], flach: [0.34, 0.76, 0.70], grund: [1.1, 1.05, 0.92], klar: 1.0 }, nacht: { tief: [0.03, 0.12, 0.26], flach: [0.22, 0.42, 0.60], grund: [0.8, 0.9, 1.1], klar: 1.1 },
++  herbst: { tief: [0.16, 0.24, 0.28], flach: [0.62, 0.62, 0.48], grund: [1.05, 0.95, 0.8], klar: 1.1 }, gewitter: { tief: [0.07, 0.16, 0.19], flach: [0.34, 0.46, 0.46], grund: [0.8, 0.85, 0.85], klar: 0.8 },
++};
++// Himmel, bis die Rundum-Aufnahme für die Spiegelung fertig ist: [am Horizont, oben]
++const WASSERHIMMEL = { nacht: [0x1c1a3a, 0x0c0c22], herbst: [0xf09070, 0xb86a80], gewitter: [0x5a6068, 0x33383e] };
+ export function buildWorld1(source, scene, Q = 1) {
+   const L = meadowView(source);
+   const r = makeRng(L.seed ^ 0x77aa);
+@@ -156,8 +164,16 @@ export function buildWorld1(source, scene, Q = 1) {
+       if (rain > 0.0) { vec2 g = vU * 22.0, id = floor(g), f = fract(g) - 0.5; float h = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453), ph = fract(t * 0.8 + h);
+         c += cG * smoothstep(0.05, 0.0, abs(length(f - (vec2(h, fract(h * 7.3)) - 0.5) * 0.4) - ph * 0.42)) * (1.0 - ph) * 0.3 * rain; }
+       gl_FragColor = vec4(c, smoothstep(1.0, 0.9, d) * 0.9); }` });
+-  const water = new THREE.Mesh(new THREE.CircleGeometry(L.pond.r + 1.5, 40).rotateX(-Math.PI / 2), waterMat);
+-  water.position.set(L.pond.x, H(L.pond.x, L.pond.z) + 1.05, L.pond.z); group.add(water);
++  const teichY = H(L.pond.x, L.pond.z) + 1.05, gelaendeH = rasterH(H, SIZE, 150);
++  const see = hatWasser() ? new Wasser(group, { flaechen: [{ ...L.pond, y: teichY }], H: gelaendeH, farben: WASSERTON[L.variant] || WASSERTON.tag, licht: { hemi, sonne: sun }, regen: cozyPrep.C.rain || 0, sonnenGlanz: L.variant === 'gewitter' ? 0 : L.variant === 'nacht' ? 0.6 : 1, himmel: WASSERHIMMEL[L.variant],
++    lichter: prep.src.filter(q => !q.cold).map(q => ({ x: q.x, z: q.z, y: H(q.x, q.z) + (q.y || 0.6), c: q.c, k: q.k, d: Math.hypot(q.x - L.pond.x, q.z - L.pond.z) })).filter(q => q.d < 34).sort((q, w) => q.d - w.d) }) : null;
++  let fische = null, enten = null, libellen = null; if (see) {   // Seerosen in Gruppen am Rand, Kois in der Mitte, ein Schwarm Kleinfische
++    const rs = makeRng(L.seed ^ 0x3ea5), P = L.pond, rosen = []; for (let k = 0; k < 5; k++) { const a = k * 1.257 + rs() * 0.9, d = P.r * (0.48 + rs() * 0.34), zahl = 2 + Math.floor(rs() * 3); for (let i = 0; i < zahl; i++) { const w = rs() * 6.283, e = i ? 0.9 + rs() * 0.7 : 0, x = P.x + Math.cos(a) * d + Math.cos(w) * e, z = P.z + Math.sin(a) * d + Math.sin(w) * e; if (teichY - gelaendeH(x, z) < 0.22) continue; rosen.push({ n: L.variant === 'nacht' ? (rs() < 0.6 ? 'Seerose_Blau' : 'Seerose_3') : ['Seerose_1', 'Seerose_2', 'Seerose_3', 'Lotus_Rosa'][Math.floor(rs() * 4)], x, z, rot: rs() * 6.283, s: 0.75 + rs() * 0.5 }); } }
++    if (hatWA('Boot')) rosen.push({ n: 'Boot', x: L.steg.boot.x, z: L.steg.boot.z, rot: L.steg.boot.rot });
++    const fern = rosen.filter(o => o.n === 'Boot' || Math.hypot(o.x - L.steg.x, o.z - L.steg.z) > 2.4 && Math.hypot(o.x - L.steg.boot.x, o.z - L.steg.boot.z) > 2.6); treibend(group, see, fern, teichY);
++    if (L.variant !== 'gewitter') { enten = new Enten(group, see, { x: P.x, z: P.z, r: P.r, y: teichY, H: gelaendeH, frei: [{ ...L.steg.boot, r: 1.4 }, { x: L.steg.x, z: L.steg.z, r: 1.3 }] }); if (L.variant !== 'nacht') libellen = new Libellen(group, fern.filter(o => o.n !== 'Boot').map(o => ({ x: o.x, y: teichY + 0.03, z: o.z })), Q > 0.6 ? 5 : 3); }
++    fische = new Fische(group, see, [{ n: 'Koi_Rot', zahl: 3, s: 1.25 }, { n: 'Koi_Gold', zahl: 2, s: 1.3 }, { n: 'Koi_Weiss', zahl: 2, s: 1.2 }, { n: 'Fischlein', zahl: Q > 0.6 ? 14 : 8, tempo: 0.7, tiefe: 0.24, schwarm: true }], { x: P.x, z: P.z, r: P.r, y: teichY, H: gelaendeH }); }
++  if (!see) { const water = new THREE.Mesh(new THREE.CircleGeometry(L.pond.r + 1.5, 40).rotateX(-Math.PI / 2), waterMat); water.position.set(L.pond.x, teichY, L.pond.z); group.add(water); }
+ 
+   // ---- Feste Bausteine (zusammengefasst je Gebiet und Material). Alles außer der Einrichtung ist immer sichtbar.
+   const cell = (v, size) => Math.floor(v / size), FZ = HD ? 15 : 22, ck = (x, z) => `s${cell(x, FZ)},${cell(z, FZ)}`;
+@@ -231,7 +247,7 @@ export function buildWorld1(source, scene, Q = 1) {
+   const KS = HD ? GZ.klein : undefined, deko = new StaticBatch({ lod: ['near', GRASS - 15], range: GRASS - 15, stufen: KS }), klein = new StaticBatch({ lod: ['near', 44], range: 44, stufen: KS }), mid = fixed;
+   const c24 = o => `${cell(o.x, 9)},${cell(o.z, 9)}`, c36 = o => `${cell(o.x, 14)},${cell(o.z, 14)}`, c64 = o => `${cell(o.x, 18)},${cell(o.z, 18)}`;
+   let gi = 0, gFarN = 0; const keep = () => Q >= 1 || (gi++ * 0.618) % 1 < 0.45 + 0.55 * Q;
+-  const wasserY = L.pond ? H(L.pond.x, L.pond.z) + 1.05 : -1e9, nass = (o) => Math.hypot(o.x - L.pond.x, o.z - L.pond.z) < L.pond.r + 1.5 && H(o.x, o.z) < wasserY - 0.04;   // im Teich wächst nur Schilf
++  const wasserY = L.pond ? H(L.pond.x, L.pond.z) + 1.05 : -1e9, nass = (o) => Math.hypot(o.x - L.pond.x, o.z - L.pond.z) < L.pond.r + 3.5 && H(o.x, o.z) < wasserY - 0.04;   // im Teich wächst nur Schilf
+   for (const o of L.grass) { if (!keep() || (nass(o) && !/Reed/.test(o.n))) continue; const y = H(o.x, o.z) - 0.03; if (halme) gNear.add(o.n, o.x, y, o.z, o.rot, o.s); else gNear.add(o.n, mtx(o.x, y, o.z, o.rot, o.s), c24(o));
+     if (HD) for (let k = 0; k < (halme ? 2 : 1); k++) {   // junge, kurze Büschel dazwischen: nur nah, damit die Wiese dicht wirkt
+       const w = o.rot * 7.3 + k * 2.4 + o.x, d = 0.75 + 0.7 * Math.abs(Math.sin(o.z * 3.1 + k)), x = o.x + Math.cos(w) * d, z = o.z + Math.sin(w) * d, yy = H(x, z) - 0.03, sk = o.s * (0.5 + 0.22 * Math.abs(Math.sin(w * 5)));
+@@ -240,6 +256,10 @@ export function buildWorld1(source, scene, Q = 1) {
+     }
+     if ((gFarN++ * 0.618) % 1 < 0.62) gFar.add(lib[o.n + '_fern'] ? o.n + '_fern' : o.n, mtx(o.x, y, o.z, o.rot, o.s * 1.25), c64(o)); }
+   for (const list of [L.flowers, L.wheat]) for (const o of list) if (keep() && !nass(o)) deko.add(o.n, mtx(o.x, (/Group/.test(o.n) ? low(o.x, o.z, 0.5 * o.s) : H(o.x, o.z)) - 0.03, o.z, o.rot, o.s), (HD ? c24 : c64)(o));
++  // Ufer des Teichs: Steg mit Laterne, Steinbänder, Rohrkolben und ein Stück Treibholz (Kit wasser.glb), in den Lücken bleibt freies Ufer
++  if (see && hatWA('Steg')) { const S = L.steg, rs = makeRng(L.seed ^ 0x5e1f), P = L.pond, am = (n, a, off, y, dreh, sc = 1) => { const d = S.ufer(a) + off, x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d; fixed.add(n, mtx(x, y, z, Math.atan2(-Math.cos(a), -Math.sin(a)) + dreh, sc), ck(x, z)); };
++    fixed.add('WA_Steg', mtx(S.x, teichY, S.z, S.rot), ck(S.x, S.z)); let holz = 0;
++    for (let k = 0; k < 13; k++) { const a = S.a + 0.42 + k * 0.42 + rs() * 0.16; if (a > S.a + 5.85) break; const w = rs(); if (w < 0.34) am('WA_Ufersteine_2', a, 0.05, teichY - 0.02, (rs() - 0.5) * 0.3, 0.9 + rs() * 0.4); else if (w < 0.55) am('WA_Ufersteine_1', a, 0.1, teichY - 0.02, rs() * 6.283, 0.9 + rs() * 0.5); else if (w < 0.86) am('WA_Rohrkolben_Gruppe', a, -0.45, teichY - 0.12, rs() * 6.283, 0.75 + rs() * 0.3); else if (!holz) { holz = 1; am('WA_Treibholz', a, -0.1, teichY, 1.2 + rs() * 0.6); } } }
+   for (const o of L.small) if (keep() && !(nass(o) && !/Pebble|Rock/.test(o.n))) klein.add(o.n, mtx(o.x, H(o.x, o.z) - (/^Plant_7/.test(o.n) ? 0.09 : 0.03), o.z, o.rot, o.s), (HD ? c24 : c36)(o));
+   // Supply centers to the existing wind shader without fading bushes inside the map.
+   const windBushes = new StaticBatch({ lod: ['near', 512], stufen: HD ? [GZ.klein[0], GZ.fest[1]] : undefined }), c12 = (o) => HD ? `${cell(o.x, 12)},${cell(o.z, 12)}` : big(o);
+@@ -312,7 +332,8 @@ export function buildWorld1(source, scene, Q = 1) {
+     fragmentShader: `uniform float t; varying vec2 vU; void main(){ float d = length(vU) * 2.0; float w = sin(vU.x * 31.0 + t * 0.7) * sin(vU.y * 27.0 - t * 0.5);
+       vec3 c = mix(vec3(0.16, 0.12, 0.07), vec3(0.26, 0.22, 0.12), 0.5 + 0.5 * w); float bub = 0.0; for (int i = 0; i < 4; i++) { float fi = float(i); vec2 b = vec2(sin(fi * 2.3 + floor(t * 0.5 + fi * 0.37) * 1.7), cos(fi * 1.7 + floor(t * 0.5 + fi * 0.37) * 2.1)) * 0.3; float ph = fract(t * 0.5 + fi * 0.37); bub += smoothstep(0.05, 0.0, abs(length(vU - b) - ph * 0.08)) * (1.0 - ph); }
+       c += vec3(0.4, 0.35, 0.2) * bub; gl_FragColor = vec4(c, smoothstep(1.0, 0.8, d) * 0.92); }` });
+-  for (const b of L.bogs || []) { const m = new THREE.Mesh(new THREE.CircleGeometry(b.r, 24).rotateX(-Math.PI / 2), bogMat); m.position.set(b.x, H(b.x, b.z) + 0.04, b.z); group.add(m); }
++  const sumpf = hatWasser() && L.bogs?.length ? moor(group, L.bogs, gelaendeH, { hemi, sonne: sun }) : null;
++  if (!sumpf) for (const b of L.bogs || []) { const m = new THREE.Mesh(new THREE.CircleGeometry(b.r, 24).rotateX(-Math.PI / 2), bogMat); m.position.set(b.x, H(b.x, b.z) + 0.04, b.z); group.add(m); }
+   const resetTraps = () => { trapM.forEach((m, i) => schnapp(i, false)); for (const n of nests) { n.st = 0; n.v = 0; n.g.position.y = n.y0; n.g.rotation.set(0, 0, 0); } };
+   const mood = buildMood1(L, prep, { group, scene, Q, H, sky, clouds, birds: vogel?.gruppe || birdMesh, hemi, sun, ground, groundMat, lanternGlow });
+   const cozy = buildCozy1(L, cozyPrep, { group, H, Q });
+@@ -331,7 +352,7 @@ export function buildWorld1(source, scene, Q = 1) {
+     update(dt, t, camPos, fx) {
+       RFT.value = t; WIND.value = t * mood.windSpeed; FOLIAGE.value = mood.foliage; FROST.value = 0; waterMat.uniforms.t.value = t;
+       mood.update(dt, t, camPos, fx); cozy.update(dt, t, camPos, mood.windSpeed);
+-      bogMat.uniforms.t.value = t;
++      bogMat.uniforms.t.value = t; see?.update(dt, t, camPos, fx); fische?.update(dt, t, camPos); enten?.update(dt, t, camPos); libellen?.update(dt, t, camPos); sumpf?.update(t);
+       for (const p of plates) { if (p.t < 0) continue; p.t += dt; p.slab.position.y = 0.04 - 0.05 * Math.max(0, Math.min(1, p.t / 0.08)) * Math.max(0, Math.min(1, (1.4 - p.t) / 0.4)); if (p.t > 1.5) p.t = -1; }
+       for (const n of nests) { if (n.st === 0) { n.g.rotation.z = Math.sin(t * 1.3 + n.n.x) * 0.06; continue; } if (n.st === 1) { n.v -= 9.8 * dt; n.g.position.y += n.v * dt; n.g.rotation.z += dt * 2; const gy = H(n.g.position.x, n.g.position.z) + 0.3; if (n.g.position.y <= gy) { n.g.position.y = gy; n.st = 2; n.g.rotation.z = 1.4; if (fx) fx.emit(tmp.set(n.g.position.x, gy, n.g.position.z), 18, 0x8a6a3a, { speed: 1.6, life: 0.6, gravity: 4 }); } } }
+       sky.position.copy(camPos).setY(0);
+diff --git a/v2/js/world2.js b/v2/js/world2.js
+index 51fe378..ae63a55 100644
+--- a/v2/js/world2.js
++++ b/v2/js/world2.js
+@@ -8,6 +8,7 @@
+ import * as THREE from 'three';
+ import { still } from './scenegraph.js';
+ import { kacheln } from './cells.js';
++import { hatWasser, hatEis, Wasser, treibend, schollen, lichtAus } from './wasser.js';
+ import { lib, instantiate, eigenesMat, StaticBatch, WIND, FOLIAGE, FROST, disposeGroup, frostMaterial, spawnAnimated } from './assets.js';
+ import { RFT } from './rfmove.js';
+ import { GLOW } from './fx.js';
+@@ -134,11 +135,19 @@ export function buildWorld2(L, scene, Q = 1) {
+         #include <fog_fragment>
+       }` });
+   const lakeMesh = new THREE.Mesh(new THREE.CircleGeometry(lake.r + 1.2, 56).rotateX(-Math.PI / 2), iceMat); lakeMesh.position.set(lake.x, lake.y + 0.06, lake.z); group.add(lakeMesh);
++  // Eisdecke (wasser.js): Risse in die Tiefe, Luftblasen, Fischschatten, wehender Schnee; ohne die Bilder bleibt die alte Fläche
++  const decke = hatEis() ? new Wasser(group, { flaechen: [{ x: lake.x, z: lake.z, r: lake.r, y: lake.y + 0.075, frei: 1.4 }], H: HM, licht: lichtAus(group), sonnenGlanz: 0.8, saum: 0.03, nah: 60, himmel: [MD.fog[0], new THREE.Color(MD.fog[0]).multiplyScalar(0.6).getHex()], farben: { tief: [0.03, 0.24, 0.31], flach: [0.42, 0.78, 0.86] }, eis: { loecher: thinU, schnee: MD.storm ? 1 : 0.4 } }) : null; if (decke) lakeMesh.visible = false;
+   // Der zugefrorene See selbst: Nordlicht-Modell (10 m Grundradius, Schneewülste am Ufer) auf die Größe des Sees gebracht
+   const lakeNZ = lib.NZ_See ? instantiate('NZ_See') : null; if (lakeNZ) { lakeNZ.position.set(lake.x, lake.y + 0.02, lake.z); lakeNZ.scale.setScalar((lake.r + 0.6) / 10.2); group.add(lakeNZ); }
+   // Dünneis: rissige Raureif-Platten über den Stellen, die brechen
+   const thinPlates = L.thin.map(t => { const m = instantiate('RF_Duenneis'); m.position.set(t.x, lake.y + 0.1, t.z); m.rotation.y = t.rot || 0; m.scale.set(t.r * 2 / 3.8, 1, t.r * 2 / 3.8); group.add(m); return m; });
+ 
++  // Bricht das Eis, steht dort offenes, eiskaltes Wasser mit treibenden Schollen (wasser.js); die Löcher liegen in einem Netz und werden einzeln aufgedeckt
++  const loch = hatWasser() && L.thin.length ? new Wasser(group, { flaechen: L.thin.map((q, i) => ({ x: q.x, z: q.z, r: q.r, y: lake.y + 0.1, teil: i, frei: 0.3, tiefe: (x, z) => { const dx = x - q.x, dz = z - q.z, w = Math.atan2(dz, dx) * 3 + i, d = Math.hypot(dx, dz) / q.r + 0.05 * Math.sin(w) + 0.04 * Math.sin(w * 2.3); return d < 1 ? 0.14 + 1.5 * Math.min(1, (1 - d) * 2.2) : -0.6 * (d - 1); } })),
++    licht: lichtAus(group), sonnenGlanz: 0.7, schaum: 0.5, hub: 0.8, himmel: [MD.fog[0], new THREE.Color(MD.fog[0]).multiplyScalar(0.6).getHex()], farben: { tief: [0.02, 0.18, 0.25], flach: [0.18, 0.54, 0.66], grund: [0.22, 0.30, 0.42], klar: 0.55 } }) : null;
++  const eis = loch ? L.thin.map((q, i) => { const g = new THREE.Group(); g.visible = false; group.add(g); const art = schollen(), n = 7; treibend(g, loch, Array.from({ length: n }, (_, k) => { const a = k * 2.4 + i, d = q.r * Math.sqrt((k + 0.4) / n) * 0.78; return { n: art[(k + i) % 4], x: q.x + Math.cos(a) * d, z: q.z + Math.sin(a) * d, rot: k * 2.1 + i, s: 0.55 + 0.35 * ((k * 5 + i) % 4) / 3 }; }), lake.y + 0.1); return g; }) : [];
++  const lochAuf = (i, an) => { if (!loch) return; loch.oeffnen(i, an ? 1 : 0); if (eis[i]) eis[i].visible = an; const q = L.thin[i]; if (an) for (let k = 0; k < 4; k++) loch.ring(q.x + (k - 1.5) * 0.25, q.z + (k % 2 - 0.5) * 0.5, 0.5); }; L.thin.forEach((q, i) => lochAuf(i, false)); for (let i = L.thin.length; i < 8; i++) loch?.oeffnen(i, 0);
++
+   // ================================================================ Feste Bausteine (Raureif; Frost nur auf den eigenen Teilen aus Eis und Stein)
+   const fixed = new StaticBatch({ frost: true, frei: /^(fenster|laterne)$/ }), deko = new StaticBatch({ frost: true, lod: ['near', 48], range: 48 }), rail = new StaticBatch({ lod: ['near', 90], range: 90, cell: 12 });
+   const ice = frostMaterial(iceMaterial(0xa6dcf6)), iceDeep = iceMaterial(0x5aa8e0, { emissive: 0x0a3050, rimK: 1.1, side: THREE.DoubleSide }), merge = new Merger();
+@@ -284,7 +293,7 @@ export function buildWorld2(L, scene, Q = 1) {
+     key.visible = true; key.scale.setScalar(1.5); key.position.y = C.h + 1.0; keyGone = 0; heart.visible = true; heart.scale.setScalar(1); heartGone = 0; if (L.heartCol) L.heartCol.off = false;
+     if (mine) { mine.open = 0; mine.t = 0; if (mine.tor) { mine.tor.actions.Break?.stop(); mine.tor.mixer.update(0); } mine.crust.visible = !mine.tor; mine.crust.material.opacity = 0.55; mine.glowS.material.opacity = 0; mine.light.intensity = 0; for (const q of mine.planks) { q.m.visible = true; q.m.position.copy(q.p0); q.m.rotation.set(0, 0, q.r0); q.v.set(0, 0, 0); } }
+     for (const d of drops) { d.st = 0; d.v = 0; d.m.position.y = d.y0; d.m.rotation.set(0, 0, 0); d.m.visible = true; }
+-    for (const u of iceMat.uniforms.thin.value) if (u.w > 0.5) u.w = 0; for (const p of thinPlates) p.visible = true; for (const gy of geysers) { gy.st = 0; gy.t = 0; if (gy.f) gy.f.scale.setScalar(0.02); }
++    for (const u of iceMat.uniforms.thin.value) if (u.w > 0.5) u.w = 0; L.thin.forEach((q, i) => lochAuf(i, false)); for (const p of thinPlates) p.visible = true; for (const gy of geysers) { gy.st = 0; gy.t = 0; if (gy.f) gy.f.scale.setScalar(0.02); }
+   };
+ 
+   return {
+@@ -295,7 +304,7 @@ export function buildWorld2(L, scene, Q = 1) {
+       if (ev.k === 'siegel') { const s = seals[ev.i]; if (!s) return; if (ev.st === 1) { s.st = 1; s.ringMat.uniforms.on.value = 1; s.ringMat.uniforms.p.value = ev.p ?? 0; }
+         else if (ev.st === 2 && s.st !== 2) { s.st = 2; s.model.visible = false; s.broken.visible = true; s.ringMat.uniforms.p.value = 1; s.burst = 1; const rn = barrier.runes[ev.n - 1]; if (rn) rn.material.color.set(MD.rune); sfx('explode'); } return; }
+       if (ev.k === 'frosttor') { openSperre(true); barrierK = 0.999; keyGone = 0.001; for (const rn of barrier.runes) rn.material.color.set(MD.rune); sfx('explode'); return; }
+-      if (ev.k === 'eisbruch') { const u = iceMat.uniforms.thin.value[ev.i]; if (u) u.w = 1; if (thinPlates[ev.i]) thinPlates[ev.i].visible = false; sfx('fizzle'); return; }
++      if (ev.k === 'eisbruch') { const u = iceMat.uniforms.thin.value[ev.i]; if (u) u.w = 1; lochAuf(ev.i, true); if (thinPlates[ev.i]) thinPlates[ev.i].visible = false; sfx('fizzle'); return; }
+       if (ev.k === 'geysir') { const gy = geysers[ev.i]; if (gy) { gy.st = ev.st; gy.t = 0; } return; }
+       if (ev.k === 'zapfen') { const d = drops[ev.i]; if (!d) return; if (ev.st === 1 && d.st === 0) d.st = 1; else if (ev.st === 2 && d.st < 2) { d.st = 2; d.v = 0; } return; }
+       if (ev.k === 'f3portal') { heartGone = 0.001; if (L.heartCol) L.heartCol.off = true; return; }
+@@ -305,7 +314,7 @@ export function buildWorld2(L, scene, Q = 1) {
+       for (const m of mixers) m.update(dt);
+       FROST.value = 1; FOLIAGE.value = 0; WIND.value = t * (MD.storm ? 2.2 : 1); RFT.value = t * (MD.storm ? 1.4 : 1);
+       mood.update(dt, t, camPos);
+-      iceMat.uniforms.t.value = t;
++      iceMat.uniforms.t.value = t; decke?.update(dt, t, camPos, fx); if (loch?.mesh.visible) loch.update(dt, t, camPos, fx);
+       glows.material.size = 1.4 + Math.sin(t * 5) * 0.05;
+       // Siegel: Ring füllt sich, gebrochen = Lichtsäule über dem gespaltenen Obelisken
+       for (const s of seals) { s.ringMat.uniforms.t.value = t; if (s.st === 2) { s.beam.material.opacity = Math.min(0.55, s.beam.material.opacity + dt * 0.8) * (0.85 + Math.sin(t * 2.4) * 0.15); if (s.burst && fx) { s.burst = 0; fx.emit(tmp.set(s.s.x, H(s.s.x, s.s.z) + 2.5, s.s.z), 80, MD.rune, { speed: 6, life: 1.2, gravity: 1 }); } }
+diff --git a/v2/js/world3.js b/v2/js/world3.js
+index 29ea19f..797c37d 100644
+--- a/v2/js/world3.js
++++ b/v2/js/world3.js
+@@ -10,6 +10,7 @@ import { lib as allKits, StaticBatch, updateChunks, disposeGroup } from './asset
+ import { GLOW } from './fx.js';
+ import { NOISE } from './hubsky.js';
+ import { Zellwerk } from './cells.js';
++import { hatWasser, pfuetzen, lichtAus } from './wasser.js';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { makeRng } from './rng.js';
+ import { PIT_FALL } from './layout3.js';
+@@ -562,6 +563,7 @@ export function buildWorld3(L, scene, Q = 1) {
+     if (deep.length) put(merge(deep), woodSrc, M4(), cxw, -2.4, czw, 1.5, WOOD_OLD);
+   }
+ 
++  const lachen = [];
+   // ================================================================ Aufleger auf der Sohle: Pfützen, Ruß, Kalkspuren des Dampfs, Kohlestaub
+   {
+     const pos = [], col = [], uv = [], nor = [];
+@@ -571,7 +573,7 @@ export function buildWorld3(L, scene, Q = 1) {
+       const P = [[-hx, -hz, 0, 0], [-hx, hz, 0, 1], [hx, hz, 1, 1], [-hx, -hz, 0, 0], [hx, hz, 1, 1], [hx, -hz, 1, 0]];
+       for (const [px, pz, u, v] of P) { pos.push(x + px * c - pz * s, y, z + px * s + pz * c); nor.push(0, 1, 0); col.push(tmpC[0] * k, tmpC[1] * k, tmpC[2] * k); uv.push((tx + 0.02 + u * 0.96) / 2, 1 - (ty + 0.02 + v * 0.96) / 2); }
+     };
+-    for (const d of L.decals) { if (d.k === 'pfuetze') add(0, d.x, d.z, d.s * 0.8, d.s * 0.8, d.rot, 1.7); else add(1, d.x, d.z, d.s * 0.9, d.s * 0.9, d.rot, 1); }
++    for (const d of L.decals) { if (d.k === 'pfuetze' && hatWasser()) { if (!L.pitAt(d.x, d.z, -d.s * 0.8) && L.walkAt(d.x, d.z)) lachen.push({ x: d.x, z: d.z, r: d.s * 0.78, y: 0 }); } else if (d.k === 'pfuetze') add(0, d.x, d.z, d.s * 0.8, d.s * 0.8, d.rot, 1.7); else add(1, d.x, d.z, d.s * 0.9, d.s * 0.9, d.rot, 1); }
+     for (const v of L.vents) add(2, v.x, v.z, v.horiz ? 0.95 : v.w / 2 - 0.1, v.horiz ? v.w / 2 - 0.1 : 0.95, v.horiz ? Math.PI / 2 : 0, 1.5, 0.016);
+     for (const p of L.props) if (p.n === 'Kohlehaufen' && p.y > -1) add(3, p.x, p.z, 1.3 * p.s, 1.3 * p.s, p.x, 1);
+     if (pos.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); const m = new THREE.Mesh(g, S.decal); m.frustumCulled = false; m.renderOrder = 1; m.matrixAutoUpdate = false; group.add(m); }
+@@ -591,6 +593,7 @@ export function buildWorld3(L, scene, Q = 1) {
+ 
+   // ================================================================ Echte Lichter: Himmelslicht (schwach), Lampe am Spieler, Portal, Laterne der Lore
+   group.add(new THREE.HemisphereLight(VC.hemi[0], VC.hemi[1], VC.hemi[2]));
++  const wasserlachen = pfuetzen(group, lachen, { licht: lichtAus(group), lichter: L.lamps.filter(l => !l.deep).map(l => ({ x: l.x, y: l.y, z: l.z, k: l.k * (l.hidden ? 0.5 : 0.8), c: new THREE.Color(...l.c).getHex() })), farben: { tief: [0.03, 0.05, 0.07], flach: [0.12, 0.16, 0.18], grund: [0.42, 0.42, 0.45], klar: 1 }, himmel: [VC.fog, VC.bg] });
+   const myLamp = new THREE.PointLight(VC.lamp, LAMP, 13, 1.25); group.add(myLamp);
+   // Glutschacht: in jeder Schlucht brodelt tief unten Lava
+   let lavaMat = null;
+@@ -762,7 +765,7 @@ export function buildWorld3(L, scene, Q = 1) {
+     group, fog, background, chunks, rockfall, hazard, onObj, reset,
+     dispose() { disposeGroup(group); },
+     update(dt, t, camPos, fx) {
+-      now = t; erzTime.value = t; cam.copy(camPos); FROST.value = 0;
++      wasserlachen?.update(dt, t, camPos, fx); now = t; erzTime.value = t; cam.copy(camPos); FROST.value = 0;
+       updateChunks(chunks, camPos);
+       for (const a of liveFx) { const d = Math.hypot(a.x - camPos.x, a.z - camPos.z); a.root.visible = d < 46; if (a.mixer && d < 30) a.mixer.update(dt); }
+       if (fx && L.fires?.length) { fireT -= dt; if (fireT <= 0) { fireT = 0.05; for (const f of L.fires) if (Math.hypot(f.x - camPos.x, f.z - camPos.z) < 18) { fx.emit(tmp.set(f.x + (Math.random() - 0.5) * 0.3, f.y, f.z + (Math.random() - 0.5) * 0.3), 1, Math.random() < 0.5 ? 0xffa030 : 0xff5a14, { speed: 0.5, life: 0.7, gravity: -1.6 }); } } }
+diff --git a/v2/js/world4.js b/v2/js/world4.js
+index d55a5da..3509f59 100644
+--- a/v2/js/world4.js
++++ b/v2/js/world4.js
+@@ -9,6 +9,7 @@
+ import * as THREE from 'three';
+ import { still } from './scenegraph.js';
+ import { kacheln } from './cells.js';
++import { hatWasser, Wasser, Fische, treibend, lichtAus } from './wasser.js';
+ import { lib, instantiate, eigenesMat, StaticBatch, WIND, FOLIAGE, FROST, disposeGroup, spawnAnimated } from './assets.js';
+ import { RFT } from './rfmove.js';
+ import { GLOW } from './fx.js';
+@@ -128,7 +129,12 @@ export function buildWorld4(L, scene, Q = 1) {
+         #include <fog_fragment>
+       }` });
+   // Oasensee aus „Sonnenfeuer“ (10 m Radius, Seerosen treiben im Shader); ohne ihn die gezeichnete Wasserfläche
+-  if (lib.SZ_Oasensee) { const k = (oasis.r + 0.5) / 10, sea = instantiate('SZ_Oasensee'); sea.position.set(oasis.x, oasis.y + 0.08, oasis.z); sea.scale.set(k, 1, k); sea.rotation.y = r() * 6.283; group.add(sea); }
++  const oasenY = oasis.y + 0.16, see = hatWasser() ? new Wasser(group, { flaechen: [{ x: oasis.x, z: oasis.z, r: oasis.r, y: oasenY }], H: HM, licht: lichtAus(group), sonnenGlanz: 0.5, himmel: [MD.fog[0], new THREE.Color(MD.fog[0]).multiplyScalar(0.55).getHex()],
++    farben: MD.night ? { tief: [0.02, 0.30, 0.42], flach: [0.25, 0.78, 0.82], grund: [1.1, 1.05, 1.0], klar: 1.6 } : { tief: [0.02, 0.44, 0.50], flach: [0.40, 0.88, 0.80], grund: [1.3, 1.15, 0.9], klar: 1.6 },
++    lichter: L.lights.filter(l => Math.hypot(l.x - oasis.x, l.z - oasis.z) < 40).map(l => ({ x: l.x, z: l.z, y: l.abs ? l.y : H(l.x, l.z) + l.y, c: typeof l.c === 'number' ? l.c : LC[l.c] ?? 0xffffff, k: l.k })) }) : null;
++  let fische = null; if (see) { const rs = makeRng(L.seed ^ 0x77a1), rosen = []; for (let k = 0; k < 6; k++) { const a = k * 1.05 + rs() * 0.8, d = oasis.r * (0.45 + rs() * 0.35), n = 1 + Math.floor(rs() * 3); for (let i = 0; i < n; i++) { const w = rs() * 6.283, e = i ? 0.9 + rs() * 0.6 : 0, x = oasis.x + Math.cos(a) * d + Math.cos(w) * e, z = oasis.z + Math.sin(a) * d + Math.sin(w) * e; if (oasenY - HM(x, z) < 0.2) continue; rosen.push({ n: MD.night ? ['Seerose_Blau', 'Lotus_Rosa'][Math.floor(rs() * 2)] : ['Lotus_Rosa', 'Lotus_Rosa', 'Seerose_1', 'Seerose_Blau'][Math.floor(rs() * 4)], x, z, rot: rs() * 6.283, s: 0.8 + rs() * 0.5 }); } }
++    treibend(group, see, rosen, oasenY); fische = new Fische(group, see, [{ n: 'Koi_Gold', zahl: 5, s: 1.3, tiefe: 0.3 }, { n: 'Koi_Weiss', zahl: 2, s: 1.2, tiefe: 0.3 }, { n: 'Fischlein', zahl: Q >= 1 ? 16 : 8, tempo: 0.7, tiefe: 0.2, schwarm: true }], { x: oasis.x, z: oasis.z, r: oasis.r, y: oasenY, H: HM }); }
++  if (see) r(); else if (lib.SZ_Oasensee) { const k = (oasis.r + 0.5) / 10, sea = instantiate('SZ_Oasensee'); sea.position.set(oasis.x, oasis.y + 0.08, oasis.z); sea.scale.set(k, 1, k); sea.rotation.y = r() * 6.283; group.add(sea); }
+   else { const m = new THREE.Mesh(new THREE.CircleGeometry(oasis.r + 0.5, 48).rotateX(-Math.PI / 2), waterMat); m.position.set(oasis.x, oasis.y + 0.25, oasis.z); group.add(m); }
+ 
+   // ================================================================ Pyramiden (Sonnengrab): die große mit Portal, Gang, Halle und Schacht, die kleinen mit S/24 skaliert
+@@ -224,7 +230,7 @@ export function buildWorld4(L, scene, Q = 1) {
+     update(dt, t, camPos, fx) {
+       FROST.value = 0; FOLIAGE.value = 0; WIND.value = t * (MD.storm ? 2.2 : 1); RFT.value = t * (MD.storm ? 1.4 : 1);
+       mood.update(dt, t, camPos);
+-      waterMat.uniforms.t.value = t; if (gate) gate.mixer.update(dt); glows.material.size = 1.3 + Math.sin(t * 5) * 0.05;
++      waterMat.uniforms.t.value = t; see?.update(dt, t, camPos, fx); fische?.update(dt, t, camPos); if (gate) gate.mixer.update(dt); glows.material.size = 1.3 + Math.sin(t * 5) * 0.05;
+       for (const d of deco) if (d.isPoints) d.material.opacity = 0.75 + Math.sin(t * 0.7) * 0.2;
+       // Sonnensteine: der Lichtkranz wächst beim Aufladen; erweckt sprüht er Funken
+       for (const o of relics) { const k = o.st === 2 ? 1 : o.p; o.halo.material.opacity = 0.35 + k * 0.6 + (o.st === 1 ? Math.sin(t * 8) * 0.1 : 0); o.halo.scale.setScalar(2.2 + k * 3);

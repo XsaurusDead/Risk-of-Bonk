@@ -153,10 +153,83 @@
  "raeume": {
   "teich": "Teich am Tag",
   "nacht": "Teich bei Nacht",
-  "eis": "Eissee",
+  "eis": "Zugefrorener See",
   "oase": "Oase"
  },
- "sicht": [],
+ "sicht": [
+  [
+   "Teich am Tag, Ufer",
+   681560,
+   58,
+   892670,
+   89,
+   264527,
+   80
+  ],
+  [
+   "Teich am Tag, von oben",
+   1166659,
+   101,
+   1390153,
+   132,
+   535876,
+   123
+  ],
+  [
+   "Teich bei Nacht, Ufer",
+   571768,
+   62,
+   823330,
+   87,
+   261191,
+   76
+  ],
+  [
+   "Teich bei Nacht, von oben",
+   1114828,
+   107,
+   1378860,
+   132,
+   493850,
+   121
+  ],
+  [
+   "Eissee, offenes Loch",
+   309193,
+   35,
+   338093,
+   48,
+   232699,
+   48
+  ],
+  [
+   "Eissee, Überblick",
+   515743,
+   60,
+   555115,
+   81,
+   351719,
+   81
+  ],
+  [
+   "Oase, Ufer",
+   387817,
+   37,
+   499692,
+   46,
+   263049,
+   44
+  ],
+  [
+   "Oase, nah",
+   306338,
+   51,
+   418213,
+   60,
+   207380,
+   58
+  ]
+ ],
  "start": "WA_Koi_Rot",
  "boden": "#2f6f86",
  "clips": {
@@ -168,5 +241,5 @@
  "suche": "Interaktive 3D-Galerie eines High-Poly-Wasserpakets für ein Fantasy-VR-Spiel: Seerosen, rosa Lotus, Koi-Karpfen, Entenfamilie, schillernde Libelle, bemooste Ufersteine, Steg und Ruderboot. Man wählt ein Modell aus der bebilderten Liste, dreht es und spielt seine Bewegung ab. Darunter ein Schieberegler mit Vorher-Nachher-Bildern von Teich, Eissee und Oase. Tiefes Petrolblau mit Bernstein und Koirot.",
  "unter": "Alles, was am und im neuen Wasser lebt. Tippe auf ein Modell, dann kannst du es drehen und seine Bewegung sehen.",
  "suchbeispiel": "Suchen, z. B. Koi, Ente, Steg",
- "text": "<h2>Das Wasser selbst</h2><p>Die Wellen sind vorausberechnet und laufen ohne sichtbaren Sprung. Wo es flach ist, sieht man den Kiesgrund mit tanzenden Lichtnetzen, in der Mitte wird das Wasser satt und dunkel. Am Ufer schwappt Schaum, der Boden daneben ist nass.</p><p>Umgebung, Sonne, Mond und Laternen spiegeln sich. Regen, springende Fische, Enten und du selbst ziehen Kreise auf der Oberfläche.</p><p>Auf einer echten Brille ist das Wasser noch nicht getestet.</p>"
+ "text": "<h2>Das Wasser selbst</h2><p>Die Wellen sind vorausberechnet und laufen ohne sichtbaren Sprung. Wo es flach ist, sieht man den Kiesgrund mit tanzenden Lichtnetzen, in der Mitte wird das Wasser satt und dunkel. Am Ufer schwappt Schaum, der Boden daneben ist nass.</p><p>Umgebung, Sonne, Mond und Laternen spiegeln sich. Regen, springende Fische, Enten und du selbst ziehen Kreise auf der Oberfläche.</p><p>Der See am Frostschloss ist zugefroren: Risse mit Tiefe, Luftblasen, Fischschatten unter dem Eis und Pulverschnee, der darüber weht.</p><p>Auf einer echten Brille ist das Wasser noch nicht getestet.</p>"
 }

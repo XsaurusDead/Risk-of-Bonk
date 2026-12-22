@@ -1,0 +1,691 @@
+{
+ "paket": "Wasser",
+ "fuer": "Runenwächter 2, Ebene 1 bis 4",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "WA_Seerose_1",
+   "titel": "Seerosenblätter",
+   "gruppe": "Seerosen",
+   "ersetzt": "Seerose_1",
+   "beschreibung": "Jedes Blatt schaukelt für sich; Tropfen auf den Blättern",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23080,
+    "pc": 2538,
+    "quest": 375
+   },
+   "datei": "Modelle/WA_Seerose_1.glb",
+   "kb": 552,
+   "min": [
+    -0.483,
+    -0.364,
+    -0.53
+   ],
+   "max": [
+    0.517,
+    0.021,
+    0.43
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Seerose_2",
+   "titel": "Seerose mit offener Blüte",
+   "gruppe": "Seerosen",
+   "ersetzt": "Seerose_2",
+   "beschreibung": "Blüte öffnet und schließt sich leicht, Blätter schaukeln versetzt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 53784,
+    "pc": 6330,
+    "quest": 837
+   },
+   "datei": "Modelle/WA_Seerose_2.glb",
+   "kb": 1100,
+   "min": [
+    -0.588,
+    -0.364,
+    -0.479
+   ],
+   "max": [
+    0.55,
+    0.143,
+    0.571
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Seerose_3",
+   "titel": "Seerose mit Knospe",
+   "gruppe": "Seerosen",
+   "ersetzt": "Seerose_3",
+   "beschreibung": "Knospe wiegt sich auf ihrem Stiel",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 24734,
+    "pc": 2582,
+    "quest": 396
+   },
+   "datei": "Modelle/WA_Seerose_3.glb",
+   "kb": 490,
+   "min": [
+    -0.338,
+    -0.364,
+    -0.219
+   ],
+   "max": [
+    0.476,
+    0.197,
+    0.469
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Seerose_Blau",
+   "titel": "Blaue Nachtblüte",
+   "gruppe": "Seerosen",
+   "ersetzt": "Seerose_Blau",
+   "beschreibung": "Leuchtet im Dunkeln, atmet; Blätter bläulich mit hellen Tropfen",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 51660,
+    "pc": 5997,
+    "quest": 784
+   },
+   "datei": "Modelle/WA_Seerose_Blau.glb",
+   "kb": 984,
+   "min": [
+    -0.474,
+    -0.364,
+    -0.485
+   ],
+   "max": [
+    0.508,
+    0.175,
+    0.376
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Lotus_Rosa",
+   "titel": "Rosa Lotus",
+   "gruppe": "Seerosen",
+   "ersetzt": "Lotus_Rosa",
+   "beschreibung": "Für die Oase: Blüte und große Blätter auf Stielen über dem Wasser, schwanken und atmen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 56880,
+    "pc": 5172,
+    "quest": 880
+   },
+   "datei": "Modelle/WA_Lotus_Rosa.glb",
+   "kb": 1107,
+   "min": [
+    -0.56,
+    -0.123,
+    -0.466
+   ],
+   "max": [
+    0.542,
+    0.96,
+    0.523
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Koi_Rot",
+   "titel": "Koi, rot und weiß",
+   "gruppe": "Fische",
+   "ersetzt": "Koi_Rot",
+   "beschreibung": "Schwimmt: Welle läuft durch den Körper (Clip „Schwimmen“; im Spiel per Shader)",
+   "bewegung": "",
+   "clips": [
+    "Schwimmen",
+    "Idle"
+   ],
+   "dauer": {
+    "Schwimmen": 2.0,
+    "Idle": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 50256,
+    "pc": 2737,
+    "quest": 476
+   },
+   "datei": "Modelle/WA_Koi_Rot.glb",
+   "kb": 2161,
+   "min": [
+    -0.096,
+    -0.106,
+    -0.203
+   ],
+   "max": [
+    0.095,
+    0.113,
+    0.227
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Koi_Gold",
+   "titel": "Goldkoi",
+   "gruppe": "Fische",
+   "ersetzt": "Koi_Gold",
+   "beschreibung": "Schwimmt; goldene Netzschuppen",
+   "bewegung": "",
+   "clips": [
+    "Schwimmen",
+    "Idle"
+   ],
+   "dauer": {
+    "Schwimmen": 2.0,
+    "Idle": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 50256,
+    "pc": 2737,
+    "quest": 476
+   },
+   "datei": "Modelle/WA_Koi_Gold.glb",
+   "kb": 2161,
+   "min": [
+    -0.096,
+    -0.106,
+    -0.203
+   ],
+   "max": [
+    0.095,
+    0.113,
+    0.227
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Koi_Weiss",
+   "titel": "Tancho-Koi, weiß mit rotem Fleck",
+   "gruppe": "Fische",
+   "ersetzt": "Koi_Weiss",
+   "beschreibung": "Schwimmt; schwarze Tuschflecken, roter Stirnfleck",
+   "bewegung": "",
+   "clips": [
+    "Schwimmen",
+    "Idle"
+   ],
+   "dauer": {
+    "Schwimmen": 2.0,
+    "Idle": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 50256,
+    "pc": 2737,
+    "quest": 476
+   },
+   "datei": "Modelle/WA_Koi_Weiss.glb",
+   "kb": 2161,
+   "min": [
+    -0.096,
+    -0.106,
+    -0.203
+   ],
+   "max": [
+    0.095,
+    0.113,
+    0.227
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Fischlein",
+   "titel": "Silberfischlein",
+   "gruppe": "Fische",
+   "ersetzt": "Fischlein",
+   "beschreibung": "Schwimmt im Schwarm; silbern mit türkisem Streif",
+   "bewegung": "",
+   "clips": [
+    "Schwimmen",
+    "Idle"
+   ],
+   "dauer": {
+    "Schwimmen": 2.0,
+    "Idle": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 41744,
+    "pc": 1640,
+    "quest": 244
+   },
+   "datei": "Modelle/WA_Fischlein.glb",
+   "kb": 1738,
+   "min": [
+    -0.022,
+    -0.027,
+    -0.054
+   ],
+   "max": [
+    0.022,
+    0.028,
+    0.061
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Eisfisch",
+   "titel": "Eisfisch",
+   "gruppe": "Fische",
+   "ersetzt": "Eisfisch",
+   "beschreibung": "Schwimmt unter dem Eis; blass, mit Reifkristallen an den Flossen",
+   "bewegung": "",
+   "clips": [
+    "Schwimmen",
+    "Idle"
+   ],
+   "dauer": {
+    "Schwimmen": 2.0,
+    "Idle": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 49680,
+    "pc": 2850,
+    "quest": 535
+   },
+   "datei": "Modelle/WA_Eisfisch.glb",
+   "kb": 2246,
+   "min": [
+    -0.07,
+    -0.067,
+    -0.135
+   ],
+   "max": [
+    0.069,
+    0.072,
+    0.151
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Hoehlenfisch",
+   "titel": "Blinder Höhlenfisch",
+   "gruppe": "Fische",
+   "ersetzt": "Hoehlenfisch",
+   "beschreibung": "Schwimmt; blind, mit leuchtenden Flecken an den Seiten und langen Barteln",
+   "bewegung": "",
+   "clips": [
+    "Schwimmen",
+    "Idle"
+   ],
+   "dauer": {
+    "Schwimmen": 2.0,
+    "Idle": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 47264,
+    "pc": 2838,
+    "quest": 527
+   },
+   "datei": "Modelle/WA_Hoehlenfisch.glb",
+   "kb": 2013,
+   "min": [
+    -0.044,
+    -0.04,
+    -0.081
+   ],
+   "max": [
+    0.044,
+    0.043,
+    0.112
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Libelle",
+   "titel": "Schillernde Libelle",
+   "gruppe": "Tiere am Wasser",
+   "ersetzt": "Libelle",
+   "beschreibung": "Schwirrt: vier Flügel schlagen versetzt (Clip „Fliegen“), im Kit über Schwingdaten",
+   "bewegung": "",
+   "clips": [
+    "Idle",
+    "Fliegen"
+   ],
+   "dauer": {
+    "Idle": 12.0,
+    "Fliegen": 1.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 21292,
+    "pc": 2344,
+    "quest": 216
+   },
+   "datei": "Modelle/WA_Libelle.glb",
+   "kb": 435,
+   "min": [
+    -0.073,
+    -0.033,
+    -0.097
+   ],
+   "max": [
+    0.073,
+    0.015,
+    0.036
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Ente",
+   "titel": "Stockente (Erpel)",
+   "gruppe": "Tiere am Wasser",
+   "ersetzt": "Ente",
+   "beschreibung": "Schwimmt, wackelt mit Kopf und Schwanz, paddelt; Clips „Schwimmen“ und „Gruendeln“ (Kopf unter Wasser)",
+   "bewegung": "",
+   "clips": [
+    "Idle",
+    "Schwimmen",
+    "Gruendeln"
+   ],
+   "dauer": {
+    "Idle": 12.0,
+    "Schwimmen": 2.0,
+    "Gruendeln": 5.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 54064,
+    "pc": 4793,
+    "quest": 506
+   },
+   "datei": "Modelle/WA_Ente.glb",
+   "kb": 1190,
+   "min": [
+    -0.123,
+    -0.116,
+    -0.306
+   ],
+   "max": [
+    0.123,
+    0.282,
+    0.333
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Entlein",
+   "titel": "Entlein",
+   "gruppe": "Tiere am Wasser",
+   "ersetzt": "Entlein",
+   "beschreibung": "Küken mit Flaum; Clips „Schwimmen“ und „Gruendeln“",
+   "bewegung": "",
+   "clips": [
+    "Idle",
+    "Schwimmen",
+    "Gruendeln"
+   ],
+   "dauer": {
+    "Idle": 12.0,
+    "Schwimmen": 2.0,
+    "Gruendeln": 5.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 60358,
+    "pc": 4390,
+    "quest": 496
+   },
+   "datei": "Modelle/WA_Entlein.glb",
+   "kb": 1726,
+   "min": [
+    -0.055,
+    -0.047,
+    -0.118
+   ],
+   "max": [
+    0.057,
+    0.112,
+    0.134
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Ufersteine_1",
+   "titel": "Ufersteine mit Moos",
+   "gruppe": "Ufer",
+   "ersetzt": "Ufersteine_1",
+   "beschreibung": "Rund gewaschen, nasser Saum an der Wasserlinie, Gras und Farn wiegen sich",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 92767,
+    "pc": 5981,
+    "quest": 1072
+   },
+   "datei": "Modelle/WA_Ufersteine_1.glb",
+   "kb": 2080,
+   "min": [
+    -0.56,
+    -0.127,
+    -0.506
+   ],
+   "max": [
+    0.635,
+    0.426,
+    0.507
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Ufersteine_2",
+   "titel": "Steinband am Ufer",
+   "gruppe": "Ufer",
+   "ersetzt": "Ufersteine_2",
+   "beschreibung": "Zum Aneinanderreihen, 1,8 m breit; nasser Saum, Moos, Gras",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 130556,
+    "pc": 7191,
+    "quest": 1132
+   },
+   "datei": "Modelle/WA_Ufersteine_2.glb",
+   "kb": 3555,
+   "min": [
+    -0.96,
+    -0.097,
+    -0.326
+   ],
+   "max": [
+    0.999,
+    0.302,
+    0.344
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Treibholz",
+   "titel": "Treibholz mit jungem Trieb",
+   "gruppe": "Ufer",
+   "ersetzt": "Treibholz",
+   "beschreibung": "Dümpelt auf dem Wasser; Trieb und Gras wiegen sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11629,
+    "pc": 2653,
+    "quest": 359
+   },
+   "datei": "Modelle/WA_Treibholz.glb",
+   "kb": 288,
+   "min": [
+    -1.039,
+    -0.089,
+    -0.326
+   ],
+   "max": [
+    0.895,
+    0.523,
+    0.315
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Rohrkolben_Gruppe",
+   "titel": "Schilf mit Rohrkolben",
+   "gruppe": "Ufer",
+   "ersetzt": "Rohrkolben_Gruppe",
+   "beschreibung": "Dichtes Schilf, Kolben schwanken im Wind, vier Bündel versetzt",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 38890,
+    "pc": 8360,
+    "quest": 564
+   },
+   "datei": "Modelle/WA_Rohrkolben_Gruppe.glb",
+   "kb": 1150,
+   "min": [
+    -0.885,
+    -0.16,
+    -0.824
+   ],
+   "max": [
+    0.873,
+    1.879,
+    0.747
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Steg",
+   "titel": "Holzsteg mit Laterne",
+   "gruppe": "Ufer",
+   "ersetzt": "Steg",
+   "beschreibung": "3 m lang (Ufer bei -Z, Wasser bei +Z), Trittfläche bei y = 0,40; Laterne pendelt und leuchtet",
+   "bewegung": "Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 51528,
+    "pc": 7304,
+    "quest": 1213
+   },
+   "datei": "Modelle/WA_Steg.glb",
+   "kb": 1237,
+   "min": [
+    -0.839,
+    -0.85,
+    -1.66
+   ],
+   "max": [
+    0.859,
+    1.772,
+    1.51
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "WA_Boot",
+   "titel": "Ruderboot",
+   "gruppe": "Ufer",
+   "ersetzt": "Boot",
+   "beschreibung": "2,7 m lang, Bug bei +Z; schaukelt, Ruder bewegen sich mit, Clip „Rudern“",
+   "bewegung": "",
+   "clips": [
+    "Idle",
+    "Rudern"
+   ],
+   "dauer": {
+    "Idle": 12.0,
+    "Rudern": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 48842,
+    "pc": 4525,
+    "quest": 909
+   },
+   "datei": "Modelle/WA_Boot.glb",
+   "kb": 1249,
+   "min": [
+    -1.881,
+    -0.165,
+    -1.367
+   ],
+   "max": [
+    1.881,
+    0.614,
+    1.544
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}
