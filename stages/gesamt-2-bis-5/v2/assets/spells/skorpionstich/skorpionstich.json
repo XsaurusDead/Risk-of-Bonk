@@ -1,0 +1,20 @@
+{
+  "id": "skorpionstich",
+  "parts": [
+    "impact"
+  ],
+  "frames": {},
+  "fps": 24,
+  "additive": true,
+  "clips": {
+    "impact": {
+      "duration": 0.5,
+      "loop": false,
+      "triangles": 2348
+    }
+  },
+  "blend": {
+    "Core": "opaque",
+    "Glow": "additive"
+  }
+}

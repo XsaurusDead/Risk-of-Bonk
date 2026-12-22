@@ -1,0 +1,21 @@
+{
+  "id": "einsturz",
+  "parts": [
+    "impact"
+  ],
+  "frames": {},
+  "fps": 10,
+  "additive": true,
+  "clips": {
+    "impact": {
+      "duration": 2.0,
+      "loop": false,
+      "triangles": 10300
+    }
+  },
+  "blend": {
+    "Core": "opaque",
+    "Glow": "additive",
+    "Staub": "alpha"
+  }
+}

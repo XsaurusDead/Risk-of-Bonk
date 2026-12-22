@@ -1,0 +1,32 @@
+{
+  "id": "eisbrocken",
+  "parts": [
+    "cast",
+    "flight",
+    "impact"
+  ],
+  "frames": {},
+  "fps": 30,
+  "additive": true,
+  "clips": {
+    "cast": {
+      "duration": 0.6,
+      "loop": false,
+      "triangles": 10310
+    },
+    "flight": {
+      "duration": 0.8,
+      "loop": true,
+      "triangles": 10816
+    },
+    "impact": {
+      "duration": 0.7,
+      "loop": false,
+      "triangles": 28614
+    }
+  },
+  "blend": {
+    "Core": "opaque",
+    "Glow": "additive"
+  }
+}

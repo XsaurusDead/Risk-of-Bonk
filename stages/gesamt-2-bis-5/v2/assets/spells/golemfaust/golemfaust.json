@@ -1,0 +1,21 @@
+{
+  "id": "golemfaust",
+  "parts": [
+    "impact"
+  ],
+  "frames": {},
+  "fps": 24,
+  "additive": true,
+  "clips": {
+    "impact": {
+      "duration": 0.8,
+      "loop": false,
+      "triangles": 9210
+    }
+  },
+  "blend": {
+    "Core": "opaque",
+    "Glow": "additive",
+    "Staub": "alpha"
+  }
+}
