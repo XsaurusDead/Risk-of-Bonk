@@ -196,7 +196,10 @@ def feuer(a, x, y, z, h=0.8, r=0.22, zungen=4, seed=1, kern=True, takt=18, licht
     g = g_(seed); zungen = je(voll=zungen, pc=zungen, q=max(2, zungen - 2))
     def zunge(hh, rr, dr, w, bieg, farben):
         m, n = je(voll=16, pc=8, q=5, pcf=3, qf=3), je(voll=14, pc=8, q=5, pcf=4, qf=4); t = np.linspace(0, 1, m + 1); ra = rr * np.sin(np.pi * np.clip(t * 0.86 + 0.14, 0, 1)) ** 0.85 * (1 - 0.35 * t) * (1 - t ** 5); ra[-1] = 0; th = np.linspace(0, TAU, n + 1); ax = np.stack([bieg * np.sin(t * 2.6) * t, t * hh, bieg * 0.7 * np.sin(t * 4.1 + 1) * t], 1); fa = th[None] + dr * t[:, None]; R = ra[:, None] * (1 + 0.26 * np.cos(3 * th[None]) * t[:, None] ** 0.6); P = ax[:, None] + np.stack([np.cos(fa) * R, np.zeros_like(R), np.sin(fa) * R * 0.72], -1); C = np.broadcast_to(rampe(farben, t)[:, None], P.shape).reshape(-1, 3); q = P.reshape(-1, 3); F = gitter(m + 1, n + 1); return richten(M(q, normalen(q, F), np.zeros((len(q), 2)), C.copy(), None, F).stoff('flamme')).r(0, w, 0)
-    if fern() or mittel(): a += (zunge(h, r, 1.0, 0, 0.05 * h, (HELL, MITT, '#ff4408'))).t(x, y, z); a.licht.append((x, y + h * 0.4, z)); return
+    if fern() or mittel():   # als bewegtes Teil: nah besteht der Flammenstoff nur aus bewegten Teilen, ein festes fände hd.js nicht
+        a.teil(zunge(h, r, 1.0, 0, 0.05 * h, (HELL, MITT, '#ff4408')).t(x, y, z), (x, y, z), flackert(0.13, takt, ph=g.uniform()))
+        if licht: a.licht.append((x, y + h * 0.4, z))
+        return
     if kern: a.teil(zunge(h * 0.62, r * 0.62, 1.2, 0, 0.03 * h, ('#fffbe0', HELL, '#ffc048')).t(x, y, z), (x, y, z), flackert(0.10, takt + 6, ph=g.uniform()))
     for i in range(zungen):
         w = i / zungen * 360 + g.uniform(-25, 25); f = 1.0 if i == 0 else g.uniform(0.55, 0.86); o = 0 if i == 0 else r * g.uniform(0.35, 0.6); dx, dz = np.cos(np.radians(w)) * o, np.sin(np.radians(w)) * o
@@ -274,3 +277,22 @@ def skulptur(name, f, lo, hi, vox, tris, stoff='eisen', col=None, skal=None, mat
     n = je(**tris)
     if len(F) > n: V, F = fs.simplify(V.astype(np.float32), F.astype(np.int32), target_reduction=1 - n / len(F), agg=3 if S.art == 'voll' else 5)
     V, F = V.astype(float), F.astype(int); N = normalen(V, F); m, _ = feldnetz(V, N, F, stoff, sk(stoff, b), np.zeros((len(V), 1))); m.G = np.full(len(m.P), g); m.C = np.clip(col(m.P, m.N) if col else m.C, 0, 1); return m.stoff(mat)
+
+
+def zaehme(w, knochen, je_bild=34.0):
+    """Nachschwingende Knochen (Ketten, Ranken) drehen sich höchstens je_bild Grad von einem Schlüsselbild zum nächsten: Schlägt ein Pendel über Kopf, kippt die kürzeste Drehung sonst in einem Bild um."""
+    alt = w.federn
+    def federn(*a, **k):
+        r = alt(*a, **k)
+        for c in w.clips.values():
+            for b in knochen:
+                q = c['rot'].get(b)
+                if q is None: continue
+                q = q / np.linalg.norm(q, axis=1, keepdims=True); o = q.copy()
+                for i in range(1, len(q)):
+                    d = float(o[i - 1] @ q[i]); z = q[i] if d >= 0 else -q[i]; w2 = np.arccos(min(1.0, abs(d))); t = min(1.0, np.radians(je_bild) / 2 / max(w2, 1e-6))
+                    if t < 1: z = (np.sin((1 - t) * w2) * o[i - 1] + np.sin(t * w2) * z) / np.sin(w2)
+                    o[i] = z / np.linalg.norm(z)
+                c['rot'][b] = o
+        return r
+    w.federn = federn

@@ -21,12 +21,19 @@
 - Hinter den Gangsäulen steht eine einfache Felswand, sonst sieht man durch Spalten ins Leere.
 - Gangwände stehen auf der Außenlinie der Laufwege, die Kollision bleibt unverändert.
 
-## Werkstatt
+## Werkstatt und gemeinsame Dateien
 - `dreh` kehrt Profile mit negativem Rauminhalt um; Schalen mit Innenwand deshalb als einen geschlossenen Umriss zeichnen.
 - Glutrisse als eigene Netze an der Hallenwand flimmern aus der Ferne, deshalb wieder entfernt.
+- `hd.js` ordnet Fernfassungen je Stoff zu. Bewegte Teile haben einen eigenen Stoff: Ist ein Stoff nah nur bewegt und fern fest (oder umgekehrt), fällt das Teil in der Ferne weg, im Protokoll steht nur eine Warnung „Fernfassung mit eigenem Stoff“. Bei uns fehlten so Flammen, Glut im Ei und die Kette am Geländer. Gelöst ohne Eingriff in `hd.js`: Die Fernflammen sind selbst bewegte Teile (`feuer()`), den Rest ergänzt `tauscheGlutthron()` mit einem Platzhalter ohne Fläche.
+- `zaehme()` in `formen.py` begrenzt nachschwingende Knochen auf 34° je Schlüsselbild. Vorher schlugen Halskette (Höllenhund) und Ranken (Sonnenauge) in einem Bild um bis zu 155° um.
 
-## Offene Punkte (Stand 15:45)
-- `makeLayout5()` hat einen festen Seed (9031): Die Ebene sieht in jedem Lauf gleich aus. Geprüft wird deshalb eine Karte statt drei Seeds.
-- Im Spielbild geprüft (nur PC): Start, Gang, Vorsprung, Schmiede, Damm, Plattform, Thron, Becken, See. Danach geändert und noch NICHT wieder angesehen: Rückwand des Gangs, kühleres Umgebungslicht, ruhigeres Eisen, Risse in der Ferne, Hallenwand ohne Glutadern, alle Bausteine aus `m_natur.py` und `m_natur_schatz.py`.
-- Noch gar nicht geprüft: Quest-Fassung, Gegner und Effekte im Kampf, Heimtor nach dem Sieg, Wechsel zwischen den Ebenen (Ebene 1 und 4 danach unverändert?), glTF-Prüfer.
-- Ablauf dafür: `tools/buendel5.sh pc`, `quest`, `kampf`, `kampfq` (jeweils ein Browserstart über `schwer.sh bild`), vorher `tools/wesen5.sh` und `schwer.sh bau tools/kitneu.sh 5`.
+## Aussehen
+- Basalt: Fugen, Bruch und Köpfe der Säulen rechnet der Shader (`ATLAS` in `glutthron.js`) nach Weltkoordinaten. Das gestreckte Bild sah nach Holz aus.
+- Spiegelungen lesen ein weiches Farbfeld statt des Lavabilds; mit dem Lavabild bekam Eisen ein Tigermuster.
+- Steile Lavaflächen (Glutspalten hinter Säulen) lesen das Lavafeld nach Höhe und Breite, sonst zog es sich zu Streifen.
+- Lavageysir: am Fuß heiß, zu den Säumen hin dunkle Kruste.
+
+## Stand
+- `makeLayout5()` hat einen festen Seed (9031): Die Ebene sieht in jedem Lauf gleich aus. Geprüft ist deshalb eine Karte statt drei Seeds.
+- Beim Magmagolem dauert der Angriffsclip 1,42 s: Treffer bei 0,84 s, danach zieht er die Faust zurück (`holdT` 0,5 s in `glutgegner.js`).
+@STAND@

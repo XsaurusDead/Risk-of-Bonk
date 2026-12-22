@@ -68,7 +68,7 @@ def hund():
         for q in ('1', '-1'):
             K, F = w.P[f'Knie{s}_{q}'], w.P[f'Foot{s}_{q}']; H_ = V3(s * .360, .270, -.408); p, a = (K * .38 + F * .62, K - F) if q == '1' else (H_ * .55 + F * .45, H_ - F); eisenreif(w, f'Knie{s}_{q}', p, a, .058 if q == '1' else .052, .056, .010, n=15, nieten=7)
             if q == '1': heissdorn(w, f'Knie{s}_{q}', p + V3(s * .062, 0, 0), p + V3(s * .118, .026, -.012), .017, '#4a444c', '#ff9a40', (0, .05, 0), 6, 3, 'eisen')
-    w.fokus((0, .90, .80), .28, 1.6); hund_bewegung(w); return w
+    w.fokus((0, .90, .80), .28, 1.6); hund_bewegung(w); Fo.zaehme(w, ('Kette', 'Kette2')); return w
 
 
 def hund_bewegung(w):

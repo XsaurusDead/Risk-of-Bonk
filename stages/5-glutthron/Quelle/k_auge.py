@@ -117,7 +117,7 @@ def kobra():
     e = A[0, :3]; t0 = norm(A[0, :3] - A[1, :3])
     for i in range(5): a_ = TAU * i / 5; q = norm(np.cross(t0, [.3, .2, .9])); u = np.cross(t0, q); d = q * np.cos(a_) + u * np.sin(a_); w.teil(blatt3(A[1, :3] + d * .012, norm(t0 + d * .45), d, .20 - .02 * (i % 2), .060, '#c8240c', '#ffd860', 'lanze', 4, .2, -.15, .05), 'Schwanz1', glut=heiss(1.0))
     w.teil(kugelteil(e + t0 * .02, (.028, .040, .028), '#ffd060', 9), 'Schwanz1', glut='#ffa030')
-    w.fokus((0, 1.56, .33), .30, 1.7); kobra_bewegung(w); return w
+    w.fokus((0, 1.56, .33), .30, 1.7); kobra_bewegung(w); fo.zaehme(w, ('Kette1', 'Kette2')); return w
 
 
 # ------------------------------------------------------------------ Bewegung der Kobra
@@ -157,11 +157,6 @@ def schweissen(m):
     K = np.round(np.c_[m.P * 1e5, m.N * 50, m.C * 100]).astype(np.int64); _, i, inv = np.unique(K, axis=0, return_index=True, return_inverse=True); return M(m.P[i], m.N[i], m.U[i], m.C[i], m.G[i], inv.reshape(-1)[m.F])
 
 
-def weich_(m):
-    """Runde Normalen vom Schwerpunkt aus: kleine Steine werden zu Cabochons und lassen sich verschweißen."""
-    return M(m.P, norm(m.P - m.P.mean(0) + .35 * m.N * np.ptp(m.P, 0).max()), m.U, m.C * 0 + m.C.mean(0), m.G, m.F)
-
-
 def strahl(l, b, wellen=0, c0='#c8301c', c1='#ffe08a', d=.022, n=7):
     """Klinge des Sonnenkranzes nach +y: gerade Lanze (wellen = 0) oder geflammt, mit Mittelgrat."""
     t = np.linspace(0, 1, n + 1); wd = b / 2 * np.where(t < .18, .62 + 2.1 * t, np.clip((1 - t) / .82, 0, 1) ** .85); x = wellen * np.sin(t * np.pi * 2.2) * t ** .5 * b * .55; V, F, C = [], [], []; f = farblauf([(0, c0), (.45, '#f0801c'), (1, c1)], t)
@@ -170,6 +165,62 @@ def strahl(l, b, wellen=0, c0='#c8301c', c1='#ffe08a', d=.022, n=7):
         for P0, P1, h in ((a, m, 1.12), (m, e, .82)):
             k = len(V) * (n + 1) * 2; V.append(np.concatenate([P0, P1])); C.append(np.tile(f * h, (2, 1))); i = np.arange(n); q = np.concatenate([np.stack([i, i + n + 1, i + n + 2], 1), np.stack([i, i + n + 2, i + 1], 1)]); F.append((q if sg > 0 else q[:, ::-1]) + k)
     V, F, C = np.concatenate(V), np.concatenate(F), np.concatenate(C); fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); N = np.zeros_like(V); [np.add.at(N, F[:, i], fn) for i in range(3)]; return M(V, norm(N + 1e-12), bau.uv('metall', V[:, 1], V[:, 0] + .03), np.clip(C, 0, 1), np.zeros(len(V)), F)
+
+
+def questkranz(w, zh):
+    """Eigene, sparsame Formen des Sonnenkranzes für die Quest-Fassung. Das feine Netz des Kranzes lässt sich nicht vereinfachen, ohne dass die Ringe zulaufen. Liefert Listen (Knochen, P, N, uv, Streifen, F)."""
+    c = M0 + V3(0, 0, zh); aus = []; ez = V3(0, 0, 1); ri = lambda a: V3(np.sin(a), np.cos(a), 0); ta = lambda a: V3(np.cos(a), -np.sin(a), 0)
+    def dazu(kn, P, N, uv, st, F):
+        P, N, F = np.array(P, float), norm(np.array(N, float)), np.array(F, int); f = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); um = (f * N[F].sum(1)).sum(1) < 0; F[um] = F[um][:, ::-1]; aus.append((kn, P, N, np.array(uv, float), st, F))
+    def band(kn, n, prof, st):   # Ring aus n Stücken, Querschnitt prof = [(Radius, z)]
+        q = len(prof); mr, mz = np.mean([p[0] for p in prof]), np.mean([p[1] for p in prof])
+        for i in range(n):
+            P, N, uv = [], [], []
+            for e in (0, 1):
+                a = TAU * (i + e) / n
+                for k in range(q + 1): r_, z = prof[k % q]; P.append(c + ri(a) * r_ + ez * z); N.append(ri(a) * (r_ - mr) + ez * (z - mz)); uv.append((e if i % 2 == 0 else 1 - e, k / q))
+            dazu(kn, P, N, uv, st(i), [t for k in range(q) for t in ((k, k + 1, q + 1 + k), (k + 1, q + 2 + k, q + 1 + k))])
+    def spitz(kn, o, reihen, spitze, st):   # Rautenklinge: Reihen aus (Mitte, Breite, Dicke), dann die Spitze
+        P, N, uv, F = [], [], [], []; l = np.linalg.norm(spitze - o); b_ = norm(np.cross(norm(spitze - o), ez))
+        for m, b, d in reihen: P += [m + b_ * b, m + ez * d, m - b_ * b, m - ez * d, m + b_ * b]; N += [b_ + ez * .2, ez, -b_ + ez * .2, -ez, b_ + ez * .2]; uv += [(min(1, np.linalg.norm(m - o) / l), k / 4) for k in range(5)]
+        n = len(reihen); P += [spitze] * 4; N += [b_ + ez, -b_ + ez, -b_ - ez, b_ - ez]; uv += [(1, (k + .5) / 4) for k in range(4)]
+        for r_ in range(n - 1): F += [t for k in range(4) for t in ((r_ * 5 + k, r_ * 5 + k + 1, r_ * 5 + 5 + k), (r_ * 5 + k + 1, r_ * 5 + 6 + k, r_ * 5 + 5 + k))]
+        dazu(kn, P, N, uv, st, F + [((n - 1) * 5 + k, (n - 1) * 5 + k + 1, n * 5 + k) for k in range(4)])
+    def raute(kn, p, a, b, h, d, sg, st): P = [p + ta(a) * b, p + ri(a) * h, p - ta(a) * b, p - ri(a) * h, p + ez * sg * d]; dazu(kn, P, [ta(a) + ez * sg, ri(a) + ez * sg, -ta(a) + ez * sg, -ri(a) + ez * sg, ez * sg], [(0, .5)] * 4 + [(1, .5)], st, [(k, (k + 1) % 4, 4) for k in range(4)])
+    band('Halo', 28, [(.499, 0), (.472, .019), (.443, 0), (.472, -.019)], lambda i: 'gold')
+    for i in range(12):
+        a = TAU * i / 12; lang = i % 3 == 0; o = c + ri(a) * .488; l, b = (.200, .035) if lang else (.127, .027); w_ = 0 if lang else (.018 if i % 3 == 1 else -.018); spitz('Halo', o, [(o, b * .62, .010), (o + ri(a) * l * .38 + ta(a) * w_, b, .014)], o + ri(a) * l - ta(a) * w_ * 1.3, 'strahl' if lang else 'flamme')
+        for sg in (1, -1):
+            if lang: p = c + ri(a + sg * .062) * .488; spitz('Halo', p, [(p, .015, .009)], p + norm(ri(a) + ta(a) * sg * .44) * .105, 'strahl'); raute('Halo', c + ri(a) * .470 + ez * sg * .010, a, .029, .046, .014, sg, 'gold')
+            if lang or sg > 0: raute('Halo', c + ri(a) * .470 + ez * sg * .013, a, .021 if lang else .016, .034 if lang else .026, .022, sg, 'rot' if lang else 'orange')
+    band('Halo2', 24, [(.398, -.012), (.376, .004), (.354, -.012), (.376, -.028)], lambda i: 'reif' if i % 3 == 1 else 'eisen')
+    for i in range(8): a = TAU * i / 8; p = c + ri(a) * .384 - ez * .012; spitz('Halo2', p, [(p, .013, .010)], p + ri(a) * .048 + ta(a) * .05, 'dorn'); raute('Halo2', c + ri(a) * .376 + ez * .001, a, .014, .022, .013, 1, 'orange')
+    return aus
+
+
+# Farbstreifen dafür: Farbe und Glut längs der Form (0 = Ansatz, 1 = Spitze)
+QUESTFARBEN = {'gold': ([(0, '#f6d488'), (.10, '#d0942e'), (.55, '#dca238'), (.88, '#c4882a'), (1, '#a86c1c')], [(0, '#000000'), (1, '#000000')]), 'strahl': ([(0, '#c98420'), (.4, '#f0b040'), (1, '#fff6c8')], [(0, '#1c0a02'), (.4, '#6a3a0c'), (1, '#c89a50')]), 'flamme': ([(0, '#c83a18'), (.45, '#f07a24'), (1, '#ffdc70')], [(0, '#5a1006'), (.45, '#b84a10'), (1, '#ffc050')]),
+    'rot': ([(0, '#b81c10'), (1, '#ff6a3c')], [(0, '#7a1408'), (1, '#e8381c')]), 'orange': ([(0, '#e8701c'), (1, '#ffd070')], [(0, '#a84a10'), (1, '#ff9a30')]), 'eisen': ([(0, '#4a4252'), (.5, '#6a6272'), (1, '#4a4252')], [(0, '#000000'), (1, '#000000')]), 'reif': ([(0, '#5a5262'), (.30, '#5a5262'), (.34, '#d89a2c'), (.5, '#ffd878'), (.66, '#d89a2c'), (.70, '#5a5262'), (1, '#5a5262')], [(0, '#000000'), (1, '#000000')]), 'dorn': ([(0, '#5a5262'), (1, '#e8c878')], [(0, '#000000'), (1, '#000000')])}
+
+
+def questbau(w, formen, weg):
+    """Bau wie üblich, danach die Quest-Fassung neu: Teile an den Knochen weg fallen heraus, dafür kommen die eigenen Formen mit eigenen Farbstreifen in den frei gewordenen Platz der Textur."""
+    import wesen; from PIL import Image; normal = w.bauen
+    def bauen(ordner_voll, ordner_kit, tex_voll=None):
+        z = normal(ordner_voll, ordner_kit, tex_voll); G1 = np.zeros(len(w.V), int); G1[w.F.ravel()] = np.repeat(w.FG, 3); J, W = w.haut_gewichte(w.V, G1); raus = np.array([1000 + i for i, p in enumerate(w.teile) if p['kn'] in weg]); nf = sum(len(f[5]) for f in formen)
+        Fq = wesen.vereinfachen(w._warp(w.V) / w.gr, w.N, w.UV, w.F[~np.isin(w.FG, raus)], w.tri[1] - nf); us, inv = np.unique(Fq, return_inverse=True); n = w.tex // 2; gross = lambda A, m: Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB').resize((m, m), Image.LANCZOS); fa, gl = gross(w.farbe, n), gross(w.glut, n)
+        from scipy.ndimage import binary_dilation; tid = np.full((n, n), -1, np.int64); S3.raster(w.UV, Fq, n, tid, np.zeros((n, n, 3), np.float32)); S_ = np.pad(np.cumsum(np.cumsum(binary_dilation(tid >= 0, iterations=3), 0), 1), ((1, 0), (1, 0))); k = len(QUESTFARBEN); platz = None
+        for hs, b in ((12, 64), (10, 48), (8, 40), (8, 24), (6, 24), (6, 16), (4, 12)):   # größter freier Platz
+            h = hs * k; frei = np.argwhere(S_[h:, b:] - S_[:-h, b:] - S_[h:, :-b] + S_[:-h, :-b] == 0)
+            if len(frei): platz = (*frei[0], hs, b); break
+        assert platz, 'kein freier Platz für die Farbstreifen'
+        y0, x0, hs, b = platz; bilder = [np.asarray(fa).copy(), np.asarray(gl).copy()]; t = (np.arange(b) - 1.5) / max(b - 4, 1); hexf = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float)
+        for i, paar in enumerate(QUESTFARBEN.values()):
+            for bild, stufen in zip(bilder, paar): x = [q for q, _ in stufen]; C = np.array([hexf(q) for _, q in stufen]); bild[y0 + i * hs:y0 + (i + 1) * hs, x0:x0 + b] = np.stack([np.interp(t, x, C[:, e]) for e in range(3)], 1)[None]
+        P, N, UV, F, JJ, WW = [w.V[us]], [w.N[us]], [w.UV[us]], [inv.reshape(-1, 3)], [J[us]], [W[us]]; off = len(us); st = list(QUESTFARBEN)
+        for kn, p, n_, uv, s_, f in formen: P.append(p); N.append(n_); UV.append(np.stack([(x0 + 2 + uv[:, 0] * (b - 4)) / n, (y0 + (st.index(s_) + .35 + .3 * uv[:, 1]) * hs) / n], 1)); F.append(f + off); off += len(p); j = np.zeros((len(p), J.shape[1]), J.dtype); j[:, 0] = list(w.K).index(kn); g = np.zeros((len(p), W.shape[1])); g[:, 0] = 1; JJ.append(j); WW.append(g)
+        z['q'] = w.export(f'{ordner_kit}/{w.name}Quest.glb', *(np.concatenate(a) for a in (P, N, UV, F, JJ, WW)), [wesen._bild(Image.fromarray(bilder[0]), 'WEBP', 82), None, wesen._bild(Image.fromarray(bilder[1]), 'WEBP', 82)], 'image/webp'); w.tab = z; return z
+    w.bauen = bauen
 
 
 @wesen('SolarWatcher', 'Sonnenauge')
@@ -199,7 +250,7 @@ def auge():
     for nm, s in (('LidO', 1), ('LidU', -1)):
         l = w.g(nm, 'leder', k=.012, vox=.0085, anteil=.30, mass=.8); l.ei(nm, ce, (RE + .031,) * 3, '#7a1a1a'); l.ei(nm, ce, (RE + .010,) * 3, '#7a1a1a', None, .004, 1); h = .118 if s > 0 else .128; l.quader(nm, ce + V3(0, h - .5, 0) * [1, s, 1], (.6, .5, .6), .01, '#7a1a1a', (s * -6, 0, 0), .012, 1); l.quader(nm, ce - V3(0, 0, .62), (.6, .6, .60), .01, '#7a1a1a', None, .01, 1)
         l.malen.append(lambda P, C, N, g, s=s, h=h: misch(misch(misch(C, '#2a0c14', .8 * maske((P[:, 1] - ce[1]) * s, .16, .23)), '#ff8a2c', .5 * maske(np.sin(np.arctan2(P[:, 0], P[:, 2] - ce[2]) * 26 + 2 * S3.nz(P, 12, 3, 2)), .75, 1)), AU, .8 * maske(-(P[:, 1] - ce[1]) * s, -h - .014, -h - .004)))
-        for i, a in enumerate(np.radians(np.linspace(-58, 58, 9 if s > 0 else 7))): ph = np.arcsin((h + .006) / (RE + .03)); d = V3(np.sin(a) * np.cos(ph), s * np.sin(ph), np.cos(a) * np.cos(ph)); p = ce + d * (RE + .022); l_ = (.108 if s > 0 else .062) * (1 - .3 * abs(a)); w.teil(dorn(p, p + norm(V3(np.sin(a) * .9, s * .75, np.cos(a) * .75)) * l_, .0115, SW, '#ffb850', (0, s * .10, 0), 4, 2, 'horn'), nm, glut=heiss(.6))
+        for i, a in enumerate(np.radians(np.linspace(-58, 58, 9 if s > 0 else 7))): ph = np.arcsin((h + .006) / (RE + .03)); d = V3(np.sin(a) * np.cos(ph), s * np.sin(ph), np.cos(a) * np.cos(ph)); p = ce + d * (RE + .022); l_ = (.108 if s > 0 else .062) * (1 - .3 * abs(a)); w.teil(dorn(p, p + norm(V3(np.sin(a) * .9, s * .75, np.cos(a) * .75)) * l_, .0115, SW, '#ffb850', (0, s * .10, 0), 5, 3, 'horn'), nm, glut=heiss(.6))
     # Augapfel: Sonneniris mit Schlitzpupille, Glutadern im Weiß
     def iris(P):
         d = norm(P - ce); x, y, z = d.T; wi = np.arccos(np.clip(z, -1, 1)); a = np.arctan2(y, x); return x, y, z, wi, a, S3.nz(np.c_[np.cos(a) * 7, np.sin(a) * 7, wi * 2.2], 1.4, 5, 3)
@@ -207,11 +258,11 @@ def auge():
         x, y, z, wi, a, st = iris(P); fl = .72 + .055 * np.cos(a * 16) * (np.abs(np.cos(a * 16)) ** .3) + .05 * st; ader = np.abs(S3.nz(np.c_[np.cos(a) * 2.6, np.sin(a) * 2.6, wi * 1.1], 2.2, 8, 3)); K = farblauf([(0, '#ffb060'), (.30, '#d8501c'), (1, '#4a0c12')], np.clip((wi - .72) / .75, 0, 1)); K = misch(K, '#ff5a18', .85 * maske(-ader, -.10, -.02) * maske(wi, .75, .95)); I = farblauf([(0, '#fff6c0'), (.30, '#ffd850'), (.62, '#ff8a1c'), (.88, '#c8240c'), (1, '#4a0808')], np.clip(wi / fl + .10 * st, 0, 1)); I = I * (.80 + .35 * np.clip(.5 + st, 0, 1))[:, None]; K = K * (1 - maske(-wi, -fl - .02, -fl + .02)[:, None]) + I * maske(-wi, -fl - .02, -fl + .02)[:, None]; K = misch(K, '#1a0406', .85 * maske(-np.abs(wi - fl), -.045, -.015))
         s_ = np.sqrt((x / .34) ** 2 + (y / 1.0) ** 2) / .46; K = misch(K, '#fffbe0', maske(-s_, -1.32, -1.08)); K = misch(K, '#0a0204', maske(-s_, -1.03, -.95)); g1 = np.linalg.norm(norm(P - ce) - norm(V3(-.34, .42, .84)), axis=1); K = misch(K, '#ffffff', maske(-g1, -.135, -.115)); return misch(K, '#ffffff', .7 * maske(-np.linalg.norm(norm(P - ce) - norm(V3(.30, -.34, .88)), axis=1), -.060, -.045))
     def glutauge(P, N, C): x, y, z, wi, a, st = iris(P); return C * (.80 * maske(-wi, -.80, -.68) + .30 * maske(C[:, 0] - 1.6 * C[:, 2], .3, .8) * maske(wi, .72, .8))[:, None]
-    w.teil(kugel(RE, 25 / S.q, 'weiss', '#ffffff').r(90, 0, 0).t(*ce), 'Augapfel', malauge, glutauge); w.teil(kugel(.075, 12 / S.q, 'weiss', '#ffb040').t(*ce), 'Glut', lambda P, N, C: farblauf([(0, '#ff5a10'), (.5, '#ffb030'), (1, '#fff4b0')], np.clip(.55 + .6 * S3.nz(P, 26, 3, 3), 0, 1)), lambda P, N, C: C)
+    w.teil(kugel(RE, 30 / S.q, 'weiss', '#ffffff').r(90, 0, 0).t(*ce), 'Augapfel', malauge, glutauge); w.teil(kugel(.075, 14 / S.q, 'weiss', '#ffb040').t(*ce), 'Glut', lambda P, N, C: farblauf([(0, '#ff5a10'), (.5, '#ffb030'), (1, '#fff4b0')], np.clip(.55 + .6 * S3.nz(P, 26, 3, 3), 0, 1)), lambda P, N, C: C)
     # Dornenkrone nach hinten: große Hörner mit Goldreif, dazwischen Vulkanglas
     for i, (az, el, l, r_) in enumerate(((0, 62, .30, .044), (38, 50, .26, .040), (-38, 50, .26, .040), (78, 30, .23, .036), (-78, 30, .23, .036), (118, 12, .20, .032), (-118, 12, .20, .032), (156, 8, .19, .030), (-156, 8, .19, .030))):
-        a = np.radians(az); o = V3(np.sin(a), np.cos(a), 0); d = norm(o * np.sin(np.radians(el)) - V3(0, 0, np.cos(np.radians(el)))); p = c + V3(0, 0, -.03) + d * RA * .93; q = p + norm(d + V3(0, 0, -.55)) * l; w.teil(fo.horn([p, p * .55 + q * .45 + o * .035, q + o * .02], r_, (SW, '#3a1a20', '#b0341a', '#ffc058'), 7, seg=3), 'Head', glut=heiss(.9)); w.teil(reif(p + norm(q - p) * .040, norm(q - p + o * .04), r_ * .92, .026, .009, AU, 9, 1.0, 'metall', False), 'Head')
-    for i in range(14): z = -.20 - .75 * (i + .5) / 14; a = i * 2.39996 + .4; r_ = np.sqrt(1 - z * z); d = V3(r_ * np.cos(a), r_ * np.sin(a), z); p = c + V3(0, 0, -.03) + d * RA * .95; w.teil(dorn(p, p + norm(d + V3(0, 0, -.4)) * (.075 + .045 * (i % 3) / 2), .019, '#2a2036', '#ff7a24', (0, 0, -.06), 5, 2, 'obsidian'), 'Head', glut=heiss(.8))
+        a = np.radians(az); o = V3(np.sin(a), np.cos(a), 0); d = norm(o * np.sin(np.radians(el)) - V3(0, 0, np.cos(np.radians(el)))); p = c + V3(0, 0, -.03) + d * RA * .93; q = p + norm(d + V3(0, 0, -.55)) * l; w.teil(fo.horn([p, p * .55 + q * .45 + o * .035, q + o * .02], r_, (SW, '#3a1a20', '#b0341a', '#ffc058'), 9, seg=4), 'Head', glut=heiss(.9)); w.teil(reif(p + norm(q - p) * .040, norm(q - p + o * .04), r_ * .92, .026, .009, AU, 10, 1.0, 'metall'), 'Head')
+    for i in range(16): z = -.20 - .75 * (i + .5) / 16; a = i * 2.39996 + .4; r_ = np.sqrt(1 - z * z); d = V3(r_ * np.cos(a), r_ * np.sin(a), z); p = c + V3(0, 0, -.03) + d * RA * .95; w.teil(dorn(p, p + norm(d + V3(0, 0, -.4)) * (.075 + .045 * (i % 3) / 2), .019, '#2a2036', '#ff7a24', (0, 0, -.06), 5, 2, 'obsidian'), 'Head', glut=heiss(.8))
     # Sonnenkranz: Goldring mit zwölf Strahlen, Glutsteinen und Perlschnur
     zh = -.035; ring = lambda R, r_, col, n=44, st='metall', q=6: rohr([(np.cos(a) * R, np.sin(a) * R, 0) for a in np.arange(n + 1) * TAU / n], r_, q, st, col, geschlossen=True).t(0, .69, zh)
     w.teil(ring(.470, .0165, AU, 40, q=5), 'Halo'); w.teil(ring(.447, .0080, AUD, 32, q=3), 'Halo'); w.teil(ring(.494, .0080, '#ffe49a', 32, q=3), 'Halo')
@@ -219,14 +270,14 @@ def auge():
         a = TAU * i / 12; lang = i % 3 == 0; Rz = lambda m: m.r(0, 0, -np.degrees(a)).t(0, .69, zh); w.teil(Rz(strahl(.198 if lang else .125, .070 if lang else .056, 0 if lang else (1 if i % 3 == 1 else -1), AU if lang else '#e0481c', '#fff6c8' if lang else '#ffdc70', .017, 7).t(0, .490, 0)), 'Halo', glut=heiss(.62 if lang else 1.0))
         if lang: [w.teil(Rz(strahl(.105, .030, 0, '#b8641c', '#ffe08a', .010, 4).r(0, 0, s * 24).t(-s * .030, .488, 0)), 'Halo', glut=heiss(.4)) for s in (1, -1)]
         o = V3(np.sin(a), np.cos(a), 0)
-        for sg in ((1, -1) if lang else (1,)): x_, f_ = stein(c + V3(0, 0, zh + sg * .013) + o * .470, (0, 0, sg), o, .021 if lang else .015, .034 if lang else .023, .014, '#ff3a1c' if lang else '#ff8a2c', AU if lang else None, .35); w.teil(x_ if lang else schweissen(weich_(x_)), 'Halo', glut='#c8200c' if lang else '#d85a14'); w.teil(f_, 'Halo')
-        a2 = a + TAU / 24; w.teil(kugelteil(c + V3(np.sin(a2) * .470, np.cos(a2) * .470, zh), .021, AUH, 5, 'metall'), 'Halo')
+        for sg in ((1, -1) if lang else (1,)): x_, f_ = stein(c + V3(0, 0, zh + sg * .013) + o * .470, (0, 0, sg), o, .021 if lang else .015, .034 if lang else .023, .014, '#ff3a1c' if lang else '#ff8a2c', AU if lang else None, .35); w.teil(x_, 'Halo', glut='#c8200c' if lang else '#d85a14'); w.teil(f_, 'Halo')
+        a2 = a + TAU / 24; w.teil(kugelteil(c + V3(np.sin(a2) * .470, np.cos(a2) * .470, zh), .021, AUH, 7, 'metall'), 'Halo')
     # innerer Reif aus schwarzem Eisen, dreht gegenläufig
     w.teil(dreh([(.360, -.012), (.392, -.012), (.398, 0), (.392, .012), (.360, .012), (.354, 0)][::-1], 40 / S.q * .62, 'eisen', '#5a5262', hohl=True).r(90, 0, 0).t(0, .69, zh - .012), 'Halo2')
     for i in range(8):
-        a = TAU * i / 8; o = V3(np.sin(a), np.cos(a), 0); t_ = V3(np.cos(a), -np.sin(a), 0); p = c + V3(0, 0, zh - .012) + o * .376; w.teil(dorn(p + o * .012 - t_ * .02, p + o * .052 + t_ * .045, .012, '#5a5262', '#e8c878', tuple(o * .10), 4, 2, 'eisen'), 'Halo2'); x_, _ = stein(p + V3(0, 0, .010), (0, 0, 1), o, .012, .020, .010, '#ffa03c'); w.teil(schweissen(weich_(x_)), 'Halo2', glut='#ff8a24'); a2 = a + TAU / 16; w.teil(reif(c + V3(np.sin(a2) * .376, np.cos(a2) * .376, zh - .012), (np.cos(a2), -np.sin(a2), 0), .0215, .018, .007, AU, 6, 1.0, 'metall', False), 'Halo2')
+        a = TAU * i / 8; o = V3(np.sin(a), np.cos(a), 0); t_ = V3(np.cos(a), -np.sin(a), 0); p = c + V3(0, 0, zh - .012) + o * .376; w.teil(dorn(p + o * .012 - t_ * .02, p + o * .052 + t_ * .045, .012, '#5a5262', '#e8c878', tuple(o * .10), 5, 3, 'eisen'), 'Halo2'); x_, _ = stein(p + V3(0, 0, .010), (0, 0, 1), o, .012, .020, .010, '#ffa03c'); w.teil(x_, 'Halo2', glut='#ff8a24'); a2 = a + TAU / 16; w.teil(reif(c + V3(np.sin(a2) * .376, np.cos(a2) * .376, zh - .012), (np.cos(a2), -np.sin(a2), 0), .0215, .018, .007, AU, 8, 1.0, 'metall', False), 'Halo2')
     a, b = stein((0, .905, .262), (0, .55, .84), (0, 1, 0), .030, .046, .024, '#ff8a2c', AU); w.teil(a, 'Head', glut='#ff7a1c'); w.teil(b, 'Head')
-    w.fokus(c + V3(0, 0, .24), .26, 1.45); auge_bewegung(w); return w
+    w.fokus(c + V3(0, 0, .24), .26, 1.45); auge_bewegung(w); fo.zaehme(w, [f'Ranke{i}{q}' for i in range(5) for q in 'bc']); questbau(w, questkranz(w, zh), ('Halo', 'Halo2')); return w
 
 
 def auge_bewegung(w):

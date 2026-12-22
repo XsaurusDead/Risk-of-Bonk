@@ -32,6 +32,20 @@ Stand des Spiels: Commit `806bfc3` (Morgenhain ist dort schon enthalten).
 - **Lava:** See, Becken, Fälle, Risse und Blasen lesen alle dasselbe Bild `GT_Lavafeld.jpg` (Abstand zur Schollenkante, weiches Rauschen, Strickhaut) und laufen im Shader.
 - **Licht:** Fackeln, Becken, Lavafälle und Portale stehen in einer Lichtkarte, die alle Bausteine lesen. Das kostet keine zusätzlichen Lichter.
 
+## Gegner im Spiel
+
+Angriffsclips laufen im Spiel mit Tempo 1,2, der Treffer liegt deshalb bei Ausholzeit × 1,2. Die Laufgeschwindigkeit ist an den Clips gemessen: Bei diesem Tempo gleiten die Füße nicht.
+
+| Gegner | Angriffsclip | Treffer im Clip | Laufen ohne Gleiten | `runSpeed` | Effekt | Tod |
+| --- | --- | --- | --- | --- | --- | --- |
+| Glutkobold (`imp`) | 0,89 s | 0,50 s | 1,35 m/s | 2,4 | `gt_dreizack` | fällt am Boden |
+| Höllenhund (`hound`) | 0,89 s | 0,46 s | 1,15 m/s | 2,8 | `gt_biss` | fällt am Boden |
+| Magmagolem (`brute`) | 1,42 s | 0,84 s | 1,34 m/s | 1,8 | `gt_mal`, `gt_faust` | fällt am Boden |
+| Glutkobra (`spitter`) | 1,35 s | 0,84 s | gleitet | 1 | `gt_natter` | sinkt am Boden zusammen |
+| Sonnenauge (`watcher`) | 1,45 s | 0,96 s | schwebt | 1 | `gt_sonne` | sinkt im Clip selbst um 0,90 m; mit `lift: 0.9` liegt es genau auf dem Boden |
+
+Jeder Gegner hat Idle, Move, Attack, Attack2, Hit und Death. Kein Angriffsclip ist länger als das Zeitfenster des Angriffs.
+
 ## Leistung
 
 Dreiecke im Bild und Zeichenaufrufe, gemessen im laufenden Spiel. Die Ebene hat nur eine Karte, ihr Seed ist in `layout5.js` fest. Auf einer echten Quest ist das noch nicht getestet.

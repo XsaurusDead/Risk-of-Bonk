@@ -66,6 +66,9 @@ def banner(a):
             for k in range(3): w = np.radians(-28 - 24 * k); e = np.array([np.cos(w), np.sin(w)]); b = np.array([-e[1], e[0]]); p = np.array([0.12 + 0.02 * k, 2.36 - 0.10 * k]); tuch = tuch + auf(np.array([p + b * 0.035, p - b * 0.035, p + e * (0.42 - 0.07 * k)]) * [s, 1], 0.010, AUD)
         if nah():
             for u in (0.25, 0.75, 0.5): l = H + form(u); x = (u - 0.5) * 2 * W; tuch = tuch + (quaste(0.20, 0.032, AU)).t(x, y0 - l + 0.02, 0.085)
+    else:
+        ein = lambda u0, u1, v0, v1, n, m: flach(fl(0.012, lu=u0, lo=u1, v0=v0, v1=v1), n, m, 'metall', AU, 0.09); tuch = tuch + ein(0.015, 0.07, 0.0, 0.955, 1, 5) + ein(0.93, 0.985, 0.0, 0.955, 1, 5) + ein(0.015, 0.985, 0.92, 0.965, 10, 1)
+        kopf = np.array([(0, 2.10), (0.13, 2.42), (0.24, 2.60), (0.20, 2.74), (0.42, 2.86), (0.56, 3.10), (0.54, 3.40), (0.42, 3.16), (0.26, 3.00), (0.10, 2.92), (0, 3.06)]); w = platte(np.vstack([kopf, (kopf * [-1, 1])[1:-1][::-1]]), 0.012, 0, 'metall', AU, 1.0, unten=False); u = w.P[:, 0] / (2 * W) + 0.5; v = (y0 - w.P[:, 1]) / (H + form(u)); w.P[:, 2] += 0.10 + 0.040 * np.sin(u * 21 + 0.6) * (0.25 + v) + 0.02 * np.sin(u * 9 + v * 5); tuch = tuch + w
     a.tuch(tuch, 0.10, 4, (0, 0.05, 1), y0)
 
 
