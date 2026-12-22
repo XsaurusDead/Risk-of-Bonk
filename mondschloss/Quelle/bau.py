@@ -233,7 +233,7 @@ def rohr(pfad, r=0.01, n=10, stoff='metall', c=None, g=0.0, quer=None, dreh_=0.0
     P = A[:, None] + (X[:, None] * qx[..., None] + Y[:, None] * qy[..., None]) * rad[:, None, None]; N = X[:, None] * nx[..., None] + Y[:, None] * ny[..., None]
     um = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; um = um / um[-1]
     if band: U = uv(stoff, s[:, None] * np.ones((1, k)), pingpong(um * 2)[None] * np.ones((m, 1)), band=True, skal=skal)
-    else: umf = um * 2 * np.pi * rad.mean() * 1.0; rep = STREIFEN[stoff][3] * 2 / skal; umf = um * max(rep * round(umf[-1] / rep), min(rep, umf[-1] * 2)); U = uv(stoff, s[:, None] * np.ones((1, k)), umf[None] * np.ones((m, 1)), None, skal)
+    else: umf = um * 2 * np.pi * rad.mean() * 1.0; rep = STREIFEN[stoff][3] * 2 / skal; umf = um * max(rep * min(round(umf[-1] / rep), max(1, (len(Q) - 1) // 2)), min(rep, umf[-1] * 2)); U = uv(stoff, s[:, None] * np.ones((1, k)), umf[None] * np.ones((m, 1)), None, skal)
     F = _gitter(m, k)[:, ::-1]; out = M(P.reshape(-1, 3), N.reshape(-1, 3), U.reshape(-1, 2), ton(m * k, streu), np.full(m * k, g), F)
     fn = np.cross(out.P[F[:, 1]] - out.P[F[:, 0]], out.P[F[:, 2]] - out.P[F[:, 0]])
     if (fn * out.N[F[:, 0]]).sum() < 0: out.F = F[:, ::-1]

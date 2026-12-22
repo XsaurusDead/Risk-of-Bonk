@@ -37,13 +37,13 @@ Stand des Spiels: Commit `3e20c82` auf `main`. Das Mondschloss aus `../../mondsc
 - **Entfernung:** Bäume, Gräser, Mauern und Felsen wechseln in zwei Schritten auf schlankere Fassungen. Die Grenzen stehen in `GRENZEN` in `morgenhain.js`.
 - **Bewegung:** Wind, Stoff, Flammen und lose Teile laufen im Shader. Tiere und Gegner haben Skelette und dieselben Clip-Namen wie bisher, dazu neue Clips für Sprung, Felswurf und Schrei des Waldriesen.
 
-### Korrektur vom 22.12., 17:25 Uhr
+### Korrektur vom 22.12., 17:30 Uhr
 
-Zwei Fehler sind behoben. Auszutauschen sind vier Dateien in `v2/assets/`, am Code ändert sich nichts:
+Drei Fehler sind behoben. Auszutauschen sind vier Dateien in `v2/assets/`, am Code ändert sich nichts:
 
 | Datei | Behoben |
 |---|---|
-| `morgenhain_mobil.glb`, `morgenhain_mobil_fern.bin` | Quest: 20 Bäume hatten in der Ferne Löcher im Stamm |
+| `morgenhain_mobil.glb`, `morgenhain_mobil_fern.bin` | Quest: 20 Bäume hatten in der Ferne Löcher im Stamm, an dicken Stämmen (Kirsche, Wolkenbäume, Trauerkiefer) war die Rinde waagerecht verschmiert |
 | `morgenhain/BrambleSpider.glb`, `morgenhain/BrambleSpider_mobil.glb` | Beine der Dornenspinne drehten sich im Tod ruckartig um 180 Grad |
 
 `morgenhain_mobil_fern.bin` enthält schon die Weitstufe und passt zum Spielstand ab `44b718d`, also auch zum jetzigen `main` (gerechnet mit `stufen.mjs … 0.45 0.015 0.15 0.05` und `weitstufe.mjs`). `figuren_fern.bin` und `figuren_mobil_fern.bin` bleiben gültig. Alle anderen Modelle sind unverändert.
