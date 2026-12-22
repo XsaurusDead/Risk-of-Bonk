@@ -138,9 +138,13 @@ const textur = (uri) => bilder[uri] ??= tl.loadAsync(MAP['Modelle/' + uri] || 'M
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 loader.register(p => ({ name: 'GeteilteTexturen', loadTexture: (i) => { const im = p.json.images[p.json.textures[i].source]; return im.uri && !im.uri.startsWith('data:') ? textur(im.uri) : null; } }));
 const cache = new Map();
+// Online liegen mehrere Modelle zusammen in einer Paketdatei: [Datei, Anfang, Länge, Dateigröße]
+const pakete = new Map(), fl = new THREE.FileLoader().setResponseType('arraybuffer');
+const paket = (d, pct) => { if (!pakete.has(d)) { pakete.set(d, fl.loadAsync(d, pct)); for (const [k, v] of pakete) { if (pakete.size <= 6) break; pakete.delete(k); } pakete.get(d)?.catch(() => pakete.delete(d)); } return pakete.get(d); };
 function lade(m) {
   if (!cache.has(m.datei)) {
-    cache.set(m.datei, loader.loadAsync(MAP[m.datei] || m.datei, e => { if (items[cur] === m) loadEl.textContent = `Lade ${m.titel} … ${Math.min(99, Math.round(e.loaded / m.kb / 10.24))} %`; }));
+const pct = e => { if (items[cur] === m) loadEl.textContent = `Lade ${m.titel} … ${Math.min(99, Math.round(e.loaded / (m.pack ? m.pack[3] : m.kb * 1024) * 100))} %`; };
+    cache.set(m.datei, m.pack ? paket(m.pack[0], pct).then(d => loader.parseAsync(d.slice(m.pack[1], m.pack[1] + m.pack[2]), '')) : loader.loadAsync(MAP[m.datei] || m.datei, pct));
     for (const [k, v] of cache) { if (cache.size <= 10) break; if (k === items[cur]?.datei) continue; cache.delete(k); v.then(g => g.scene.traverse(o => { if (o.isMesh) o.geometry.dispose(); }), () => {}); }
   }
   return cache.get(m.datei);

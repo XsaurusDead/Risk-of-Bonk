@@ -1,0 +1,240 @@
+{
+ "datei": "Reifkrone",
+ "fuer": "Runenwächter 2, Ebene 2 (Das Frostschloss)",
+ "zaehlung": "$S/bau2/z2.json",
+ "altvorsatz": [
+  "RF",
+  "NZ"
+ ],
+ "gruppen": [
+  "Schloss",
+  "Magie",
+  "Eis",
+  "Schnee",
+  "Fels",
+  "Bäume",
+  "Pflanzen",
+  "Lager",
+  "Licht",
+  "Mine",
+  "Fallen",
+  "Ruine",
+  "Gebeine",
+  "Schatz",
+  "Einrichtung",
+  "Himmel"
+ ],
+ "weglassen": [],
+ "kreaturen": [
+  "FrostColossus",
+  "FrostGiant",
+  "FrostKnight",
+  "FrostWolf",
+  "SnowWraith",
+  "FrostLantern",
+  "IceScorpion",
+  "PolarFox"
+ ],
+ "texte": {
+  "FrostColossus": "Hrimgar, Endgegner der Ebene: Koloss aus Gletschereis mit glühendem Kern",
+  "FrostGiant": "Mini-Boss: Frostriese mit Eisbart, stampft und wirft Brocken",
+  "FrostKnight": "Ritter in bereifter Rüstung, blockt mit dem Schild und schlägt rundum",
+  "FrostWolf": "Wolf mit dichtem Winterfell und Eiskamm, heult das Rudel herbei",
+  "SnowWraith": "Schwebender Geist aus Schnee und zerrissenem Tuch",
+  "FrostLantern": "Wandelnde Laterne mit eisblauer Flamme",
+  "IceScorpion": "Skorpion aus Kristall mit Giftstachel aus Eis",
+  "PolarFox": "Schneefuchs, läuft, galoppiert und schnuppert"
+ },
+ "ansicht": {
+  "Bodenplatte": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Runenkreis": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Duenneis": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Trittsteine": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Hof": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "See": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Gleis": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Wolke_1": {
+   "bg": 6990520,
+   "floor": false
+  },
+  "Wolke_2": {
+   "bg": 6990520,
+   "floor": false
+  },
+  "Wolke_3": {
+   "bg": 6990520,
+   "floor": false
+  },
+  "Wolke_4": {
+   "bg": 6990520,
+   "floor": false
+  },
+  "Eiszapfen": {
+   "floor": false
+  },
+  "Zapfenreihe": {
+   "floor": false
+  },
+  "Kette": {
+   "floor": false
+  },
+  "Kronleuchter": {
+   "floor": false
+  },
+  "Spalte": {
+   "floor": false
+  },
+  "Gipfel": {
+   "floor": false
+  },
+  "Grubenlampe": {
+   "floor": false
+  },
+  "Torrune": {
+   "floor": false
+  },
+  "Frostfackel": {
+   "floor": false
+  },
+  "Tunnel": {
+   "dir": [
+    0.25,
+    0.15,
+    1
+   ]
+  },
+  "Hoehle": {
+   "dir": [
+    0.35,
+    0.15,
+    1
+   ]
+  },
+  "Stollen": {
+   "floor": false,
+   "dir": [
+    0.2,
+    0.1,
+    1
+   ]
+  }
+ },
+ "kachelfarbe": 11124700,
+ "kachelboden": 14674164,
+ "kachelfarbe_css": "#a9bfdc",
+ "farben": {
+  "bg": "#1d3154",
+  "tief": "#101d36",
+  "feld": "#2a4470",
+  "line": "#4a6a9c",
+  "ink": "#f6faff",
+  "mute": "#b9cbe6",
+  "kristall": "#8fe6f6",
+  "samt": "#a3283c",
+  "licht": "#f2b95a",
+  "dunkel": "#0e1a30"
+ },
+ "raeume": {
+  "start": "Startweg",
+  "tor": "Schlosstor",
+  "hof": "Schlosshof",
+  "siegel": "Frostsiegel",
+  "spalte": "Gletscherspalte",
+  "see": "Zugefrorener See",
+  "hoehle": "Eishöhle",
+  "wald": "Frostwald"
+ },
+ "sicht": [],
+ "start": "FrostColossus",
+ "boden": "#dfe8f4",
+ "clips": {
+  "Move": "Laufen",
+  "Attack": "Angriff",
+  "Attack2": "Angriff 2",
+  "Attack_Sprung": "Sprungangriff",
+  "Attack_Wurf": "Felswurf",
+  "Schrei": "Schrei",
+  "Hit": "Treffer",
+  "Death": "Tod",
+  "Oeffnen": "Öffnen",
+  "Gallop": "Galopp",
+  "Eating": "Grasen",
+  "Walk": "Gehen",
+  "Jump": "Springen",
+  "Fly": "Fliegen",
+  "Land": "Landen",
+  "Hop": "Hüpfen",
+  "Idle": "Ruhe",
+  "Howl": "Heulen",
+  "Sweep": "Rundhieb",
+  "Block": "Blocken",
+  "Cast": "Zauber",
+  "Pinch": "Scherenbiss",
+  "Stomp": "Stampfen",
+  "Throw": "Wurf",
+  "Roar": "Brüllen",
+  "Leap": "Sprung",
+  "Volley": "Kristallsalve",
+  "Breath": "Frostatem",
+  "Slam": "Bodenschlag",
+  "Open": "Öffnen",
+  "Break": "Aufbrechen"
+ },
+ "gruppenlos": {
+  "Gegner": "im Kampf",
+  "Himmel": "am Himmel",
+  "Angriffe": "im Kampf",
+  "Schatz": "als Beute",
+  "Endgegner": "Endgegner der Ebene",
+  "Tiere": "läuft durch die Ebene",
+  "Kleintiere": "fliegt durch die Ebene",
+  "Mine": "am Mineneingang",
+  "Fallen": "in der Eishöhle"
+ },
+ "suche": "Interaktive 3D-Galerie und Liste eines High-Poly-Pakets für eine verschneite Schlossebene in einem Fantasy-VR-Spiel: Eisschloss mit Türmen, Tannen, Kristalle, Gletscherspalte, Winterlager, Frostgegner und Koloss. Man wählt ein Modell aus der bebilderten Liste, dreht es und spielt seine Bewegungen ab. Darunter ein Schieberegler mit Vorher-Nachher-Bildern der Ebene. Nachtblau mit Eistürkis und warmem Gold.",
+ "unter": "Alle Bausteine, Tiere und Gegner der zweiten Ebene in High Poly. Tippe auf ein Modell, dann kannst du es drehen und seine Bewegungen sehen.",
+ "suchbeispiel": "Suchen, z. B. Turm, Tanne, Wolf",
+ "text": "<h2>Drei Detailstufen</h2><p>Die Modelle in dieser Galerie sind die volle Fassung. Im Spiel lädt der PC eine mittlere Fassung, die Quest eine leichte. Bäume, Mauern, Eis und Kleinteile wechseln mit der Entfernung auf schlankere Stufen.</p><p>Auf einer echten Brille ist das noch nicht getestet.</p>"
+}

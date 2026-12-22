@@ -15,7 +15,7 @@ def eins(n):
 
 if __name__ == '__main__':
     import multiprocessing as mp; arg = [a for a in sys.argv[2:] if not a.startswith('--')]; namen = arg[0].split(',') if arg else list(wteile.REG); tab = f'{BAU}/kreaturen.json'; os.makedirs(BAU, exist_ok=True); T = json.load(open(tab)) if os.path.exists(tab) else {}
-    with mp.get_context('fork').Pool(min(3, len(namen))) as p:
+    with mp.get_context('fork').Pool(min(int(os.environ.get('PROZ', 3)), len(namen))) as p:
         for r in p.imap_unordered(eins, namen):
             if r[1] is None: print('FEHLER', r[0], r[2], flush=True); continue
             n, z, box, zeit, t, clips, alt = r; T[n] = dict(de=wteile.REG[n]['de'], art=wteile.REG[n]['art'], fassungen=z, kasten=box, clips=clips); print(f"{n}: {z['voll']['tri']}/{z['pc']['tri']}/{z['q']['tri']} Dreiecke, {z['voll']['kb']}/{z['pc']['kb']}/{z['q']['kb']} kB, {t:.0f}s {zeit}\n   Kasten neu {box} alt {[[round(x, 2) for x in q] for q in alt]}", flush=True)

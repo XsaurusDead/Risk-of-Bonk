@@ -1,0 +1,279 @@
+{
+ "datei": "Erzherz",
+ "fuer": "Runenwächter 2, Ebene 3 (Die Kohlemine)",
+ "zaehlung": "$S/bau3/zaehl.json",
+ "altvorsatz": [
+  "EL",
+  "EH",
+  "KS",
+  "RW",
+  "S2",
+  "MH"
+ ],
+ "gruppen": [
+  "Gestein",
+  "Kristalle",
+  "Ausbau",
+  "Gleise",
+  "Maschinen",
+  "Brücken",
+  "Tore",
+  "Licht",
+  "Ausstattung",
+  "Fundstücke",
+  "Reste",
+  "Fallen",
+  "Falle",
+  "Geschoss",
+  "Beute"
+ ],
+ "weglassen": [
+  "Truhe_Korpus",
+  "Truhe_Deckel",
+  "Trank",
+  "Trank_Korken"
+ ],
+ "kreaturen": [
+  "SkeletonCoalMiner",
+  "CryptKnight",
+  "LanternWraith",
+  "AmethystScorpion",
+  "CaveBat",
+  "VaultMimic",
+  "mine_mouse",
+  "pit_rat",
+  "geode_snail",
+  "lamp_louse"
+ ],
+ "texte": {
+  "SkeletonCoalMiner": "Endgegner der Ebene: Skelett eines Steigers mit Grubenhelm, Spitzhacke, Laterne und einer Kiepe voll glühender Kohle, sechs eigene Angriffe",
+  "CryptKnight": "Gerippter Ritter in rostiger Rüstung, zwei verschiedene Schwerthiebe, steigt beim Totenruf aus dem Boden",
+  "LanternWraith": "Schwebender Geist mit Grubenlaterne, in der Seelen leuchten, wirft Irrlichter",
+  "AmethystScorpion": "Skorpion mit Kristallen auf dem Panzer, acht einzeln laufende Beine, Stich und Scherengriff",
+  "CaveBat": "Große Fledermaus mit geäderter Flughaut, zwei Bisse",
+  "VaultMimic": "Truhe mit Zähnen und Zunge, lauert als gewöhnliche Truhe",
+  "mine_mouse": "Kleine Grubenmaus, putzt sich und huscht davon",
+  "pit_rat": "Ratte mit nacktem Schwanz und langen Schnurrhaaren",
+  "geode_snail": "Schnecke mit einer aufgebrochenen Geode als Haus",
+  "lamp_louse": "Assel mit leuchtendem Hinterleib, rollt sich ein",
+  "Truhe": "Eisenbeschlagene Truhe mit Münzen und Edelsteinen, der Deckel öffnet sich",
+  "Trank_Ganz": "Trankflasche mit Korken, der Trank schwappt und schimmert"
+ },
+ "ansicht": {
+  "Haengeseil": {
+   "floor": false
+  },
+  "Deckenhaken": {
+   "floor": false,
+   "dir": [
+    0.5,
+    -0.1,
+    1
+   ]
+  },
+  "Kette": {
+   "floor": false
+  },
+  "Seilrolle": {
+   "floor": false
+  },
+  "Stalaktit": {
+   "floor": false,
+   "dir": [
+    0.5,
+    -0.1,
+    1
+   ]
+  },
+  "Stalaktit_2": {
+   "floor": false,
+   "dir": [
+    0.5,
+    -0.1,
+    1
+   ]
+  },
+  "Tropfsteinfalle": {
+   "floor": false,
+   "dir": [
+    0.5,
+    -0.1,
+    1
+   ]
+  },
+  "Grubenlampe": {
+   "floor": false
+  },
+  "Grubenlampe_Gruen": {
+   "floor": false
+  },
+  "Grubenlampe_Kristall": {
+   "floor": false
+  },
+  "Gleis": {
+   "dir": [
+    0.5,
+    0.8,
+    1
+   ]
+  },
+  "Gleis_Bruch": {
+   "dir": [
+    0.5,
+    0.8,
+    1
+   ]
+  },
+  "Drehplatte": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Druckplatte": {
+   "dir": [
+    0.4,
+    0.9,
+    1
+   ]
+  },
+  "Runenplatte": {
+   "dir": [
+    0.3,
+    1.1,
+    0.8
+   ]
+  },
+  "Irrlicht": {
+   "floor": false,
+   "dir": [
+    1,
+    0.2,
+    -0.4
+   ]
+  },
+  "Pendelbeil": {
+   "floor": false,
+   "dir": [
+    0.3,
+    0.1,
+    1
+   ]
+  },
+  "Pendel_Balken": {
+   "floor": false,
+   "dir": [
+    0.4,
+    -0.2,
+    1
+   ]
+  },
+  "Muenze": {
+   "floor": false,
+   "dir": [
+    0.3,
+    0.2,
+    1
+   ]
+  },
+  "Boden_Bohle": {
+   "dir": [
+    0.5,
+    0.8,
+    1
+   ]
+  },
+  "Bruecke_Bohle_1": {
+   "dir": [
+    0.5,
+    0.8,
+    1
+   ]
+  },
+  "Bruecke_Bohle_2": {
+   "dir": [
+    0.5,
+    0.8,
+    1
+   ]
+  },
+  "Spinnweben_1": {
+   "floor": false
+  },
+  "Spinnweben_2": {
+   "floor": false
+  },
+  "Spinnweben_3": {
+   "floor": false
+  },
+  "CaveBat": {
+   "floor": false,
+   "dir": [
+    0.4,
+    0.3,
+    1
+   ]
+  }
+ },
+ "kachelfarbe": 3813171,
+ "kachelboden": 4864820,
+ "kachelfarbe_css": "#3a2f33",
+ "farben": {
+  "bg": "#241b1e",
+  "tief": "#150f12",
+  "feld": "#33262a",
+  "line": "#5a4348",
+  "ink": "#fbf1e2",
+  "mute": "#cbb6a8",
+  "kristall": "#c58bff",
+  "samt": "#8a4a1e",
+  "licht": "#ffb45a",
+  "dunkel": "#1c1016"
+ },
+ "raeume": {
+  "winde": "Dampfwinde",
+  "geode": "Geode",
+  "bruecke": "Brücke über die Schlucht",
+  "lore": "Lorenstrecke",
+  "floez": "Kohleflöz",
+  "stapel": "Holzlager"
+ },
+ "sicht": [],
+ "start": "SkeletonCoalMiner",
+ "boden": "#4a3b34",
+ "clips": {
+  "Idle": "Stehen",
+  "Move": "Laufen",
+  "Attack": "Angriff",
+  "Attack2": "Angriff 2",
+  "Aufstehen": "Aufstehen",
+  "Lauern": "Lauern",
+  "Hit": "Treffer",
+  "Death": "Tod",
+  "Schrei": "Schrei",
+  "Attack_Hieb": "Hackenhieb",
+  "Attack_Sprung": "Grubensturz",
+  "Attack_Wirbel": "Wirbel",
+  "Attack_Wirbel_Raserei": "Doppelwirbel",
+  "Attack_Totenruf": "Totenruf",
+  "Attack_Steinschlag": "Steinschlag",
+  "Attack_Raserei": "Raserei",
+  "Oeffnen": "Öffnen",
+  "Eating": "Fressen",
+  "Walk": "Gehen",
+  "Run": "Rennen"
+ },
+ "gruppenlos": {
+  "Gegner": "im Kampf",
+  "Geschoss": "im Kampf",
+  "Beute": "als Beute",
+  "Endgegner": "Endgegner der Ebene",
+  "Tiere": "huscht durch die Stollen",
+  "Kleintiere": "huscht durch die Stollen"
+ },
+ "suche": "Interaktive 3D-Galerie und Liste eines High-Poly-Pakets für eine Kohlemine in einem Fantasy-VR-Spiel: Holzausbau, Gleise und Loren, Dampfwinde, Bohrer, Geoden, Kristalle, Tropfsteine, Gerippe und der Grubenwächter Morl. Man wählt ein Modell aus der bebilderten Liste, dreht es und spielt seine Bewegungen ab. Darunter ein Schieberegler mit Vorher-Nachher-Bildern der Ebene. Dunkles Braun mit Amethystviolett und Lampengold.",
+ "unter": "Alle Bausteine, Tiere und Gegner der dritten Ebene in High Poly. Tippe auf ein Modell, dann kannst du es drehen und seine Bewegungen sehen.",
+ "suchbeispiel": "Suchen, z. B. Lore, Kristall, Lampe",
+ "text": "<h2>Drei Detailstufen</h2><p>Die Modelle in dieser Galerie sind die volle Fassung. Im Spiel lädt der PC eine mittlere Fassung, die Quest eine leichte. Steine, Holz und Gleise wechseln schon nach wenigen Metern auf schlankere Stufen, weil man in den Stollen selten weit sieht.</p><p>Auf einer echten Brille ist das noch nicht getestet.</p>"
+}

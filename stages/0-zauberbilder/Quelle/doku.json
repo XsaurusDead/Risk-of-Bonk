@@ -1,0 +1,130 @@
+{
+ "datei": "Zauberbilder",
+ "fuer": "Runenwächter 2, Hub Magierschloss",
+ "gruppen": [
+  "Landschaften",
+  "Porträts",
+  "Abenteuer",
+  "Karten"
+ ],
+ "texte": {},
+ "ansicht": {
+  "Schloss": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Muehle": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "See": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Magier": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Zauberin": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Alchemist": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Mine": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Vulkan": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Drachenhort": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Sternkarte": {
+   "floor": false,
+   "dir": [
+    0.12,
+    0.03,
+    1
+   ],
+   "zoom": 1.05
+  }
+ },
+ "kachelfarbe": 4863040,
+ "kachelboden": 3810864,
+ "kachelfarbe_css": "#4a3440",
+ "farben": {
+  "bg": "#1b2142",
+  "tief": "#0f1329",
+  "feld": "#2a315c",
+  "line": "#4c5590",
+  "ink": "#fdf6e4",
+  "mute": "#c4c6e2",
+  "kristall": "#f0c35a",
+  "samt": "#7a1f38",
+  "licht": "#8f9ad8",
+  "dunkel": "#2a1c08"
+ },
+ "raeume": {},
+ "sicht": [],
+ "start": "Magier",
+ "boden": "#3a2630",
+ "clips": {
+  "Idle": "Leben im Bild"
+ },
+ "gruppenlos": {},
+ "suche": "Interaktive 3D-Galerie und Liste von zehn verzauberten Bildern für ein Fantasy-VR-Spiel: Schloss Mondfels, Windmühle, Schwanensee, drei Porträts, Mine, Vulkan, Drachenhort und Sternkarte. Jedes Bild ist ein Schaukasten mit echter Tiefe in einem geschnitzten Goldrahmen. Man wählt ein Bild aus der Liste, dreht es und sieht seine Bewegung. Nachtblau mit Weinrot und Gold.",
+ "unter": "Zehn lebendige Gemälde für das Magierschloss. Tippe auf ein Bild, dann kannst du es drehen und siehst, wie tief die Welt dahinter reicht.",
+ "suchbeispiel": "Suchen, z. B. Drache, Mühle, Porträt",
+ "text": ""
+}

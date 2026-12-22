@@ -1,0 +1,35 @@
+{
+ "datei": "Glutthron",
+ "fuer": "Runenwächter 2, Ebene 5 (Der Höllenschlund)",
+ "zaehlung": "$S/z5.json",
+ "altvorsatz": ["GK", "GT"],
+ "gruppen": ["Bauten", "Schwarzes Eisen", "Basalt und Fels", "Halle", "Glutgarten", "Gebein und Funde", "Schatz"],
+ "weglassen": ["Truhe_Korpus", "Truhe_Deckel", "Trank", "Trank_Korken"],
+ "kreaturen": ["MagmaBrute", "HellHound", "CinderImp", "EmberCobra", "SolarWatcher", "fire_wing", "ember_newt", "cinder_crab", "ash_kite"],
+ "texte": {
+  "MagmaBrute": "Golem aus erstarrten Lavaplatten, zwischen den Fugen glüht der Kern. Schlägt mit beiden Fäusten auf den Boden",
+  "HellHound": "Höllenhund mit Kamm aus Glut, schnappt und reißt",
+  "CinderImp": "Gehörnter Kobold, stößt und wirbelt mit dem Dreizack",
+  "EmberCobra": "Kobra mit gespreiztem Schild, spuckt Glutgift",
+  "SolarWatcher": "Schwebendes Auge in einem Strahlenkranz, verschießt Splittersonnen",
+  "fire_wing": "Falter mit glimmenden Flügeln",
+  "ember_newt": "Molch mit Glutkamm",
+  "cinder_crab": "Krabbe mit Panzer aus Basaltsäulen",
+  "ash_kite": "Segler aus Asche und Haut, kreist unter der Kuppel"
+ },
+ "ansicht": {
+  "ash_kite": {"clip": "Fly", "floor": false, "dir": [0.5, 0.7, 1]}, "fire_wing": {"clip": "Fly", "t": 0.12, "floor": false, "dir": [0.3, 1, 0.9]},
+  "Muenze": {"floor": false, "dir": [0.3, 0.2, 1]}, "Ringstueck": {"dir": [0.2, 1, 0.5]}, "Beckenrand": {"dir": [0.5, 0.9, 1]}, "Zapfen1": {"floor": false}, "Zapfen2": {"floor": false}, "Decke1": {"floor": false, "dir": [0.6, -0.7, 1]}, "Decke2": {"floor": false, "dir": [0.6, -0.7, 1]}, "Kettenzug": {"floor": false}, "Falllippe": {"floor": false}, "FallMaul": {"floor": false}
+ },
+ "kachelfarbe": 3808800, "kachelboden": 2363411, "kachelfarbe_css": "#3a1e20",
+ "farben": {"bg": "#1c0f12", "tief": "#120809", "feld": "#33191a", "line": "#5e2c22", "ink": "#fff1e2", "mute": "#dbb7a4", "kristall": "#ffb347", "samt": "#a8330f", "licht": "#ff8a3c", "dunkel": "#2a0f04"},
+ "raeume": {"platt": "Plattform", "thron": "Thron", "damm": "Dammtor", "schmiede": "Schmiede", "gang": "Säulengang", "becken": "Lavabecken"},
+ "sicht": [],
+ "start": "Thron", "boden": "#2a1a1c",
+ "clips": {"Idle": "Ruhe", "Move": "Laufen", "Attack": "Angriff", "Attack2": "Angriff 2", "Hit": "Treffer", "Death": "Tod", "Fly": "Fliegen", "Walk": "Gehen", "Oeffnen": "Öffnen"},
+ "gruppenlos": {"Gegner": "im Kampf", "Schatz": "als Beute", "Tiere": "lebt in der Ebene", "Kleintiere": "lebt in der Ebene"},
+ "suche": "Interaktive 3D-Galerie und Liste eines High-Poly-Pakets für die Höllenebene eines Fantasy-VR-Spiels: Drachenthron, Basaltsäulen, Lavafälle, Schmiede, Portale, Höllenhund, Glutkobra und Magmagolem. Man wählt ein Modell aus der bebilderten Liste, dreht es und spielt seine Bewegungen ab. Darunter ein Schieberegler mit Vorher-Nachher-Bildern der Ebene. Vulkanbraun mit Glutorange und Gold.",
+ "unter": "Alle Bausteine, Tiere und Gegner des Höllenschlunds in High Poly. Tippe auf ein Modell, dann kannst du es drehen und seine Bewegungen sehen.",
+ "suchbeispiel": "Suchen, z. B. Thron, Säule, Hund",
+ "text": "<h2>Drei Detailstufen</h2><p>Die Modelle in dieser Galerie sind die volle Fassung. Im Spiel lädt der PC eine mittlere Fassung, die Quest eine leichte. Mit der Entfernung wechseln alle Bausteine auf schlankere Stufen.</p><p>Lava, Lavafälle, Glutrisse und Funken laufen im Shader und sind deshalb nur im Spiel zu sehen. Auf einer echten Brille ist die Ebene noch nicht getestet.</p>"
+}

@@ -52,7 +52,7 @@ if __name__ == '__main__':
             q = open(f'{ST}/Texturen/{PFX}_{n}.jpg', 'rb').read(); p = f'{z}/{PFX}_{n}.jpg'
             if not os.path.exists(p) or open(p, 'rb').read() != q: open(p, 'wb').write(q)
     nur = [a[6:].split(',') for a in sys.argv if a.startswith('--nur=')]; jobs = [(n, s) for n in namen for s in stufen(n) if not nur or s in nur[0]]; out = {}; dauer = {}
-    with mp.get_context('fork').Pool(4) as p:
+    with mp.get_context('fork').Pool(int(os.environ.get('PROZ', 4))) as p:
         for n, s, a, dt in p.imap_unordered(eins, sorted(jobs, key=lambda j: j[1] != 'voll')):
             if a is None: print('FEHLER', n, s, dt); jobs.remove((n, s)); continue
             out[(n, s)] = a; dauer[n] = dauer.get(n, 0) + dt
