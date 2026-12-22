@@ -1,0 +1,3083 @@
+{
+ "paket": "Mondschloss",
+ "fuer": "Runenwächter 2, Magierschloss (Hub)",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "MO_Bookcase_2_hub",
+   "titel": "Bücherregal",
+   "gruppe": "Möbel",
+   "ersetzt": "Bookcase_2_hub",
+   "imSchloss": 15,
+   "beschreibung": "Vier Füllungen im Wechsel, damit sich die 59 Regale nicht gleichen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 18156,
+    "pc": 7787,
+    "quest": 1203
+   },
+   "datei": "Modelle/MO_Bookcase_2_hub.glb",
+   "kb": 874,
+   "min": [
+    -0.731,
+    0.0,
+    -0.212
+   ],
+   "max": [
+    0.731,
+    2.501,
+    0.224
+   ]
+  },
+  {
+   "name": "MO_Bookcase_2_hub_B",
+   "titel": "Bücherregal mit Fläschchen und Rollen",
+   "gruppe": "Möbel",
+   "ersetzt": "Bookcase_2_hub",
+   "imSchloss": 14,
+   "beschreibung": "Vier Füllungen im Wechsel, damit sich die 59 Regale nicht gleichen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 19742,
+    "pc": 8490,
+    "quest": 1350
+   },
+   "datei": "Modelle/MO_Bookcase_2_hub_B.glb",
+   "kb": 937,
+   "min": [
+    -0.731,
+    0.0,
+    -0.212
+   ],
+   "max": [
+    0.731,
+    2.501,
+    0.224
+   ]
+  },
+  {
+   "name": "MO_Bookcase_2_hub_C",
+   "titel": "Bücherregal mit Kristall und Schädel",
+   "gruppe": "Möbel",
+   "ersetzt": "Bookcase_2_hub",
+   "imSchloss": 15,
+   "beschreibung": "Vier Füllungen im Wechsel, damit sich die 59 Regale nicht gleichen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 19646,
+    "pc": 9452,
+    "quest": 1269
+   },
+   "datei": "Modelle/MO_Bookcase_2_hub_C.glb",
+   "kb": 916,
+   "min": [
+    -0.731,
+    0.0,
+    -0.212
+   ],
+   "max": [
+    0.731,
+    2.501,
+    0.224
+   ]
+  },
+  {
+   "name": "MO_Bookcase_2_hub_D",
+   "titel": "Bücherregal mit Glaskugel",
+   "gruppe": "Möbel",
+   "ersetzt": "Bookcase_2_hub",
+   "imSchloss": 14,
+   "beschreibung": "Vier Füllungen im Wechsel, damit sich die 59 Regale nicht gleichen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 20318,
+    "pc": 8553,
+    "quest": 1410
+   },
+   "datei": "Modelle/MO_Bookcase_2_hub_D.glb",
+   "kb": 946,
+   "min": [
+    -0.731,
+    0.0,
+    -0.212
+   ],
+   "max": [
+    0.731,
+    2.501,
+    0.224
+   ]
+  },
+  {
+   "name": "MO_BedTwin1",
+   "titel": "Himmelbett mit Sternendecke",
+   "gruppe": "Möbel",
+   "ersetzt": "BedTwin1",
+   "imSchloss": 1,
+   "beschreibung": "Vier Pfosten, Samtvorhänge, blaue Steppdecke, Baldachin mit Sternen",
+   "bewegung": "Vorhänge und Baldachin wehen leicht, Laterne pendelt",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr",
+    "tuch"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 143154,
+    "pc": 45100,
+    "quest": 5421
+   },
+   "datei": "Modelle/MO_BedTwin1.glb",
+   "kb": 5151,
+   "min": [
+    -0.997,
+    -0.001,
+    -1.21
+   ],
+   "max": [
+    0.997,
+    2.18,
+    1.215
+   ]
+  },
+  {
+   "name": "MO_NightstandShelf",
+   "titel": "Nachttisch",
+   "gruppe": "Möbel",
+   "ersetzt": "NightstandShelf",
+   "imSchloss": 1,
+   "beschreibung": "Schubladen mit Goldgriffen, unten Platz für Bücher",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 16594,
+    "pc": 5072,
+    "quest": 1008
+   },
+   "datei": "Modelle/MO_NightstandShelf.glb",
+   "kb": 501,
+   "min": [
+    -0.34,
+    0.0,
+    -0.19
+   ],
+   "max": [
+    0.34,
+    1.209,
+    0.207
+   ]
+  },
+  {
+   "name": "MO_Cabinet",
+   "titel": "Zaubererschrank",
+   "gruppe": "Möbel",
+   "ersetzt": "Cabinet",
+   "imSchloss": 2,
+   "beschreibung": "Zwei Türen mit Sternenemaille, Kristallknäufe",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 22210,
+    "pc": 5163,
+    "quest": 1477
+   },
+   "datei": "Modelle/MO_Cabinet.glb",
+   "kb": 775,
+   "min": [
+    -0.681,
+    -0.0,
+    -0.178
+   ],
+   "max": [
+    0.681,
+    0.997,
+    0.195
+   ]
+  },
+  {
+   "name": "MO_Stool",
+   "titel": "Hocker des Stabhalters",
+   "gruppe": "Möbel",
+   "ersetzt": "Stool",
+   "imSchloss": 1,
+   "beschreibung": "Dreibein mit Goldring",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 7104,
+    "pc": 2301,
+    "quest": 741
+   },
+   "datei": "Modelle/MO_Stool.glb",
+   "kb": 210,
+   "min": [
+    -0.24,
+    -0.004,
+    -0.24
+   ],
+   "max": [
+    0.24,
+    0.582,
+    0.24
+   ]
+  },
+  {
+   "name": "MO_TableLarge",
+   "titel": "Lesetisch",
+   "gruppe": "Möbel",
+   "ersetzt": "TableLarge",
+   "imSchloss": 5,
+   "beschreibung": "Gedrechselte Beine, grüne Schreibunterlage, Sternband",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 48592,
+    "pc": 11140,
+    "quest": 2178
+   },
+   "datei": "Modelle/MO_TableLarge.glb",
+   "kb": 1530,
+   "min": [
+    -1.424,
+    0.0,
+    -0.542
+   ],
+   "max": [
+    1.424,
+    0.813,
+    0.542
+   ]
+  },
+  {
+   "name": "MO_Chair_1",
+   "titel": "Lesestuhl",
+   "gruppe": "Möbel",
+   "ersetzt": "Chair_1",
+   "imSchloss": 13,
+   "beschreibung": "Blauer Samt, Mond in der Lehne",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 9782,
+    "pc": 4117,
+    "quest": 1040
+   },
+   "datei": "Modelle/MO_Chair_1.glb",
+   "kb": 346,
+   "min": [
+    -0.249,
+    -0.004,
+    -0.279
+   ],
+   "max": [
+    0.249,
+    1.145,
+    0.249
+   ]
+  },
+  {
+   "name": "MO_Sessel",
+   "titel": "Ohrensessel",
+   "gruppe": "Möbel",
+   "ersetzt": "Sessel",
+   "imSchloss": 7,
+   "beschreibung": "Knopfpolster, Holzrand, Kissen; Stoff einfärbbar",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 36724,
+    "pc": 6211,
+    "quest": 1396
+   },
+   "datei": "Modelle/MO_Sessel.glb",
+   "kb": 1134,
+   "min": [
+    -1.2,
+    -0.002,
+    -0.976
+   ],
+   "max": [
+    1.2,
+    2.676,
+    1.034
+   ]
+  },
+  {
+   "name": "MO_D_Chair",
+   "titel": "Thron des Händlers",
+   "gruppe": "Möbel",
+   "ersetzt": "D_Chair",
+   "imSchloss": 1,
+   "beschreibung": "Hohe Lehne, roter Samt mit Knöpfen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 36050,
+    "pc": 14429,
+    "quest": 2226
+   },
+   "datei": "Modelle/MO_D_Chair.glb",
+   "kb": 1132,
+   "min": [
+    -0.302,
+    -0.005,
+    -0.362
+   ],
+   "max": [
+    0.302,
+    1.192,
+    0.342
+   ]
+  },
+  {
+   "name": "MO_Workbench",
+   "titel": "Ladentheke",
+   "gruppe": "Möbel",
+   "ersetzt": "Workbench",
+   "imSchloss": 2,
+   "beschreibung": "Sechs blaue Emailletafeln mit Kristallen, geschnitzte Kanten",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 33508,
+    "pc": 10001,
+    "quest": 1276
+   },
+   "datei": "Modelle/MO_Workbench.glb",
+   "kb": 1143,
+   "min": [
+    -1.011,
+    0.0,
+    -0.539
+   ],
+   "max": [
+    1.011,
+    0.899,
+    0.539
+   ]
+  },
+  {
+   "name": "MO_Tisch_Rund",
+   "titel": "Runder Sternentisch",
+   "gruppe": "Möbel",
+   "ersetzt": "Tisch_Rund",
+   "imSchloss": 6,
+   "beschreibung": "Bücher und Kerzen stehen auf der Platte",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 18326,
+    "pc": 5807,
+    "quest": 1160
+   },
+   "datei": "Modelle/MO_Tisch_Rund.glb",
+   "kb": 607,
+   "min": [
+    -0.978,
+    -0.001,
+    -0.978
+   ],
+   "max": [
+    0.978,
+    1.145,
+    0.978
+   ]
+  },
+  {
+   "name": "MO_Bench",
+   "titel": "Polsterbank",
+   "gruppe": "Möbel",
+   "ersetzt": "Bench",
+   "imSchloss": 2,
+   "beschreibung": "Blaue Polster mit Goldkordel",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 46016,
+    "pc": 12848,
+    "quest": 1870
+   },
+   "datei": "Modelle/MO_Bench.glb",
+   "kb": 1442,
+   "min": [
+    -1.371,
+    0.0,
+    -0.273
+   ],
+   "max": [
+    1.374,
+    0.538,
+    0.273
+   ]
+  },
+  {
+   "name": "MO_BookStand",
+   "titel": "Eulenpult mit Zauberbuch",
+   "gruppe": "Möbel",
+   "ersetzt": "BookStand",
+   "imSchloss": 1,
+   "beschreibung": "Lesepult auf goldener Eule",
+   "bewegung": "Eine Seite blättert um, Runensterne schweben über dem Buch",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "blaettern",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 26146,
+    "pc": 14339,
+    "quest": 1637
+   },
+   "datei": "Modelle/MO_BookStand.glb",
+   "kb": 873,
+   "min": [
+    -0.3,
+    -0.001,
+    -0.3
+   ],
+   "max": [
+    0.3,
+    1.35,
+    0.315
+   ]
+  },
+  {
+   "name": "MO_ShelfArch",
+   "titel": "Bogenregal für die Wand",
+   "gruppe": "Möbel",
+   "ersetzt": "ShelfArch",
+   "imSchloss": 2,
+   "beschreibung": "Drei Bretter, geschnitzter Bogen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 19968,
+    "pc": 5265,
+    "quest": 928
+   },
+   "datei": "Modelle/MO_ShelfArch.glb",
+   "kb": 672,
+   "min": [
+    -0.615,
+    -0.655,
+    -0.0
+   ],
+   "max": [
+    0.615,
+    0.979,
+    0.296
+   ]
+  },
+  {
+   "name": "MO_PegRack",
+   "titel": "Garderobe mit Zauberhut",
+   "gruppe": "Möbel",
+   "ersetzt": "PegRack",
+   "imSchloss": 1,
+   "beschreibung": "Zauberhut, Schal, Tasche und Schlüssel",
+   "bewegung": "Schlüsselbund und Schal schaukeln leicht",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 12414,
+    "pc": 4080,
+    "quest": 1636
+   },
+   "datei": "Modelle/MO_PegRack.glb",
+   "kb": 425,
+   "min": [
+    -0.631,
+    -0.435,
+    -0.009
+   ],
+   "max": [
+    0.585,
+    0.142,
+    0.294
+   ]
+  },
+  {
+   "name": "MO_ShelfSmallBottles",
+   "titel": "Fläschchenregal",
+   "gruppe": "Möbel",
+   "ersetzt": "ShelfSmallBottles",
+   "imSchloss": 1,
+   "beschreibung": "Drei Reihen bunter Fläschchen",
+   "bewegung": "Tinkturen leuchten, ein Kristall pulst",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 31856,
+    "pc": 8508,
+    "quest": 2015
+   },
+   "datei": "Modelle/MO_ShelfSmallBottles.glb",
+   "kb": 966,
+   "min": [
+    -0.574,
+    -0.015,
+    0.02
+   ],
+   "max": [
+    0.574,
+    0.631,
+    0.272
+   ]
+  },
+  {
+   "name": "MO_Barrel",
+   "titel": "Eichenfass mit Zapfhahn",
+   "gruppe": "Möbel",
+   "ersetzt": "Barrel",
+   "imSchloss": 3,
+   "beschreibung": "Dauben, Eisenreifen und Zapfhahn",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 5986,
+    "pc": 2989,
+    "quest": 775
+   },
+   "datei": "Modelle/MO_Barrel.glb",
+   "kb": 241,
+   "min": [
+    -0.344,
+    -0.004,
+    -0.343
+   ],
+   "max": [
+    0.344,
+    0.882,
+    0.428
+   ]
+  },
+  {
+   "name": "MO_CrateWooden",
+   "titel": "Vorratskiste",
+   "gruppe": "Möbel",
+   "ersetzt": "CrateWooden",
+   "imSchloss": 3,
+   "beschreibung": "Bretter mit Eisenbändern",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 7320,
+    "pc": 4416,
+    "quest": 721
+   },
+   "datei": "Modelle/MO_CrateWooden.glb",
+   "kb": 297,
+   "min": [
+    -0.439,
+    -0.047,
+    -0.452
+   ],
+   "max": [
+    0.439,
+    0.877,
+    0.452
+   ]
+  },
+  {
+   "name": "MO_Cauldron",
+   "titel": "Brodelnder Zauberkessel",
+   "gruppe": "Möbel",
+   "ersetzt": "Cauldron",
+   "imSchloss": 1,
+   "beschreibung": "Eisenkessel mit Runenband auf Goldtatzen",
+   "bewegung": "Blasen steigen, Dampf, Kelle rührt, Glut pulst",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "dampf",
+    "funken",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 23980,
+    "pc": 7381,
+    "quest": 2070
+   },
+   "datei": "Modelle/MO_Cauldron.glb",
+   "kb": 828,
+   "min": [
+    -0.504,
+    -0.008,
+    -0.491
+   ],
+   "max": [
+    0.504,
+    1.204,
+    0.536
+   ]
+  },
+  {
+   "name": "MO_CageSmall",
+   "titel": "Käfig mit Irrlicht",
+   "gruppe": "Möbel",
+   "ersetzt": "CageSmall",
+   "imSchloss": 1,
+   "beschreibung": "Goldkäfig mit Schaukel",
+   "bewegung": "Irrlicht schwebt und schlägt mit den Flügeln, Schaukel pendelt",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 9766,
+    "pc": 3631,
+    "quest": 1483
+   },
+   "datei": "Modelle/MO_CageSmall.glb",
+   "kb": 325,
+   "min": [
+    -0.397,
+    0.0,
+    -0.397
+   ],
+   "max": [
+    0.397,
+    0.802,
+    0.397
+   ]
+  },
+  {
+   "name": "MO_D_Pedestal2",
+   "titel": "Runder Kristallsockel",
+   "gruppe": "Möbel",
+   "ersetzt": "D_Pedestal2",
+   "imSchloss": 8,
+   "beschreibung": "Trägt Beutefiguren, Weltenglobus und Magierpuppe",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 21868,
+    "pc": 6641,
+    "quest": 1775
+   },
+   "datei": "Modelle/MO_D_Pedestal2.glb",
+   "kb": 740,
+   "min": [
+    -0.902,
+    0.0,
+    -0.902
+   ],
+   "max": [
+    0.902,
+    2.336,
+    0.902
+   ]
+  },
+  {
+   "name": "MO_Kamin",
+   "titel": "Eulenkamin",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "Kamin",
+   "imSchloss": 2,
+   "beschreibung": "Stein mit Säulen, Eulen, Sternenfries und gemauerter Feuerkammer",
+   "bewegung": "Kristall im Schlussstein pulst",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 110194,
+    "pc": 28469,
+    "quest": 2766
+   },
+   "datei": "Modelle/MO_Kamin.glb",
+   "kb": 4296,
+   "min": [
+    -1.625,
+    0.0,
+    -0.495
+   ],
+   "max": [
+    1.625,
+    2.561,
+    0.709
+   ]
+  },
+  {
+   "name": "MO_Kaminfeuer",
+   "titel": "Kaminfeuer mit Scheiten",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "Scheite und Flammen im Kamin (aus Code)",
+   "imSchloss": 2,
+   "beschreibung": "Scheite, Feuerböcke, Glut und Flammen",
+   "bewegung": "Flammen züngeln, Glut pulst, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "flackern",
+    "funken",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 9512,
+    "pc": 4211,
+    "quest": 1374
+   },
+   "datei": "Modelle/MO_Kaminfeuer.glb",
+   "kb": 412,
+   "min": [
+    -0.604,
+    0.701,
+    -0.317
+   ],
+   "max": [
+    0.631,
+    1.415,
+    0.342
+   ]
+  },
+  {
+   "name": "MO_CandleStick",
+   "titel": "Handleuchter",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "CandleStick",
+   "imSchloss": 8,
+   "beschreibung": "Messingteller mit Griff",
+   "bewegung": "Flamme flackert",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "flackern"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 7054,
+    "pc": 2306,
+    "quest": 538
+   },
+   "datei": "Modelle/MO_CandleStick.glb",
+   "kb": 211,
+   "min": [
+    -0.169,
+    0.002,
+    -0.089
+   ],
+   "max": [
+    0.089,
+    0.323,
+    0.089
+   ]
+  },
+  {
+   "name": "MO_CandleStickTriple_hub",
+   "titel": "Dreiarmiger Leuchter",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "CandleStickTriple_hub",
+   "imSchloss": 7,
+   "beschreibung": "Drei Arme mit Kristalltropfen",
+   "bewegung": "Flammen flackern, Kristalltropfen pendeln",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "flackern",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 16570,
+    "pc": 4848,
+    "quest": 843
+   },
+   "datei": "Modelle/MO_CandleStickTriple_hub.glb",
+   "kb": 532,
+   "min": [
+    -0.207,
+    -0.0,
+    -0.075
+   ],
+   "max": [
+    0.21,
+    0.526,
+    0.083
+   ]
+  },
+  {
+   "name": "MO_CandleStickStand",
+   "titel": "Kronenleuchter zum Stellen",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "CandleStickStand",
+   "imSchloss": 2,
+   "beschreibung": "Standleuchter mit acht Kerzen",
+   "bewegung": "Acht flackernde Kerzen, Kristalle drehen sich",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "flackern",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 29412,
+    "pc": 9985,
+    "quest": 2090
+   },
+   "datei": "Modelle/MO_CandleStickStand.glb",
+   "kb": 972,
+   "min": [
+    -0.331,
+    -0.001,
+    -0.331
+   ],
+   "max": [
+    0.331,
+    1.334,
+    0.331
+   ]
+  },
+  {
+   "name": "MO_MD_CandelabrumTall",
+   "titel": "Hoher Kandelaber",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "MD_CandelabrumTall",
+   "imSchloss": 2,
+   "beschreibung": "Fünf Arme mit Ranken",
+   "bewegung": "Fünf flackernde Kerzen, Kristalltropfen pendeln",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "flackern",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 30018,
+    "pc": 9045,
+    "quest": 1693
+   },
+   "datei": "Modelle/MO_MD_CandelabrumTall.glb",
+   "kb": 955,
+   "min": [
+    -0.37,
+    -0.001,
+    -0.37
+   ],
+   "max": [
+    0.37,
+    1.918,
+    0.37
+   ]
+  },
+  {
+   "name": "MO_Chandelier_hub",
+   "titel": "Kristall-Kronleuchter",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "Chandelier_hub",
+   "imSchloss": 2,
+   "beschreibung": "Blaues Sternband, sechs Kerzen, große Kristalle",
+   "bewegung": "Sechs flackernde Kerzen, große Kristalle drehen sich, Tropfen pendeln",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "flackern",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 55300,
+    "pc": 19209,
+    "quest": 2341
+   },
+   "datei": "Modelle/MO_Chandelier_hub.glb",
+   "kb": 1757,
+   "min": [
+    -0.609,
+    -1.418,
+    -0.571
+   ],
+   "max": [
+    0.609,
+    0.0,
+    0.571
+   ]
+  },
+  {
+   "name": "MO_Laterne",
+   "titel": "Sternenlaterne an der Kette",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "16 Laternen unter der Empore (aus Code)",
+   "imSchloss": 16,
+   "beschreibung": "Messing mit Sternfenstern und Kerze",
+   "bewegung": "Schaukelt sanft an der Kette",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 4638,
+    "pc": 2217,
+    "quest": 211
+   },
+   "datei": "Modelle/MO_Laterne.glb",
+   "kb": 173,
+   "min": [
+    -0.184,
+    -0.345,
+    -0.201
+   ],
+   "max": [
+    0.184,
+    0.674,
+    0.201
+   ]
+  },
+  {
+   "name": "MO_Lichterkranz",
+   "titel": "Schwebender Lichterkranz",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "Doppelring mit Kristallen über dem Globus (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Zwei Goldringe mit zwölf Kerzen und 18 Kristallen",
+   "bewegung": "18 Kristalle drehen sich, zwölf Kerzen flackern; das Spiel dreht den ganzen Kranz",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "flackern",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 96708,
+    "pc": 32760,
+    "quest": 5476
+   },
+   "datei": "Modelle/MO_Lichterkranz.glb",
+   "kb": 3231,
+   "min": [
+    -3.185,
+    -0.505,
+    -3.185
+   ],
+   "max": [
+    3.185,
+    9.454,
+    3.185
+   ]
+  },
+  {
+   "name": "MO_Kerzenstumpf",
+   "titel": "Kerzenstumpf",
+   "gruppe": "Kamin & Licht",
+   "ersetzt": "Wachsstümpfe auf Tischen (aus Code)",
+   "imSchloss": 0,
+   "beschreibung": "Heruntergelaufenes Wachs; Reserve, im neuen Schloss haben alle Leuchter eigene Kerzen",
+   "bewegung": "Flamme flackert",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "flackern"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 2032,
+    "pc": 571,
+    "quest": 122
+   },
+   "datei": "Modelle/MO_Kerzenstumpf.glb",
+   "kb": 70,
+   "min": [
+    -0.055,
+    0.0,
+    -0.05
+   ],
+   "max": [
+    0.056,
+    0.179,
+    0.059
+   ]
+  },
+  {
+   "name": "MO_ColumnRound",
+   "titel": "Gewundene Steinsäule",
+   "gruppe": "Architektur",
+   "ersetzt": "ColumnRound",
+   "imSchloss": 16,
+   "beschreibung": "Gewundener Schaft, Sternband und Blattkapitell",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 7172,
+    "pc": 2663,
+    "quest": 456
+   },
+   "datei": "Modelle/MO_ColumnRound.glb",
+   "kb": 255,
+   "min": [
+    -0.345,
+    0.0,
+    -0.345
+   ],
+   "max": [
+    0.345,
+    3.99,
+    0.345
+   ]
+  },
+  {
+   "name": "MO_ArchGothic",
+   "titel": "Steinbogen mit Kristall-Schlussstein",
+   "gruppe": "Architektur",
+   "ersetzt": "ArchGothic",
+   "imSchloss": 4,
+   "beschreibung": "Gefugte Bogensteine mit Zierband",
+   "bewegung": "Schlussstein pulst",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 20316,
+    "pc": 8764,
+    "quest": 2054
+   },
+   "datei": "Modelle/MO_ArchGothic.glb",
+   "kb": 742,
+   "min": [
+    -1.536,
+    0.0,
+    -0.443
+   ],
+   "max": [
+    1.536,
+    3.755,
+    0.173
+   ]
+  },
+  {
+   "name": "MO_DoorsGothicArch",
+   "titel": "Schlossportal",
+   "gruppe": "Architektur",
+   "ersetzt": "DoorsGothicArch",
+   "imSchloss": 1,
+   "beschreibung": "Spitzbogentor mit Eisenbeschlägen und Rosettenfenstern",
+   "bewegung": "Clip „Oeffnen“: beide Flügel schwingen auf",
+   "clips": [
+    "Oeffnen"
+   ],
+   "arten": [
+    "Oeffnen"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 48136,
+    "pc": 24859,
+    "quest": 2804
+   },
+   "datei": "Modelle/MO_DoorsGothicArch.glb",
+   "kb": 1647,
+   "min": [
+    -1.126,
+    0.01,
+    -0.089
+   ],
+   "max": [
+    1.126,
+    3.178,
+    0.106
+   ]
+  },
+  {
+   "name": "MO_Gelaenderstab",
+   "titel": "Geländerstab",
+   "gruppe": "Architektur",
+   "ersetzt": "Goldstäbe von Empore und Treppen (aus Code)",
+   "imSchloss": 156,
+   "beschreibung": "Gedrehter Goldstab",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 594,
+    "pc": 220,
+    "quest": 80
+   },
+   "datei": "Modelle/MO_Gelaenderstab.glb",
+   "kb": 18,
+   "min": [
+    -0.032,
+    0.08,
+    -0.029
+   ],
+   "max": [
+    0.032,
+    0.94,
+    0.033
+   ]
+  },
+  {
+   "name": "MO_Gelaenderpfosten",
+   "titel": "Geländerpfosten mit Kristall",
+   "gruppe": "Architektur",
+   "ersetzt": "Pfosten von Empore und Treppen (aus Code)",
+   "imSchloss": 58,
+   "beschreibung": "Geschnitzter Pfosten mit Kristallspitze",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 1563,
+    "pc": 836,
+    "quest": 223
+   },
+   "datei": "Modelle/MO_Gelaenderpfosten.glb",
+   "kb": 68,
+   "min": [
+    -0.063,
+    0.0,
+    -0.063
+   ],
+   "max": [
+    0.063,
+    1.138,
+    0.063
+   ]
+  },
+  {
+   "name": "MO_Handlauf",
+   "titel": "Handlauf (Meterstück)",
+   "gruppe": "Architektur",
+   "ersetzt": "Handläufe von Empore und Treppen (aus Code)",
+   "imSchloss": 404,
+   "beschreibung": "1 m lang in x, wird im Spiel auf Länge gestreckt",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 90,
+    "pc": 90,
+    "quest": 12
+   },
+   "datei": "Modelle/MO_Handlauf.glb",
+   "kb": 6,
+   "min": [
+    -0.5,
+    -0.03,
+    -0.048
+   ],
+   "max": [
+    0.5,
+    0.035,
+    0.048
+   ]
+  },
+  {
+   "name": "MO_Treppenstufe",
+   "titel": "Treppenstufe mit rotem Läufer",
+   "gruppe": "Architektur",
+   "ersetzt": "Stufen der beiden Treppen (aus Code)",
+   "imSchloss": 52,
+   "beschreibung": "Ringausschnitt um die Hallenmitte: Radius 7,55 bis 9,0 m",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 1088,
+    "pc": 848,
+    "quest": 42
+   },
+   "datei": "Modelle/MO_Treppenstufe.glb",
+   "kb": 45,
+   "min": [
+    7.551,
+    0.0,
+    -0.164
+   ],
+   "max": [
+    8.998,
+    0.182,
+    0.164
+   ]
+  },
+  {
+   "name": "MO_Deckenbalken",
+   "titel": "Geschnitzter Deckenbalken",
+   "gruppe": "Architektur",
+   "ersetzt": "Balken unter der Empore und in den Zimmern (aus Code)",
+   "imSchloss": 120,
+   "beschreibung": "2,4 m lang in z, Mitte im Ursprung",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 836,
+    "pc": 626,
+    "quest": 74
+   },
+   "datei": "Modelle/MO_Deckenbalken.glb",
+   "kb": 43,
+   "min": [
+    -0.112,
+    -0.14,
+    -1.2
+   ],
+   "max": [
+    0.112,
+    0.132,
+    1.2
+   ]
+  },
+  {
+   "name": "MO_Kuppelrippe",
+   "titel": "Kuppelrippe aus Bronze",
+   "gruppe": "Architektur",
+   "ersetzt": "Rippen der Glaskuppel (aus Code)",
+   "imSchloss": 16,
+   "beschreibung": "Ursprung am Kuppelfuß in der Hallenmitte",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 1492,
+    "pc": 950,
+    "quest": 322
+   },
+   "datei": "Modelle/MO_Kuppelrippe.glb",
+   "kb": 68,
+   "min": [
+    1.473,
+    -0.3,
+    -0.2
+   ],
+   "max": [
+    11.498,
+    7.18,
+    0.2
+   ]
+  },
+  {
+   "name": "MO_Kuppelringe",
+   "titel": "Kuppelringe mit Sternknauf",
+   "gruppe": "Architektur",
+   "ersetzt": "Ringe, Speichen und Knauf der Glaskuppel (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Vier Bronzeringe, Speichen und Knauf",
+   "bewegung": "Stern in der Kuppelspitze dreht sich",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 20880,
+    "pc": 7099,
+    "quest": 3186
+   },
+   "datei": "Modelle/MO_Kuppelringe.glb",
+   "kb": 654,
+   "min": [
+    -10.409,
+    2.866,
+    -10.409
+   ],
+   "max": [
+    10.409,
+    7.33,
+    10.409
+   ]
+  },
+  {
+   "name": "MO_Fensterrahmen",
+   "titel": "Rundbogenfenster mit Bleistern",
+   "gruppe": "Architektur",
+   "ersetzt": "Fensterrahmen aus Balken (aus Code)",
+   "imSchloss": 4,
+   "beschreibung": "Für 1,7 × 2,3 m Glas, Mitte im Ursprung; Blumenkasten auf der Fensterbank",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 18692,
+    "pc": 6930,
+    "quest": 1127
+   },
+   "datei": "Modelle/MO_Fensterrahmen.glb",
+   "kb": 654,
+   "min": [
+    -1.03,
+    -1.378,
+    -0.01
+   ],
+   "max": [
+    1.03,
+    1.3,
+    0.291
+   ]
+  },
+  {
+   "name": "MO_Rollleiter",
+   "titel": "Bibliotheksleiter auf Rollen",
+   "gruppe": "Architektur",
+   "ersetzt": "Leitern vor den Regalen (aus Code)",
+   "imSchloss": 8,
+   "beschreibung": "Holzleiter mit Goldrollen und Laufhaken",
+   "bewegung": "Clip „Rollen“: fährt am Regal entlang",
+   "clips": [
+    "Rollen"
+   ],
+   "arten": [
+    "Rollen"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 14352,
+    "pc": 3219,
+    "quest": 592
+   },
+   "datei": "Modelle/MO_Rollleiter.glb",
+   "kb": 497,
+   "min": [
+    -0.314,
+    -0.001,
+    -0.095
+   ],
+   "max": [
+    0.314,
+    2.975,
+    0.786
+   ]
+  },
+  {
+   "name": "MO_Wegweiser",
+   "titel": "Wegweiser mit Laterne",
+   "gruppe": "Architektur",
+   "ersetzt": "Pfosten „Zur Empore“ (aus Code)",
+   "imSchloss": 2,
+   "beschreibung": "Pfosten mit Goldspitze und kleiner Laterne",
+   "bewegung": "Laterne schaukelt",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 7266,
+    "pc": 2422,
+    "quest": 757
+   },
+   "datei": "Modelle/MO_Wegweiser.glb",
+   "kb": 233,
+   "min": [
+    -0.185,
+    0.0,
+    -0.185
+   ],
+   "max": [
+    0.472,
+    2.935,
+    0.185
+   ]
+  },
+  {
+   "name": "MO_Schild",
+   "titel": "Schilderrahmen mit Ranken",
+   "gruppe": "Architektur",
+   "ersetzt": "Rahmen um Orts- und Namensschilder (bisher ohne)",
+   "imSchloss": 12,
+   "beschreibung": "Für Schilder im Format 4 : 1, 1 m breit; wird auf die Schildbreite skaliert",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 5708,
+    "pc": 1619,
+    "quest": 334
+   },
+   "datei": "Modelle/MO_Schild.glb",
+   "kb": 201,
+   "min": [
+    -0.542,
+    -0.176,
+    -0.022
+   ],
+   "max": [
+    0.542,
+    0.196,
+    0.029
+   ]
+  },
+  {
+   "name": "MO_Spiegel",
+   "titel": "Zauberspiegel",
+   "gruppe": "Architektur",
+   "ersetzt": "Goldrahmen des Spiegels im Zimmer (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Goldrahmen mit Eule und Kristallen, das schimmernde Glas bleibt",
+   "bewegung": "Kristalle pulsen, Runensterne kreisen",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 25998,
+    "pc": 14320,
+    "quest": 1266
+   },
+   "datei": "Modelle/MO_Spiegel.glb",
+   "kb": 972,
+   "min": [
+    -0.925,
+    -0.001,
+    -0.05
+   ],
+   "max": [
+    0.925,
+    3.183,
+    0.326
+   ]
+  },
+  {
+   "name": "MO_Bilderrahmen_Leiste",
+   "titel": "Bilderrahmen: Leiste",
+   "gruppe": "Architektur",
+   "ersetzt": "Gemälderahmen (aus Code)",
+   "imSchloss": 40,
+   "beschreibung": "1 m lang in x, Bildseite unten; wird gestreckt",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 48,
+    "pc": 48,
+    "quest": 20
+   },
+   "datei": "Modelle/MO_Bilderrahmen_Leiste.glb",
+   "kb": 4,
+   "min": [
+    -0.5,
+    -0.046,
+    -0.026
+   ],
+   "max": [
+    0.5,
+    0.046,
+    0.03
+   ]
+  },
+  {
+   "name": "MO_Bilderrahmen_Ecke",
+   "titel": "Bilderrahmen: Ecke",
+   "gruppe": "Architektur",
+   "ersetzt": "Gemälderahmen (aus Code)",
+   "imSchloss": 40,
+   "beschreibung": "Untere linke Ecke; für die anderen Ecken drehen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 1364,
+    "pc": 575,
+    "quest": 120
+   },
+   "datei": "Modelle/MO_Bilderrahmen_Ecke.glb",
+   "kb": 53,
+   "min": [
+    -0.052,
+    -0.052,
+    -0.024
+   ],
+   "max": [
+    0.116,
+    0.116,
+    0.026
+   ]
+  },
+  {
+   "name": "MO_Bilderrahmen",
+   "titel": "Gemälderahmen",
+   "gruppe": "Architektur",
+   "ersetzt": "Beispiel, zusammengesetzt aus Leiste und Ecke",
+   "imSchloss": 0,
+   "beschreibung": "Fertiger Rahmen für 1,2 × 0,9 m; im Spiel werden Leiste und Ecke für jede Bildgröße gesetzt",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 6088,
+    "pc": null,
+    "quest": null
+   },
+   "datei": "Modelle/MO_Bilderrahmen.glb",
+   "kb": 242,
+   "min": [
+    -0.692,
+    -0.542,
+    -0.026
+   ],
+   "max": [
+    0.692,
+    0.542,
+    0.03
+   ]
+  },
+  {
+   "name": "MO_Kuppelgesims",
+   "titel": "Sternengesims unter der Kuppel",
+   "gruppe": "Architektur",
+   "ersetzt": "Steinkranz am Kuppelfuß (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Voller Ring, Ursprung am Kuppelfuß in der Hallenmitte",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 26944,
+    "pc": 16391,
+    "quest": 2512
+   },
+   "datei": "Modelle/MO_Kuppelgesims.glb",
+   "kb": 984,
+   "min": [
+    -11.5,
+    -0.7,
+    -11.5
+   ],
+   "max": [
+    11.5,
+    0.25,
+    11.5
+   ]
+  },
+  {
+   "name": "MO_Wandpfosten",
+   "titel": "Fachwerkpfosten",
+   "gruppe": "Architektur",
+   "ersetzt": "Holzpfosten in Laden und Zimmer (aus Code)",
+   "imSchloss": 38,
+   "beschreibung": "4,8 m hoch; wird auf die Raumhöhe skaliert",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 3452,
+    "pc": 1272,
+    "quest": 219
+   },
+   "datei": "Modelle/MO_Wandpfosten.glb",
+   "kb": 158,
+   "min": [
+    -0.43,
+    0.0,
+    -0.134
+   ],
+   "max": [
+    0.43,
+    4.8,
+    0.134
+   ]
+  },
+  {
+   "name": "MO_Holzscheite",
+   "titel": "Kaminholz im Korb",
+   "gruppe": "Architektur",
+   "ersetzt": "Brennholz neben der Tür (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Vier Scheite, Mitte unten im Ursprung",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 1984,
+    "pc": 928,
+    "quest": 395
+   },
+   "datei": "Modelle/MO_Holzscheite.glb",
+   "kb": 68,
+   "min": [
+    -0.167,
+    -0.011,
+    -0.304
+   ],
+   "max": [
+    0.166,
+    0.306,
+    0.324
+   ]
+  },
+  {
+   "name": "MO_Schilderkette",
+   "titel": "Goldkette für die Hängeschilder",
+   "gruppe": "Architektur",
+   "ersetzt": "Ketten der beiden Hängeschilder (aus Code)",
+   "imSchloss": 4,
+   "beschreibung": "0,42 m lang, Mitte im Ursprung",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 2240,
+    "pc": 800,
+    "quest": 16
+   },
+   "datei": "Modelle/MO_Schilderkette.glb",
+   "kb": 68,
+   "min": [
+    -0.016,
+    -0.219,
+    -0.016
+   ],
+   "max": [
+    0.016,
+    0.219,
+    0.016
+   ]
+  },
+  {
+   "name": "MO_Vorhang",
+   "titel": "Schwerer Samtvorhang mit Goldstange",
+   "gruppe": "Stoffe",
+   "ersetzt": "Vorhang",
+   "imSchloss": 3,
+   "beschreibung": "Schwerer Samt mit Schabracke, Kordeln und Quasten; einfärbbar",
+   "bewegung": "Beide Hälften wehen, Quasten pendeln",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr",
+    "tuch"
+   ],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 50258,
+    "pc": 22751,
+    "quest": 4938
+   },
+   "datei": "Modelle/MO_Vorhang.glb",
+   "kb": 2120,
+   "min": [
+    -1.701,
+    0.029,
+    -0.355
+   ],
+   "max": [
+    1.761,
+    4.373,
+    0.126
+   ]
+  },
+  {
+   "name": "MO_Banner1Cloth",
+   "titel": "Mondbanner",
+   "gruppe": "Stoffe",
+   "ersetzt": "Banner1Cloth",
+   "imSchloss": 6,
+   "beschreibung": "Goldstickerei mit Mond; einfärbbar",
+   "bewegung": "Weht im Luftzug",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "tuch"
+   ],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 11550,
+    "pc": 5347,
+    "quest": 1560
+   },
+   "datei": "Modelle/MO_Banner1Cloth.glb",
+   "kb": 575,
+   "min": [
+    -0.484,
+    -2.24,
+    -0.044
+   ],
+   "max": [
+    0.484,
+    0.017,
+    0.048
+   ]
+  },
+  {
+   "name": "MO_Banner2Cloth",
+   "titel": "Sternenbanner",
+   "gruppe": "Stoffe",
+   "ersetzt": "Banner2Cloth",
+   "imSchloss": 5,
+   "beschreibung": "Goldstickerei mit Stern; einfärbbar",
+   "bewegung": "Weht im Luftzug",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "tuch"
+   ],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 11736,
+    "pc": 5277,
+    "quest": 1386
+   },
+   "datei": "Modelle/MO_Banner2Cloth.glb",
+   "kb": 557,
+   "min": [
+    -0.484,
+    -1.92,
+    -0.044
+   ],
+   "max": [
+    0.484,
+    0.017,
+    0.056
+   ]
+  },
+  {
+   "name": "MO_Banner_1",
+   "titel": "Mondbanner am Wandarm",
+   "gruppe": "Stoffe",
+   "ersetzt": "Banner_1",
+   "imSchloss": 1,
+   "beschreibung": "Beidseitig bestickt, schmiedeeiserner Arm; einfärbbar",
+   "bewegung": "Weht im Luftzug",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "tuch"
+   ],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 20736,
+    "pc": 9289,
+    "quest": 1933
+   },
+   "datei": "Modelle/MO_Banner_1.glb",
+   "kb": 1025,
+   "min": [
+    -0.012,
+    -1.53,
+    -0.069
+   ],
+   "max": [
+    1.614,
+    0.8,
+    0.069
+   ]
+  },
+  {
+   "name": "MO_Banner_2",
+   "titel": "Sternenbanner am Wandarm",
+   "gruppe": "Stoffe",
+   "ersetzt": "Banner_2",
+   "imSchloss": 2,
+   "beschreibung": "Beidseitig bestickt, schmiedeeiserner Arm; einfärbbar",
+   "bewegung": "Weht im Luftzug",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "tuch"
+   ],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 21108,
+    "pc": 9149,
+    "quest": 1791
+   },
+   "datei": "Modelle/MO_Banner_2.glb",
+   "kb": 987,
+   "min": [
+    -0.012,
+    -1.22,
+    -0.069
+   ],
+   "max": [
+    1.614,
+    0.8,
+    0.069
+   ]
+  },
+  {
+   "name": "MO_Teppich_Gross",
+   "titel": "Sternenteppich groß",
+   "gruppe": "Stoffe",
+   "ersetzt": "Läufer in Laden und Zimmer (bisher flaches Bild)",
+   "imSchloss": 2,
+   "beschreibung": "3,0 × 6,0 m, echte Fransen und erhabene Stickerei; Grundfarbe einfärbbar",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 12852,
+    "pc": 7407,
+    "quest": 2446
+   },
+   "datei": "Modelle/MO_Teppich_Gross.glb",
+   "kb": 600,
+   "min": [
+    -1.512,
+    -0.006,
+    -3.13
+   ],
+   "max": [
+    1.515,
+    0.042,
+    3.13
+   ]
+  },
+  {
+   "name": "MO_Teppich_Kamin",
+   "titel": "Sternenteppich vor dem Kamin",
+   "gruppe": "Stoffe",
+   "ersetzt": "Teppich vor dem Kamin (bisher flaches Bild)",
+   "imSchloss": 1,
+   "beschreibung": "3,0 × 2,7 m; Grundfarbe einfärbbar",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 10400,
+    "pc": 6141,
+    "quest": 1834
+   },
+   "datei": "Modelle/MO_Teppich_Kamin.glb",
+   "kb": 490,
+   "min": [
+    -1.362,
+    -0.006,
+    -1.63
+   ],
+   "max": [
+    1.365,
+    0.042,
+    1.63
+   ]
+  },
+  {
+   "name": "MO_Teppich_Laeufer",
+   "titel": "Sternenläufer",
+   "gruppe": "Stoffe",
+   "ersetzt": "Teppiche am Portal und am Schreibtisch (bisher flaches Bild)",
+   "imSchloss": 3,
+   "beschreibung": "2,0 × 3,6 m; Grundfarbe einfärbbar",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 9060,
+    "pc": 5158,
+    "quest": 1678
+   },
+   "datei": "Modelle/MO_Teppich_Laeufer.glb",
+   "kb": 425,
+   "min": [
+    -1.012,
+    -0.006,
+    -1.93
+   ],
+   "max": [
+    1.015,
+    0.042,
+    1.93
+   ]
+  },
+  {
+   "name": "MO_Teppich_Rund",
+   "titel": "Runder Mondteppich",
+   "gruppe": "Stoffe",
+   "ersetzt": "neu",
+   "imSchloss": 2,
+   "beschreibung": "Neu: 2,2 m Durchmesser für Leseecken; Grundfarbe einfärbbar",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 7932,
+    "pc": 5376,
+    "quest": 1502
+   },
+   "datei": "Modelle/MO_Teppich_Rund.glb",
+   "kb": 349,
+   "min": [
+    -1.171,
+    -0.001,
+    -1.171
+   ],
+   "max": [
+    1.171,
+    0.023,
+    1.171
+   ]
+  },
+  {
+   "name": "MO_Pflanze_3",
+   "titel": "Sternkaktus",
+   "gruppe": "Pflanzen",
+   "ersetzt": "Pflanze_3",
+   "imSchloss": 1,
+   "beschreibung": "Kugeln mit Sternblüten",
+   "bewegung": "Blüten pulsieren sanft",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 37344,
+    "pc": 17562,
+    "quest": 1602
+   },
+   "datei": "Modelle/MO_Pflanze_3.glb",
+   "kb": 1226,
+   "min": [
+    -0.251,
+    0.0,
+    -0.173
+   ],
+   "max": [
+    0.274,
+    0.842,
+    0.173
+   ]
+  },
+  {
+   "name": "MO_Pflanze_4",
+   "titel": "Bogenhanf mit Goldrand",
+   "gruppe": "Pflanzen",
+   "ersetzt": "Pflanze_4",
+   "imSchloss": 2,
+   "beschreibung": "Schwertblätter mit Goldrand im blauen Topf",
+   "bewegung": "Blätter wiegen sich",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 12324,
+    "pc": 4526,
+    "quest": 638
+   },
+   "datei": "Modelle/MO_Pflanze_4.glb",
+   "kb": 425,
+   "min": [
+    -0.173,
+    0.0,
+    -0.173
+   ],
+   "max": [
+    0.173,
+    0.895,
+    0.173
+   ]
+  },
+  {
+   "name": "MO_Pflanze_6",
+   "titel": "Mondfarn mit Lichtknospen",
+   "gruppe": "Pflanzen",
+   "ersetzt": "Pflanze_6",
+   "imSchloss": 3,
+   "beschreibung": "Farnwedel mit Lichtknospen",
+   "bewegung": "Wedel wiegen sich, Lichtknospen glühen",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 18888,
+    "pc": 6560,
+    "quest": 1148
+   },
+   "datei": "Modelle/MO_Pflanze_6.glb",
+   "kb": 848,
+   "min": [
+    -0.422,
+    0.0,
+    -0.395
+   ],
+   "max": [
+    0.432,
+    0.944,
+    0.46
+   ]
+  },
+  {
+   "name": "MO_Pflanze_7",
+   "titel": "Monstera im Goldtopf",
+   "gruppe": "Pflanzen",
+   "ersetzt": "Pflanze_7",
+   "imSchloss": 2,
+   "beschreibung": "Große geschlitzte Blätter",
+   "bewegung": "Große Blätter wiegen sich",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 16552,
+    "pc": 11235,
+    "quest": 899
+   },
+   "datei": "Modelle/MO_Pflanze_7.glb",
+   "kb": 549,
+   "min": [
+    -0.446,
+    0.0,
+    -0.408
+   ],
+   "max": [
+    0.442,
+    0.821,
+    0.433
+   ]
+  },
+  {
+   "name": "MO_Pflanze_8",
+   "titel": "Kristallbäumchen",
+   "gruppe": "Pflanzen",
+   "ersetzt": "Pflanze_8",
+   "imSchloss": 5,
+   "beschreibung": "Bäumchen mit Kristallblüten",
+   "bewegung": "Krone wiegt sich, Kristallblüten drehen sich",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 13798,
+    "pc": 6290,
+    "quest": 1400
+   },
+   "datei": "Modelle/MO_Pflanze_8.glb",
+   "kb": 564,
+   "min": [
+    -0.339,
+    0.0,
+    -0.317
+   ],
+   "max": [
+    0.356,
+    1.399,
+    0.277
+   ]
+  },
+  {
+   "name": "MO_BookStack_1",
+   "titel": "Bücherstapel mit Sternenbuch",
+   "gruppe": "Kleinkram",
+   "ersetzt": "BookStack_1",
+   "imSchloss": 9,
+   "beschreibung": "Vier Bücher, oben ein Sternenbuch",
+   "bewegung": "Kleiner Stern schwebt über dem obersten Buch",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 2716,
+    "pc": 1500,
+    "quest": 343
+   },
+   "datei": "Modelle/MO_BookStack_1.glb",
+   "kb": 131,
+   "min": [
+    -0.149,
+    -0.003,
+    -0.115
+   ],
+   "max": [
+    0.15,
+    0.245,
+    0.115
+   ]
+  },
+  {
+   "name": "MO_BookStack_2",
+   "titel": "Bücherstapel mit Lesezeichen",
+   "gruppe": "Kleinkram",
+   "ersetzt": "BookStack_2",
+   "imSchloss": 7,
+   "beschreibung": "Vier Bücher mit Seidenband",
+   "bewegung": "Seidenband weht leicht",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "tuch"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 2566,
+    "pc": 1441,
+    "quest": 306
+   },
+   "datei": "Modelle/MO_BookStack_2.glb",
+   "kb": 124,
+   "min": [
+    -0.155,
+    -0.003,
+    -0.12
+   ],
+   "max": [
+    0.155,
+    0.203,
+    0.121
+   ]
+  },
+  {
+   "name": "MO_BookGroupSmall_1",
+   "titel": "Zauberbücher",
+   "gruppe": "Kleinkram",
+   "ersetzt": "BookGroupSmall_1",
+   "imSchloss": 4,
+   "beschreibung": "Drei stehende Bücher mit Goldprägung",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 2692,
+    "pc": 1120,
+    "quest": 236
+   },
+   "datei": "Modelle/MO_BookGroupSmall_1.glb",
+   "kb": 112,
+   "min": [
+    -0.12,
+    0.0,
+    -0.095
+   ],
+   "max": [
+    0.163,
+    0.284,
+    0.101
+   ]
+  },
+  {
+   "name": "MO_BookGroupSmall_2",
+   "titel": "Zauberbücher mit Kristallstütze",
+   "gruppe": "Kleinkram",
+   "ersetzt": "BookGroupSmall_2",
+   "imSchloss": 1,
+   "beschreibung": "Bücher mit Kristall als Stütze",
+   "bewegung": "Kristall pulst",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 2300,
+    "pc": 1122,
+    "quest": 269
+   },
+   "datei": "Modelle/MO_BookGroupSmall_2.glb",
+   "kb": 111,
+   "min": [
+    -0.102,
+    0.0,
+    -0.09
+   ],
+   "max": [
+    0.171,
+    0.282,
+    0.106
+   ]
+  },
+  {
+   "name": "MO_BookGroupSmall_3",
+   "titel": "Zauberbücher mit Eule",
+   "gruppe": "Kleinkram",
+   "ersetzt": "BookGroupSmall_3",
+   "imSchloss": 1,
+   "beschreibung": "Bücher mit kleiner Goldeule als Stütze",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 6204,
+    "pc": 4921,
+    "quest": 329
+   },
+   "datei": "Modelle/MO_BookGroupSmall_3.glb",
+   "kb": 233,
+   "min": [
+    -0.098,
+    0.0,
+    -0.095
+   ],
+   "max": [
+    0.167,
+    0.284,
+    0.101
+   ]
+  },
+  {
+   "name": "MO_MD_BookOpen",
+   "titel": "Aufgeschlagenes Zauberbuch",
+   "gruppe": "Kleinkram",
+   "ersetzt": "MD_BookOpen",
+   "imSchloss": 3,
+   "beschreibung": "Beschriebene Seiten mit Goldstern",
+   "bewegung": "Seite blättert um, Runensterne schweben darüber",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "blaettern",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 2982,
+    "pc": 1390,
+    "quest": 476
+   },
+   "datei": "Modelle/MO_MD_BookOpen.glb",
+   "kb": 127,
+   "min": [
+    -0.651,
+    -0.001,
+    -0.491
+   ],
+   "max": [
+    0.651,
+    0.506,
+    0.527
+   ]
+  },
+  {
+   "name": "MO_Flatterbuch",
+   "titel": "Fliegendes Zauberbuch",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Schwebende Bücher in der Halle (bisher starr)",
+   "imSchloss": 5,
+   "beschreibung": "Blaues Buch mit Goldecken",
+   "bewegung": "Schlägt mit den Deckeln wie mit Flügeln und zieht Sternenstaub nach",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "funken",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 4046,
+    "pc": 2046,
+    "quest": 734
+   },
+   "datei": "Modelle/MO_Flatterbuch.glb",
+   "kb": 189,
+   "min": [
+    -0.63,
+    -0.202,
+    -0.491
+   ],
+   "max": [
+    0.63,
+    0.52,
+    0.527
+   ]
+  },
+  {
+   "name": "MO_Scroll_1",
+   "titel": "Versiegelte Schriftrolle",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Scroll_1",
+   "imSchloss": 6,
+   "beschreibung": "Pergament mit Band und Siegel",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 2472,
+    "pc": 849,
+    "quest": 359
+   },
+   "datei": "Modelle/MO_Scroll_1.glb",
+   "kb": 86,
+   "min": [
+    -0.132,
+    -0.002,
+    -0.031
+   ],
+   "max": [
+    0.134,
+    0.07,
+    0.037
+   ]
+  },
+  {
+   "name": "MO_Scroll_2",
+   "titel": "Offene Zauberrolle",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Scroll_2",
+   "imSchloss": 2,
+   "beschreibung": "Aufgerolltes Pergament mit Runen",
+   "bewegung": "Leuchtende Rune schwebt über dem Pergament",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 4728,
+    "pc": 1582,
+    "quest": 684
+   },
+   "datei": "Modelle/MO_Scroll_2.glb",
+   "kb": 175,
+   "min": [
+    -0.134,
+    0.002,
+    -0.127
+   ],
+   "max": [
+    0.134,
+    0.071,
+    0.128
+   ]
+  },
+  {
+   "name": "MO_Mug",
+   "titel": "Krug mit heißem Kakao",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Mug",
+   "imSchloss": 4,
+   "beschreibung": "Holzkrug mit Goldreif",
+   "bewegung": "Dampfwölkchen steigen auf",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "dampf"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 4790,
+    "pc": 1489,
+    "quest": 488
+   },
+   "datei": "Modelle/MO_Mug.glb",
+   "kb": 179,
+   "min": [
+    -0.074,
+    0.0,
+    -0.074
+   ],
+   "max": [
+    0.132,
+    0.184,
+    0.074
+   ]
+  },
+  {
+   "name": "MO_Chalice",
+   "titel": "Mondkelch",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Chalice",
+   "imSchloss": 2,
+   "beschreibung": "Kelch mit Mond und Edelsteinen",
+   "bewegung": "Trank glüht",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "funken",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 7764,
+    "pc": 3148,
+    "quest": 817
+   },
+   "datei": "Modelle/MO_Chalice.glb",
+   "kb": 285,
+   "min": [
+    -0.069,
+    0.0,
+    -0.072
+   ],
+   "max": [
+    0.069,
+    0.26,
+    0.072
+   ]
+  },
+  {
+   "name": "MO_CoinPile",
+   "titel": "Münzhaufen",
+   "gruppe": "Kleinkram",
+   "ersetzt": "CoinPile",
+   "imSchloss": 1,
+   "beschreibung": "Hunderte einzelne Münzen",
+   "bewegung": "Münzen glitzern",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 24256,
+    "pc": 8806,
+    "quest": 922
+   },
+   "datei": "Modelle/MO_CoinPile.glb",
+   "kb": 1439,
+   "min": [
+    -0.101,
+    -0.005,
+    -0.08
+   ],
+   "max": [
+    0.103,
+    0.08,
+    0.066
+   ]
+  },
+  {
+   "name": "MO_Bottle_1",
+   "titel": "Hohe Zauberflasche",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Bottle_1",
+   "imSchloss": 1,
+   "beschreibung": "Hoher Hals mit Kristallstöpsel",
+   "bewegung": "Funken steigen aus dem Korken",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "funken"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 3758,
+    "pc": 1231,
+    "quest": 392
+   },
+   "datei": "Modelle/MO_Bottle_1.glb",
+   "kb": 124,
+   "min": [
+    -0.101,
+    -0.003,
+    -0.101
+   ],
+   "max": [
+    0.101,
+    0.432,
+    0.101
+   ]
+  },
+  {
+   "name": "MO_Potion_1",
+   "titel": "Rosentrank",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Potion_1",
+   "imSchloss": 2,
+   "beschreibung": "Bauchige rosa Flasche",
+   "bewegung": "Funken steigen auf",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "funken"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 3758,
+    "pc": 1254,
+    "quest": 419
+   },
+   "datei": "Modelle/MO_Potion_1.glb",
+   "kb": 122,
+   "min": [
+    -0.054,
+    0.0,
+    -0.054
+   ],
+   "max": [
+    0.054,
+    0.182,
+    0.054
+   ]
+  },
+  {
+   "name": "MO_Potion_2",
+   "titel": "Waldtrank",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Potion_2",
+   "imSchloss": 2,
+   "beschreibung": "Grüne Kolbenflasche",
+   "bewegung": "Funken steigen auf",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "funken"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 3438,
+    "pc": 1047,
+    "quest": 411
+   },
+   "datei": "Modelle/MO_Potion_2.glb",
+   "kb": 115,
+   "min": [
+    -0.083,
+    -0.002,
+    -0.083
+   ],
+   "max": [
+    0.083,
+    0.297,
+    0.083
+   ]
+  },
+  {
+   "name": "MO_Potion_4",
+   "titel": "Feuertrank",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Potion_4",
+   "imSchloss": 2,
+   "beschreibung": "Eckige orange Flasche",
+   "bewegung": "Funken steigen auf",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "funken"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 4078,
+    "pc": 1412,
+    "quest": 400
+   },
+   "datei": "Modelle/MO_Potion_4.glb",
+   "kb": 129,
+   "min": [
+    -0.055,
+    0.0,
+    -0.055
+   ],
+   "max": [
+    0.055,
+    0.235,
+    0.055
+   ]
+  },
+  {
+   "name": "MO_SmallBottles_1",
+   "titel": "Drei Tinkturen",
+   "gruppe": "Kleinkram",
+   "ersetzt": "SmallBottles_1",
+   "imSchloss": 2,
+   "beschreibung": "Drei leuchtende Fläschchen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 5486,
+    "pc": 1900,
+    "quest": 664
+   },
+   "datei": "Modelle/MO_SmallBottles_1.glb",
+   "kb": 160,
+   "min": [
+    -0.091,
+    -0.003,
+    -0.027
+   ],
+   "max": [
+    0.097,
+    0.147,
+    0.031
+   ]
+  },
+  {
+   "name": "MO_Feder",
+   "titel": "Schreibfeder im Tintenfass",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Feder",
+   "imSchloss": 1,
+   "beschreibung": "Blaue Feder, Tintenfass mit Sternen",
+   "bewegung": "Feder wippt leicht",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 7236,
+    "pc": 2702,
+    "quest": 954
+   },
+   "datei": "Modelle/MO_Feder.glb",
+   "kb": 239,
+   "min": [
+    -0.07,
+    0.0,
+    -0.07
+   ],
+   "max": [
+    0.183,
+    0.541,
+    0.07
+   ]
+  },
+  {
+   "name": "MO_Sanduhr",
+   "titel": "Schwebesand-Uhr",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Sanduhr",
+   "imSchloss": 1,
+   "beschreibung": "Zwei Kammern, Holzdeckel, Goldstreben",
+   "bewegung": "Sand rieselt leuchtend",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr",
+    "tropfen"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 13368,
+    "pc": 5368,
+    "quest": 2050
+   },
+   "datei": "Modelle/MO_Sanduhr.glb",
+   "kb": 419,
+   "min": [
+    -0.127,
+    0.0,
+    -0.127
+   ],
+   "max": [
+    0.127,
+    0.431,
+    0.127
+   ]
+  },
+  {
+   "name": "MO_Armillar",
+   "titel": "Armillarsphäre",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Armillar",
+   "imSchloss": 1,
+   "beschreibung": "Ringe und Planeten um eine kleine Sonne",
+   "bewegung": "Ringe und Planeten kreisen um eine kleine Sonne",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 17090,
+    "pc": 9710,
+    "quest": 1343
+   },
+   "datei": "Modelle/MO_Armillar.glb",
+   "kb": 566,
+   "min": [
+    -0.25,
+    -0.0,
+    -0.19
+   ],
+   "max": [
+    0.25,
+    0.639,
+    0.19
+   ]
+  },
+  {
+   "name": "MO_Stabhalter",
+   "titel": "Stabhalter",
+   "gruppe": "Kleinkram",
+   "ersetzt": "Halter für den ausgestellten Zauberstab (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Goldfuß mit Krallen für den Zauberstab",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 4118,
+    "pc": 1612,
+    "quest": 639
+   },
+   "datei": "Modelle/MO_Stabhalter.glb",
+   "kb": 170,
+   "min": [
+    -0.082,
+    0.0,
+    -0.082
+   ],
+   "max": [
+    0.082,
+    0.071,
+    0.082
+   ]
+  },
+  {
+   "name": "MO_Globusgestell",
+   "titel": "Goldgestell der Weltkugel",
+   "gruppe": "Sternwarte",
+   "ersetzt": "Globus (nur das Gestell, die Weltkugel mit Karte bleibt)",
+   "imSchloss": 1,
+   "beschreibung": "Meridianring mit Gradstrichen; die Weltkugel mit deiner Karte bleibt",
+   "bewegung": "Kronstern dreht sich",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 23940,
+    "pc": 13230,
+    "quest": 1427
+   },
+   "datei": "Modelle/MO_Globusgestell.glb",
+   "kb": 932,
+   "min": [
+    -1.533,
+    -1.533,
+    -0.585
+   ],
+   "max": [
+    1.533,
+    1.752,
+    0.585
+   ]
+  },
+  {
+   "name": "MO_Himmelsglobus",
+   "titel": "Himmelsglobus (Schaustück)",
+   "gruppe": "Sternwarte",
+   "ersetzt": "neu",
+   "imSchloss": 0,
+   "beschreibung": "Schaustück mit eigener Sternenkugel, nicht im Schloss gesetzt",
+   "bewegung": "Dreht sich um die geneigte Achse",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 31284,
+    "pc": null,
+    "quest": null
+   },
+   "datei": "Modelle/MO_Himmelsglobus.glb",
+   "kb": 1436,
+   "min": [
+    -1.533,
+    -1.533,
+    -1.28
+   ],
+   "max": [
+    1.533,
+    1.752,
+    1.28
+   ]
+  },
+  {
+   "name": "MO_Fernrohr",
+   "titel": "Mondfernrohr",
+   "gruppe": "Sternwarte",
+   "ersetzt": "Fernrohr der Sternwarte (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Blaues Rohr mit Goldringen auf dem Dreibein, zum Mond gerichtet",
+   "bewegung": "Führt langsam nach, Zahnräder drehen sich",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 33514,
+    "pc": 8131,
+    "quest": 2157
+   },
+   "datei": "Modelle/MO_Fernrohr.glb",
+   "kb": 1141,
+   "min": [
+    -0.395,
+    -0.001,
+    -0.659
+   ],
+   "max": [
+    0.405,
+    2.438,
+    0.343
+   ]
+  },
+  {
+   "name": "MO_Luftschiff",
+   "titel": "Sternenluftschiff",
+   "gruppe": "Sternwarte",
+   "ersetzt": "Luftschiffe um die Weltkugel (aus Code)",
+   "imSchloss": 3,
+   "beschreibung": "Bestickte Hülle, Gondel, Seile; Hülle einfärbbar",
+   "bewegung": "Propeller drehen sich, Wimpel flattern",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 12148,
+    "pc": 5098,
+    "quest": 1600
+   },
+   "datei": "Modelle/MO_Luftschiff.glb",
+   "kb": 421,
+   "min": [
+    -0.429,
+    -0.186,
+    -0.79
+   ],
+   "max": [
+    0.429,
+    0.779,
+    0.84
+   ]
+  },
+  {
+   "name": "MO_Globusdrache",
+   "titel": "Kleiner Globusdrache",
+   "gruppe": "Sternwarte",
+   "ersetzt": "Drachen um die Weltkugel (aus Code)",
+   "imSchloss": 2,
+   "beschreibung": "Kleiner Drache mit Hörnern und Flughäuten; einfärbbar",
+   "bewegung": "Flügel schlagen, Schweif schlängelt",
+   "clips": [
+    "Idle"
+   ],
+   "arten": [
+    "starr"
+   ],
+   "einfaerbbar": true,
+   "dreiecke": {
+    "einzeln": 13312,
+    "pc": 10663,
+    "quest": 1362
+   },
+   "datei": "Modelle/MO_Globusdrache.glb",
+   "kb": 443,
+   "min": [
+    -0.641,
+    -0.111,
+    -0.685
+   ],
+   "max": [
+    0.641,
+    0.163,
+    0.389
+   ]
+  },
+  {
+   "name": "MO_Globusmond",
+   "titel": "Kleiner Mond mit Kratern",
+   "gruppe": "Sternwarte",
+   "ersetzt": "Mond der Weltkugel (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Krater mit leuchtenden Kristallen",
+   "bewegung": "",
+   "clips": [],
+   "arten": [],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 7392,
+    "pc": 3104,
+    "quest": 456
+   },
+   "datei": "Modelle/MO_Globusmond.glb",
+   "kb": 236,
+   "min": [
+    -1.041,
+    -1.033,
+    -1.042
+   ],
+   "max": [
+    1.03,
+    1.047,
+    1.042
+   ]
+  },
+  {
+   "name": "MO_Haendler",
+   "titel": "Händler",
+   "gruppe": "Figuren",
+   "ersetzt": "Der Händler im Laden (aus Code)",
+   "imSchloss": 1,
+   "beschreibung": "Alter Zauberer mit Spitzhut, Bart und Sternenrobe",
+   "bewegung": "Atmet, Kristallkugel schwebt, schaut dem Spieler nach; Clip „Winken“",
+   "clips": [
+    "Idle",
+    "Winken"
+   ],
+   "arten": [
+    "Winken",
+    "starr"
+   ],
+   "einfaerbbar": false,
+   "dreiecke": {
+    "einzeln": 93764,
+    "pc": 36449,
+    "quest": 7226
+   },
+   "datei": "Modelle/MO_Haendler.glb",
+   "kb": 3015,
+   "min": [
+    -0.4,
+    0.0,
+    -0.396
+   ],
+   "max": [
+    0.406,
+    1.986,
+    0.408
+   ]
+  }
+ ]
+}
