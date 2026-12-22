@@ -1,0 +1,343 @@
+"""Kreaturen in High Poly auf dem vorhandenen Skelett.
+Körper = weich verschmolzene Formen, jede gehört zu einem Knochen: daraus entstehen Oberfläche, Hautgewichte und Farben zugleich.
+Harte Teile (Klauen, Blätter, Rüstung) kommen aus dem Formenbaukasten. Alles teilt sich eine abgewickelte Textur (Farbe, Relief, Glut).
+Fassungen: voll = unterteilte Fläche mit echten Details, pc = ca. 6–14 Tsd. Dreiecke mit Relieftextur, q = Quest, ca. 2–3,5 Tsd. mit kleiner Farbtextur."""
+import json, os, io, subprocess, struct, tempfile, time
+import numpy as np
+import sdfn as S3
+import sdf as SDF
+import bau, asset, ding
+from bau import M, S, lin, spline, kugel, TAU
+from ding import *
+from natur import norm, rampe
+V3 = lambda *v: np.array(v, float)
+HIER = os.path.dirname(os.path.abspath(__file__))
+MESHOPT = os.environ.get('MESHOPT', '/tmp/claude-0/s/770833075347/scratchpad/mopt/node_modules/meshoptimizer')
+
+
+def rotm(rx=0, ry=0, rz=0): return SDF.rot(rx, ry, rz)
+
+
+# ------------------------------------------------------------------ Gruppen
+class Gruppe:
+    def __init__(g, name, art='haut', mass=1.0, anteil=1.0, vox=None, k=0.05, amp=1.0, saum=0.35):
+        g.name, g.art, g.mass, g.anteil, g.vox, g.k0 = name, art, mass, anteil, vox, k; g.Q, g.knochen, g.farbe, g.zieh = [], [], [], []; g.malen = []; g.grob = None; g.fein = None; g.glut = None; g.frei = None; g.amp = amp; g.saum = saum
+
+    def _add(g, kn, q, c, k, op, zieh): q[29] = max(k if k is not None else g.k0, 1e-6); q[30] = op; g.Q.append(q); g.knochen.append(kn); g.farbe.append(lin(c) if isinstance(c, str) else V3(*c) if c is not None else V3(1, 1, 1)); g.zieh.append(zieh); return g
+
+    def kette(g, kn, L, c='#ffffff', k=None, sx=1.0, sy=1.0, seite=(1, 0, 0), op=0, zieh=1.0):
+        """L = [(x, y, z, r), …]; kn = Knochen oder Liste (je Abschnitt)."""
+        n = len(L) - 1; kn = [kn] * n if isinstance(kn, str) else kn; c = [c] * n if isinstance(c, str) or c is None else c
+        for i, (a, b) in enumerate(zip(L[:-1], L[1:])):
+            q = np.zeros(S3.SP); a_, b_ = V3(*a[:3]), V3(*b[:3]); d = b_ - a_; l = max(np.linalg.norm(d), 1e-6); d = d / l; s = V3(*seite); s = s - d * (s @ d); s = s / max(np.linalg.norm(s), 1e-9) if np.linalg.norm(s) > 1e-3 else norm(np.cross(d, [0.3, 0.5, 0.8])); q[1:4], q[4:7], q[7], q[8], q[9], q[10] = a_, b_, a[3], b[3], sx, sy; q[11:14], q[14:17], q[31] = s, np.cross(d, s), l * l; g._add(kn[min(i, len(kn) - 1)], q, c[min(i, len(c) - 1)], k, op, zieh)
+        return g
+
+    def ei(g, kn, p, r, c='#ffffff', dreh=None, k=None, op=0, achse=(0, 0, 1), zieh=1.0):
+        q = np.zeros(S3.SP); q[0] = 1; q[1:4] = p; q[17:26] = (rotm(*dreh) if dreh is not None else np.eye(3)).ravel(); q[26:29] = r if np.ndim(r) else (r, r, r); q[11:14] = achse if dreh is None else rotm(*dreh) @ V3(*achse); return g._add(kn, q, c, k, op, zieh)
+
+    def quader(g, kn, p, h, f=0.01, c='#ffffff', dreh=None, k=None, op=0, achse=(0, 0, 1), zieh=1.0):
+        q = np.zeros(S3.SP); q[0] = 2; q[1:4] = p; q[17:26] = (rotm(*dreh) if dreh is not None else np.eye(3)).ravel(); q[26:29] = h; q[32] = f; q[11:14] = achse; return g._add(kn, q, c, k, op, zieh)
+
+    def fertig(g): g.Qa = np.array(g.Q); g.add = np.where(g.Qa[:, 30] < 0.5)[0]; return g
+    def f(g, P): d = S3.werte(np.asarray(P, float), g.Qa); return d - g.grob(np.asarray(P, float), g) if g.grob else d
+    def grad(g, P, e):
+        K = np.array([[1, -1, -1], [-1, -1, 1], [-1, 1, -1], [1, 1, 1]], float); return norm(sum(k * g.f(P + e * k)[:, None] for k in K))
+    def drauf(g, P, e, n=3):
+        for _ in range(n): d = g.f(P); N = g.grad(P, e); P = P - N * np.clip(d, -6 * e * 8, 6 * e * 8)[:, None]
+        return P, g.grad(P, e)
+    def einfluss(g, P, D=None): return S3.einzeln(np.asarray(P, float), g.Qa) if D is None else D
+    def gewichte(g, P, weich, D=None):
+        D = g.einfluss(P, D)[:, g.add]; z = np.array(g.zieh)[g.add]; m = D.min(1, keepdims=True); return np.exp(-(D - m) / (weich * z[None])), [g.knochen[i] for i in g.add]
+    def grundfarbe(g, P, saum, seed=3):
+        D = g.einfluss(P)[:, g.add]; m = D.min(1, keepdims=True); r = S3.nz(P, 0.35 / saum, seed, 3); w = np.exp(-np.clip((D - m) / saum * 1.4 + 0.9 * r[:, None] * np.sin(np.arange(D.shape[1]) * 2.4)[None] * 0.35, 0, 40)); w /= w.sum(1, keepdims=True); return w @ np.array(g.farbe)[g.add], D
+
+
+# ------------------------------------------------------------------ feine Oberfläche: liefert Höhe (0…1) und Tönung
+def oberflaeche(g, P, gr):
+    """gr = Körpergröße (Maßstab der Muster). Rückgabe: Höhe in Metern, Farbfaktor."""
+    if g.fein: return g.fein(P, g)
+    a, f = g.art, 1.0 / (gr * g.mass); D = g.einfluss(P).astype(np.float64); idx = g.add
+    if a == 'fell':
+        h = S3.straehnen(P, D, g.Qa, idx, 13 * f, 0.13, 11, 2, 0); s = S3.straehnen(P, D, g.Qa, idx, 48 * f, 0.10, 23, 3, 0); v = 0.55 * h + 0.45 * s; return gr * g.mass * 0.0075 * g.amp * v, (1 + 0.20 * v + 0.10 * S3.nz(P, 3 * f, 5, 2))[:, None]
+    if a == 'federn':
+        h = S3.straehnen(P, D, g.Qa, idx, 9 * f, 0.30, 11, 2, 0.8); s = S3.straehnen(P, D, g.Qa, idx, 60 * f, 0.08, 23, 2, 0); return gr * g.mass * 0.008 * g.amp * (0.7 * h + 0.3 * s), (1 + 0.16 * h + 0.08 * s)[:, None]
+    if a == 'rinde':
+        h = S3.straehnen(P, D, g.Qa, idx, 7 * f, 0.16, 31, 3, 0.7); s = S3.straehnen(P, D, g.Qa, idx, 32 * f, 0.12, 37, 2, 0); v = 0.7 * h + 0.3 * s; return gr * g.mass * 0.013 * g.amp * v, (1 + 0.36 * v)[:, None]
+    if a == 'schuppen':
+        z = S3.zellen(P, 15 * f, 3); k = np.clip((z[:, 1] - z[:, 0]) * 2.2, 0, 1) ** 0.6; n = S3.nz(P, 4 * f, 3, 2); return gr * g.mass * 0.0070 * g.amp * k, (0.72 + 0.36 * k + 0.10 * z[:, 2] + 0.08 * n)[:, None]
+    if a == 'chitin':
+        n = S3.nz(P, 5 * f, 3, 3); z = S3.zellen(P, 34 * f, 5); g_ = np.clip(1 - z[:, 0] * 2.6, 0, 1); return gr * g.mass * 0.0040 * g.amp * (0.6 * n - 0.6 * g_), (1 + 0.13 * n - 0.20 * g_)[:, None]
+    if a == 'stoff':
+        n = S3.nz(P, 4 * f, 3, 3); w = np.sin(P[:, 1] * 330 * f) * np.sin((P[:, 0] + P[:, 2]) * 330 * f); return gr * g.mass * 0.0040 * g.amp * (n + 0.18 * w), (1 + 0.11 * n + 0.05 * w)[:, None]
+    if a == 'leder':
+        z = S3.zellen(P, 26 * f, 9); k = np.clip((z[:, 1] - z[:, 0]) * 2.4, 0, 1) ** 0.5; n = S3.nz(P, 5 * f, 3, 3); return gr * g.mass * 0.0036 * g.amp * (k + 0.7 * n), (0.84 + 0.20 * k + 0.13 * n)[:, None]
+    if a == 'stein':
+        n = S3.nz(P, 5 * f, 3, 4); z = S3.zellen(P, 5 * f, 9); r = np.clip(1 - (z[:, 1] - z[:, 0]) * 9, 0, 1); return gr * g.mass * 0.010 * g.amp * (n - 0.7 * r), (1 + 0.20 * n - 0.40 * r)[:, None]
+    if a == 'moos':
+        n = S3.nz(P, 16 * f, 3, 4); m = S3.nz(P, 5 * f, 7, 2); return gr * g.mass * 0.012 * g.amp * n, (1 + 0.34 * n + 0.16 * m)[:, None]
+    if a == 'metall':
+        n = S3.nz(P, 9 * f, 3, 3); return gr * g.mass * 0.0016 * g.amp * n, (1 + 0.12 * n)[:, None]
+    if a == 'glatt': return np.zeros(len(P)), np.ones((len(P), 1))
+    n = S3.nz(P, 9 * f, 3, 3); z = S3.zellen(P, 46 * f, 5); w = np.clip(z[:, 1] - z[:, 0], 0, 1); return gr * g.mass * 0.0028 * g.amp * (n + 0.6 * w), (0.96 + 0.10 * n + 0.07 * w)[:, None]   # Haut
+
+
+# ------------------------------------------------------------------ Kreatur
+class Wesen:
+    def __init__(s, name, de, alt, gr, tri=(9000, 2800), tex=1024, unter=3, weich=0.03, mat='Runes', mal=1.0):
+        """gr = Körpergröße in Metern des Modells; tri = Dreiecke der PC- und Quest-Fassung."""
+        s.name, s.de, s.gr, s.tri, s.tex, s.unter, s.weich, s.mat = name, de, gr, tri, tex, unter, weich * gr, mat; j = json.load(open(alt)); s.alt = j; s.mal = mal; s.K, s.E, s.P = [], {}, {}
+        for k in j['knochen']: s.K.append(k['name']); s.E[k['name']] = k['eltern']; s.P[k['name']] = V3(*k['t']) * mal + (s.P[k['eltern']] if k['eltern'] else 0)
+        s.gruppen, s.teile, s.feder = {}, [], []; s.clips = {}; s.haut = None
+        for n, kan in j['clips'].items(): s.clips[n] = s._clip(kan)
+        S.art = 'pc'; S.q = 0.62; S.spar = False; S.rng = np.random.default_rng(5)
+
+    # ---- Aufbau
+    def g(s, name, art='haut', **k):
+        if name not in s.gruppen: s.gruppen[name] = Gruppe(name, art, **{'k': 0.03 * s.gr, **k}); s.haut = s.haut or name
+        return s.gruppen[name]
+    def knochen(s, name, eltern, p, feder=None):
+        """Zusätzlicher Knochen; feder = (Steifheit, Dämpfung, Schwerkraft) → schwingt in allen Clips von selbst nach."""
+        s.K.append(name); s.E[name] = eltern; s.P[name] = V3(*p)
+        if feder: s.feder.append((name, feder))
+        return name
+    def teil(s, m, kn=None, mal=None, glut=None, unter=None, art=None, anker=None, weich=False, matt=1.0, rund=True):
+        """Teil aus dem Formenbaukasten. kn = Knochen (starr) oder None (folgt der Haut am Anker). mal(P, N, C) -> C. glut = Farbe oder Funktion."""
+        if m.tris: s.teile.append(dict(m=m, kn=kn, mal=mal, glut=glut, unter=unter, anker=anker, weich=weich, matt=matt, rund=rund))
+    def auge(s, kn, p, r, blick=(0, 0, 1), iris='#ffb020', pupille='#140a08', weiss='#fff6e4', gross=0.72, pup=0.36, schlitz=1.0, glut=None, form=(1.0, 1.0), neig=0.0, platt=1.0, licht=True):
+        """Augapfel mit gemalter Iris, Pupille und Glanzpunkt."""
+        b, o, u = achsen(blick, neig if p[0] >= 0 else -neig); A = form[0] * np.outer(o, o) + form[1] * np.outer(u, u) + platt * np.outer(b, b); Ai = np.linalg.inv(A); m = kugel(r, 20 / S.q, 'weiss', '#ffffff').mat(A).t(*p); c0 = V3(*p); l_ = norm(b + 0.42 * u + 0.30 * o)
+        def mal(P, N, C):
+            d = norm((P - c0) @ Ai.T); x, y, z = d @ o, d @ u, d @ b; w = np.arccos(np.clip(z, -1, 1)); a = np.arctan2(y, x); st = 0.5 + 0.5 * S3.nz(np.c_[np.cos(a) * 9, np.sin(a) * 9, w * 2], 1.3, 5, 2); wp = np.sqrt((x / schlitz) ** 2 + y ** 2); wp = np.where(z > 0, np.arcsin(np.clip(wp, 0, 1)), 9)
+            I = lin(iris) * (0.55 + 0.75 * st[:, None]) * (0.62 + 0.75 * np.clip(w / gross, 0, 1) ** 1.5)[:, None]; k = lambda x_, b_: np.clip((b_ - x_) / 0.05 + 0.5, 0, 1)[:, None]; C = lin(weiss) * np.ones((len(P), 1)) * (1 - 0.35 * np.clip((w - 1.0) / 0.6, 0, 1))[:, None]; q = k(w, gross); C = C * (1 - q) + I * q; q = k(w, gross) * (1 - k(w, gross - 0.10)); C = C * (1 - 0.75 * q); q = k(wp, pup); C = C * (1 - q) + lin(pupille) * q
+            if licht: q = k(np.arccos(np.clip(d @ l_, -1, 1)), 0.20); C = C * (1 - q) + q; q = k(np.arccos(np.clip(d @ norm(b - 0.35 * u - 0.3 * o), -1, 1)), 0.09); C = C * (1 - 0.8 * q) + 0.8 * q
+            return C
+        def gl(P, N, C): return C * 0 + lin(glut) * np.clip(mal(P, N, C).mean(1, keepdims=True) * 1.6, 0, 1)
+        s.teil(m, kn, mal, gl if glut else None)
+    def lid(s, g, kn, p, r, blick, c, auf=0.42, neig=0.0, form=(1.0, 1.0), k=0.012, unten=None, dick=1.10):
+        """Oberlid (und Unterlid) als Teil des Körpers; auf = wie weit es über der Augenmitte sitzt, neig = Neigung nach außen oben."""
+        b, o, u = achsen(blick, neig if p[0] >= 0 else -neig); R = np.stack([o, u, b], 1)
+        for q, h in ((auf, 1), (unten, -1)):
+            if q is not None: g.ei(kn, V3(*p) + u * r * q * form[1] * h - b * r * .10, (r * dick * form[0], r * .82 * form[1], r * dick), c, None, k * s.gr); g.Q[-1][17:26] = R.ravel()
+    def fokus(s, p, radius, f=1.6): s.fok = (V3(*p), radius, f); return s
+    fok = None
+    def _warp(s, P, zurueck=False):
+        """Gesicht beim Vereinfachen und Abwickeln vergrößern: dort liegen dann mehr Dreiecke und Bildpunkte."""
+        if s.fok is None: return P
+        c, R, f = s.fok; t = np.linspace(0, 12 * R, 4000); w = t * (1 + (f - 1) * np.exp(-(t / R) ** 2)); d = P - c; l = np.linalg.norm(d, axis=1); n = np.interp(l, w, t) if zurueck else np.interp(l, t, w); n = np.where(l > (w[-1] if zurueck else t[-1]), l, n); return c + d * (n / np.maximum(l, 1e-9))[:, None]
+
+    # ---- Bewegung
+    def _clip(s, kan):
+        T = max(c['t'][-1] for c in kan); n = max(8, int(round(T * 30))) + 1; t = np.linspace(0, T, n); c = dict(t=t, rot={}, pos={}, scl={})
+        for k in kan:
+            v = np.array(k['v']).reshape(len(k['t']), -1); a = np.array(k['t'])
+            if k['p'] == 'rotation':
+                for i in range(1, len(v)):
+                    if v[i] @ v[i - 1] < 0: v[i] = -v[i]
+            q = np.stack([np.interp(t, a, v[:, i]) for i in range(v.shape[1])], 1)
+            if k['p'] == 'rotation': c['rot'][k['k']] = q / np.linalg.norm(q, axis=1, keepdims=True)
+            elif k['p'] == 'translation': c['pos'][k['k']] = q * s.mal
+            else: c['scl'][k['k']] = q
+        return c
+    def ruhe(s, b): return s.P[b] - (s.P[s.E[b]] if s.E[b] else 0)
+    def dazu(s, clip, b, fn):
+        """Zusätzliche Drehung (Grad um x, y, z) je Zeitpunkt; fn(p) mit p = 0…1 über den Clip."""
+        c = s.clips[clip]; p = c['t'] / c['t'][-1]; e = np.array(np.broadcast_arrays(*[np.asarray(x, float) for x in fn(p)])).T if not np.ndim(fn) else fn; q = quats(np.broadcast_to(e, (len(p), 3))); c['rot'][b] = qm(c['rot'].get(b, np.tile([0, 0, 0, 1.0], (len(p), 1))), q)
+    def schieb(s, clip, b, fn):
+        c = s.clips[clip]; p = c['t'] / c['t'][-1]; e = np.array(np.broadcast_arrays(*[np.asarray(x, float) + 0 * p for x in fn(p)])).T; c['pos'][b] = c['pos'].get(b, np.tile(s.ruhe(b), (len(p), 1))) + e
+    def dehn(s, clip, b, fn):
+        c = s.clips[clip]; p = c['t'] / c['t'][-1]; e = np.array(np.broadcast_arrays(*[np.asarray(x, float) + 0 * p for x in fn(p)])).T; c['scl'][b] = c['scl'].get(b, np.ones((len(p), 3))) * e
+    def neu(s, name, dauer, posen, basis=None, schleife=False):
+        """Clip aus Posen: [(t in 0…1, {Knochen: (rx, ry, rz), 'Knochen.pos': (x, y, z), 'Knochen.scl': (x, y, z)}), …]; dazwischen weich (Hermite)."""
+        n = int(round(dauer * 30)) + 1; t = np.linspace(0, 1, n); c = dict(t=t * dauer, rot={}, pos={}, scl={}); ks = sorted({k for _, p in posen for k in p}); T = np.array([a for a, _ in posen])
+        if basis: B = s.clips[basis]; c['rot'] = {k: v[:1].repeat(n, 0) for k, v in B['rot'].items()}; c['pos'] = {k: v[:1].repeat(n, 0) for k, v in B['pos'].items()}
+        for k in ks:
+            nul = (1, 1, 1) if k.endswith('.scl') else (0, 0, 0); V = []; last = nul
+            for _, p in posen: last = p.get(k, last); V.append(last)
+            v = weichkurve(T, np.array(V, float), t, schleife)
+            if k.endswith('.pos'): b = k[:-4]; c['pos'][b] = c['pos'].get(b, np.tile(s.ruhe(b), (n, 1))) + v
+            elif k.endswith('.scl'): c['scl'][k[:-4]] = v
+            else: c['rot'][k] = qm(c['rot'].get(k, np.tile([0, 0, 0, 1.0], (n, 1))), quats(v))
+        s.clips[name] = c
+    def welt(s, c):
+        n = len(c['t']); R, T, Z = {}, {}, {}
+        for b in s.K:
+            q = rm(c['rot'].get(b, np.tile([0, 0, 0, 1.0], (n, 1)))); t = c['pos'].get(b, np.tile(s.ruhe(b), (n, 1))); z = c['scl'].get(b, np.ones((n, 3))); e = s.E[b]
+            if e is None: T[b] = t; A = q
+            else: T[b] = T[e] + np.einsum('nij,nj->ni', R[e], t); A = R[e] @ q
+            R[b] = A * z[:, None, :]
+        return R, T
+    def federn(s, schleifen=('Idle', 'Move', 'Walk', 'Fly', 'Gallop', 'Eating', 'Jump')):
+        for nm, c in s.clips.items():
+            loop = nm in schleifen
+            for b, (k, d, gr) in s.feder:
+                kind = [x for x in s.K if s.E[x] == b]; tip = s.P[kind[0]] if kind and any(f[0] == kind[0] for f in s.feder) else s.P[b] + s.spitze.get(b, V3(0, 0.1 * s.gr, 0)); L = tip - s.P[b]; l = np.linalg.norm(L); e = s.E[b]; R, T = s.welt(c); fest = T[e] + np.einsum('nij,j->ni', R[e], s.P[b] - s.P[e]); bas = c['rot'].get(b); Rb = R[e] @ rm(bas) if bas is not None else R[e]; ziel = fest + np.einsum('nij,j->ni', Rb, L); n = len(c['t']); dt = c['t'][1] / 8; x = ziel[0].copy(); v = np.zeros(3); out = np.zeros((n, 3)); runden = 3 if loop else 1
+                for r in range(runden):
+                    for i in range(n - 1 if loop else n):
+                        out[i] = x; j = min(i + 1, n - 1)
+                        for u in range(8):
+                            w = (u + 1) / 8; z = ziel[i] * (1 - w) + ziel[j] * w; f_ = fest[i] * (1 - w) + fest[j] * w; a = k * (z - x) - d * v + V3(0, -gr * s.gr, 0); v = v + a * dt; x = x + v * dt; q = x - f_; ql = np.linalg.norm(q); x = f_ + q / ql * l if ql > 1e-9 else x
+                if loop: out[-1] = out[0]
+                u0 = norm(np.einsum('nji,nj->ni', R[e] / np.linalg.norm(R[e], axis=1, keepdims=True), out - fest)); base = L / l; q = np.stack([zwischen(base, w_) for w_ in u0]); c['rot'][b] = q
+    spitze = {}
+
+    # ---- Netz
+    def netz(s):
+        t0 = time.time(); V, F, FG, U, C, VN = [], [], [], [], [], []; off = 0; s.gl = list(s.gruppen.values()); summe = sum(g.anteil for g in s.gl); tt = sum(p['m'].tris for p in s.teile); frei = max(s.tri[0] - tt, 1500)
+        for gi, g in enumerate(s.gl):
+            g.fertig(); A = g.Qa[g.add]; r = np.where(A[:, 0] < 0.5, np.maximum(A[:, 7], A[:, 8]) * np.maximum(1, np.maximum(A[:, 9], A[:, 10])), np.linalg.norm(A[:, 26:29], axis=1) * np.where(A[:, 0] > 1.5, 1, 0.9)); lo = np.minimum(A[:, 1:4], np.where(A[:, :1] < 0.5, A[:, 4:7], A[:, 1:4])) - r[:, None]; hi = np.maximum(A[:, 1:4], np.where(A[:, :1] < 0.5, A[:, 4:7], A[:, 1:4])) + r[:, None]; e = 0.04 * s.gr; vox = g.vox or 0.0085 * s.gr
+            v, f = SDF.polygonize(g.f, lo.min(0) - e, hi.max(0) + e, vox, workers=1); ziel = int(frei * g.anteil / summe); import fast_simplification as fs
+            if len(f) > ziel: v, f = fs.simplify(s._warp(v).astype(np.float32), f.astype(np.int32), target_reduction=1 - ziel / len(f), agg=3); v = s._warp(v.astype(float), True); f = f.astype(np.int64)
+            v, n = g.drauf(v, 0.004 * s.gr, 2)
+            if g.frei is not None: k = g.frei(v); f = f[~k[f].all(1)]; us = np.unique(f); m_ = np.full(len(v), -1); m_[us] = np.arange(len(us)); v, n, f = v[us], n[us], m_[f]
+            fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); um = (fn * (n[f[:, 0]] + n[f[:, 1]] + n[f[:, 2]])).sum(1) < 0; f[um] = f[um][:, ::-1]
+            V.append(v); F.append(f + off); FG.append(np.full(len(f), gi)); U.append(np.zeros((len(v), 2))); C.append(np.ones((len(v), 3))); VN.append(n); off += len(v)
+        s.nsdf = off
+        for ti, p in enumerate(s.teile):
+            m = p['m']; V.append(m.P); F.append(m.F + off); FG.append(np.full(len(m.F), 1000 + ti)); U.append(m.U); C.append(m.C); VN.append(norm(m.N)); off += len(m.P)
+        s.V, s.F, s.FG, s.U, s.C, s.N = map(np.concatenate, (V, F, FG, U, C, VN)); a = np.linalg.norm(np.cross(s.V[s.F[:, 1]] - s.V[s.F[:, 0]], s.V[s.F[:, 2]] - s.V[s.F[:, 0]]), axis=1); k = a > 1e-7 * s.gr ** 2; s.F, s.FG = s.F[k], s.FG[k]; s.zeit = {'netz': time.time() - t0}
+
+    def abwickeln(s):
+        import xatlas; t0 = time.time(); at = xatlas.Atlas(); at.add_mesh((s._warp(s.V) / s.gr).astype(np.float32), s.F.astype(np.uint32), s.N.astype(np.float32)); co = xatlas.ChartOptions(); co.max_iterations = 2; co.normal_seam_weight = 1.0; co.max_cost = 3.0; po = xatlas.PackOptions(); po.resolution = 1024; po.padding = 3; po.bilinear = True; po.create_image = False; po.bruteForce = False; at.generate(co, po); vm, idx, uv = at[0]; assert len(idx) == len(s.F)
+        if at.atlas_count > 1: po.resolution = 0; po.texels_per_unit = 0; at.generate(co, po); vm, idx, uv = at[0]
+        s.vm = vm.astype(np.int64); s.UV = np.clip(uv.astype(float), 0, 1); s.F = idx.astype(np.int64); s.V, s.N, s.U, s.C = s.V[s.vm], s.N[s.vm], s.U[s.vm], s.C[s.vm]; s.istsdf = s.vm < s.nsdf; s.zeit['uv'] = time.time() - t0
+
+    def feiner(s, n):
+        """Jedes Dreieck in n² teilen; Körper auf die wahre Form ziehen und mit Detail heben, harte Teile runden (Phong)."""
+        F = s.F; k = [(i, j) for i in range(n + 1) for j in range(n + 1 - i)]; ix = {q: a for a, q in enumerate(k)}; B = np.array([[1 - (i + j) / n, i / n, j / n] for i, j in k]); T = [(ix[i, j], ix[i + 1, j], ix[i, j + 1]) for i in range(n) for j in range(n - i)] + [(ix[i + 1, j], ix[i + 1, j + 1], ix[i, j + 1]) for i in range(n) for j in range(n - 1 - i)]
+        lp = lambda A: np.einsum('kc,fcd->fkd', B, A[F]).reshape(-1, A.shape[1]); P, N, UV, C, U = lp(s.V), norm(lp(s.N)), lp(s.UV), lp(s.C), lp(s.U); FF = (np.arange(len(F))[:, None, None] * len(k) + np.array(T)[None]).reshape(-1, 3); G = np.repeat(s.FG, len(T)); PG = np.repeat(s.FG, len(k))
+        for gi, g in enumerate(s.gl):
+            m = PG == gi; q, nn = g.drauf(P[m], 0.003 * s.gr, 2); h, _ = oberflaeche(g, q, s.gr); P[m] = q + nn * h[:, None] * 0.8; N[m] = nn
+        ecke = np.array([not p['rund'] for p in s.teile] or [False]); m = PG >= 1000; m[m] = ~ecke[PG[m] - 1000]
+        if m.any():   # Phong-Rundung
+            f = np.repeat(np.arange(len(F)), len(k))[m]; b = np.tile(B, (len(F), 1))[m]; X = P[m]; Y = 0
+            for c in range(3): v, nv = s.V[F[f, c]], s.N[F[f, c]]; Y = Y + b[:, c:c + 1] * (X - ((X - v) * nv).sum(1, keepdims=True) * nv)
+            P[m] = 0.35 * X + 0.65 * Y
+        K = np.c_[np.round(np.c_[P / s.gr * 2e4, UV * 2e4]).astype(np.int64), np.round(N * 40).astype(np.int64)]; _, i, inv = np.unique(K, axis=0, return_index=True, return_inverse=True); FF = inv.reshape(-1)[FF]; P, N, UV, PG = P[i], N[i], UV[i], PG[i]; ok = (FF[:, 0] != FF[:, 1]) & (FF[:, 1] != FF[:, 2]) & (FF[:, 0] != FF[:, 2]); FF, G = FF[ok], G[ok]
+        # Normalen der Haut aus der gehobenen Fläche, über UV-Nähte hinweg verschmolzen
+        m = PG[FF[:, 0]] < 1000; f = FF[m]; q = np.round(P / s.gr * 2e4).astype(np.int64); _, iv = np.unique(q, axis=0, return_inverse=True); iv = iv.reshape(-1); fn = np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]]); A = np.zeros((iv.max() + 1, 3))
+        for c in range(3): np.add.at(A, iv[f[:, c]], fn)
+        w = np.unique(f); N[w] = norm(0.75 * norm(A[iv[w]]) + 0.25 * N[w]); return P, N, UV, FF, PG
+
+    def haut_gewichte(s, P, PG, UVidx=None):
+        """Gewichte je Punkt (n × Knochen)."""
+        W = np.zeros((len(P), len(s.K)), np.float32); ki = {b: i for i, b in enumerate(s.K)}
+        for gi, g in enumerate(s.gl):
+            m = np.where(PG == gi)[0]
+            if not len(m): continue
+            w, kn = g.gewichte(P[m], s.weich)
+            for j, b in enumerate(kn): W[m, ki[b]] += w[:, j]
+        H = s.gruppen[s.haut] if s.haut else None
+        for ti, p in enumerate(s.teile):
+            m = np.where(PG == 1000 + ti)[0]
+            if not len(m): continue
+            if p['kn'] is None:
+                g = s.gruppen[p['weich']] if isinstance(p['weich'], str) else H; A = P[m] if p['weich'] else np.tile(V3(*p['anker']) if p['anker'] is not None else p['m'].P.mean(0), (len(m), 1)); w, kn = g.gewichte(A, s.weich)
+                for j, b in enumerate(kn): W[m, ki[b]] += w[:, j]
+            elif callable(p['kn']):
+                for b, w in p['kn'](P[m]).items(): W[m, ki[b]] += w
+            else: W[m, ki[p['kn']]] = 1
+        o = np.argsort(-W, axis=1)[:, :4]; w = np.take_along_axis(W, o, 1); w[w < 0.02 * w[:, :1]] = 0; w = w / w.sum(1, keepdims=True); o[w == 0] = 0; return o.astype(np.uint8), w
+
+    def ao(s, P, N, F, PG, strahlen=56):
+        import strahlen as TL
+        return TL.ao(P, N, F, weit=0.30 * s.gr, n=strahlen, eps=0.004 * s.gr)
+
+    def backen(s, n):
+        """Farbe, Relief und Glut als Bilder n × n."""
+        t0 = time.time(); tid = np.full((n, n), -1, np.int64); B = np.zeros((n, n, 3), np.float32); S3.raster(s.UV, s.F, n, tid, B); y, x = np.where(tid >= 0); t = tid[y, x]; b = B[y, x].astype(float); b = np.clip(b, -0.6, 1.6); f = s.F[t]; ip = lambda A: np.einsum('nc,ncd->nd', b, A[f]); P = ip(s.V); N = norm(ip(s.N)); G = s.FG[t]; C = np.ones((len(t), 3)); E = np.zeros((len(t), 3)); ND = N.copy(); AO = np.zeros(len(t))
+        e1, e2 = s.V[s.F[:, 1]] - s.V[s.F[:, 0]], s.V[s.F[:, 2]] - s.V[s.F[:, 0]]; d1, d2 = s.UV[s.F[:, 1]] - s.UV[s.F[:, 0]], s.UV[s.F[:, 2]] - s.UV[s.F[:, 0]]; det = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]; det = np.where(np.abs(det) < 1e-14, 1e-14, det); T_ = (e1 * d2[:, 1:2] - e2 * d1[:, 1:2]) / det[:, None]; B_ = (e2 * d1[:, :1] - e1 * d2[:, :1]) / det[:, None]; T_, B_ = T_[t], B_[t]
+        for gi, g in enumerate(s.gl):
+            m = np.where(G == gi)[0]
+            if not len(m): continue
+            p, nn = g.drauf(P[m], 0.003 * s.gr, 2); P[m] = p; N[m] = nn; c, D = g.grundfarbe(p, g.saum * 0.06 * s.gr); h, ton = oberflaeche(g, p, s.gr); e = 0.0016 * s.gr; K = np.array([[1, -1, -1], [-1, -1, 1], [-1, 1, -1], [1, 1, 1]], float) * e; dh = sum(k[None] * oberflaeche(g, p + k, s.gr)[0][:, None] for k in K) / (4 * e * e); dh = dh - nn * (dh * nn).sum(1, keepdims=True); ND[m] = norm(nn - 1.15 * dh); c = c * ton
+            for fn in g.malen: c = fn(p, c, nn, g)
+            C[m] = c
+            if g.glut: E[m] = g.glut(p, c, nn, g)
+        if s.teile:
+            A = stage_atlas(); m = np.where(G >= 1000)[0]; uv = ip(s.U)[m]; q = probe(A[0], uv); r = probe(A[1], uv); vc = np.clip(ip(s.C)[m], 0, 1.6); C[m] = q ** 2.2 * vc * A[2]
+            tu = s.U; a1, a2 = tu[s.F[:, 1]] - tu[s.F[:, 0]], tu[s.F[:, 2]] - tu[s.F[:, 0]]; de = a1[:, 0] * a2[:, 1] - a2[:, 0] * a1[:, 1]; de = np.where(np.abs(de) < 1e-12, 1e-12, de); TT = norm((e1 * a2[:, 1:2] - e2 * a1[:, 1:2]) / de[:, None])[t[m]]; BB = norm((e2 * a1[:, :1] - e1 * a2[:, :1]) / de[:, None])[t[m]]; rn = r * 2 - 1; ND[m] = norm(TT * rn[:, :1] - BB * rn[:, 1:2] * 1.0 + N[m] * np.maximum(rn[:, 2:3], 0.3))
+            for ti, p in enumerate(s.teile):
+                k = np.where(G == 1000 + ti)[0]
+                if not len(k): continue
+                if p['mal']: C[k] = p['mal'](P[k], N[k], C[k]); 
+                if p['matt'] != 1: C[k] = C[k] * p['matt']
+                if p['glut'] is not None: E[k] = p['glut'](P[k], N[k], C[k]) if callable(p['glut']) else lin(p['glut']) * np.clip(0.4 + 0.6 * C[k].mean(1, keepdims=True) / max(C[k].mean(), 1e-6), 0, 1.3)
+        # Umgebungsschatten aus der feinen Fassung, im selben Texturraum
+        VP, VN_, VUV, VF, VG = s.fein; ha = min(n, 1024); td = np.full((ha, ha), -1, np.int64); BB2 = np.zeros((ha, ha, 3), np.float32); S3.raster(VUV, VF, ha, td, BB2); aim = np.ones((ha, ha)); yy, xx = np.where(td >= 0); aim[yy, xx] = np.clip((np.clip(BB2[yy, xx], 0, 1) * s.aov[VF[td[yy, xx]]]).sum(1), 0, 1); aim = dehnen(aim[..., None], td >= 0, 6)[..., 0]; AO = aim[(y * ha // n), (x * ha // n)]
+        C = np.clip(C, 0.002, 1.0) * (0.30 + 0.70 * AO[:, None] ** 1.1) * (0.93 + 0.09 * N[:, 1:2]); T1 = norm(T_ - N * (T_ * N).sum(1, keepdims=True)); hand = np.sign((np.cross(N, T1) * B_).sum(1, keepdims=True)); B1 = np.cross(N, T1) * np.where(hand == 0, 1, hand); tn = np.stack([(ND * T1).sum(1), -(ND * B1).sum(1), np.maximum((ND * N).sum(1), 0.15)], 1); tn = norm(tn); voll = tid >= 0
+        # glTF: v läuft im Bild nach unten; T, B stammen aus derselben Bildachse, darum Grün gedreht
+        bild = lambda W, hg: dehnen(np.where(voll[..., None], einsetzen(n, y, x, W), hg), voll, 10); s.farbe = bild(np.clip(C, 0, 1) ** (1 / 2.2), 0.3); s.relief = bild(tn * 0.5 + 0.5, np.array([0.5, 0.5, 1.0])); s.glut = bild(np.clip(E, 0, 1) ** (1 / 2.2), 0.0) if E.max() > 0.01 else None; s.zeit['bild'] = time.time() - t0
+
+    def am_boden(s, clip='Death', ab=0.6, luft=0.0):
+        """Wurzel so heben, dass nichts im Boden steckt; ab dem Anteil ab liegt der Körper genau auf."""
+        c = s.clips.get(clip)
+        if c is None: return
+        G1 = np.zeros(len(s.V), int); G1[s.F.ravel()] = np.repeat(s.FG, 3); J, W = s.haut_gewichte(s.V, G1); R, T = s.welt(c); n = len(c['t']); mi = np.empty(n)
+        for i in range(n):
+            A = np.stack([R[b][i] for b in s.K]); t = np.stack([T[b][i] - R[b][i] @ s.P[b] for b in s.K]); y = np.einsum('nk,nkj,nj->n', W, A[J][:, :, 1, :], s.V) + np.einsum('nk,nk->n', W, t[J][:, :, 1]); mi[i] = np.partition(y, 6)[6]
+        p = np.linspace(0, 1, n); w = np.clip((p - ab) / 0.12, 0, 1); h = np.where(mi < luft, luft - mi, (luft - mi) * w * w * (3 - 2 * w)); h = np.convolve(np.pad(h, 2, 'edge'), [.1, .2, .4, .2, .1], 'valid'); v = c['pos'].get('Root'); v = np.tile(s.ruhe('Root'), (n, 1)) if v is None else v.copy(); v[:, 1] += h; c['pos']['Root'] = v
+
+    def bauen(s, ordner_voll, ordner_kit, tex_voll=None):
+        s.netz(); s.abwickeln(); s.federn(); [s.am_boden(*a) for a in getattr(s, 'boden', [])]; s.fein = s.feiner(s.unter); P, N, UV, F, PG = s.fein; t0 = time.time(); s.aov = s.ao(P, N, F, PG); s.zeit['ao'] = time.time() - t0; s.zeit['ecken'] = len(P) / 1000; nv = tex_voll or s.tex * 2; s.backen(nv); from PIL import Image; im = lambda A: Image.fromarray((np.clip(A, 0, 1) * 255 + 0.5).astype(np.uint8)); fa, re, gl = im(s.farbe), im(s.relief), im(s.glut) if s.glut is not None else None
+        G1 = np.zeros(len(s.V), int); G1[s.F.ravel()] = np.repeat(s.FG, 3); jp = lambda i, n, q, art='JPEG': _bild(i.resize((n, n), Image.LANCZOS) if i.width != n else i, art, q); J, W = s.haut_gewichte(P, PG); os.makedirs(ordner_voll, exist_ok=True); os.makedirs(ordner_kit, exist_ok=True); z = {}
+        z['voll'] = s.export(f'{ordner_voll}/{s.name}.glb', P, N, UV, F, J, W, [jp(fa, nv, 90), jp(re, nv, 88), jp(gl, nv // 2, 88) if gl else None], 'image/jpeg')
+        J1, W1 = s.haut_gewichte(s.V, G1); n = s.tex; Fp = vereinfachen(s._warp(s.V) / s.gr, s.N, s.UV, s.F, s.tri[0]) if len(s.F) > 1.08 * s.tri[0] else s.F; us, inv = np.unique(Fp, return_inverse=True); z['pc'] = s.export(f'{ordner_kit}/{s.name}.glb', s.V[us], s.N[us], s.UV[us], inv.reshape(-1, 3), J1[us], W1[us], [jp(fa, n, 84, 'WEBP'), jp(re, n, 80, 'WEBP'), jp(gl, n // 2, 84, 'WEBP') if gl else None], 'image/webp')
+        Fq = vereinfachen(s._warp(s.V) / s.gr, s.N, s.UV, s.F, s.tri[1]); us, inv = np.unique(Fq, return_inverse=True); n = s.tex // 2; z['q'] = s.export(f'{ordner_kit}/{s.name}Quest.glb', s.V[us], s.N[us], s.UV[us], inv.reshape(-1, 3), J1[us], W1[us], [jp(fa, n, 82, 'WEBP'), None, jp(gl, n // 2, 80, 'WEBP') if gl else None], 'image/webp'); s.tab = z; lo, hi = P.min(0), P.max(0); s.kasten = [(lo / s.mal).round(4).tolist(), (hi / s.mal).round(4).tolist()]; return z
+
+    def export(s, pfad, P, N, UV, F, J, W, bilder, mime):
+        f_ = 1.0 / s.mal; P = P * f_
+        from gltf import GLB; g = ding.SchlankGLB('Runenwaechter Stages'); tx = [g.textur(b, mime, name=n) if b else None for b, n in zip(bilder, ('Farbe', 'Relief', 'Glut'))]; m = g.material(s.mat, rough=0.82, base_tex=tx[0], normal_tex=tx[1]); 
+        if tx[2] is not None: g.j['materials'][m]['emissiveTexture'] = {'index': tx[2]}; g.j['materials'][m]['emissiveFactor'] = [1.0, 1.0, 1.0]
+        A = {'POSITION': g.acc(P.astype(np.float32), target=34962, minmax=True), 'NORMAL': g.acc(norm(N).astype(np.float32), target=34962), 'TEXCOORD_0': g.acc(UV.astype(np.float32), target=34962)}; b4 = lambda a: g.acc(a, 5121, False, 34962)
+        A['JOINTS_0'] = b4(J.astype(np.uint8)); w = np.round(W * 255); w[:, 0] += 255 - w.sum(1); A['WEIGHTS_0'] = GLB.acc(g, w.astype(np.uint8), 5121, True, 34962); i = g.acc(F.ravel().astype(np.uint32), 5125 if len(P) > 65535 else 5123, target=34963); g.j['meshes'].append({'name': s.name, 'primitives': [{'attributes': A, 'indices': i, 'material': m}]}); me = len(g.j['meshes']) - 1
+        kn = [g.node(b, t=s.ruhe(b) * f_) for b in s.K]; ix = {b: i for i, b in enumerate(s.K)}
+        for b in s.K:
+            if s.E[b]: g.add_child(kn[ix[s.E[b]]], kn[ix[b]])
+        g.j['scenes'][0]['nodes'].append(kn[0]); ibm = []
+        for b in s.K: X = np.eye(4); X[:3, 3] = -s.P[b] * f_; ibm.append(X.T.reshape(-1))
+        g.node(s.name, me, skin=g.skin(kn, ibm, skeleton=kn[0]), root=True)
+        from gltf import qfix
+        for nm, c in s.clips.items():
+            t = c['t']; ch = []
+            for b in s.K:
+                q = c['rot'].get(b)
+                if q is not None and np.abs(q - q[0]).max() > 1e-5: ch.append((kn[ix[b]], 'rotation', t, qfix(list(q))))
+                elif q is not None and abs(q[0][3]) < 0.999999: ch.append((kn[ix[b]], 'rotation', t[[0, -1]], [q[0], q[0]]))
+                for d, art in ((c['pos'], 'translation'), (c['scl'], 'scale')):
+                    v = d.get(b)
+                    if v is not None and np.abs(v - (s.ruhe(b) if art == 'translation' else 1)).max() > 1e-6 * s.gr: ch.append((kn[ix[b]], art, t, list(v * (f_ if art == 'translation' else 1))))
+            g.animation(nm, ch)
+        g.save(pfad); return dict(tri=int(len(F)), punkte=int(len(P)), kb=round(os.path.getsize(pfad) / 1024))
+
+
+def _bild(i, art, q): b = io.BytesIO(); i.convert('RGB').save(b, art, quality=q, **({'method': 5} if art == 'WEBP' else {'subsampling': 0})); return b.getvalue()
+def einsetzen(n, y, x, W): A = np.zeros((n, n, W.shape[1])); A[y, x] = W; return A
+def dehnen(A, m, px):
+    from scipy.ndimage import distance_transform_edt as edt; d, (i, j) = edt(~m, return_indices=True); k = (d > 0); B = A.copy(); B[k] = A[i[k], j[k]]; return B
+_AT = {}
+def stage_atlas():
+    if not _AT:
+        import stage; from PIL import Image; p = f'{os.path.dirname(os.path.dirname(os.path.abspath(stage.__file__)))}/Texturen/{stage.PFX}_'; _AT['f'], _AT['r'] = (np.asarray(Image.open(p + n + '.png').convert('RGB'), np.float32) / 255 for n in ('Farbe', 'Relief'))
+    return _AT['f'], _AT['r'], 1.0
+def probe(T, uv): h, w = T.shape[:2]; x = (uv[:, 0] % 1) * w - 0.5; y = np.clip(uv[:, 1], 0, 1) * h - 0.5; x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = (x - x0)[:, None], (y - y0)[:, None]; g = lambda i, j: T[np.clip(j, 0, h - 1), i % w]; return (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy
+
+
+def vereinfachen(P, N, UV, F, ziel):
+    d = tempfile.mkdtemp(); np.c_[P, N, UV].astype(np.float32).tofile(f'{d}/v'); F.astype(np.uint32).tofile(f'{d}/i'); subprocess.run(['node', f'{HIER}/verein.mjs', d, str(ziel)], check=True, env={**os.environ, 'MESHOPT': MESHOPT}); o = np.fromfile(f'{d}/o', np.uint32).reshape(-1, 3).astype(np.int64)
+    import shutil; shutil.rmtree(d); return o
+
+
+# ------------------------------------------------------------------ Drehungen
+def achsen(blick, neig=0.0):
+    b = norm(V3(*blick)); o = norm(np.cross([0, 1, 0], b) if abs(b[1]) < 0.9 else V3(1, 0, 0)); u = np.cross(b, o); a = np.radians(neig); return b, o * np.cos(a) + u * np.sin(a), u * np.cos(a) - o * np.sin(a)
+def quats(e):
+    r = np.radians(np.atleast_2d(e)) / 2; c, s = np.cos(r), np.sin(r); z = np.zeros(len(r)); X = np.stack([s[:, 0], z, z, c[:, 0]], 1); Y = np.stack([z, s[:, 1], z, c[:, 1]], 1); Z = np.stack([z, z, s[:, 2], c[:, 2]], 1); return qm(qm(Y, X), Z)
+def qm(a, b): x, y, z, w = a.T; X, Y, Z, W = b.T; return np.stack([w * X + x * W + y * Z - z * Y, w * Y - x * Z + y * W + z * X, w * Z + x * Y - y * X + z * W, w * W - x * X - y * Y - z * Z], 1)
+def rm(q): x, y, z, w = q.T; return np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], 1).reshape(-1, 3, 3)
+def zwischen(a, b): c = np.cross(a, b); q = np.array([*c, 1 + a @ b]); n = np.linalg.norm(q); return q / n if n > 1e-6 else np.array([0, 0, 1.0, 0])
+def weichkurve(T, V, t, schleife=False):
+    """Kubische Kurve ohne Überschwinger durch die Posen."""
+    n = len(T); d = np.diff(V, axis=0) / np.diff(T)[:, None]; m = np.zeros_like(V)
+    for i in range(1, n - 1): a, b = d[i - 1], d[i]; m[i] = np.where(a * b > 0, 2 * a * b / np.where(np.abs(a + b) < 1e-9, 1e-9, a + b), 0)
+    if schleife: a, b = d[-1], d[0]; m[0] = m[-1] = np.where(a * b > 0, 2 * a * b / np.where(np.abs(a + b) < 1e-9, 1e-9, a + b), 0)
+    i = np.clip(np.searchsorted(T, t, 'right') - 1, 0, n - 2); h = np.diff(T)[i]; u = ((t - T[i]) / h)[:, None]; h = h[:, None]; return V[i] * (2 * u ** 3 - 3 * u ** 2 + 1) + m[i] * h * (u ** 3 - 2 * u ** 2 + u) + V[i + 1] * (3 * u ** 2 - 2 * u ** 3) + m[i + 1] * h * (u ** 3 - u ** 2)
