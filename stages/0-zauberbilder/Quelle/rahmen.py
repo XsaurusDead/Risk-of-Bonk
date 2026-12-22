@@ -128,7 +128,7 @@ def rahmen(s, art, titel, lack='#1b2a5a', edel='#7ad0ff'):
         for a_, l_ in ((24, .070), (48, .058), (78, .052)): kr += blatt(l_, l_ * .27).r(0, 0, -v_ * a_).t(v_ * .012, .016, .034)
     kr += blatt(.078, .020).t(0, .018, .032); a = np.linspace(0, TAU, je(33, 21, 11)); kr += rohr(np.stack([np.cos(a) * .024, np.sin(a) * .032, 0 * a + .046], 1), .0045, 8, geschlossen=True, c=HELLG, g=.7) + kugel((.023, .031, .012), (0, 0, .040), '#7a4a1a', 20, 10); s.dazu(kr.t(0, y, 0), art=GOLD, w=1.0); s.dazu(stein(.020, .020, edel, 8).s_(1, 1.35, 1).t(0, y, .048), art=KRISTALL, p=.2, w=3)
     # Namensschild unten
-    y = -h / 2 - BR * .60; b = .15; q = recht2d(2 * b, .052, .012, 5); pl = platte(q, .012, .004, c='#c89038', g=.65, unten=False) + rohr(np.c_[np.vstack([q, q[:1]]) * [.955, .84], np.full(len(q) + 1, .0125)], .0022, 6, geschlossen=True, c=HELLG, g=.7)
+    y = -h / 2 - BR * .60; b = .15; q = recht2d(2 * b, .052, .012, je(5, 5, 2)); s.dazu(platte(q, .012, .004, c='#c89038', g=.65, unten=False).t(0, y, .048), art=GOLD, w=1.0, starr=je(0, 0, 1) == 1); pl = rohr(np.c_[np.vstack([q, q[:1]]) * [.955, .84], np.full(len(q) + 1, .0125)], .0022, 6, geschlossen=True, c=HELLG, g=.7)
     for v_ in (1, -1): pl += schnecke(.020, 1.4, .0052, seite=v_, start=2.6).t(v_ * (b + .012), 0, -.004) + kugel(.0038, (v_ * (b - .012), 0, .013), HELLG, 8, 5)
     s.dazu(pl.t(0, y, .048), art=GOLD, w=1.0); s.dazu(schrift(titel, .024, maxb=2 * b - .045).t(0, y, .0608), art=LACK, w=1.6, starr=True, nur=('voll', 'pc', 'q'))
     for i in range(14): s.dazu(karo(.0022 + .0016 * R.random(), '#ffd98a'), art=STAUB, p=(i + .5) / 14, w=1.0)

@@ -160,7 +160,7 @@ class Szene:
         L = [x for x in s.St if (not x['nur'] or stufe in x['nur']) and (ziel is None or np.ptp(x['P'], axis=0).max() * x['w'] > winzig)]
         zahl = np.array([len(x['F']) for x in L], float)
         if ziel is not None and zahl.sum() > ziel:
-            fl = np.array([0.5 * np.linalg.norm(np.cross(x['P'][x['F'][:, 1]] - x['P'][x['F'][:, 0]], x['P'][x['F'][:, 2]] - x['P'][x['F'][:, 0]]), axis=1).sum() for x in L]); wi = np.array([1e6 if x['starr'] and stufe != 'fern' or x['nur'] else x['w'] for x in L]) * (fl + 2e-4) ** 0.38 * zahl ** 0.45; lo, hi = 0.0, 1e9
+            fl = np.array([0.5 * np.linalg.norm(np.cross(x['P'][x['F'][:, 1]] - x['P'][x['F'][:, 0]], x['P'][x['F'][:, 2]] - x['P'][x['F'][:, 0]]), axis=1).sum() for x in L]); wi = np.array([1e6 if x['starr'] or x['nur'] and tuple(x['nur']) != ('voll', 'pc', 'q') else x['w'] for x in L]) * (fl + 2e-4) ** 0.38 * zahl ** 0.45; lo, hi = 0.0, 1e9
             for _ in range(40):
                 c = (lo + hi) / 2; lo, hi = (c, hi) if np.minimum(zahl, np.maximum(c * wi, np.minimum(zahl, 6))).sum() < ziel else (lo, c)
             zi = np.minimum(zahl, np.maximum(lo * wi, np.minimum(zahl, 6)))
@@ -221,26 +221,52 @@ def spielnetz(g, sz, f, fern):
     g.j['meshes'].append(dict(name=sz.name, primitives=[dict(attributes=a, indices=g.acc(I, 'SCALAR', 34963), material=0)])); g.j['nodes'].append(dict(name='ZB_' + sz.name, mesh=len(g.j['meshes']) - 1, extras=dict(w=sz.w, h=sz.h, tiefe=sz.tiefe, nah=len(f['F']) * 3, licht=li, teile=sz.T))); g.j['scenes'][0]['nodes'].append(len(g.j['nodes']) - 1)
 
 
+def kasten(sz, f, d=2.2, A=.62):
+    """Welt als flacher Schaukasten mit erzwungener Perspektive: Aus d Metern Abstand sieht er aus wie im Spiel, passt aber in A Meter Tiefe und endet am Rahmen.
+    Im Spiel schneidet der Shader am Rahmen ab, eine Einzeldatei kann das nicht. Gibt (Netz, Teile mit Maßstab m) zurück."""
+    P = f['P'].astype(float).copy(); F = f['F']; art = f['T'][:, 1].astype(int); tl = f['T'][:, 0].astype(int); welt = ~np.isin(art, (GOLD, LACK, KRISTALL, STAUB)); e = V(0, 0, d); st = lambda z: (d + A * np.maximum(-z, 0) / (np.maximum(-z, 0) + A)) / (d + np.maximum(-z, 0))
+    wurzel = list(range(len(sz.T)))
+    for i, t in enumerate(sz.T): wurzel[i] = 0 if t['e'] < 0 else (i if t['e'] == 0 else wurzel[t['e']])
+    ru = np.array(wurzel)[tl]; ms = {}
+    for k in set(wurzel) - {0}: w = (ru == k) & welt; ms[k] = float(st(np.array([P[w, 2].mean()]))[0]) if w.any() else 1.0
+    q = np.where(ru == 0, st(P[:, 2]), np.array([ms.get(k, 1.0) for k in range(len(sz.T))])[ru]); q = np.where(welt, q, 1.0); P = e + (P - e) * q[:, None]
+    X = {k: np.asarray(f[k], float) for k in 'NCGT'}; X['P'] = P; bx, by = sz.w / 2 + .012, sz.h / 2 + .012; schnitt = welt[F[:, 0]]; R = F[~schnitt]; W = F[schnitt]
+    for ax, sg, b in ((0, 1, bx), (0, -1, bx), (1, 1, by), (1, -1, by)):   # an den vier Sehstrahl-Ebenen des Rahmens beschneiden
+        a = sg * X['P'][:, ax] + np.minimum(X['P'][:, 2], 0) * b / d - b; D = a[W]; inn = D <= 0; n = inn.sum(1); neu = [W[n == 3]]
+        for z in (1, 2):
+            T = W[n == z]; I = inn[n == z]
+            if not len(T): continue
+            j = (I if z == 1 else ~I).argmax(1); T = np.take_along_axis(T, (j[:, None] + np.arange(3)) % 3, 1); a0, a1, a2 = (a[T[:, k]] for k in range(3)); u = (a0 / (a0 - a1))[:, None]; v = (a0 / (a0 - a2))[:, None]; m = len(X['P'])
+            for k in X: o, p_, r_ = X[k][T[:, 0]], X[k][T[:, 1]], X[k][T[:, 2]]; o, p_, r_ = (y.reshape(len(T), -1) for y in (o, p_, r_)); X[k] = np.concatenate([X[k], (o if k == 'T' else o + (p_ - o) * u).reshape((-1,) + X[k].shape[1:]), (o if k == 'T' else o + (r_ - o) * v).reshape((-1,) + X[k].shape[1:])])
+            a = sg * X['P'][:, ax] + np.minimum(X['P'][:, 2], 0) * b / d - b; h = np.arange(len(T)); x1, x2 = m + h, m + len(T) + h
+            neu += [np.stack([T[:, 0], x1, x2], 1)] if z == 1 else [np.stack([x1, T[:, 1], T[:, 2]], 1), np.stack([x1, T[:, 2], x2], 1)]
+        W = np.concatenate(neu)
+    F = np.concatenate([R, W]); u, inv = np.unique(F, return_inverse=True); X = {k: v[u] for k, v in X.items()}; X['F'] = inv.reshape(-1, 3); teile = []
+    for i, t in enumerate(sz.T): m = ms.get(wurzel[i], 1.0); teile.append(dict(t, p=(e + (V(*t['p']) - e) * m).tolist() if m != 1.0 else t['p'], m=m))
+    return X, teile
+
+
 def einzeln(sz, pfad, f, dauer=8.0, takt=8):
-    """Einzeldatei zum Ansehen: übliche Ecken-Farben, je bewegtem Teil ein Knoten, Clip „Idle“."""
+    """Einzeldatei zum Ansehen: übliche Ecken-Farben, je bewegtem Teil ein Knoten, Clip „Idle“. Gibt das geschriebene Netz zurück."""
+    f, teile = kasten(sz, f)
     g = Glb(); J = g.j; J['materials'] = [dict(name='ZB_Farbe', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=0.75)), dict(name='ZB_Leuchten', pbrMetallicRoughness=dict(baseColorFactor=[0, 0, 0, 1], metallicFactor=0), emissiveFactor=[1, 1, 1]), dict(name='ZB_Gold', pbrMetallicRoughness=dict(metallicFactor=0.85, roughnessFactor=0.35))]
     J['materials'][1] = dict(name='ZB_Himmel', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=1), extensions={'KHR_materials_unlit': {}}); J['extensionsUsed'] = ['KHR_materials_unlit']
     art = f['T'][:, 1].astype(int); tl = f['T'][:, 0].astype(int); mat = np.where(np.isin(art, (GLUT, RAUCH, FUNKE, FENSTER, LINIE, STERN, KRISTALL, STAUB, HIMMEL)), 1, np.where(art == GOLD, 2, 0)); idx = []
-    for i, t in enumerate(sz.T):
+    for i, t in enumerate(teile):
         pr = []; off = V(*t['p'])
         for m in range(3):
             w = (tl[f['F'][:, 0]] == i) & (mat[f['F'][:, 0]] == m)
             if not w.any(): continue
             u, inv = np.unique(f['F'][w], return_inverse=True); C = np.ones((len(u), 4)); C[:, :3] = f['C'][u]; NN = f['N'][u]; NN = NN / np.maximum(np.linalg.norm(NN, axis=1, keepdims=True), 1e-9); NN[np.linalg.norm(NN, axis=1) < .5] = [0, 1, 0]
             pr.append(dict(attributes=dict(POSITION=g.acc((f['P'][u] - off).astype(np.float32), 'VEC3', 34962, mm=True), NORMAL=g.acc(NN.astype(np.float32), 'VEC3', 34962), COLOR_0=g.acc((np.clip(C, 0, 1) * 65535).astype(np.uint16), 'VEC4', 34962, True)), indices=g.acc(inv.ravel().astype(np.uint32), 'SCALAR', 34963), material=m))
-        pp = V(*sz.T[t['e']]['p']) if t['e'] >= 0 else V(0, 0, 0); no = dict(name=f'ZB_{sz.name}_{t["n"]}', translation=(off - pp).tolist())
+        pp = V(*teile[t['e']]['p']) if t['e'] >= 0 else V(0, 0, 0); no = dict(name=f'ZB_{sz.name}_{t["n"]}', translation=(off - pp).tolist())
         if pr: J['meshes'].append(dict(name=no['name'], primitives=pr)); no['mesh'] = len(J['meshes']) - 1
         J['nodes'].append(no); idx.append(len(J['nodes']) - 1)
         if t['e'] >= 0: J['nodes'][t['e']].setdefault('children', []).append(i)
     J['scenes'][0]['nodes'] = [0]; ti = np.arange(0, dauer + 1e-6, 1 / takt).astype(np.float32); an = dict(name='Idle', samplers=[], channels=[]); ia = None
-    for i, t in enumerate(sz.T):
+    for i, t in enumerate(teile):
         if not t['b']: continue
-        ia = g.acc(ti, 'SCALAR', mm=True) if ia is None else ia; O = np.array([stellung(t['b'], x) for x in ti]); pp = V(*t['p']) - V(*sz.T[t['e']]['p'])
+        ia = g.acc(ti, 'SCALAR', mm=True) if ia is None else ia; O = np.array([stellung(t['b'], x) for x in ti]); O[:, :3] *= t['m']; pp = V(*t['p']) - V(*teile[t['e']]['p'])
         def q(o):
             c, s_ = np.cos(o[3:6] / 2), np.sin(o[3:6] / 2); return [s_[0] * c[1] * c[2] - c[0] * s_[1] * s_[2], c[0] * s_[1] * c[2] + s_[0] * c[1] * s_[2], c[0] * c[1] * s_[2] - s_[0] * s_[1] * c[2], c[0] * c[1] * c[2] + s_[0] * s_[1] * s_[2]]
         Q = np.array([q(o) for o in O]); Q /= np.linalg.norm(Q, axis=1, keepdims=True)
@@ -248,7 +274,7 @@ def einzeln(sz, pfad, f, dauer=8.0, takt=8):
             if np.ptp(A, axis=0).max() < 1e-6: continue
             an['samplers'].append(dict(input=ia, output=g.acc(A.astype(np.float32), typ), interpolation='LINEAR')); an['channels'].append(dict(sampler=len(an['samplers']) - 1, target=dict(node=i, path=ziel)))
     if an['channels']: J['animations'] = [an]
-    g.schreib(pfad)
+    g.schreib(pfad); return f
 
 
 def rand_(P, W, farbe, tief=.25):

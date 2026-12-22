@@ -1,0 +1,337 @@
+{
+ "paket": "Zauberbilder",
+ "fuer": "Runenwächter 2, Hub Magierschloss",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "ZB_Schloss",
+   "titel": "Schloss Mondfels",
+   "gruppe": "Landschaften",
+   "ersetzt": "Gemälde schloss",
+   "beschreibung": "Fenster gehen an und aus, Wolken ziehen vor dem Mond, ein kleiner Drache kreist, Fahnen wehen, ab und zu fällt eine Sternschnuppe",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 185004,
+    "pc": 29363,
+    "quest": 6012
+   },
+   "datei": "Modelle/ZB_Schloss.glb",
+   "kb": 6977,
+   "min": [
+    -0.9164464947521086,
+    -0.656,
+    -0.502366428886444
+   ],
+   "max": [
+    0.9164464947521086,
+    0.6745040019912444,
+    0.07402278997451095
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_Muehle",
+   "titel": "Mühle am Klarbach",
+   "gruppe": "Landschaften",
+   "ersetzt": "Gemälde wiese, Fassung 3",
+   "beschreibung": "Die Windmühle dreht sich, Schafe grasen und heben den Kopf, der Bach glitzert, Vögel und Wolken ziehen",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 171615,
+    "pc": 31547,
+    "quest": 6228
+   },
+   "datei": "Modelle/ZB_Muehle.glb",
+   "kb": 6708,
+   "min": [
+    -0.7975993901636211,
+    -0.606,
+    -0.4806558089060262
+   ],
+   "max": [
+    0.7975993901636211,
+    0.6245040019912445,
+    0.07402278997451095
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_See",
+   "titel": "Abend am Schwanensee",
+   "gruppe": "Landschaften",
+   "ersetzt": "Gemälde wiese, übrige Fassungen",
+   "beschreibung": "Der Schornstein raucht, das Boot schaukelt, ein Schwan zieht mit seinen Jungen Kreise, das Abendlicht glitzert im Wasser",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 171730,
+    "pc": 30527,
+    "quest": 6188
+   },
+   "datei": "Modelle/ZB_See.glb",
+   "kb": 6593,
+   "min": [
+    -0.7975993901636211,
+    -0.606,
+    -0.4749807161853927
+   ],
+   "max": [
+    0.7975993901636211,
+    0.6245040019912445,
+    0.07402278997451095
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_Magier",
+   "titel": "Erzmagier Alwin",
+   "gruppe": "Porträts",
+   "ersetzt": "Gemälde portrait, Fassung 4",
+   "beschreibung": "Atmet, blinzelt, schaut dem Spieler nach und winkt; die Eule auf der Schulter putzt sich, ein Buch schwebt aus dem Regal",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 156756,
+    "pc": 29769,
+    "quest": 6065
+   },
+   "datei": "Modelle/ZB_Magier.glb",
+   "kb": 5628,
+   "min": [
+    -0.5544050237650472,
+    -0.6793540384153864,
+    -0.46433750488022385
+   ],
+   "max": [
+    0.5544050237650476,
+    0.6995040019912413,
+    0.07415631981527682
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_Zauberin",
+   "titel": "Sternhexe Liora",
+   "gruppe": "Porträts",
+   "ersetzt": "Gemälde portrait, Fassung 5",
+   "beschreibung": "Atmet, blinzelt, schaut dem Spieler nach und winkt; der Zauberstab sprüht Funken",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 184646,
+    "pc": 29406,
+    "quest": 5973
+   },
+   "datei": "Modelle/ZB_Zauberin.glb",
+   "kb": 7877,
+   "min": [
+    -0.5310000000000006,
+    -0.656,
+    -0.4643375071308893
+   ],
+   "max": [
+    0.5310000000000004,
+    0.6745040019912444,
+    0.07402278997451095
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_Alchemist",
+   "titel": "Meister Tobin",
+   "gruppe": "Porträts",
+   "ersetzt": "Gemälde portrait, übrige Fassungen",
+   "beschreibung": "Atmet, blinzelt, schaut dem Spieler nach und winkt; seine Tasse Tee dampft",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 169520,
+    "pc": 29534,
+    "quest": 5958
+   },
+   "datei": "Modelle/ZB_Alchemist.glb",
+   "kb": 6605,
+   "min": [
+    -0.5060000000000007,
+    -0.6310000000000003,
+    -0.4643375071308893
+   ],
+   "max": [
+    0.5060000000000003,
+    0.6495040019912449,
+    0.07402278997451095
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_Mine",
+   "titel": "Die Silberader",
+   "gruppe": "Abenteuer",
+   "ersetzt": "Gemälde mine",
+   "beschreibung": "Eine Lore fährt aus dem Stollen und zurück, Laternen pendeln und flackern, Kristalle funkeln, ein Zwerg hackt Funken aus der Ader",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 182178,
+    "pc": 29384,
+    "quest": 5744
+   },
+   "datei": "Modelle/ZB_Mine.glb",
+   "kb": 6112,
+   "min": [
+    -0.7975993901636211,
+    -0.606,
+    -0.50531475740173
+   ],
+   "max": [
+    0.7975993901636211,
+    0.6245040019912445,
+    0.07408398030709318
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_Vulkan",
+   "titel": "Zorn des Aschenbergs",
+   "gruppe": "Abenteuer",
+   "ersetzt": "Gemälde lava, Fassung 4",
+   "beschreibung": "Der Vulkan bricht aus, Lava fließt, Brocken und Funken fliegen, ein Feuerdrache kreist um die Aschewolke",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 187605,
+    "pc": 29368,
+    "quest": 5875
+   },
+   "datei": "Modelle/ZB_Vulkan.glb",
+   "kb": 5715,
+   "min": [
+    -0.7975993901636211,
+    -0.6060000000000001,
+    -0.4861432115912132
+   ],
+   "max": [
+    0.7975993901636211,
+    0.624504,
+    0.09482023864984512
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_Drachenhort",
+   "titel": "Smargar träumt",
+   "gruppe": "Abenteuer",
+   "ersetzt": "Gemälde lava, übrige Fassungen",
+   "beschreibung": "Der Drache schläft auf seinem Gold, atmet, zuckt mit dem Schwanz und öffnet ein Auge, wenn man nah herantritt",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 181768,
+    "pc": 29544,
+    "quest": 5943
+   },
+   "datei": "Modelle/ZB_Drachenhort.glb",
+   "kb": 7654,
+   "min": [
+    -0.7677649686587401,
+    -0.5810000000000001,
+    -0.6194853111339427
+   ],
+   "max": [
+    0.7677649686587401,
+    0.599504001991243,
+    0.07402278997451095
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZB_Sternkarte",
+   "titel": "Karte der Wandelsterne",
+   "gruppe": "Karten",
+   "ersetzt": "Gemälde sterne",
+   "beschreibung": "Sieben Planeten kreisen um eine goldene Sonne, sechs Sternbilder zeichnen sich nach und werden zu Tieren aus Licht",
+   "bewegung": "Leuchtet pulsierend, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 185453,
+    "pc": 29403,
+    "quest": 6079
+   },
+   "datei": "Modelle/ZB_Sternkarte.glb",
+   "kb": 5989,
+   "min": [
+    -0.581,
+    -0.7310000000000001,
+    -0.3492957746478873
+   ],
+   "max": [
+    0.581,
+    0.749504,
+    0.07408398038850894
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

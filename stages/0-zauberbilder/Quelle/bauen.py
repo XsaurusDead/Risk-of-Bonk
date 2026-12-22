@@ -3,7 +3,7 @@ Ergebnis je Bild: Modelle/ZB_<Name>.glb (voll), Bau/<Name>.pkl (Fassungen pc, q,
 import sys, os, pickle, importlib, time, json
 from kern import *
 HIER = os.path.dirname(os.path.abspath(__file__)); BAU = os.environ.get('BAU', '/tmp/zb'); MOD = {'Schloss': 'szene_schloss', 'Muehle': 'szene_wiese', 'See': 'szene_wiese', 'Magier': 'szene_portrait', 'Zauberin': 'szene_portrait', 'Alchemist': 'szene_portrait', 'Mine': 'szene_mine', 'Vulkan': 'szene_lava', 'Drachenhort': 'szene_lava', 'Sternkarte': 'szene_sterne'}
-ZIEL = dict(pc=29500, q=5900, qf=640, pf=2600)
+ZIEL = dict(pc=29500, q=5900, qf=2900)
 
 
 def szene(name, stufe):
@@ -19,12 +19,12 @@ def passe(s, ziel, stufe, w=0.0):
 
 
 def ein(name):
-    t = time.time(); F = {}; s = szene(name, 'pc'); F['pc'] = passe(s, ZIEL['pc'], 'pc'); s = szene(name, 'q'); F['q'] = passe(s, ZIEL['q'], 'q', .004); F['pf'] = passe(s, ZIEL['pf'], 'fern', .015); F['qf'] = passe(s, ZIEL['qf'], 'fern', .03); T = s.T
+    t = time.time(); F = {}; s = szene(name, 'pc'); F['pc'] = passe(s, ZIEL['pc'], 'pc'); s = szene(name, 'q'); F['q'] = passe(s, ZIEL['q'], 'q', .004); F['pf'] = F['q']; F['qf'] = passe(s, 4200 if name in ('Muehle', 'See', 'Magier') else ZIEL['qf'], 'fern', .012)   # PC zeigt von weitem die Quest-Fassung; T = s.T
     s.St = None; zahl = {k: len(f['F']) for k, f in F.items()}; pickle.dump((s, F, zahl), open(f'{BAU}/{name}.pkl', 'wb')); print(name, zahl, 'Teile', len(s.T), f'{time.time() - t:.0f}s', flush=True)
 def voll(name):
     t = time.time(); s = szene(name, 'voll'); v = s.fassung(None)
     if len(v['F']) > 190000: v = s.fassung(190000)
-    os.makedirs(HIER + '/../Modelle', exist_ok=True); einzeln(s, f'{HIER}/../Modelle/ZB_{name}.glb', v); json.dump(dict(voll=len(v['F']), min=v['P'].min(0).tolist(), max=v['P'].max(0).tolist(), titel=s.titel), open(f'{BAU}/{name}.voll.json', 'w')); print(name, 'voll', len(v['F']), f'{time.time() - t:.0f}s', flush=True)
+    os.makedirs(HIER + '/../Modelle', exist_ok=True); v = einzeln(s, f'{HIER}/../Modelle/ZB_{name}.glb', v); json.dump(dict(voll=len(v['F']), min=v['P'].min(0).tolist(), max=v['P'].max(0).tolist(), titel=s.titel), open(f'{BAU}/{name}.voll.json', 'w')); print(name, 'voll', len(v['F']), f'{time.time() - t:.0f}s', flush=True)
 
 
 def sicher(name):

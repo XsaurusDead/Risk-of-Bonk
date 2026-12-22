@@ -8,7 +8,7 @@ Ersatz für alle zehn Gemälde im Hub von Runenwächter 2 (`v2/`). Jedes Bild is
 
 ## Ansehen
 
-Im Paketordner `python3 -m http.server` starten und `http://localhost:8000/Zauberbilder.html` öffnen. Die Einzeldateien enthalten die Bewegung der Teile als Clip `Idle`. Was im Spiel der Shader rechnet, fehlt dort: fließendes Wasser, Lava, Rauch, Flackern und die wandernden Sternbilder.
+Im Paketordner `python3 -m http.server` starten und `http://localhost:8000/Zauberbilder.html` öffnen. In den Einzeldateien ist die Welt hinter dem Rahmen auf gut einen halben Meter Tiefe zusammengedrückt, damit sie als Modell handlich bleibt. Von vorn sieht sie aus wie im Spiel. Die Bewegung der Teile steckt im Clip `Idle`. Was im Spiel der Shader rechnet, fehlt dort: fließendes Wasser, Lava, Rauch, Flackern und die wandernden Sternbilder.
 
 ## Inhalt
 
@@ -20,7 +20,7 @@ Im Paketordner `python3 -m http.server` starten und `http://localhost:8000/Zaube
 
 ## Einbauen
 
-1. Im Spielordner `git apply Einbau/einbau.diff`.
+1. Im Spielordner `git apply Einbau/einbau.diff`. Darin steckt auch das neue Skript `v2/js/zauberbilder.js`.
 2. Den Inhalt von `v2/assets/` nach `v2/assets/` kopieren.
 3. Vor dem Hochladen `node tools/fassung.mjs` ausführen, sonst behalten Browser alte Skripte.
 
