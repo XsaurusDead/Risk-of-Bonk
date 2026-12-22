@@ -1,0 +1,2557 @@
+{
+ "paket": "Glutthron",
+ "fuer": "Runenwächter 2, Ebene 5 (Der Höllenschlund)",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "MagmaBrute",
+   "titel": "Magmagolem",
+   "gruppe": "Gegner",
+   "beschreibung": "Golem aus erstarrten Lavaplatten, zwischen den Fugen glüht der Kern. Schlägt mit beiden Fäusten auf den Boden",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.82,
+    "Attack": 1.42,
+    "Attack2": 1.42,
+    "Hit": 0.42,
+    "Death": 1.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 55623,
+    "pc": 11799,
+    "quest": 3900
+   },
+   "datei": "Modelle/Kreaturen/MagmaBrute.glb",
+   "kb": 6887,
+   "min": [
+    -1.2391,
+    -0.013,
+    -0.4053
+   ],
+   "max": [
+    1.2391,
+    2.215,
+    0.6727
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "HellHound",
+   "titel": "Höllenhund",
+   "gruppe": "Gegner",
+   "beschreibung": "Höllenhund mit Kamm aus Glut, schnappt und reißt",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Attack2": 0.89,
+    "Hit": 0.42,
+    "Death": 1.3
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 55528,
+    "pc": 11500,
+    "quest": 3800
+   },
+   "datei": "Modelle/Kreaturen/HellHound.glb",
+   "kb": 5018,
+   "min": [
+    -0.4727,
+    0.0001,
+    -1.1681
+   ],
+   "max": [
+    0.4724,
+    1.4515,
+    1.1309
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "CinderImp",
+   "titel": "Glutkobold",
+   "gruppe": "Gegner",
+   "beschreibung": "Gehörnter Kobold, stößt und wirbelt mit dem Dreizack",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Attack2": 0.89,
+    "Hit": 0.42,
+    "Death": 1.3
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 55094,
+    "pc": 11500,
+    "quest": 4063
+   },
+   "datei": "Modelle/Kreaturen/CinderImp.glb",
+   "kb": 5197,
+   "min": [
+    -0.899,
+    0.0015,
+    -0.3882
+   ],
+   "max": [
+    0.899,
+    1.2906,
+    0.2704
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "EmberCobra",
+   "titel": "Glutkobra",
+   "gruppe": "Gegner",
+   "beschreibung": "Kobra mit gespreiztem Schild, spuckt Glutgift",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.82,
+    "Attack": 1.35,
+    "Attack2": 1.35,
+    "Hit": 0.42,
+    "Death": 1.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 48347,
+    "pc": 12087,
+    "quest": 3899
+   },
+   "datei": "Modelle/Kreaturen/EmberCobra.glb",
+   "kb": 5100,
+   "min": [
+    -0.7913,
+    -0.0102,
+    -0.6852
+   ],
+   "max": [
+    0.774,
+    1.9462,
+    0.863
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "SolarWatcher",
+   "titel": "Sonnenauge",
+   "gruppe": "Gegner",
+   "beschreibung": "Schwebendes Auge in einem Strahlenkranz, verschießt Splittersonnen",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.82,
+    "Attack": 1.45,
+    "Attack2": 1.45,
+    "Hit": 0.42,
+    "Death": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 48840,
+    "pc": 12210,
+    "quest": 3800
+   },
+   "datei": "Modelle/Kreaturen/SolarWatcher.glb",
+   "kb": 4407,
+   "min": [
+    -0.688,
+    -0.029,
+    -0.4875
+   ],
+   "max": [
+    0.688,
+    1.378,
+    0.361
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "fire_wing",
+   "titel": "Feuerfalter",
+   "gruppe": "Kleintiere",
+   "beschreibung": "Falter mit glimmenden Flügeln",
+   "bewegung": "3 Bewegungen",
+   "clips": [
+    "Idle",
+    "Fly",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.08,
+    "Fly": 0.35,
+    "Death": 1.14
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 46818,
+    "pc": 4600,
+    "quest": 1400
+   },
+   "datei": "Modelle/Kreaturen/fire_wing.glb",
+   "kb": 1660,
+   "min": [
+    -0.0927,
+    0.0,
+    -0.0767
+   ],
+   "max": [
+    0.0927,
+    0.027,
+    0.0688
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "ember_newt",
+   "titel": "Glutmolch",
+   "gruppe": "Kleintiere",
+   "beschreibung": "Molch mit Glutkamm",
+   "bewegung": "3 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.24,
+    "Walk": 0.69,
+    "Death": 0.93
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 108456,
+    "pc": 4400,
+    "quest": 1350
+   },
+   "datei": "Modelle/Kreaturen/ember_newt.glb",
+   "kb": 3404,
+   "min": [
+    -0.0717,
+    -0.0007,
+    -0.173
+   ],
+   "max": [
+    0.0712,
+    0.0903,
+    0.068
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "cinder_crab",
+   "titel": "Schlackenkrabbe",
+   "gruppe": "Kleintiere",
+   "beschreibung": "Krabbe mit Panzer aus Basaltsäulen",
+   "bewegung": "3 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.08,
+    "Walk": 0.42,
+    "Death": 0.99
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 71516,
+    "pc": 4599,
+    "quest": 1900
+   },
+   "datei": "Modelle/Kreaturen/cinder_crab.glb",
+   "kb": 2930,
+   "min": [
+    -0.1304,
+    0.0007,
+    -0.0795
+   ],
+   "max": [
+    0.1304,
+    0.1276,
+    0.1484
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "ash_kite",
+   "titel": "Aschemilan",
+   "gruppe": "Kleintiere",
+   "beschreibung": "Segler aus Asche und Haut, kreist unter der Kuppel",
+   "bewegung": "3 Bewegungen",
+   "clips": [
+    "Idle",
+    "Fly",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.08,
+    "Fly": 0.53,
+    "Death": 1.14
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 46566,
+    "pc": 5174,
+    "quest": 1600
+   },
+   "datei": "Modelle/Kreaturen/ash_kite.glb",
+   "kb": 2057,
+   "min": [
+    -0.1878,
+    0.003,
+    -0.1637
+   ],
+   "max": [
+    0.1878,
+    0.0623,
+    0.066
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Ankunft",
+   "titel": "Ankunftstor",
+   "gruppe": "Bauten",
+   "ersetzt": "Ankunft",
+   "beschreibung": "Bogen aus Basaltkeilen in schwarzem Eisen, violette Runen, Krone aus Vulkanglas; Ring und Kristall drehen sich.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 113787,
+    "pc": 18699,
+    "quest": 9274
+   },
+   "datei": "Modelle/GT_Ankunft.glb",
+   "kb": 2903,
+   "min": [
+    -3.048,
+    0.0,
+    -0.641
+   ],
+   "max": [
+    3.048,
+    5.947,
+    1.15
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Heimkehr",
+   "titel": "Heimtor",
+   "gruppe": "Bauten",
+   "ersetzt": "Heimkehr",
+   "beschreibung": "Schwestertor in Türkis, erscheint nach dem Sieg.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 113115,
+    "pc": 18627,
+    "quest": 9274
+   },
+   "datei": "Modelle/GT_Heimkehr.glb",
+   "kb": 2899,
+   "min": [
+    -3.048,
+    0.0,
+    -0.667
+   ],
+   "max": [
+    3.064,
+    5.947,
+    1.243
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_DammTor",
+   "titel": "Drachentor am Damm",
+   "gruppe": "Bauten",
+   "ersetzt": "DammTor",
+   "beschreibung": "Neun Meter hoher Torbogen, darüber ein Drachenschädel mit goldenen Hörnern, der über den Damm wacht.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 222515,
+    "pc": 32983,
+    "quest": 13404
+   },
+   "datei": "Modelle/GT_DammTor.glb",
+   "kb": 6151,
+   "min": [
+    -4.51,
+    0.0,
+    -0.878
+   ],
+   "max": [
+    4.519,
+    9.665,
+    1.848
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_FallMaul",
+   "titel": "Drachenmaul über dem Lavafall",
+   "gruppe": "Bauten",
+   "ersetzt": "FallMaul",
+   "beschreibung": "In den Fels gehauener Drachenkopf, aus dessen Rachen Lava schießt.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 12,
+   "dreiecke": {
+    "einzeln": 58770,
+    "pc": 9716,
+    "quest": 2944
+   },
+   "datei": "Modelle/GT_FallMaul.glb",
+   "kb": 1403,
+   "min": [
+    -1.799,
+    -1.32,
+    -1.288
+   ],
+   "max": [
+    1.832,
+    2.71,
+    1.579
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Thron",
+   "titel": "Thron des Drachenkönigs",
+   "gruppe": "Bauten",
+   "ersetzt": "Thron",
+   "beschreibung": "Drei Basaltstufen, Sitz mit rotem Samt, Armlehnen als Drachen, Rückwand aus Vulkanglas mit Schwingen und gekröntem Drachenschädel, zwei Feuerschalen.",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 357442,
+    "pc": 59548,
+    "quest": 16381
+   },
+   "datei": "Modelle/GT_Thron.glb",
+   "kb": 10248,
+   "min": [
+    -3.011,
+    0.0,
+    -2.45
+   ],
+   "max": [
+    3.011,
+    8.928,
+    2.53
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Falllippe",
+   "titel": "Lavalippe",
+   "gruppe": "Bauten",
+   "ersetzt": "Felsbrocken (Code)",
+   "beschreibung": "Auslass im Fels: gebrochene Säulen rahmen den Austritt der Lava. Zwei Meter breit, wird je Fall gestreckt.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 22,
+   "dreiecke": {
+    "einzeln": 49616,
+    "pc": 5142,
+    "quest": 560
+   },
+   "datei": "Modelle/GT_Falllippe.glb",
+   "kb": 1499,
+   "min": [
+    -2.458,
+    -1.731,
+    -1.123
+   ],
+   "max": [
+    2.478,
+    2.059,
+    0.442
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Beckenrand",
+   "titel": "Rand des Lavabeckens",
+   "gruppe": "Bauten",
+   "ersetzt": "Steinkranz (Code)",
+   "beschreibung": "Aufgebrochene Bodenplatten und Schlacke rund um ein Lavabecken (Radius 2), Kanten glühen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 72147,
+    "pc": 19105,
+    "quest": 1872
+   },
+   "datei": "Modelle/GT_Beckenrand.glb",
+   "kb": 1700,
+   "min": [
+    -2.694,
+    -0.379,
+    -2.826
+   ],
+   "max": [
+    2.579,
+    0.285,
+    2.683
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Fackel",
+   "titel": "Drachenfackel",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Fackel",
+   "beschreibung": "Gedrehter Eisenschaft auf drei Klauen, Glutschale mit Dornenkranz; das Feuer besteht aus einzeln flackernden Zungen.",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 28,
+   "dreiecke": {
+    "einzeln": 29189,
+    "pc": 6913,
+    "quest": 2187
+   },
+   "datei": "Modelle/GT_Fackel.glb",
+   "kb": 730,
+   "min": [
+    -0.489,
+    0.001,
+    -0.489
+   ],
+   "max": [
+    0.489,
+    2.66,
+    0.489
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Becken",
+   "titel": "Feuerbecken",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Becken",
+   "beschreibung": "Schwere Glutschale auf drei Drachenklauen, Goldbänder, Dornenkranz; Kohlen glühen, das Feuer lodert in Zungen.",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 62633,
+    "pc": 11037,
+    "quest": 3977
+   },
+   "datei": "Modelle/GT_Becken.glb",
+   "kb": 1524,
+   "min": [
+    -1.175,
+    0.0,
+    -1.288
+   ],
+   "max": [
+    1.175,
+    2.83,
+    1.288
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Banner",
+   "titel": "Drachenbanner",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Banner",
+   "beschreibung": "Blutroter Samt mit Goldborte und gesticktem Drachenkopf an einem geschmiedeten Mast; das Tuch weht vom Saum her.",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 36407,
+    "pc": 11424,
+    "quest": 6084
+   },
+   "datei": "Modelle/GT_Banner.glb",
+   "kb": 1159,
+   "min": [
+    -1.26,
+    0.0,
+    -0.378
+   ],
+   "max": [
+    1.26,
+    4.56,
+    0.378
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Kette",
+   "titel": "Schwere Kette",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Kette",
+   "beschreibung": "Handgeschmiedete Kette, 3,7 m lang, jedes siebte Glied vergoldet, mit Haken; pendelt träge.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4084,
+    "pc": 1072,
+    "quest": 616
+   },
+   "datei": "Modelle/GT_Kette.glb",
+   "kb": 94,
+   "min": [
+    -0.148,
+    -3.66,
+    -0.144
+   ],
+   "max": [
+    0.431,
+    0.061,
+    0.145
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Kaefig",
+   "titel": "Glutlaterne",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Kaefig",
+   "beschreibung": "Achteckige Eisenlaterne an der Kette, darin ein schwebender Glutkristall.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 15102,
+    "pc": 3360,
+    "quest": 1808
+   },
+   "datei": "Modelle/GT_Kaefig.glb",
+   "kb": 388,
+   "min": [
+    -0.626,
+    -2.96,
+    -0.626
+   ],
+   "max": [
+    0.626,
+    0.045,
+    0.626
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Rad",
+   "titel": "Dornenrad",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Rad",
+   "beschreibung": "Mannshohes Schwungrad aus Eisen mit Goldreifen, Glutspeichen und Dornen; dreht sich unter der Kuppel.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 15216,
+    "pc": 8436,
+    "quest": 4588
+   },
+   "datei": "Modelle/GT_Rad.glb",
+   "kb": 511,
+   "min": [
+    -3.16,
+    -3.16,
+    -0.272
+   ],
+   "max": [
+    3.16,
+    3.16,
+    0.272
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Siegel",
+   "titel": "Siegelstein mit Rune",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Siegel",
+   "beschreibung": "Basaltsockel mit Goldreif, zwei gebogene Hörner halten einen schwebenden Runenkristall.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 13720,
+    "pc": 4048,
+    "quest": 1590
+   },
+   "datei": "Modelle/GT_Siegel.glb",
+   "kb": 378,
+   "min": [
+    -1.312,
+    0.0,
+    -1.037
+   ],
+   "max": [
+    1.312,
+    3.13,
+    1.072
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Turm",
+   "titel": "Leuchtturm der Glut",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Turm",
+   "beschreibung": "Fünfzehn Meter hoher Turm im Lavasee: Säulenbündel, eiserne Rippen mit Glutfugen, Krone aus Klauen um ein loderndes Feuer.",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 79907,
+    "pc": 16281,
+    "quest": 4899
+   },
+   "datei": "Modelle/GT_Turm.glb",
+   "kb": 2010,
+   "min": [
+    -3.511,
+    -0.093,
+    -3.528
+   ],
+   "max": [
+    3.506,
+    15.1,
+    3.642
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Pfosten",
+   "titel": "Dammpfosten",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Pfosten",
+   "beschreibung": "Geländerpfosten der Dämme: Basaltstumpf, Eisenkappe, Glutstein, Dorn.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 20,
+   "dreiecke": {
+    "einzeln": 2616,
+    "pc": 944,
+    "quest": 412
+   },
+   "datei": "Modelle/GT_Pfosten.glb",
+   "kb": 74,
+   "min": [
+    -0.215,
+    -0.15,
+    -0.215
+   ],
+   "max": [
+    0.225,
+    1.12,
+    0.215
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Gelaender",
+   "titel": "Kettengeländer",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Gelaender",
+   "beschreibung": "Durchhängende Kette zwischen zwei Pfosten, 1,8 m weit.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 14,
+   "dreiecke": {
+    "einzeln": 3744,
+    "pc": 1040,
+    "quest": 624
+   },
+   "datei": "Modelle/GT_Gelaender.glb",
+   "kb": 87,
+   "min": [
+    -0.878,
+    0.183,
+    -0.057
+   ],
+   "max": [
+    0.878,
+    0.513,
+    0.057
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Ringstueck",
+   "titel": "Runenring im Boden",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Ringstueck",
+   "beschreibung": "Zwölftel des Eisenrings im Plattformboden (r 21,6), Goldränder und glühende Runen, bodengleich eingelassen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 24,
+   "dreiecke": {
+    "einzeln": 1364,
+    "pc": 524,
+    "quest": 92
+   },
+   "datei": "Modelle/GT_Ringstueck.glb",
+   "kb": 44,
+   "min": [
+    -5.733,
+    0.012,
+    20.333
+   ],
+   "max": [
+    5.733,
+    0.05,
+    22.15
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Schild",
+   "titel": "Drachenschild",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Schild",
+   "beschreibung": "Gewölbter Eisenschild mit rotem Samtfeld, Goldrand und kleinem Drachenkopf als Buckel.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 35192,
+    "pc": 6151,
+    "quest": 2344
+   },
+   "datei": "Modelle/GT_Schild.glb",
+   "kb": 866,
+   "min": [
+    -0.532,
+    -0.029,
+    -0.063
+   ],
+   "max": [
+    0.532,
+    1.189,
+    0.535
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Helm",
+   "titel": "Gehörnter Helm",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Helm",
+   "beschreibung": "Schwarzer Eisenhelm mit Goldbraue, Nasenschutz, Wangenplatten und zwei gewundenen Hörnern.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 10066,
+    "pc": 2064,
+    "quest": 795
+   },
+   "datei": "Modelle/GT_Helm.glb",
+   "kb": 231,
+   "min": [
+    -0.537,
+    -0.001,
+    -0.34
+   ],
+   "max": [
+    0.537,
+    0.862,
+    0.367
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Klinge",
+   "titel": "Schwert im Stein",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Klinge",
+   "beschreibung": "Breitschwert mit glühender Hohlkehle steckt in gespaltenem Basalt; Drachenflügel als Parierstange.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 14488,
+    "pc": 2080,
+    "quest": 830
+   },
+   "datei": "Modelle/GT_Klinge.glb",
+   "kb": 342,
+   "min": [
+    -0.476,
+    -0.047,
+    -0.456
+   ],
+   "max": [
+    0.435,
+    1.59,
+    0.445
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Hammer",
+   "titel": "Schmiedehammer",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Hammer",
+   "beschreibung": "Kriegshammer mit Glutstein; der Kopf hat blanke Schlagflächen und Goldbeschläge.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 7134,
+    "pc": 1692,
+    "quest": 540
+   },
+   "datei": "Modelle/GT_Hammer.glb",
+   "kb": 175,
+   "min": [
+    -0.49,
+    -0.01,
+    -0.232
+   ],
+   "max": [
+    0.49,
+    1.34,
+    0.232
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Amboss",
+   "titel": "Amboss",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Amboss",
+   "beschreibung": "Schwerer Amboss mit blanker Bahn, Horn und Goldbändern auf einem Basaltstumpf; ein glühender Rohling liegt auf.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 7684,
+    "pc": 1785,
+    "quest": 576
+   },
+   "datei": "Modelle/GT_Amboss.glb",
+   "kb": 226,
+   "min": [
+    -0.75,
+    0.0,
+    -0.567
+   ],
+   "max": [
+    1.142,
+    0.878,
+    0.567
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Altar",
+   "titel": "Drachenaltar",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Altar",
+   "beschreibung": "Opfertisch der Schmiede: Basaltblock mit Eisenrahmen und Drachenmaske, Kerzen auf der Platte.",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 82144,
+    "pc": 16734,
+    "quest": 4882
+   },
+   "datei": "Modelle/GT_Altar.glb",
+   "kb": 1934,
+   "min": [
+    -1.326,
+    0.0,
+    -0.65
+   ],
+   "max": [
+    1.326,
+    1.634,
+    1.012
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Kelch",
+   "titel": "Glutkelch",
+   "gruppe": "Schwarzes Eisen",
+   "ersetzt": "Kelch",
+   "beschreibung": "Goldkelch mit Drachenhenkeln, gefüllt mit flüssiger Lava; Funken steigen auf.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 15176,
+    "pc": 3292,
+    "quest": 955
+   },
+   "datei": "Modelle/GT_Kelch.glb",
+   "kb": 375,
+   "min": [
+    -0.475,
+    0.0,
+    -0.31
+   ],
+   "max": [
+    0.475,
+    0.635,
+    0.31
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Rand1",
+   "titel": "Säulenrand 1",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "GK_Saum",
+   "beschreibung": "Kranz aus sechskantigen Basaltsäulen, zur Lava hin abgestuft und gebrochen, mit Fugen und abgeplatzten Kanten.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 25,
+   "dreiecke": {
+    "einzeln": 31882,
+    "pc": 3681,
+    "quest": 1169
+   },
+   "datei": "Modelle/GT_Rand1.glb",
+   "kb": 848,
+   "min": [
+    -1.31,
+    -3.25,
+    -0.106
+   ],
+   "max": [
+    1.621,
+    0.779,
+    2.361
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Rand2",
+   "titel": "Säulenrand 2",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "GK_Saum",
+   "beschreibung": "Kranz aus sechskantigen Basaltsäulen, zur Lava hin abgestuft und gebrochen, mit Fugen und abgeplatzten Kanten.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 25,
+   "dreiecke": {
+    "einzeln": 30595,
+    "pc": 3390,
+    "quest": 1068
+   },
+   "datei": "Modelle/GT_Rand2.glb",
+   "kb": 851,
+   "min": [
+    -1.396,
+    -3.25,
+    -0.068
+   ],
+   "max": [
+    1.263,
+    0.26,
+    2.303
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Rand3",
+   "titel": "Säulenrand 3",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "GK_Saum",
+   "beschreibung": "Kranz aus sechskantigen Basaltsäulen, zur Lava hin abgestuft und gebrochen, mit Fugen und abgeplatzten Kanten.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 24,
+   "dreiecke": {
+    "einzeln": 33081,
+    "pc": 3675,
+    "quest": 1117
+   },
+   "datei": "Modelle/GT_Rand3.glb",
+   "kb": 905,
+   "min": [
+    -1.315,
+    -3.25,
+    -0.072
+   ],
+   "max": [
+    1.364,
+    0.697,
+    2.365
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Rand4",
+   "titel": "Säulenrand 4",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "GK_Saum",
+   "beschreibung": "Kranz aus sechskantigen Basaltsäulen, zur Lava hin abgestuft und gebrochen, mit Fugen und abgeplatzten Kanten.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 24,
+   "dreiecke": {
+    "einzeln": 30159,
+    "pc": 3704,
+    "quest": 1152
+   },
+   "datei": "Modelle/GT_Rand4.glb",
+   "kb": 847,
+   "min": [
+    -1.244,
+    -3.25,
+    -0.137
+   ],
+   "max": [
+    1.475,
+    0.297,
+    2.319
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Buendel1",
+   "titel": "Säulenbündel, hoch",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Säulenbündel (Code)",
+   "beschreibung": "Orgelpfeifen aus Basalt im Lavasee, in Trommeln gebrochen, die Köpfe flach, schräg oder ausgebrochen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 117313,
+    "pc": 17433,
+    "quest": 3219
+   },
+   "datei": "Modelle/GT_Buendel1.glb",
+   "kb": 3881,
+   "min": [
+    -3.475,
+    -0.8,
+    -3.469
+   ],
+   "max": [
+    3.58,
+    10.284,
+    3.613
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Buendel2",
+   "titel": "Säulenbündel, breit",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Säulenbündel (Code)",
+   "beschreibung": "Breite Gruppe mit stufigem Abfall.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 83390,
+    "pc": 14690,
+    "quest": 3364
+   },
+   "datei": "Modelle/GT_Buendel2.glb",
+   "kb": 2234,
+   "min": [
+    -4.08,
+    -0.8,
+    -4.13
+   ],
+   "max": [
+    3.781,
+    5.255,
+    4.069
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Buendel3",
+   "titel": "Säulenbündel, klein",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Säulenbündel (Code)",
+   "beschreibung": "Kleine Insel aus Säulenstümpfen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 43329,
+    "pc": 8162,
+    "quest": 2422
+   },
+   "datei": "Modelle/GT_Buendel3.glb",
+   "kb": 1203,
+   "min": [
+    -2.335,
+    -0.8,
+    -2.514
+   ],
+   "max": [
+    2.652,
+    2.764,
+    2.702
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Deckung1",
+   "titel": "Säulengruppe mit Eisenklammer",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "GK_Deckung",
+   "beschreibung": "Deckung auf der Plattform (r 1,5, h 3,7): Basaltsäulen mit Glut in den Spalten, gehalten von einem geschmiedeten Reif mit Goldrand und Glutsteinen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 44043,
+    "pc": 7132,
+    "quest": 2994
+   },
+   "datei": "Modelle/GT_Deckung1.glb",
+   "kb": 1105,
+   "min": [
+    -1.554,
+    -0.077,
+    -1.474
+   ],
+   "max": [
+    1.553,
+    3.749,
+    1.405
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Deckung2",
+   "titel": "Säulengruppe, schlank",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "GK_Kern",
+   "beschreibung": "Schlankere Deckung (r 1,15, h 3,4).",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 42788,
+    "pc": 7148,
+    "quest": 3136
+   },
+   "datei": "Modelle/GT_Deckung2.glb",
+   "kb": 1143,
+   "min": [
+    -1.184,
+    -0.102,
+    -1.184
+   ],
+   "max": [
+    1.184,
+    3.432,
+    1.208
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Wand1",
+   "titel": "Gangwand, Säulen",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Gangwand (Code)",
+   "beschreibung": "Gangwand aus Basaltsäulen im Verband.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 70,
+   "dreiecke": {
+    "einzeln": 28118,
+    "pc": 3592,
+    "quest": 1374
+   },
+   "datei": "Modelle/GT_Wand1.glb",
+   "kb": 692,
+   "min": [
+    -1.061,
+    -0.102,
+    -0.777
+   ],
+   "max": [
+    0.831,
+    5.847,
+    0.217
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Wand2",
+   "titel": "Gangwand, gestuft",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Gangwand (Code)",
+   "beschreibung": "Gangwand, andere Säulenfolge.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 68,
+   "dreiecke": {
+    "einzeln": 26680,
+    "pc": 3304,
+    "quest": 1380
+   },
+   "datei": "Modelle/GT_Wand2.glb",
+   "kb": 676,
+   "min": [
+    -1.006,
+    -0.04,
+    -0.843
+   ],
+   "max": [
+    0.866,
+    5.466,
+    0.198
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Wand3",
+   "titel": "Gangwand mit Glutspalt",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Gangwand (Code)",
+   "beschreibung": "Gebrochene Säulen geben den Blick auf glühendes Gestein frei.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 23,
+   "dreiecke": {
+    "einzeln": 28324,
+    "pc": 3692,
+    "quest": 1500
+   },
+   "datei": "Modelle/GT_Wand3.glb",
+   "kb": 720,
+   "min": [
+    -1.068,
+    -0.094,
+    -0.779
+   ],
+   "max": [
+    0.871,
+    5.629,
+    0.243
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Decke1",
+   "titel": "Gangdecke, Säulenköpfe",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Gangdecke (Code)",
+   "beschreibung": "Decke aus hängenden, gebrochenen Säulen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 195,
+   "dreiecke": {
+    "einzeln": 13188,
+    "pc": 972,
+    "quest": 324
+   },
+   "datei": "Modelle/GT_Decke1.glb",
+   "kb": 316,
+   "min": [
+    -1.035,
+    -1.057,
+    -0.843
+   ],
+   "max": [
+    1.069,
+    1.131,
+    0.811
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Decke2",
+   "titel": "Gangdecke, tief",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Gangdecke (Code)",
+   "beschreibung": "Decke, andere Folge.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 203,
+   "dreiecke": {
+    "einzeln": 13440,
+    "pc": 972,
+    "quest": 324
+   },
+   "datei": "Modelle/GT_Decke2.glb",
+   "kb": 321,
+   "min": [
+    -1.057,
+    -1.163,
+    -0.831
+   ],
+   "max": [
+    1.038,
+    1.158,
+    0.807
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Fels1",
+   "titel": "Glutfels 1",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Felsbrocken (Code)",
+   "beschreibung": "Gebrochener Basaltfels mit glühenden Adern.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 21,
+   "dreiecke": {
+    "einzeln": 107456,
+    "pc": 8397,
+    "quest": 3032
+   },
+   "datei": "Modelle/GT_Fels1.glb",
+   "kb": 2202,
+   "min": [
+    -1.436,
+    -1.278,
+    -1.516
+   ],
+   "max": [
+    1.785,
+    1.125,
+    1.317
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Fels2",
+   "titel": "Glutfels 2",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Felsbrocken (Code)",
+   "beschreibung": "Gebrochener Basaltfels mit glühenden Adern.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 15,
+   "dreiecke": {
+    "einzeln": 115798,
+    "pc": 8878,
+    "quest": 3036
+   },
+   "datei": "Modelle/GT_Fels2.glb",
+   "kb": 2364,
+   "min": [
+    -1.312,
+    -1.866,
+    -1.59
+   ],
+   "max": [
+    1.259,
+    1.595,
+    1.424
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Fels3",
+   "titel": "Glutfels 3",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Felsbrocken (Code)",
+   "beschreibung": "Gebrochener Basaltfels mit glühenden Adern.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 96745,
+    "pc": 8250,
+    "quest": 2746
+   },
+   "datei": "Modelle/GT_Fels3.glb",
+   "kb": 1990,
+   "min": [
+    -2.176,
+    -1.145,
+    -1.507
+   ],
+   "max": [
+    1.725,
+    0.835,
+    1.767
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Zapfen1",
+   "titel": "Deckenzapfen, gebündelt",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "GK_Zapfen",
+   "beschreibung": "Hängendes Säulenbündel, spitz gebrochen, 6 m lang; ein Glutfaden läuft an der Spitze zusammen und tropft.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 46,
+   "dreiecke": {
+    "einzeln": 46426,
+    "pc": 6624,
+    "quest": 527
+   },
+   "datei": "Modelle/GT_Zapfen1.glb",
+   "kb": 1244,
+   "min": [
+    -1.324,
+    -6.8,
+    -1.331
+   ],
+   "max": [
+    1.304,
+    1.241,
+    1.43
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Zapfen2",
+   "titel": "Deckenzapfen, Tropfstein",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "GK_Zapfen",
+   "beschreibung": "Gerippter Tropfstein aus erkalteter Lava, 5 m lang, mit Nebenzapfen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 23,
+   "dreiecke": {
+    "einzeln": 8325,
+    "pc": 1110,
+    "quest": 217
+   },
+   "datei": "Modelle/GT_Zapfen2.glb",
+   "kb": 186,
+   "min": [
+    -1.073,
+    -5.034,
+    -1.073
+   ],
+   "max": [
+    1.111,
+    0.628,
+    0.891
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Stalagmit",
+   "titel": "Obsidianstacheln",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Stalagmit",
+   "beschreibung": "Aufragende Zacken aus Vulkanglas auf einem Basaltfuß, die Bruchkanten spiegeln die Lava.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 19481,
+    "pc": 2215,
+    "quest": 850
+   },
+   "datei": "Modelle/GT_Stalagmit.glb",
+   "kb": 525,
+   "min": [
+    -1.05,
+    -0.328,
+    -0.843
+   ],
+   "max": [
+    0.951,
+    2.657,
+    0.885
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Splitter",
+   "titel": "Glassplitter am Boden",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Splitter",
+   "beschreibung": "Verstreute Scherben aus Obsidian, dazwischen glimmende Schlacke.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 10036,
+    "pc": 1787,
+    "quest": 883
+   },
+   "datei": "Modelle/GT_Splitter.glb",
+   "kb": 362,
+   "min": [
+    -0.494,
+    -0.087,
+    -0.759
+   ],
+   "max": [
+    0.867,
+    0.185,
+    0.763
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Scholle",
+   "titel": "Krustenscholle",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Scholle",
+   "beschreibung": "Treibende Platte aus Stricklava mit glühendem Saum, dreht und hebt sich träge.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 21,
+   "dreiecke": {
+    "einzeln": 8704,
+    "pc": 2440,
+    "quest": 1420
+   },
+   "datei": "Modelle/GT_Scholle.glb",
+   "kb": 211,
+   "min": [
+    -1.825,
+    -0.04,
+    -1.639
+   ],
+   "max": [
+    1.943,
+    0.268,
+    1.683
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Truemmer",
+   "titel": "Geborstene Platten",
+   "gruppe": "Basalt und Fels",
+   "ersetzt": "Truemmer",
+   "beschreibung": "Zerbrochene Bodenplatten und ein Stück goldgefasster Fries.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 24851,
+    "pc": 2892,
+    "quest": 1214
+   },
+   "datei": "Modelle/GT_Truemmer.glb",
+   "kb": 600,
+   "min": [
+    -0.958,
+    -0.085,
+    -0.816
+   ],
+   "max": [
+    0.876,
+    0.41,
+    0.718
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Hallenwand1",
+   "titel": "Säulenwand der Halle",
+   "gruppe": "Halle",
+   "ersetzt": "Hallenwand (Code)",
+   "beschreibung": "Elf Meter breite Wand aus Basaltsäulen, bis 34 m hoch; darüber hängen gebrochene Säulen aus der Kuppel.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 139998,
+    "pc": 24979,
+    "quest": 1707
+   },
+   "datei": "Modelle/GT_Hallenwand1.glb",
+   "kb": 4720,
+   "min": [
+    -6.554,
+    -3.0,
+    -3.623
+   ],
+   "max": [
+    6.832,
+    41.029,
+    2.543
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Hallenwand2",
+   "titel": "Säulenwand der Halle, gestuft",
+   "gruppe": "Halle",
+   "ersetzt": "Hallenwand (Code)",
+   "beschreibung": "Zweite Fassung mit anderer Säulenfolge.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 125576,
+    "pc": 22715,
+    "quest": 1567
+   },
+   "datei": "Modelle/GT_Hallenwand2.glb",
+   "kb": 4293,
+   "min": [
+    -6.355,
+    -3.0,
+    -3.568
+   ],
+   "max": [
+    5.811,
+    39.661,
+    2.358
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Hallenwand3",
+   "titel": "Säulenwand der Halle, hoch",
+   "gruppe": "Halle",
+   "ersetzt": "Hallenwand (Code)",
+   "beschreibung": "Dritte Fassung.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 14,
+   "dreiecke": {
+    "einzeln": 119626,
+    "pc": 21542,
+    "quest": 1574
+   },
+   "datei": "Modelle/GT_Hallenwand3.glb",
+   "kb": 4115,
+   "min": [
+    -6.493,
+    -3.0,
+    -3.66
+   ],
+   "max": [
+    5.806,
+    41.95,
+    2.462
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Sockel",
+   "titel": "Säulensockel",
+   "gruppe": "Halle",
+   "ersetzt": "GK_Saum",
+   "beschreibung": "Säulengruppe als Unterbau im Lavasee: Oberkante y = 0, Radius 1, reicht 6,5 m nach unten.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 23,
+   "dreiecke": {
+    "einzeln": 43380,
+    "pc": 5382,
+    "quest": 210
+   },
+   "datei": "Modelle/GT_Sockel.glb",
+   "kb": 1288,
+   "min": [
+    -0.937,
+    -6.5,
+    -0.853
+   ],
+   "max": [
+    0.919,
+    0.042,
+    0.885
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Thronfels",
+   "titel": "Fels des Throns",
+   "gruppe": "Halle",
+   "ersetzt": "GK_Saum",
+   "beschreibung": "Insel aus rund neunzig Basaltsäulen (Radius 10) unter dem Thron, zum Rand hin abgestuft.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 164753,
+    "pc": 40909,
+    "quest": 7937
+   },
+   "datei": "Modelle/GT_Thronfels.glb",
+   "kb": 6450,
+   "min": [
+    -9.824,
+    -4.65,
+    -10.249
+   ],
+   "max": [
+    9.941,
+    0.127,
+    10.132
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Kettenzug",
+   "titel": "Ankerkette",
+   "gruppe": "Halle",
+   "ersetzt": "GK_Kette",
+   "beschreibung": "22 m lange Ankerkette, an der die Räder unter der Kuppel hängen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 6156,
+    "pc": 1520,
+    "quest": 912
+   },
+   "datei": "Modelle/GT_Kettenzug.glb",
+   "kb": 137,
+   "min": [
+    -0.509,
+    -21.9,
+    -0.499
+   ],
+   "max": [
+    0.512,
+    0.201,
+    0.499
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Ei",
+   "titel": "Drachenei",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Ei",
+   "beschreibung": "Drachenei im Nest aus Basaltbrocken: rund zweihundert gekielte Schuppen mit Goldsaum; dazwischen pulsiert die Glut, die Schuppen heben und senken sich wie im Atem.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 65131,
+    "pc": 5840,
+    "quest": 1050
+   },
+   "datei": "Modelle/GT_Ei.glb",
+   "kb": 1572,
+   "min": [
+    -0.655,
+    -0.133,
+    -0.624
+   ],
+   "max": [
+    0.708,
+    1.335,
+    0.683
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Druse",
+   "titel": "Rotglutdruse",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Druse",
+   "beschreibung": "Rote Kristallsäulen mit gebrochenen Kanten brechen aus einer Basaltknolle, am Fuß glühen junge Spitzen; zwei Ringe aus Splittern kreisen gegenläufig.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 42483,
+    "pc": 7401,
+    "quest": 1244
+   },
+   "datei": "Modelle/GT_Druse.glb",
+   "kb": 1375,
+   "min": [
+    -0.751,
+    -0.255,
+    -0.784
+   ],
+   "max": [
+    0.79,
+    1.613,
+    0.886
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Lilie",
+   "titel": "Lavalilie",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Lilie",
+   "beschreibung": "Blüte aus gewellten, glutroten Blättern über einer Rosette mit glühenden Adern; der Kelch wiegt sich, die Staubfäden glimmen, Glutstaub steigt auf.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 44563,
+    "pc": 5384,
+    "quest": 1174
+   },
+   "datei": "Modelle/GT_Lilie.glb",
+   "kb": 1025,
+   "min": [
+    -0.464,
+    -0.046,
+    -0.542
+   ],
+   "max": [
+    0.487,
+    0.857,
+    0.532
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Geysir",
+   "titel": "Lavageysir",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Geysir",
+   "beschreibung": "Aufgeworfener Kraterrand aus Stricklava mit glühenden Abflussrinnen; ein verdrehter Strahl schießt auf und zerfällt in Tropfen, die wieder herabfallen.",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 78952,
+    "pc": 7990,
+    "quest": 1698
+   },
+   "datei": "Modelle/GT_Geysir.glb",
+   "kb": 1909,
+   "min": [
+    -0.821,
+    -0.267,
+    -0.892
+   ],
+   "max": [
+    0.902,
+    2.481,
+    0.885
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Schlot",
+   "titel": "Drei Glutschlote",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Schlot",
+   "beschreibung": "Drei Schlote aus geflossener Kruste mit Glutrissen und Lavanasen; aus dem hohen lodert Feuer, in den kleinen werfen sich Lavablasen auf.",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 68218,
+    "pc": 9690,
+    "quest": 1649
+   },
+   "datei": "Modelle/GT_Schlot.glb",
+   "kb": 1636,
+   "min": [
+    -0.847,
+    -0.169,
+    -1.215
+   ],
+   "max": [
+    1.272,
+    2.87,
+    1.183
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Glutbaum1",
+   "titel": "Glutbaum, ausladend",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Glutbaum1",
+   "beschreibung": "Verkohlter, gedrehter Baum, 3,9 m hoch: In den Rissen der Rinde glüht es, die Zweigspitzen glimmen, Funken steigen; die Äste schwanken einzeln.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 38270,
+    "pc": 7652,
+    "quest": 2516
+   },
+   "datei": "Modelle/GT_Glutbaum1.glb",
+   "kb": 990,
+   "min": [
+    -1.347,
+    -0.11,
+    -1.117
+   ],
+   "max": [
+    1.38,
+    3.846,
+    0.854
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Glutbaum2",
+   "titel": "Glutbaum, geborsten",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Glutbaum2",
+   "beschreibung": "Vom Blitz gespaltener Stamm, 3,2 m hoch; im hohlen Kern steht noch die Glut und flackert, drei Äste sind geblieben.",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 44846,
+    "pc": 6224,
+    "quest": 1938
+   },
+   "datei": "Modelle/GT_Glutbaum2.glb",
+   "kb": 1104,
+   "min": [
+    -1.141,
+    -0.131,
+    -0.819
+   ],
+   "max": [
+    0.955,
+    3.711,
+    1.191
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Glutpilz",
+   "titel": "Glutpilze",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Glutpilz",
+   "beschreibung": "Pilzgruppe mit rissigen Hüten und Glutwarzen; die Lamellen darunter leuchten und pulsieren, Sporen steigen auf.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 17,
+   "dreiecke": {
+    "einzeln": 50201,
+    "pc": 5354,
+    "quest": 1800
+   },
+   "datei": "Modelle/GT_Glutpilz.glb",
+   "kb": 1205,
+   "min": [
+    -0.52,
+    -0.049,
+    -0.519
+   ],
+   "max": [
+    0.545,
+    0.705,
+    0.616
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Aschefarn",
+   "titel": "Aschefarn",
+   "gruppe": "Glutgarten",
+   "ersetzt": "Aschefarn",
+   "beschreibung": "Farn aus Asche: graue Fiedern mit glimmenden Spitzen, eingerollte junge Wedel mit Glutkern; wiegt sich im Luftzug.",
+   "bewegung": "Funken steigen, Wiegt sich im Wind",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 18,
+   "dreiecke": {
+    "einzeln": 29658,
+    "pc": 3194,
+    "quest": 1092
+   },
+   "datei": "Modelle/GT_Aschefarn.glb",
+   "kb": 904,
+   "min": [
+    -0.501,
+    -0.035,
+    -0.512
+   ],
+   "max": [
+    0.43,
+    0.501,
+    0.45
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Rippen",
+   "titel": "Drachengerippe",
+   "gruppe": "Gebein und Funde",
+   "ersetzt": "Rippen",
+   "beschreibung": "Halb versunkener Brustkorb eines Drachen: Wirbel mit Fortsätzen, zwölf Rippen mit Gelenkkopf, zwei davon gebrochen. Zwischen den Knochen schlägt noch ein Rest Herzglut.",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 97081,
+    "pc": 7364,
+    "quest": 2458
+   },
+   "datei": "Modelle/GT_Rippen.glb",
+   "kb": 2276,
+   "min": [
+    -1.567,
+    -0.235,
+    -1.591
+   ],
+   "max": [
+    1.554,
+    2.495,
+    1.606
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Schaedel",
+   "titel": "Gehörnter Schädel",
+   "gruppe": "Gebein und Funde",
+   "ersetzt": "Schaedel",
+   "beschreibung": "Dämonenschädel mit Jochbögen, Zähnen und Unterkiefer, geringelten Hörnern und einem Glutriss; in den Augenhöhlen glimmt es.",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 27872,
+    "pc": 5318,
+    "quest": 1348
+   },
+   "datei": "Modelle/GT_Schaedel.glb",
+   "kb": 633,
+   "min": [
+    -0.309,
+    -0.011,
+    -0.209
+   ],
+   "max": [
+    0.309,
+    0.576,
+    0.248
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Urne",
+   "titel": "Geborstene Urne",
+   "gruppe": "Gebein und Funde",
+   "ersetzt": "Urne",
+   "beschreibung": "Blutrot glasierte Urne mit Goldbändern, oben ausgebrochen; ringsum liegen Scherben, drinnen glimmt die Asche weiter.",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 34747,
+    "pc": 4344,
+    "quest": 1258
+   },
+   "datei": "Modelle/GT_Urne.glb",
+   "kb": 888,
+   "min": [
+    -0.48,
+    -0.019,
+    -0.522
+   ],
+   "max": [
+    0.555,
+    0.76,
+    0.52
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Truhe",
+   "titel": "Drachentruhe",
+   "gruppe": "Schatz",
+   "ersetzt": "Truhe_Korpus",
+   "beschreibung": "Schwarzes Eisen mit Goldrand auf Drachenklauen, Schuppenpanzer, Drachenkopf mit Glutaugen als Wächter; Clip „Oeffnen“: Deckel springt auf, darin Münzen und Glutsteine.",
+   "bewegung": "",
+   "clips": [
+    "Oeffnen"
+   ],
+   "dauer": {
+    "Oeffnen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 110074,
+    "pc": 10611,
+    "quest": 2470
+   },
+   "datei": "Modelle/GT_Truhe.glb",
+   "kb": 2940,
+   "min": [
+    -0.522,
+    0.0,
+    -0.35
+   ],
+   "max": [
+    0.522,
+    0.62,
+    0.395
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Trank_Ganz",
+   "titel": "Höllentrank",
+   "gruppe": "Schatz",
+   "ersetzt": "Trank",
+   "beschreibung": "Flakon in goldenen Drachenkrallen, Glutstein als Siegel; im Spiel wird er entkorkt.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10680,
+    "pc": 1538,
+    "quest": 666
+   },
+   "datei": "Modelle/GT_Trank_Ganz.glb",
+   "kb": 251,
+   "min": [
+    -0.047,
+    -0.0,
+    -0.047
+   ],
+   "max": [
+    0.047,
+    0.156,
+    0.05
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Zauberrolle",
+   "titel": "Höllenrolle",
+   "gruppe": "Schatz",
+   "ersetzt": "Zauberrolle",
+   "beschreibung": "Angesengtes Pergament auf Eisenstäben mit Hornspitzen, blutrotes Band und Glutsiegel.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 15280,
+    "pc": 1636,
+    "quest": 370
+   },
+   "datei": "Modelle/GT_Zauberrolle.glb",
+   "kb": 346,
+   "min": [
+    -0.149,
+    -0.037,
+    -0.03
+   ],
+   "max": [
+    0.149,
+    0.03,
+    0.037
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_KeyGold",
+   "titel": "Höllenschlüssel",
+   "gruppe": "Schatz",
+   "ersetzt": "KeyGold",
+   "beschreibung": "Gehörnte Reide mit Glutstein, gedrehter Schaft, Bart aus Drachenzähnen.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 8304,
+    "pc": 1082,
+    "quest": 452
+   },
+   "datei": "Modelle/GT_KeyGold.glb",
+   "kb": 197,
+   "min": [
+    -0.03,
+    -0.007,
+    -0.053
+   ],
+   "max": [
+    0.03,
+    0.007,
+    0.072
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "GT_Muenze",
+   "titel": "Höllenmünze",
+   "gruppe": "Schatz",
+   "ersetzt": "Muenze",
+   "beschreibung": "Geprägter Drachenkopf mit Glutaugen, Kranz aus Schuppen, geriffelte Kante; dreht sich.",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 26852,
+    "pc": 1382,
+    "quest": 705
+   },
+   "datei": "Modelle/GT_Muenze.glb",
+   "kb": 710,
+   "min": [
+    -0.369,
+    -0.369,
+    -0.11
+   ],
+   "max": [
+    0.369,
+    0.369,
+    0.11
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

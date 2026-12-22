@@ -20,13 +20,15 @@ Im Paketordner `python3 -m http.server` starten und `http://localhost:8000/Glutt
 
 ## Einbauen
 
-Stand des Spiels: Commit `806bfc3` (Morgenhain ist dort schon enthalten).
+Stand des Spiels: Commit `9d88c9d`. Die erste Fassung von Glutthron ist dort schon live, dieses Paket ersetzt sie. Danach `v2/js/vorrat.js` mit `tools/vorladen.cjs` neu erzeugen, weil Dateien dazukommen.
+
+Neu gegenüber der ersten Fassung: Halle und Gänge sind deutlich heller, die Lava strahlt Wände und Boden an, Glutfugen sind ruhiger und reichen nur noch zwei Meter um die Becken. Der Unterbau der Dämme ragt nicht mehr durch den Weg. Kette des Höllenhunds und Ranken des Sonnenauges schlagen nicht mehr um. Figuren und Quest-Kit haben Fernstufen, Kobold, Hund und Golem laufen mit passender Schrittlänge. `glutkrone.glb` wird in Ebene 5 nur noch geladen, wenn das neue Kit fehlt.
 
 1. Im Spielordner `git apply Einbau/einbau.diff`.
 2. Den Inhalt von `v2/assets/` nach `v2/assets/` kopieren. In `v2/assets/spells/manifest.json` kommen nur die sechs Einträge `gt_…` dazu; hat das Spiel dort schon andere neue Einträge, nur diese sechs übernehmen.
 3. Vor dem Hochladen `node tools/fassung.mjs` ausführen, sonst behalten Browser alte Skripte.
 
-- **Austausch je Ebene:** Fehlt eine Paketdatei, baut Ebene 5 die bisherige Welt aus `world5.js` und `glutkrone.glb`. Diese Datei ist unverändert, weil Ebene 4 sie mitbenutzt.
+- **Austausch je Ebene:** Fehlt eine Paketdatei, baut Ebene 5 die bisherige Welt aus `world5.js` und `glutkrone.glb`. Diese Datei bleibt unverändert liegen.
 - **Kollision:** Laufwege, Becken und Deckungen kommen weiter aus `layout5.js`.
 - **Entfernung:** Alle Bausteine wechseln in zwei Schritten auf schlankere Fassungen. Die Grenzen stehen in `GRENZEN` in `glutthron.js`.
 - **Lava:** See, Becken, Fälle, Risse und Blasen lesen alle dasselbe Bild `GT_Lavafeld.jpg` (Abstand zur Schollenkante, weiches Rauschen, Strickhaut) und laufen im Shader.
@@ -34,7 +36,7 @@ Stand des Spiels: Commit `806bfc3` (Morgenhain ist dort schon enthalten).
 
 ## Gegner im Spiel
 
-Angriffsclips laufen im Spiel mit Tempo 1,2, der Treffer liegt deshalb bei Ausholzeit × 1,2. Die Laufgeschwindigkeit ist an den Clips gemessen: Bei diesem Tempo gleiten die Füße nicht.
+Angriffsclips laufen im Spiel mit Tempo 1,2, der Treffer liegt deshalb bei Ausholzeit × 1,2. Kobold, Hund und Golem bekommen beim Laden über `gangart()` einen Laufclip mit größeren Schritten, das Tempo folgt der wirklichen Geschwindigkeit.
 
 | Gegner | Angriffsclip | Treffer im Clip | Laufen ohne Gleiten | `runSpeed` | Effekt | Tod |
 | --- | --- | --- | --- | --- | --- | --- |
