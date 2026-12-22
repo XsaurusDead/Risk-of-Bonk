@@ -20,21 +20,24 @@ Im Paketordner `python3 -m http.server` starten und `http://localhost:8000/Duene
 
 ## Einbauen
 
-Stand des Spiels: Commit `@BASIS@`, darin sind Mondschloss und Morgenhain schon enthalten.
+Stand des Spiels: Commit `9d88c9d`.
+
+Neu gegenüber der ersten Fassung, die dort schon live ist: Grabhallen mit gemalter, leuchtender Sternendecke (die Sterne funkeln einzeln), helleres Licht in allen vier Stimmungen, Höhlendecke mit sichtbarem Fels und offenen Glutadern, ein echtes Ufer aus einzelnen Steinen, Kies und Schilf an der Wasserlinie, Sandfall und Sandteufel aus durchscheinenden Schleiern, Fernstufen für Figuren, Laufclips mit passender Schrittlänge. Die alten Bausätze `sonnengrab`, `sonnenfeuer` und `glutkrone` werden in dieser Ebene nur noch geladen, wenn das neue Kit fehlt.
 
 1. Im Spielordner `git apply Einbau/einbau.diff`.
 2. Den Inhalt von `v2/assets/` nach `v2/assets/` kopieren.
-3. Vor dem Hochladen `node tools/fassung.mjs` ausführen, sonst behalten Browser alte Skripte.
+3. `v2/js/vorrat.js` mit `tools/vorladen.cjs` neu erzeugen, weil Dateien dazukommen und andere wegfallen.
+4. Vor dem Hochladen `node tools/fassung.mjs` ausführen, sonst behalten Browser alte Skripte.
 
 - **Austausch je Ebene:** `v2/js/duenenglanz.js` meldet das Paket über `hd.js` für Ebene 4 an. Fehlt eine Paketdatei, zeigt das Spiel das bisherige Modell.
 - **Entfernung:** Bauten, Kleinkram, Innenräume und Deckenschmuck wechseln in zwei Schritten auf schlankere Fassungen. Die Grenzen stehen in `GRENZEN` in `duenenglanz.js`.
 - **Boden und Höhle:** Windrippeln, Kiesel und geklüfteter Fels kommen als Feinstruktur auf die gemalte Karte, auf dem PC mit Relief.
-- **Wasser:** Dieses Paket baut keine Wasserfläche. Der Oasensee kommt aus dem gemeinsamen Modul `v2/js/wasser.js`; von hier sind Ufer, Steine, Schilf und Papyrus. Ohne das Modul bleibt die bisherige Wasserfläche stehen.
+- **Wasser:** Dieses Paket baut keine Wasserfläche. Der Oasensee kommt aus dem gemeinsamen Modul `v2/js/wasser.js`; von hier sind Ufersteine, Kies, Schilf und Papyrus; `world4.js` setzt sie einzeln an die wirkliche Wasserlinie und lässt Lücken als Strand.
 - **Bewegung:** Wind, Stoff, Flammen, Sand und lose Teile laufen im Shader. Gegner haben Skelette und dieselben Clip-Namen wie bisher.
 
 ## Gegner im Spiel
 
-Gemessen an den Spieldateien. Das Spiel spielt Angriffe mit 1,2-fachem Tempo ab, sobald das Ausholen beginnt; der Treffer fällt am Ende des Zeitfensters. „Schlag im Clip“ ist der Zeitpunkt der schnellsten Bewegung bis zur weitesten Reichweite. „Schritt“ ist das Tempo, bei dem die Füße am Boden stehen bleiben, wenn der Clip einfach schnell läuft (Größe im Spiel eingerechnet). Beim Rennen spielt `level4.js` den Clip schneller (`LAUF`), damit die Füße weniger gleiten; ganz passt es bei Mumie, Skorpion und kleinem Skarabäus nicht, weil das Spiel sie schneller bewegt, als die Figur schreiten kann.
+Gemessen an den Spieldateien. Das Spiel spielt Angriffe mit 1,2-fachem Tempo ab, sobald das Ausholen beginnt; der Treffer fällt am Ende des Zeitfensters. „Schlag im Clip“ ist der Zeitpunkt der schnellsten Bewegung bis zur weitesten Reichweite. „Schritt“ ist das Tempo, bei dem die Füße am Boden stehen bleiben, wenn der Clip einfach schnell läuft (Größe im Spiel eingerechnet). Mumie, Schakal, Grabwächter und Golem laufen über `gangart()` mit größeren Schritten. Bei den übrigen spielt `level4.js` den Clip schneller (`LAUF`), damit die Füße weniger gleiten; ganz passt es bei Mumie, Skorpion und kleinem Skarabäus nicht, weil das Spiel sie schneller bewegt, als die Figur schreiten kann.
 
 Wechselnde Angriffe (`LOOK_FX` in `level4.js`): Der Sandskorpion wechselt `Attack` und `Pinch` ab, der Grabwächter spielt `Attack`, `Attack`, `Sweep` und zeigt bei gut einem Drittel der Treffer `Block` statt `Hit`. Kobra und Grabgeist nehmen aus der Nähe `Bite` und `Claw`. Auftritte: Mumie `Rise`, Sandskorpion `Emerge`. Sterbeclips laufen zu Ende; `LIEGEN` in `level4.js` sagt, wann sich der Körper auflöst.
 

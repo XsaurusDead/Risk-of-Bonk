@@ -1,0 +1,168 @@
+diff --git a/v2/js/duenenglanz.js b/v2/js/duenenglanz.js
+index d7f35ec..22eeccc 100644
+--- a/v2/js/duenenglanz.js
++++ b/v2/js/duenenglanz.js
+@@ -5,20 +5,27 @@
+ //   auf denselben Ecken mit (duenenglanz_fern.bin). Angriffseffekte liegen unter denselben Namen wie bisher in assets/spells/.
+ import { lib } from './assets.js';
+ import { kitHD, hatHD, ladeHD, tauscheHD, fuerEbene, bild } from './hd.js';
++import { RFT } from './rfmove.js';
+ 
+ // an: Kit geladen und eingesetzt · leicht: Quest-Fassung · sand, fels: Feinstruktur · sandR, felsR: Relief dazu (nur PC)
+-export const DG = { sand: null, fels: null, sandR: null, felsR: null, get an() { return kitHD('DG').an; }, get leicht() { return kitHD('DG').leicht; } };
++export const DG = { sand: null, fels: null, sandR: null, felsR: null, get an() { return kitHD('DG').an; }, get da() { return kitHD('DG').geladen; }, get leicht() { return kitHD('DG').leicht; } };
+ export const hatDG = (name) => hatHD('DG', name);
+ // Umschaltgrenzen in Metern: Bauten und feste Dinge, Kleinkram, Innenräume, Schmuck der Höhlendecke
+-export const GRENZEN = () => DG.leicht ? { fest: [12, 32], klein: [8, 19], raum: [8, 20], decke: [20, 42] } : { fest: [28, 70], klein: [18, 40], raum: [18, 38], decke: [42, 85] };
++export const GRENZEN = () => DG.leicht ? { fest: [24, 60], klein: [14, 30], raum: [16, 38], decke: [30, 60] } : { fest: [28, 70], klein: [18, 40], raum: [18, 38], decke: [42, 85] };
+ 
+ export async function ladeDuenenglanz(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'duenenglanz', 'DG', leicht) || DG.sand) return;
+   const b = (n) => bild('assets/duenenglanz/DG_' + n + '.jpg');
+   [DG.sand, DG.fels, DG.sandR, DG.felsR] = await Promise.all([b('Boden'), b('Fels'), leicht ? null : b('Boden_Relief'), leicht ? null : b('Fels_Relief')]);
+ }
+-// Welcher bisherige Baustein ersetzt wird: gleicher Name mit SG_ oder SZ_, sonst (Beute) ohne Vorsatz
+-fuerEbene(4, () => { if (tauscheHD('DG', (kurz) => kurz === 'Oasenufer' ? null : ['SG_' + kurz, 'SZ_' + kurz, BEUTE[kurz]].filter(n => n && lib[n]))) for (const n in lib) if (n.startsWith('DG_')) for (const p of lib[n].parts) for (const m of [p.mat, p.still]) if (m && /^DG_(Flamme|Sonne|Glut)$/.test(m.name)) glutstoff(m); });
++// Welcher bisherige Baustein ersetzt wird: gleicher Name mit SZ_ (Teile aus „Sonnenfeuer“) oder SG_, Beute ohne Vorsatz. Der alte Bausatz muss dafür nicht geladen sein
++export const SZ = ['Zwischenwand', 'Oasensee', 'Deckenzapfen', 'Wurzelhang', 'Sternenhimmel', 'Sonnenkristall', 'Glutader', 'Sonnenzeichen', 'Wuestenrose', 'Sonnenuhr', 'Schreiberpult', 'Lotuslaterne', 'Schlangenfackel', 'Glutbecken'];
++const NEU = /^(Uferstein|Schilfguertel|Warnkreis|Pfeil$)/;   // hat kein Vorbild
++fuerEbene(4, () => {
++  if (!tauscheHD('DG', (kurz) => NEU.test(kurz) ? null : [(SZ.includes(kurz) || kurz === 'Sonnentor' ? 'SZ_' : 'SG_') + kurz, lib[BEUTE[kurz]] ? BEUTE[kurz] : null].filter(Boolean))) return;
++  const M = new Set(); for (const n in lib) if (n.startsWith('DG_')) for (const p of lib[n].parts) { M.add(p.mat); if (p.still) M.add(p.still); }
++  for (const m of M) if (/^DG_(Flamme|Sonne|Glut)$/.test(m.name)) glutstoff(m); else if (m.name === 'DG_Himmel') eckenlicht(m, 0.30, 0.27, 0.30); else if (m.name === 'DG_Stern') eckenlicht(m, 1.25, 1.0, 0.62, true);
++});
+ const BEUTE = { Schriftrolle: 'Zauberrolle', Muenze: 'Muenze', Trank: 'Trank', Trank_Korken: 'Trank_Korken', KeyGold: 'KeyGold' };
+ // Flammen, Glut und Sonnen leuchten in ihren Eckfarben (roter Saum, gelber Kern) und nehmen kaum fremdes Licht an: mit einer einzigen Leuchtfarbe und den
+ // Lichtern der Feuer dicht daneben liefen sie in der Tonkurve zu Creme aus.
+@@ -30,6 +37,17 @@ function glutstoff(m) {
+ #endif`); };
+   m.customProgramCacheKey = () => 'dgglut'; m.needsUpdate = true;
+ }
++// Gemalte Sternendecke der Grabhallen: leuchtet schwach in ihren Eckfarben, damit sie auch ohne Fackel daneben nachtblau bleibt; die Sterne funkeln einzeln
++function eckenlicht(m, r, g, b, funkeln = false) {
++  if (m.userData.dgGlut) return; m.userData.dgGlut = true; m.emissive.setRGB(r, g, b); const vor = m.onBeforeCompile;
++  m.onBeforeCompile = (sh, re) => { vor.call(m, sh, re); if (funkeln) { sh.uniforms.uFunkel = RFT; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFunkel;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFunkel = position;'); }
++    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + (funkeln ? '\nvarying vec3 vFunkel; uniform float uFunkel;' : '')).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
++#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
++  totalEmissiveRadiance *= vColor.rgb;
++#endif
++  ${funkeln ? 'totalEmissiveRadiance *= 0.62 + 0.38 * sin(uFunkel * 1.6 + dot(vFunkel, vec3(1.9, 2.7, 1.3))) + 0.35 * pow(max(0.0, sin(uFunkel * 0.7 + dot(vFunkel, vec3(0.8, 1.1, 2.1)))), 12.0);' : ''}`); };
++  m.customProgramCacheKey = () => 'dgecken' + funkeln; m.needsUpdate = true;
++}
+ // Kreaturen: Fassung dieses Pakets, sonst die bisherige
+ export const kreaturDG = (loadCreature, leicht) => (k, url) => loadCreature(k, url.replace('assets/creatures/', 'assets/duenenglanz/').replace('.glb', leicht ? '_mobil.glb' : '.glb')).catch(() => loadCreature(k, url));
+ 
+diff --git a/v2/js/hd.js b/v2/js/hd.js
+index 41efc8c..f32a6cf 100644
+--- a/v2/js/hd.js
++++ b/v2/js/hd.js
+@@ -45,8 +45,10 @@ const einNetz = (e, mat) => { const l = e.parts.filter(p => p.mat === mat).map(p
+ function stufen(e, mittel, fern) {
+   const da = new Set();
+   for (const p of e.parts) { if (da.has(p.mat)) { p.stufen = [mittel ? null : p.geo, null]; continue; } da.add(p.mat); p.stufen = [mittel ? einNetz(mittel, p.mat) : p.geo, einNetz(fern || mittel, p.mat)]; }
+-  for (const x of [mittel, fern]) for (const p of x?.parts || []) if (!da.has(p.mat)) console.warn('Fernfassung mit eigenem Stoff', p.mat.name);
++  // Stoffe, die ein Baustein nur in der Ferne (oder nah nur als bewegtes Teil) hat: ein Dreieck ohne Fläche hält ihnen nah den Platz frei
++  for (const x of [mittel, fern]) for (const p of x?.parts || []) if (!da.has(p.mat)) { da.add(p.mat); const q = { ...p, geo: leer(p.geo) }; q.stufen = [mittel ? einNetz(mittel, p.mat) || q.geo : q.geo, einNetz(fern || mittel, p.mat)]; e.parts.push(q); }
+ }
++const leer = (geo) => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, new THREE.BufferAttribute(new a.array.constructor(a.itemSize * 3), a.itemSize, a.normalized)); g.setIndex([0, 1, 2]); g.userData.shared = true; return g; };
+ // ---- Einsetzen: je Ebene. main.js ruft vor jedem Weltbau setzeHD(id): erst kommt überall wieder der alte Bausatz in lib, dann treten die Kits
+ // dieser Ebene an dessen Stelle (sonst stünden z. B. in der Frostebene die Sommerbäume der Wiese). Eine Ebene meldet sich mit fuerEbene(id, fn) an.
+ const EBENEN = {}, ALT = verdraengt;   // Name in lib -> { alt, neu }
+diff --git a/v2/js/level4.js b/v2/js/level4.js
+index 4c1e932..a21aa49 100644
+--- a/v2/js/level4.js
++++ b/v2/js/level4.js
+@@ -10,16 +10,16 @@ import { ladeWasser, ladeWasserleben } from './wasser.js';
+ import * as THREE from 'three';
+ import { registerEnemies, registerProj } from './sim.js';
+ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+-import { lib, animated, loadAnimated, instantiate } from './assets.js';
+-const SZ = ['Zwischenwand', 'Oasensee', 'Deckenzapfen', 'Wurzelhang', 'Sternenhimmel', 'Sonnenkristall', 'Glutader', 'Sonnenzeichen', 'Wuestenrose', 'Sonnenuhr', 'Schreiberpult', 'Lotuslaterne', 'Schlangenfackel', 'Glutbecken'];
++import { lib, animated, loadAnimated, instantiate, figurStufen } from './assets.js';
++import { gangart } from './gang.js';
+ import { sfx } from './audio.js';
+ import { preloadRunes } from './rune-player.js';
+ import { registerRuneProj } from './rune-bridge.js';
+-import { DESERT_FX_IDS, DESERT_LOOKS, loadDesert } from './sonnengrab.js';
++import { DESERT_FILES, DESERT_FX_IDS, DESERT_LOOKS, loadDesert } from './sonnengrab.js';
+ export const fx = DESERT_FX_IDS;   // Gegnereffekte nur dieser Ebene (Vorwärmen, Grafikspeicher)
+ import { makeLayout4 } from './layout4.js';
+ import { buildWorld4 } from './world4.js';
+-import { hatDG, ladeDuenenglanz, kreaturDG } from './duenenglanz.js';   // hochaufgelöste Fassung: Kit, Kreaturen, Boden
++import { DG, SZ, hatDG, ladeDuenenglanz, kreaturDG } from './duenenglanz.js';   // hochaufgelöste Fassung: Kit, Kreaturen, Boden
+ 
+ const r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000;
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+@@ -367,11 +367,13 @@ export function register() {
+ }
+ 
+ export async function load({ loadCreature, loadKit, light }) {
+-  // Sonnengrab: 100 Bausteine, zehn Kreaturen und 20 Angriffseffekte (die Glutkrone liefert noch Fackeln und Becken für die Stimmungen)
+-  // dazu die Zusatzmodelle aus „Sonnenfeuer“ (v2/assets/sonnenfeuer/SZ_*.glb): alle als Bausteine (ihre Bewegung läuft im Shader),
+-  // das Sonnentor zusätzlich mit seinem Clip „Open“
+-  await Promise.all([ladeWasser(light), ladeWasserleben(loadKit, light), ladeDuenenglanz(loadKit, light), loadDesert({ loadCreature: kreaturDG(loadCreature, light), loadKit: lib.SG_Pyramide ? async () => {} : loadKit, light }, preloadRunes), lib.GK_Becken ? null : loadKit('assets/glutkrone.glb'),
+-    ...SZ.map(n => lib['SZ_' + n] ? null : loadKit(`assets/sonnenfeuer/SZ_${n}.glb`)), animated.SZ_Sonnentor ? null : loadAnimated('SZ_Sonnentor', 'assets/sonnenfeuer/SZ_Sonnentor.glb')]);
++  // Dünenglanz: alle Bausteine, dazu zehn Kreaturen und 20 Angriffseffekte. Die früheren Bausätze („Sonnengrab“, die Zusatzmodelle aus
++  // „Sonnenfeuer“ samt Sonnentor mit Clip „Open“) werden nur geholt, wenn das neue Kit fehlt.
++  const neu = ladeDuenenglanz(loadKit, light), alt = (da, fn) => neu.then(() => DG.da || da() ? null : fn());
++  await Promise.all([ladeWasser(light), ladeWasserleben(loadKit, light), neu, loadDesert({ loadCreature: kreaturDG(loadCreature, light), loadKit: (u) => alt(() => lib.SG_Pyramide, () => loadKit(u)), light }, preloadRunes),
++    ...SZ.map(n => alt(() => lib['SZ_' + n], () => loadKit(`assets/sonnenfeuer/SZ_${n}.glb`))), alt(() => animated.SZ_Sonnentor, () => loadAnimated('SZ_Sonnentor', 'assets/sonnenfeuer/SZ_Sonnentor.glb'))]);
++  await figurStufen(`assets/duenenglanz/figuren${light ? '_mobil' : ''}_fern.bin`, DESERT_FILES, light ? 18 : 26).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
++  gangart('mumie', { weit: 1.6 }); gangart('schakal', { weit: 1.6 }); gangart('grabwaechter', { weit: 1.6 }); gangart('sandgolem', { weit: 1.5, sprung: 0.15 });
+ }
+ 
+ export function build(scene, Q, seed) {
+diff --git a/v2/js/mood4.js b/v2/js/mood4.js
+index 500c4ce..d986909 100644
+--- a/v2/js/mood4.js
++++ b/v2/js/mood4.js
+@@ -9,13 +9,13 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ // rock: Grundton der Höhlendecke · deco: Leuchten an der Decke (sonne = Sonnenkristall, sterne = Glühwürmchen, glut = Lavaadern)
+ // lamp/torch/rune: Leuchtfarben · lights: Stärke der Punktlichter · sand: Ton des Sandes
+ export const MOOD4 = {
+-  sonnengrotte: { fog: [0xc8a880, 60, 290], hemi: [0xffe6c0, 0x8a6a48, 1.35], sun: [0xfff0d0, 2.2, [0.25, 1, 0.18]], dust: [500, 0xffe8c0, 0.05, 0.3], rock: [0.42, 0.33, 0.26], deco: 'sonne',
++  sonnengrotte: { fog: [0xc8a880, 60, 290], hemi: [0xffe6c0, 0xb48c62, 1.45], sun: [0xfff0d0, 2.0, [0.25, 1, 0.18]], dust: [500, 0xffe8c0, 0.05, 0.3], rock: [0.74, 0.58, 0.44], deco: 'sonne',
+     lamp: 0xffb060, torch: 0xffa040, rune: 0xffd860, lights: 0.7, sand: [1.0, 0.86, 0.62], glow: 0.9 },
+-  sternenhoehle: { fog: [0x181e3c, 45, 230], hemi: [0x7a8cd0, 0x3a3048, 1.3], sun: [0xaac4ff, 0.95, [-0.3, 1, -0.4]], dust: [300, 0x9ad8ff, 0.04, 0.1], rock: [0.12, 0.12, 0.17], deco: 'sterne', night: true,
++  sternenhoehle: { fog: [0x222c5c, 50, 250], hemi: [0x9fb2f4, 0x5a5488, 1.75], sun: [0xbcd2ff, 1.25, [-0.3, 1, -0.4]], dust: [300, 0x9ad8ff, 0.04, 0.1], rock: [0.34, 0.36, 0.56], deco: 'sterne', night: true,
+     lamp: 0xffa850, torch: 0xff9a40, rune: 0x7ae8ff, lights: 1.2, sand: [0.78, 0.75, 0.86], glow: 1.5 },
+-  sandsturm: { fog: [0xb08a5c, 8, 85], hemi: [0xe8c89a, 0x7a5a3a, 1.1], sun: [0xffe0b0, 0.9, [0.4, 1, 0.3]], dust: [2400, 0xd8b080, 0.07, 4.5], rock: [0.4, 0.3, 0.22], deco: 'sonne', storm: true,
++  sandsturm: { fog: [0xb08a5c, 8, 85], hemi: [0xe8c89a, 0xa07a50, 1.25], sun: [0xffe0b0, 0.9, [0.4, 1, 0.3]], dust: [2400, 0xd8b080, 0.07, 4.5], rock: [0.62, 0.47, 0.34], deco: 'sonne', storm: true,
+     lamp: 0xffb060, torch: 0xffa040, rune: 0xffd070, lights: 1.0, sand: [0.95, 0.8, 0.58], glow: 1.0 },
+-  glutsand: { fog: [0x2c1008, 38, 215], hemi: [0xe0a080, 0x3a1810, 0.95], sun: [0xffa070, 0.85, [0.2, 1, 0.3]], dust: [700, 0xff8a30, 0.05, 0.4], rock: [0.2, 0.1, 0.08], deco: 'glut', ember: true,
++  glutsand: { fog: [0x5a2414, 45, 250], hemi: [0xffd0a8, 0x9a5238, 1.6], sun: [0xffc090, 1.35, [0.2, 1, 0.3]], dust: [700, 0xff8a30, 0.05, 0.4], rock: [0.56, 0.32, 0.23], deco: 'glut', ember: true,
+     lamp: 0xff9040, torch: 0xff7a30, rune: 0xff6a30, lights: 1.1, sand: [0.86, 0.68, 0.55], glow: 1.3 },
+ };
+ export const moodOf4 = (L) => MOOD4[L.variant] || MOOD4.sonnengrotte;
+diff --git a/v2/js/world4.js b/v2/js/world4.js
+index 866a3f2..261f94b 100644
+--- a/v2/js/world4.js
++++ b/v2/js/world4.js
+@@ -112,7 +112,7 @@ export function buildWorld4(L, scene, Q = 1) {
+     // Lavaadern in Decke und Wand: glühende Risse
+     const lm = new THREE.MeshBasicMaterial({ color: 0xff5a18, fog: false });
+     // Glutadern aus „Sonnenfeuer“ (SZ_Glutader, 29 m) an der Decke; ohne das Modell gezogene Röhren
+-    const nV = Q >= 1 ? 30 : 20; let placed = 0; if (lib.SZ_Glutader) for (let i = 0; i < nV; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * (R4 + 6); if (hang('SZ_Glutader', Math.cos(a) * d, Math.sin(a) * d, r() * 6.283, 0.7 + r() * 0.5, 12, 0.1)) placed++; }
++    const nV = Q >= 1 ? 30 : 20; let placed = 0; if (lib.SZ_Glutader) for (let i = 0; i < nV; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * (R4 + 6); if (hang('SZ_Glutader', Math.cos(a) * d, Math.sin(a) * d, r() * 6.283, (0.7 + r() * 0.5) * (HD ? 1.5 : 1), 12, HD ? -0.5 : 0.1, HD)) placed++; }
+     if (!placed) for (let i = 0; i < 40; i++) { let a = r() * 6.283, d = Math.sqrt(r()) * (R4 + 10), x = Math.cos(a) * d, z = Math.sin(a) * d; const pts = []; for (let k = 0; k < 8; k++) { pts.push(V(x, ceilAt(x, z) - 0.4, z)); a += (r() - 0.5) * 0.8; x += Math.cos(a) * 4; z += Math.sin(a) * 4; }
+       group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.25 + r() * 0.3, 4), lm)); }
+   }
+@@ -199,9 +199,15 @@ export function buildWorld4(L, scene, Q = 1) {
+     if (s2.room === 'gross') hall.add(s2.n, m, 'halle'); else if (s2.room) rooms.add(s2.n, m, 'raum_' + s2.room); else if (s2.deko) deko.add(s2.n, m, `${cell(s2.x, 14)},${cell(s2.z, 14)}`); else fixed.add(s2.n, m, ck(s2.x, s2.z));
+   }
+   for (const o of L.small) if (lib[o.n]) deko.add(o.n, onSlope(o.x, o.z, o.rot, o.s, footR(o.n, o.s) * 0.7, -0.02), `${cell(o.x, 14)},${cell(o.z, 14)}`);
+-  // Ufer der Oase (Steine, Schilf, Seerosen) um die Wasserfläche; vom alten See bleibt dann nur das Wasser
+-  if (hatDG('Oasenufer')) { const alt = group.children.find(c => c.name === 'SZ_Oasensee'), k = (oasis.r + 0.5) / 10; if (alt) for (const m of [...alt.children]) if (!/Wasser/.test(m.material.name)) alt.remove(m);
+-    fixed.add('DG_Oasenufer', new THREE.Matrix4().compose(V(oasis.x, oasis.y + (alt ? 0.08 : 0.16), oasis.z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), oasis.x), V(k, 1, k)), ck(oasis.x, oasis.z)); }
++  // Ufer der Oase: Steine und Kies einzeln an der wirklichen Wasserlinie, dazwischen offener Strand; Schilf im flachen Wasser
++  if (hatDG('Uferstein1')) {
++    const ru = makeRng((L.seed ^ 0x51a7) >>> 0), linie = (a) => { let d = oasis.r * 0.5; while (d < oasis.r && HM(oasis.x + Math.cos(a) * d, oasis.z + Math.sin(a) * d) < oasenY) d += 0.12; return d; };
++    const steht = (n, a, d, s, y) => { const x = oasis.x + Math.cos(a) * d, z = oasis.z + Math.sin(a) * d; fixed.add(n, y == null ? onSlope(x, z, Math.atan2(-Math.cos(a), -Math.sin(a)) + (ru() - 0.5) * 0.7 + (ru() < 0.5 ? Math.PI : 0), s, 0.5, -0.05) : M4(x, y, z, ru() * 6.283, s), ck(oasis.x, oasis.z)); };
++    for (let a = ru() * 0.4, ende = a + 6.283, strand = 0; a < ende; ) { const d = linie(a), k = ru();
++      if (strand > 0) { strand--; if (ru() < 0.5) steht('DG_Uferstein3', a, d + 0.3 + ru() * 0.7, 0.6 + ru() * 0.4); a += 1.7 / d; continue; }   // Strand: nur vereinzelt Kies
++      const n = k < 0.36 ? 'DG_Uferstein1' : k < 0.66 ? 'DG_Uferstein2' : 'DG_Uferstein3', s = 0.7 + ru() * 0.5; steht(n, a, d + 0.05 + ru() * 0.35, s); a += (n === 'DG_Uferstein3' ? 1.3 : 2.0) * s / d; if (ru() < 0.16) strand = 2 + Math.floor(ru() * 2); }
++    for (let i = 0; i < 9; i++) { const a = i * 0.698 + ru() * 0.4; for (let j = 0, m = 2 + Math.floor(ru() * 2); j < m; j++) { const b = a + j * 0.11 + ru() * 0.04, d = linie(b); let e = d - 0.25; while (e > d - 2.2 && oasenY - HM(oasis.x + Math.cos(b) * e, oasis.z + Math.sin(b) * e) < 0.16) e -= 0.12; steht('DG_Schilfguertel', b, e - ru() * 0.3, 0.8 + ru() * 0.4, oasenY); } }
++  }
+   merge.build(group);
+   for (const b of [ceilB, fixed, deko, rooms, hall]) b.build(group);
+ 

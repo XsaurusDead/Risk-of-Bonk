@@ -71,14 +71,26 @@ def innenwand(b, h, tor=0.0, torh=0.0, seed=1, figuren_=True, abs_=(LAPIS, KARNE
 
 
 def sternendecke(hi, H, hoehe, seed, n=40, reihen=10):
-    """Innendecke über der Halle: nachtblaue Kassetten mit goldenen Sternen (Vorderseite nach unten innen); steht wie eine Pyramidenseite über z = +hi."""
-    h = hi; w = lambda y: h * (1 - y / H); nn = -norm(A(0, h / H, 1.0)[None])[0]; P3 = lambda x, y, d=0.0: A(x, y + hoehe, h - y * h / H) + nn * d; r = rng(seed); m = M(); k = je(voll=reihen, pc=reihen // 2, q=3, pcf=2, qf=1)
-    for i in range(k): a, b = i * H / k, (i + 1) * H / k; m = m + feld4(P3(w(a), a), P3(-w(a), a), P3(-w(b), b), P3(w(b), b), 'email', ['#1c3486', '#23409c'][i % 2], (b - a) * 1.5, 1, .25, streu=.02)
-    if nah(): m = m + sum((rohr([P3(-w(a), a, .05), P3(w(a), a, .05)], .09, seg(8, 5, 3), 'metall', GOLD, 1., zu=False) for a in np.arange(1, 5) * H / 5), M()) + rohr([P3(h, 0, .05), P3(0, H, .05)], .16, seg(8, 5, 4), 'metall', GOLD, 1., zu=False)
-    st = M()
-    for i in range(je(voll=n, pc=n, q=n // 2, pcf=n // 3, qf=0)):
-        y = H * (.05 + .80 * r.random() ** 1.3); x = r.uniform(-.92, .92) * w(y); g_ = r.uniform(.16, .40) * hi / 26 * 1.2; p = np.array(stern2d(5, g_, g_ * .42)); d = platte(p, .05, .015 if S.art == 'voll' else 0, 'weiss', '#ffe2a0', unten=False) if S.art == 'voll' else lochplatte(p, [], .05, 'weiss', '#ffe2a0'); al = np.degrees(np.arctan2(nn[1], nn[2])); st = st + d.stoff('licht').r(-al, 0, 0).t(*P3(x, y, .02))
-    return m + st
+    """Innendecke über der Halle, gemalt wie in einem Königsgrab: nachtblaue Kassetten, zur Spitze dunkler, regelmäßige Reihen goldener Sterne, ein Sternbild je Seite
+    (Goldlinien, große Sterne), Goldrippen mit Lapisborte. Vorderseite nach unten innen; steht wie eine Pyramidenseite über z = +hi."""
+    h = hi; w = lambda y: h * (1 - y / H); nn = -norm(A(0, h / H, 1.0)[None])[0]; P3 = lambda x, y, d=0.0: A(x, y + hoehe, h - y * h / H) + nn * d; r = rng(seed); m = M(); k = je(voll=reihen, pc=reihen, q=5, pcf=3, qf=2); gr = hi / 26
+    al = np.degrees(np.arctan2(nn[1], nn[2])); auf = lambda d, x, y, t=.02: d.r(-al, 0, 0).t(*P3(x, y, t))
+    for i in range(k):
+        a, b = i * H / k, (i + 1) * H / k; f = feld4(P3(w(a), a), P3(-w(a), a), P3(-w(b), b), P3(w(b), b), 'email', '#ffffff', (b - a) * 1.5, je(voll=24, pc=8, q=4), .25, streu=0); t = np.clip((f.P[:, 1] - hoehe) / H, 0, 1); f.C = rampe(['#4a7ce0', '#2f57c4', '#22409e', '#182c78'], np.clip(t + (.07 if i % 2 else 0), 0, 1)) * (.93 + .14 * r.random(len(t)))[:, None]; m = m + f.stoff('himmel')
+    if nah():
+        gb = M()   # Goldrippen im selben leuchtenden Stoff wie die Malerei: sonst stünden sie als schwarze Striche vor dem Blau
+        for q in range(1, 5): y = q * H / 5; gb = gb + rohr([P3(-w(y), y, .05), P3(w(y), y, .05)], .10 * max(.6, gr), seg(8, 5, 4), 'metall', GOLD, 1., zu=False)
+        for x in (-2 / 3, -1 / 3, 0, 1 / 3, 2 / 3)[::je(voll=1, pc=1, q=2)]: gb = gb + rohr([P3(x * w(.02 * H), .02 * H, .04), P3(x * w(.8 * H), .8 * H, .04)], .065 * max(.6, gr), seg(8, 4, 3), 'metall', GOLD2, 1., zu=False)
+        gb = gb + rohr([P3(h, 0, .05), P3(0, H, .05)], .17 * max(.6, gr), seg(10, 6, 4), 'metall', GOLD, 1., zu=False); m = m + gb.stoff('himmel')
+    st = M(); z = lambda x, y, g_, c='#ffd98a', t=.03: auf(platte(np.array(stern2d(5, g_, g_ * .42)), .05, .015, 'weiss', c, unten=False) if S.art == 'voll' else lochplatte(np.array(stern2d(5, g_, g_ * .42)), [], .05, 'weiss', c), x, y, t)
+    ab = 2.05 * gr * je(voll=1, pc=1, q=1.45, pcf=2.2, qf=3.2); nr = int(.86 * H / ab)   # Sternreihen, versetzt
+    for j in range(nr):
+        y = (j + .55) * ab; b = w(y) - .5 * gr; nx = int(2 * b / ab)
+        for i in range(nx): x = (i + .5 - nx / 2 + (.25 if j % 2 else -.25)) * ab; st = st + z(x + r.normal(0, .05) * gr, y, gr * r.uniform(.20, .27) * je(voll=1, pc=1, q=1.15, pcf=1.6, qf=2.2), ['#ffd98a', '#ffe9b8', '#ffc968'][int(r.integers(3))]) if abs(x) < b - .3 * gr else M()
+    if nah():   # Sternbild: Goldlinien zwischen großen Sternen
+        B = [[(-.42, .16), (-.30, .30), (-.12, .27), (0, .40), (.14, .30), (.30, .34), (.40, .18)], [(-.36, .34), (-.20, .20), (0, .26), (.18, .14), (.36, .24), (.24, .42)], [(-.30, .14), (-.24, .32), (-.06, .44), (.10, .34), (.06, .18), (.28, .12)], [(-.38, .22), (-.22, .38), (-.04, .30), (.12, .42), (.26, .28), (.42, .30)]][seed % 4]; L = [(x * h, y * H) for x, y in B]
+        m = m + sum((rohr([P3(*p, .07), P3(*q, .07)], .035 * max(.6, gr), seg(6, 4, 3), 'metall', '#ffe08a', 1., zu=False) for p, q in zip(L, L[1:])), M()).stoff('himmel'); st = st + sum((z(x, y, gr * .62, '#fff0c0', .08) for x, y in L), M())
+    return m + st.stoff('stern')
 
 
 def rosette(r, c):

@@ -84,13 +84,6 @@
     1
    ]
   },
-  "Oasenufer": {
-   "dir": [
-    0.4,
-    0.9,
-    1
-   ]
-  },
   "Lotus": {
    "dir": [
     0.4,
@@ -185,11 +178,67 @@
  "raeume": {
   "start": "Ankunft",
   "pyramide": "Große Pyramide",
-  "oase": "Oase",
   "halle": "Thronhalle",
-  "gruft": "Gruft"
+  "oase": "Oase",
+  "gruft": "Gruft",
+  "lager": "Karawanenlager"
  },
- "sicht": [],
+ "sicht": [
+  [
+   "Ankunft",
+   591516,
+   59,
+   690362,
+   88,
+   209563,
+   82
+  ],
+  [
+   "Große Pyramide",
+   192471,
+   44,
+   446910,
+   71,
+   113102,
+   66
+  ],
+  [
+   "Thronhalle",
+   126850,
+   31,
+   374149,
+   48,
+   118275,
+   44
+  ],
+  [
+   "Oase",
+   435921,
+   58,
+   686814,
+   84,
+   175143,
+   77
+  ],
+  [
+   "Gruft",
+   136030,
+   22,
+   415582,
+   42,
+   104386,
+   39
+  ],
+  [
+   "Karawanenlager",
+   160291,
+   23,
+   352829,
+   39,
+   92794,
+   36
+  ]
+ ],
  "start": "ScarabKing",
  "boden": "#c99b5c",
  "clips": {

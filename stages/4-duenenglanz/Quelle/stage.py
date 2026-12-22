@@ -13,6 +13,8 @@ STREIFEN = muster.belegen([('stein', 256, 1.6, 0.20), ('schicht', 256, 3.2, 0.40
 grund.einrichten(PFX, STREIFEN, extra={
     'sonne': dict(name=PFX + '_Sonne', emissive=(0.55, 0.14, 0.01), rough=0.35),          # Bernstein, Sonnenkristalle, Lichtscheiben
     'licht': dict(name=PFX + '_Licht', emissive=(0.95, 0.80, 0.46), rough=1.0),           # Lichtschacht, Sterne
+    'himmel': dict(name=PFX + '_Himmel', emissive=(0.02, 0.04, 0.12), rough=0.85),       # gemalte Sternendecke: leuchtet im Spiel leicht in ihren Eckfarben
+    'stern': dict(name=PFX + '_Stern', emissive=(0.95, 0.74, 0.36), rough=1.0),            # Goldsterne der Decke, funkeln im Spiel einzeln
     'strahl': dict(name=PFX + '_Strahl', emissive=(0.80, 0.56, 0.24), rough=1.0, double=True),   # durchscheinendes Licht im Lichtschacht
     'wasser': dict(name=PFX + '_Wasser', emissive=(0.02, 0.12, 0.13), rough=0.12)})
 grund.ALIAS.update(moos='sand'); import asset; asset.STOFFE['flamme']['emissive'] = (0.80, 0.22, 0.015)   # satt orange: mit mehr Grün und Blau macht die Tonkurve des Spiels daraus Creme

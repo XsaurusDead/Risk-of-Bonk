@@ -582,7 +582,7 @@
    ],
    "max": [
     1.425,
-    1.262,
+    1.261,
     0.553
    ],
    "einfaerbbar": false
@@ -1064,9 +1064,9 @@
    },
    "imSpiel": 2,
    "dreiecke": {
-    "einzeln": 9060,
-    "pc": 560,
-    "quest": 228
+    "einzeln": 14136,
+    "pc": 692,
+    "quest": 282
    },
    "datei": "Modelle/DG_Lotus.glb",
    "kb": 458,
@@ -1097,9 +1097,9 @@
    },
    "imSpiel": 1,
    "dreiecke": {
-    "einzeln": 64994,
-    "pc": 3656,
-    "quest": 684
+    "einzeln": 73682,
+    "pc": 4008,
+    "quest": 812
    },
    "datei": "Modelle/DG_Oase.glb",
    "kb": 2153,
@@ -1116,11 +1116,98 @@
    "einfaerbbar": false
   },
   {
-   "name": "DG_Oasenufer",
-   "titel": "Seeufer der Oase",
+   "name": "DG_Uferstein1",
+   "titel": "Ufersteine, Gruppe",
    "gruppe": "Oase und Pflanzen",
    "ersetzt": "SZ_Oasensee",
-   "beschreibung": "Uferring mit Steinen, Schilf und Papyrus; Wasser, Seerosen und Lotus kommen aus wasser.js",
+   "beschreibung": "Rundgewaschener Sandstein mit feuchtem Fuß und Kalkrand, dazwischen Kies; steht einzeln an der Wasserlinie",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 19314,
+    "pc": 2004,
+    "quest": 512
+   },
+   "datei": "Modelle/DG_Uferstein1.glb",
+   "kb": 572,
+   "min": [
+    -1.474,
+    -0.187,
+    -0.872
+   ],
+   "max": [
+    1.465,
+    0.859,
+    0.894
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Uferstein2",
+   "titel": "Uferplatten, gestuft",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SZ_Oasensee",
+   "beschreibung": "Flache Sandsteinplatten, übereinander geschoben, mit feuchtem Fuß und Kies",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 17616,
+    "pc": 1925,
+    "quest": 512
+   },
+   "datei": "Modelle/DG_Uferstein2.glb",
+   "kb": 526,
+   "min": [
+    -1.502,
+    -0.258,
+    -0.953
+   ],
+   "max": [
+    1.554,
+    0.52,
+    0.983
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Uferstein3",
+   "titel": "Ufersteine, klein",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SZ_Oasensee",
+   "beschreibung": "Kleine Steine und Kies, füllen die Lücken an der Wasserlinie",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 20150,
+    "pc": 2173,
+    "quest": 592
+   },
+   "datei": "Modelle/DG_Uferstein3.glb",
+   "kb": 612,
+   "min": [
+    -1.598,
+    -0.085,
+    -0.963
+   ],
+   "max": [
+    1.573,
+    0.434,
+    0.899
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "DG_Schilfguertel",
+   "titel": "Schilf mit Rohrkolben",
+   "gruppe": "Oase und Pflanzen",
+   "ersetzt": "SZ_Oasensee",
+   "beschreibung": "Vier dichte Büschel mit braunen Kolben und Papyrusdolden, wiegen sich im Wind; stehen im flachen Wasser",
    "bewegung": "Wiegt sich im Wind",
    "clips": [
     "Idle"
@@ -1130,21 +1217,21 @@
    },
    "imSpiel": 0,
    "dreiecke": {
-    "einzeln": 151526,
-    "pc": 9164,
-    "quest": 1908
+    "einzeln": 9156,
+    "pc": 2292,
+    "quest": 642
    },
-   "datei": "Modelle/DG_Oasenufer.glb",
-   "kb": 5421,
+   "datei": "Modelle/DG_Schilfguertel.glb",
+   "kb": 329,
    "min": [
-    -10.249,
-    -0.55,
-    -10.36
+    -1.105,
+    -0.352,
+    -0.952
    ],
    "max": [
-    10.273,
-    1.883,
-    10.372
+    1.081,
+    1.894,
+    0.774
    ],
    "einfaerbbar": false
   },
@@ -1258,12 +1345,12 @@
    },
    "imSpiel": 8,
    "dreiecke": {
-    "einzeln": 42120,
-    "pc": 2258,
+    "einzeln": 42264,
+    "pc": 2274,
     "quest": 424
    },
    "datei": "Modelle/DG_Duene.glb",
-   "kb": 1048,
+   "kb": 1053,
    "min": [
     -5.3,
     -0.07,
@@ -1395,16 +1482,16 @@
     "quest": 970
    },
    "datei": "Modelle/DG_Sandwirbel.glb",
-   "kb": 2099,
+   "kb": 2102,
    "min": [
     -1.266,
     -0.03,
     -1.238
    ],
    "max": [
-    1.221,
+    1.22,
     3.698,
-    1.091
+    1.09
    ],
    "einfaerbbar": false
   },
@@ -2018,7 +2105,7 @@
     "quest": 1515
    },
    "datei": "Modelle/DG_Riesengerippe.glb",
-   "kb": 4954,
+   "kb": 4542,
    "min": [
     -10.66,
     -0.183,
@@ -2343,8 +2430,8 @@
    },
    "imSpiel": 2,
    "dreiecke": {
-    "einzeln": 90785,
-    "pc": 6084,
+    "einzeln": 91445,
+    "pc": 6100,
     "quest": 1527
    },
    "datei": "Modelle/DG_Kamel.glb",
@@ -3329,12 +3416,12 @@
    },
    "imSpiel": 1,
    "dreiecke": {
-    "einzeln": 632428,
-    "pc": 96703,
-    "quest": 15726
+    "einzeln": 691032,
+    "pc": 103287,
+    "quest": 18734
    },
    "datei": "Modelle/DG_Pyramide.glb",
-   "kb": 23259,
+   "kb": 25417,
    "min": [
     -32.4,
     -16.919,
@@ -3362,12 +3449,12 @@
    },
    "imSpiel": 6,
    "dreiecke": {
-    "einzeln": 190600,
-    "pc": 24147,
-    "quest": 4121
+    "einzeln": 251668,
+    "pc": 30955,
+    "quest": 7321
    },
    "datei": "Modelle/DG_PyramideKlein.glb",
-   "kb": 6846,
+   "kb": 9044,
    "min": [
     -13.2,
     -0.15,

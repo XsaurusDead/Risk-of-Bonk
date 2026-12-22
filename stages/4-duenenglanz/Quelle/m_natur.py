@@ -366,17 +366,32 @@ def oase(a):
     gras(a, [(2.95, 0.10, 0.9), (-2.7, 0.10, 1.2), (-2.9, 0.1, -0.85), (1.6, 0.1, -2.2), (2.3, 0.1, 1.75), (-0.9, 0.1, -2.4)][:je(voll=6, pc=6, q=4, pcf=3, qf=2)], 0.62, 550, 22, br=0.026); an_mass(a, (-3.512, -0.133, -2.845), (3.476, 0.9, 2.865)); a.teil(wa, (0, 0.125, 0), None, name='DG_Oase_Wasser')
 
 
-@modell('Oasenufer', 'Seeufer der Oase', G, 'SZ_Oasensee', stufen=2, ao=0.5, note='Uferring mit Steinen, Schilf und Papyrus; Wasser, Seerosen und Lotus kommen aus wasser.js')
-def oasenufer(a):
-    uferkranz(a, 9.45, 9.45, 64, 600, 0.26, 0.62, 0.95, 0.20, 0.55, 0.0, 1.0); g = rng(601)
-    for k in range(je(voll=7, pc=7, q=5, pcf=3, qf=0)):   # Schilfgürtel
-        w = k * TAU / 7 + 0.35 + g.uniform(-0.2, 0.2)
-        for j in range(je(voll=4, pc=2, q=2, pcf=1)): u = w + (j - 1.2) * 0.085; r = 8.95 + g.uniform(-0.25, 0.25); p = (np.cos(u) * r, -0.08, np.sin(u) * r); papyrus_(a, p, 610 + k * 5 + j, 9, 0.9, 1.75, 0.34, 0.75, 0.19, 34) if j % 2 == 0 else schilf(a, p, 640 + k * 5 + j)
-    gras(a, [(np.cos(w) * 10.0, 0.05, np.sin(w) * 10.0) for w in np.linspace(0, TAU, je(voll=19, pc=11, q=8, pcf=5, qf=4))[:-1] + 0.2], 0.55, 760, je(voll=18, pc=12, q=18), br=0.030)
+UFERC = ['#fff2e2', '#f4dcc4', '#ffe0c0', '#e8c8b0']
+def nasser_fuss(m, y0=0.02, y1=0.16):
+    """Steine am Wasser: unten dunkel und feucht, darüber ein heller Kalkrand."""
+    y = m.P[:, 1] + 0.03 * np.sin(m.P[:, 0] * 9) * np.sin(m.P[:, 2] * 7); n = np.clip((y1 - y) / (y1 - y0), 0, 1)[:, None]; k = np.exp(-((y - y1 - 0.03) / 0.025) ** 2)[:, None] * 0.18; m.C = np.clip(m.C * (1 - 0.52 * n) + k, 0, 1); return m
+def ufersteine(a, L, seed, kies=26):
+    """Steingruppe am Ufer: L = (x, z, Größe, flach); dazu Kies und kleine Brocken."""
+    g = rng(seed)
+    for i, (x, z, q, fl) in enumerate(L[:je(voll=9, pc=9, q=6, pcf=4, qf=3)]): a += nasser_fuss(wackerstein(q * je(voll=1, pc=1, q=1.05, pcf=1.15, qf=1.25), seed + i, UFERC[i % 4], fl, ecken=je(voll=8, pc=8, q=7, pcf=5, qf=5), dbahn=je(voll=1, pc=1.2, q=2.0, pcf=4, qf=4)).r(g.uniform(-8, 8), g.uniform(0, 360), g.uniform(-8, 8)).t(x, 0.02, z))
+    z = je(voll=kies * 3, pc=kies * 2, q=kies // 2, pcf=0, qf=0)
+    if z: w = g.uniform(0, TAU, z); r = 1.25 * np.sqrt(g.uniform(0.05, 1, z)); a += viele(brocken_(1.0, 3, '#ffffff', 0.6, ab=4) if S.art == 'voll' else kristall(1.0, 1.3, 5, 'atlas', '#ffffff'), np.stack([np.cos(w) * r * 1.25, 0 * w + 0.015, np.sin(w) * r * 0.75], 1), achsen(g.normal(0, 0.4, (z, 3)) + [0, 1, 0], g.uniform(0, 6, z)), g.uniform(0.025, 0.085, z), rampe(['#b87850', '#f0d0a0', '#fff0d8'], g.uniform(0, 1, z)))
+
+
+@modell('Uferstein1', 'Ufersteine, Gruppe', G, 'SZ_Oasensee', stufen=2, ao=0.35, note='Rundgewaschener Sandstein mit feuchtem Fuß und Kalkrand, dazwischen Kies; steht einzeln an der Wasserlinie')
+def uferstein1(a): ufersteine(a, [(0, 0, 0.62, 0.62), (0.78, 0.16, 0.42, 0.55), (-0.70, 0.12, 0.46, 0.7), (0.32, 0.50, 0.26, 0.6), (-0.30, -0.46, 0.30, 0.5), (1.22, -0.12, 0.24, 0.6), (-1.18, -0.10, 0.22, 0.55), (0.62, -0.40, 0.18, 0.6)], 600)
+@modell('Uferstein2', 'Uferplatten, gestuft', G, 'SZ_Oasensee', stufen=2, ao=0.35, note='Flache Sandsteinplatten, übereinander geschoben, mit feuchtem Fuß und Kies')
+def uferstein2(a): ufersteine(a, [(0, 0.1, 0.80, 0.26), (0.24, 0.24, 0.52, 0.42), (-0.86, 0.02, 0.50, 0.34), (0.94, -0.02, 0.44, 0.3), (0.10, -0.62, 0.34, 0.34), (-0.50, 0.50, 0.24, 0.5), (1.30, 0.32, 0.20, 0.5)], 640)
+@modell('Uferstein3', 'Ufersteine, klein', G, 'SZ_Oasensee', stufen=2, ao=0.35, note='Kleine Steine und Kies, füllen die Lücken an der Wasserlinie')
+def uferstein3(a): ufersteine(a, [(0, 0, 0.32, 0.6), (0.44, 0.14, 0.24, 0.5), (-0.42, -0.06, 0.27, 0.66), (0.14, -0.34, 0.17, 0.6), (-0.16, 0.36, 0.20, 0.5), (0.82, -0.08, 0.15, 0.6), (-0.86, 0.12, 0.16, 0.5)], 680, 34)
+@modell('Schilfguertel', 'Schilf mit Rohrkolben', G, 'SZ_Oasensee', stufen=2, ao=0.5, note='Vier dichte Büschel mit braunen Kolben und Papyrusdolden, wiegen sich im Wind; stehen im flachen Wasser')
+def schilfguertel(a):
+    for j, (x, z, h) in enumerate(((0, 0, 1.75), (0.52, 0.16, 1.35), (-0.50, -0.10, 1.5), (0.14, -0.40, 1.15))[:je(voll=4, pc=4, q=4, pcf=3, qf=2)]): schilf(a, (x, -0.35, z), 640 + j * 5, 20, h + 0.35)
+    papyrus_(a, (-0.18, -0.35, 0.34), 611, 7, 1.0, 1.95, 0.22, 0.75, 0.19, 34) if nah() else None
 def schilf(a, p, seed, n=16, h=1.5):
     """Rohrkolben: lange Blätter und braune Kolben."""
-    g = rng(seed); z = je(voll=n, pc=7, q=4, pcf=3, qf=2); w = np.arange(z) * 2.4 + seed; m = halme(np.stack([np.cos(w) * 0.10, 0 * w, np.sin(w) * 0.10], 1) + A(*p), np.stack([np.cos(w), 0 * w, np.sin(w)], 1), h * g.uniform(0.6, 1.0, z), 0.040 * je(voll=1, pc=1.4, q=2.0, pcf=2.6, qf=3.5), SCHILF, 0.32, seed=seed, stoff='blatt')
-    for i in range(je(voll=4, pc=2, q=1, pcf=0)): v = i * 2.1 + seed; e = A(*p) + A(np.cos(v) * 0.16, h * g.uniform(0.85, 1.05), np.sin(v) * 0.16); m = m + stiel([A(*p), (A(*p) + e) / 2, e], 0.010, 0.007, ('#5a7a30', '#a8a850'), 5, 2) + dreh(spline([(0, -0.11), (0.026, -0.10), (0.028, 0.08), (0, 0.10)], je(voll=3, pc=1, q=1)), je(voll=9, pc=5, q=4) / S.q, 'samt', '#8a4c24', hart=90).t(*(e - A(0, 0.06, 0))).stoff('gras')
+    g = rng(seed); z = je(voll=int(n * 1.6), pc=16, q=9, pcf=7, qf=5); w = np.arange(z) * 2.4 + seed; m = halme(np.stack([np.cos(w) * 0.10, 0 * w, np.sin(w) * 0.10], 1) + A(*p), np.stack([np.cos(w), 0 * w, np.sin(w)], 1), h * g.uniform(0.6, 1.0, z), 0.040 * je(voll=1, pc=1.4, q=2.0, pcf=2.6, qf=3.5), SCHILF, 0.32, seed=seed, stoff='blatt')
+    for i in range(je(voll=5, pc=4, q=2, pcf=1, qf=1)): v = i * 2.1 + seed; e = A(*p) + A(np.cos(v) * 0.16, h * g.uniform(0.85, 1.05), np.sin(v) * 0.16); m = m + stiel([A(*p), (A(*p) + e) / 2, e], 0.010, 0.007, ('#5a7a30', '#a8a850'), 5, 2) + dreh(spline([(0, -0.11), (0.026, -0.10), (0.028, 0.08), (0, 0.10)], je(voll=3, pc=1, q=1)), je(voll=9, pc=5, q=4) / S.q, 'samt', '#8a4c24', hart=90).t(*(e - A(0, 0.06, 0))).stoff('gras')
     a.wiege(m, tuple(p), 2.0, 3, (np.cos(seed), 0, np.sin(seed)), ph=seed * 0.17 % 1)
 
 

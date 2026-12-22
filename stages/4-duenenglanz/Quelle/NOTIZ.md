@@ -9,7 +9,7 @@ Alle Stellen beziehen sich auf den Stand vor diesem Umbau, `v2/js/world4.js` und
 | Brunnen `SG_Brunnen` | Baustein aus `L.items` (layout4.js Zeile 364), ein Stück | Kreis, Radius 0,75 m (Stoff `SG_Wasser`) | 0,479 m über dem Fuß |
 
 Weitere Wasserflächen gibt es in Ebene 4 nicht. Treibsand, Sandfälle und Sandwirbel sind kein Wasser und bleiben bei diesem Paket.
-Dieses Paket baut keine Wasserfläche: der See behält im Spiel seine bisherige Fläche, neu ist nur der Baustein `Oasenufer` darum herum.
+Dieses Paket baut keine Wasserfläche: der See behält im Spiel seine bisherige Fläche, neu sind die Ufersteine und das Schilf darum herum.
 `Oase` und `Brunnen` tragen an der alten Stelle eine schlichte, ebene Scheibe im Stoff `DG_Wasser` (Platzhalter, am Stoffnamen zu erkennen).
 
 ## Entscheidungen
@@ -20,7 +20,7 @@ Dieses Paket baut keine Wasserfläche: der See behält im Spiel seine bisherige 
 
 - `v2/js/duenenglanz.js` meldet das Paket über `hd.js` für Ebene 4 an: `DG_<Name>` tritt an die Stelle von `SG_<Name>` oder `SZ_<Name>`, Beute an die Stelle von `Zauberrolle`, `Muenze`, `Trank`. Layout, Kollision und Spielregeln sind unverändert.
 - Das Sonnentor fährt im Spiel über denselben Weg wie der Clip „Open“ (`torweg`): erst ein Ruck, dann 5,6 m nach unten. So liegt es im selben Kit und braucht keinen eigenen Mischer.
-- Den Oasensee (Wasser, Kois, Seerosen, Lotus) baut die Hauptsitzung mit `wasser.js`; aus diesem Paket kommt nur `DG_Oasenufer` mit Steinen, Schilf und Papyrus. Es steht auf `oasis.y + 0,16`. Solange im Spiel noch das alte `SZ_Oasensee` liegt, bleibt davon nur die Wasserfläche stehen, und das Ufer rückt auf `oasis.y + 0,08`.
+- Den Oasensee (Wasser, Kois, Seerosen, Lotus) baut die Hauptsitzung mit `wasser.js`; aus diesem Paket kommen `DG_Uferstein1` bis `3` und `DG_Schilfguertel`. Der frühere geschlossene Uferring stand stellenweise im Wasser, weil das Gelände nicht rund ist; jetzt sucht `world4.js` je Winkel die Wasserlinie.
 - Sandboden und Höhlendecke bleiben die gemalten und gerechneten Netze der Karte; dazu kommt Feinstruktur (`DG_Boden`, `DG_Fels`, je mit Relief) über einen Zusatz im Shader. Die Decke ist jetzt glatt schattiert und hat Buckel (`deckenbuckel`), auf dem PC feiner unterteilt.
 - Warnkreis und Pfeil aus einfachen Körpern standen nur als Ersatz im Code, falls ein Effekt fehlt; auch dafür gibt es jetzt Modelle (`DG_Warnkreis`, `DG_Pfeil`).
 - Umschaltgrenzen je Batch stehen in `GRENZEN`; Innenräume schalten früher um als Bauten im Freien.
