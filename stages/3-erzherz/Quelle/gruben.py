@@ -6,7 +6,7 @@ from gestein import *
 from dach import *
 import bau
 
-HOLZ, HOLZ2, DUNKEL, BLASS = '#ffdcbc', '#fff0dc', '#c8a084', '#fff8ec'          # Tönung auf Streifen eiche
+HOLZ, HOLZ2, DUNKEL, BLASS = '#eee0d0', '#fff2e4', '#b4a090', '#fff8ec'          # Tönung auf Streifen eiche
 ALTH, ALTH2, MORSCH = '#c8a890', '#a08878', '#8a7a68'                             # Tönung auf Streifen altholz
 EIS, EIS2, EIS3, STAHL = '#6c7894', '#454e68', '#9aa6be', '#c6cedc'               # Streifen eisen: Beschlag, dunkel, hell, blank
 MESSING, ROT, PETROL, PETROL2 = '#e0a040', '#c8402c', '#2aa49a', '#1c7674'
@@ -17,6 +17,16 @@ AQ, AQ2, AQT = '#66e6e0', '#d6fffa', '#1d8a92'; LI, LI2, LIT = '#a85cf0', '#f0d0
 import gestein as _G
 _teilen0 = _G._teilen; TEIL = [1.0]
 _G._teilen = lambda P, N, X, F, lang: _teilen0(P, N, X, F, lang * TEIL[0])      # Feinheit der Felsunterteilung steuerbar
+
+
+_uv0 = bau.uv
+def _uv(stoff, u, v, u0=None, skal=1.0, band=False):
+    """Spielfassungen: Ein Brett aus nur vier Ecken darf die Spiegelachse des Holzstreifens nicht überqueren, sonst verschmiert die Maserung quer."""
+    if stoff in ('eiche', 'altholz') and not band and S.art != 'voll' and np.size(v) and len(np.unique(np.round(v, 4))) <= 5:
+        hv = STREIFEN[stoff][3] / skal; v = np.asarray(v, float); lo, w = v.min(), np.ptp(v); v = lo % max(hv - w, 1e-6) + (v - lo) if w < hv else (v - lo) * (hv / w)
+    return _uv0(stoff, u, v, u0, skal, band)
+import dach as _D
+bau.uv = _D.uv = _uv
 
 
 def fels(halb, seed=1, ecken=13, c=FELS, c2=FELS2, fase=0.075, fein=1.5, klein=False, **k):
@@ -58,12 +68,17 @@ def bolzen(L, r=0.016, c=EIS3, form='rund'):
 
 def kante(p, q, b=0.18, d=0.18, c=HOLZ, n=(0, 0, 1), f=0.016, stoff='eiche', krumm=0.0, **k):
     """Behauener Balken mit der Achse von p nach q (Breite b quer zu n, Tiefe d entlang n)."""
-    return balken(p, q, b, d, c, n, f, stoff, krumm, fein=True, **k).t(*(-norm(np.asarray(n, float)) * d / 2))
+    m = balken(p, q, b, d, c, n, f, stoff, krumm, fein=True, **k).t(*(-norm(np.asarray(n, float)) * d / 2))
+    if stoff in ('eiche', 'altholz') and S.art in ('voll', 'pc', 'q'):   # abgewetzte Kanten, Kohlestaub an den Stößen
+        p, q, v = (np.asarray(w, float) for w in (p, q, n)); L = np.linalg.norm(q - p); x = (q - p) / L; v = v if abs(norm(v) @ x) < 0.98 else np.array([0, 0, 1.0]) if abs(x[2]) < 0.9 else np.array([1.0, 0, 0]); v = norm(v - x * (v @ x)); y = np.cross(v, x)
+        ab = np.minimum(np.abs(m.N @ y), np.abs(m.N @ v)) * 1.414; t = (m.P - p) @ x; rand = np.exp(-np.clip(np.minimum(t, L - t), 0, None) / 0.10); m.C = np.clip(m.C * ((1 + 0.42 * ab) * (1 - 0.30 * rand))[:, None], 0, 1.25)
+    return m
 
 
 def stempel(p, q, r0=0.10, r1=None, c=HOLZ, seed=1, krumm=0.012, stoff='eiche', risse=2, rinde=0.35, splitter=(0, 0), n=None, seg=None, rc='#4a3022'):
     """Rundholz: unrunder Querschnitt, leicht krumm, Trockenrisse, Rindenreste, Hirnholz mit Jahresringen. splitter = (Anfang, Ende) gebrochen und ausgefranst."""
-    g = np.random.default_rng(seed); p, q = np.asarray(p, float), np.asarray(q, float); L = np.linalg.norm(q - p); r1 = r0 * 0.92 if r1 is None else r1; nw = n or je(voll=26, pc=10, q=7, pcf=5, qf=4); ns = seg or je(voll=max(8, int(L / 0.055)), pc=max(2, int(L / 0.45)), q=max(1, int(L / 1.1)), pcf=1, qf=1); fein = S.art == 'voll'
+    g = np.random.default_rng(seed); p, q = np.asarray(p, float), np.asarray(q, float); L = np.linalg.norm(q - p); r1 = r0 * 0.92 if r1 is None else r1; nw = n or je(voll=26, pc=10, q=7, pcf=5, qf=4); rep = max(1, min(nw // 4, round(TAU * r0 / (2 * STREIFEN[stoff][3])))); nw = 2 * rep * int(np.ceil(nw / (2 * rep))); ns = seg or je(voll=max(8, int(L / 0.055)), pc=max(2, int(L / 0.45)), q=max(1, int(L / 1.1)), pcf=1, qf=1); fein = S.art == 'voll'
+    # Seitenzahl als Vielfaches der gespiegelten Bildstreifen, sonst liegt eine Kante neben der Spiegelachse und die Maserung verschmiert dort
     th = np.linspace(0, TAU, nw + 1); t = np.linspace(0, 1, ns + 1); T, A = np.meshgrid(t, th, indexing='ij'); R = r0 + (r1 - r0) * T; form = sum(g.uniform(-0.035, 0.035) * np.cos(k * A + g.uniform(0, TAU)) for k in (2, 3, 4)); C = np.ones(T.shape); X = T * L
     if fein:
         o = g.uniform(0, 9, 3); Q = np.stack([np.cos(A).ravel(), np.sin(A).ravel(), (X * 2.2).ravel()], 1) + o; form = form + 0.022 * rauschen(Q, 2.2, seed, 3).reshape(T.shape); ri = np.clip((rauschen(Q * [1, 1, 0.5], 2.4, seed + 5, 2).reshape(T.shape) - 0.62 + 0.55 * rinde) * 5, 0, 1); ri[:, -1] = ri[:, 0]; form = form + ri * 0.045
@@ -74,10 +89,11 @@ def stempel(p, q, r0=0.10, r1=None, c=HOLZ, seed=1, krumm=0.012, stoff='eiche', 
         z = g.uniform(0.0, 1.0, nw + 1) ** 1.5; z[-1] = z[0]
         for e, s in ((0, splitter[0]), (-1, splitter[1])):
             if s: X[e] += (z - 0.5) * s * (1 if e else -1); form[e] = form[e] * 1.0 - 0.10
-    cy = krumm * np.sin(T * np.pi) * np.array(1.0); R = R * (1 + form); P = np.stack([X, cy + np.cos(A) * R, np.sin(A) * R], -1); F = bau._gitter(ns + 1, nw + 1); rep = max(1, min(nw // 4, round(TAU * r0 / (2 * STREIFEN[stoff][3])))); u0 = g.uniform(0, 1)
+    cy = krumm * np.sin(T * np.pi) * np.array(1.0); R = R * (1 + form); P = np.stack([X, cy + np.cos(A) * R, np.sin(A) * R], -1); F = bau._gitter(ns + 1, nw + 1); u0 = g.uniform(0, 1)
     m = M(P.reshape(-1, 3), np.zeros((P.size // 3, 3)), uv(stoff, X, A / TAU * rep * 2 * STREIFEN[stoff][3], u0).reshape(-1, 2), None, None, F); m.N = _glattrohr(P, F)
     if (np.cross(m.P[F[:, 1]] - m.P[F[:, 0]], m.P[F[:, 2]] - m.P[F[:, 0]]) * m.N[F].sum(1)).sum() < 0: m.F = F[:, ::-1].copy()   # Flächen nach außen, sonst ist die Einzeldatei von außen durchsichtig
     col = lin(c) * np.ones((P.size // 3, 3)) * C.reshape(-1, 1) * g.uniform(0.92, 1.08)
+    col = col * (1 - 0.28 * np.exp(-np.minimum(T, 1 - T) * L / 0.10)).reshape(-1, 1)   # Kohlestaub an den Stößen
     if fein: w = ri.reshape(-1, 1); col = col * (1 - w) + lin(rc) * w
     m.C = col; out = m
     for e, s, sg in ((0, splitter[0], -1), (-1, splitter[1], 1)):
@@ -134,11 +150,11 @@ def brocken_(halb, seed, ecken=8, c=KOHLE, c2=None, stoff='kohle', **k):
 
 def haufen(n, breite, tiefe, hoehe, gr=(0.05, 0.13), seed=1, farben=(KOHLE, '#4a485a', '#6c6a80'), kern=True, stoff='kohle', form=None):
     """Schütthaufen aus einzelnen Brocken über einem dunklen Kern; n = Brocken in der Einzeldatei."""
-    g = np.random.default_rng(seed); z = max(5, int(n * je(voll=1, pc=0.40, q=0.17, pcf=0.09, qf=0.06))); gf = (n / z) ** 0.36; out = M(); f = form or (lambda d: np.clip(1 - d, 0, 1) ** 0.85)
+    g = np.random.default_rng(seed); z = max(5, int(n * je(voll=1, pc=0.40, q=0.17, pcf=0.15, qf=0.10))); gf = (n / z) ** 0.36; out = M(); f = form or (lambda d: np.clip(1 - d, 0, 1) ** 0.85)
     if kern: k = je(voll=22, pc=10, q=7, pcf=6, qf=5); th = np.linspace(0, TAU, k + 1); rr = np.linspace(1, 0, je(voll=9, pc=5, q=3, pcf=3, qf=3)); R, A = np.meshgrid(rr, th, indexing='ij'); X, Z = np.cos(A) * R * breite, np.sin(A) * R * tiefe; Y = f(R) * hoehe * 0.86; Y[0] = -0.03; P = np.stack([X, Y, Z], -1); F = bau._gitter(len(rr), k + 1); V = P.reshape(-1, 3); m = M(V, normalen(V, F), uv(stoff, V[:, 0], V[:, 2] + 3), None, None, F).f(farben[1]); fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); m.F = F[:, ::-1] if fn[:, 1].sum() < 0 else F; m.N = normalen(V, m.F); m.C = m.C * 0.7; out = out + m
     for i in range(z):
-        d = np.sqrt((i + 0.5) / z); a = i * 2.39996 + g.uniform(-0.3, 0.3); s = g.uniform(*gr) * gf * (1.0 + 0.25 * (1 - d)); x, zz = np.cos(a) * d * breite * 0.97, np.sin(a) * d * tiefe * 0.97; h = np.array([1, g.uniform(0.6, 0.95), g.uniform(0.7, 1.1)]) * s
-        out = out + brocken_(h, seed * 100 + i, int(g.integers(5, 9)), farben[int(g.integers(len(farben)))], stoff=stoff).r(g.uniform(-40, 40), g.uniform(0, 360), g.uniform(-40, 40)).t(x, f(d) * hoehe * 0.9 + s * 0.12, zz)
+        d = np.sqrt((i + 0.5) / z); a = i * 2.39996 + g.uniform(-0.3, 0.3); s = g.uniform(*gr) * gf * (1.0 + 0.25 * (1 - d)); ein = (gf - 1) * gr[1] * 0.85; x, zz = np.cos(a) * d * (breite * 0.97 - ein), np.sin(a) * d * (tiefe * 0.97 - ein); h = np.array([1, g.uniform(0.6, 0.95), g.uniform(0.7, 1.1)]) * s
+        out = out + brocken_(h, seed * 100 + i, int(g.integers(5, 9)), farben[int(g.integers(len(farben)))], stoff=stoff).r(g.uniform(-40, 40), g.uniform(0, 360), g.uniform(-40, 40)).t(x, f(d) * hoehe * 0.9 + s * 0.12 - ein * 0.6, zz)
     return out
 
 

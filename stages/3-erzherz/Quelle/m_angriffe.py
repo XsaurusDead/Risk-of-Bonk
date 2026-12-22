@@ -7,8 +7,9 @@ HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import effekte as E
 from effekte import Netz, total, gridF, ramp, hexc, ease, out, pop, FX, FIRE, LAVA, kugel
 from sdf import vnormals, worley, rot
+from scipy.spatial import ConvexHull
 ERZ = [(0, '#f0fffc'), (.28, '#8ff6ea'), (.62, '#28c4bc'), (1, '#0a4e5c')]; SEELE = [(0, '#f0fff4'), (.30, '#90ffc8'), (.66, '#1eb48c'), (1, '#083f44')]; BLANK = [(0, '#ffffff'), (.35, '#d4e8f8'), (1, '#4c6c90')]; AMET = [(0, '#fdf0ff'), (.28, '#d8a0ff'), (.68, '#8a3ce8'), (1, '#34107a')]; GOLD = [(0, '#fff8d8'), (.35, '#ffd460'), (1, '#b86a14')]
-ROT = [(0, '#ffe0a8'), (.3, '#ff9038'), (.7, '#ee3c14'), (1, '#7a1408')]; FELS = ('#4a4252', '#8f8094'); KOHLE = ('#1c1a24', '#565468'); HOLZ = ('#4a2c1a', '#c08850'); BEIN = ('#8a6c48', '#fbeecb'); STAUB = [(0, '#84788a'), (1, '#322b36')]; RUSS = [(0, '#4c4450'), (1, '#1a171e')]; DAMPF = [(0, '#b8c8d0'), (1, '#48565e')]
+ROT = [(0, '#ffe0a8'), (.3, '#ff9038'), (.7, '#ee3c14'), (1, '#7a1408')]; FELS = ('#453d37', '#a09283'); KOHLE = ('#201e28', '#686680'); HOLZ = ('#4a2c1a', '#c08850'); BEIN = ('#8a6c48', '#fbeecb'); STAUB = [(0, '#6b6055'), (1, '#1d1918')]; RUSS = [(0, '#3c3837'), (1, '#121012')]; DAMPF = [(0, '#b8c8d0'), (1, '#48565e')]
 LICHT = np.array([.30, .85, .42]); Q = ['pc']; ALL = []; TAU = 2 * np.pi; rnd = lambda s: np.random.default_rng(s); V1 = np.ones(3)
 fx = lambda f: (ALL.append(f), f)[1]
 pc = lambda: Q[0] == 'pc'
@@ -28,22 +29,46 @@ def band(*a, n=70, m=6, **k): return E.band(*a, n=f_(n, 14), m=je(m, 3), **k)
 
 
 def stein(r=.3, sub=3, seed=1, c=FELS, ader=None, staerke=.6, form=(1, 1, 1), kant=.24):
-    """Kantiger Brocken: Bruchflächen aus Zellen, Licht eingerechnet; ader = leuchtende Risse."""
-    V, F = kugel(max(1, sub - je(0, 1))); rg = rnd(seed); d = rg.normal(size=(15, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); h = rg.uniform(.66, .96, 15); k = V @ d.T; rad = np.minimum(1.0, np.min(np.where(k > .05, h[None] / np.maximum(k, .05), 9), 1)); P = V * rad[:, None] * np.array(form) * r; f1, f2, g = worley(V * 1.0 + seed * 2.3, .62, seed); P = P * (1 - .05 * f1[:, None]); N = vnormals(P, F); sh = .42 + .62 * np.clip(N @ LICHT * .5 + .5, 0, 1); C = (hexc(c[0]) + (hexc(c[1]) - hexc(c[0])) * np.clip(.35 + .8 * (N @ LICHT) + .25 * np.sin(7 * f1 + seed), 0, 1)[:, None]) * sh[:, None]
+    """Kantiger Brocken: Hülle um gestreute Punkte, jede Bruchfläche fein geteilt, Kanten hell abgestoßen, Licht eingerechnet; ader = leuchtende Risse."""
+    g = rnd(seed); n = 15; k = np.arange(n); y = 1 - 2 * (k + .5) / n; a = k * 2.39996 + seed; d = np.stack([np.cos(a) * np.sqrt(1 - y * y), y, np.sin(a) * np.sqrt(1 - y * y)], 1) + g.normal(0, .20, (n, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); K = d * g.uniform(.76, 1.02, (n, 1)); H = ConvexHull(K); m = 2 ** int(np.clip(sub - je(1, 2), 0, 3))
+    ij = [(p, q) for p in range(m + 1) for q in range(m + 1 - p)]; nr = {e: z for z, e in enumerate(ij)}; B = np.array([[1 - (p + q) / m, p / m, q / m] for p, q in ij]); T = [(nr[p, q], nr[p + 1, q], nr[p, q + 1]) for p, q in ij if p + q < m] + [(nr[p + 1, q], nr[p + 1, q + 1], nr[p, q + 1]) for p, q in ij if p + q < m - 1]; T = np.array(T)
+    V, N, R, F = [], [], [], []; nach = H.neighbors; eq = H.equations[:, :3]
+    for z, t in enumerate(H.simplices):
+        P = K[t]; e = eq[z]; um = np.cross(P[1] - P[0], P[2] - P[0]) @ e < 0; h = [np.linalg.norm(np.cross(P[(x + 1) % 3] - P[x], P[(x + 2) % 3] - P[x])) / max(np.linalg.norm(P[(x + 2) % 3] - P[(x + 1) % 3]), 1e-6) for x in range(3)]
+        rand = np.min([np.where(eq[nach[z][x]] @ e > .93, 9, B[:, x] * h[x]) for x in range(3)], 0); F.append((T[:, ::-1] if um else T) + len(V) * len(B)); V.append(B @ P); N.append(np.tile(e, (len(B), 1))); R.append(rand)
+    V, N, R, F = np.concatenate(V), np.concatenate(N), np.concatenate(R), np.concatenate(F); f1, f2, _ = worley(V + seed * 2.3, .55, seed); h1, h2, _ = worley(V - seed * 1.7, .24, seed + 5); form = np.array(form); P = V * (1 - .07 * f1 - .05 * h1)[:, None] * form * r; N = N / form; N /= np.linalg.norm(N, axis=1, keepdims=True)
+    sh = .20 + .95 * np.clip(N @ LICHT * .5 + .5, 0, 1) ** 1.5; kh = np.clip(1 - R / .085, 0, 1) if m > 1 else 0 * R; w = np.clip(.30 + .24 * (N @ LICHT) + .85 * (f1 - f1.mean()) + .75 * (h1 - h1.mean()) + .55 * kh, 0, 1); fuge = .62 + .38 * np.clip((h2 - h1) / .22, 0, 1) if m > 2 else 1 + 0 * R; C = (hexc(c[0]) + (hexc(c[1]) - hexc(c[0])) * w[:, None]) * (sh * fuge)[:, None]
     if ader is not None: q = np.clip(1 - (f2 - f1) / .13, 0, 1)[:, None] * staerke; C = C * (1 - q) + ramp(1 - q[:, 0], ader) * q
     return Netz(P, F, C)
 
 
 def flach(V, F, C, A=1.0):
     """Harte Kanten: jede Fläche bekommt eigene Ecken und eigenes Licht."""
-    V = np.asarray(V, float); F = np.asarray(F); P = V[F].reshape(-1, 3); n = np.cross(P[1::3] - P[0::3], P[2::3] - P[0::3]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); m = P.reshape(-1, 3, 3).mean(1) - V.mean(0); n = np.where((n * m).sum(1, keepdims=True) < 0, -n, n); sh = np.repeat(.55 + .55 * np.clip(n @ LICHT * .5 + .5, 0, 1), 3)[:, None]; C = np.broadcast_to(np.asarray(C, float), (len(V), 3)); return Netz(P, np.arange(len(P)).reshape(-1, 3), np.clip(C[F].reshape(-1, 3) * sh, 0, 1), A)
+    V = np.asarray(V, float); F = np.asarray(F); P = V[F].reshape(-1, 3); n = np.cross(P[1::3] - P[0::3], P[2::3] - P[0::3]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); m = P.reshape(-1, 3, 3).mean(1) - V.mean(0); n = np.where((n * m).sum(1, keepdims=True) < 0, -n, n); sh = np.repeat(.24 + .92 * np.clip(n @ LICHT * .5 + .5, 0, 1) ** 1.6, 3)[:, None]; C = np.broadcast_to(np.asarray(C, float), (len(V), 3)); return Netz(P, np.arange(len(P)).reshape(-1, 3), np.clip(C[F].reshape(-1, 3) * sh, 0, 1), A)
+
+
+def koernig(N, m, seed=1, zelle=.05, k=.5):
+    """Flächen m-fach teilen und mit Körnung, Fugen und hellen Bruchkanten einfärben (Netz aus flach())."""
+    if m < 2: return N
+    ij = [(p, q) for p in range(m + 1) for q in range(m + 1 - p)]; nr = {e: z for z, e in enumerate(ij)}; B = np.array([[1 - (p + q) / m, p / m, q / m] for p, q in ij]); T = np.array([(nr[p, q], nr[p + 1, q], nr[p, q + 1]) for p, q in ij if p + q < m] + [(nr[p + 1, q], nr[p + 1, q + 1], nr[p, q + 1]) for p, q in ij if p + q < m - 1])
+    P = np.einsum('bk,fkx->fbx', B, N.V[N.F]).reshape(-1, 3); C = np.einsum('bk,fkx->fbx', B, np.broadcast_to(N.C, (len(N.V), 3))[N.F]).reshape(-1, 3); F = (T[None] + (np.arange(len(N.F)) * len(B))[:, None, None]).reshape(-1, 3); f1, f2, _ = worley(P + seed * 1.31, zelle * 1.8, seed); g1, _, _ = worley(P - seed * .7, zelle * .7, seed + 3)
+    # echte Kanten (Knick zur Nachbarfläche) hell abstoßen
+    Q = N.V[N.F]; n = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); gr = max(np.ptp(N.V, axis=0).min(), 1e-6); key = np.round(Q / gr * 500).astype(int); D = {}
+    for f in range(len(Q)):
+        for x in range(3): e = (tuple(key[f, (x + 1) % 3]), tuple(key[f, (x + 2) % 3])); D.setdefault((min(e), max(e)), []).append((f, x))
+    R = np.full((len(Q), len(B)), 9.0)
+    for L in D.values():
+        if len(L) == 2 and abs(n[L[0][0]] @ n[L[1][0]]) < .95:
+            for f, x in L: h = np.linalg.norm(np.cross(Q[f, (x + 1) % 3] - Q[f, x], Q[f, (x + 2) % 3] - Q[f, x])) / max(np.linalg.norm(Q[f, (x + 2) % 3] - Q[f, (x + 1) % 3]), 1e-9); R[f] = np.minimum(R[f], B[:, x] * h)
+    hell = np.clip(1 - R.reshape(-1) / (gr * .11), 0, 1) * np.clip(.35 + 1.1 * f1, .2, 1)
+    return Netz(P, F, np.clip(C * np.clip(1 + 1.1 * k * (f1 / f1.mean() - 1) + 1.0 * k * (g1 / g1.mean() - 1) - .45 * np.clip(1 - (f2 - f1) / (zelle * .35), 0, 1) + .9 * hell, .18, 2.2)[:, None], 0, 1))
 
 
 def scholle(r=.2, h=.10, seed=1, c=FELS, ecken=7, glut=None):
     """Aufbrechende Bodenscholle mit gebrochener Kante; glut = Farbe der leuchtenden Unterseite."""
     g = rnd(seed); a = np.sort(np.arange(ecken) * TAU / ecken + g.uniform(-.28, .28, ecken)); R = r * g.uniform(.72, 1.12, ecken); o = np.stack([np.cos(a) * R, 0 * a, np.sin(a) * R], 1); u = lambda k, y: o * k + [0, y, 0]; L = [u(.86, h * .5), u(1.0, h * .30), u(.95, -h * .15), u(.62, -h * .6)] if pc() else [u(.95, h * .5), u(.75, -h * .5)]; V = np.vstack(L + [[[0, h * .56, 0]], [[0, -h * .8, 0]]]); n = ecken; F = []
     for l in range(len(L) - 1): F += [(l * n + i, l * n + (i + 1) % n, (l + 1) * n + i) for i in range(n)] + [(l * n + (i + 1) % n, (l + 1) * n + (i + 1) % n, (l + 1) * n + i) for i in range(n)]
-    e = len(L) * n; F += [(e, i, (i + 1) % n) for i in range(n)] + [(e + 1, e - n + i, e - n + (i + 1) % n) for i in range(n)]; t = np.r_[np.repeat(np.linspace(1, 0, len(L)), n), 1.0, 0.0][:, None]; C = hexc(c[0]) * (1 - t) + hexc(c[1]) * t; m = flach(V, F, C)
+    e = len(L) * n; F += [(e, i, (i + 1) % n) for i in range(n)] + [(e + 1, e - n + i, e - n + (i + 1) % n) for i in range(n)]; t = np.r_[np.repeat(np.linspace(1, 0, len(L)), n), 1.0, 0.0][:, None]; C = hexc(c[0]) * (1 - t) + hexc(c[1]) * t; m = koernig(flach(V, F, C), je(4, 2), seed, r * .32)
     if glut: k = np.clip(-m.V[:, 1:2] / (h * .6), 0, 1); m.C = m.C * (1 - k) + ramp(1 - k[:, 0], glut) * k
     return m
 
@@ -54,7 +79,7 @@ def zacke(h=.5, r=.1, seed=1, c=FELS, spitze=None, fuss=None, n=6):
     for l in range(len(L) - 1): F += [(l * n + i, l * n + (i + 1) % n, (l + 1) * n + i) for i in range(n)] + [(l * n + (i + 1) % n, (l + 1) * n + (i + 1) % n, (l + 1) * n + i) for i in range(n)]
     e = len(L) * n; F += [(e, e - n + i, e - n + (i + 1) % n) for i in range(n)]; t = np.clip(V[:, 1:2] / h, 0, 1); C = ramp(1 - t[:, 0] * .85, spitze) if spitze else hexc(c[0]) * (1 - t) + hexc(c[1]) * t
     if fuss: k = np.clip(1 - t / .4, 0, 1); C = C * (1 - k) + ramp(1 - k[:, 0], fuss) * k
-    return flach(V, F, C)
+    return flach(V, F, C) if spitze else koernig(flach(V, F, C), je(6, 2), seed, r * .55)
 
 
 def risse(n=11, seed=2, a=1.0, r=.95, st=ERZ, w0=.05, aeste=True):
@@ -90,10 +115,16 @@ def hand(seed=1, greif=0.0, c=BEIN, st=None):
     p = np.array([.06, .33, .02]); [ms.append(knochen(a, b, rr, c, st)) for a, b, rr in (((.055, .32, .02), (.17, .44, .08), .030), ((.17, .44, .08), (.235, .56, .13), .026), ((.235, .56, .13), (.25, .66, .20), .021))]; return total(ms)
 
 
-def schaedelkopf(r=.3, st=SEELE, sub=3):
-    """Geisterschädel mit Augenhöhlen, Nase und Zahnreihe, Gesicht nach −Z; deckend, Licht und Tiefe eingemalt."""
-    V, F = kugel(je(sub, sub - 1)); x, y, z = V.T; q = np.abs(x); m = lambda d, b: np.exp(-(d / b) ** 2); v = np.clip(-z * 3.2, 0, 1); un = np.clip((-y - .12) / .88, 0, 1); au = np.clip(1.25 * m(np.sqrt((q - .36) ** 2 + (y + .02 + .30 * (q - .36)) ** 2 * 1.25), .25) - .12, 0, 1) * v; na = m(np.sqrt((x * 1.3) ** 2 + (y + .36) ** 2), .105) * v; mu = m(y + .66 - .5 * x * x, .050) * (q < .42) * v; zahn = m(y + .66, .17) * (q < .42) * v * (np.cos(x * 36) < -.35); wg = m(np.sqrt((q - .60) ** 2 + (y + .24) ** 2), .17) * v; br = m(y - .26 + .25 * q, .085) * (q > .08) * (q < .64) * v
-    form = np.stack([.88 - .34 * un ** .8, 1.0 + .06 * un, 1.04 - .20 * un * (z > 0)], 1); P = V * (1 - .30 * au - .18 * na - .07 * mu + .12 * wg + .09 * br - .05 * m(np.sqrt((q - .72) ** 2 + (y - .05) ** 2), .2))[:, None] * form * r; N = vnormals(P, F); h = np.clip(.40 + .50 * (N @ LICHT) + .20 * np.clip(-N[:, 2], 0, 1), 0, 1); d = np.clip(1.3 * au + 1.2 * na + 1.1 * mu + .6 * zahn, 0, 1); kern = np.clip(1.3 * m(np.sqrt((q - .36) ** 2 + (y + .02) ** 2), .085), 0, 1) * v; C = ramp(np.clip(.06 + .62 * (1 - h), 0, 1), st); C = C * (1 - d[:, None]) + hexc(st[-1][1]) * .35 * d[:, None]; return Netz(P, F, C * (1 - kern[:, None]) + np.array([1, 1, .90]) * kern[:, None])
+SCHAEDEL = {}
+def schaedelkopf(r=.3, st=SEELE, sub=3, auf=16):
+    """Geisterschädel nach dem Bergmannsschädel des Kits: Augenhöhlen, Nase, Zähne, offener Unterkiefer, Gesicht nach −Z; deckend, Licht und Tiefe eingemalt."""
+    if Q[0] not in SCHAEDEL:
+        sys.path[:0] = [HIER, os.path.join(HIER, '..', '..', 'werkstatt'), os.path.join(HIER, '..', '..', '..', 'mondschloss', 'Quelle')]
+        import stage, m_fels, zlib; from bau import S; S.art = 'pc'; S.rng = np.random.default_rng(7); n0 = len(m_fels.schaedel(1.0, False).P); S.rng = np.random.default_rng(7); m = m_fels.schaedel(1.0); V = np.array(m.P, float); k = np.arange(len(V)) >= n0; w = np.radians(auf); c = np.array([0, .055, -.015]); L = V[k] - c; V[k] = np.stack([L[:, 0], L[:, 1] * np.cos(w) - L[:, 2] * np.sin(w), L[:, 1] * np.sin(w) + L[:, 2] * np.cos(w)], 1) + c
+        lum = np.asarray(m.C)[:, :3].mean(1); SCHAEDEL[Q[0]] = V, np.asarray(m.F).astype(int), np.asarray(m.N), np.clip(1.25 - lum / np.percentile(lum, 85) * 1.25, 0, 1)
+    V, F, N, tief = SCHAEDEL[Q[0]]; k = 8.0 * r; dreh = np.array([-1, 1, -1]); P = (V - [0, .085, 0]) * k * dreh; N = N * dreh; h = np.clip(.24 + .62 * np.clip(N @ LICHT, -.3, 1) + .24 * np.clip(-N[:, 2], 0, 1), 0, 1); C = ramp(np.clip(.10 + .78 * (1 - h) + .75 * tief, 0, 1), st) * (1 - .55 * tief[:, None]); L = [Netz(P, F, np.clip(C, 0, 1))]
+    for s in (-1, 1): v, f = kugel(1); L.append(Netz(v * .0095 * k + np.array([s * .029, .001, -.072]) * k, f, np.array([1, 1, .90])))
+    return total(L)
 def geist(add, fn, r=.3, st=SEELE, a=.5, seed=1, sub=3):
     """Schädel (deckend) mit Lichthof und Schleppe (+Z) unter derselben Bewegung."""
     add(schaedelkopf(r, st, sub), False, fn); add(total([zunge(r * (3.2 - .5 * k), r * .60, st, a, seed * 7 + k, 18, 5, 2, .16).r(90, 0, 0).t(r * .2 * np.sin(k * 2.1), r * (.30 - .25 * k), r * .35) for k in range(je(4, 2))]), True, fn)
@@ -118,11 +149,14 @@ def wolke(r=.3, seed=1, st=STAUB, sub=3):
     """Plastisches Staubwölkchen: mehrere verschmolzene Ballen, oben hell, unten dunkel (deckend, schrumpft beim Verwehen)."""
     g = rnd(seed); V, F = kugel(je(sub, 2 if sub > 2 else 1)); a = np.arange(9) * 2.4 + g.uniform(0, 6); B = np.r_[[[0, 0, 0]], np.stack([np.cos(a) * .46, g.uniform(-.22, .38, 9), np.sin(a) * .46], 1)]; R = np.r_[.70, g.uniform(.40, .58, 9)]; d = np.full(len(V), .3)
     for b, q in zip(B, R): p = V @ b; k = p * p - b @ b + q * q; d = np.maximum(d, np.where(k > 0, p + np.sqrt(np.maximum(k, 0)), 0))
-    P = V * d[:, None] * r; N = vnormals(P, F); h = np.clip(.42 + .50 * (N @ LICHT) + .22 * (d - .85), 0, 1)[:, None]; C = hexc(st[-1][1]) * (1 - h) + np.minimum(hexc(st[0][1]) * 1.25, 1) * h; return Netz(P, F, C)
+    w1, _, _ = worley(V * d[:, None] + seed * 1.3, .42, seed); w2, _, _ = worley(V * d[:, None] - seed * .7, .19, seed + 3); d = d * (1.10 - .34 * np.clip(w1, 0, 1) ** 1.3 - .16 * np.clip(w2, 0, 1)); P = V * d[:, None] * r; N = vnormals(P, F); h = np.clip(.46 + .46 * (N @ LICHT) + .25 * (d - .80) - .42 * (w1 - .35) - .22 * (w2 - .35), 0, 1)[:, None]; C = hexc(st[-1][1]) * (1 - h) + np.minimum(hexc(st[0][1]) * 1.25, 1) * h; return Netz(P, F, C)
+STAUBG = [(0, '#8c7860'), (.5, '#5a4a3a'), (1, '#2a2018')]
 def staub(add, n, R, seed, r0=.30, rise=.4, a=.28, st=STAUB, t0=0.0, ring=True, y=.08):
+    """Staub: weiche, durchscheinende Schwaden (Glow) statt fester Ballen, dazwischen Grus."""
     r = rnd(seed); n = z_(n, 4)
     for i in range(n):
-        an = i / n * TAU + r.uniform(-.25, .25); k = r.uniform(.75, 1.2); w = r.uniform(-140, 140); d0 = r.uniform(0, .10); add(wolke(r0 * .50 * k, seed + i, st, 3 if i % 3 == 0 else 2), False, lambda u, an=an, k=k, w=w, d0=d0: (lambda v: {'t': (np.cos(an) * R * k * (out(v) if ring else .4 + .6 * v), y + rise * out(v) * k * .8, np.sin(an) * R * k * (out(v) if ring else .4 + .6 * v)), 's': (.30 + .95 * out(v / .5)) * (v > 0) * (1 - ease((v - .30) / .62)) + 1e-3, 'r': (w * .4 * v, w * v, 0)})(np.clip((u - t0 - d0) / (1 - t0 - d0), 0, 1)))
+        an = i / n * TAU + r.uniform(-.25, .25); k = r.uniform(.75, 1.25); w = r.uniform(-70, 70); d0 = r.uniform(0, .10); m = puff(r0 * 1.05 * k, STAUBG, a * .36, seed + i, 20, 6).r(r.uniform(0, 90), r.uniform(0, 90), 0)
+        add(m, True, lambda u, an=an, k=k, w=w, d0=d0: (lambda v: {'t': (np.cos(an) * R * k * (out(v) if ring else .4 + .6 * v), y + r0 * .35 + rise * out(v) * k * .8, np.sin(an) * R * k * (out(v) if ring else .4 + .6 * v)), 's': (.30 + 1.05 * out(v / .6)) * (v > 0) * (1 - ease((v - .42) / .58)) + 1e-3, 'r': (w * .4 * v, w * v, 0)})(np.clip((u - t0 - d0) / (1 - t0 - d0), 0, 1)))
 def truemmer(add, n, R, seed, gr=(.03, .08), up=(.5, 1.3), c=FELS, ader=None, t0=0.0, T=1.0, sub=2, form=None, y=0.0, boden_=.02, ab=0.0):
     """Hochgeschleuderte Brocken auf Wurfbahnen, die einmal aufprallen und liegen bleiben, bis sie versinken."""
     r = rnd(seed)
@@ -154,7 +188,7 @@ def ehhieb():
 @fx
 def ehsprung():
     f = FX('ehsprung', 'Grubensturz', 'Fläche', 'Sprung des Grubenwächters: Staubring beim Absprung (cast, 0,9 s), Landung mit Krater, kippenden Schollen, Erzkristallen aus den Rissen, Kohlebrocken und doppelter Druckwelle (area, 1,9 s, einmalig, Radius 1; im Spiel 3,8).'); add = f.phase('area', 1.9)
-    ringe(add, 3, BLANK, .85, .30, 0, .06, .30, 1.6); add(risse(15, 12, 1.0, .98, ERZ, .045), True, lambda u: {'s': V1 * out(u / .13), 't': (0, -.05 * ease((u - .78) / .22), 0)}); add(boden(.95, ERZ, .42, .018, seed=4), True, lambda u: {'s': pop(u, 0, .08, .42, 1.0) + 1e-3}); add(puff(.8, BLANK, .5, 9, 34, 9), True, lambda u: {'t': (0, .10, 0), 's': V1 * [1, .55, 1] * (.2 + 1.0 * out(u / .09)) * (1 - ease((u - .07) / .17)) + 1e-3})
+    ringe(add, 3, BLANK, .5, .20, 0, .06, .30, 1.6); add(risse(15, 12, 1.0, .98, ERZ, .045), True, lambda u: {'s': V1 * out(u / .13), 't': (0, -.05 * ease((u - .78) / .22), 0)}); add(boden(.95, ERZ, .42, .018, seed=4), True, lambda u: {'s': pop(u, 0, .08, .42, 1.0) + 1e-3}); add(puff(.8, BLANK, .28, 9, 34, 9), True, lambda u: {'t': (0, .10, 0), 's': V1 * [1, .55, 1] * (.2 + 1.0 * out(u / .09)) * (1 - ease((u - .07) / .17)) + 1e-3})
     kranz(add, 11, lambda k: (scholle(.20, .10, k + 3, FELS, 7, ERZ), .20), (.24, .42), 3, 24, 0, .0, .08); kranz(add, 17, lambda k: (scholle(.17, .12, k + 23, FELS, 7, ERZ), .24), (.55, .72), 5, 38, 0, .01, .10); kranz(add, 18, lambda k: (zacke(.24 + .10 * (k % 3), .060, k + 60, FELS), .46), (.72, .92), 7, 30, 0, .02, .12); kranz(add, 12, lambda k: (zacke(.17 + .07 * (k % 3), .034, k + 90, spitze=ERZ), .34), (.40, .88), 11, 22, 0, .10, .14, .70)
     truemmer(add, 26, 1.05, 14, (.020, .060), (.25, .80), (FELS, KOHLE, KOHLE), None, 0, .85); funken(add, 30, 1.35, 15, 1.2, .10, 1.0, 0, .5); staub(add, 13, .95, 70, .26, .34, .30)
     add = f.phase('cast', .9); staub(add, 11, .85, 90, .26, .30, .32); ringe(add, 1, STAUB, .6, .26, 0, 0, .6); truemmer(add, 9, .8, 17, (.02, .045), (.15, .4), FELS); return f
@@ -169,7 +203,7 @@ def ehwirbel():
     for k in range(z_(26, 8)): o = (k * .618) % 1; a = k * 2.4; m = stein(.018 + .016 * (k % 3) / 2, 2, k, KOHLE if k % 3 else FELS); add(m, False, lambda u, o=o, a=a: (lambda v: {'t': (np.cos(a - TAU * u) * (.45 + .5 * np.sin(np.pi * v)), .04 + .55 * v, np.sin(a - TAU * u) * (.45 + .5 * np.sin(np.pi * v))), 'r': (720 * u, 360 * u, 0), 's': np.sin(np.pi * v) + 1e-3})((u + o) % 1))
     for k in range(z_(24, 7)): o = (k * .382) % 1; a = k * 2.1; add(funke(.09, .010).r(0, 0, 90).r(0, -np.degrees(a), 0), True, lambda u, o=o, a=a: (lambda v: {'t': (np.cos(a) * (.55 + .5 * v), .22 + .25 * v - .25 * v * v, np.sin(a) * (.55 + .5 * v)), 's': 1.2 * np.sin(np.pi * v) + 1e-3})((2 * u + o) % 1))
     add(boden(1.0, STAUB, .5, seed=8), True, lambda u: {'r': (0, -360 * u, 0)})
-    add = f.phase('impact', 1.3); ringe(add, 3, BLANK, .9, .22, 0, .07, .40, 2.2); ringe(add, 1, ERZ, .8, .14, .05, 0, .42, 2.6); kranz(add, 26, lambda k: (scholle(.095, .07, k + 130, FELS, 6), .13), (.35, .97), 23, 36, 0, .0, .24, .66); kranz(add, 20, lambda k: (zacke(.13 + .06 * (k % 3), .028, k + 160, FELS), .26), (.45, .97), 25, 26, 0, .0, .24, .62); truemmer(add, 20, .55, 27, (.012, .032), (.12, .32), (FELS, KOHLE), None, 0, .9, ab=.45); funken(add, 22, 1.2, 28, .5, .08, .8, 0, .5); staub(add, 14, 1.0, 110, .20, .22, .30); return f
+    add = f.phase('impact', 1.3); ringe(add, 3, BLANK, .5, .15, 0, .07, .40, 2.2); ringe(add, 1, ERZ, .8, .14, .05, 0, .42, 2.6); kranz(add, 26, lambda k: (scholle(.095, .07, k + 130, FELS, 6), .13), (.35, .97), 23, 36, 0, .0, .24, .66); kranz(add, 20, lambda k: (zacke(.13 + .06 * (k % 3), .028, k + 160, FELS), .26), (.45, .97), 25, 26, 0, .0, .24, .62); truemmer(add, 20, .55, 27, (.012, .032), (.12, .32), (FELS, KOHLE), None, 0, .9, ab=.45); funken(add, 22, 1.2, 28, .5, .08, .8, 0, .5); staub(add, 14, 1.0, 110, .20, .22, .30); return f
 
 
 @fx
@@ -198,7 +232,7 @@ def ehsteinschlag():
     for k in range(je(4, 2)): add(zunge(1.7, .05, BLANK, .5, k + 320, 12, 3, 2, .02).r(90, 0, 0).t(.48 * np.cos(k * 1.57), .48 * np.sin(k * 1.57), -.1), True, lambda u, k=k: {'r': (0, 0, 180 * u * 2), 's': np.array([1, 1, .8 + .3 * np.sin(2 * TAU * u + k)])})
     add = f.phase('impact', 1.6); teile = je(9, 5)   # der Brocken zerspringt
     for k in range(teile): an = k / teile * TAU + .3; g = .13 + .045 * (k % 3); m = scholle(g * 1.25, g * 1.7, k + 400, FELS, 7) if k % 2 else stein(g, 3, k + 400, FELS, None, 0, (1, .8, .9)); add(m, False, lambda u, an=an, g=g, k=k: {'t': (np.cos(an) * (.10 + .60 * out(u / .30)), max(g * .45, .30 + (1.1 + .3 * (k % 2)) * u * 2.4 * (1 - u * 3.0)) - 1.4 * g * ease((u - .76) / .24), np.sin(an) * (.10 + .60 * out(u / .30))), 'r': (240 * out(u / .34) * (1 if k % 2 else -1), 90 * out(u / .34), 60 * k)})
-    ringe(add, 2, BLANK, .8, .30, 0, .06, .28, 1.6); add(risse(11, 43, .85, .95, ERZ, .045), True, lambda u: {'s': V1 * out(u / .10), 't': (0, -.05 * ease((u - .74) / .26), 0)}); add(puff(.75, BLANK, .5, 44, 30, 8), True, lambda u: {'t': (0, .15, 0), 's': (.2 + 1.0 * out(u / .08)) * (1 - ease((u - .06) / .16)) + 1e-3}); kranz(add, 14, lambda k: (scholle(.16, .11, k + 420, FELS, 7), .18), (.55, .85), 45, 36, 0, .0, .08); truemmer(add, 22, 1.15, 46, (.02, .06), (.3, .9), (FELS, FELS, KOHLE)); funken(add, 18, 1.2, 47, 1.0, .10, 1.0, 0, .5); staub(add, 12, .90, 150, .30, .45, .32); return f
+    ringe(add, 2, BLANK, .5, .20, 0, .06, .28, 1.6); add(risse(11, 43, .85, .95, ERZ, .045), True, lambda u: {'s': V1 * out(u / .10), 't': (0, -.05 * ease((u - .74) / .26), 0)}); add(puff(.75, BLANK, .28, 44, 30, 8), True, lambda u: {'t': (0, .15, 0), 's': (.2 + 1.0 * out(u / .08)) * (1 - ease((u - .06) / .16)) + 1e-3}); kranz(add, 14, lambda k: (scholle(.16, .11, k + 420, FELS, 7), .18), (.55, .85), 45, 36, 0, .0, .08); truemmer(add, 22, 1.15, 46, (.02, .06), (.3, .9), (FELS, FELS, KOHLE)); funken(add, 18, 1.2, 47, 1.0, .10, 1.0, 0, .5); staub(add, 12, .90, 150, .30, .45, .32); return f
 
 
 @fx
@@ -217,7 +251,7 @@ def ehraserei():
 def ehschrei():
     f = FX('ehschrei', 'Grubenschrei', 'Schrei', 'Schrei: Schallringe mit Zackenrand und ein Geisterschädel brechen aus dem Kiefer nach −Z (cast, 1,3 s; im Spiel Maßstab 1,3 am Mund) und Staub rieselt rundum von der Firste (area, 1,6 s, einmalig, Radius 1).'); add = f.phase('cast', 1.3); r = rnd(61)
     for k in range(je(7, 4)): add(welle(1.0, .34, FIRE if k % 2 else GOLD, .85, 84, 7, 0, .025).r(90, 0, 0), True, lambda u, k=k: (lambda v: {'t': (0, 0, -3.0 * out(v)), 's': V1 * (.10 + 1.0 * out(v)) * (v > 0) * (1 - ease((v - .5) / .5)) + 1e-3, 'r': (0, 0, 50 * v * (1 if k % 2 else -1))})(np.clip((u - .085 * k) / .5, 0, 1)))
-    geist(add, lambda u: {'t': (0, 0, -2.6 * ease(u / .8)), 's': V1 * (.3 + 1.1 * out(u / .5)) * pop(u, 0, .10, .5, .95) + 1e-3, 'r': (6 * np.sin(u * 40), 0, 8 * np.sin(u * 31))}, .34, ROT, .5, 3, 4)
+    geist(add, lambda u: {'t': (0, 0, -2.6 * ease(u / .8)), 's': V1 * (.3 + 1.1 * out(u / .5)) * pop(u, 0, .10, .5, .95) + 1e-3, 'r': (6 * np.sin(u * 40), 0, 8 * np.sin(u * 31))}, .25, ROT, .5, 3, 4)
     for k in range(z_(34, 9)): an = r.uniform(0, TAU); s0 = r.uniform(0, .6); w = r.uniform(.2, .9); add(funke(.18, .018).r(-90, 0, 0), True, lambda u, an=an, s0=s0, w=w: (lambda v: {'t': (np.cos(an) * w * v, np.sin(an) * w * v, -2.8 * v), 's': pop(v, 0, .1, .4, 1.0) + 1e-3})(np.clip((u - s0) / .4, 0, 1)))
     add = f.phase('area', 1.6)
     for k in range(z_(36, 10)): an = r.uniform(0, TAU); q = r.uniform(.2, 1.0); s0 = r.uniform(0, .5); w = r.uniform(300, 700); m = stein(r.uniform(.012, .030), 2, k + 600, FELS); add(m, False, lambda u, an=an, q=q, s0=s0, w=w: (lambda v: {'t': (np.cos(an) * q, max(.02, 1.4 * (1 - (v * 1.35) ** 2)), np.sin(an) * q), 'r': (w * v, w * v * .6, 0), 's': pop(v, 0, .06, .85, 1.0) + 1e-3})(np.clip((u - s0) / .5, 0, 1)))

@@ -75,7 +75,7 @@ def flamme_(a, x, y, z, h=0.09, r=0.016, ph=0.0, licht=True, mat='flamme'):
     a.teil(f.t(x, y, z), (x, y, z), flackert(0.13, 20 + int(ph * 7) % 5 * 2, ph=ph % 1)); a.licht.append((x, y + h * 0.4, z)) if licht else None
 
 
-def dauben(a, H, r, bauch, n=(18, 12, 9, 8, 6), dick=0.022, c=(HOLZ, HOLZ2, '#dc9c74', '#f8c09c'), innen=True, seed=1, lagen=(14, 4, 3, 2, 2), unten=0.0):
+def dauben(a, H, r, bauch, n=(18, 12, 9, 8, 6), dick=0.022, c=(HOLZ, HOLZ2, '#cfae94', '#e6cdb8'), innen=True, seed=1, lagen=(14, 4, 3, 2, 2), unten=0.0):
     """Fassmantel aus einzelnen, leicht gewölbten Dauben. r = Halbmesser an den Enden (oben, unten), bauch = Zuschlag in der Mitte."""
     g = np.random.default_rng(seed); z, l = je(**dict(zip(('voll', 'pc', 'q', 'pcf', 'qf'), n))), je(**dict(zip(('voll', 'pc', 'q', 'pcf', 'qf'), lagen))); r0, r1 = (r, r) if np.isscalar(r) else (r[1], r[0]); R = lambda y: r0 + (r1 - r0) * y / H + bauch * np.sin(np.clip(y / H, 0, 1) * np.pi) ** 0.92; fein = S.art == 'voll'
     for i in range(z):
@@ -128,7 +128,7 @@ def fass(a):
 
 @modell('Barrel_2', 'Offenes Kohlefass', 'Einrichtung', stufen=2, ao=0.25, note='Randvoll mit Glanzkohle, Handschaufel steckt darin; Staubfunken')
 def fass2(a):
-    H = 0.998; R = dauben(a, H, 0.306, 0.080, innen=True, seed=23, c=(DUNKEL, HOLZ, '#c88c68')); fassreifen(a, R, H); a += haufen(je(voll=46, pc=40, q=28), *je(voll=(0.268, 0.268), pc=(0.235, 0.235), q=(0.20, 0.20)), 0.12, je(voll=(0.036, 0.075), pc=(0.032, 0.058), q=(0.030, 0.046)), 31, kern=S.art == 'voll').t(0, H - 0.075, 0) if nah() else M(); a += dr([(0.285, H - 0.075), (0.22, H - 0.02), (0.10, H + 0.03), (0, H + 0.045)], (24, 12, 9, 8, 6), 'kohle', KOHLE, 0.4, 20) if S.art != 'voll' else M()
+    H = 0.998; R = dauben(a, H, 0.306, 0.080, innen=True, seed=23, c=(DUNKEL, HOLZ, '#c0a08a')); fassreifen(a, R, H); a += haufen(je(voll=46, pc=40, q=28), *je(voll=(0.268, 0.268), pc=(0.235, 0.235), q=(0.20, 0.20)), 0.12, je(voll=(0.036, 0.075), pc=(0.032, 0.058), q=(0.030, 0.046)), 31, kern=S.art == 'voll').t(0, H - 0.075, 0) if nah() else M(); a += dr([(0.285, H - 0.075), (0.22, H - 0.02), (0.10, H + 0.03), (0, H + 0.045)], (24, 12, 9, 8, 6), 'kohle', KOHLE, 0.4, 20) if S.art != 'voll' else M()
     if S.art in ('voll', 'pc'):
         b = flaeche(lambda u, v: np.stack([(u - 0.5) * 0.15 * (1 - 0.35 * v ** 3), 0.03 * np.cos((u - 0.5) * 3.0) + 0.012 * v, -v * 0.20], -1), voll_(je(voll=12, pc=4, q=2)), voll_(je(voll=12, pc=3, q=1)), 'eisen', EIS3, 0.55, dick=0.004, minu=2, minv=1)
         a += (b + ro([(0, 0.028, -0.02), (0, 0.035, 0.05), (0, 0.050, 0.09)], 0.010, (10, 5, 4), 'eisen', EIS, 0.5) + stiel_((0, 0.046, 0.075), (0, 0.095, 0.24), 0.014, HOLZ2, schwung=0.0) + ro([(-0.045, 0.100, 0.262), (-0.040, 0.104, 0.30), (0, 0.108, 0.318), (0.040, 0.104, 0.30), (0.045, 0.100, 0.262), (0, 0.094, 0.238), (-0.045, 0.100, 0.262)], 0.0085, (9, 5, 4), 'eisen', EIS3, 0.5)).r(-24, 0, 0).r(0, 40, 0).t(0.02, H + 0.055, -0.02)
@@ -150,7 +150,7 @@ def eimer(a):
     a.teil(b, (0, y0, 0), pendelt(5, 3, (1, 0, 0))) if nah() else a.__iadd__(b)
 
 
-def kistenseite(w, h, n, d=0.026, strebe=1, seed=1, c=(HOLZ, HOLZ2, '#e0a078'), rahmen=HOLZ2):
+def kistenseite(w, h, n, d=0.026, strebe=1, seed=1, c=(HOLZ, HOLZ2, '#d2b298'), rahmen=HOLZ2):
     """Kistenwand mit Brettern, Rahmenhölzern und Diagonalstrebe, Vorderseite +z, Unterkante y = 0."""
     g = np.random.default_rng(seed); m = M(); b = 0.085
     if fern(): return quader(w, h, 0.012, 'eiche', 0, 0, HOLZ).t(0, h / 2, 0) + (quader(w * 1.18, b, 0.012, 'eiche', 0, 0, HOLZ2).r(0, 0, strebe * np.degrees(np.arctan2(h, w))).t(0, h / 2, 0.012) if S.art == 'pcf' else M())
@@ -176,7 +176,7 @@ def kiste(a):
     for k, (w, off, ang) in enumerate(((2 * X, Z, 0), (2 * Z, X, 90), (2 * X, Z, 180), (2 * Z, X, 270))): a += kistenseite(w - 0.002, H, 5, strebe=(1, -1, 1, -1)[k], seed=71 + k).t(0, y0, off - 0.0).r(0, ang, 0)
     if fern(): a += quader(2 * X + 0.05, 0.06, 2 * Z + 0.05, 'eiche', 0, 0, HOLZ2).t(0, 0.768, 0); return
     n = je(voll=6, pc=5, q=3); g = np.random.default_rng(77); w = (2 * Z + 0.05) / n
-    for i in range(n): a += brett(2 * X + 0.046, 0.030, w - 0.005, (HOLZ, HOLZ2, '#e4a47c')[i % 3], ax=0, seed=80 + i).t(0, y0 + H + 0.016 + (g.uniform(-0.002, 0.001) if S.art == 'voll' else 0), -Z - 0.025 + (i + 0.5) * w)
+    for i in range(n): a += brett(2 * X + 0.046, 0.030, w - 0.005, (HOLZ, HOLZ2, '#d6b69c')[i % 3], ax=0, seed=80 + i).t(0, y0 + H + 0.016 + (g.uniform(-0.002, 0.001) if S.art == 'voll' else 0), -Z - 0.025 + (i + 0.5) * w)
     for s in (-1, 1): a += brett(0.085, 0.024, 2 * Z + 0.046, HOLZ2, ax=2, seed=90).t(s * 0.36, y0 + H + 0.043, 0) if S.art in ('voll', 'pc') else M()
     for sx in (-1, 1):
         for sz in (-1, 1): eckwinkel(a, sx * 0.474, y0 + 0.002, sz * 0.504, -1); eckwinkel(a, sx * 0.4745, 0.775, sz * 0.5055, 1)
@@ -196,7 +196,7 @@ def patrone(l=0.21, r=0.0165, c='#d8432e'):
 @modell('CrateWooden_2', 'Sprengkiste, aufgebrochen', 'Einrichtung', stufen=2, ao=0.25, note='Deckel verschoben, Sprengpatronen in Holzwolle, Zündschnur glimmt')
 def kiste2(a):
     X, Z, H = 0.448, 0.478, 0.60; y0 = 0.018
-    for k, (w, off, ang) in enumerate(((2 * X, Z, 0), (2 * Z, X, 90), (2 * X, Z, 180), (2 * Z, X, 270))): a += kistenseite(w - 0.002, H, 4, strebe=0 if k % 2 == 0 else 1, seed=101 + k, c=(DUNKEL, '#c88c66', HOLZ), rahmen='#dca078').t(0, y0, off).r(0, ang, 0)
+    for k, (w, off, ang) in enumerate(((2 * X, Z, 0), (2 * Z, X, 90), (2 * X, Z, 180), (2 * Z, X, 270))): a += kistenseite(w - 0.002, H, 4, strebe=0 if k % 2 == 0 else 1, seed=101 + k, c=(DUNKEL, '#c0a08a', HOLZ), rahmen='#ccac92').t(0, y0, off).r(0, ang, 0)
     if fern(): a += quader(2 * X, 0.03, 2 * Z, 'erde', 0, 0, '#c8a060').t(0, 0.60, 0) + quader(0.60, 0.035, 0.90, 'eiche', 0, 2, HOLZ2).r(0, -7, 13).t(0.155, 0.70, 0); return
     for k, (w, off, ang) in enumerate(((2 * X, Z, 0), (2 * Z, X, 90), (2 * X, Z, 180), (2 * Z, X, 270))): a += quader(w - 0.05, H * 0.35, 0.004, 'eiche', 0, 0, DUNKEL).t(0, y0 + H * 0.80, -off + 0.030).r(0, ang, 0)
     g = np.random.default_rng(110)
@@ -205,7 +205,7 @@ def kiste2(a):
         for i in range(je(voll=150, pc=16)): x, z = g.uniform(-0.40, 0.40), g.uniform(-0.43, 0.43); w0 = g.uniform(0, TAU); r = g.uniform(0.02, 0.05); t = np.linspace(0, g.uniform(3, 7), je(voll=10, pc=5)); a += ro(np.stack([x + np.cos(t + w0) * r, 0.515 + 0.004 * t + 0.012 * np.sin(t * 2), z + np.sin(t + w0) * r * 0.8], 1), 0.0028 if S.art == 'voll' else 0.005, (4, 4), 'seil', ('#f0d090', '#dcb468', '#fff0c0')[i % 3], 0, zu=False)
     for i in range(je(voll=11, pc=6, q=4)): a += patrone(c=('#d8432e', '#c43828', '#e85a3c')[i % 3]).r(90, 0, 0).r(g.uniform(-8, 8), g.uniform(-14, 14), 0).t(-0.385 + (i % 4) * 0.058, 0.552 + 0.004 * (i % 3), -0.40 + 0.255 * (i // 4) + g.uniform(-0.02, 0.02))
     # verschobener Deckel
-    d = sum((brett(0.150, 0.026, 0.99, (HOLZ, HOLZ2, '#e0a078', DUNKEL)[i], ax=2, seed=120 + i).t(-0.235 + i * 0.156, 0, (0.012, -0.010, 0.006, -0.004)[i]) for i in range(4)), M()) + sum((brett(0.62, 0.022, 0.075, '#dca078', ax=0, seed=130).t(0, 0.024, s * 0.36) for s in (-1, 1)), M()); d = d + bolzen([((-0.235 + i * 0.156, 0.035, s * 0.36), (0, 1, 0)) for i in range(4) for s in (-1, 1)], 0.008, EIS3)
+    d = sum((brett(0.150, 0.026, 0.99, (HOLZ, HOLZ2, '#d2b298', DUNKEL)[i], ax=2, seed=120 + i).t(-0.235 + i * 0.156, 0, (0.012, -0.010, 0.006, -0.004)[i]) for i in range(4)), M()) + sum((brett(0.62, 0.022, 0.075, '#ccac92', ax=0, seed=130).t(0, 0.024, s * 0.36) for s in (-1, 1)), M()); d = d + bolzen([((-0.235 + i * 0.156, 0.035, s * 0.36), (0, 1, 0)) for i in range(4) for s in (-1, 1)], 0.008, EIS3)
     if S.art != 'q': d = d + kreuzhacken(0.10, 0.004, '#3a2018', 'weiss', 0).r(-90, 0, 0).t(0, 0.013, 0.0)
     a += d.r(0, -7, 0).r(0, 0, 13).t(0.155, 0.700, 0.0)
     for sx in (-1, 1):
@@ -368,7 +368,7 @@ def werkzeug(a):
         g = np.random.default_rng(850); a += sum((brocken_((s := g.uniform(0.008, 0.020), s * 0.7, s), 851 + i, 5).r(0, g.uniform(0, 360), 0).t(g.uniform(-0.24, 0.42), 0.006, g.uniform(-0.35, -0.24)) for i in range(16)), M())
 
 
-@modell('Warnschild', 'Warnschranke', 'Einrichtung', 'EL_Warnschild', stufen=2, ao=0.18, note='Tafel mit rotem Kreuz schwingt an Ketten, rote Warnlampe flackert')
+@modell('Warnschild', 'Warnschranke', 'Einrichtung', 'EL_Warnschild', stufen=2, ao=0.18, note='Tafel mit rotem Kreuz schwingt an Ketten, Warnlampe flackert')
 def warnschild(a):
     for s in (-1, 1):
         for e in (-1, 1): a += kante((s * 0.60 - 0.0, 0.0, e * 0.246), (s * 0.545, 1.19, e * 0.010), 0.085, 0.060, HOLZ if s * e > 0 else DUNKEL, n=(0, 0, 1), f=0.010)
@@ -386,7 +386,7 @@ def warnschild(a):
     # Warnlampe auf dem oberen Holm
     x, y, z = 0.40, 1.010, 0.068; l = dr([(0, 0), (0.040, 0.0), (0.044, 0.012), (0.034, 0.018), (0, 0.018)], (26, 9, 7), 'eisen', EIS2, 0.5) + dr([(0.036, 0.110), (0.042, 0.112), (0.030, 0.135), (0.012, 0.150), (0, 0.152)], (26, 9, 7), 'eisen', EIS2, 0.5) + ro([(np.cos(t) * 0.020, 0.150 + np.sin(t) * 0.022, 0) for t in np.linspace(0, np.pi, je(voll=11, pc=5, q=4))], 0.0035, (6, 4, 4), 'eisen', EIS3, 0.5)
     l = l + (sum((ro([(np.cos(w_) * 0.036, 0.014, np.sin(w_) * 0.036), (np.cos(w_) * 0.040, 0.06, np.sin(w_) * 0.040), (np.cos(w_) * 0.036, 0.112, np.sin(w_) * 0.036)], 0.0028, (6, 4), 'eisen', EIS3, 0.5) for w_ in np.arange(4) * TAU / 4 + 0.78), M()) if S.art != 'q' else M()); a += l.t(x, y, z)
-    a.teil(dr([(0, 0.018), (0.026, 0.020), (0.032, 0.06), (0.026, 0.108), (0, 0.112)], (18, 7, 6), 'metall', '#ff5a30', 0, 90, 2).verlauf('#ff3a18', '#ffb070').stoff('flamme').t(x, y, z), (x, y + 0.06, z), Motion('flackern', smin=0.90, smax=1.05, s_c=12, sy=0.5)); a.licht.append((x, y + 0.06, z))
+    a.teil(dr([(0, 0.018), (0.026, 0.020), (0.032, 0.06), (0.026, 0.108), (0, 0.112)], (18, 7, 6), 'metall', '#ff5a30', 0, 90, 2).verlauf('#d81408', '#ff5030').stoff('gluehen').t(x, y, z), (x, y + 0.06, z), Motion('flackern', smin=0.90, smax=1.05, s_c=12, sy=0.5)); a.licht.append((x, y + 0.06, z))
 
 
 @modell('Wegweiser', 'Grubenwegweiser', 'Einrichtung', 'EL_Wegweiser', stufen=2, ao=0.18, note='Pfeil +X, petrol lackiert; Tafel und Laterne schaukeln an Ketten')
@@ -416,7 +416,7 @@ def wegweiser(a):
 def truhe_unten(a):
     fein = S.art == 'voll'; X, Z = 0.440, 0.272; g = np.random.default_rng(1000); B = ((0.030, 0.150), (0.153, 0.273), (0.276, 0.396)); q3 = S.art == 'q'
     for i, (y0, y1) in enumerate(B):
-        for s in (-1, 1): a += brett(2 * X, y1 - y0, 0.030, ('#d8946c', HOLZ, HOLZ2)[i], ax=0, seed=1001 + i).t(0, (y0 + y1) / 2, s * (Z - 0.004)); a += brett(2 * Z - 0.02, y1 - y0, 0.028, (HOLZ, '#d8946c', HOLZ2)[i], ax=0, seed=1010 + i).r(0, 90, 0).t(s * (X - 0.010), (y0 + y1) / 2, 0)
+        for s in (-1, 1): a += brett(2 * X, y1 - y0, 0.030, ('#cfae94', HOLZ, HOLZ2)[i], ax=0, seed=1001 + i).t(0, (y0 + y1) / 2, s * (Z - 0.004)); a += brett(2 * Z - 0.02, y1 - y0, 0.028, (HOLZ, '#cfae94', HOLZ2)[i], ax=0, seed=1010 + i).r(0, 90, 0).t(s * (X - 0.010), (y0 + y1) / 2, 0)
     for x in (-0.268, 0.268): a += quader(0.066, 0.385, 0.012, 'eisen', 0.004 if fein else 0, 1, EIS, g=0.45).t(x, 0.205, Z + 0.017); a += quader(0.066, 0.385, 0.012, 'eisen', 0.004 if fein else 0, 1, EIS, g=0.45).t(x, 0.205, -Z - 0.014) if not q3 else M(); a += bolzen([((x, y, Z + 0.023), (0, 0, 1)) for y in (0.065, 0.205, 0.345)], 0.0135, MESSING)
     for sx in (-1, 1):
         for sz in (-1, 1):
@@ -440,8 +440,8 @@ def truhe_oben(a):
     """Gewölbter Deckel, Scharnierachse im Ursprung, reicht nach +z."""
     fein = S.art == 'voll'; q3 = S.art == 'q'; n = je(voll=7, pc=6, q=5); w = np.linspace(0, np.pi, n + 1); R = [(0.287 - 0.287 * np.cos(t), 0.196 * np.sin(t) ** 0.8) for t in w]
     for i, ((z0, y0), (z1, y1)) in enumerate(zip(R[:-1], R[1:])):
-        l = np.hypot(z1 - z0, y1 - y0); no = norm(A(0, z1 - z0, -(y1 - y0))); wi = np.degrees(np.arctan2(-(y1 - y0), z1 - z0)); a += brett(0.875, 0.026, l - (0.003 if fein else 0), (HOLZ, HOLZ2, '#e4a47c')[i % 3], ax=0, seed=1101 + i).r(wi, 0, 0).t(*(A(0, (y0 + y1) / 2, (z0 + z1) / 2) - no * 0.014))
-    for s in (-1, 1): q = np.array([(z, max(y - 0.014, 0)) for z, y in R]); a += platte(q, 0.022, 0.003 if fein else 0, 'eiche', '#d8946c').r(0, -90, 0).t(s * 0.425 + 0.011, 0, 0)
+        l = np.hypot(z1 - z0, y1 - y0); no = norm(A(0, z1 - z0, -(y1 - y0))); wi = np.degrees(np.arctan2(-(y1 - y0), z1 - z0)); a += brett(0.875, 0.026, l - (0.003 if fein else 0), (HOLZ, HOLZ2, '#d6b69c')[i % 3], ax=0, seed=1101 + i).r(wi, 0, 0).t(*(A(0, (y0 + y1) / 2, (z0 + z1) / 2) - no * 0.014))
+    for s in (-1, 1): q = np.array([(z, max(y - 0.014, 0)) for z, y in R]); a += platte(q, 0.022, 0.003 if fein else 0, 'eiche', '#cfae94').r(0, -90, 0).t(s * 0.425 + 0.011, 0, 0)
     for x, b in ((-0.268, 0.066), (0.268, 0.066), (-0.428, 0.052), (0.428, 0.052)):
         for (z0, y0), (z1, y1) in zip(R[:-1], R[1:]): l = np.hypot(z1 - z0, y1 - y0); no = norm(A(0, z1 - z0, -(y1 - y0))); wi = np.degrees(np.arctan2(-(y1 - y0), z1 - z0)); a += quader(b, 0.010, l + 0.004, 'eisen', 0.003 if fein else 0, 2, EIS if abs(x) < 0.3 else EIS2, g=0.45).r(wi, 0, 0).t(*(A(x, (y0 + y1) / 2, (z0 + z1) / 2) + no * 0.004))
         a += bolzen([((x, y + 0.012 * y / 0.2, z + 0.010 * (z - 0.287) / 0.287), (0, y / 0.2 + 0.1, (z - 0.287) / 0.287)) for z, y in R[1:-1]], 0.0125, MESSING if abs(x) < 0.3 else EIS3)
@@ -653,7 +653,7 @@ def ofen(a):
 @modell('Lampentisch', 'Tisch des Markscheiders', 'Ausstattung', None, stufen=2, ao=0.22, note='Grubenriss, Zirkel, Öllampe mit flackernder Flamme, Leuchtkristall als Briefbeschwerer')
 def tisch(a):
     X, Z, H = 0.56, 0.32, 0.760; fein = S.art == 'voll'; n = je(voll=5, pc=4, q=3, pcf=1, qf=1)
-    for i in range(n): a += brett(2 * X + (0.014 * (-1) ** i if fein else 0), 0.036, 2 * Z / n - 0.004, (HOLZ, HOLZ2, '#e0a078')[i % 3], ax=0, seed=1500 + i).t(0, H - 0.018, -Z + (i + 0.5) * 2 * Z / n)
+    for i in range(n): a += brett(2 * X + (0.014 * (-1) ** i if fein else 0), 0.036, 2 * Z / n - 0.004, (HOLZ, HOLZ2, '#d2b298')[i % 3], ax=0, seed=1500 + i).t(0, H - 0.018, -Z + (i + 0.5) * 2 * Z / n)
     for sx in (-1, 1):
         for sz in (-1, 1): a += kante((sx * 0.49, 0, sz * 0.265), (sx * 0.47, H - 0.03, sz * 0.245), 0.062, 0.062, DUNKEL, f=0.008)
         if nah(): a += kante((sx * 0.482, 0.17, -0.24), (sx * 0.482, 0.17, 0.24), 0.044, 0.030, HOLZ, n=(1, 0, 0), f=0.005); a += quader(0.026, 0.085, 0.47, 'eiche', 0, 2, DUNKEL).t(sx * 0.474, H - 0.080, 0)

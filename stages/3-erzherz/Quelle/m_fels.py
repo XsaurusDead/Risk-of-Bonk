@@ -38,7 +38,7 @@ def kohlehaufen(a): a += haufen(150, 0.70, 0.67, 0.80, (0.055, 0.135), 41)
 
 @modell('Erzader', 'Goldader', 'Gestein', 'EL_Erzader', stufen=2, ao=0.18, boden=False, note='Erz mit Goldnestern und Quarz, steckt in der Wand (Schauseite −Z)')
 def erzader(a):
-    g = np.random.default_rng(43); X = np.linspace(-0.62, 0.62, je(voll=8, pc=8, q=6, pcf=5, qf=4)); f = 8 / len(X)
+    g = np.random.default_rng(43); X = np.linspace(-0.62, 0.62, je(voll=8, pc=8, q=6, pcf=6, qf=5)); f = 8 / len(X)
     for i, x in enumerate(X): y = 0.17 * np.sin(x * 3.1 + 0.4) + g.uniform(-0.05, 0.05); a += fels((0.15 * f ** 0.8, g.uniform(0.13, 0.20), g.uniform(0.15, 0.20)), 4301 + i, 10, ['#e8e0e4', '#c8c0d0', '#d8ccc8'][i % 3], None, 0.08, 2.0, True, stoff='erz', tief=-2, schief=0.5).r(g.uniform(-20, 20), g.uniform(-25, 25), g.uniform(-30, 30)).t(x, y, 0.02)
     for i in range(je(voll=34, pc=16, q=6, pcf=3, qf=3)): x = g.uniform(-0.66, 0.66); y = 0.17 * np.sin(x * 3.1 + 0.4) + g.uniform(-0.13, 0.13); s = g.uniform(0.018, 0.045) * je(voll=1, pc=1.25, q=1.6, pcf=2.2, qf=2.2); a += brocken_((s, s * .8, s), 4350 + i, 6, ['#ffc84a', '#ffb030', '#ffe08a'][i % 3], stoff='metall', hell=0.3).r(g.uniform(0, 360), g.uniform(0, 360), 0).t(x, y, -0.13 - 0.05 * g.uniform(0, 1) + 0.10 * abs(x))
     if nah():
@@ -59,7 +59,7 @@ def _decke(a, L, seed):
     a += fels((0.47, 0.11, 0.43), seed, 10, FELS2, FELS, 0.09, 1.8, True, tief=-2).t(0, 0.03, 0)
     for i, (x, z, r, h) in enumerate(L[:je(voll=9, pc=9, q=6, pcf=5, qf=4)]): a += tropfstein(r, h, seed + 10 + i, ('#5a4f46', '#968670', '#d2c2a4'), -1).t(x, 0.05, z)
     if nah():   # Tropfen am Ende der längsten Zapfen
-        for i, (x, z, r, h) in enumerate(L[:2]): p = (x, 0.03 - h, z); a.teil(dreh(spline([(0, 0.017), (0.0026, 0.008), (0.0055, 0.0), (0.004, -0.0045), (0, -0.006)], 3), voll_(je(voll=14, pc=6, q=5)), 'weiss', '#bdf4ff', hart=180).stoff('aqua').t(*p), p, Motion('tropfen', bob=0.45, bob_c=2 + i, smax=1.0, ph=0.3 * i))
+        for i, (x, z, r, h) in enumerate(L[:2]): p = (x, 0.03 - h, z); a.teil(dreh(spline([(0, 0.011), (0.0016, 0.005), (0.0034, 0.0), (0.0025, -0.0028), (0, -0.0038)], 3), voll_(je(voll=14, pc=6, q=5)), 'weiss', '#bdf4ff', hart=180).stoff('aqua').t(*p), p, Motion('tropfen', bob=0.45, bob_c=2 + i, smax=1.0, ph=0.3 * i))
 
 
 @modell('Stalaktit', 'Stalaktiten', 'Gestein', 'EL_Stalaktit', stufen=2, ao=0.25, boden=False, note='Hängende Zapfen, an den Spitzen löst sich Wasser')

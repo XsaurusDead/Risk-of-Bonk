@@ -4,17 +4,32 @@
 - Wände, Böden und Decken bleiben im Raster von 0,8 m, werden aber feiner unterteilt und bekommen eigene Bilder mit Relief.
 - Das Grubenlicht wird als Lichtfeld (3D-Textur) gebacken, damit alle Bausteine mit Textur, Relief und Fernstufen denselben Lampenschein tragen.
 - Fels wird in den Spielfassungen gröber unterteilt als in Stage 1 (`gruben.fels`), weil bis zu 200 Steine zugleich im Bild stehen.
-- Aufbau der Schale: `felsschale` teilt jedes Rasterviereck in 6 × 6 (PC) oder 3 × 3 (Quest) Felder und verschiebt sie mit einem ortsabhängigen Vektorrauschen, höchstens 0,2 m an den Stößen und 0,3 m an der Firste. Nahe an festen Teilen (`ruhig`) bleibt der Fels flach. Kollision und Wegfindung rechnen weiter mit dem alten Raster.
+- Aufbau der Schale: `felsschale` teilt jedes Rasterviereck in 9 × 9 (PC) oder 4 × 4 (Quest) Felder und verschiebt sie mit einem ortsabhängigen Vektorrauschen, höchstens 0,2 m an den Stößen und 0,3 m an der Firste. Nahe an festen Teilen (`ruhig`) bleibt der Fels flach. Kollision und Wegfindung rechnen weiter mit dem alten Raster.
 - Verdeckung: `sichtfeld` läuft bei jedem Schritt über 12 cm einmal mit 1080 Strahlen durch das Raster. Zellen, die kein Strahl trifft, werden nicht gezeichnet. Dadurch sinken die Dreiecke im Bild trotz feinerer Modelle.
 - Zweite Formen (`spielart`): Fels, Tropfsteine, Kristalle, Pilze, Fässer und Kisten wechseln je nach Standort zwischen zwei oder drei Modellen. Ort, Maß und Kollision bleiben gleich.
 - Zusätzliche Einrichtung (`kammern`): Feldbett, Kohleofen, Lampentisch, Grubentelefon, Uhr, Spitzhacke, Seil am Haken und Fahne stehen oder hängen an geraden Wänden breiter Räume. Sie sind reine Zierde ohne Kollision und nur mit dem neuen Kit da.
 - Kohleflöz: Die alten Platten standen an der gedachten Streckenwand und schwebten in Kammern manchmal frei. Die neuen Meterstücke suchen den echten Fels bis 1,8 m dahinter, an Öffnungen entfallen sie.
-- Lampenlicht: Die Farbe der Lampen ist im Lichtfeld um ein Viertel entsättigt und sehr helle Stellen werden gedämpft, sonst wirkt alles Holz orange und die Firste über den Lampen weiß.
+- Lampenlicht: Warme Lampen sind im Lichtfeld gut zur Hälfte entsättigt, kühle und Kristalle zu einem Viertel, sehr helle Stellen werden gedämpft. Sonst wirkt alles Holz orange und die Firste über den Lampen weiß. Das Grundlicht ist etwa doppelt so hell wie früher und weniger rot.
 - Rauch und Dampf der Maschinen: Nur die volle Fassung trägt Ballen als Netz. Im Spiel steigen weiche Teilchen auf (`rauchen`).
 - Angriffe: eigene Ereignisse `ehring`, `ehstein`, `ehthud`, `ehroar`, `ehswing` in `level3.js`, damit andere Ebenen ihre Zeichen behalten. Der Wirbel in Raserei meldet sich als Angriff 6, damit der Doppelwirbel als Bewegung laufen kann. Schaden, Zeiten und Reichweiten sind unverändert.
-- `view.js`: eine Zeile, `look.tod` gibt an, wie lange die eigene Sterbebewegung läuft, bevor sich die Figur auflöst.
+- `view.js`: `look.tod` gibt an, wie lange die eigene Sterbebewegung läuft, bevor sich die Figur auflöst. `look.rise` ist der Clip fürs Auftauchen aus dem Boden (Ausholen mit `atk` 1, siehe `rise()` in `level3.js`), `look.tarn` der Clip, solange der Gegner noch niemanden bemerkt hat. `attacks` blieb dafür frei, weil es `alt` abschaltet.
 - Offen für die Hauptsitzung: Pfützen auf der Sohle (`wasser.js`) kommen von dort. In `world3.js` ist dafür die Schleife über `L.decals` vorgesehen.
 - Gleichtakt der Maschinen: `rfmove.js` versetzt den Takt nach dem Drehpunkt in der Welt, dadurch liefen Zahnräder auseinander. Ein 15. Wert in `extras.mov` (1) schaltet den Versatz ab. Für Uhr, Grubentelefon, Förderkorb, Portal und Geode setzt `erzherz.js` dasselbe beim Laden.
 - Rundholz (`gruben.stempel`): Die Flächen zeigten nach innen, in den Einzeldateien war das Holz dadurch von außen durchsichtig. Im Kit fiel es nicht auf, weil dort nachträglich gedreht wird. Behoben und mit einer Zählung der Rückseiten über alle Modelle geprüft.
 - `fauna.js`: Tiere mit der Bewegung `Putzen` putzen sich bei jeder zweiten Rast.
 - Wandteile (Uhr, Grubentelefon, Seil am Haken, Fahne) haben ihre Schauseite bei −Z, die alten Teile und die Standmöbel bei +Z. `kammern` dreht sie passend.
+- Grubenholz: dunkler, rund ein Drittel weniger gesättigt, engere und halb so starke Maserung, Kohlestaub in Rissen und an den Stößen, abgewetzte Kanten über die Eckenfarbe.
+- Goldadern im Fels liegen bündig im Stein, sind schmaler und nur noch an wenigen Stellen. Die rostigen Wasserfahnen sind breiter und blasser, weil sie sonst wie Kabel aussahen.
+- Möbel ohne Lampe in 4,6 m Umkreis bekommen eine eigene Grubenlampe. `kammern` läuft dafür vor dem Lichtfeld.
+- Eingangstor: Der Fels bleibt im Umkreis von 2,6 m eben und das Tor steht 15 cm weiter vorn, sonst schauten Felszacken durch die Bohlen.
+- Bau: `vorrat.py` (Werkstatt der Stage) hebt fertige Bausteine auf und baut nur Geändertes neu. Nach Änderungen an Hilfsfunktionen muss der Vorrat des Moduls geleert werden.
+- Schlieren im Holz: Die Holzstreifen im Atlas sind gespiegelt aneinandergesetzt. Bretter mit wenigen Eckreihen, die über die Spiegelachse liefen, bekamen dort eine gestauchte Koordinate (bis 31 % der Fläche). `gruben._uv` schiebt solche Bretter neben die Achse und ersetzt dafür `uv` in `bau` und `dach`. Rundholz hat jetzt immer eine zur Wiederholung passende Seitenzahl. Die Werkstatt selbst ist unverändert.
+- Wandbilder: 2048 px für PC, 1024 px (`_mobil`) für die Quest.
+- Kohlestaub auf der Sohle: höchstens halb so dunkel und mit unruhigem Rand, die großen weichen Flecken wirkten wie Löcher.
+- Effekte: Brocken sind gebrochene Steine mit hellen Kanten statt runder Klumpen, Staub sind weiche durchscheinende Wolken statt fester Kugeln.
+- Lauftempo: `runSpeed` in `level3.js` (Ritter 2, Skorpion 2,2, Morl 1,7) macht die Schritte schneller. Ganz ohne Gleiten geht es erst mit einer Kopplung an die Geschwindigkeit, die Schrittweiten stehen im README.
+- Kohlelinsen im Felsbild waren fast schwarz und wirkten wie Löcher. Sie sind jetzt seltener, weicher am Rand und dunkelgrau.
+- Felsschale feiner: 9 × 9 Felder je Rasterviereck auf dem PC, 4 × 4 auf der Quest, dazu auf dem PC eine dritte, feine Welle für kleine Bänke. Umschaltgrenzen der Bausteine 24 und 48 m (PC), 9 und 19 m (Quest).
+- Effektfarben: `hexc` liefert Werte, die der Effektstoff unverändert zeigt. Brocken sind deshalb heller angelegt, als sie im Kit wären, sonst wirken sie wie schwarze Scherenschnitte. Staub und helle Ringe sind stark zurückgenommen, bei mehreren Einschlägen zugleich war das Bild weiß.
+- Geisterschädel der Effekte stammen jetzt vom Schädel des Kits (`m_fels.schaedel`), mit offenem Kiefer.
+- Trefferzonen: Das Spiel rechnet mit Halbmesser und Höhe aus `level3.js`, nicht mit dem Modell. Ritter (Halbmesser 0,5 m) und Fledermaus (0,4 m um 1,5 m Höhe) decken sich damit weiter mit dem sichtbaren Körper.

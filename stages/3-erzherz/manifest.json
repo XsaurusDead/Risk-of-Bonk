@@ -1,0 +1,3831 @@
+{
+ "paket": "Erzherz",
+ "fuer": "Runenwächter 2, Ebene 3 (Die Kohlemine)",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "SkeletonCoalMiner",
+   "titel": "Morl, der Grubenwächter",
+   "gruppe": "Endgegner",
+   "beschreibung": "Endgegner der Ebene: Skelett eines Steigers mit Grubenhelm, Spitzhacke, Laterne und einer Kiepe voll glühender Kohle, sechs eigene Angriffe",
+   "bewegung": "13 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack_Hieb",
+    "Attack_Sprung",
+    "Attack_Wirbel",
+    "Attack_Wirbel_Raserei",
+    "Attack_Totenruf",
+    "Attack_Steinschlag",
+    "Attack_Raserei",
+    "Schrei",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 1.25,
+    "Attack": 1.35,
+    "Attack_Hieb": 1.35,
+    "Attack_Sprung": 2.35,
+    "Attack_Wirbel": 2.05,
+    "Attack_Wirbel_Raserei": 3.15,
+    "Attack_Totenruf": 2.6,
+    "Attack_Steinschlag": 1.95,
+    "Attack_Raserei": 2.9,
+    "Schrei": 2.3,
+    "Hit": 0.5,
+    "Death": 3.2
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 139639,
+    "pc": 27500,
+    "quest": 8999
+   },
+   "datei": "Modelle/Kreaturen/SkeletonCoalMiner.glb",
+   "kb": 12527,
+   "min": [
+    -2.4806,
+    -0.0493,
+    -1.0183
+   ],
+   "max": [
+    1.3855,
+    3.6475,
+    0.939
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "CryptKnight",
+   "titel": "Gruftritter",
+   "gruppe": "Gegner",
+   "beschreibung": "Gerippter Ritter in rostiger Rüstung, zwei verschiedene Schwerthiebe, steigt beim Totenruf aus dem Boden",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death",
+    "Aufstehen"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.82,
+    "Attack": 1.2,
+    "Attack2": 1.2,
+    "Hit": 0.42,
+    "Death": 1.7,
+    "Aufstehen": 1.95
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 75276,
+    "pc": 12399,
+    "quest": 3983
+   },
+   "datei": "Modelle/Kreaturen/CryptKnight.glb",
+   "kb": 4880,
+   "min": [
+    -0.8937,
+    -0.0049,
+    -0.4506
+   ],
+   "max": [
+    0.8375,
+    1.9881,
+    0.5451
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "LanternWraith",
+   "titel": "Laternengeist",
+   "gruppe": "Gegner",
+   "beschreibung": "Schwebender Geist mit Grubenlaterne, in der Seelen leuchten, wirft Irrlichter",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death",
+    "Aufstehen"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.82,
+    "Attack": 1.45,
+    "Attack2": 1.45,
+    "Hit": 0.42,
+    "Death": 1.7,
+    "Aufstehen": 1.95
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 45874,
+    "pc": 11469,
+    "quest": 3600
+   },
+   "datei": "Modelle/Kreaturen/LanternWraith.glb",
+   "kb": 3464,
+   "min": [
+    -0.6235,
+    -0.0119,
+    -0.369
+   ],
+   "max": [
+    0.6112,
+    1.8281,
+    0.5582
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "AmethystScorpion",
+   "titel": "Amethystskorpion",
+   "gruppe": "Gegner",
+   "beschreibung": "Skorpion mit Kristallen auf dem Panzer, acht einzeln laufende Beine, Stich und Scherengriff",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 2.8,
+    "Move": 0.82,
+    "Attack": 1.1,
+    "Attack2": 1.1,
+    "Hit": 0.42,
+    "Death": 1.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 75368,
+    "pc": 12000,
+    "quest": 3720
+   },
+   "datei": "Modelle/Kreaturen/AmethystScorpion.glb",
+   "kb": 4963,
+   "min": [
+    -0.8484,
+    0.0041,
+    -0.9424
+   ],
+   "max": [
+    0.8458,
+    1.366,
+    1.031
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "CaveBat",
+   "titel": "Höhlenfledermaus",
+   "gruppe": "Gegner",
+   "beschreibung": "Große Fledermaus mit geäderter Flughaut, zwei Bisse",
+   "bewegung": "6 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 1.15,
+    "Move": 0.82,
+    "Attack": 0.9,
+    "Attack2": 0.9,
+    "Hit": 0.42,
+    "Death": 1.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 45368,
+    "pc": 9499,
+    "quest": 3000
+   },
+   "datei": "Modelle/Kreaturen/CaveBat.glb",
+   "kb": 3926,
+   "min": [
+    -1.1907,
+    0.0079,
+    -0.2306
+   ],
+   "max": [
+    1.1907,
+    0.9396,
+    0.2044
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "VaultMimic",
+   "titel": "Truhenschnapper",
+   "gruppe": "Gegner",
+   "beschreibung": "Truhe mit Zähnen und Zunge, lauert als gewöhnliche Truhe",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack2",
+    "Hit",
+    "Death",
+    "Lauern"
+   ],
+   "dauer": {
+    "Idle": 3.6,
+    "Move": 0.82,
+    "Attack": 1.1,
+    "Attack2": 1.1,
+    "Hit": 0.42,
+    "Death": 1.6,
+    "Lauern": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 74392,
+    "pc": 12000,
+    "quest": 3655
+   },
+   "datei": "Modelle/Kreaturen/VaultMimic.glb",
+   "kb": 5122,
+   "min": [
+    -0.6614,
+    -0.0235,
+    -0.5014
+   ],
+   "max": [
+    0.6635,
+    1.1236,
+    0.9358
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "mine_mouse",
+   "titel": "Grubenmaus",
+   "gruppe": "Kleintiere",
+   "beschreibung": "Kleine Grubenmaus, putzt sich und huscht davon",
+   "bewegung": "4 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Death",
+    "Putzen"
+   ],
+   "dauer": {
+    "Idle": 3.65,
+    "Walk": 0.37,
+    "Death": 1.06,
+    "Putzen": 2.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 67554,
+    "pc": 4400,
+    "quest": 1400
+   },
+   "datei": "Modelle/Kreaturen/mine_mouse.glb",
+   "kb": 2501,
+   "min": [
+    -0.047,
+    -0.0004,
+    -0.1543
+   ],
+   "max": [
+    0.119,
+    0.1051,
+    0.1032
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "pit_rat",
+   "titel": "Schachtratte",
+   "gruppe": "Kleintiere",
+   "beschreibung": "Ratte mit nacktem Schwanz und langen Schnurrhaaren",
+   "bewegung": "4 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Death",
+    "Putzen"
+   ],
+   "dauer": {
+    "Idle": 3.65,
+    "Walk": 0.37,
+    "Death": 1.06,
+    "Putzen": 2.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 65150,
+    "pc": 4400,
+    "quest": 1400
+   },
+   "datei": "Modelle/Kreaturen/pit_rat.glb",
+   "kb": 2490,
+   "min": [
+    -0.0737,
+    -0.0006,
+    -0.2425
+   ],
+   "max": [
+    0.1881,
+    0.165,
+    0.1621
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "geode_snail",
+   "titel": "Geodenschnecke",
+   "gruppe": "Kleintiere",
+   "beschreibung": "Schnecke mit einer aufgebrochenen Geode als Haus",
+   "bewegung": "3 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.08,
+    "Walk": 1.68,
+    "Death": 0.99
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 55714,
+    "pc": 4400,
+    "quest": 1412
+   },
+   "datei": "Modelle/Kreaturen/geode_snail.glb",
+   "kb": 2300,
+   "min": [
+    -0.0526,
+    -0.0018,
+    -0.1235
+   ],
+   "max": [
+    0.0517,
+    0.1698,
+    0.1057
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "lamp_louse",
+   "titel": "Lampenassel",
+   "gruppe": "Kleintiere",
+   "beschreibung": "Assel mit leuchtendem Hinterleib, rollt sich ein",
+   "bewegung": "3 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.08,
+    "Walk": 0.42,
+    "Death": 0.99
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 50840,
+    "pc": 4800,
+    "quest": 1600
+   },
+   "datei": "Modelle/Kreaturen/lamp_louse.glb",
+   "kb": 2228,
+   "min": [
+    -0.0606,
+    0.0003,
+    -0.071
+   ],
+   "max": [
+    0.0606,
+    0.0686,
+    0.0701
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Fels_1",
+   "titel": "Grubenfels 1",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Fels_1",
+   "beschreibung": "Gebrochener Schieferblock mit hellen Kanten, Kohlesplitter am Fuß",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 16,
+   "dreiecke": {
+    "einzeln": 39279,
+    "pc": 2084,
+    "quest": 1176
+   },
+   "datei": "Modelle/EH_Fels_1.glb",
+   "kb": 839,
+   "min": [
+    -0.517,
+    -0.119,
+    -0.348
+   ],
+   "max": [
+    0.731,
+    0.688,
+    0.522
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Fels_2",
+   "titel": "Grubenfels 2",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Fels_2",
+   "beschreibung": "Hoher Block mit angelehnten Platten",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 48804,
+    "pc": 2552,
+    "quest": 1112
+   },
+   "datei": "Modelle/EH_Fels_2.glb",
+   "kb": 1041,
+   "min": [
+    -0.942,
+    -0.126,
+    -0.82
+   ],
+   "max": [
+    0.859,
+    1.081,
+    1.004
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Fels_3",
+   "titel": "Grubenfels 3",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Fels_3",
+   "beschreibung": "Flacher Brocken mit losen Stücken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 16,
+   "dreiecke": {
+    "einzeln": 43567,
+    "pc": 2144,
+    "quest": 1238
+   },
+   "datei": "Modelle/EH_Fels_3.glb",
+   "kb": 928,
+   "min": [
+    -0.421,
+    -0.083,
+    -0.285
+   ],
+   "max": [
+    0.355,
+    0.312,
+    0.413
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Fels_4",
+   "titel": "Grubenfels 4",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Fels_1",
+   "beschreibung": "Zweite Form des kleinen Blocks: gespalten, mit Kohleader",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 12,
+   "dreiecke": {
+    "einzeln": 36270,
+    "pc": 2366,
+    "quest": 1422
+   },
+   "datei": "Modelle/EH_Fels_4.glb",
+   "kb": 785,
+   "min": [
+    -0.551,
+    -0.143,
+    -0.373
+   ],
+   "max": [
+    0.57,
+    0.597,
+    0.524
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Fels_5",
+   "titel": "Grubenfels 5",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Fels_3",
+   "beschreibung": "Plattiger Bruch, übereinander gerutscht",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 22,
+   "dreiecke": {
+    "einzeln": 42048,
+    "pc": 1810,
+    "quest": 1122
+   },
+   "datei": "Modelle/EH_Fels_5.glb",
+   "kb": 898,
+   "min": [
+    -0.366,
+    -0.221,
+    -0.249
+   ],
+   "max": [
+    0.38,
+    0.322,
+    0.394
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Geroell",
+   "titel": "Verbruch",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Geroell",
+   "beschreibung": "Eingestürzte Firste: große Blöcke, Schutt, zersplitterte Stempel",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 17,
+   "dreiecke": {
+    "einzeln": 143104,
+    "pc": 11212,
+    "quest": 3944
+   },
+   "datei": "Modelle/EH_Geroell.glb",
+   "kb": 3995,
+   "min": [
+    -2.471,
+    -0.463,
+    -1.759
+   ],
+   "max": [
+    2.458,
+    2.892,
+    1.771
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Kohlehaufen",
+   "titel": "Kohlehaufen",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Kohlehaufen",
+   "beschreibung": "Glanzkohle in einzelnen Brocken mit muscheligem Bruch",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 38076,
+    "pc": 5632,
+    "quest": 2241
+   },
+   "datei": "Modelle/EH_Kohlehaufen.glb",
+   "kb": 1181,
+   "min": [
+    -0.791,
+    -0.14,
+    -0.721
+   ],
+   "max": [
+    0.771,
+    0.805,
+    0.775
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Erzader",
+   "titel": "Goldader",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Erzader",
+   "beschreibung": "Erz mit Goldnestern und Quarz, steckt in der Wand (Schauseite −Z)",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 15,
+   "dreiecke": {
+    "einzeln": 48355,
+    "pc": 4728,
+    "quest": 2320
+   },
+   "datei": "Modelle/EH_Erzader.glb",
+   "kb": 1129,
+   "min": [
+    -0.79,
+    -0.279,
+    -0.228
+   ],
+   "max": [
+    0.781,
+    0.332,
+    0.239
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Stalagmit",
+   "titel": "Stalagmiten",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Stalagmit",
+   "beschreibung": "Gewachsener Tropfstein mit Sinterwülsten",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 24765,
+    "pc": 2682,
+    "quest": 716
+   },
+   "datei": "Modelle/EH_Stalagmit.glb",
+   "kb": 514,
+   "min": [
+    -0.389,
+    -0.13,
+    -0.352
+   ],
+   "max": [
+    0.424,
+    1.02,
+    0.395
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Stalagmit_2",
+   "titel": "Stalagmiten 2",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Stalagmit",
+   "beschreibung": "Zweite Form: zwei verwachsene Säulen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 21140,
+    "pc": 2360,
+    "quest": 633
+   },
+   "datei": "Modelle/EH_Stalagmit_2.glb",
+   "kb": 439,
+   "min": [
+    -0.379,
+    -0.139,
+    -0.399
+   ],
+   "max": [
+    0.365,
+    0.89,
+    0.385
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Stalaktit",
+   "titel": "Stalaktiten",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Stalaktit",
+   "beschreibung": "Hängende Zapfen, an den Spitzen löst sich Wasser",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 23,
+   "dreiecke": {
+    "einzeln": 26988,
+    "pc": 3092,
+    "quest": 736
+   },
+   "datei": "Modelle/EH_Stalaktit.glb",
+   "kb": 567,
+   "min": [
+    -0.421,
+    -0.954,
+    -0.358
+   ],
+   "max": [
+    0.441,
+    0.194,
+    0.418
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Stalaktit_2",
+   "titel": "Stalaktiten 2",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Stalaktit",
+   "beschreibung": "Zweite Form: Sinterfahne mit vielen dünnen Zapfen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 20,
+   "dreiecke": {
+    "einzeln": 28978,
+    "pc": 3018,
+    "quest": 734
+   },
+   "datei": "Modelle/EH_Stalaktit_2.glb",
+   "kb": 607,
+   "min": [
+    -0.422,
+    -0.834,
+    -0.453
+   ],
+   "max": [
+    0.452,
+    0.208,
+    0.422
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Felssaeule",
+   "titel": "Basaltsäule der Halle",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Felssaeule",
+   "beschreibung": "Gebündelte Sechskantsäulen, von Kupferbändern gehalten, Kristalle am Fuß",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 12746,
+    "pc": 3436,
+    "quest": 784
+   },
+   "datei": "Modelle/EH_Felssaeule.glb",
+   "kb": 481,
+   "min": [
+    -1.116,
+    -0.017,
+    -1.134
+   ],
+   "max": [
+    1.116,
+    5.629,
+    1.17
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Felswand",
+   "titel": "Abbauwand",
+   "gruppe": "Gestein",
+   "ersetzt": "EL_Felswand",
+   "beschreibung": "Kohlenstoß: geschichteter Fels mit Kohleflöz und Goldnestern",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 151470,
+    "pc": 12890,
+    "quest": 9018
+   },
+   "datei": "Modelle/EH_Felswand.glb",
+   "kb": 4221,
+   "min": [
+    -2.239,
+    -0.164,
+    -0.594
+   ],
+   "max": [
+    2.201,
+    3.241,
+    0.487
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Floez_1",
+   "titel": "Kohleflöz 1",
+   "gruppe": "Gestein",
+   "ersetzt": "Floez_1",
+   "beschreibung": "Ein Meter Flöz aus spiegelnden Kohlebänken; reiht sich an der Wand (Schauseite +Z)",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 47330,
+    "pc": 5936,
+    "quest": 1682
+   },
+   "datei": "Modelle/EH_Floez_1.glb",
+   "kb": 1134,
+   "min": [
+    -0.555,
+    -0.037,
+    -0.196
+   ],
+   "max": [
+    0.57,
+    2.055,
+    0.419
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Floez_2",
+   "titel": "Kohleflöz 2",
+   "gruppe": "Gestein",
+   "ersetzt": "Floez_2",
+   "beschreibung": "Zweites Stück Flöz",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 11,
+   "dreiecke": {
+    "einzeln": 47628,
+    "pc": 6478,
+    "quest": 1632
+   },
+   "datei": "Modelle/EH_Floez_2.glb",
+   "kb": 1141,
+   "min": [
+    -0.561,
+    -0.046,
+    -0.218
+   ],
+   "max": [
+    0.55,
+    2.005,
+    0.468
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Kristall",
+   "titel": "Leuchtkristall",
+   "gruppe": "Kristalle",
+   "ersetzt": "EL_Kristall",
+   "beschreibung": "Stehende Kristalldruse mit Spaltflächen, Glimmpunkte steigen auf",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 7980,
+    "pc": 1986,
+    "quest": 488
+   },
+   "datei": "Modelle/EH_Kristall.glb",
+   "kb": 213,
+   "min": [
+    -0.561,
+    -0.293,
+    -0.5
+   ],
+   "max": [
+    0.524,
+    1.479,
+    0.541
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Kristall_2",
+   "titel": "Leuchtkristall 2",
+   "gruppe": "Kristalle",
+   "ersetzt": "EL_Kristall",
+   "beschreibung": "Zweite Form: schräg gewachsener Strahl",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 7098,
+    "pc": 1306,
+    "quest": 426
+   },
+   "datei": "Modelle/EH_Kristall_2.glb",
+   "kb": 177,
+   "min": [
+    -0.647,
+    -0.167,
+    -0.511
+   ],
+   "max": [
+    0.622,
+    1.328,
+    0.547
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Amethyst",
+   "titel": "Amethystdruse",
+   "gruppe": "Kristalle",
+   "ersetzt": "Amethyst",
+   "beschreibung": "Violette Druse für Wände und Winkel (neu)",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 8083,
+    "pc": 1910,
+    "quest": 428
+   },
+   "datei": "Modelle/EH_Amethyst.glb",
+   "kb": 194,
+   "min": [
+    -0.443,
+    -0.191,
+    -0.463
+   ],
+   "max": [
+    0.452,
+    0.58,
+    0.38
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Leuchtpilz",
+   "titel": "Leuchtpilze",
+   "gruppe": "Kristalle",
+   "ersetzt": "EL_Leuchtpilz",
+   "beschreibung": "Lamellen, Ringe und Tupfen leuchten, Sporen schweben",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 24,
+   "dreiecke": {
+    "einzeln": 27303,
+    "pc": 3522,
+    "quest": 1464
+   },
+   "datei": "Modelle/EH_Leuchtpilz.glb",
+   "kb": 749,
+   "min": [
+    -0.394,
+    -0.038,
+    -0.373
+   ],
+   "max": [
+    0.366,
+    0.791,
+    0.35
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Leuchtpilz_2",
+   "titel": "Leuchtpilze 2",
+   "gruppe": "Kristalle",
+   "ersetzt": "EL_Leuchtpilz",
+   "beschreibung": "Zweite Form: flache Gruppe mit breiten Hüten",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 31,
+   "dreiecke": {
+    "einzeln": 27394,
+    "pc": 3524,
+    "quest": 1524
+   },
+   "datei": "Modelle/EH_Leuchtpilz_2.glb",
+   "kb": 750,
+   "min": [
+    -0.379,
+    -0.11,
+    -0.359
+   ],
+   "max": [
+    0.361,
+    0.791,
+    0.356
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Geode",
+   "titel": "Amethystgeode",
+   "gruppe": "Kristalle",
+   "ersetzt": "EL_Geode",
+   "beschreibung": "Aufgebrochene Druse: Kristallrasen in der Schale, der Herzkristall schwebt und dreht sich",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 66526,
+    "pc": 9486,
+    "quest": 2737
+   },
+   "datei": "Modelle/EH_Geode.glb",
+   "kb": 1576,
+   "min": [
+    -1.068,
+    -0.155,
+    -0.611
+   ],
+   "max": [
+    1.045,
+    1.976,
+    0.793
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_1",
+   "titel": "Türstock 1",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame neu",
+   "beschreibung": "Kantholz mit Kopfbändern; Kette oder Seilschlinge pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 25612,
+    "pc": 1332,
+    "quest": 252
+   },
+   "datei": "Modelle/EH_Tuerstock_1.glb",
+   "kb": 624,
+   "min": [
+    -1.62,
+    -0.027,
+    -0.16
+   ],
+   "max": [
+    1.62,
+    3.155,
+    0.16
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_2",
+   "titel": "Türstock 2",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame neu",
+   "beschreibung": "Rundholz mit Reifen und Seil; Kette oder Seilschlinge pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 26416,
+    "pc": 2232,
+    "quest": 546
+   },
+   "datei": "Modelle/EH_Tuerstock_2.glb",
+   "kb": 594,
+   "min": [
+    -1.62,
+    -0.03,
+    -0.16
+   ],
+   "max": [
+    1.62,
+    3.155,
+    0.16
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_3",
+   "titel": "Türstock 3",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame neu",
+   "beschreibung": "Sattelholz, Laschen und Rautentafel; Kette oder Seilschlinge pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 31968,
+    "pc": 1596,
+    "quest": 404
+   },
+   "datei": "Modelle/EH_Tuerstock_3.glb",
+   "kb": 788,
+   "min": [
+    -1.62,
+    -0.027,
+    -0.16
+   ],
+   "max": [
+    1.62,
+    3.155,
+    0.16
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_B1",
+   "titel": "Türstock B1",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame neu",
+   "beschreibung": "breit, Kantholz; Kette oder Seilschlinge pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 26508,
+    "pc": 1348,
+    "quest": 252
+   },
+   "datei": "Modelle/EH_Tuerstock_B1.glb",
+   "kb": 643,
+   "min": [
+    -2.02,
+    -0.027,
+    -0.16
+   ],
+   "max": [
+    2.02,
+    3.155,
+    0.16
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_B2",
+   "titel": "Türstock B2",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame neu",
+   "beschreibung": "breit, Sattelholz und Tafel; Kette oder Seilschlinge pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 32864,
+    "pc": 1612,
+    "quest": 404
+   },
+   "datei": "Modelle/EH_Tuerstock_B2.glb",
+   "kb": 807,
+   "min": [
+    -2.02,
+    -0.027,
+    -0.16
+   ],
+   "max": [
+    2.02,
+    3.155,
+    0.16
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_Alt_1",
+   "titel": "Alter Türstock 1",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame alt",
+   "beschreibung": "Kappe geknickt und mit Brettern geflickt, Hilfsstütze, Baumschwämme; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 31,
+   "dreiecke": {
+    "einzeln": 24488,
+    "pc": 1636,
+    "quest": 330
+   },
+   "datei": "Modelle/EH_Tuerstock_Alt_1.glb",
+   "kb": 564,
+   "min": [
+    -1.619,
+    -0.035,
+    -0.17
+   ],
+   "max": [
+    1.615,
+    3.14,
+    0.17
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_Alt_2",
+   "titel": "Alter Türstock 2",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame alt",
+   "beschreibung": "Kappe geknickt und mit Brettern geflickt, Hilfsstütze, Baumschwämme; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 24436,
+    "pc": 1636,
+    "quest": 330
+   },
+   "datei": "Modelle/EH_Tuerstock_Alt_2.glb",
+   "kb": 564,
+   "min": [
+    -1.619,
+    -0.035,
+    -0.17
+   ],
+   "max": [
+    1.615,
+    3.14,
+    0.17
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_Alt_3",
+   "titel": "Alter Türstock 3",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame alt",
+   "beschreibung": "Kappe geknickt und mit Brettern geflickt, Hilfsstütze, Baumschwämme; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 24488,
+    "pc": 1636,
+    "quest": 330
+   },
+   "datei": "Modelle/EH_Tuerstock_Alt_3.glb",
+   "kb": 564,
+   "min": [
+    -1.619,
+    -0.034,
+    -0.17
+   ],
+   "max": [
+    1.615,
+    3.14,
+    0.17
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_AltB1",
+   "titel": "Alter Türstock B1",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame alt",
+   "beschreibung": "Kappe geknickt und mit Brettern geflickt, Hilfsstütze, Baumschwämme; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 25356,
+    "pc": 1684,
+    "quest": 330
+   },
+   "datei": "Modelle/EH_Tuerstock_AltB1.glb",
+   "kb": 582,
+   "min": [
+    -2.019,
+    -0.035,
+    -0.17
+   ],
+   "max": [
+    2.015,
+    3.14,
+    0.17
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_AltB2",
+   "titel": "Alter Türstock B2",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame alt",
+   "beschreibung": "Kappe geknickt und mit Brettern geflickt, Hilfsstütze, Baumschwämme; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 25356,
+    "pc": 1684,
+    "quest": 330
+   },
+   "datei": "Modelle/EH_Tuerstock_AltB2.glb",
+   "kb": 579,
+   "min": [
+    -2.019,
+    -0.034,
+    -0.17
+   ],
+   "max": [
+    2.015,
+    3.14,
+    0.17
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_Bruch_1",
+   "titel": "Gebrochener Türstock 1",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame bruch",
+   "beschreibung": "Zersplitterte Stempel, gestürzte Kappe, Späne und Schutt; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 9,
+   "dreiecke": {
+    "einzeln": 24224,
+    "pc": 1956,
+    "quest": 294
+   },
+   "datei": "Modelle/EH_Tuerstock_Bruch_1.glb",
+   "kb": 591,
+   "min": [
+    -1.571,
+    -0.031,
+    -0.7
+   ],
+   "max": [
+    1.56,
+    2.581,
+    1.575
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_Bruch_2",
+   "titel": "Gebrochener Türstock 2",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame bruch",
+   "beschreibung": "Zersplitterte Stempel, gestürzte Kappe, Späne und Schutt; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 24074,
+    "pc": 1914,
+    "quest": 294
+   },
+   "datei": "Modelle/EH_Tuerstock_Bruch_2.glb",
+   "kb": 581,
+   "min": [
+    -1.553,
+    -0.037,
+    -0.7
+   ],
+   "max": [
+    1.565,
+    2.604,
+    1.584
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_BruchB",
+   "titel": "Gebrochener Türstock B",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame bruch",
+   "beschreibung": "Zersplitterte Stempel, gestürzte Kappe, Späne und Schutt; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 24696,
+    "pc": 1968,
+    "quest": 310
+   },
+   "datei": "Modelle/EH_Tuerstock_BruchB.glb",
+   "kb": 600,
+   "min": [
+    -1.963,
+    -0.031,
+    -0.7
+   ],
+   "max": [
+    1.959,
+    2.556,
+    1.587
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tuerstock_BruchS",
+   "titel": "Gebrochener Türstock S",
+   "gruppe": "Ausbau",
+   "ersetzt": "frame bruch",
+   "beschreibung": "Zersplitterte Stempel, gestürzte Kappe, Späne und Schutt; Seilrest pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 23886,
+    "pc": 1954,
+    "quest": 294
+   },
+   "datei": "Modelle/EH_Tuerstock_BruchS.glb",
+   "kb": 581,
+   "min": [
+    -1.16,
+    -0.031,
+    -0.7
+   ],
+   "max": [
+    1.155,
+    2.596,
+    1.599
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Strecke",
+   "titel": "Prunkrahmen der Strecke",
+   "gruppe": "Ausbau",
+   "ersetzt": "EL_Strecke",
+   "beschreibung": "Rautentafel mit pulsierendem Kristall, Messingbänder",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 35368,
+    "pc": 2132,
+    "quest": 652
+   },
+   "datei": "Modelle/EH_Strecke.glb",
+   "kb": 887,
+   "min": [
+    -2.118,
+    -0.001,
+    -0.21
+   ],
+   "max": [
+    2.118,
+    3.191,
+    0.287
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Verzug_1",
+   "titel": "Verzug 1",
+   "gruppe": "Ausbau",
+   "ersetzt": "planks",
+   "beschreibung": "Ungleiche Bohlen auf den Kappen, Querlatten, Steine darüber; Wurzelfasern schwanken",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 22952,
+    "pc": 874,
+    "quest": 136
+   },
+   "datei": "Modelle/EH_Verzug_1.glb",
+   "kb": 552,
+   "min": [
+    -1.401,
+    2.843,
+    -1.257
+   ],
+   "max": [
+    1.401,
+    3.261,
+    1.272
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Verzug_2",
+   "titel": "Verzug 2",
+   "gruppe": "Ausbau",
+   "ersetzt": "planks",
+   "beschreibung": "Ungleiche Bohlen auf den Kappen, Querlatten, Steine darüber; Wurzelfasern schwanken",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 7,
+   "dreiecke": {
+    "einzeln": 23616,
+    "pc": 910,
+    "quest": 136
+   },
+   "datei": "Modelle/EH_Verzug_2.glb",
+   "kb": 567,
+   "min": [
+    -1.401,
+    2.848,
+    -1.288
+   ],
+   "max": [
+    1.401,
+    3.267,
+    1.288
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Verzug_B",
+   "titel": "Verzug B",
+   "gruppe": "Ausbau",
+   "ersetzt": "planks",
+   "beschreibung": "Ungleiche Bohlen auf den Kappen, Querlatten, Steine darüber; Wurzelfasern schwanken",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 26158,
+    "pc": 900,
+    "quest": 148
+   },
+   "datei": "Modelle/EH_Verzug_B.glb",
+   "kb": 625,
+   "min": [
+    -1.8,
+    2.852,
+    -1.275
+   ],
+   "max": [
+    1.8,
+    3.26,
+    1.274
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Verzug_Alt",
+   "titel": "Verzug Alt",
+   "gruppe": "Ausbau",
+   "ersetzt": "planks",
+   "beschreibung": "Ungleiche Bohlen auf den Kappen, Querlatten, Steine darüber; Wurzelfasern schwanken",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 18,
+   "dreiecke": {
+    "einzeln": 21804,
+    "pc": 956,
+    "quest": 148
+   },
+   "datei": "Modelle/EH_Verzug_Alt.glb",
+   "kb": 533,
+   "min": [
+    -1.406,
+    2.858,
+    -1.241
+   ],
+   "max": [
+    1.409,
+    3.271,
+    1.285
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Verzug_AltB",
+   "titel": "Verzug AltB",
+   "gruppe": "Ausbau",
+   "ersetzt": "planks",
+   "beschreibung": "Ungleiche Bohlen auf den Kappen, Querlatten, Steine darüber; Wurzelfasern schwanken",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 24974,
+    "pc": 968,
+    "quest": 160
+   },
+   "datei": "Modelle/EH_Verzug_AltB.glb",
+   "kb": 605,
+   "min": [
+    -1.801,
+    2.838,
+    -1.276
+   ],
+   "max": [
+    1.801,
+    3.26,
+    1.287
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Kette",
+   "titel": "Hängende Kette",
+   "gruppe": "Ausbau",
+   "ersetzt": "EL_Kette",
+   "beschreibung": "Einzelne Glieder, Messinghülse und Haken; pendelt um den Ursprung",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 6956,
+    "pc": 1301,
+    "quest": 446
+   },
+   "datei": "Modelle/EH_Kette.glb",
+   "kb": 158,
+   "min": [
+    -0.064,
+    -1.306,
+    -0.044
+   ],
+   "max": [
+    0.095,
+    0.012,
+    0.044
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Seilrolle",
+   "titel": "Seilrolle",
+   "gruppe": "Ausbau",
+   "ersetzt": "EL_Seilrolle",
+   "beschreibung": "Aufgeschossenes Hanfseil in zwei Lagen mit Lederbändern, loses Ende",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 4,
+   "dreiecke": {
+    "einzeln": 30374,
+    "pc": 1810,
+    "quest": 580
+   },
+   "datei": "Modelle/EH_Seilrolle.glb",
+   "kb": 645,
+   "min": [
+    -0.299,
+    -0.004,
+    -0.305
+   ],
+   "max": [
+    0.563,
+    0.248,
+    0.327
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Leiter",
+   "titel": "Fahrte",
+   "gruppe": "Ausbau",
+   "ersetzt": "EL_Leiter",
+   "beschreibung": "Leiter mit eingezapften, abgetretenen Sprossen, Eisenbeschlägen und geflickter Sprosse; Seilende pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 21312,
+    "pc": 972,
+    "quest": 280
+   },
+   "datei": "Modelle/EH_Leiter.glb",
+   "kb": 513,
+   "min": [
+    -0.296,
+    -0.0,
+    -0.062
+   ],
+   "max": [
+    0.296,
+    2.7,
+    0.062
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Holzstapel",
+   "titel": "Grubenholz",
+   "gruppe": "Ausbau",
+   "ersetzt": "EL_Holzstapel",
+   "beschreibung": "Neun Stempel mit Rinde, Rissen und Jahresringen zwischen Pflöcken, Zurrkette",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 43580,
+    "pc": 2174,
+    "quest": 632
+   },
+   "datei": "Modelle/EH_Holzstapel.glb",
+   "kb": 947,
+   "min": [
+    -1.267,
+    -0.014,
+    -0.593
+   ],
+   "max": [
+    1.27,
+    0.665,
+    0.593
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Balkenschutt",
+   "titel": "Balkenschutt",
+   "gruppe": "Ausbau",
+   "ersetzt": "EL_Balkenschutt",
+   "beschreibung": "Zersplitterte Stempel und Bohlen, verbogenes Eisen, Kohle und Steine",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 32,
+   "dreiecke": {
+    "einzeln": 24026,
+    "pc": 1510,
+    "quest": 298
+   },
+   "datei": "Modelle/EH_Balkenschutt.glb",
+   "kb": 630,
+   "min": [
+    -1.194,
+    -0.066,
+    -1.114
+   ],
+   "max": [
+    1.097,
+    0.46,
+    0.849
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Rundholz_1",
+   "titel": "Rundholz 1",
+   "gruppe": "Ausbau",
+   "ersetzt": "pits",
+   "beschreibung": "Ein Meter Stempelholz, Halbmesser 0,1, längs y, Mitte im Ursprung; für Schwellen, Geländer und Brückenbalken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 2368,
+    "pc": 120,
+    "quest": 32
+   },
+   "datei": "Modelle/EH_Rundholz_1.glb",
+   "kb": 53,
+   "min": [
+    -0.101,
+    -0.5,
+    -0.108
+   ],
+   "max": [
+    0.106,
+    0.5,
+    0.097
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Rundholz_2",
+   "titel": "Rundholz 2",
+   "gruppe": "Ausbau",
+   "ersetzt": "pits",
+   "beschreibung": "Ein Meter Stempelholz, Halbmesser 0,1, längs y, Mitte im Ursprung; für Schwellen, Geländer und Brückenbalken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 10,
+   "dreiecke": {
+    "einzeln": 2368,
+    "pc": 120,
+    "quest": 32
+   },
+   "datei": "Modelle/EH_Rundholz_2.glb",
+   "kb": 53,
+   "min": [
+    -0.1,
+    -0.5,
+    -0.109
+   ],
+   "max": [
+    0.102,
+    0.5,
+    0.106
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Haengeseil",
+   "titel": "Hängeseil",
+   "gruppe": "Ausbau",
+   "ersetzt": "Haengeseil",
+   "beschreibung": "Ein Meter gedrehtes Seil, Mitte im Ursprung; hält Lampen und Ketten unter der Firste",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 68,
+   "dreiecke": {
+    "einzeln": 2484,
+    "pc": 30,
+    "quest": 16
+   },
+   "datei": "Modelle/EH_Haengeseil.glb",
+   "kb": 53,
+   "min": [
+    -0.015,
+    -0.5,
+    -0.015
+   ],
+   "max": [
+    0.015,
+    0.5,
+    0.015
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Deckenhaken",
+   "titel": "Deckenhaken",
+   "gruppe": "Ausbau",
+   "ersetzt": "Deckenhaken",
+   "beschreibung": "Eiserner Haken mit Platte; Ursprung an der Firste, Öse bei y −0,16",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 68,
+   "dreiecke": {
+    "einzeln": 852,
+    "pc": 128,
+    "quest": 76
+   },
+   "datei": "Modelle/EH_Deckenhaken.glb",
+   "kb": 21,
+   "min": [
+    -0.05,
+    -0.16,
+    -0.011
+   ],
+   "max": [
+    0.05,
+    0.041,
+    0.012
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Gleis",
+   "titel": "Grubengleis",
+   "gruppe": "Gleise",
+   "ersetzt": "EL_Gleis",
+   "beschreibung": "Schienen mit Fuß, Steg und Kopf, Stühle, Schrauben, Laschen am Stoß; Stücke schließen bei z ±1.2 an",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 29,
+   "dreiecke": {
+    "einzeln": 35222,
+    "pc": 1766,
+    "quest": 224
+   },
+   "datei": "Modelle/EH_Gleis.glb",
+   "kb": 998,
+   "min": [
+    -0.521,
+    -0.031,
+    -1.2
+   ],
+   "max": [
+    0.523,
+    0.156,
+    1.2
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Gleis_Bruch",
+   "titel": "Abgerissenes Gleis",
+   "gruppe": "Gleise",
+   "ersetzt": "EL_Gleis_Bruch",
+   "beschreibung": "Schienen hängen verbogen in die Grube, Schwellen gesplittert; die letzte Schwelle schaukelt an der Schraube",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 19840,
+    "pc": 1624,
+    "quest": 360
+   },
+   "datei": "Modelle/EH_Gleis_Bruch.glb",
+   "kb": 553,
+   "min": [
+    -0.561,
+    -0.735,
+    -1.196
+   ],
+   "max": [
+    0.551,
+    0.158,
+    1.2
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Drehplatte",
+   "titel": "Drehscheibe",
+   "gruppe": "Gleise",
+   "ersetzt": "EL_Drehplatte",
+   "beschreibung": "Riffelblech mit gekreuzten Schienen, Messingrand, Rautennabe",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 12,
+   "dreiecke": {
+    "einzeln": 10634,
+    "pc": 1466,
+    "quest": 372
+   },
+   "datei": "Modelle/EH_Drehplatte.glb",
+   "kb": 502,
+   "min": [
+    -0.952,
+    0.0,
+    -0.952
+   ],
+   "max": [
+    0.952,
+    0.167,
+    0.952
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Druckplatte",
+   "titel": "Druckplatte",
+   "gruppe": "Gleise",
+   "ersetzt": "EL_Druckplatte",
+   "beschreibung": "Achteckige Trittplatte mit Rautenrand; Warnpfeile glühen, die Platte zittert auf der Feder",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 2598,
+    "pc": 506,
+    "quest": 316
+   },
+   "datei": "Modelle/EH_Druckplatte.glb",
+   "kb": 129,
+   "min": [
+    -0.867,
+    0.0,
+    -0.867
+   ],
+   "max": [
+    0.867,
+    0.094,
+    0.867
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Prellbock",
+   "titel": "Prellbock",
+   "gruppe": "Gleise",
+   "ersetzt": "EL_Prellbock",
+   "beschreibung": "Rot-weißer Balken mit gefederten Tellern, die nachschwingen",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 20172,
+    "pc": 1707,
+    "quest": 481
+   },
+   "datei": "Modelle/EH_Prellbock.glb",
+   "kb": 532,
+   "min": [
+    -0.655,
+    -0.02,
+    -0.203
+   ],
+   "max": [
+    0.655,
+    0.978,
+    0.91
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Lore",
+   "titel": "Lore",
+   "gruppe": "Gleise",
+   "ersetzt": "EL_Lore",
+   "beschreibung": "Nase −Z mit Lampe bei (0, 0.716, −0.87); Räder als eigene Teile (Achse x), Kupplungskette pendelt",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 5,
+   "dreiecke": {
+    "einzeln": 61424,
+    "pc": 3438,
+    "quest": 974
+   },
+   "datei": "Modelle/EH_Lore.glb",
+   "kb": 1556,
+   "min": [
+    -0.513,
+    -0.025,
+    -0.845
+   ],
+   "max": [
+    0.544,
+    1.032,
+    0.845
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Lore_Ladung",
+   "titel": "Kohleladung",
+   "gruppe": "Gleise",
+   "ersetzt": "EL_Lore_Ladung",
+   "beschreibung": "Kohle in einzelnen Brocken mit etwas Golderz",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 22232,
+    "pc": 2664,
+    "quest": 530
+   },
+   "datei": "Modelle/EH_Lore_Ladung.glb",
+   "kb": 694,
+   "min": [
+    -0.321,
+    0.818,
+    -0.566
+   ],
+   "max": [
+    0.346,
+    1.269,
+    0.54
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Schubkarre",
+   "titel": "Schubkarre",
+   "gruppe": "Gleise",
+   "ersetzt": "EL_Schubkarre",
+   "beschreibung": "Rad als eigenes Teil (Achse x), Erz und Kohle geladen; Griffe +Z",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 43646,
+    "pc": 2802,
+    "quest": 910
+   },
+   "datei": "Modelle/EH_Schubkarre.glb",
+   "kb": 1132,
+   "min": [
+    -0.39,
+    -0.001,
+    -0.696
+   ],
+   "max": [
+    0.39,
+    0.74,
+    0.851
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Dampfwinde",
+   "titel": "Dampfwinde",
+   "gruppe": "Maschinen",
+   "ersetzt": "EL_Dampfwinde",
+   "beschreibung": "Kreuzschleifen-Dampfmaschine: Kolbenstange, Schwungrad, Ritzel und Zahnrad laufen im richtigen Verhältnis 3:1; Trommel, Seilscheibe, Fliehkraftregler, Zeiger, Rauch, Haken",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 101720,
+    "pc": 7983,
+    "quest": 2522
+   },
+   "datei": "Modelle/EH_Dampfwinde.glb",
+   "kb": 2960,
+   "min": [
+    -1.32,
+    -0.003,
+    -0.64
+   ],
+   "max": [
+    1.526,
+    2.068,
+    0.805
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Bohrer",
+   "titel": "Dampfbohrer",
+   "gruppe": "Maschinen",
+   "ersetzt": "EL_Bohrer",
+   "beschreibung": "Bohrkopf mit Meißelzähnen dreht sich, Ritzel treibt den Zahnkranz (3:1), Kipphebel und Kolben, zwei Schlote rauchen, Lampen flackern",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 129584,
+    "pc": 7652,
+    "quest": 2387
+   },
+   "datei": "Modelle/EH_Bohrer.glb",
+   "kb": 4395,
+   "min": [
+    -0.855,
+    -0.004,
+    -2.324
+   ],
+   "max": [
+    0.855,
+    1.636,
+    0.87
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Dampfrohr",
+   "titel": "Dampfleitung mit Düse",
+   "gruppe": "Maschinen",
+   "ersetzt": "EL_Dampfrohr",
+   "beschreibung": "Wandteil, Schauseite −Z; Düse bei y 1.15. Handrad dreht hin und her, Zeiger zittert, an der Stopfbuchse zischt es",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 32854,
+    "pc": 3198,
+    "quest": 1321
+   },
+   "datei": "Modelle/EH_Dampfrohr.glb",
+   "kb": 1113,
+   "min": [
+    -1.29,
+    0.0,
+    -0.618
+   ],
+   "max": [
+    1.29,
+    1.395,
+    0.0
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Foerderkorb",
+   "titel": "Förderkorb",
+   "gruppe": "Maschinen",
+   "ersetzt": "EL_Foerderkorb",
+   "beschreibung": "Gitterkorb am Seil, pendelt kaum merklich; Lampe, Signalglocke und Kette schwingen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 122498,
+    "pc": 6385,
+    "quest": 1205
+   },
+   "datei": "Modelle/EH_Foerderkorb.glb",
+   "kb": 3633,
+   "min": [
+    -1.115,
+    0.02,
+    -1.004
+   ],
+   "max": [
+    1.115,
+    5.29,
+    1.004
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Bruecke_Bohle_1",
+   "titel": "Brückenbohle 1",
+   "gruppe": "Brücken",
+   "ersetzt": "pits",
+   "beschreibung": "1 × 0.05 × 0.24, Mitte im Ursprung",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 13,
+   "dreiecke": {
+    "einzeln": 1778,
+    "pc": 64,
+    "quest": 12
+   },
+   "datei": "Modelle/EH_Bruecke_Bohle_1.glb",
+   "kb": 53,
+   "min": [
+    -0.5,
+    -0.038,
+    -0.123
+   ],
+   "max": [
+    0.5,
+    0.032,
+    0.12
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Bruecke_Bohle_2",
+   "titel": "Brückenbohle 2",
+   "gruppe": "Brücken",
+   "ersetzt": "pits",
+   "beschreibung": "Der Länge nach gerissen und mit Eisen geklammert",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 6,
+   "dreiecke": {
+    "einzeln": 3290,
+    "pc": 136,
+    "quest": 24
+   },
+   "datei": "Modelle/EH_Bruecke_Bohle_2.glb",
+   "kb": 90,
+   "min": [
+    -0.5,
+    -0.028,
+    -0.116
+   ],
+   "max": [
+    0.5,
+    0.033,
+    0.12
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Boden_Bohle",
+   "titel": "Morsche Bohle",
+   "gruppe": "Brücken",
+   "ersetzt": "pits",
+   "beschreibung": "1.6 × 0.045 × 0.24, Mitte im Ursprung; liegt über dem Schacht und fällt einzeln",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 2720,
+    "pc": 196,
+    "quest": 12
+   },
+   "datei": "Modelle/EH_Boden_Bohle.glb",
+   "kb": 81,
+   "min": [
+    -0.8,
+    -0.041,
+    -0.124
+   ],
+   "max": [
+    0.8,
+    0.081,
+    0.116
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Bruecke_Bock",
+   "titel": "Stützbock",
+   "gruppe": "Brücken",
+   "ersetzt": "pits",
+   "beschreibung": "2.4 breit, von y 0 bis −7: Beine, Holm, Kreuzstreben in drei Feldern, Eisenlaschen; ein Seilende hängt herab",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 39778,
+    "pc": 1656,
+    "quest": 348
+   },
+   "datei": "Modelle/EH_Bruecke_Bock.glb",
+   "kb": 906,
+   "min": [
+    -1.3,
+    -7.009,
+    -0.203
+   ],
+   "max": [
+    1.3,
+    0.002,
+    0.2
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Portalbogen",
+   "titel": "Portal der Tiefe",
+   "gruppe": "Tore",
+   "ersetzt": "EL_Portalbogen",
+   "beschreibung": "Runenbogen aus Keilsteinen: Runen pulsen, Schlussstein mit schwebendem Kristall",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 78054,
+    "pc": 7745,
+    "quest": 2350
+   },
+   "datei": "Modelle/EH_Portalbogen.glb",
+   "kb": 1990,
+   "min": [
+    -3.16,
+    -0.082,
+    -0.621
+   ],
+   "max": [
+    3.165,
+    4.57,
+    0.789
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Mundloch",
+   "titel": "Mundloch",
+   "gruppe": "Tore",
+   "ersetzt": "CK_ArchGothic",
+   "beschreibung": "Gemauerter Eingangsbogen der Grube mit Schlägel und Eisen und zwei Laternen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 34812,
+    "pc": 4309,
+    "quest": 1403
+   },
+   "datei": "Modelle/EH_Mundloch.glb",
+   "kb": 822,
+   "min": [
+    -1.609,
+    -0.237,
+    -0.369
+   ],
+   "max": [
+    1.62,
+    3.904,
+    0.211
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Grubentor",
+   "titel": "Grubentor",
+   "gruppe": "Tore",
+   "ersetzt": "CK_DoorsGothicArch",
+   "beschreibung": "Doppeltor aus schweren Bohlen mit Langbändern und Ringen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 3624,
+    "pc": 1089,
+    "quest": 532
+   },
+   "datei": "Modelle/EH_Grubentor.glb",
+   "kb": 126,
+   "min": [
+    -1.129,
+    0.015,
+    -0.058
+   ],
+   "max": [
+    1.129,
+    3.165,
+    0.087
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Grubenlampe",
+   "titel": "Grubenlampe",
+   "gruppe": "Licht",
+   "ersetzt": "EL_Grubenlampe",
+   "beschreibung": "Hängt vom Ursprung, pendelt, Licht flackert",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 32,
+   "dreiecke": {
+    "einzeln": 4980,
+    "pc": 694,
+    "quest": 152
+   },
+   "datei": "Modelle/EH_Grubenlampe.glb",
+   "kb": 141,
+   "min": [
+    -0.145,
+    -0.54,
+    -0.145
+   ],
+   "max": [
+    0.145,
+    0.0,
+    0.145
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Grubenlampe_Gruen",
+   "titel": "Grubenlampe, grün",
+   "gruppe": "Licht",
+   "ersetzt": "EL_Grubenlampe_Gruen",
+   "beschreibung": "Schlagwetterlampe: grünes Glas, petrolfarbene Haube",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 32,
+   "dreiecke": {
+    "einzeln": 4980,
+    "pc": 694,
+    "quest": 152
+   },
+   "datei": "Modelle/EH_Grubenlampe_Gruen.glb",
+   "kb": 147,
+   "min": [
+    -0.145,
+    -0.54,
+    -0.145
+   ],
+   "max": [
+    0.145,
+    0.0,
+    0.145
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Grubenlampe_Kristall",
+   "titel": "Kristalllampe",
+   "gruppe": "Licht",
+   "ersetzt": "EL_Grubenlampe",
+   "beschreibung": "Leuchtkristalle im Schutzkorb, das Licht atmet",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4152,
+    "pc": 1160,
+    "quest": 194
+   },
+   "datei": "Modelle/EH_Grubenlampe_Kristall.glb",
+   "kb": 135,
+   "min": [
+    -0.145,
+    -0.54,
+    -0.145
+   ],
+   "max": [
+    0.145,
+    0.0,
+    0.145
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Feuerkorb",
+   "titel": "Feuerkorb",
+   "gruppe": "Licht",
+   "ersetzt": "EL_Feuerkorb",
+   "beschreibung": "Geschmiedete Schale auf Holzstamm, glühende Kohlen, lodernde Zungen, Funken",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 28012,
+    "pc": 3438,
+    "quest": 958
+   },
+   "datei": "Modelle/EH_Feuerkorb.glb",
+   "kb": 792,
+   "min": [
+    -0.495,
+    0.0,
+    -0.495
+   ],
+   "max": [
+    0.495,
+    1.765,
+    0.495
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Spinnweben_1",
+   "titel": "Spinnwebe in der Ecke",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Spinnweben_1",
+   "beschreibung": "Radnetz flach vor der Wand (z = 0), Ecke oben im Ursprung, 1 × 1 m nach +X und −Y; schwingt im Luftzug, Tautropfen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 29,
+   "dreiecke": {
+    "einzeln": 11244,
+    "pc": 430,
+    "quest": 250
+   },
+   "datei": "Modelle/EH_Spinnweben_1.glb",
+   "kb": 296,
+   "min": [
+    -0.001,
+    -1.001,
+    -0.076
+   ],
+   "max": [
+    1.001,
+    0.001,
+    -0.007
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Spinnweben_2",
+   "titel": "Trichternetz im Raumeck",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Spinnweben_2",
+   "beschreibung": "Spannt zwischen Rückwand (z = 0), Seitenwand (x = 0) und Firste (y = 0); mehrere Lagen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 29,
+   "dreiecke": {
+    "einzeln": 14560,
+    "pc": 632,
+    "quest": 444
+   },
+   "datei": "Modelle/EH_Spinnweben_2.glb",
+   "kb": 383,
+   "min": [
+    -0.001,
+    -1.001,
+    -0.981
+   ],
+   "max": [
+    0.981,
+    0.001,
+    0.002
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Spinnweben_3",
+   "titel": "Zerrissene Spinnwebe",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Spinnweben_3",
+   "beschreibung": "Fetzen und lose Fäden wehen, eine kleine Spinne seilt sich ab",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 28,
+   "dreiecke": {
+    "einzeln": 6572,
+    "pc": 612,
+    "quest": 416
+   },
+   "datei": "Modelle/EH_Spinnweben_3.glb",
+   "kb": 191,
+   "min": [
+    -0.001,
+    -0.921,
+    -0.145
+   ],
+   "max": [
+    1.0,
+    0.001,
+    -0.008
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Feldbett",
+   "titel": "Feldbett des Steigers",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Feldbett",
+   "beschreibung": "Leinwand auf Scherenbeinen, Wolldecke mit Falten, der Zipfel weht; Stiefel darunter",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 38064,
+    "pc": 1780,
+    "quest": 312
+   },
+   "datei": "Modelle/EH_Feldbett.glb",
+   "kb": 936,
+   "min": [
+    -0.98,
+    -0.016,
+    -0.369
+   ],
+   "max": [
+    0.98,
+    0.524,
+    0.484
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Kohleofen",
+   "titel": "Kohleofen",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Kohleofen",
+   "beschreibung": "Glut pulsiert hinter dem Rost, Funken, Kessel dampft und der Deckel klappert; Schauseite +Z, Rohr bis 2,2 m",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 16056,
+    "pc": 2487,
+    "quest": 1042
+   },
+   "datei": "Modelle/EH_Kohleofen.glb",
+   "kb": 478,
+   "min": [
+    -0.332,
+    -0.018,
+    -0.272
+   ],
+   "max": [
+    0.571,
+    2.2,
+    0.311
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Lampentisch",
+   "titel": "Tisch des Markscheiders",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Lampentisch",
+   "beschreibung": "Grubenriss, Zirkel, Öllampe mit flackernder Flamme, Leuchtkristall als Briefbeschwerer",
+   "bewegung": "Flammen flackern, Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 19764,
+    "pc": 1805,
+    "quest": 499
+   },
+   "datei": "Modelle/EH_Lampentisch.glb",
+   "kb": 511,
+   "min": [
+    -0.569,
+    -0.002,
+    -0.321
+   ],
+   "max": [
+    0.567,
+    1.059,
+    0.32
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Grubentelefon",
+   "titel": "Grubentelefon",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Grubentelefon",
+   "beschreibung": "Wandteil: Mitte im Ursprung, Wand z = 0, Schauseite −Z; Klöppel schlägt, Kurbel dreht, Hörer pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 8206,
+    "pc": 1350,
+    "quest": 712
+   },
+   "datei": "Modelle/EH_Grubentelefon.glb",
+   "kb": 225,
+   "min": [
+    -0.212,
+    -0.26,
+    -0.268
+   ],
+   "max": [
+    0.207,
+    0.277,
+    0.0
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Uhr",
+   "titel": "Schichtuhr",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Uhr",
+   "beschreibung": "Wandteil: Ursprung nahe der Blattmitte, Wand z = 0, Schauseite −Z; Pendel, Zahnräder, Zeiger und Gewichte laufen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 17182,
+    "pc": 1393,
+    "quest": 658
+   },
+   "datei": "Modelle/EH_Uhr.glb",
+   "kb": 546,
+   "min": [
+    -0.185,
+    -0.381,
+    -0.141
+   ],
+   "max": [
+    0.185,
+    0.352,
+    0.001
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Spitzhacke_Einzeln",
+   "titel": "Spitzhacke im Fels",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Spitzhacke_Einzeln",
+   "beschreibung": "Steckt schräg im goldgeäderten Stein, Splitter ringsum, ein Kristall glimmt",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 31562,
+    "pc": 2124,
+    "quest": 636
+   },
+   "datei": "Modelle/EH_Spitzhacke_Einzeln.glb",
+   "kb": 739,
+   "min": [
+    -0.403,
+    -0.11,
+    -0.338
+   ],
+   "max": [
+    0.672,
+    1.031,
+    0.379
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Seil_Haken",
+   "titel": "Seil am Wandhaken",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Seil_Haken",
+   "beschreibung": "Wandteil: Haken im Ursprung, Wand z = 0, Schauseite −Z; Seilbund pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 2,
+   "dreiecke": {
+    "einzeln": 27444,
+    "pc": 1380,
+    "quest": 384
+   },
+   "datei": "Modelle/EH_Seil_Haken.glb",
+   "kb": 573,
+   "min": [
+    -0.151,
+    -0.605,
+    -0.179
+   ],
+   "max": [
+    0.15,
+    0.09,
+    0.0
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Fahne",
+   "titel": "Grubenfahne",
+   "gruppe": "Ausstattung",
+   "ersetzt": "Fahne",
+   "beschreibung": "Wandteil: Stange im Ursprung, hängt 1,15 m, Wand z = 0, Schauseite −Z; Tuch weht",
+   "bewegung": "Stoff weht",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 20367,
+    "pc": 1416,
+    "quest": 768
+   },
+   "datei": "Modelle/EH_Fahne.glb",
+   "kb": 759,
+   "min": [
+    -0.457,
+    -1.177,
+    -0.134
+   ],
+   "max": [
+    0.457,
+    0.095,
+    0.0
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Kerzen",
+   "titel": "Bergmannskerzen",
+   "gruppe": "Fundstücke",
+   "ersetzt": "EL_Kerzen",
+   "beschreibung": "Wachsnasen, Zinnteller, drei flackernde Flammen",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 8,
+   "dreiecke": {
+    "einzeln": 16740,
+    "pc": 1383,
+    "quest": 651
+   },
+   "datei": "Modelle/EH_Kerzen.glb",
+   "kb": 406,
+   "min": [
+    -0.16,
+    -0.002,
+    -0.196
+   ],
+   "max": [
+    0.198,
+    0.443,
+    0.144
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Helm",
+   "titel": "Grubenhelm mit Lampe",
+   "gruppe": "Fundstücke",
+   "ersetzt": "EL_Helm",
+   "beschreibung": "Genietete Schale mit Kamm, Lampe glimmt und flackert, Riemen",
+   "bewegung": "Flammen flackern",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 3,
+   "dreiecke": {
+    "einzeln": 9240,
+    "pc": 972,
+    "quest": 477
+   },
+   "datei": "Modelle/EH_Helm.glb",
+   "kb": 234,
+   "min": [
+    -0.237,
+    0.001,
+    -0.237
+   ],
+   "max": [
+    0.237,
+    0.279,
+    0.264
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Vesper",
+   "titel": "Vesperdose und Flasche",
+   "gruppe": "Fundstücke",
+   "ersetzt": "EL_Vesper",
+   "beschreibung": "Lackierte Blechdose mit Schnallen, Kupferflasche, angebissenes Brot und Käse, Tee dampft",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 7802,
+    "pc": 860,
+    "quest": 392
+   },
+   "datei": "Modelle/EH_Vesper.glb",
+   "kb": 213,
+   "min": [
+    -0.227,
+    -0.005,
+    -0.104
+   ],
+   "max": [
+    0.292,
+    0.316,
+    0.135
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Vermessung",
+   "titel": "Markscheider-Kompass",
+   "gruppe": "Fundstücke",
+   "ersetzt": "EL_Vermessung",
+   "beschreibung": "Nadel zittert und sucht Norden, Windrose, Gradkranz, Rautenkristall als Lager",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10740,
+    "pc": 1116,
+    "quest": 508
+   },
+   "datei": "Modelle/EH_Vermessung.glb",
+   "kb": 338,
+   "min": [
+    -0.233,
+    -0.001,
+    -0.302
+   ],
+   "max": [
+    0.233,
+    0.105,
+    0.233
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Proben",
+   "titel": "Kasten mit Gesteinsproben",
+   "gruppe": "Fundstücke",
+   "ersetzt": "EL_Proben",
+   "beschreibung": "Kohle, Golderz und Leuchtkristalle in Fächern, Zettel, Lupe; Kristalle funkeln",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 1,
+   "dreiecke": {
+    "einzeln": 16482,
+    "pc": 2552,
+    "quest": 918
+   },
+   "datei": "Modelle/EH_Proben.glb",
+   "kb": 508,
+   "min": [
+    -0.305,
+    -0.001,
+    -0.213
+   ],
+   "max": [
+    0.306,
+    0.164,
+    0.214
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Marken",
+   "titel": "Markentafel",
+   "gruppe": "Fundstücke",
+   "ersetzt": "EL_Marken",
+   "beschreibung": "Fahrmarken der Bergleute pendeln an ihren Haken, eine fehlt; Schauseite +Z wie bisher",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 15588,
+    "pc": 1952,
+    "quest": 348
+   },
+   "datei": "Modelle/EH_Marken.glb",
+   "kb": 546,
+   "min": [
+    -0.33,
+    -0.001,
+    -0.015
+   ],
+   "max": [
+    0.328,
+    0.56,
+    0.085
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Knochen",
+   "titel": "Knochenreste",
+   "gruppe": "Reste",
+   "ersetzt": "EL_Knochen",
+   "beschreibung": "Röhrenknochen, Rippen und Wirbel eines Bergmanns",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 36,
+   "dreiecke": {
+    "einzeln": 12036,
+    "pc": 1640,
+    "quest": 1236
+   },
+   "datei": "Modelle/EH_Knochen.glb",
+   "kb": 290,
+   "min": [
+    -0.311,
+    -0.014,
+    -0.485
+   ],
+   "max": [
+    0.362,
+    0.175,
+    0.437
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Skull",
+   "titel": "Schädel",
+   "gruppe": "Reste",
+   "ersetzt": "CK_Skull",
+   "beschreibung": "Bergmannsschädel mit Zähnen und Unterkiefer",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 21,
+   "dreiecke": {
+    "einzeln": 12244,
+    "pc": 1222,
+    "quest": 484
+   },
+   "datei": "Modelle/EH_Skull.glb",
+   "kb": 287,
+   "min": [
+    -0.152,
+    0.003,
+    -0.246
+   ],
+   "max": [
+    0.152,
+    0.456,
+    0.176
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Pendelbeil",
+   "titel": "Pendelbeil",
+   "gruppe": "Fallen",
+   "ersetzt": "pendels",
+   "beschreibung": "Drehpunkt = Ursprung, Stange 2.1 m, Mondklinge 1.24 m breit bei y −2.18; das Spiel schwingt das ganze Teil um Z. Kristallauge pulst, Kettchen baumelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9344,
+    "pc": 1278,
+    "quest": 582
+   },
+   "datei": "Modelle/EH_Pendelbeil.glb",
+   "kb": 264,
+   "min": [
+    -0.62,
+    -2.47,
+    -0.177
+   ],
+   "max": [
+    0.62,
+    0.082,
+    0.177
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Pendel_Balken",
+   "titel": "Lagerbalken des Pendelbeils",
+   "gruppe": "Fallen",
+   "ersetzt": "pendels",
+   "beschreibung": "Mitte im Ursprung, 2.8 × 0.22 × 0.24, Lagerschale mit Schmiertropfen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9936,
+    "pc": 712,
+    "quest": 240
+   },
+   "datei": "Modelle/EH_Pendel_Balken.glb",
+   "kb": 267,
+   "min": [
+    -1.4,
+    -0.158,
+    -0.164
+   ],
+   "max": [
+    1.4,
+    0.145,
+    0.164
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Tropfsteinfalle",
+   "titel": "Lockerer Tropfstein",
+   "gruppe": "Fallen",
+   "ersetzt": "Tropfsteinfalle",
+   "beschreibung": "Hängt an der Firste und stürzt herab; hängt vom Ursprung 1,7 m nach unten",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 22090,
+    "pc": 2368,
+    "quest": 623
+   },
+   "datei": "Modelle/EH_Tropfsteinfalle.glb",
+   "kb": 460,
+   "min": [
+    -0.404,
+    -1.7,
+    -0.389
+   ],
+   "max": [
+    0.341,
+    0.145,
+    0.358
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Runenplatte",
+   "titel": "Runenplatte",
+   "gruppe": "Falle",
+   "ersetzt": "Runenplatte",
+   "beschreibung": "Auslöser am Boden: Dreieckszeichen und Runen pulsieren, Funken steigen",
+   "bewegung": "Funken steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6129,
+    "pc": 1473,
+    "quest": 459
+   },
+   "datei": "Modelle/EH_Runenplatte.glb",
+   "kb": 270,
+   "min": [
+    -0.599,
+    -0.018,
+    -0.601
+   ],
+   "max": [
+    0.605,
+    0.11,
+    0.601
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Irrlicht",
+   "titel": "Irrlicht",
+   "gruppe": "Geschoss",
+   "ersetzt": "Irrlicht",
+   "beschreibung": "Flug nach −Z: Geistergesicht, Flammenzungen wirbeln gegenläufig, Funkenschweif",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6114,
+    "pc": 1010,
+    "quest": 504
+   },
+   "datei": "Modelle/EH_Irrlicht.glb",
+   "kb": 171,
+   "min": [
+    -0.213,
+    -0.233,
+    -0.17
+   ],
+   "max": [
+    0.233,
+    0.239,
+    0.301
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Holzsplitter_1",
+   "titel": "Holzsplitter, langer Span",
+   "gruppe": "Geschoss",
+   "ersetzt": "Holzsplitter_1",
+   "beschreibung": "Mitte im Ursprung; langer gespaltener Span mit Nagel",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1222,
+    "pc": 264,
+    "quest": 176
+   },
+   "datei": "Modelle/EH_Holzsplitter_1.glb",
+   "kb": 48,
+   "min": [
+    -0.205,
+    -0.05,
+    -0.066
+   ],
+   "max": [
+    0.18,
+    0.046,
+    0.073
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Holzsplitter_2",
+   "titel": "Holzsplitter, Bohlenstück",
+   "gruppe": "Geschoss",
+   "ersetzt": "Holzsplitter_2",
+   "beschreibung": "Mitte im Ursprung; gebrochene Bohle mit Eisenband",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1222,
+    "pc": 216,
+    "quest": 88
+   },
+   "datei": "Modelle/EH_Holzsplitter_2.glb",
+   "kb": 43,
+   "min": [
+    -0.147,
+    -0.088,
+    -0.032
+   ],
+   "max": [
+    0.149,
+    0.088,
+    0.067
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Holzsplitter_3",
+   "titel": "Holzsplitter, Bündel",
+   "gruppe": "Geschoss",
+   "ersetzt": "Holzsplitter_3",
+   "beschreibung": "Mitte im Ursprung; drei verkeilte Späne",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1630,
+    "pc": 324,
+    "quest": 180
+   },
+   "datei": "Modelle/EH_Holzsplitter_3.glb",
+   "kb": 64,
+   "min": [
+    -0.167,
+    -0.122,
+    -0.058
+   ],
+   "max": [
+    0.165,
+    0.112,
+    0.049
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Truhe",
+   "titel": "Grubentruhe",
+   "gruppe": "Beute",
+   "ersetzt": "Truhe_Korpus",
+   "beschreibung": "Eisenbeschlagene Truhe mit Münzen und Edelsteinen, der Deckel öffnet sich",
+   "bewegung": "",
+   "clips": [
+    "Oeffnen"
+   ],
+   "dauer": {
+    "Oeffnen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 61855,
+    "pc": 3503,
+    "quest": 1020
+   },
+   "datei": "Modelle/EH_Truhe.glb",
+   "kb": 1844,
+   "min": [
+    -0.468,
+    0.0,
+    -0.301
+   ],
+   "max": [
+    0.468,
+    0.612,
+    0.314
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_KeyGold",
+   "titel": "Grubenschlüssel",
+   "gruppe": "Beute",
+   "ersetzt": "KeyGold",
+   "beschreibung": "Rautenreide mit Leuchtkristall, Bart als Hackenkopf",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 5316,
+    "pc": 705,
+    "quest": 520
+   },
+   "datei": "Modelle/EH_KeyGold.glb",
+   "kb": 135,
+   "min": [
+    -0.03,
+    -0.007,
+    -0.053
+   ],
+   "max": [
+    0.03,
+    0.007,
+    0.071
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Muenze",
+   "titel": "Grubentaler",
+   "gruppe": "Beute",
+   "ersetzt": "Muenze",
+   "beschreibung": "Gekreuzte Hacken in der Raute, Perlrand, Rändelung; dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 14500,
+    "pc": 1381,
+    "quest": 432
+   },
+   "datei": "Modelle/EH_Muenze.glb",
+   "kb": 389,
+   "min": [
+    -0.37,
+    -0.37,
+    -0.089
+   ],
+   "max": [
+    0.37,
+    0.37,
+    0.089
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Trank_Ganz",
+   "titel": "Heiltrank",
+   "gruppe": "Beute",
+   "ersetzt": "Trank",
+   "beschreibung": "Trankflasche mit Korken, der Trank schwappt und schimmert",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 5134,
+    "pc": 910,
+    "quest": 620
+   },
+   "datei": "Modelle/EH_Trank_Ganz.glb",
+   "kb": 152,
+   "min": [
+    -0.05,
+    -0.0,
+    -0.054
+   ],
+   "max": [
+    0.056,
+    0.155,
+    0.054
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "EH_Zauberrolle",
+   "titel": "Zauberrolle",
+   "gruppe": "Beute",
+   "ersetzt": "Zauberrolle",
+   "beschreibung": "Pergament mit Goldrand auf geschmiedeten Stäben, Kristallsiegel pulsiert",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11300,
+    "pc": 796,
+    "quest": 359
+   },
+   "datei": "Modelle/EH_Zauberrolle.glb",
+   "kb": 252,
+   "min": [
+    -0.146,
+    -0.043,
+    -0.028
+   ],
+   "max": [
+    0.146,
+    0.028,
+    0.033
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

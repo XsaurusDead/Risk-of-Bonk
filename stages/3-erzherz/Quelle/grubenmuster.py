@@ -12,18 +12,19 @@ def zellen(h, n, seed, warp=9, sy=1.0, sx=1.0, wf=60):
     return d[..., 1] - d[..., 0], i[..., 0] % n, wx - A[i[..., 0], 0], wy - A[i[..., 0], 1]
 
 
-def grubenholz(h, seed, stops, ringe=4.4, rissig=0.5, beil=0.6, grau_=0.0, astloch=4):
-    """Grob behauenes Stempelholz: laufende Maserung um Astlöcher, lange Trockenrisse, flache Beilspuren quer, ausgefranste Fasern."""
+def grubenholz(h, seed, stops, ringe=10.5, rissig=0.5, beil=0.6, grau_=0.0, astloch=4):
+    """Altes Stempelholz: feine, ruhige Maserung um Astlöcher, lange Trockenrisse, flache Beilspuren quer, Kohlestaub in Rissen und Senken."""
     x, y = xy(h); v = y / h; g = np.random.default_rng(seed + 9); warp = rausch(h, W, 620, 80, seed) * 0.15 + rausch(h, W, 230, 36, seed + 1) * 0.05; ast = np.zeros((h, W)); hof = np.zeros((h, W))
     for _ in range(astloch):
         cx, cy, s = g.uniform(0, W), g.uniform(h * 0.22, h * 0.78), g.uniform(9, 17); dx = (x - cx + W / 2) % W - W / 2; dy = y - cy; d = np.sqrt((dx / 2.4) ** 2 + dy ** 2); warp += np.sign(dy) * np.exp(-(d / (s * 2.5)) ** 2) * 0.17; ast = np.maximum(ast, np.exp(-(d / s) ** 4)); hof = np.maximum(hof, np.exp(-((d / s - 1.05) / 0.22) ** 2))
     k = (v + warp) * ringe * 2 * np.pi; ring = (0.5 + 0.5 * np.sin(k + 1.5 * np.sin(k * 0.5 + 0.6))) ** 1.7; fas = rausch(h, W, 170, 1.7, seed + 2); fein = rausch(h, W, 55, 1.0, seed + 3); fl = rausch(h, W, 380, 55, seed + 4, 2)
     lang = sm(rausch(h, W, 330, 2.1, seed + 5) + 0.35 * rausch(h, W, 1100, 26, seed + 6), 1.9 - 0.5 * rissig, 2.7 - 0.5 * rissig); licht = np.clip(np.roll(lang, 2, 0) - lang, 0, 1)   # Trockenrisse mit heller Unterkante
     wo = sm(rausch(h, W, 190, 60, seed + 12), 0.1, 1.3); q = rausch(h, W, 40, 130, seed + 7, 2) + 0.35 * rausch(h, W, 90, 24, seed + 13); hieb = np.tanh(1.8 * q) * wo; hk = np.clip(np.roll(hieb, 5, 1) - hieb, 0, 0.5) * beil; spl = sm(rausch(h, W, 46, 3.2, seed + 8), 2.0, 2.8)
-    t = 0.54 + 0.19 * (ring - 0.45) + 0.055 * fas + 0.028 * fein + 0.075 * fl + 0.040 * hieb * beil + 0.16 * hk - 0.46 * lang + 0.18 * licht - 0.26 * ast - 0.10 * hof + 0.10 * spl
-    C = verlauf(t, stops)
+    t = 0.53 + 0.085 * (ring - 0.45) + 0.034 * fas + 0.022 * fein + 0.050 * fl + 0.030 * hieb * beil + 0.12 * hk - 0.36 * lang + 0.16 * licht - 0.20 * ast - 0.07 * hof + 0.09 * spl
+    C = verlauf(t, stops); weit = sum(np.roll(lang, i, 0) for i in range(-4, 5)) / 9
+    st = np.clip(0.55 * weit + 0.30 * sm(rausch(h, W, 260, 46, seed + 14, 2), 0.5, 2.1) + 0.10 * sm(-fas, 0.6, 2.0), 0, 0.62)[..., None]; C = C * (1 - st) + np.array([0.105, 0.10, 0.112]) * st   # Kohlestaub
     if grau_: a = np.clip(0.5 + 0.35 * rausch(h, W, 260, 40, seed + 11, 2), 0, 1)[..., None] * grau_; m = C.mean(2, keepdims=True); C = C * (1 - a) + (m * np.array([1.02, 1.0, 0.95])) * a
-    return C, 1.7 * ring + 0.75 * fas + 0.35 * fein + 1.3 * hieb * beil - 4.2 * lang - 1.6 * ast - 1.0 * hof + 0.8 * spl
+    return C, 0.85 * ring + 0.65 * fas + 0.35 * fein + 1.3 * hieb * beil - 4.2 * lang - 1.6 * ast - 1.0 * hof + 0.8 * spl
 
 
 def grubenfels(h, seed=520):
