@@ -306,7 +306,8 @@ def morl_bewegung(w):
     fuehren(w, 'Attack_Sprung', [(0, *RU), (.55, 46, 16, -18), (.82, 60, 14, -6), (.98, 4, 14, 0), (1.30, -108, 4, 0), (1.62, -52, 2, 0), (1.74, 56, 0, 0), (1.90, 66, 0, 0), (2.35, *RU)])
     A = [(0, *RU), (.40, -22, 58, -24), (.56, -8, 76, 0), (1.10, 0, 86, 0), (1.21, -44, 26, 0), (1.32, 70, 0, 0), (1.46, 71, 0, 0)]; fuehren(w, 'Attack_Wirbel', A + [(2.05, *RU)]); fuehren(w, 'Attack_Wirbel_Raserei', A + [(1.74, -6, 78, 0), (2.28, 0, 88, 0), (2.40, -44, 26, 0), (2.52, 52, 0, 0), (2.68, 58, 0, 0), (3.15, *RU)])
     fuehren(w, 'Attack_Totenruf', [(0, *RU), (.40, -8, 24, -100), (.72, 0, 10, -135), (.86, 0, 2, -140), (1.12, 5, 14, -135), (1.30, 8, 16, -135), (1.44, 0, 2, -140), (2.10, 0, 4, -130), (2.6, *RU)]); fuehren(w, 'Attack_Steinschlag', [(0, *RU), (.36, 38, 14, -16), (.62, 60, 10, 0), (.76, 30, 8, 0), (.98, -98, 5, 0), (1.08, -57, 3, 0), (1.17, -66, 3, 0), (1.40, -20, 14, -50), (1.55, -10, 16, -70), (1.95, *RU)])
-    fuehren(w, 'Attack_Raserei', [(0, *RU), (.45, 12, 10, -110), (.90, 18, 6, -120), (1.30, 18, 6, -120), (1.68, -4, 32, -90), (1.96, 0, 36, -90), (2.24, -4, 32, -90), (2.45, 0, 24, -90), (2.9, *RU)]); fuehren(w, 'Schrei', [(0, *RU), (.42, 8, 12, -105), (.74, -4, 32, -90), (1.08, 0, 36, -90), (1.44, -4, 32, -90), (2.3, *RU)]); handgelenk(w); nebenbei(w)
+    fuehren(w, 'Attack_Raserei', [(0, *RU), (.45, 12, 10, -110), (.90, 18, 6, -120), (1.30, 18, 6, -120), (1.68, -4, 32, -90), (1.96, 0, 36, -90), (2.24, -4, 32, -90), (2.45, 0, 24, -90), (2.9, *RU)]); fuehren(w, 'Schrei', [(0, *RU), (.42, 8, 12, -105), (.74, -4, 32, -90), (1.08, 0, 36, -90), (1.44, -4, 32, -90), (2.3, *RU)]); 
+    from k_kampf import morl_kampf; morl_kampf(w, T, NULL, fuehren); handgelenk(w); nebenbei(w)
 
 
 def _qinv(q): return q * [-1, -1, -1, 1]
@@ -359,7 +360,7 @@ def _weich(a, b, n=24): u = np.linspace(0, 1, n); return a + (b - a) * u, u * u 
 
 def nebenbei(w):
     """Schulterstücke folgen dem Arm zur Hälfte; Augenfeuer, Kiepe, Kerzen und Herz leben in jedem Clip."""
-    RAGE = {'Attack_Raserei': [(0, .25), (.9, .5), (1.55, .8), (1.70, 1.35), (2.2, 1.2), (2.9, .5)], 'Schrei': [(0, .2), (.42, .4), (.76, 1.15), (1.44, 1.0), (2.3, .3)], 'Attack_Wirbel_Raserei': [(0, .4), (.6, .8), (2.4, 1.1), (3.15, .4)], 'Attack_Totenruf': [(0, .2), (1.1, .5), (1.44, 1.0), (1.9, .8), (2.6, .2)], 'Death': [(0, .4), (.2, .9), (.9, .5), (1.6, .25), (2.1, 0), (3.2, 0)]}
+    RAGE = {'Attack_Laterne': [(0, .25), (1.0, .5), (1.2, 1.25), (3.4, .95), (5.5, 1.1), (6.3, .25)], 'Attack_Kristallader': [(0, .25), (.9, .5), (1.08, 1.2), (1.5, .9), (1.95, .25)], 'Attack_Raserei': [(0, .25), (.9, .5), (1.55, .8), (1.70, 1.35), (2.2, 1.2), (2.9, .5)], 'Schrei': [(0, .2), (.42, .4), (.76, 1.15), (1.44, 1.0), (2.3, .3)], 'Attack_Wirbel_Raserei': [(0, .4), (.6, .8), (2.4, 1.1), (3.15, .4)], 'Attack_Totenruf': [(0, .2), (1.1, .5), (1.44, 1.0), (1.9, .8), (2.6, .2)], 'Death': [(0, .4), (.2, .9), (.9, .5), (1.6, .25), (2.1, 0), (3.2, 0)]}
     for nm, c in w.clips.items():
         t = c['t']; D = t[-1]; n = len(t); p = t / D; aus = nm == 'Death'; R = np.interp(t, *zip(*RAGE[nm])) if nm in RAGE else np.full(n, .22) + (.35 * np.sin(np.pi * p) if nm.startswith('Attack') else 0); ex = lambda q: 1 - maske(t, q, q + .25) if aus else 1.0; fl = lambda f, ph: np.sin(TAU * np.round(f * D) * p + ph)
         def skal(b, x, y, z=None): z = x if z is None else z; c['scl'][b] = np.maximum(np.stack([np.broadcast_to(v, n) for v in (x, y, z)], 1), .002)
