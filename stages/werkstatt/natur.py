@@ -97,7 +97,7 @@ def krone(B, n, laenge, breite, farben, form='oval', seed=1, kern=True, kernfarb
 def stamm(pfad, radien, n=16, stoff='rinde', c='#a07a5a', wurzel=0.0, wh=0.6, lappen=5, rille=0.05, dreh_=0.0, seed=1, seg=5, skal=1.0, zu=True, mat='rinde', dunkel=0.72, moos=None):
     """Stamm entlang pfad (Punkte) mit Halbmessern je Punkt. wurzel = Wurzelanlauf (Faktor), rille = Tiefe der Rindenfurchen."""
     A = spline(pfad, je(voll=seg, pc=max(2, seg - 2), pcm=1)); t = np.linspace(0, 1, len(radien)); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]; sp = np.asarray(pfad, float); s0 = np.r_[0, np.cumsum(np.linalg.norm(np.diff(sp, axis=0), axis=1))]
-    R = lambda q: float(np.interp(q, s0 / s0[-1], radien)); nn = max(3, je(voll=n, pc=max(6, int(n * 0.6)), pcm=max(4, n // 3), pcf=4, q=max(5, n // 3), qm=4, qf=3)); m = rohr(A, R, nn / max(S.q, 1e-6), stoff, None, zu=zu and nah(), skal=skal); k = nn + 1; L = len(A)
+    R = lambda q: float(np.interp(q, s0 / s0[-1], radien)); nn = max(3, je(voll=n, pc=max(6, int(n * 0.6)), pcm=max(4, n // 3), pcf=4, q=max(5, n // 3), qm=4, qf=4)); m = rohr(A, R, nn / max(S.q, 1e-6), stoff, None, zu=zu and nah(), skal=skal); k = nn + 1; L = len(A)
     if len(m.P) >= L * k and (wurzel or rille or dreh_):
         P = m.P[:L * k].reshape(L, k, 3); d = P - A[:, None]; w = np.linspace(0, TAU, k)[None]; q = (s / s[-1])[:, None]; g = np.random.default_rng(seed); ph = g.uniform(0, TAU, 6); f = np.ones((L, k))
         if wurzel: f = f + wurzel * np.exp(-s[:, None] / wh) * (0.42 + 0.58 * np.clip(np.cos(lappen * w + ph[0] + 0.8 * np.sin(w + ph[1])), -0.25, 1)) ** 1.0

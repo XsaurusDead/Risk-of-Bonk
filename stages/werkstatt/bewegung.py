@@ -32,19 +32,30 @@ def bein(w, a, b, ende, fuss=None, pol=(0, 0, 1)):
     w.beine[fuss or b] = dict(a=a, b=b, e=V3(*ende), f=fuss, pol=V3(*pol)); return fuss or b
 
 
+def ruhig(u, pw, grenze=60.0, f=5):
+    """Kniepol pw (senkrecht auf u) glätten, wo er in einem Bild um mehr als grenze Grad umschlägt (Bein fast in Polrichtung gestreckt): dreht dann über 2f+1 Bilder um u herum."""
+    n = len(pw)
+    if n < 4 or (np.degrees(np.arccos(np.clip((pw[1:] * pw[:-1]).sum(1), -1, 1))) < grenze).all(): return pw
+    r = pw.copy()
+    for i in range(1, n): r[i] = norm(r[i - 1] - u[i] * (r[i - 1] @ u[i]))   # mitgeführte Bezugsrichtung
+    s = np.cross(u, r); w = np.unwrap(np.arctan2((pw * s).sum(1), (pw * r).sum(1))); z = w.copy()
+    for i in np.where(np.abs(np.diff(w)) > np.radians(grenze))[0]: a, b = max(0, i - f), min(n - 1, i + 1 + f); q = np.linspace(0, 1, b - a + 1); z[a:b + 1] = w[a] + (w[b] - w[a]) * q * q * (3 - 2 * q)
+    return r * np.cos(z)[:, None] + s * np.sin(z)[:, None]
+
+
 def ik(w, clip, off={}, kipp={}, staerke=None):
-    """Alle Beine so stellen, dass die Füße an ihren Punkten bleiben. off: Fuß → (n,3) Versatz in der Welt, kipp: Fuß → Neigung in Grad (x), staerke: 0…1 je Zeitpunkt (0 = Beine frei mitdrehen)."""
+    """Alle Beine so stellen, dass die Füße an ihren Punkten bleiben. off: Fuß → (n,3) Versatz in der Welt, kipp: Fuß → Neigung in Grad (x), staerke: 0…1 je Zeitpunkt (0 = Beine frei mitdrehen).
+    Das Beingerüst hängt an der Scharnierachse des Knies: So kippen stark gewinkelte Käfer- und Skorpionbeine nicht um 180 Grad, wenn das Knie über der Hüfte steht."""
     c = w.clips[clip]; n = len(c['t']); R, T = w.welt(c)
     for k, B in w.beine.items():
-        a, b, f = B['a'], B['b'], B['f']; e = w.E[a]; Rp = R[e] / np.maximum(np.linalg.norm(R[e], axis=1, keepdims=True), 1e-9); H = T[e] + np.einsum('nij,j->ni', R[e], w.P[a] - w.P[e]); l1, l2 = np.linalg.norm(w.P[b] - w.P[a]), np.linalg.norm(B['e'] - w.P[b]); E = np.tile(B['e'], (n, 1)) + off.get(k, 0)
-        frei = T[e] + np.einsum('nij,j->ni', R[e], B['e'] - w.P[e])
-        if staerke is not None: E = E * staerke[:, None] + (frei + off.get(k, 0) * 0) * (1 - staerke[:, None])
-        d = E - H; L = np.linalg.norm(d, axis=1); u = d / np.maximum(L, 1e-9)[:, None]; L = np.clip(L, abs(l1 - l2) * 1.02 + 1e-4, (l1 + l2) * .9985); u0 = norm(B['e'] - w.P[a]); p0 = w.P[b] - w.P[a]; p0 = p0 - u0 * (p0 @ u0); p0 = norm(p0) if np.linalg.norm(p0) > 0.05 * l1 else norm(B['pol'] - u0 * (B['pol'] @ u0)); pw = np.einsum('nij,j->ni', Rp, p0); pw = norm(pw - u * (pw * u).sum(1, keepdims=True))
-        x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = np.sqrt(np.maximum(l1 * l1 - x * x, 0)); Kn = H + u * x[:, None] + pw * h[:, None]; Z = H + u * L[:, None]; A0 = rahmen(norm(w.P[b] - w.P[a])[None], p0[None])[0]; B0 = rahmen(norm(B['e'] - w.P[b])[None], p0[None])[0]
-        Ra = rahmen(norm(Kn - H), pw) @ A0.T; Rb = rahmen(norm(Z - Kn), pw) @ B0.T; c['rot'][a] = matq(np.swapaxes(Rp, 1, 2) @ Ra); c['rot'][b] = matq(np.swapaxes(Ra, 1, 2) @ Rb)
+        a, b, f = B['a'], B['b'], B['f']; e = w.E[a]; U, _, Vt = np.linalg.svd(R[e]); Rp = U @ Vt; H = T[e] + np.einsum('nij,j->ni', R[e], w.P[a] - w.P[e]); l1, l2 = np.linalg.norm(w.P[b] - w.P[a]), np.linalg.norm(B['e'] - w.P[b]); E = np.tile(B['e'], (n, 1)) + off.get(k, 0)
+        if staerke is not None: E = E * staerke[:, None] + (T[e] + np.einsum('nij,j->ni', R[e], B['e'] - w.P[e])) * (1 - staerke[:, None])
+        d = E - H; L = np.linalg.norm(d, axis=1); u = d / np.maximum(L, 1e-9)[:, None]; L = np.clip(L, abs(l1 - l2) * 1.02 + 1e-4, (l1 + l2) * .9985); u0 = norm(B['e'] - w.P[a]); p0 = w.P[b] - w.P[a]; p0 = p0 - u0 * (p0 @ u0); p0 = norm(p0) if np.linalg.norm(p0) > .05 * l1 else norm(B['pol'] - u0 * (B['pol'] @ u0)); pw = np.einsum('nij,j->ni', Rp, p0); pw = ruhig(u, norm(pw - u * (pw * u).sum(1, keepdims=True)))
+        x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); h = np.sqrt(np.maximum(l1 * l1 - x * x, 0)); Kn = H + u * x[:, None] + pw * h[:, None]; Z = H + u * L[:, None]; g0 = np.cross(u0, p0)[None]; gw = np.cross(u, pw)
+        Ra = rahmen(norm(Kn - H), gw) @ rahmen(norm(w.P[b] - w.P[a])[None], g0)[0].T; Rb = rahmen(norm(Z - Kn), gw) @ rahmen(norm(B['e'] - w.P[b])[None], g0)[0].T; c['rot'][a] = matq(np.swapaxes(Rp, 1, 2) @ Ra); c['rot'][b] = matq(np.swapaxes(Ra, 1, 2) @ Rb)
         if f:
-            g = np.arctan2(Rp[:, 0, 2], Rp[:, 2, 2]) if staerke is None else np.arctan2(Rp[:, 0, 2], Rp[:, 2, 2]) * 0; Rf = rm(quats(np.stack([np.broadcast_to(kipp.get(k, 0.0), n), np.degrees(g), 0 * g], 1)))
-            if staerke is not None: s = staerke[:, None, None]; Rf = Rf * s + Rp * (1 - s); U, _, Vt = np.linalg.svd(Rf); Rf = U @ Vt
+            g = np.arctan2(Rp[:, 0, 2], Rp[:, 2, 2]) * (staerke is None); Rf = rm(quats(np.stack([np.broadcast_to(kipp.get(k, 0.0), n), np.degrees(g), 0 * g], 1)))
+            if staerke is not None: q = staerke[:, None, None]; U, _, Vt = np.linalg.svd(Rf * q + Rp * (1 - q)); Rf = U @ Vt
             c['rot'][f] = matq(np.swapaxes(Rb, 1, 2) @ Rf)
 
 
