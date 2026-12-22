@@ -34,10 +34,18 @@ class Wesen(WE.Wesen):
             t = s.FG >= 1000; T = s.qauswahl(P, N, UV, F[t], s.FG[t] - 1000, int(s.qteil * ziel)); r = max(ziel - len(T), int(.45 * ziel)); K = WE_EINFACH(P, N, UV, F[~t], r)
             if len(K) > 1.05 * r: K = min((K, WE_EINFACH(P, N, UV, F[~t], int(.75 * r))), key=len)
             print(f'  {s.name} Quest: Teile {len(T)}, Körper {len(K)} (Ziel {r}), weggelassen {len(s.qweg)} von {len(s.teile)}', flush=True); return np.concatenate([T, K])
-        WE.vereinfachen = neu
+        WE.vereinfachen = neu; WE.oberflaeche = stueckweise(WE_FLAECHE, 1)
+        for g in s.gruppen.values(): g.grundfarbe = (lambda f: lambda P, *b, **c: (stueckweise(lambda Q, *d, **e: f(Q, *d, **e)[0], 0)(P, *b, **c), None))(g.grundfarbe)
         try: return super().bauen(*a, **k)
-        finally: WE.vereinfachen = WE_EINFACH
-WE_EINFACH = WE.vereinfachen
+        finally: WE.vereinfachen = WE_EINFACH; WE.oberflaeche = WE_FLAECHE
+WE_EINFACH = WE.vereinfachen; WE_FLAECHE = WE.oberflaeche
+def stueckweise(f, nr, n=150000):
+    """Punktweise Rechnung in Blöcken; nr = Stelle der Punkte. Sonst braucht das Backen mit 2048er Textur über 6 GB."""
+    def g(*a, **k):
+        P = a[nr]
+        if len(P) <= n: return f(*a, **k)
+        R = [f(*a[:nr], P[i:i + n], *a[nr + 1:], **k) for i in range(0, len(P), n)]; return tuple(np.concatenate(x) for x in zip(*R)) if isinstance(R[0], tuple) else np.concatenate(R)
+    return g
 STRENG = """import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; const { MeshoptSimplifier: M } = await import(pathToFileURL(path.resolve(process.env.MESHOPT, 'meshopt_simplifier.module.js')).href); await M.ready; M.useExperimentalFeatures = true;
 const d = process.env.ORDNER, z = +process.env.ZIEL, r = (n) => { const b = fs.readFileSync(d + '/' + n); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }, P = new Float32Array(r('p')), A = new Float32Array(r('a')), I = new Uint32Array(r('i')); let o = I;
 for (const e of [0.02, 0.05, 0.12, 0.3, 0.6]) { o = M.simplifyWithAttributes(I, P, 3, A, 5, [0.1, 0.1, 0.1, 0.3, 0.3], null, z * 3, e, [])[0]; if (o.length <= z * 3.1) break; } fs.writeFileSync(d + '/o', new Uint8Array(o.buffer, o.byteOffset, o.byteLength));"""
@@ -144,7 +152,7 @@ def frostwolf():
         for i, (dy, dz) in enumerate(((0, 0), (-.018, -.03), (.018, -.03))): p = V3(s * .068, .945 + dy, 1.01 + dz); w.teil(dorn(p, p + V3(s * .19, .015 + dy * 2.4, -.07 - .02 * i), .0042, '#e8f6ff', '#ffffff', (0, .05, 0), 3, 3, 'weiss', .5), 'Head')
         for q, fz in ((0, .368), (1, -.376)):
             F, L, x = f'Foot{s}{q}', f'Knee{s}{q}', s * .157; z0 = .357 if q == 0 else -.322; ax = (0, 1, -.22) if q == 0 else (0, 1, .85); y0 = .205 if q == 0 else .232; w.teil(reif((x, y0, z0), ax, .046, .050, .015, GOLD, 16), L); w.teil(reif((x, y0 + .042, z0 + (-.006 if q == 0 else .034)), ax, .049, .020, .009, '#27497e', 16, 1, 'leder', False), L); fassung(w, L, V3(x + s * .058, y0, z0), (s, 0, 0), (0, 1, 0), .017, .024, .010)
-            for dx in (-.050, -.017, .017, .050): p = V3(x + dx, .044, fz + .168 + (.014 if abs(dx) < .03 else 0)); w.teil(dorn(p, p + V3(dx * .1, -.038, .066), .0145, '#4aa8dc', '#f2fdff', (0, .20, 0), 6, 4, 'weiss'), F, glut='#0c4a66')
+            for dx in (-.050, -.017, .017, .050): p = V3(x + dx, .044, fz + .168 + (.014 if abs(dx) < .03 else 0)); w.teil(dorn(p, p + V3(dx * .1, -.038, .066), .0145, '#4aa8dc', '#f2fdff', (0, .20, 0), 6, 4, 'weiss'), F, glut='#0c4a66'); w.fest = getattr(w, 'fest', []) + [len(w.teile) - 1]
             for a, h in ((-1.0, .075), (.0, .095), (1.0, .075)): d = V3(s * np.cos(a), .42, np.sin(a) - .2); p = V3(x, y0 + .045, z0) + norm(d) * .035; zacke(w, L, p, p + norm(d) * h, .014, n=4)
     # Halsband mit Rautenamulett
     N_ = V3(0, .86, .52); hb = [(np.sin(a) * .212, .790 - .172 * np.cos(a), .395 + .118 * np.cos(a)) for a in np.linspace(0, TAU, 33)]; w.teil(rohr(hb, 1.0, stoff='leder', c='#1d3c70', quer=[(-.012, -.026), (.012, -.026), (.012, .026), (-.012, .026)], geschlossen=True, up=norm(N_)), 'Neck')

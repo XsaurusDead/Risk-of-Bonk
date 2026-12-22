@@ -7,12 +7,15 @@ def wand(w, h, reihen, feld, seed, x=0.0, y=0.0, z=0.0, grad=0, frei=None, farbe
     """Ebenes Mauerwerk, Außenseite +z, dann um die Hochachse gedreht."""
     if fern(): r, f = max(1, reihen * (0.8 if S.art == 'pcf' else 0.7)), feld * 0.9
     else: r, f = max(1, reihen * je(voll=1, pc=gf[0], q=gf[1])), feld * je(voll=1, pc=ff[0], q=ff[1])
+    if S.art == 'q': k.setdefault('moertel', None)   # der Streifen läge 12 mm hinter den Steinen und flimmert von weitem; dunkler Kern genügt
     return steinhaut(gerade(0, 0, 0), w, h, r, f, seed, farben, frei, vor=vor, zelle=0.6 if GROSS else zelle, **k).t(x, y, z).r(0, grad, 0)
 
 
 def flach(w, h, z=0.0, c=STEIN[1], stoff='eisstein', y=0.0, x=0.0, grad=0):
     """Glatte Wandfläche für die Ferne: ein Viereck, Außenseite +z, Fuß y."""
-    sk = STREIFEN[stoff][3] / max(h, 1e-6); P = np.array([[-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, h, 0], [-w / 2, h, 0]]) + [x, y, z]; m = M(P, np.tile([0, 0, 1.0], (4, 1)), uv(stoff, P[:, 0], (P[:, 1] - y) * 0.99, 0.2, min(1, sk)), np.tile(lin(c), (4, 1)), None, np.array([[0, 1, 2], [0, 2, 3]])); return m.r(0, grad, 0)
+    sk = STREIFEN[stoff][3] / max(h, 1e-6); P = np.array([[-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, h, 0], [-w / 2, h, 0]]) + [x, y, z]; m = M(P, np.tile([0, 0, 1.0], (4, 1)), uv(stoff, P[:, 0], (P[:, 1] - y) * 0.99, 0.2, min(1, sk)), np.tile(lin(c), (4, 1)), None, np.array([[0, 1, 2], [0, 2, 3]]))
+    if fern() and stoff in MITTEL: m.U = uv('weiss', P[:, 0] * 0, P[:, 1] * 0 + 0.0031); m.C = np.tile(fernton(c, stoff), (4, 1)) * np.array([0.93, 0.93, 1.05, 1.05])[:, None]   # in der Ferne nur Eckfarben, zum Fuß hin dunkler
+    return m.r(0, grad, 0)
 
 
 def simsleiste(L, y, z, h=0.16, t=0.14, c=HELL_ST[0], seed=1, schnee=True, gold=False, zapf=0, br=None):
@@ -29,7 +32,7 @@ def zinne(w, h, t, seed=1, schnee=0.14):
     """Mauerzinne aus Steinen mit Deckplatte und Schneehaube, Fuß y = 0."""
     seed = abs(int(seed)); g = np.random.default_rng(seed); m = M()
     if GROSS and fern(): return quader(w + 0.1, h + 0.1, t + 0.1, 'schnee', 0, 0, SCHNEE[1], tl=9, skal=0.1).t(0, h / 2, 0)
-    if GROSS and S.art == 'q': q = quader(w + 0.06, h + 0.14, t + 0.06, 'schnee', 0, 0, '#ffffff', tl=9).t(0, h / 2 + 0.07, 0); q.C = np.where(q.N[:, 1:2] > 0.5, lin(SCHNEE[2]), lin(HELL_ST[seed % 4])) * 1.0; return q
+    if GROSS and S.art == 'q': return kasten(w, h, t, HELL_ST[seed % 4]).t(0, h / 2, 0) + flach(w + 0.10, t + 0.10, 0, SCHNEE[2], 'schnee', y=-(t + 0.10) / 2).r(-90, 0, 0).t(0, h + 0.02, 0)
     if S.art == 'voll' and not GROSS:
         for j in range(2):
             v = 0.5 + (0.12 if j else -0.12)
@@ -42,8 +45,9 @@ def zinne(w, h, t, seed=1, schnee=0.14):
 def mauer_(a):
     L = 7.74; D = 0.66
     if fern():
-        for gr in (0, 180): a += wand(L, 4.0, 5, 1.3, 3 + gr, y=0.7, z=D, grad=gr) if S.art == 'pcf' else flach(L, 4.0, D, STEIN[1], y=0.7, grad=gr); a += flach(L, 0.7, 0.76, DUNKEL_ST[0], grad=gr) + flach(L, 0.92, 0.79, NAVY_ST[1], y=4.7, grad=gr)
-        a += quader(L, 0.06, 1.6, 'schnee', 0, 0, SCHNEE[2], tl=9).t(0, 5.62, 0) + flach(1.40, 5.6, L / 2, STEIN[4], grad=90) + flach(1.40, 5.6, L / 2, STEIN[4], grad=270)
+        for gr in (0, 180): a += wand(L, 4.0, 5, 1.3, 3 + gr, y=0.7, z=0.70, grad=gr) + flach(L, 5.6, 0.70, STEIN[2], grad=gr) if S.art == 'pcf' else flach(L, 4.0, 0.74, STEIN[1], y=0.7, grad=gr); a += flach(L, 0.7, 0.74, DUNKEL_ST[0], grad=gr) + flach(L, 0.92, 0.74, NAVY_ST[1], y=4.7, grad=gr)
+        a += quader(L, 0.08, 1.6, 'schnee', 0, 0, SCHNEE[2], tl=9).t(0, 5.64, 0) + flach(1.48, 5.62, L / 2, STEIN[4], grad=90) + flach(1.48, 5.62, L / 2, STEIN[4], grad=270)
+        for gr in (0, 180): a += sum((flach(0.44, 3.55, 0.80, NAVY_ST[1], x=x, y=0.85, grad=gr) for x in (-2.44, 0, 2.44)), M())   # Pfeiler
         for i in range(5): a += quader(0.92, 0.86, 1.5, 'schnee', 0, 0, SCHNEE[1], tl=9, skal=0.1).t(-3.12 + i * 1.56, 6.08, 0)
         return
     for gr in (0, 180):
@@ -65,7 +69,7 @@ def mauer_(a):
 @modell('Pfosten', 'Treppenpfeiler', 'Schloss', 'RF_Pfosten', stufen=2, ao=0.25, note='Achteckpfeiler mit Eiskristall auf dem Kopf; Runensteine am Schaft und Splitter in der Druse pulsieren')
 def pfosten(a):
     n = 8 / max(S.q, 1e-6) if S.art != 'qf' else 6 / S.q; ob = lambda P, c, st='eisstein', g=0.0: dreh(P, n, st, c, g, hart=20, laengs=False, band=1).r(0, 22.5, 0)
-    if fern(): a += ob([(0.48, 0), (0.48, 0.16), (0.32, 0.3), (0.29, 1.12), (0.48, 1.3), (0.48, 1.42), (0, 1.43)], HELL_ST[1]); a += eiskristall(0.17, 0.42, 3, 6).t(0, 1.40, 0); return
+    if fern(): a += felder([(0.49, 0, 0.49, 0.14, DUNKEL_ST[0]), (0.49, 0.14, 0.32, 0.32, HELL_ST[0]), (0.32, 0.32, 0.29, 1.12, STEIN[1]), (0.29, 1.12, 0.48, 1.30, HELL_ST[1]), (0.48, 1.30, 0.48, 1.42, HELL_ST[0]), (0.48, 1.42, 0, 1.44, SCHNEE[2])], je(pcf=8, qf=6), 3, 0.05, np.pi / 8); a += eiskristall(0.17, 0.42, 3, 6).t(0, 1.40, 0); return
     v = S.art == 'voll'; a += ob([(0.46, 0), (0.49, 0.025), (0.49, 0.125), (0.465, 0.15), (0.42, 0.155)] if v else [(0.49, 0), (0.49, 0.14), (0.42, 0.155)], DUNKEL_ST[0]) + ob([(0.44, 0.15), (0.44, 0.19), (0.38, 0.27), (0.35, 0.30), (0.33, 0.31)] if v else [(0.44, 0.15), (0.34, 0.31)], HELL_ST[0]) + ob([(0.33, 0.30), (0.345, 0.32), (0.345, 0.37), (0.30, 0.39)], NAVY_ST[0])
     a += goldreif(0.435, 0.175, 0.035, 0.018, n) + goldreif(0.30, 0.405, 0.03, 0.022, n); a += ob([(0.297, 0.39), (0.285, 1.10)], STEIN[1]) if not v else M()
     for i in range(8):
@@ -83,8 +87,8 @@ def pfosten(a):
 def gelaender(a):
     L = 2.6
     if fern():
-        a += quader(L, 0.17, 0.42, 'schnee', 0, 0, SCHNEE[2], tl=9).t(0, 1.09, 0) + (quader(L, 0.18, 0.42, 'eisstein', 0, 0, NAVY_ST[0], tl=9).t(0, 0.09, 0) if S.art == 'pcf' else M())
-        for i in range(6 if S.art == 'pcf' else 3): x = -1.08 + i * 0.432 if S.art == 'pcf' else -0.86 + i * 0.86; b = 0.17 if S.art == 'pcf' else 0.28; a += flach(b, 0.86, 0.06, HELL_ST[1], x=x, y=0.17) + flach(b, 0.86, 0.06, HELL_ST[1], x=-x, y=0.17, grad=180)
+        a += quader(L, 0.17, 0.42, 'schnee', 0, 0, SCHNEE[2], tl=9, skal=0.2).t(0, 1.09, 0) + (quader(L, 0.18, 0.42, 'eisstein', 0, 0, NAVY_ST[0], tl=9).t(0, 0.09, 0) if S.art == 'pcf' else M())   # vier Seiten je Pfosten
+        for i in range(6 if S.art == 'pcf' else 3): x = -1.08 + i * 0.432 if S.art == 'pcf' else -0.86 + i * 0.86; b = 0.17 if S.art == 'pcf' else 0.28; a += sum((flach(b, 0.86, 0.06, HELL_ST[1], y=0.17, grad=q) if q % 180 == 0 else flach(0.12, 0.86, b / 2, HELL_ST[3], y=0.17, grad=q) for q in (0, 90, 180, 270)), M()).t(x, 0, 0)
         return
     v = S.art == 'voll'
     if v:
@@ -106,7 +110,10 @@ def gelaender(a):
 def rosette_(r, seed=1, glas=True):
     """Große Schneeflocken-Rosette (Mitte im Ursprung, Vorderseite +z): Steinring, Goldreifen, Strahlen, leuchtendes Glas, Flocke."""
     n = je(voll=56, pc=20, q=12, pcf=9, qf=6 if GROSS else 7) / max(S.q, 1e-6); lg = lambda m: m.r(90, 0, 0); v = S.art == 'voll'
-    m = lg(dreh([(0, 0.02), (r * 0.98, 0.02)], n, 'weiss', None, hart=180, laengs=False)); m.N = np.tile([0, 0, 1.0], (len(m.P), 1)); f = np.cross(m.P[m.F[:, 1]] - m.P[m.F[:, 0]], m.P[m.F[:, 2]] - m.P[m.F[:, 0]]); m.F = np.where((f[:, 2] < 0)[:, None], m.F[:, ::-1], m.F); m.C = np.tile(SCHEIBE if glas else lin('#2a5fae'), (len(m.P), 1)); m = m.stoff('fenster' if glas else 'atlas')
+    m = lg(dreh([(0, 0.02), (r * 0.98, 0.02)], n, 'weiss', None, hart=180, laengs=False)); m.N = np.tile([0, 0, 1.0], (len(m.P), 1)); f = np.cross(m.P[m.F[:, 1]] - m.P[m.F[:, 0]], m.P[m.F[:, 2]] - m.P[m.F[:, 0]]); m.F = np.where((f[:, 2] < 0)[:, None], m.F[:, ::-1], m.F); m.C = np.tile(SCHEIBE if glas else lin('#2a5fae'), (len(m.P), 1)); m = ruhig(m.stoff('fenster' if glas else 'atlas'))
+    if fern() and GROSS:   # Goldscheibe, davor die leuchtende Scheibe; pcf mit Fase zur Wand
+        k = je(pcf=10, qf=8); w = np.arange(k) * TAU / k + np.pi / k; F = np.array([(0, i, i + 1) for i in range(1, k - 1)]); N = np.tile([0, 0, 1.0], (k, 1)); sch = lambda q, z, st, C: M(np.c_[-np.sin(w) * q, np.cos(w) * q, np.full(k, z)], N, uv(st, w * 0, w * 0 + 0.0031), np.tile(C, (k, 1)), None, F)
+        return sch(r * 0.95, 0.07, 'weiss', SCHEIBE).stoff('fenster') + (sch(r * 1.10, 0.03, 'metall', lin(GOLD)) if S.art == 'qf' else lg(dreh([(r * 0.93, 0.08), (r * 1.12, 0.0)], k / S.q, 'metall', GOLD, 0.8, hart=90, laengs=False)))
     if fern(): return m + lg(dreh([(r * 0.92, 0.04), (r * 1.02, 0.10), (r * 1.10, 0.0)], n, 'metall', GOLD, 0.8, hart=90, laengs=False))
     m = m + lg(dreh(spline([(r * 0.93, 0.03), (r * 0.95, 0.10), (r * 1.0, 0.13), (r * 1.06, 0.10), (r * 1.08, 0.0)], 2) if v else [(r * 0.93, 0.03), (r * 1.0, 0.13), (r * 1.08, 0.0)], n, 'metall', GOLD, 1.0, hart=60, laengs=False)) + lg(dreh([(r * 0.70, 0.03), (r * 0.72, 0.065), (r * 0.755, 0.065), (r * 0.775, 0.03)] if v else [(r * 0.70, 0.03), (r * 0.74, 0.07), (r * 0.78, 0.03)], n, 'metall', GOLD2, 1.0, hart=40, laengs=False))
     if S.art != 'q':
@@ -145,17 +152,17 @@ def _tor(a):
     b, y0, h = 5.3, 4.86, 2.30
     for s in (-1, 1): a += quader(0.04, h, 1.70, 'eisstein', 0, 1, NAVY_ST[1], tl=9, skal=0.14).t(s * (b / 2 - 0.02), y0 + h / 2, 0)
     for gr in (0, 180): a += flach(b - 0.1, h - 0.05, 0.62, '#2c3f70', y=y0, grad=gr) if S.art in ('pc', 'q') else M()
-    for s in (-1, 1): a += (flach(4.6, 4.7, D - 0.12, '#2c3f70', y=0.1, x=s * 4.10) + flach(4.6, 4.7, D - 0.12, '#2c3f70', y=0.1, x=s * 4.10, grad=180)) if S.art in ('pc', 'q') else M()
+    for s in (-1, 1): a += (flach(4.6, 5.35, D - 0.12, '#2c3f70', y=0.05, x=s * 4.10) + flach(4.6, 5.35, D - 0.12, '#2c3f70', y=0.05, x=s * 4.10, grad=180)) if S.art in ('pc', 'q') else M()
     for gr in (0, 180):
         if fern(): a += flach(b, h, 0.86, NAVY_ST[2]).t(0, y0, 0).r(0, gr, 0)
-        else: a += wand(b, h, 6, 0.72, 40 + gr, y=y0, z=0.84, grad=gr, farben=NAVY_ST, frei=hin(kette_frei(*[oeffnung(s * 1.62, 5.55, 0.56, 1.25, 0.45)[0] for s in (-1, 1)]), y0) if not gr else None) + simsleiste(b + 0.1, y0 + h + 0.06, 0.80, 0.16, 0.18, HELL_ST[0], 42, gold=True, zapf=12).r(0, gr, 0)
+        else: a += wand(b, h, 6, 0.72, 40 + gr, y=y0, z=0.84, grad=gr, farben=NAVY_ST, frei=hin(kette_frei(*[oeffnung(s * 1.62, 5.55, 0.56, 1.25, 0.45)[0] for s in (-1, 1)]), y0) if not gr and S.art != 'q' else None) + simsleiste(b + 0.1, y0 + h + 0.06, 0.80, 0.16, 0.18, HELL_ST[0], 42, gold=True, zapf=12).r(0, gr, 0)
         if nah(): a += simsleiste(b + 0.06, y0 - 0.02, 0.80, 0.12, 0.13, HELL_ST[2], 43).r(0, gr, 0)
-    a += (decke(b, 1.62, 0.1, 9, 0.02, 0.03, 26, 9) if nah() else quader(b, 0.06, 1.8, 'schnee', 0, 0, SCHNEE[2], tl=9)).t(0, y0 + h + 0.13, 0)
+    a += (decke(b, 1.62, 0.1, 9, 0.02, 0.03, 26, 9) if nah() else quader(b, 0.14, 1.8, 'schnee', 0, 0, SCHNEE[2], tl=9).t(0, -0.06, 0)).t(0, y0 + h + 0.13, 0)
     if nah(): a += quader(b, 0.05, 1.62, 'eisstein', 0, 0, STEIN[2], tl=0.8, skal=0.15).t(0, y0 - 0.02, 0)
     for s in (-1, 1): a += (bfenster(0.58, 1.25, 7 + s) if nah() else fernfenster(0.72, 1.35)).t(s * 1.62, 5.55, 0.90 if S.art == 'q' or fern() else 0.84)
     a += rosette_(0.80, 3).t(0, 6.05, 0.88)
     for x, k in ((-2.0, 0.78), (-1.02, 0.95), (0, 1.12), (1.02, 0.95), (2.0, 0.78)):
-        r = 0.40 * k ** 0.5; z0 = y0 + h + 0.14; a += (dreh([(r * 0.86, 0), (r * 0.80, 0.08), (r * 0.80, 0.36), (r * 0.95, 0.44)], 10 / max(S.q, 1e-6) if S.art == 'voll' else 20, 'eisstein', HELL_ST[1], hart=30, laengs=False, band=1) if nah() else M()).t(x, z0, 0) + (in_art('pc' if S.art == 'voll' else S.art, 0.62 if S.art == 'voll' else S.q, kegeldach, r * 1.06, 1.55 * k, je(voll=11, pc=5, q=5), je(voll=20, pc=11, q=10), int(x * 9) + 60, schnee=0.45, zapfen_=S.art == 'voll', spitze=0.07, knauf=S.art in ('voll', 'pc'), kante=S.art != 'q', rund_=je(voll=1.3, pc=0.6, q=0.6)) if nah() else _drehgrob([(r * 1.06, 0), (0.01, 1.55 * k)], je(pcf=5, qf=4), 'ziegel', '#5288dc', lambda P: _dachschnee(P, 1.55 * k, 0.45, 5))).t(x, z0 + 0.43, 0)
+        r = 0.40 * k ** 0.5; z0 = y0 + h + 0.14; a += (dreh([(r * 0.86, 0), (r * 0.80, 0.08), (r * 0.80, 0.36), (r * 0.95, 0.44)], 10 / max(S.q, 1e-6) if S.art == 'voll' else 20, 'eisstein', HELL_ST[1], hart=30, laengs=False, band=1) if nah() else M()).t(x, z0, 0) + (in_art('pc' if S.art == 'voll' else S.art, 0.62 if S.art == 'voll' else S.q, kegeldach, r * 1.06, 1.55 * k, je(voll=11, pc=5, q=5), je(voll=20, pc=11, q=10), int(x * 9) + 60, schnee=0.45, zapfen_=S.art == 'voll', spitze=0.07, knauf=S.art in ('voll', 'pc'), kante=S.art != 'q', rund_=je(voll=1.3, pc=0.6, q=0.6)) if nah() else ferndach([(r * 1.06, -0.52), (0.01, 1.55 * k)], je(pcf=5, qf=4), 0.45, 5, np.pi / 4)).t(x, z0 + 0.43, 0)
     fen = [(3.0, g, 0.34, 1.15) for g in (0, 180)] + [(8.05, g, 0.40, 1.45) for g in (0, 72, 144, 216, 288)]
     for s in (-1, 1): a += leichter(0.50, rundturm, 0.98, 7.35, 10.15, 11.05, 1.35, 11.35, 2.95, 60 + s, 1.24, 0.72, 8, fen, je(voll=0.60, pc=0.46), je(voll=0.42, pc=0.33), 16, 36, zapf=12, kons=14, knauf=0.10, n=44, fein=je(voll=1, pc=1.6, q=0.8), schlicht=True).t(s * 3.69, 0, 0)
     # Schlussstein mit pulsendem Runenkristall
@@ -163,6 +170,7 @@ def _tor(a):
     a.teil(kristall(0.20, 0.72, 6, 'aqua', CYAN).s_(1, 1, 0.8).t(0, 5.22, 1.10), (0, 5.22, 1.10), pulst(0.10, 4))
     if nah(): L = M(); L = sum((kristall(0.045, 0.17, 4 if S.art != 'voll' else 6, 'aqua', CYAN).t(0, 1.02, 0).r(0, 0, i * 45) for i in range(8)), M()); a.teil(L.t(0, 6.05, 1.05), (0, 6.05, 1.05), dreht(1, (0, 0, 1)))
     sparen(a)
+    if fern(): y_, t_ = (4.2, 1.32) if S.art == 'pcf' else (4.86, 1.72); a += flach(ow, t_, 0, DUNKEL_ST[2], y=-t_ / 2).r(90, 0, 0).t(0, y_, 0)   # Unterseite über der Durchfahrt (erst nach dem Ausmisten)
 
 
 @modell('Bergfried', 'Bergfried', 'Schloss', 'RF_Bergfried', stufen=2, ao=0.8, note='Hauptburg aus sieben Türmen, 27,8 m: Fensterfront, große Rosette, Lisenen, Gesimse, Schnee auf jedem Dach; Fahnen wehen, der Glimmerreif der Rosette dreht sich')
@@ -174,12 +182,12 @@ def _bergfried(a):
     B, T, H = 10.4, 4.02, 11.3; F_ = [(x, 1.95, 0.72, 2.35) for x in (-3.06, -1.53, 0, 1.53, 3.06)] + [(x, 6.05, 0.82, 3.0) for x in (-3.06, -1.53, 0, 1.53, 3.06)]
     if fern():
         for gr, b, t in ((0, B, T), (180, B, T), (90, 2 * T, B / 2), (-90, 2 * T, B / 2)): a += flach(b, H * 0.9, t, STEIN[1], grad=gr) + flach(b + 0.2, H * 0.1, t + 0.1, NAVY_ST[1], y=H * 0.9, grad=gr) if S.art == 'pcf' or gr != 180 else flach(b, H, t, STEIN[1], grad=gr)
-        a += quader(B, 0.1, 2 * T, 'schnee', 0, 0, SCHNEE[2], tl=9, skal=0.05).t(0, H + 0.05, 0)
+        a += flach(B + 0.2, 2 * T + 0.2, 0, SCHNEE[2], 'schnee', y=-T - 0.1).r(-90, 0, 0).t(0, H, 0)
         for x, y, w, h in F_: a += fernfenster(w * 1.25, h * 1.08).t(x, y, T + 0.12)
     else:
         kw = dict(schlicht=True, **(dict(moertel=None) if S.art == 'q' else {})); kv = dict(moertel=None) if S.art == 'q' else {}; frei = lambda y0: (lambda f: lambda s0, s1, u, o: [(p, q, r - y0, t - y0) for p, q, r, t in f(s0, s1, u + y0, o + y0)])(kette_frei(*[oeffnung(x, y, w, h, 0.45)[0] for x, y, w, h in F_]))
         for gr, b, t, q in ((0, 8.4, T, 1), (180, 9.0, T, 0), (90, 4.4, B / 2, 0), (270, 4.4, B / 2, 0)):
-            fw = je(voll=0.88, pc=1.10, q=1.15 if q else 1.9); wand_ = wand if q or S.art != 'pc' else (lambda *u, **v: in_art('q', 0.30, wand, *u, **v)); gf = (0.48, 0.40) if q else (0.32, 0.28); a += flach(b, 9.9, t - 0.28, '#2c3f70', y=0.7, grad=gr) if S.art != 'voll' else M(); a += wand_(b, 4.40, je(voll=10, pc=12), fw,  3 + gr, y=0.80, z=t, grad=gr, frei=frei(0.80) if q else None, gf=gf, ff=(1.9, 2.3), **(kv if q else kw)) + wand_(b, 4.75, je(voll=10, pc=12), fw,  5 + gr, y=5.45, z=t, grad=gr, frei=frei(5.45) if q else None, gf=gf, ff=(1.9, 2.3), **(kv if q else kw)) + wand_(b, 0.72, 2, 1.0, 7 + gr, z=t + 0.12, grad=gr, farben=DUNKEL_ST, vor=0.05, **kw)
+            fw = je(voll=0.88, pc=1.10, q=1.15 if q else 1.9); wand_ = wand if q or S.art != 'pc' else (lambda *u, **v: in_art('q', 0.30, wand, *u, **v)); gf = (0.48, 0.40) if q else (0.32, 0.28); a += flach(b, 11.15, t - 0.10, '#2c3f70' if S.art != 'q' else '#8296b8', y=0.02, grad=gr) if S.art != 'voll' else M(); a += wand_(b, 4.40, je(voll=10, pc=12), fw,  3 + gr, y=0.80, z=t, grad=gr, frei=frei(0.80) if q and S.art != 'q' else None, gf=gf, ff=(1.9, 2.3), **(kv if q else kw)) + wand_(b, 4.75, je(voll=10, pc=12), fw,  5 + gr, y=5.45, z=t, grad=gr, frei=frei(5.45) if q and S.art != 'q' else None, gf=gf, ff=(1.9, 2.3), **(kv if q else kw)) + wand_(b, 0.72, 2, 1.0, 7 + gr, z=t + 0.12, grad=gr, farben=DUNKEL_ST, vor=0.05, **kw)
             a += (simsleiste(b, 0.78, t, 0.14, 0.18, HELL_ST[1], 9, schnee=S.art != 'q') + simsleiste(b, 5.30, t - 0.02, 0.20, 0.26, HELL_ST[0], 10, gold=bool(q) or S.art != 'q', zapf=20 if q and S.art != 'q' else 0) + simsleiste(b, 10.28, t - 0.02, 0.18, 0.22, HELL_ST[2], 11, gold=bool(q) or S.art != 'q', schnee=bool(q) or S.art != 'q') + wand_(b, 0.80, 2, 1.0, 12 + gr, y=10.38, z=t + 0.10, farben=NAVY_ST, gf=(0.6, 0.5), **kw) + (sum((simsleiste(b / 2 - 2.14, 11.26, t, 0.18, 0.32, HELL_ST[0], 13 + u, zapf=10 if S.art != 'q' else 0).t(u * (b / 4 + 1.07), 0, 0) for u in (-1, 1)), M()) if q else simsleiste(b, 11.26, t, 0.18, 0.32, HELL_ST[0], 13))).r(0, gr, 0)
         for i, x in enumerate((-3.82, -2.295, -0.765, 0.765, 2.295, 3.82)):   # Strebepfeiler der Front
             z = T; p = kasten(0.34, 4.3, 0.24, HELL_ST[i % 4], f=0.04).t(x, 3.0, z + 0.10) + kasten(0.46, 0.55, 0.34, DUNKEL_ST[i % 4], f=0.04).t(x, 0.98, z + 0.14) + kasten(0.28, 4.4, 0.20, HELL_ST[(i + 1) % 4], f=0.035).t(x, 7.75, z + 0.08) + kasten(0.40, 0.26, 0.30, NAVY_ST[i % 4], f=0.03).t(x, 10.05, z + 0.12)
@@ -187,7 +195,7 @@ def _bergfried(a):
             if S.art != 'q': p = p + raute(0.09, 0.15, d=0.03).t(x, 5.02, z + 0.225) + (goldleiste(0.36, 0.05, 0.03).t(x, 1.30, z + 0.225) + goldleiste(0.42, 0.05, 0.03).t(x, 9.88, z + 0.24) if S.art == 'voll' else M())
             if S.art == 'voll': p = p + schneelauf([(x - 0.21, 1.27, z + 0.22), (x + 0.21, 1.27, z + 0.22)], 0.10, 0.08, i) + flocke(0.12, 0.012, GOLD, aeste=1).t(x, 10.05, z + 0.275)
             a += p
-        for i, (x, y, w, h) in enumerate(F_): a += bfenster(w, h, 70 + i, stufe=0.5).t(x, y, T - 0.01)
+        for i, (x, y, w, h) in enumerate(F_): a += (bfenster(w, h, 70 + i, stufe=0.5) if S.art != 'q' else questfenster(w, h)).t(x, y, T - 0.01 if S.art != 'q' else T + 0.03)
         a += decke(B - 0.4, 2 * T, 0.16, 8, 0.0, 0.03, 34, 22).t(0, H + 0.04, 0)
         for s in (-1, 1):   # Zinnen an Seiten und Rückseite
             for z in (-1.6, 0, 1.6): a += zinne(0.62, 0.55, 0.5, int(z * 3) + 30 + s).r(0, 90, 0).t(s * (B / 2 + 0.05), H + 0.05, z)
@@ -205,7 +213,7 @@ def _bergfried(a):
         a += leichter(0.46, rundturm, 1.20, 15.6, 18.6, 19.5, 1.62, 19.8, 3.1, 78 + s, 1.4, 0.7, 8, [(16.35, g, 0.44, 1.6) for g in w(0, 60, 120, 180)], dreihen=14, dspalten=38, zapf=10, kons=14, knauf=0.11, von=11.3, **kt).t(s * 3.58, 0, 0)
         a += stange(1.55, 0.034, 17.15).t(s * 5.45, 0, 3.15); a.teil(fahne(2.24, 1.12, 3 + s).t(s * 5.45 + 0.04, 18.55, 3.15), (s * 5.45, 18, 3.15), pendelt(10, 5, (0, 1, 0), ph=0.2 + 0.2 * s))
     a += leichter(0.50, rundturm, 2.18, 17.6, 21.3, 22.55, 3.12, 22.95, 4.2, 90, 2.6, 0.8, 12, [(14.0, g, 0.62, 2.2) for g in (0, 180)] + [(18.6, g, 0.64, 2.0) for g in (0, 60, 120, 180, 240, 300)], dreihen=20, dspalten=64, kr=2.86, zapf=22, kons=26, knauf=0.21, von=11.3, n=64, **kt)
-    sparen(a, 14)
+    glimmen(a, 0.12, 3); sparen(a, 20)
 
 
 def schneekranz_bogen(r, d, seed=1):

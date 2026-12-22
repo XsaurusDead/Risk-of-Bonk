@@ -291,7 +291,7 @@ def _dachschnee(P, h, schnee, seed): w = np.arctan2(P[:, 0], P[:, 2]); t = 1 - P
 
 
 # ------------------------------------------------------------------ verschneite Nadelbäume
-NADELN = {'gross': ['#0c3a48', '#1c6270', '#3c9494', '#9cdcd0'], 'mittel': ['#0e4048', '#207068', '#48a08c', '#a8e4cc'], 'klein': ['#124a48', '#2c7e6c', '#5cb494', '#bcf0d4']}
+NADELN = {'gross': ['#155264', '#2a8490', '#58b8b2', '#bcf0e4'], 'mittel': ['#165c62', '#2e9084', '#64c0a8', '#c4f2de'], 'klein': ['#1c685e', '#3c9c88', '#78ceaa', '#d2f8e4']}
 
 
 def _polster(T, seed=1, dicke=0.30, breite=0.86, mat='laub', ab=0.10):

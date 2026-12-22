@@ -86,14 +86,14 @@ def glimmen(a, amp=0.11, cyc=4, gross=1.5):
     return a
 
 
-def rieseln(a, orte, h, cyc=3, seed=1, br=0.30, gr=0.036):
+def rieseln(a, orte, h, cyc=3, seed=1, br=0.30, gr=0.050):
     """Pulverschnee löst sich von einer Kante und rieselt h Meter: je Ort drei zeitversetzte Schwärme heller Krümel (Art „funken“ mit Weg nach unten: blendet weich ein, wird im Fallen kleiner)."""
     if fern(): return a
-    g = np.random.default_rng(seed); k, n = je(voll=3, pc=3, q=1), je(voll=6, pc=2, q=3)
+    g = np.random.default_rng(seed); k, n = je(voll=3, pc=3, q=1), je(voll=8, pc=4, q=4)
     for i, (x, y, z) in enumerate(orte):
         for j in range(k):
             m = M()
-            for _ in range(n): r = gr * g.uniform(0.6, 1.25) * je(voll=1, pc=1.25, q=1.6); m = m + kristall(r, r * 2.2, je(voll=5, pc=3, q=3), 'aqua', '#ffffff').r(g.uniform(0, 90), g.uniform(0, 90), 0).t(g.normal(0, br), g.uniform(-0.30, 0.30), g.normal(0, br * 0.22))
+            for _ in range(n): r = gr * g.uniform(0.6, 1.25) * je(voll=1, pc=1.25, q=1.5); m = m + kristall(r, r * 2.2, je(voll=5, pc=3, q=3), 'aqua', '#ffffff').r(g.uniform(0, 90), g.uniform(0, 90), 0).t(g.normal(0, br), g.uniform(-0.30, 0.30), g.normal(0, br * 0.22))
             w = np.degrees(np.arctan2(x, z)) if abs(np.hypot(x, z)) > 1.5 and br < 0.29 else 0; a.teil(m.r(0, w, 0).t(x, y, z), (x, y, z), Motion('funken', bob=-h / 2, bob_c=cyc, smax=1.0, ph=round((j / k + i * 0.382) % 1, 3)))
     return a
 
@@ -147,13 +147,18 @@ def sparen(a, strahlen=20):
 def _fenstervoll(w, h, d=0.06):
     """Wie frost.spitzfenster in der vollen Fassung, aber Stege und Bleirauten aus einfachen Stäben (ein Drittel der Dreiecke)."""
     L = _bogenlinie(w, h, 0.45, 8); I = L[:, :2] * [0.94, 0.97] + [0, 0.015 * h]; k = len(I); P = np.vstack([[0, h * 0.42, 0.012], np.c_[I, np.full(k, 0.012)]]); F = np.array([(0, i, i + 1) for i in range(1, k)] + [(0, k, 1)]); f = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); F = np.where((f[:, 2] < 0)[:, None], F[:, ::-1], F)
-    m = M(P, np.tile([0, 0, 1.0], (len(P), 1)), uv('weiss', P[:, 0], P[:, 1] * 0), np.tile(SCHEIBE, (len(P), 1)), None, F).stoff('fenster'); st = lambda l, b, t, ax, c, g: quader(l if ax == 0 else b, b if ax == 0 else l, t, 'metall', 0, ax, c, g=g, bs=1, tl=99)
+    m = M(P, np.tile([0, 0, 1.0], (len(P), 1)), uv('weiss', P[:, 0] * 0, P[:, 1] * 0 + 0.0031), np.tile(SCHEIBE, (len(P), 1)), None, F).stoff('fenster'); st = lambda l, b, t, ax, c, g: quader(l if ax == 0 else b, b if ax == 0 else l, t, 'metall', 0, ax, c, g=g, bs=1, tl=99)
     m = m + rohr(np.c_[L[:, :2], np.zeros(len(L))] * [1.06, 1.03, 1], 1.0, quer=np.array([[-0.030, -d], [0.026, -d], [0.030, -d * 0.2], [0.012, 0.004], [-0.018, 0.004], [-0.030, -d * 0.3]]) * [w / 0.5, 1], stoff='metall', c=GOLD, g=1.0, up=(0, 0, -1), zu=False, runde=False); b = 0.028 * w / 0.5
     m = m + st(h * 0.93, b, 0.03, 1, GOLD, 0.8).t(0, h * 0.465, 0.020) + sum((st(w, b * 0.8, 0.026, 0, GOLD, 0.8).t(0, h * y, 0.018) for y in (0.28, 0.55)), M())
     for s1 in (-1, 1):
         for y in (0.0, 0.27, 0.54):
             for s2 in (0, 1): p, q = (0, h * (y + 0.26 * s2) + 0.02), (s1 * w * 0.48, h * (y + 0.26 * (1 - s2)) + 0.02); l = np.hypot(q[0], q[1] - p[1]); m = m + st(l, 0.009, 0.012, 0, '#5a4a48', 0).mat(rot(0, 0, np.degrees(np.arctan2(q[1] - p[1], q[0])))).t(q[0] / 2, (p[1] + q[1]) / 2, 0.016)
     return m
+
+
+def ruhig(m):
+    """Leuchtende Scheiben auf einen einzigen Bildpunkt des weißen Streifens legen: sonst greift der Browser von weitem zu groben Stufen und die Scheibe wird fleckig."""
+    k = np.unique(m.F[m.K == MATS.index('fenster')]); m.U[k] = np.array([0.5, (STREIFEN['weiss'][0] + 8) / 2048]); return m
 
 
 def bfenster(w=0.5, h=1.3, seed=1, laibung=True, bank=True, stufe=1.0):
@@ -163,10 +168,10 @@ def bfenster(w=0.5, h=1.3, seed=1, laibung=True, bank=True, stufe=1.0):
         m = _fenstervoll(w, h)
         if bank: m = m + quader(w * 1.5, 0.08 * h ** 0.5, 0.13, 'eisstein', 0.012, 0, STEIN[3], tl=0.3).t(0, -0.04 * h ** 0.5, 0.054) + decke(w * 1.5, 0.126, 0.06, seed, 0.012, 0.035, 9, 4).t(0, 0.0, 0.057) + in_art('pc', 0.62, zapfenreihe, (-w * 0.7, -0.08 * h ** 0.5, 0.10), (w * 0.7, -0.08 * h ** 0.5, 0.10), 10, (0.04, 0.17), 0.014, seed + 3)
         return m + gewaende(w * 1.06, h * 1.02, 0.13 * w ** 0.5, 0.11, 11 if h / w < 2.6 else 13, HELL_ST, seed, tl=0.5) if laibung else m
-    if fern(): return spitzfenster(w * 1.25, h * 1.08, seed)
+    if fern(): return ruhig(spitzfenster(w * 1.25, h * 1.08, seed))
     if S.art == 'pc' and stufe < 1:   # wie Quest nah: Scheibe, Rahmen, Steg
-        S.art = 'q'; m = spitzfenster(w, h, seed, 0.06, False); S.art = 'pc'; return m + (_rahmen(_bogenlinie(w * 1.10, h * 1.03, 0.45, 4), 0.13 * w ** 0.5, 0.075, HELL_ST[0], 'eisstein', 0.0) if laibung else M())
-    m = spitzfenster(w, h, seed, 0.06, False)
+        S.art = 'q'; m = ruhig(spitzfenster(w, h, seed, 0.06, False)); S.art = 'pc'; return m + (_rahmen(_bogenlinie(w * 1.10, h * 1.03, 0.45, 4), 0.13 * w ** 0.5, 0.075, HELL_ST[0], 'eisstein', 0.0) if laibung else M())
+    m = ruhig(spitzfenster(w, h, seed, 0.06, False))
     if S.art == 'pc' and laibung: m = m + _rahmen(_bogenlinie(w * 1.10, h * 1.03, 0.45, 5), 0.13 * w ** 0.5, 0.075, HELL_ST[0], 'eisstein', 0.0)
     if bank and S.art == 'pc': m = m + quader(w * 1.5, 0.08, 0.14, 'eisstein', 0, 0, HELL_ST[0]).t(0, -0.04, 0.06) + decke(w * 1.5, 0.14, 0.06, seed, 0.012, 0.03, 5, 4).t(0, 0, 0.06)
     return m
@@ -222,30 +227,65 @@ def wandgrob(R, y0, y1, reihen, seed=1, n=8, farben=STEIN):
 def _drehgrob(A, n, stoff='eisstein', c='#ffffff', schnee=None):
     """Drehkörper für die Ferne mit genau n Seiten."""
     A = np.array(A, float); w = np.linspace(0, TAU, n + 1); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]; P = np.stack([np.sin(w)[:, None] * A[None, :, 0], np.tile(A[:, 1], (n + 1, 1)), np.cos(w)[:, None] * A[None, :, 0]], -1).reshape(-1, 3); k = len(A); i, j = np.meshgrid(np.arange(n), np.arange(k - 1), indexing='ij'); q = (i * k + j).ravel(); F = np.concatenate([np.stack([q, q + k, q + k + 1], 1), np.stack([q, q + k + 1, q + 1], 1)]); f = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); F = F[np.linalg.norm(f, axis=1) > 1e-3 * A[:, 0].max() ** 2]
-    f = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); mi = P[F].mean(1) * [1, 0, 1]; F = np.where(((f * mi).sum(1) < 0)[:, None], F[:, ::-1], F); d = np.gradient(A, axis=0); nr, ny = d[:, 1], -d[:, 0]; l = np.maximum(np.hypot(nr, ny), 1e-9); nr, ny = nr / l, ny / l; N = np.stack([np.sin(w)[:, None] * nr, np.tile(ny, (n + 1, 1)), np.cos(w)[:, None] * nr], -1).reshape(-1, 3)
-    C = np.tile(lin(c), (len(P), 1)); C = C if schnee is None else C * (1 - schnee(P)[:, None]) + lin(SCHNEE[2]) * schnee(P)[:, None]; return M(P, N, uv(stoff, np.repeat(w, k) * A[:, 0].max(), np.tile(L / L[-1], n + 1), 0.0, 1.0, band=True), C, None, F)
+    f = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); mi = P[F].mean(1); g = np.diff(A, axis=0)[F.min(1) % k]; w_ = np.arctan2(mi[:, 0], mi[:, 2]); aus = np.stack([np.sin(w_) * g[:, 1], -g[:, 0], np.cos(w_) * g[:, 1]], 1); F = np.where(((f * aus).sum(1) < 0)[:, None], F[:, ::-1], F); d = np.gradient(A, axis=0); nr, ny = d[:, 1], -d[:, 0]; l = np.maximum(np.hypot(nr, ny), 1e-9); nr, ny = nr / l, ny / l; N = np.stack([np.sin(w)[:, None] * nr, np.tile(ny, (n + 1, 1)), np.cos(w)[:, None] * nr], -1).reshape(-1, 3)
+    C = np.tile(lin(c), (len(P), 1)); C = C if schnee is None else C * (1 - schnee(P)[:, None]) + lin(SCHNEE[2]) * schnee(P)[:, None]; return M(P, N, uv(stoff, np.tile(w[:, None], (1, k)).ravel() * A[:, 0].max(), np.tile(L * 0.98, n + 1), 0.0, min(1, STREIFEN[stoff][3] / L[-1])), C, None, F)
+
+
+MITTEL = dict(eisstein=(0.736, 0.806, 0.895), schnee=(0.855, 0.917, 0.980))   # mittlere Farbe der Streifen (linear)
+
+
+def fernton(c, stoff='eisstein'):
+    """Eckfarbe für glatte Flächen in der Ferne (Streifen 'weiss'): Steinton mal mittlere Farbe des Streifens, ohne gestreckte Textur und ohne Relief."""
+    return lin(c) * np.array(MITTEL[stoff])
+
+
+def felder(Z, n, seed=1, streu=0.09, w0=0.0):
+    """Vielkant für die Ferne aus Abschnitten (r0, y0, r1, y1, Farbe): je Feld ein eigener Steinton, die harten Farbkanten wirken als Fugen, nur Eckfarben. Farbe auch als Funktion der Feldmitte (Winkel)."""
+    g = np.random.default_rng(seed); w = np.linspace(0, TAU, n + 1) + w0; P, N, C = [], [], []
+    for r0, y0, r1, y1, c in Z:
+        l = np.hypot(r1 - r0, y1 - y0); t = 1 + g.uniform(-streu, streu, n)
+        for i in range(n):
+            for r, y, a in ((r0, y0, w[i]), (r0, y0, w[i + 1]), (r1, y1, w[i + 1]), (r1, y1, w[i])): P.append((np.sin(a) * r, y, np.cos(a) * r)); N.append(((np.sin(a) * (y1 - y0)) / l, (r0 - r1) / l, np.cos(a) * (y1 - y0) / l))
+            C += [fernton(c((w[i] + w[i + 1]) / 2) if callable(c) else c) * t[i]] * 4
+    q = np.arange(len(P) // 4) * 4; F = np.concatenate([np.stack([q, q + 1, q + 2], 1), np.stack([q, q + 2, q + 3], 1)]); P = np.array(P); F = F[np.linalg.norm(np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]), axis=1) > 1e-7]
+    return M(P, np.array(N), uv('weiss', P[:, 0] * 0, P[:, 1] * 0 + 0.0031), np.array(C), None, F)
+
+
+def ferndach(A, n, schnee, seed, w0=0.0):
+    """Glattes Spitzdach für die Ferne, Profil A = [(r, y)] bis zur Spitze; darüber eine Schneekappe mit harter, gezackter Kante."""
+    m = felder([(*p, *q, '#284a8c') for p, q in zip(A[:-1], A[1:])], n, seed, 0.10, w0); h = A[-1][1]; w = np.linspace(0, TAU, n + 1)[:-1] + w0; t = np.clip(schnee * (0.62 + 0.33 * np.cos(w - 2.6)) * np.where(np.arange(n) % 2, 1.18, 0.80), 0.12, 0.9); y = h * (1 - t); r = np.interp(y, [q[1] for q in A], [q[0] for q in A]) * 1.05 + 0.02
+    P = np.vstack([np.c_[np.sin(w) * r, y, np.cos(w) * r], [0, h * 1.012 + 0.02, 0]]); sl = A[0][0] / h; N = np.vstack([np.c_[np.sin(w), np.full(n, sl), np.cos(w)] / np.hypot(1, sl), [0, 1.0, 0]]); i = np.arange(n)
+    return m + M(P, N, uv('weiss', P[:, 0] * 0, P[:, 1] * 0 + 0.0031), np.tile(fernton(SCHNEE[2], 'schnee'), (n + 1, 1)), None, np.stack([i, (i + 1) % n, np.full(n, n)], 1))
 
 
 def fernfenster(w, h):
     """Leuchtende Scheibe für die Ferne: fünfeckig (pcf) oder ein Viereck (qf)."""
-    P = np.array([(-w / 2, 0), (w / 2, 0), (w / 2, h * 0.68), (0, h), (-w / 2, h * 0.68)] if S.art == 'pcf' else [(-w / 2, 0), (w / 2, 0), (w / 2, h * 0.9), (-w / 2, h * 0.9)]); P = np.c_[P, np.zeros(len(P))]; F = np.array([(0, i, i + 1) for i in range(1, len(P) - 1)]); return M(P, np.tile([0, 0, 1.0], (len(P), 1)), uv('weiss', P[:, 0], P[:, 1] * 0), np.tile(SCHEIBE, (len(P), 1)), None, F).stoff('fenster')
+    P = np.array([(-w / 2, 0), (w / 2, 0), (w / 2, h * 0.68), (0, h), (-w / 2, h * 0.68)] if S.art == 'pcf' else [(-w / 2, 0), (w / 2, 0), (w / 2, h * 0.9), (-w / 2, h * 0.9)]); P = np.c_[P, np.zeros(len(P))]; F = np.array([(0, i, i + 1) for i in range(1, len(P) - 1)]); return M(P, np.tile([0, 0, 1.0], (len(P), 1)), uv('weiss', P[:, 0] * 0, P[:, 1] * 0 + 0.0031), np.tile(SCHEIBE, (len(P), 1)), None, F).stoff('fenster')
+
+
+def questfenster(w, h, steg=True):
+    """Fenster der Quest-Fassung an Großbauten: Scheibe vor einer größeren Goldplatte (schlichter Rahmen), Goldsteg davor."""
+    u = lambda b, o, y0, y1, z: np.array([(-b, y0, z), (b, y0, z), (b, y0 + (y1 - y0) * 0.62, z), (o, y0 + (y1 - y0) * 0.86, z), (0, y1, z), (-o, y0 + (y1 - y0) * 0.86, z), (-b, y0 + (y1 - y0) * 0.62, z)]); F = np.array([(0, i, i + 1) for i in range(1, 6)]); N = np.tile([0, 0, 1.0], (7, 1)); r = 0.10 * w ** 0.5
+    R = u(w / 2 + r, w * 0.36 + r * 0.9, -r, h + r * 1.5, 0.025); P = u(w / 2, w * 0.36, 0, h, 0.055); g = M(R, N, uv('metall', R[:, 0], R[:, 1]), None, np.full(7, 1.0), F).f(GOLD); b = 0.045 * w ** 0.5; Q = np.array([(-b, 0, 0.075), (b, 0, 0.075), (b, h * 0.93, 0.075), (-b, h * 0.93, 0.075)])
+    m = g + M(P, N, uv('weiss', P[:, 0] * 0, P[:, 1] * 0 + 0.0031), np.tile(SCHEIBE, (7, 1)), None, F).stoff('fenster'); return m if not steg else m + M(Q, N[:4], uv('metall', Q[:, 0], Q[:, 1]), None, np.full(4, 1.0), np.array([(0, 1, 2), (0, 2, 3)])).f(GOLD)
 
 
 def rundturm(R, y1, y2, y3, dr, dy, dh, seed=1, sr=None, sh=0.72, rippen=10, fen=(), feld=0.56, reihe=0.36, dreihen=20, dspalten=44, kr=None, schnee=0.62, zapf=18, kons=20, unten=True, y0=0.0, knauf=None, n=56, fein=1.0, schlicht=False, von=None, fernfen=(0, 180)):
     """Runder Schlossturm. R Schaft, y1 mittleres Band, y2 Beginn der Auskragung, y3 Oberkante Kranz, dr/dy/dh Dach. fen = [(y, grad, w, h)].
     fein < 1: gröberes Mauerwerk in pc und q (für Bauten aus vielen Türmen)."""
     sr = sr or R * 1.20; kr = kr or dr * 0.93; ys = y0 + sh; ya = ys + (sr - R) * 1.3
-    if fern():   # eine Drehfigur mit gemalten Zonen
-        u = [(R, von)] if von else [(sr, y0), (R * 1.03, ya)]; ym = (y2 + y3) / 2
-        A = ([(sr, y0), (sr, ys), (R * 1.03, ya), (R, y1 - 0.2), (R * 1.10, y1 - 0.1), (R * 1.10, y1 + 0.2), (R, y1 + 0.3), (R * 0.98, y2), (kr, ym), (kr, dy)] if S.art == 'pcf' else [*u, (R, y2), (kr, ym), (kr, dy)]) if not schlicht else [(R if von else sr, von or y0), (R, y2), (kr, ym), (kr, dy)] if S.art == 'pcf' else [(R if von else sr, von or y0), (R, y2), (kr, dy)]
-        nf = je(pcf=9, qf=7) if not schlicht else je(pcf=6, qf=5 if R > 2 or not von and fernfen else 4); m = _drehgrob(A, nf); y = m.P[:, 1]; C = np.tile(lin(STEIN[1]), (len(y), 1)); C = C * 0.80; C[y < ys + 0.02] = lin(DUNKEL_ST[1]) if not von else C[0]; C[y > ym - 0.01] = lin(NAVY_ST[0]); C[np.abs(y - y1 - 0.05) < 0.2] = lin(HELL_ST[2]); m.C = m.C * C
-        if schlicht:
-            for y, gr, w, h in [f for f in fen if f[1] in fernfen and (f[1] == 0 or S.art == 'pcf')]: m = m + anwand(fernfenster(w * 1.3, h), np.interp(y, [q[1] for q in A], [q[0] for q in A]), y, gr, 0.06)
-            return m + _drehgrob([(dr, 0), *([(dr * 0.42, dh * 0.50)] if S.art == 'pcf' else []), (0.01, dh)], nf, 'ziegel', '#5288dc', lambda P: _dachschnee(P, dh, schnee, seed)).t(0, dy, 0)
-        for y, gr, w, h in fen[::2 if schlicht else 1]: m = m + anwand(bfenster(w, h), R, y, gr, 0.05)
-        return m + kegeldach(dr, dh, seed=seed, schnee=schnee).t(0, dy, 0)
+    if fern():   # Vielkant aus einfarbigen Feldern
+        pf = S.art == 'pcf'; grau = lambda c, f=0.80: '#' + ''.join('%02x' % int(255 * min(1, f * (int(c[k:k + 2], 16) / 255) ** 2.2) ** (1 / 2.2)) for k in (1, 3, 5)); st, st2, hl, dk, nv = grau(STEIN[1]), grau(STEIN[2]), HELL_ST[2], grau(DUNKEL_ST[1]), NAVY_ST[0]; ym = (y2 + y3) / 2; kl = R < 0.8
+        if schlicht: nf = (6 if pf else 5 if R > 2 or not von and fernfen else 4); Z = [(R if von else sr, von or y0, R, y2, st), *([(R, y2, kr, ym, st2), (kr, ym, dr * 0.985, dy + 0.02, nv)] if pf else [(R, y2, dr * 0.985, dy + 0.02, nv)])]
+        else:
+            nf = 8 if kl else 10 if pf else 7; t = [ya, *((ya + (y1 - ya) * 0.5,) if pf else ()), *((y1,) if pf or not kl else ()), *(((y1 + y2) / 2,) if pf and not kl else ()), y2]; Z = [*([(sr, y0, sr, ys, dk), (sr, ys, R, ya, hl)] if pf else [(sr, y0, R, ya, dk)]), *[(R, p, R, q, (st, st2)[k % 2]) for k, (p, q) in enumerate(zip(t[:-1], t[1:]))], *([(R, y2, kr, ym, st2), (kr, ym, dr * 0.985, dy + 0.02, nv)] if pf or not kl else [(R, y2, dr * 0.985, dy + 0.02, nv)])]
+        w0 = np.pi / nf if nf != 7 else 0.0; m = felder(Z, nf, seed, 0.09, w0)
+        if not schlicht: m = m + felder([(R * 1.10, y1 - 0.10, R, y1 + 0.20, hl)], nf, seed, 0.03, w0)
+        zf = np.cos(np.pi / nf) if w0 else 1.0
+        for y, gr, w, h in [f for f in fen if f[1] in fernfen and (f[1] == 0 or pf)] if schlicht else fen: m = m + anwand(fernfenster(w * 1.3, h), np.interp(y, [y0, y2], [sr, R] if schlicht and not von else [R, R]) * zf, y, gr, 0.03)
+        return m + ferndach([(dr, 0), *([(dr * 0.42, dh * 0.50)] if pf else []), (0.01, dh)], nf, schnee, seed, w0).t(0, dy, 0)
     qs = schlicht and S.art == 'q' and S.q < 0.4   # echte Quest-Fassung an Großbauten: das Wenigste
-    kw = dict(schlicht=schlicht, **(dict(moertel=None) if schlicht and S.art == 'q' else {})); n = n * je(voll=0.62, pc=0.55, q=0.55 if S.q > 0.4 else 0.47) if schlicht else n; rippen = int(round(rippen * je(voll=1, q=0.4))) if schlicht else rippen; gd = not (schlicht and S.art == 'q'); dspalten = dspalten * je(voll=0.75, pc=0.85, q=1) if schlicht else dspalten; dreihen = dreihen * je(voll=0.85, pc=1) if schlicht else dreihen; y0_ = max(von or -9, ya); gf = je(voll=1, pc=0.60 * fein, q=0.40 * fein); br = lambda h: max(2, h / reihe * gf); fl = feld * je(voll=1, pc=1.55 / fein ** 0.5, q=1.9); m = M()
+    kw = dict(schlicht=schlicht, **(dict(moertel=None) if schlicht and S.art == 'q' else {})); n = n * je(voll=0.62, pc=0.55, q=0.55 if S.q > 0.4 else 0.47) if schlicht else n; n = 8 / S.q if qs else n; rippen = int(round(rippen * je(voll=1, q=0.4))) if schlicht else rippen; gd = not (schlicht and S.art == 'q'); dspalten = dspalten * je(voll=0.75, pc=0.85, q=1) if schlicht else dspalten; dreihen = dreihen * je(voll=0.85, pc=1) if schlicht else dreihen; y0_ = max(von or -9, ya); gf = je(voll=1, pc=0.60 * fein, q=0.40 * fein); br = lambda h: max(2, h / reihe * gf); fl = feld * je(voll=1, pc=1.55 / fein ** 0.5, q=1.9); m = M()
     if unten and von is None: m = m + steinhaut(rund(sr, y0), TAU * sr, sh, max(1, 2 * gf), fl * 1.15, seed, DUNKEL_ST, umlauf=True, vor=0.05, zelle=0.17, **kw)
     if von is None: m = m + ringprofil(spline([(sr - 0.02, ys - 0.03), (sr + 0.045, ys - 0.02), (sr + 0.05, ys + 0.06), (sr * 0.985, ys + 0.11), (R * 1.07, ya - 0.05), (R * 1.05, ya + 0.02), (R * 0.97, ya + 0.05)], 2) if S.art == 'voll' else [(sr, ys - 0.03), (sr + 0.04, ys + 0.03), (R * 0.97, ya + 0.04)] if qs else [(sr, ys - 0.02), (sr + 0.04, ys + 0.04), (R * 1.05, ya), (R * 0.97, ya + 0.04)], n, HELL_ST[1]) + (schneekranz((sr + R) / 2 + 0.03, ys + 0.10, (sr - R) * 0.5, 0.07, seed + 1, 40 if schlicht else 80, 0.06, lueckig=0.5) if not schlicht or S.art == 'voll' else M())
     if qs: fl *= 1.45; reihe *= 1.45; rippen = 0; dreihen *= 0.72; dspalten *= 0.76
@@ -255,8 +295,6 @@ def rundturm(R, y1, y2, y3, dr, dy, dh, seed=1, sr=None, sh=0.72, rippen=10, fen
     else: m = m + wandring(R, y0_, y1 - 0.12, br(y1 - y0_), fl, seed + 2, off, **kw) + wandring(R * 0.985, y1 + 0.20, y2, br(y2 - y1), fl, seed + 3, off, **kw)
     einf = schlicht and S.art != 'voll'   # Großbau in pc und q: Gesimse mit den wenigsten Kanten
     b = [(R * 0.96, y1 - 0.20), (R * 1.03, y1 - 0.19), (R * 1.05, y1 - 0.12), (R * 1.105, y1 - 0.05), (R * 1.115, y1 + 0.12), (R * 1.07, y1 + 0.18), (R * 0.96, y1 + 0.24)]; m = m + ringprofil(b if S.art == 'voll' else [b[0], (R * 1.13, y1), b[6]] if einf else [b[0], b[3], b[4], b[6]], n, HELL_ST[2]) + (goldreif(R * 1.11, y1 + 0.035, 0.075, 0.03, n) + schneekranz(R * 1.055, y1 + 0.17, R * 0.07, 0.055, seed + 4, 40 if schlicht else 80, 0.07, lueckig=0.35) if gd and not einf else M())
-    if S.art == 'voll':
-        k = max(8, rippen); m = m + sum(raute(0.05, 0.085, d=0.018).t(0, y1 + 0.035, R * 1.11 + 0.032).r(0, 360 * i / k, 0) for i in range(k)) if False else m
     m = m + lisenen(R, y0_, y1 - 0.14, rippen, 0.17 * (R / 1.4) ** 0.5, 0.10, 0.5, seed, schlicht=schlicht) + lisenen(R * 0.985, y1 + 0.2, y2 + 0.02, rippen, 0.15 * (R / 1.4) ** 0.5, 0.09, 0.5, seed + 1, schlicht=schlicht)
     # Auskragung: Kragsteine, blauer Steinring, Goldreifen
     ym = y2 + (y3 - y2) * 0.42; m = m + konsolen(R * 0.985, ym - 0.34, kons, 0.34, 0.15, kr - R + 0.04, seed=seed) + ringprofil([(R * 0.98, y2 - 0.02), (kr, ym), (kr, ym + 0.02)][:2 if einf else 3] if einf else [(R * 0.95, y2 - 0.02), (R * 1.0, y2), (kr, ym), (kr, ym + 0.02)] if S.art != 'voll' else spline([(R * 0.95, y2 - 0.03), (R * 1.02, y2 - 0.02), (R * 1.03, y2 + 0.05), (R * 1.0, y2 + 0.10), ((R + kr) / 2 - 0.02, (y2 + ym) / 2 + 0.05), (kr - 0.01, ym - 0.02), (kr, ym + 0.02)], 3), n, STEIN[0])
@@ -266,14 +304,17 @@ def rundturm(R, y1, y2, y3, dr, dy, dh, seed=1, sr=None, sh=0.72, rippen=10, fen
     def fe(w, h, k, gr):
         """Fenster je nach Sicht: an Großbauten rückwärts eine Fassung leichter."""
         weg = schlicht and np.cos(np.radians(gr)) < 0.1
-        if qs or weg and S.art == 'q': return in_art('qf', 0.12, bfenster, w, h)
+        if qs or weg and S.art == 'q': return questfenster(w, h)
         return in_art('pc', 0.62, bfenster, w, h, k, stufe=0.5) if weg else bfenster(w, h, k, stufe=0.5 if schlicht else 1)
-    if qs: zapf = 0
+    if qs:   # die Fenster rücken auf die nächste Fläche des Achtecks, das dafür um eine halbe Seite gedreht wird
+        zapf = 0; m = m.r(0, 22.5, 0)
+        for y, gr, w, h in fen: m = m + anwand(questfenster(w, h, abs((gr + 180) % 360 - 180) < 80), R * (0.924 if y < y1 else 0.910), y, 45 * round(gr / 45), 0.0)
+        fen = ()
     for y, gr, w, h in fen: m = m + anwand(fe(w, h, seed + int(gr % 360), gr), R if y < y1 else R * 0.985, y, gr, je(voll=-0.01, pc=0.0, q=0.055))
     if schlicht:   # Großbau: Dach aus gemalten Ziegelringen, Traufe und Knauf mit wenigen Kanten
         zk = (lambda: zapfenkranz(kr + 0.03, y3 - 0.03, zapf, (0.15, 0.62), 0.045, seed + 6)); m = m + (in_art('pc', 0.62, zk) if S.art == 'voll' else zk() if zapf else M()); q_ = S.art == 'q'
         if S.art == 'voll': d = in_art('pc', 0.62, kegeldach, dr, dh, dreihen, 0, seed, schnee=schnee, spitze=knauf, rund_=1.8, zapfen_=False)
-        else: k_ = knauf or 0.10 * dr ** 0.5; kl = dr < 1.8; nk = 9 - kl if S.q < 0.4 else 12; d = kegeldach(dr, dh, je(pc=8, q=4 - kl if S.q < 0.4 else 8) / 0.62 + 0.1, 0, seed, schnee=schnee, knauf=False, kante=False, zapfen_=False, rund_=nk / 12) + _drehgrob([(dr * 0.96, -0.09), (dr * 1.045, -0.02), (dr * 0.97, 0.04)][qs:], nk, 'metall', GOLD) + _drehgrob([(k_ * 0.5, -k_), (k_, k_ * 1.2), (0.004, k_ * 4.6)][qs:], 4 if qs else 5, 'metall', GOLD).t(0, dh, 0)
+        else: k_ = knauf or 0.10 * dr ** 0.5; kl = dr < 1.8; nk = 9 - kl if S.q < 0.4 else 12; d = kegeldach(dr, dh, je(pc=8, q=4 - kl if S.q < 0.4 else 8) / 0.62 + 0.1, 0, seed, schnee=schnee, knauf=False, kante=False, zapfen_=False, rund_=nk / 12) + _drehgrob([(dr * 0.96, -0.09), (dr * 1.045, -0.02), (dr * 0.97, 0.04)] if not qs else [(dr * 0.84, -0.03), (dr * 1.045, -0.03), (dr * 0.97, 0.05)], nk, 'metall', GOLD) + _drehgrob([(k_ * 0.5, -k_), (k_, k_ * 1.2), (0.004, k_ * 4.6)][qs:], 4 if qs else 5, 'metall', GOLD).t(0, dh, 0)
         return m + d.t(0, dy, 0)
     return m + (zapfenkranz(kr + 0.03, y3 - 0.03, zapf, (0.15, 0.62), 0.045, seed + 6) if zapf else M()) + kegeldach(dr, dh, dreihen * je(voll=1, pc=0.62 * max(fein, 0.8), q=0.70), dspalten * je(voll=1, pc=0.66 * max(fein, 0.8), q=0.66), seed, schnee=schnee, spitze=knauf).t(0, dy, 0)
 
@@ -298,6 +339,7 @@ def fahne(l=2.0, h=0.95, seed=1, c=ROT, wappen=True):
 
 
 def stange(h, r=0.035, y=0.0):
+    if S.art == 'qf': q = _drehgrob([(r * 1.3, y), (r * 1.3, y + h)], 2, 'metall', GOLD); return q   # Band mit zwei Seiten
     if fern() or GROSS and S.art == 'q': return _drehgrob([(r * 1.3, y), (r * 1.3, y + h)], 3, 'metall', GOLD)
     return rohr([(0, y, 0), (0, y + h, 0)], r, 10, 'metall', GOLD, 1.0) + (kugel(r * 2.0, 12, 'metall', GOLD, 1.0).t(0, y + h, 0) if nah() else M())
 
@@ -320,6 +362,8 @@ def mauerturm(a):
             if S.art != 'q': e = e + goldleiste(b + 0.26, 0.05, 0.03).t(0, y + h + 0.04, 0.375) + quader(b, h, 0.06, 'eisstein', 0, 1, NAVY_ST[2], skal=0.27, tl=9).t(0, y + h / 2, 0.15) + sum((kasten(0.14, 0.26, 0.20, HELL_ST[1]).t(s * 0.33, y - 0.24, 0.08) for s in (-1, 1)), M()) + decke(b + 0.26, 0.2, 0.06, i, 0.01, 0.05, 9, 3).t(0, y + 0.02, 0.29)
             if S.art == 'voll': e = e + zapfenreihe((-b / 2, y - 0.12, 0.35), (b / 2, y - 0.12, 0.35), 9, (0.06, 0.26), 0.022, i)
         d = kegeldach(0.60, 0.78, je(voll=8, pc=4, q=5), je(voll=22, pc=12, q=12), 40 + i, schnee=0.55, zapfen_=False, spitze=0.05, knauf=S.art == 'voll', kante=S.art != 'q', rund_=0.6) if nah() else M(); a += (e + d.s_(1, 1, 0.62).t(0, y + h + 0.10, 0.06)).t(0, 0, 1.96).r(0, 72 * i, 0)
+    if fern():
+        for i in range(5): a += anwand(fernfenster(0.72, 1.24), 1.98, 6.12, 72 * i, 0.03)   # Erkerfenster
     rieseln(a, [(np.sin(np.radians(w)) * 2.50, 8.70, np.cos(np.radians(w)) * 2.50) for w in (je(voll=(36, 108, 180, 252, 324), pc=(36, 108, 180, 252, 324), q=(36, 180, 324)) if nah() else ())], 3.4, 3, 5, 0.26); sparen(a)
 
 

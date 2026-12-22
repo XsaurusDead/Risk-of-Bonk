@@ -4,8 +4,9 @@ Laufend geführt; oben der Stand, darunter Entscheidungen und offene Punkte.
 
 ## Stand
 
-- Bestand aufgenommen (`BESTAND.md`), altes Spiel in 15 Blicken gemessen (Seed 7, keine Fehler)
-- Atlas fertig (`stage.py`, `streifen.py`), Formenbaukasten in `frost.py`
+- Alle Bausteine, acht Kreaturen und 17 Angriffseffekte sind gebaut, die Ebene ist in der Spielkopie umgestellt.
+- Ablauf nach einer Änderung: Modelle bauen (`werkstatt/bauen.py`), Kit packen, `v2/js` prüfen, dann `werkstatt/doku.py` und `werkstatt/einbau.sh`.
+- Der Einbau besteht aus `v2/js/reifkrone.js` (neu) und kleinen Änderungen in `assets.js`, `view.js`, `raureif.js`, `level2.js`, `world2.js`.
 
 ## Wasser: macht die Hauptsitzung
 
@@ -37,7 +38,12 @@ Ohne `NZ_See` zeichnet `iceMat` den ganzen See (`only` = 0); das ist der Rückfa
 - Eissperre, Minentor und Grubenlampe liegen als eigene Dateien in `v2/assets/reifkrone/`, weil sie eigene Clips haben.
 - Der Wasserspiegel in `Quelle` ist eine einfache Scheibe als eigener Teil und nur Platzhalter für das gemeinsame Wasser.
 - Der Inhalt der Tränke trägt seinen Farbton im Material, damit der Manatrank ihn weiter umfärben kann.
+- Mehrteilige Modelle, die einzeln in der Welt stehen (Siegel, Runenkreis, Schlüssel, Herzkristall, Portal, Dünneis, Eiszapfen), fasst `vereine` in `reifkrone.js` je Stoff zusammen. Das spart am Siegel rund 85 Zeichenaufrufe. Die Bewegung bleibt, weil sie in den Ecken steckt.
+- Der Glitzer im Schnee war im alten Spiel ein kleines Quadrat, jetzt ist er ein sechsstrahliger Stern (`schneeboden`).
+- Neue Angaben je Gegner in `view.js`, alle freiwillig und ohne Wirkung auf andere Ebenen: `liegen` (Körper bleibt, bis der Todesclip zu Ende ist), `ausklang` (Angriff schwingt nach dem Treffer zu Ende), `walkSpeed`, und `fall` gilt nun auch für normale Gegner. Der Schneegeist stirbt sonst in der Luft.
+- Goldrahmen um Platten aus vier Leisten bauen, nicht als ganzes Rechteck: Die Verdeckungsprüfung hält das große Rechteck für verdeckt und entfernt auch den sichtbaren Rand (Frostaltar).
+- `natur.stamm` lieferte in der Fernstufe der Quest nur drei Seiten und damit Löcher. Das ist in der Werkstatt behoben, die Bäume sind neu gebaut.
 
 ## Offene Punkte
 
-- Kits, Kreaturen, Effekte, Einbau, Prüfung, Abgabe
+- Auf einer echten Quest ist noch nichts gemessen.

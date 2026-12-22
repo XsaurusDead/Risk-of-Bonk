@@ -234,6 +234,7 @@ def siegelbruch(a):
     a += obelisk(YO, HO, R0, R1, 21, tot=True, behalten=zack, moertel=None); a += goldsims(R0 * 1.005, YO + 0.10, 0.17, 0.045, 4)
     a += brocken((0.425, 0.42, 0.425), 42, je(voll=16, pc=9), 16, 4, 0.04, (0.90, 1.0), 0.02, DUNKELST[2], '#5f80ba', stoff='eisstein', moos=SCHNEE, mh=0.5).t(0, YO + 0.36, 0)   # Mauerkern hinter der Quaderschale
     a += fels((0.37, 0.62, 0.37), 43, je(voll=12, pc=8, q=6), DUNKELST[0], '#6f92cc', stoff='eisstein', moos=SCHNEE, mh=0.6, moosdick=0.07).t(0.02, YO + 0.55, -0.02); a += fels((0.20, 0.42, 0.22), 47, je(voll=10, pc=7, q=5), '#6f92cc', DUNKELST[1], stoff='eisstein', moos=SCHNEE, mh=0.6, moosdick=0.07).r(0, 30, 8).t(-0.09, YO + 0.98, 0.02)
+    if fern(): r = R0 + (R1 - R0) * 0.82 / HO; a += dreh([(r * 1.06, 0), (r * 0.55, 0.20), (0, 0.34)], 4 / S.q, 'schnee', SCHNEE[2], hart=30, laengs=False).r(0, 45, 0).t(0, YO + 0.82, 0)   # Schnee schließt den Stumpf nach oben
     # abgebrochene Spitze lehnt am Sockel
     k = obelisk(0, 1.30, 0.55, 0.44, 23, 4, True) + goldsims(0.46, 1.26, 0.11, 0.04, 4) + eiskristall(0.42, 0.52, 5, 4, schulter=0.30, fuss=1.0).t(0, 1.30, 0) + fels((0.34, 0.16, 0.34), 49, je(voll=10, pc=6, q=5), DUNKELST[2], '#6f92cc', stoff='eisstein', tief=-2).t(0, 0.0, 0)
     if nah(): k = k + sum((rune(f * 4 + j, 0.34, 0.042, 0.028, TOT, 'atlas').t(0, 0.38 + 0.46 * j, 0.375 - 0.03 * j).r(0, 90 * f, 0) for f in range(4) for j in range(2)), M())
@@ -359,7 +360,9 @@ def portal(a):
         k = np.clip(1 + (m.P[:, 1]) / ((ri + ra) / 2), 0.6, 1.4); m.P[:, 0] *= k; a += m.r(0, 0, -np.degrees(w)).t(*P(w, (ri + ra) / 2))
     ring = lambda r, z_, d, n, c, mat='atlas', g_=1.0, q=8: rohr([P(w, r, z_) for w in np.linspace(0, TAU, je(voll=n, pc=int(n * 0.34), q=int(n * 0.22)) + 1)], d, je(voll=q, pc=4, q=4) / max(S.q, 1e-6), 'metall', c, g_, geschlossen=True).stoff(mat)
     for s in (-1, 1): a += ring(ri - 0.005, s * t * 0.86, 0.032, 120, GOLD) + (ring(ra + 0.01, s * t * 0.82, 0.026, 120, GOLD) if S.art != 'q' else M())
-    a += dreh([(ri - 0.004, -t * 0.82), (ri - 0.03, -t * 0.5), (ri - 0.03, t * 0.5), (ri - 0.004, t * 0.82)][::-1], N8(je(voll=96, pc=40, q=24)), 'eisstein', HELLST[0], hart=30, laengs=False).r(90, 0, 0).t(0, cy, 0)
+    m = dreh([(ri - 0.004, -t * 0.82), (ri - 0.03, -t * 0.5), (ri - 0.03, t * 0.5), (ri - 0.004, t * 0.82)], N8(je(voll=96, pc=40, q=24)), 'eisstein', HELLST[0], hart=30, laengs=False).r(90, 0, 0).t(0, cy, 0)
+    if ((m.P * [1, 1, 0] - [0, cy, 0]) * m.N).sum() > 0: m.F = m.F[:, ::-1]; m.N = -m.N   # Laibung: schaut zur Mitte
+    a += m
     L = M()
     for i in range(1, z):
         w = TAU * i / z
@@ -422,7 +425,9 @@ def frostaltar(a):
     b, t, y = 2.44, 1.36, 1.04
     for w, l, d in ((0, b, t), (180, b, t), (90, t, b), (270, t, b)): a += steinhaut(gerade(d / 2 - 0.02, 0, y), l - 0.03, 0.27, 1, 0.50, 361 + w, DUNKELST, vor=0.012, fase=0.026).r(0, w, 0)
     a += quader(b - 0.04, 0.04, t - 0.04, 'eisstein', 0.01, 0, DUNKELST[0]).t(0, y + 0.02, 0); gr = lambda w, h, d, yy, c, st='metall', g=1.0, f=0.012: quader(w, h, d, st, f, 0, c, g=g, bs=2, lf=True, tl=je(voll=0.12, pc=1.3)).t(0, yy, 0)
-    a += gr(b + 0.06, 0.055, t + 0.06, y + 0.29, GOLD) + gr(b - 0.02, 0.05, t - 0.02, y + 0.325, HELLST[3], 'eisstein', 0.0) + gr(b - 0.26, 0.022, t - 0.26, y + 0.352, GOLD) + gr(b - 0.32, 0.024, t - 0.32, y + 0.354, HELLST[1], 'eisstein', 0.0, 0.004); a += gr(b + 0.03, 0.035, t + 0.03, y + 0.005, GOLD)
+    # Goldrahmen aus vier Leisten: Ein ganzes Rechteck gälte bei der Verdeckungsprüfung als verdeckt und fiele weg
+    kr = lambda w, h, d, yy, br: sum((gr(br, h, d, yy, GOLD).t(sx * (w - br) / 2, 0, 0) + gr(w - 2 * br + 0.004, h, br, yy, GOLD).t(0, 0, sx * (d - br) / 2) for sx in (-1, 1)), M())
+    a += kr(b + 0.06, 0.055, t + 0.06, y + 0.29, 0.07) + gr(b - 0.02, 0.05, t - 0.02, y + 0.325, HELLST[3], 'eisstein', 0.0) + kr(b - 0.26, 0.022, t - 0.26, y + 0.352, 0.045) + gr(b - 0.32, 0.024, t - 0.32, y + 0.354, HELLST[1], 'eisstein', 0.0, 0.004); a += kr(b + 0.03, 0.035, t + 0.03, y + 0.005, 0.07)
     yt = y + 0.367
     if S.art == 'voll': a += sum((niete(0.016, '#fff0b8').t(-b / 2 + 0.09 + i * (b - 0.18) / 13, y + 0.29, t / 2 + 0.031).r(0, w, 0) for i in range(14) for w in (0, 180)), M())
     a += dreh([(0.56, yt), (0.55, yt + 0.022), (0.49, yt + 0.022), (0.48, yt)], N8(je(voll=80, pc=32, q=16)), 'metall', GOLD, 1.0, hart=30, laengs=False)

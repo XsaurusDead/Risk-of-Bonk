@@ -14,18 +14,35 @@ LOD = {'q': False}   # Quest-Fassung wird mit gröberen Teilen eigens gebaut
 class Boss(Wesen):
     """Wie Wesen, aber die Grundform darf mehr Dreiecke haben als die PC-Fassung, und die Quest-Fassung entsteht aus eigens gebauten, gröberen Teilen (sauberer als nachträgliches Vereinfachen)."""
     hell = 1.5; eben = .001; netz0 = 0; leib0, leib1 = 7500, 2400   # Dreiecke des verschmolzenen Leibs in der Grundform
+    def __init__(s, *a, **k): super().__init__(*a, **k); s.platten = {}
     def backen(s, n):   # Schatten und Atlas drücken die Blautöne: Farbe weich anheben, Weiß bleibt Weiß
-        super().backen(n); c = np.clip(s.farbe, 0, 1) ** 2.2; s.farbe = (s.hell * c / (1 + (s.hell - 1) * c)) ** (1 / 2.2)
+        super().backen(n); from k_boss_metall import metall_malen; metall_malen(s, n); c = np.clip(s.farbe, 0, 1) ** 2.2; s.farbe = (s.hell * c / (1 + (s.hell - 1) * c)) ** (1 / 2.2)
 
     def versenkt(s):
         """Wie tief jeder Eckpunkt der Grundform nach innen darf: nur was ganz verdeckt liegt. Sonst sticht die untere Platte durch die vereinfachte obere."""
-        from scipy.spatial import cKDTree as KD; G = np.zeros(len(s.V), int); G[s.F.ravel()] = np.repeat(s.FG, 3); N = norm(s.N); ao = np.asarray(s.ao(s.V, N, s.F, G)).reshape(-1); t = np.clip((.42 - ao) / .25, 0, 1) * .012 * s.gr; t[np.isin(G, [1000 + i for i, p in enumerate(s.teile) if p['glut'] is not None])] = 0; L = .03   # Augen und Leuchtendes nie * s.gr; k = np.where(G < 1000, 0, G)[:, None] * 10. * s.gr
-        d = KD(np.c_[s.V, N * L, k]).query(np.c_[s.V, -N * L, k])[0]; return np.minimum(t, .35 * d), KD(np.c_[s.V / s.gr, s.UV])   # dünne Bleche und Tuch bleiben, wo sie sind
+        from scipy.spatial import cKDTree as KD; G = np.zeros(len(s.V), int); G[s.F.ravel()] = np.repeat(s.FG, 3); N = norm(s.N); ao = np.asarray(s.ao(s.V, N, s.F, G)).reshape(-1); t = np.clip((.50 - ao) / .25, 0, 1) * .014 * s.gr; t[(G >= 1000) & ~np.isin(G, list(s.platten))] = 0; L = .03 * s.gr; k = np.where(G < 1000, 0, G)[:, None] * 10. * s.gr
+        d = KD(np.c_[s.V, N * L, k]).query(np.c_[s.V, -N * L, k])[0]; t = np.minimum(t, .35 * d); iv = np.unique(np.round(s.V / s.gr * 4e4).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1); kl = np.full(iv.max() + 1, 9.); np.minimum.at(kl, iv, t); t = kl[iv]   # Nahtpunkte gleich tief, sonst reißt die Haut auf
+        return t, KD(np.c_[s.V / s.gr, s.UV])   # dünne Bleche, Tuch, Augen und Leuchtendes bleiben, wo sie sind
+
+    def unterschieben(s, P, N, F, i):
+        """Vereinfachte Platten sind eckiger als die feinen: was in der feinen Form unter einem Teil lag, wird bis knapp unter dessen vereinfachte Fläche geschoben."""
+        from embreex import rtcore_scene as rtcs; from embreex.mesh_construction import TriangleMesh; f4 = np.float32; g = s.gr; L = .035 * g; rand = .0045 * g
+        if getattr(s, '_deck', None) is None or len(s._deck[0]) != len(s.V):
+            G = np.zeros(len(s.V), int); G[s.F.ravel()] = np.repeat(s.FG, 3); G[G < 1000] = 0; dk = np.full(len(s.V), -1); N0 = norm(s.N); sc = rtcs.EmbreeScene(); TriangleMesh(sc, s.V[s.F].astype(f4)); r = sc.run((s.V + N0 * .0006 * g).astype(f4), N0.astype(f4), query='INTERSECT', output=True); k = r['primID']; q = np.where(k >= 0, s.FG[np.maximum(k, 0)], 0); m = (k >= 0) & (r['tfar'] < .055 * g) & np.isin(q, [k_ for k_, v_ in s.platten.items() if v_ == 0]) & (q != G) & ((G == 0) | np.isin(G, list(s.platten))); dk[m] = q[m]; s._deck = dk, G
+        dk, G = s._deck[0][i], s._deck[1][i]; T = G[np.asarray(F).reshape(-1, 3)[:, 0]]; F = np.asarray(F).reshape(-1, 3); n = 0
+        for _ in range(2):
+            for x in np.unique(dk[dk >= 0]):
+                v = np.where(dk == x)[0]; f = F[T == x]
+                if not len(f): continue
+                sc = rtcs.EmbreeScene(); TriangleMesh(sc, P[f].astype(f4)); t = sc.run((P[v] - N[v] * L).astype(f4), N[v].astype(f4), query='DISTANCE'); m = (t < L + rand) & (t > rand); P[v[m]] -= N[v[m]] * (L + rand - t[m])[:, None]; n += m.sum()
+        s.zeit['untergeschoben'] = s.zeit.get('untergeschoben', 0) + int(n); return P
 
     def export(s, pfad, P, N, UV, F, J, W, bilder, mime):
+        P = np.c_[P[:, 0], np.maximum(P[:, 1], -.055), P[:, 2]]   # ebene Sohle
         if len(P) <= len(s.V):   # pc und Quest
             if getattr(s, '_tief', None) is None or len(s._tief[0]) != len(s.V): s._tief = s.versenkt()
-            P = P - norm(N) * s._tief[0][s._tief[1].query(np.c_[P / s.gr, UV])[1]][:, None]
+            i = s._tief[1].query(np.c_[P / s.gr, UV])[1]; P = s.unterschieben(P - norm(N) * s._tief[0][i][:, None], norm(N), F, i)
+            T = s._deck[1][i][F[:, 0]]; soll, ist = np.bincount(s.FG[s.FG >= 1000], minlength=1000 + len(s.teile)), np.bincount(T, minlength=1000 + len(s.teile)); kl = np.array([False] * 1000 + [1000 + j not in s.platten and np.ptp(p['m'].P, axis=0).max() < .05 * s.gr for j, p in enumerate(s.teile)]); F = F[~(kl[T] & (soll[T] >= 8) & (ist[T] < 4))]   # von Nieten übrig gebliebene Einzelsplitter weg
         return super().export(pfad, P, N, UV, F, J, W, bilder, mime)
 
     def feiner(s, n):
@@ -49,7 +66,20 @@ class Boss(Wesen):
         fs.simplify = genau
         try: super().netz()
         finally: fs.simplify = alt; s.tri = t
-        s.zeit['grund'] = len(s.F) / 1000
+        s.verdeckt(); s.zeit['grund'] = len(s.F) / 1000
+    def verdeckt(s):
+        """Dreiecke streichen, die ganz unter einer Platte am selben starren Knochen liegen: sie sind nie zu sehen und stechen sonst beim Vereinfachen durch."""
+        from embreex import rtcore_scene as rtcs; from embreex.mesh_construction import TriangleMesh
+        sc = rtcs.EmbreeScene(); TriangleMesh(sc, s.V[s.F].astype(np.float32)); ki = {b: i for i, b in enumerate(s.K)}; tk = np.array([ki.get(p['kn'], -1) if isinstance(p['kn'], str) else -1 for p in s.teile] + [-1]); fl = np.array([s.platten.get(1000 + i) == 0 for i in range(len(s.teile))] + [False]); G = np.zeros(len(s.V), int); G[s.F.ravel()] = np.repeat(s.FG, 3); J, W = s.haut_gewichte(s.V, G); starr = np.where(W[:, 0] > .97, J[:, 0].astype(int), -2)
+        N = norm(s.N); a = np.where(np.abs(N[:, :1]) > .9, [0, 1., 0], [1., 0, 0]); X = norm(np.cross(a, N)); Y = np.cross(N, X); O = (s.V + N * .0006 * s.gr).astype(np.float32); zu = starr >= 0
+        for d in [N] + [N + .8 * (X * np.cos(w) + Y * np.sin(w)) for w in np.arange(6) * TAU / 6]:
+            D = norm(d).astype(np.float32); r = sc.run(O, D, query='INTERSECT', output=True); i, t = r['primID'], r['tfar']; tr = (i >= 0) & (t < .055 * s.gr); g = np.where(tr, s.FG[np.maximum(i, 0)], 0); h = tr & (g >= 1000) & (g != G); zu &= h & (tk[np.where(h, g - 1000, -1)] == starr) & fl[np.where(h, g - 1000, -1)]
+        weg = zu[s.F].all(1); s.F, s.FG = s.F[~weg], s.FG[~weg]; s.zeit['verdeckt'] = int(weg.sum())
+    def trennen(s, von='leib', nach='arme', kn=('Arm', 'Elbow'), anteil=.42):
+        """Glieder als eigenen Leib führen: sonst verschmilzt der Arm mit der Flanke und zieht beim Heben Haut wie eine Flughaut mit."""
+        g = s.gruppen[von]; z = s.g(nach, g.art, mass=g.mass, anteil=g.anteil * anteil, vox=g.vox, k=g.k0, amp=g.amp, saum=g.saum); g.anteil *= 1 - anteil; z.grob, z.fein, z.glut, z.frei, z.malen = g.grob, g.fein, g.glut, g.frei, g.malen; ab = [k.rstrip('-1') in kn for k in g.knochen]
+        for f in ('Q', 'knochen', 'farbe', 'zieh'): L = getattr(g, f); setattr(z, f, [x for x, m in zip(L, ab) if m]); setattr(g, f, [x for x, m in zip(L, ab) if not m])
+        return z
     def wurzel(s, k='Hip'): s.K.insert(0, 'Root'); s.E['Root'] = None; s.P['Root'] = V3(0, 0, 0); s.E[k] = 'Root'; s.clips = {}; return s
     def bauen(s, ov, ok, tex_voll=None):
         import io; from PIL import Image
@@ -103,7 +133,8 @@ def stab(p, q, r0, r1=0.0, c='#ffffff', stoff='eis', n=4):
     fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); um = (fn * N[F[:, 0]]).sum(1) < 0; F[um] = F[um][:, ::-1]; return M(V, N, streif(stoff, .3 + .1 * (V - p) @ d, .5 + .2 * (N @ B[:, 0])), np.tile(lin(c), (len(V), 1)), np.zeros(len(V)), F)
 
 
-def fest(w, kn, *L, **k): [w.teil(m, kn, **k) for m in L]
+def fest(w, kn, *L, **k):
+    for i, m in enumerate(L): n = len(w.teile); w.teil(m, kn, **k); w.platten.update({1000 + j: i for j in range(n, len(w.teile))})   # 0 Platte, 1 Rand
 def kristallauge(w, kn, p, r, blick, form=(1.5, .62), neig=22, c='#58ecff', kern='#f4ffff', glut='#6ce8ff', platt=.55): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.5, form=form, neig=neig, platt=platt, glut=glut, licht=False)
 
 
@@ -153,20 +184,26 @@ def um(a, b, vorn=(0, 0, 1)):
     f.L = L; f.x, f.y, f.z = x, y, z; return f
 
 
-def panzer(fn, nu, nv, dick, c='#2f66a8', c2=None, saum=GOLD, sr=.02, stoff='metall', seiten='rundum', eck=3, skal=1.0, beid=False):
+def panzer(fn, nu, nv, dick, c='#2f66a8', c2=None, saum=GOLD, sr=.02, stoff='metall', seiten='rundum', eck=3, skal=1.0, beid=False, innen=False):
     """Gewölbte Platte fn(u, v) mit gebördeltem Rand. Ohne beid nur die Außenseite (innen liegt sie am Körper an). Rückgabe (Platte, Rand)."""
     if LOD['q']: nu, nv, eck = max(2, int(round(nu * .5))), max(1, int(round(nv * .5))), 3
+    sei = ('orul' if seiten == 'rundum' else seiten) if saum and LOD['q'] else ''
+    if sei:   # Quest: die äußersten Streifen der Platte selbst sind golden (nichts liegt übereinander, nichts flimmert)
+        Q = np.asarray(fn(*(x.reshape(1, -1) for x in np.meshgrid([0, .5, 1], [0, .5, 1])))).reshape(3, 3, 3); eu, ev = (min(.24, 2.6 * sr / max(x, 1e-6)) for x in (np.linalg.norm(Q[1, 2] - Q[1, 0]), np.linalg.norm(Q[2, 1] - Q[0, 1])))
+        def linien(n, e, a, b): L = np.linspace(0, 1, n + 1); L = L[((L == 0) | (L > 1.6 * e * a)) & ((L == 1) | (L < 1 - 1.6 * e * b))]; return np.unique(np.r_[L, [e] * a, [1 - e] * b])
+        lu, lv = linien(nu, eu, 'l' in sei, 'r' in sei), linien(nv, ev, 'o' in sei, 'u' in sei); nu, nv = len(lu) - 1, len(lv) - 1; fn = lambda a, b, f=fn: f(np.interp(a, np.linspace(0, 1, len(lu)), lu), np.interp(b, np.linspace(0, 1, len(lv)), lv))
     k0, k1 = lin(c), lin(c2 or c); beid = beid or not saum; m = flaeche(fn, nu / S.q, nv / S.q, stoff, None, dick=dick if beid else 0, beid=False, skal=skal, streu=.03, minu=1, minv=1, col=lambda u, v: k0 * (1 - v.reshape(-1, 1)) + k1 * v.reshape(-1, 1)); rd = M()
     if not beid:
         P_ = m.P - m.P.mean(0)
         if (P_ * m.N).sum() < 0: m.N = -m.N; m.F = m.F[:, ::-1]
-        m.P = m.P + m.N * dick * .5
+        ab_ = M(m.P - m.N * dick * .25, -m.N, m.U, m.C * [.42, .46, .56], m.G, m.F[:, ::-1], m.K) if innen else None; m.P = m.P + m.N * dick * .5
     if LOD['q']: m.P = m.P + norm(m.N) * .8 * KLEIN[0]   # der grobe Leib drückt sonst durch
-    if saum and LOD['q']:   # Quest: flaches Goldband statt Wulst
-        Q = np.asarray(fn(*(x.reshape(1, -1) for x in np.meshgrid([0, .5, 1], [0, .5, 1])))).reshape(3, 3, 3); eu, ev = (min(.3, 2.4 * sr / max(x, 1e-6)) for x in (np.linalg.norm(Q[1, 2] - Q[1, 0]), np.linalg.norm(Q[2, 1] - Q[0, 1]))); u, v = np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1); K = {'o': (u, 0 * u, u, 0 * u + ev), 'r': (0 * v + 1, v, 0 * v + 1 - eu, v), 'u': (u, 0 * u + 1, u, 0 * u + 1 - ev), 'l': (0 * v, v, 0 * v + eu, v)}
-        for k in ('orul' if seiten == 'rundum' else seiten):
-            a_, b_, c_, d_ = K[k]; X, Y = np.asarray(fn(a_, b_)), np.asarray(fn(c_, d_)); n = len(X); i = np.arange(n - 1); N = norm(np.cross(np.gradient(X, axis=0), Y - X)); g_ = m.N[np.linalg.norm(m.P[:, None] - X[None], axis=2).argmin(0)]; N = N * np.sign((N * g_).sum(1, keepdims=True) + 1e-9); V = np.concatenate([X, Y]) + np.concatenate([N, N]) * (dick * .5 + sr * .6 + .8 * KLEIN[0]); F = np.concatenate([np.stack([i, i + 1, i + n], 1), np.stack([i + 1, i + n + 1, i + n], 1)]); f_ = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); um = (f_ * N[F[:, 0] % n]).sum(1) < 0; F[um] = F[um][:, ::-1]; rd = rd + M(V, np.concatenate([N, N]), streif('metall', np.tile(np.linspace(0, .3, n), 2), np.repeat([.2, .6], n)), np.tile(lin(saum), (2 * n, 1)), np.zeros(2 * n), F)
-        return m, rd
+    if sei:
+        nn = (nu + 1) * (nv + 1); f = m.F % nn; a, b = (f // (nv + 1)).min(1), (f % (nv + 1)).min(1); go = (m.F >= 2 * nn).any(1) | (('o' in sei) & (b == 0)) | (('u' in sei) & (b == nv - 1)) | (('l' in sei) & (a == 0)) | (('r' in sei) & (a == nu - 1))
+        def nur(w, gold=False): v, iv = np.unique(m.F[w], return_inverse=True); n = len(v); return M(m.P[v], m.N[v], streif('metall', v // (nv + 1) * .08, .2 + .6 * (v % 2)) if gold else m.U[v], np.tile(lin(saum), (n, 1)) if gold else m.C[v], m.G[v], iv.reshape(-1, 3), m.K[w])
+        m, rd = nur(~go), nur(go, True)
+    if innen and not beid: m = m + ab_   # Innenseite: beim gehobenen Arm schaut man von unten in die Schulterplatte
+    if sei: return m, rd
     if saum:
         u, v = np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1); e = {'o': (u, 0 * u), 'r': (0 * v + 1, v), 'u': (u[::-1], 0 * u + 1), 'l': (0 * v, v[::-1])}
         if seiten == 'rundum': U = np.concatenate([e[k][0][:-1] for k in 'orul'] + [[0]]); V = np.concatenate([e[k][1][:-1] for k in 'orul'] + [[0]]); rd = _rohr(np.asarray(fn(U, V)), sr, eck / S.q, 'metall', saum, geschlossen=True, streu=.03)
@@ -175,7 +212,10 @@ def panzer(fn, nu, nv, dick, c='#2f66a8', c2=None, saum=GOLD, sr=.02, stoff='met
     return m, rd
 
 
-def nieten(fn, n, v, r, c=GOLD, u0=.08, u1=.92): return M() if LOD['q'] else sum((kugelteil(fn(np.array([u]), np.array([v]))[0], r, c, 6, 'metall') for u in np.linspace(u0, u1, n)), M())
+def nieten(fn, n, v, r, c=GOLD, u0=.08, u1=.92):
+    if LOD['q']: return M()
+    U = np.linspace(u0, u1, n); V = np.full(n, float(v)); f = lambda a, b: np.asarray(fn(a, b)); N = norm(np.cross(f(U + .01, V) - f(U - .01, V), f(U, V + .02) - f(U, V - .02))); P = f(U, V); g = np.meshgrid([0, .5, 1], [0, .5, 1]); N *= np.sign(((P - f(g[0].ravel(), g[1].ravel()).mean(0)) * N).sum()) or 1
+    return sum((kugelteil(p + q * r * .8, r, c, 6, 'metall') for p, q in zip(P, N)), M())   # sitzen auf der Platte
 def raute(p, n, oben, b, h, d, c=KR, fassung=GOLD, fd=.34): return stein(p, n, oben, b, h, d, c, fassung, fd)
 
 

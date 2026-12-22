@@ -14,7 +14,7 @@ def tanne_m(a): fichte(a, 1.12, 7.08, 2.26, NADELN['mittel'], 0.22, 1211, 19, 10
 def tanne_k(a): fichte(a, 0.40, 3.24, 1.15, NADELN['klein'], 0.10, 1221, 14, 8, 0.36, 0.42, schnee=0.7)
 
 
-FROSTLAUB = {'birke': ['#1c5a6c', '#4a9cae', '#94d4dc', '#f0fcff'], 'ranke': ['#123c58', '#2f7494', '#6cb8cc', '#d8f6fc'], 'busch': ['#0e4450', '#23786e', '#5cb49c', '#cdf4e6']}
+FROSTLAUB = {'birke': ['#1c5a6c', '#4a9cae', '#94d4dc', '#f0fcff'], 'ranke': ['#1e5478', '#4694b8', '#8cd2e2', '#e8fbff'], 'busch': ['#18606a', '#369286', '#78ceb2', '#dcf8ee']}
 
 
 @modell('TanneKahl', 'Kahler Winterbaum', 'Bäume', 'RF_TanneKahl', stufen=1, ao=0.8, note='Feines Astwerk mit Schnee auf jedem Ast')
@@ -112,8 +112,8 @@ def pilze(a):
 
 @modell('Stumpf', 'Baumstumpf mit Schnee', 'Pflanzen', 'RF_Stumpf', stufen=2, ao=0.35, note='Jahresringe, Wurzeln, halb verschneit')
 def stumpf(a):
-    n = 22; a += stamm([(0, -0.15, 0), (0.0, 0.15, 0), (0.02, 0.5, 0), (0.0, 0.98, 0.0)], [0.62, 0.56, 0.50, 0.52], n, 'rinde', '#7a5a4c', 0.75, 0.22, 7, rille=0.07, seed=1341, zu=False); nr = je(voll=9, pc=4, q=2, pcf=1, qf=1); g = np.random.default_rng(1342); k = je(voll=40, pc=18, q=9, pcf=7, qf=6); th = np.linspace(0, TAU, k + 1); P = []
-    for j in range(nr + 1): q = j / nr; P.append(np.stack([np.cos(th) * 0.50 * q, 0 * th + 0.975 + 0.016 * np.sin(q * 26) * (S.art == 'voll') - 0.02 * q ** 6, np.sin(th) * 0.50 * q], 1))
+    n = 22; a += stamm([(0, -0.15, 0), (0.0, 0.15, 0), (0.02, 0.5, 0), (0.0, 0.98, 0.0)], [0.62, 0.56, 0.50, 0.52], n, 'rinde', '#7a5a4c', 0.75, 0.22, 7, rille=0.07, seed=1341, zu=False); nr = je(voll=9, pc=4, q=2, pcf=1, qf=1); g = np.random.default_rng(1342); k = je(voll=40, pc=18, q=9, pcf=7, qf=6); th = np.linspace(0, TAU, k + 1); P = []; RS = je(voll=0.525, pc=0.54, q=0.555, pcf=0.56, qf=0.56)   # Schnittfläche reicht bis in die Rinde
+    for j in range(nr + 1): q = j / nr; P.append(np.stack([np.cos(th) * RS * q, 0 * th + 0.975 + 0.016 * np.sin(q * 26) * (S.art == 'voll') * (1 - q ** 6) + 0.010 * q ** 6, np.sin(th) * RS * q], 1))
     P = np.array(P).transpose(1, 0, 2); T = nach_oben(_netz_holz(P, k + 1, nr + 1)); rr = np.linalg.norm(T.P[:, [0, 2]], axis=1) / 0.5; T.C = misch('#f0c898', '#b8845c', 0.5 + 0.5 * np.sin(rr * 38 + 0.8 * np.sin(np.arctan2(T.P[:, 2], T.P[:, 0]) * 3))) * (1 - 0.3 * rr ** 4)[:, None] if nah() else np.tile(lin('#dcb088'), (len(T.P), 1)); a += T
     a += rundhaube(0.36, 0.13, 1343, 0.03, 0.05, 22, 5, oval=0.8).t(-0.13, 0.97, 0.10)
     if nah():

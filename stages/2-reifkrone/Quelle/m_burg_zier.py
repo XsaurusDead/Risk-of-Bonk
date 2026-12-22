@@ -26,8 +26,8 @@ def innen(r, y0, y1, n, c=HELL_ST[2]):
 
 
 def _fernpfeiler(r, H):
-    """Säule für die Ferne: eine Drehfigur, Sockel, Halsring und Deckplatte gemalt."""
-    m = dreh(np.array([(1.5, 0), (1.5, 0.6), (1.0, 1.5), (0.94, H - 1.9), (1.04, H - 1.8), (1.04, H - 1.15), (1.5, H - 0.6), (1.5, H), (0, H)]) * r, je(pcf=8, qf=6) / S.q, 'eisstein', None, hart=35, laengs=False, band=1); y = m.P[:, 1] / r; C = np.tile(lin(HELL_ST[1]), (len(y), 1)); C[(y < 0.65) | (y > H - 0.65)] = lin(DUNKEL_ST[0]); C[(y > H - 1.85) & (y < H - 1.1)] = lin(NAVY_ST[1]); C[(y > H - 0.01) & (np.hypot(m.P[:, 0], m.P[:, 2]) < 0.1 * r)] = lin('#f2f7fd'); m.C = m.C * C; return m
+    """Säule für die Ferne: Sockel, Schaft, Halsring und Deckplatte als einfarbige Felder."""
+    return felder([tuple(q * r for q in z[:4]) + (z[4],) for z in ((1.5, 0, 1.5, 0.6, DUNKEL_ST[0]), (1.5, 0.6, 1.0, 1.5, HELL_ST[1]), (1.0, 1.5, 0.97, H - 1.85, STEIN[1]), (0.97, H - 1.85, 1.02, H - 1.15, NAVY_ST[1]), (1.02, H - 1.15, 1.5, H - 0.6, HELL_ST[1]), (1.5, H - 0.6, 1.5, H, DUNKEL_ST[0]), (1.5, H, 0, H, SCHNEE[2]))], je(pcf=8, qf=6), 5, 0.06)
 
 
 def _stutzen(m, r, y0=None, y1=None):
@@ -80,12 +80,12 @@ def truemmer(L, seed=1, farben=STEIN):
 @modell('SaeuleBruch', 'Gebrochene Säule', 'Schloss', 'RF_SaeuleBruch', stufen=2, ao=0.35, note='Stumpf mit Eisdruse, gestürzte Trommel mit Kapitell, Trümmer im Schnee; an der Bruchstelle glimmen Kristalle und Eisadern')
 def saeulebruch(a):
     r = 0.50; v = S.art == 'voll'; st = pfeiler(5.0, r, 4, kopf=False, bis=2.02) if nah() else _stutzen(pfeiler(5.0, r), r * 0.98, y1=2.02); a += st
-    dk = dreh([(0, 0.0), (r * 0.55, 0.0), (r * 0.98, 0.0), (r * 0.98, -0.12)][::-1] if False else [(r * 0.96, -0.20), (r * 0.98, -0.02), (r * 0.80, 0.10), (r * 0.45, 0.16), (0, 0.20)], je(voll=40, pc=14 / .62, q=8 / .3, pcf=7 / .14, qf=5 / .12), 'eisstein', STEIN[2], hart=60, laengs=False)
+    dk = felder([(r * 1.06, -0.06, r * 0.80, 0.10, STEIN[2]), (r * 0.80, 0.10, 0, 0.20, STEIN[2])], je(pcf=8, qf=6), 4) if fern() else dreh([(r * 0.96, -0.20), (r * 0.98, -0.02), (r * 0.80, 0.10), (r * 0.45, 0.16), (0, 0.20)], je(voll=40, pc=14 / .62, q=8 / .3), 'eisstein', STEIN[2], hart=60, laengs=False)
     if v: dk = wackel(dk, 0.05, 7, 3)
     a += dk.t(0, 2.02, 0)
     a += druse([(0, 0, 0.12, 0.44, 4), (0.16, 0.06, 0.08, 0.32, 24), (-0.14, 0.12, 0.09, 0.36, 22), (-0.05, -0.18, 0.07, 0.28, 26), (0.12, -0.16, 0.06, 0.24, 30)][:je(voll=5, pc=4, q=2, pcf=1, qf=1)], seed=4, farbe=EISF).t(0, 2.12, 0) + (rundhaube(0.40, 0.10, 6, 0.02, 0.06, 26, 4).t(0.02, 2.14, 0.0) if nah() else M())
     # gestürzte Trommel mit Kapitell
-    L = (pfeiler(3.05, r, 7, rauten=1, schnee=False, fuss=False) if nah() else _stutzen(pfeiler(3.05, r), r * 0.98, y0=0.95)).t(0, -1.0, 0).r(0, 0, -90).r(0, -8, 0).r(0, 0, -3).t(0.78, 0.62, 0.72); a += L + dk.r(0, 0, 90).r(0, -8, 0).t(0.80, 0.62, 0.72)
+    L = (pfeiler(3.05, r, 7, rauten=1, schnee=False, fuss=False) if nah() else _stutzen(pfeiler(3.05, r), r * 0.98, y0=0.95)).t(0, -1.0, 0).r(0, 0, -90).r(0, -8, 0).r(0, 0, -3).t(0.78, 0.62, 0.72); a += L + dk.r(0, 0, 90).r(0, -8, 0).r(0, 0, 0 if nah() else -3).t(0.80 if nah() else 0.745, 0.62, 0.72)
     if nah(): a += schneelauf([(0.85, 1.06, 0.73), (1.5, 1.06, 0.81), (2.05, 1.08, 0.88)], 0.27, 0.13, 5) + schneelauf([(2.32, 1.34, 0.70), (2.34, 1.36, 0.92), (2.34, 1.34, 1.14)], 0.12, 0.10, 6) + schneelauf([(0.7, 0.04, 1.22), (1.6, 0.05, 1.32), (2.5, 0.04, 1.40)], 0.16, 0.14, 7)
     a += truemmer([(-0.45, 1.05, 0.19, 20), (0.30, 1.22, 0.15, 50), (1.3, 0.05, 0.17, 80), (-0.62, -0.62, 0.12, 10), (2.45, 0.22, 0.13, 35), (0.85, -0.42, 0.10, 65)], 5); a.fest.P[:, 1] = np.maximum(a.fest.P[:, 1], -0.10)
     if nah():
@@ -179,7 +179,9 @@ def wappen(a):
 @modell('Statue', 'Wächterstatue', 'Schloss', 'RF_Statue', stufen=2, ao=0.4, note='Eisritter aus Stein und Eis auf rundem Sockel: Faltenrock, Schuppenpanzer, Umhang, Flügelhelm, Schwert aus klarem Eis; Visier und Knauf glimmen')
 def statue(a):
     v = S.art == 'voll'; n = 44; rp = ringprofil
-    if fern(): a += dreh([(0.85, 0), (0.85, 0.2), (0.56, 0.6), (0.60, 0.95), (0.30, 2.2), (0.46, 2.8), (0.24, 3.2), (0.30, 3.5), (0.0, 4.02)], je(pcf=8, qf=6) / S.q, 'eisstein', STEIN[0], hart=60, laengs=False, band=1) + quader(1.3, 0.4, 0.4, 'eisstein', 0, 0, HELL_ST[0], tl=9).t(0, 2.85, 0) + quader(0.12, 1.7, 0.05, 'eis', 0, 1, '#bdf0ff', tl=9).t(0, 1.55, 0.58)
+    if fern():   # Ritter aus einfarbigen Feldern: Sockel, Umhang hinten, Rock vorn, Helm, Schultern, Schwert
+        a += felder([(0.86, 0, 0.86, 0.20, HELL_ST[1]), (0.86, 0.20, 0.56, 0.52, NAVY_ST[1]), (0.56, 0.52, 0.70, 0.90, NAVY_ST[1]), (0.70, 0.90, 0.50, 0.94, SCHNEE[2]), (0.62, 0.90, 0.42, 2.92, lambda w: STEIN[3] if np.cos(w) > 0.4 else '#355f9c'), (0.42, 2.92, 0.16, 3.12, DUNKEL_ST[3]), (0.20, 3.06, 0.28, 3.55, NAVY_ST[2]), (0.28, 3.55, 0, 3.94, NAVY_ST[2])], je(pcf=8, qf=6), 4, 0.05, np.pi / je(pcf=8, qf=6)) + quader(1.36, 0.30, 0.40, 'eisstein', 0, 0, HELL_ST[0], tl=9).t(0, 2.80, 0) + quader(0.13, 1.7, 0.05, 'eis', 0, 1, '#bdf0ff', tl=9).t(0, 1.55, 0.60) + flach(0.27, 0.46, 0.275, HELL_ST[0], y=3.12)
+        for s in (-1, 1): a += eiskristall(0.075, 0.62, 7, 3, farbe=EISF).r(-14, 0, -s * 18).t(s * 0.23, 3.48, -0.02)
     else:
         a += rp([(0.82, 0), (0.86, 0.03), (0.86, 0.17), (0.82, 0.21), (0.74, 0.22)] if v else [(0.86, 0), (0.86, 0.18), (0.74, 0.22)], n, HELL_ST[1]) + rp(spline([(0.76, 0.20), (0.76, 0.27), (0.62, 0.40), (0.56, 0.58), (0.58, 0.70), (0.66, 0.76)], 2, (1,)) if v else [(0.76, 0.2), (0.56, 0.55), (0.66, 0.76)], n, NAVY_ST[1]) + rp([(0.66, 0.74), (0.70, 0.78), (0.70, 0.88), (0.64, 0.92), (0, 0.93)] if v else [(0.66, 0.74), (0.70, 0.80), (0.68, 0.91), (0, 0.93)], n, HELL_ST[0]) + goldreif(0.75, 0.235, 0.04, 0.025, n) + goldreif(0.66, 0.735, 0.04, 0.025, n) + schneekranz(0.78, 0.20, 0.07, 0.05, 3, 50, 0.05, lueckig=0.5) + schneekranz(0.60, 0.915, 0.10, 0.06, 4, 50, 0.07, lueckig=0.3) + zapfenkranz(0.68, 0.77, 16, (0.05, 0.24), 0.022, 5)
         if v: a += sum((flocke(0.085, 0.012, GOLD, aeste=1).t(0, 0.49, 0.575).r(0, 45 * i + 22.5, 0) for i in range(8)), M())
@@ -200,7 +202,7 @@ def statue(a):
             # Flügel am Helm
             if S.art != 'q': a += sum((eiskristall(0.055 - 0.008 * k, 0.62 - 0.13 * k, 7 + k, 5, farbe=EISF).r(-14 - 8 * k, 0, -s * (16 + 17 * k)).t(s * (0.23 + 0.01 * k), 3.52 - 0.07 * k, -0.02 - 0.03 * k) for k in range(je(voll=4, pc=2))), M())
             else: a += eiskristall(0.075, 0.62, 7, farbe=EISF).r(-14, 0, -s * 18).t(s * 0.23, 3.52, -0.02)
-        a += dreh(spline([(0.16, 3.02), (0.20, 3.08), (0.255, 3.22), (0.275, 3.45), (0.25, 3.66), (0.15, 3.84), (0, 3.92)], 4) if v else [(0.17, 3.02), (0.27, 3.30), (0.26, 3.62), (0, 3.92)], je(voll=40, pc=11 / .62, q=7 / .3), 'eisstein', NAVY_ST[2], hart=70, laengs=False, band=1).s_(1, 1, 1.08) + (rohr([(0, 3.28 + 0.66 * np.sin(w) * 0.95 if False else 3.47 + 0.47 * np.cos(w), 0.31 * np.sin(w)) for w in np.linspace(-1.1, 1.25, 12)], 0.03, 7, 'metall', GOLD, 1.0) if S.art != 'q' else M())
+        a += dreh(spline([(0.16, 3.02), (0.20, 3.08), (0.255, 3.22), (0.275, 3.45), (0.25, 3.66), (0.15, 3.84), (0, 3.92)], 4) if v else [(0.17, 3.02), (0.27, 3.30), (0.26, 3.62), (0, 3.92)], je(voll=40, pc=11 / .62, q=7 / .3), 'eisstein', NAVY_ST[2], hart=70, laengs=False, band=1).s_(1, 1, 1.08) + (rohr([(0, 3.47 + 0.47 * np.cos(w), 0.31 * np.sin(w)) for w in np.linspace(-1.1, 1.25, 12)], 0.03, 7, 'metall', GOLD, 1.0) if S.art != 'q' else M())
         a += platte([(-0.20, 3.58), (-0.17, 3.24), (0, 3.08), (0.17, 3.24), (0.20, 3.58), (0, 3.64)], 0.07, 0.015 if v else 0, 'eisstein', HELL_ST[0], unten=False).t(0, 0, 0.235) + platte(raute2d(0.10, 0.16), 0.05, 0.01 if v else 0, 'metall', GOLD, 1.0, unten=False).t(0, 3.70, 0.25)
         # Schwert, Spitze auf dem Sockel
         a += platte([(-0.075, 0.18), (0, 0), (0.075, 0.18), (0.085, 1.22), (-0.085, 1.22)], 0.05, 0.022 if v else 0, 'eis', '#d4f8ff').stoff('eis').t(0, 0.94, 0.585) + kasten(0.60, 0.085, 0.10, GOLD, 'metall').t(0, 2.17, 0.61) + rohr([(0, 2.18, 0.61), (0, 2.56, 0.61)], 0.034, 8, 'leder', '#5a3c34')
@@ -213,7 +215,7 @@ def statue(a):
 @modell('Brunnen', 'Gefrorener Brunnen', 'Schloss', 'RF_Brunnen', stufen=2, ao=0.4, note='Mitten im Sprung gefroren: gewölbte Eisstrahlen mit Zapfen, Becken aus Keilsteinen mit Eisfläche (kein flüssiges Wasser); der Runenkristall schwebt und dreht sich')
 def brunnen(a):
     v = S.art == 'voll'; n = 60
-    if fern(): a += dreh([(1.98, 0), (1.98, 0.14), (1.5, 0.3), (1.35, 0.55), (1.80, 0.72), (1.80, 0.95), (1.58, 0.95), (1.56, 0.78), (0.3, 0.80), (0.24, 1.9), (0.62, 2.3), (0.62, 2.42), (0, 2.44)], je(pcf=10, qf=7) / S.q, 'eisstein', HELL_ST[1], hart=40, laengs=False, band=1)
+    if fern(): a += felder([(1.98, 0, 1.98, 0.14, DUNKEL_ST[0]), (1.98, 0.14, 1.66, 0.20, SCHNEE[2]), (1.66, 0.20, 1.40, 0.50, NAVY_ST[1]), (1.40, 0.50, 1.80, 0.72, NAVY_ST[1]), (1.80, 0.72, 1.80, 0.95, HELL_ST[1]), (1.80, 0.95, 1.58, 0.95, SCHNEE[2]), (1.58, 0.95, 1.56, 0.78, HELL_ST[1]), (0.30, 0.80, 0.24, 1.90, STEIN[1]), (0.24, 1.90, 0.62, 2.30, HELL_ST[1]), (0.62, 2.30, 0.62, 2.42, NAVY_ST[1]), (0.62, 2.42, 0, 2.44, SCHNEE[2])], je(pcf=10, qf=7), 6, 0.05)
     else:
         a += ringprofil(spline([(1.92, 0), (1.985, 0.03), (1.985, 0.12), (1.93, 0.16), (1.60, 0.17)], 1) if v else [(1.98, 0), (1.98, 0.14), (1.60, 0.17)], n, DUNKEL_ST[0]) + ringprofil(spline([(1.70, 0.16), (1.70, 0.24), (1.60, 0.30), (1.46, 0.40), (1.42, 0.55), (1.50, 0.66), (1.62, 0.72)], 3, (1,)) if v else [(1.70, 0.16), (1.44, 0.45), (1.62, 0.72)], n, NAVY_ST[1]) + goldreif(1.69, 0.20, 0.05, 0.03, n) + goldreif(1.46, 0.60, 0.05, 0.05, n)
         L = TAU * 1.76; a += steinhaut(rund(1.76, 0.70), L, 0.24, 1, je(voll=0.55, pc=0.8, q=1.1), 4, HELL_ST, umlauf=True, vor=0.02, zelle=0.14, hinten=False) + dreh([(1.77, 0.93), (1.74, 0.965), (1.60, 0.965), (1.57, 0.94), (1.56, 0.70)] if v else [(1.78, 0.94), (1.58, 0.95), (1.56, 0.70)], n, 'eisstein', HELL_ST[0], hart=35, laengs=False, band=1) + ringprofil([(1.60, 0.70), (1.77, 0.70)], n, NAVY_ST[2]) + innen(1.572, 0.70, 0.95, n)
@@ -238,7 +240,7 @@ def brunnen(a):
 def bodenplatte(a):
     W = 4.05; v = S.art == 'voll'
     if fern(): a += quader(W, 0.10, W, 'eisstein', 0, 0, NAVY_ST[1], tl=9, skal=0.06).t(0, 0.05, 0) + flockeb(1.52, 0.10, 0.02, aeste=1) + flachring(1.80, 1.92, 0.10, 0.02, GOLD, n=je(pcf=12, qf=9) / S.q); return
-    a += steinhaut(boden(0.075), W, W, 6, je(voll=0.68, pc=1.0, q=1.35), 5, NAVY_ST, fuge=0.014, fase=0.012, vor=0.008, tiefe=0.03, zelle=0.17, rau=0.004, versatz=0.0, moertel='#1c2f5c').t(0, 0, W / 2) if S.art != 'q' else quader(W, 0.08, W, 'eisstein', 0, 0, NAVY_ST[1], tl=1.01, skal=0.25).t(0, 0.042, 0)
+    a += steinhaut(boden(0.075), W, W, 6, je(voll=0.68, pc=1.0, q=1.35), 5, NAVY_ST, fuge=0.014 if v else 0.0, fase=0.012, vor=0.008, tiefe=0.03, zelle=0.17, rau=0.004, versatz=0.0, moertel='#1c2f5c').t(0, 0, W / 2) if S.art != 'q' else quader(W, 0.08, W, 'eisstein', 0, 0, NAVY_ST[1], tl=1.01, skal=0.25).t(0, 0.042, 0)
     for i in range(4): a += quader(W, 0.075, 0.03, 'eisstein', 0, 0, DUNKEL_ST[2], tl=9).t(0, 0.0375, W / 2 - 0.015).r(0, 90 * i, 0)
     a += flachring(1.80, 1.92, 0.07, 0.045, GOLD, n=96) + (flachring(1.61, 1.80, 0.07, 0.022, HELL_ST[1], 'eisstein', 96, 0) + flachring(0.62, 0.655, 0.07, 0.03, GOLD2, n=60) if S.art != 'q' else M())
     a += flockeb(1.52, 0.078, 0.036, '#eef8ff', b=0.075, aeste=2 if S.art != 'q' else 1)
@@ -284,7 +286,7 @@ def thron(a):
         for k, (x, y, z, r, h, w) in enumerate(((0.55, 4.6, -0.95, 0.20, 2.20, 6), (0.98, 3.5, -0.95, 0.24, 2.65, 11), (1.36, 2.2, -0.98, 0.27, 2.75, 13), (1.70, 0.75, -1.05, 0.28, 3.0, 15), (2.0, 0.45, -1.15, 0.20, 1.55, 24), (1.85, 0.45, -0.72, 0.13, 1.0, 26))[:je(voll=6, pc=5, q=4, pcf=3, qf=2)]): a += eiskristall(r, h, 11 + k * 2 + (s > 0), farbe=EISF).r(-3, 0, -s * w).t(s * x, y, z)
     a += eiskristall(0.27, 2.55, 40, farbe=EISF).t(0, 4.83, -0.95) + (zapfenreihe((-1.3, 1.56, 1.15), (1.3, 1.56, 1.15), 20, (0.05, 0.28), 0.028, 9) if nah() else M())
     # Strahlenkranz und Runenherz
-    n = je(voll=72, pc=26, q=14, pcf=9, qf=7) / S.q; a += dreh([(1.27, -0.03), (1.30, 0.04), (1.35, 0.04), (1.38, -0.03), (1.27, -0.03)] if v else [(1.27, -0.03), (1.325, 0.05), (1.38, -0.03)], n, 'metall', GOLD, 1.0, hart=40, laengs=False).r(90, 0, 0).t(0, 4.72, -0.30)
+    n = je(voll=72, pc=26, q=14, pcf=9, qf=7) / S.q; a += dreh([(1.27, -0.03), (1.30, 0.04), (1.35, 0.04), (1.38, -0.03), (1.27, -0.03)] if v else [(1.27, -0.03), (1.325, 0.05), (1.38, -0.03), (1.27, -0.03)], n, 'metall', GOLD, 1.0, hart=40, laengs=False).r(90, 0, 0).t(0, 4.72, -0.30)
     if nah(): a += dreh([(1.10, 0), (1.12, 0.025), (1.14, 0)], n, 'metall', CYAN, hart=60, laengs=False).stoff('aqua').r(90, 0, 0).t(0, 4.72, -0.30) + sum(((raute(0.05, 0.10, d=0.04) if S.art != 'q' else kristall(0.05, 0.2, 4)).t(0, 1.21, 0).r(0, 0, 30 * i) for i in range(12)), M()).t(0, 4.72, -0.30)
     a.teil(kristall(0.50, 1.86, 6, 'aqua', CYAN).s_(1, 1, 0.85).t(0, 4.72, -0.02), (0, 4.72, -0.02), dreht(1, (0, 1, 0), bob=0.05, bob_c=2)); a.fest.P[:, 1] = np.maximum(a.fest.P[:, 1], 0); sparen(a)
 

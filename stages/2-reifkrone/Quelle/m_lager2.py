@@ -1,4 +1,5 @@
 """Kochtopf, Schlafplatz, Eisangel, Waffenständer, Zaun, Glocke, Frostfackel, Kerzen, Zauberbuch, Kette, Frostrad, Eisspiegel."""
+import frost
 from m_lager import *
 from m_lager import _aussen, _dreh, _kegelort, _netz
 from asset import Motion
@@ -12,7 +13,7 @@ def kochtopf(a):
     T = '#5c6684'; K = M(); n = je(voll=52, pc=24, q=12, qf=8) / max(S.q, 1e-6); y0 = .47
     K = K + dreh(spline([(0, y0), (.13, y0 + .008), (.27, y0 + .07), (.345, y0 + .19), (.350, y0 + .31), (.315, y0 + .41), (.300, y0 + .445), (.33, y0 + .47), (.345, y0 + .485)], je(voll=5, pc=2, q=1)), n, 'metall', T, .6)
     if nah():
-        K = K + dreh(spline([(.345, y0 + .485), (.355, y0 + .497), (.345, y0 + .510), (.322, y0 + .505), (.300, y0 + .47), (.285, y0 + .40)][::-1], je(voll=3, pc=1, q=1)), n, 'metall', '#78829c', .7, hart=180) + reifen(.350, y0 + .245, .034, .008, GOLD, n, 1.0)
+        K = K + dreh(np.vstack([[(.286, y0 + .40)], spline([(.345, y0 + .485), (.355, y0 + .497), (.345, y0 + .510), (.322, y0 + .505), (.300, y0 + .47), (.285, y0 + .40)], je(voll=3, pc=1, q=1))]), n, 'metall', '#78829c', .7, hart=180) + reifen(.350, y0 + .245, .034, .008, GOLD, n, 1.0)
         K = K + sum((flocke(.060, .008, GOLD, b=.14).r(-8, 0, 0).t(0, y0 + .335, .345).r(0, w, 0) for w in np.arange(6) * 60 + 30), M()) if S.art in ('voll', 'pc') else K
         for s in (-1, 1): K = K + dreh(spline([(0, .05), (.022, .042), (.030, .02), (.018, 0)], 2), 12, 'metall', GOLD, 1.0).r(0, 0, -90 * s).t(s * .335, y0 + .40, 0)
         K = K + sum((rohr(spline([(.24, y0 + .06, 0), (.30, y0 + .01, 0), (.29, y0 - .055, 0)], 2), lambda t: .026 - .010 * t, 8, 'metall', T, .6).r(0, 120 * k + 40, 0) for k in range(3)), M())
@@ -28,6 +29,7 @@ def kochtopf(a):
         for i in range(je(voll=3, pc=3, q=2)): w = i * 2.2; p = (np.cos(w) * .10, y0 + .56, np.sin(w) * .10); a.teil(sum((kugel(.085 * f, je(voll=12, pc=7, q=6) / S.q, 'schnee', '#ffffff').s_(1, .85, 1).t(dx, dy, dz) for f, dx, dy, dz in ((1, 0, 0, 0), (.8, .075, .025, .02), (.72, -.06, .035, .035), (.7, .01, .06, -.05))), M()).t(*p), p, dampft(.62, 3, 1.35, ph=i / 3))
     for i in range(je(voll=5, pc=5, q=3, qf=3)): w = i * TAU / 5 + .4; d = np.array([np.cos(w), 0, np.sin(w)]); a += verkohlt(stamm_(d * .40 + [0, .035, 0], d * .04 + [0, .10, 0], .042, '#b88c74', 230 + i, 11), -.02, .32, 235 + i)
     a += glutbett(.26, .03, je(voll=26, pc=12, q=4, qf=0), 240, .05); a += dreh(spline([(.42, .006), (.25, .03), (0, .04)], 2), 24, 'erde', '#a09498', laengs=False)
+    if fern(): a += dreh([(.305, y0 + .44), (.345, y0 + .485)], n, 'metall', '#78829c', .7, hohl=True); a += zunge(.32, .085, 245, '#ffb838', '#e03400').t(0, .07, 0)
     if nah(): regt(a, sum((zunge(h, .055, 245 + i, '#ffb838', '#e03400').t(x, .07, z) for i, (x, z, h) in enumerate(((.02, .03, .34), (-.10, .06, .24), (.11, -.06, .26))[:je(voll=3, pc=3, q=2)])), M()), (0, .07, 0), flackert(.14, 22)); a += rundhaube(.045, .035, 250, .01, .01, 10, 3).t(0, 1.585, 0); a.licht.append((0, .25, 0))
 
 
@@ -44,7 +46,7 @@ def schlafplatz(a):
     a += kissen(.44, .66, .19, 'samt', CR, je(voll=30, pc=14, q=7) / S.q, falten=.010, naht=GOLD, seed=254).r(-90, 0, 0).r(0, 90 * 0, -9).t(-.72, .235, 0) if S.art != 'qf' else quader(.42, .15, .64, 'samt', 0, 0, CR).t(-.72, .22, 0)
     if S.art in ('voll', 'pc'): a += flocke(.10, .006, NAVY2, 0, 'samt', b=.13).r(-90, 0, 0).r(0, 30, -9).t(-.70, .332, 0)
     # Zusammengerolltes Fell am Fußende
-    t = np.linspace(0, 1, je(voll=54, pc=24, q=10, qf=6)); w = t * 2.2 * TAU; r = .045 + .125 * t; X, Y = np.cos(w) * r, np.sin(w) * r; R = zwei(flaeche(lambda u, v: np.stack([np.interp(u, t, X), np.interp(u, t, Y), (v - .5) * .84], -1), len(t) - 1, je(voll=8, pc=3, q=1), 'fell', None, beid=False, minu=len(t) - 1, minv=1)); R.C = rampe(list(FELL_H), .5 + .35 * rauschen(R.P, 7, 5, 2)); a += R.t(.86, .315, 0); g = np.random.default_rng(255)
+    t = np.linspace(0, 1, je(voll=54, pc=24, q=10, qf=6)); w = t * 2.2 * TAU; r = .045 + .125 * t; X, Y = np.cos(w) * r, np.sin(w) * r; R = zwei(flaeche(lambda u, v: np.stack([np.interp(u, t, X), np.interp(u, t, Y), (v - .5) * .84], -1), len(t) - 1, je(voll=8, pc=3, q=1), 'fell', None, beid=False, minu=len(t) - 1, minv=1)); R.C = rampe(list(FELL_H), .5 + .35 * rauschen(R.P, 7, 5, 2)); a += R.t(.86, .315, 0) if nah() else dreh([(0, -.42), (.165, -.42), (.165, .42), (0, .42)], je(voll=8, pcf=8, qf=6) / max(S.q, 1e-6), 'fell', FELL_H[1], laengs=False, hart=40).r(90, 0, 0).t(.86, .315, 0); g = np.random.default_rng(255)
     if nah():
         n = je(voll=420, pc=90, q=18); w = g.uniform(-.6, 3.7, n); z = g.uniform(-.42, .42, n); a += zotteln(np.c_[.86 + np.cos(w) * .160, .315 + np.sin(w) * .160, z], np.c_[-np.sin(w), np.cos(w) - .4, .25 * np.sign(z)], np.c_[np.cos(w), np.sin(w), 0 * w], .085, je(voll=.032, pc=.065, q=.14), FELL_H, 256, .2)
         for z in (-.22, .22): a += rohr(rund_(je(voll=26, pc=13, q=8), .185).dot(np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0.0]])) + [.86, .315, z], .013, 6, 'leder', GURT, geschlossen=True); a += quader(.05, .02, .045, 'metall', .006, 0, GOLD, g=1.0).t(.86, .503, z)
@@ -75,9 +77,21 @@ def eisangel(a):
 
 
 # ------------------------------------------------------------------ Waffen
+def kegeldach(*k, **w):
+    """Kegeldach aus frost mit gerade liegenden Ziegeln: Dort gilt das Quermaß x einer Reihe für zwei verschiedene Halbmesser, dadurch verdrehen sich die Ziegel mit wachsendem Winkel und stehen ab. Hier zählt der Winkel."""
+    alt = frost.ziegeldach
+    def gerade(ort, laenge, l, *a, breite=None, **b):
+        B = [l]
+        def br(q): B[0] = breite(q)[1]; return breite(q)
+        return alt(lambda q, x: ort(q, x / B[0] * TAU * ort(q, 0.0)[0][2]), laenge, l, *a, breite=br, **b)
+    frost.ziegeldach = gerade
+    try: return frost.kegeldach(*k, **w)
+    finally: frost.ziegeldach = alt
+
+
 def eisschwert(h, b, seed=1, griff=.36):
     """Runenschwert aus Eis, Knauf bei y = 0, Spitze oben: Klinge mit Hohlkehle, Goldparier, Ledergriff."""
-    y0 = griff; L = h - y0; k = je(voll=26, pc=8, q=4, qf=2); t = np.linspace(0, 1, k + 1); br = b * np.interp(t, [0, .04, .10, .75, 1], [.86, 1.0, .84, .72, .0]) * (1 + (.03 * np.sin(t * 40 + seed) if S.art == 'voll' else 0)); d = b * .28 * np.interp(t, [0, .8, 1], [1, .7, .0]); X = np.array([-1, -.62, -.22, 0, .22, .62, 1.0]) if nah() else np.array([-1, 0, 1.0]); Z = np.array([.04, .62, 1.0, .55, 1.0, .62, .04]) if nah() else np.array([.05, 1.0, .05]); m = M()
+    y0 = griff; L = h - y0; k = je(voll=26, pc=8, q=4, qf=2); t = np.linspace(0, 1, k + 1); br = b * np.interp(t, [0, .04, .10, .75, 1], [.86, 1.0, .84, .72, .0]) * (1 + (.03 * np.sin(t * 40 + seed) if S.art == 'voll' else 0)); d = b * .28 * np.interp(t, [0, .8, 1], [1, .7, .0]); X = np.array([-1, -.62, -.22, 0, .22, .62, 1.0]) if nah() else np.array([-1, 0, 1.0]); Z = np.array([0, .62, 1.0, .55, 1.0, .62, 0]) if nah() else np.array([0, 1.0, 0]); m = M()
     for s in (1, -1):
         P = np.stack([X[:, None] * br[None], np.broadcast_to(y0 + L * t, (len(X), k + 1)), s * Z[:, None] * d[None]], -1); q = _netz(P, len(X), k + 1, 'eis', b * 2, L); f = np.cross(q.P[q.F[:, 1]] - q.P[q.F[:, 0]], q.P[q.F[:, 2]] - q.P[q.F[:, 0]])
         if f[:, 2].sum() * s < 0: q.F = q.F[:, ::-1]; q.N = -q.N
@@ -130,7 +144,7 @@ def glocke(a):
         if nah():
             for y, r in ((.205, .287), (.505, .222), (2.88, .206), (1.70, .210)): K = K + dreh([(r - .01, y - .025), (r + .012, y - .025), (r + .020, y), (r + .012, y + .025), (r - .01, y + .025)], n8(), 'metall', GOLD, 1.0, hart=20, laengs=False)
             for i in range(8): w = (i + .5) * TAU / 8; q = np.cos(np.pi / 8); K = K + (raute(.034, .056).mat(_dreh((np.cos(w), 0, np.sin(w)))).t(np.cos(w) * .288 * q, .325, np.sin(w) * .288 * q) if S.art in ('voll', 'pc') else M()); K = K + (quader(.012, 1.0, .10, 'eisstein', .004, 1, STEIN[3]).mat(np.stack([_dreh((np.cos(w), 0, np.sin(w)))[:, 2], [0, 1, 0], -_dreh((np.cos(w), 0, np.sin(w)))[:, 0]], 1)).t(np.cos(w) * .207 * q, 2.28, np.sin(w) * .207 * q) + quader(.012, 1.0, .10, 'eisstein', .004, 1, STEIN[3]).mat(np.stack([_dreh((np.cos(w), 0, np.sin(w)))[:, 2], [0, 1, 0], -_dreh((np.cos(w), 0, np.sin(w)))[:, 0]], 1)).t(np.cos(w) * .212 * q, 1.12, np.sin(w) * .212 * q) if S.art == 'voll' else M())
-        a += K.t(x, 0, 0); a += kegeldach(.335, .60, je(voll=5, pc=4, q=4), je(voll=11, pc=9, q=8), 320 + s, spitze=.040, schnee=.55).t(x, 3.415, 0); a += rundhaube(.36, .08, 322 + s, .03, .05, 26, 4, spitz=.04, e=2).t(x, .0, 0) if False else M()
+        a += K.t(x, 0, 0); a += kegeldach(.335, .60, je(voll=7, pc=4, q=4), je(voll=24, pc=9, q=8), 320 + s, spitze=.040, schnee=.55).t(x, 3.415, 0); a += rundhaube(.36, .08, 322 + s, .03, .05, 26, 4, spitz=.04, e=2).t(x, .0, 0) if False else M()
         a += schneelauf([(x + np.cos(w) * .335, .155, np.sin(w) * .335) for w in np.linspace(0, TAU, je(voll=26, pc=13, q=8))], .045, .045, 324 + s, 1, .35, .0) if nah() else M()
         a += holz((x - s * .16, 2.62, 0), (x - s * .52, 3.13, 0), .10, .09, HOLZ_H, krumm=.02 * s)
     a += holz((-1.58, 3.27, 0), (1.58, 3.27, 0), .29, .27, HOLZ, f=.035); a += sum((quader(.09, .32, .30, 'metall', .014, 1, GOLD, g=1.0).t(x, 3.27, 0) for x in (-1.53, -.88, .88, 1.53)), M()) if nah() else M(); a += nieten([((x, 3.27 + dy, z * .152), (0, 0, z)) for z in (-1, 1) for x in (-1.53, -.88, .88, 1.53) for dy in (-.10, .10)], .020, '#fff0b0')

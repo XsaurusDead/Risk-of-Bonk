@@ -76,7 +76,9 @@ def pelz(umriss, dick=0.05, farben=FELL_H, seed=1, zot=0.10, dichte=1.0, wellig=
 
 def auflage(ort, d=0.05, nu=22, nv=12, seed=1, zack=1.0):
     """Schneefeld auf einer beliebigen Fläche: ort(a, b) mit a, b in −1..1 liefert (Punkt, Normale); runder Rand, dicke Mitte, gelappt."""
-    nu, nv = max(4, int(nu * je(voll=1, pc=0.55, q=0.34, qf=0.22))), max(3, int(nv * je(voll=1, pc=0.55, q=0.34, qf=0.25))); g = np.random.default_rng(seed); ph = g.uniform(0, TAU, 4); s = lambda n: np.sin(np.linspace(-1, 1, n + 1) * np.pi / 2) * 0.5 + np.linspace(-1, 1, n + 1) * 0.5; A, B = np.meshgrid(s(nu), s(nv), indexing='ij'); a2 = A * (1 + 0.16 * np.sin(B * 4.1 + ph[0]) * np.abs(A)); b2 = B * (1 + zack * (0.22 * np.sin(A * 7.3 + ph[1]) + 0.12 * np.sin(A * 13 + ph[2])) * np.abs(B)); P, N = ort(a2, b2); e = (np.clip(1 - np.abs(A) ** 4, 0, 1) * np.clip(1 - np.abs(B) ** 4, 0, 1)) ** 0.45
+    nu, nv = max(4, int(nu * je(voll=1, pc=0.55, q=0.34, qf=0.22))), max(3, int(nv * je(voll=1, pc=0.55, q=0.34, qf=0.25))); g = np.random.default_rng(seed); ph = g.uniform(0, TAU, 4); s = lambda n: np.sin(np.linspace(-1, 1, n + 1) * np.pi / 2) * 0.5 + np.linspace(-1, 1, n + 1) * 0.5; A, B = np.meshgrid(s(nu), s(nv), indexing='ij'); a2 = A * (1 + 0.16 * np.sin(B * 4.1 + ph[0]) * np.abs(A)); b2 = B * (1 + zack * (0.22 * np.sin(A * 7.3 + ph[1]) + 0.12 * np.sin(A * 13 + ph[2])) * np.abs(B))
+    if zack < .6: w_ = np.arctan2(B, A); k_ = 1 + .10 * np.sin(3 * w_ + ph[0]) + .06 * np.sin(5 * w_ + ph[1]); a2, b2 = A * np.sqrt(1 - B * B / 2) * k_, B * np.sqrt(1 - A * A / 2) * k_   # kleiner Fleck: rund statt vierzipflig
+    P, N = ort(a2, b2); e = (np.clip(1 - np.abs(A) ** 4, 0, 1) * np.clip(1 - np.abs(B) ** 4, 0, 1)) ** 0.45
     h = d * (1.12 * e * (1 + 0.18 * np.sin(A * 5 + B * 3 + ph[3])) - 0.12); m = _netz(P + N * h[..., None], nu + 1, nv + 1, 'schnee', 1.5, 0.8); f = np.cross(m.P[m.F[:, 1]] - m.P[m.F[:, 0]], m.P[m.F[:, 2]] - m.P[m.F[:, 0]])
     if (f * N.reshape(-1, 3)[m.F[:, 0]]).sum() < 0: m.F = m.F[:, ::-1]; m.N = -m.N
     return schneeton(m, -0.15)
@@ -108,17 +110,29 @@ def kiesel(halb, seed=1, ecken=9, c=FELS[0], c2=FELS[1], winzig=False, **k):
     finally: S.art = alt
 
 
+def _stirn(ring, nn, r, hirn):
+    """Stirnfläche genau auf der letzten Kante des Stammes: kein Spalt, kein Überstand. Mitte, heller Ring, dunkle Rinde."""
+    ring = np.asarray(ring, float); k = len(ring); c = ring.mean(0); f = je(voll=tuple(np.linspace(.12, .93, 8)), pc=(.5, .9) if r > .1 else (.86,), q=(.86,), qf=()); X = np.concatenate([[c]] + [c + (ring - c) * q for q in f] + [ring]); F = [(0, 1 + i, 1 + (i + 1) % k) for i in range(k)]
+    for s in range(len(f)): u, v = 1 + s * k, 1 + (s + 1) * k; F += [t for i in range(k) for t in ((u + i, v + i, v + (i + 1) % k), (u + i, v + (i + 1) % k, u + (i + 1) % k))]
+    F = np.array(F); fn = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]).sum(0); F = F if fn @ nn > 0 else F[:, ::-1]; A = _dreh(nn); q = (X - c) @ A; C = rampe(['#a8734c', hirn, '#fff0d0'], np.r_[.95, np.repeat([.62, .50][:len(f)] if len(f) > 1 else [.62] * len(f), k), np.full(k, .10)]) if S.art != 'voll' else rampe(['#a8734c', hirn, '#fff0d0'], np.clip(.55 + .35 * np.cos((h := np.r_[0, np.repeat([*f, 1.0], k)]) * 21 + 1.2 * np.sin(2 * np.arctan2(q[:, 1], q[:, 0]))) - .5 * (h > .92), 0, 1)); return M(X, np.tile(nn, (len(X), 1)), uv('eiche', q[:, 0] + r, q[:, 1] + r, .37), C, np.zeros(len(X)), F).stoff('atlas')
+
+
+def _dreh_stab(p, q, r, c):
+    """Fernstufe eines Rundholzes: ein Mantel ohne Unterteilung."""
+    alt, S.spar = S.spar, True
+    try: return rohr([p, q], r, je(pcf=6, qf=5, voll=6) / max(S.q, 1e-6), 'rinde', c, zu=False)
+    finally: S.spar = alt
+
+
 def stamm_(p, q, r, c='#b89080', seed=1, n=16, hirn='#f4d0a4', rille=0.05):
     """Rundholz mit Rinde und Jahresringen an beiden Enden."""
-    p, q = np.asarray(p, float), np.asarray(q, float); g = np.random.default_rng(seed); d = norm(q - p); m = stamm([p, (p + q) / 2 + g.normal(0, r * 0.08, 3), q], [r, r * g.uniform(0.94, 1.02), r * 0.97], n, 'rinde', c, rille=rille if nah() else 0, zu=False, mat='atlas', dunkel=1.0, seed=seed, seg=je(voll=7, pc=2, q=1))
-    for e, s in ((p, -1), (q, 1)):
-        D = dreh(([(0, 0.004)] + [(r * 1.0 * x, 0.004) for x in (np.linspace(0.12, 1, je(voll=9, pc=4, q=2)) if S.art != 'qf' else [1.0])])[::-1], je(voll=n, pc=max(6, int(n * .6)), q=max(5, n // 3), pcf=4, qf=3) / max(S.q, 1e-6), 'eiche', None, hart=180, laengs=False); rr = np.linalg.norm(D.P[:, [0, 2]], axis=1); D.C = rampe(['#a8734c', hirn, '#fff0d0'], np.clip(0.55 + 0.35 * np.cos(rr / r * 21 + 1.2 * np.sin(2 * np.arctan2(D.P[:, 2], D.P[:, 0]))) - 0.5 * (rr > r * 0.93), 0, 1)); A = _dreh(d * s); m = m + D.mat(np.stack([A[:, 0], A[:, 2], -A[:, 1]], 1)).t(*e)
-    return m
+    p, q = np.asarray(p, float), np.asarray(q, float); g = np.random.default_rng(seed); d = norm(q - p); m = stamm([p, (p + q) / 2 + g.normal(0, r * 0.08, 3), q], [r, r * g.uniform(0.94, 1.02), r * 0.97], n, 'rinde', c, rille=rille if nah() else 0, zu=False, mat='atlas', dunkel=1.0, seed=seed, seg=je(voll=7, pc=2, q=1)) if nah() else _dreh_stab(p, q, r * 1.04, c).stoff('atlas')   # fern: rund genug, dass es kein Kantholz wird
+    k = int(np.flatnonzero(np.linalg.norm(m.P[1:] - m.P[0], axis=1) < 1e-6)[0]) + 1; return m + _stirn(m.P[:k], -d, r, hirn) + _stirn(m.P[-k - 1:-1], d, r, hirn)
 
 
 def eisenlampe(R=0.215, h=0.44, n=6, dach=NAVY2, c=GOLD, flammen=True):
     """Sechseckige Laterne, Aufhängung bei y = 0, hängt nach unten; warme Scheiben, Goldrippen, Ziegelhaube mit Schnee."""
-    q = lambda: n / max(S.q, 1e-6); b, o = -0.20 - h, -0.20; L = dreh(spline([(0.02, 0.0), (0.045, -0.03), (0.10, -0.075), (R * 0.86, -0.145), (R * 1.16, -0.195)], je(voll=4, pc=2, q=1)), q(), 'metall', dach, 0.35, hart=20) + dreh([(R * 1.22, -0.195), (R * 1.22, -0.235), (R * 0.7, -0.235)], q(), 'metall', c, 1.0, hart=20, laengs=False); g_ = dreh([(R * 0.78, b), (R * 0.98, o - 0.03)], q(), 'weiss', None, hart=20, streu=0); g_.C = np.tile(SCHEIBE, (len(g_.P), 1)); L = L + g_.stoff('fenster')
+    q = lambda: n / max(S.q, 1e-6); b, o = -0.20 - h, -0.20; L = dreh(spline([(0.02, 0.0), (0.045, -0.03), (0.10, -0.075), (R * 0.86, -0.145), (R * 1.16, -0.195)], je(voll=4, pc=2, q=1)), q(), 'metall', dach, 0.35, hart=20) + dreh([(R * 1.10, -0.194), (R * 1.22, -0.195), (R * 1.22, -0.235), (R * 0.7, -0.235)], q(), 'metall', c, 1.0, hart=20, laengs=False); g_ = dreh([(R * 0.78, b), (R * 0.98, o - 0.03)], q(), 'weiss', None, hart=20, streu=0); g_.C = np.tile(SCHEIBE, (len(g_.P), 1)); L = L + g_.stoff('fenster')
     L = L + dreh([(R * 0.55, b), (R * 1.06, b), (R * 1.06, b - 0.045), (R * 0.75, b - 0.055)], q(), 'metall', c, 1.0, hart=20, laengs=False) + dreh(spline([(R * 0.80, b - 0.05), (R * 0.55, b - 0.10), (R * 0.2, b - 0.135), (0.0, b - 0.14)], 2), q(), 'metall', dach, 0.35, hart=20) + dreh(spline([(0, b - 0.215), (0.022, b - 0.19), (0.036, b - 0.165), (0.018, b - 0.14), (0, b - 0.13)], 2), 10, 'metall', c, 1.0)
     for i in range(n):
         w = i * TAU / n; L = L + rohr([(np.cos(w) * R * 0.79, b - 0.01, np.sin(w) * R * 0.79), (np.cos(w) * R * 1.0, o - 0.03, np.sin(w) * R * 1.0)], 0.013 * R / 0.2, 6, 'metall', c, 1.0)
@@ -162,7 +176,7 @@ def zelt(a):
     # Schneekranz mit Steinen
     ph = np.linspace(0.36, TAU - 0.36, je(voll=60, pc=26, q=13, qf=8)); a += schneelauf(np.c_[np.sin(ph) * 2.00, 0.01 * np.sin(ph * 5) - 0.03, np.cos(ph) * 2.00], 0.215, 0.17, 7, 1, 0.22, 0.05); g = np.random.default_rng(8)
     for i in range(je(voll=13, pc=13, q=9, qf=0)): w = 0.50 + i * (TAU - 1.0) / je(voll=12, pc=12, q=8) + g.uniform(-0.05, 0.05); s = g.uniform(0.09, 0.135); a += kiesel((s * 1.15, s * 0.9, s), 900 + i, 9, FELS[0], FELS[1], winzig=S.art != 'voll', unten=0.4).r(0, g.uniform(0, 360), 0).t(np.sin(w) * 2.09, 0.055, np.cos(w) * 2.09); a += rundhaube(s * 0.95, 0.05, 40 + i, 0.01, 0.04, 14, 3).t(np.sin(w) * 2.09, 0.05 + s * 0.78, np.cos(w) * 2.09) if i % 3 == 0 and S.art != 'q' else M()
-    for wm, dw, vm, dv, sd in ((2.55, 0.62, 0.50, 0.23, 1), (-1.75, 0.42, 0.40, 0.13, 2), (0.95, 0.34, 0.50, 0.060, 3)) if nah() else ((2.55, 0.62, 0.50, 0.23, 1),): a += auflage(lambda A, B, wm=wm, dw=dw, vm=vm, dv=dv: (fl(wm + dw * A, vm + dv * B, 0.012), np.stack([np.sin(wm + dw * A) * 0.85, 0.53 + 0 * A, np.cos(wm + dw * A) * 0.85], -1)), 0.065, 30, 16, sd)
+    for wm, dw, vm, dv, sd in ((2.55, 0.62, 0.50, 0.23, 1), (-1.75, 0.42, 0.40, 0.13, 2), (0.95, 0.30, 0.50, 0.085, 3)) if nah() else ((2.55, 0.62, 0.50, 0.23, 1),): a += auflage(lambda A, B, wm=wm, dw=dw, vm=vm, dv=dv: (fl(wm + dw * A, vm + dv * B, 0.012), np.stack([np.sin(wm + dw * A) * 0.85, 0.53 + 0 * A, np.cos(wm + dw * A) * 0.85], -1)), 0.065, 30, 16, sd, 1.0 if dv > .1 else .45)
     if not fern():
         def wimpel(u, v): return np.stack([0.02 + 0 * v + (0.10 + 0.02 * np.sin(7 * v)) * 0 + 0.34 * v, 3.38 - 0.02 - (0.17 * (1 - v)) * u - 0.02 * v - 0.05 * v, -0.10 + 0.03 * np.sin(6 * v)], -1)
         w_ = flaeche(wimpel, 5, 14, 'samt', '#ffc850', minu=1, minv=4); a.tuch(w_, 0.05, 6, (0, 0, 1), oben=3.40)
@@ -190,8 +204,8 @@ def verkohlt(s, y0, y1, seed=1):
 
 @modell('Lagerfeuer', 'Lagerfeuer', 'Lager', 'RF_Lagerfeuer', stufen=2, ao=0.40, note='Flammen züngeln, Funken steigen, Glut in den Holzrissen')
 def lagerfeuer(a):
-    g = np.random.default_rng(1941); n = 11
-    for i in range(n): w = (i + g.uniform(-.15, .15)) * TAU / n; b = g.uniform(.125, .165); hh = g.uniform(.10, .14); a += kiesel((b, hh, b * .82), 1942 + i, 11, *(FELS, FELS2, FELS3)[i % 3], unten=0.5).r(0, 90 - np.degrees(w), 0).t(np.cos(w) * .755, hh * .72, np.sin(w) * .755); a += rundhaube(b * .92, .055, 60 + i, .012, .05, 18, 4, oval=.8).r(0, 90 - np.degrees(w), 0).t(np.cos(w) * .785, hh * 1.62, np.sin(w) * .785) if i % 4 != 1 and S.art != 'qf' else M()
+    g = np.random.default_rng(1941); n = je(voll=11, qf=6)
+    for i in range(n): w = (i + g.uniform(-.15, .15)) * TAU / n; b = g.uniform(.125, .165) * je(voll=1, qf=1.3); hh = g.uniform(.10, .14); a += kiesel((b, hh, b * .82), 1942 + i, 11, *(FELS, FELS2, FELS3)[i % 3], unten=0.5).r(0, 90 - np.degrees(w), 0).t(np.cos(w) * .755, hh * .72, np.sin(w) * .755); a += rundhaube(b * .92, .055, 60 + i, .012, .05, 18, 4, oval=.8).r(0, 90 - np.degrees(w), 0).t(np.cos(w) * .785, hh * 1.62, np.sin(w) * .785) if i % 4 != 1 and S.art != 'qf' else M()
     a += dreh(spline([(.70, .008), (.45, .045), (.22, .075), (0, .09)], 3), 32, 'erde', '#988c90', laengs=False); a += glutbett(.46, .085, je(voll=54, pc=20, q=7, qf=0), 1960, .04)
     for i in range(6):   # Scheite, oben zusammengelehnt
         w = i * TAU / 6 + .3; d = np.array([np.cos(w), 0, np.sin(w)]); q = np.array([d[2], 0, -d[0]]); a += verkohlt(stamm_(d * .60 + [0, .07, 0], -d * .06 + [0, .72 + .05 * (i % 3), 0] - q * .07, .062 + .008 * (i % 2), '#b88c74', 70 + i, 13), 0.05, 0.85, 80 + i)
@@ -233,8 +247,7 @@ def schlitten(a):
     a += kistchen(.54, .46, .66, 1).r(0, 2, 0).t(-.84, .484, 0); a += kistchen(.44, .39, .60, 2, HOLZ_H, '#8c2638').r(0, -3, 0).t(-.31, .484, .01)
     a += decke(.54, .64, .060, 3, .02, .035, 12, 10).t(-.84, 1.00, 0); a += rundhaube(.17, .04, 5, .01, .02, 16, 3, oval=1.25).t(-.32, .93, .03) if nah() else M()
     # Fellrolle mit roter Decke
-    t = np.linspace(0, 1, je(voll=64, pc=28, q=10)); w = t * 2.3 * TAU; r = .055 + .145 * t; ph = np.stack([np.cos(w) * r, np.sin(w) * r], 1); L = .47; Z = np.array([-.47, -.345, -.335, -.27, -.26, -.04, -.03, .03, .04, .26, .27, .335, .345, .47]); R = flaeche(lambda u, v: np.stack([np.interp(u, t, ph[:, 0]), np.interp(u, t, ph[:, 1]), np.interp(v * 13, np.arange(14), Z) * (1 - .03 * u)], -1), (len(t) - 1) / S.q, 13 / S.q, 'samt', ROT, dick=.024 if S.art == 'voll' else 0); z = np.abs(R.P[:, 2]) / .985; R.C = np.where(((z > .262) & (z < .342) | (z < .034))[:, None], lin(CR), R.C) if nah() else R.C; a += R.t(.28, .69, 0)
-    a += dreh([(.185, -.36), (.19, .36)], 18, 'samt', ROT_D, laengs=False).r(90, 0, 0).s_(.97).t(.28, .69, 0) if S.art == 'qf' else M()
+    t = np.linspace(0, 1, je(voll=64, pc=28, q=10)); w = t * 2.3 * TAU; r = .055 + .145 * t; ph = np.stack([np.cos(w) * r, np.sin(w) * r], 1); L = .47; Z = np.array([-.47, -.345, -.335, -.27, -.26, -.04, -.03, .03, .04, .26, .27, .335, .345, .47]); R = flaeche(lambda u, v: np.stack([np.interp(u, t, ph[:, 0]), np.interp(u, t, ph[:, 1]), np.interp(v * 13, np.arange(14), Z) * (1 - .03 * u)], -1), (len(t) - 1) / S.q, 13 / S.q, 'samt', ROT, dick=.024 if S.art == 'voll' else 0); z = np.abs(R.P[:, 2]) / .985; R.C = np.where(((z > .262) & (z < .342) | (z < .034))[:, None], lin(CR), R.C) if nah() else R.C; a += R.t(.28, .69, 0) if nah() else dreh([(0, -.47), (.195, -.47), (.195, .47), (0, .47)], je(voll=10, pcf=10, qf=6) / max(S.q, 1e-6), 'samt', ROT, laengs=False, hart=40).r(90, 0, 0).t(.28, .69, 0)   # fern: geschlossene Walze
     if nah():
         for s in (-1, 1): e = np.arange(je(voll=54, pc=22, q=9)); q = e * TAU / len(e); a += zotteln(np.c_[.28 + np.cos(q) * .185, .69 + np.sin(q) * .185, 0 * q + s * .445], np.c_[np.cos(q) * .5, np.sin(q) * .5, 0 * q + s], np.c_[np.cos(q), np.sin(q), 0 * q], je(voll=.075, pc=.07, q=.05), je(voll=.035, pc=.075, q=.15), FELL_H, 7 + s, .2)
         for z in (-.18, .18): a += rohr(rund_(je(voll=28, pc=14, q=8), .212).dot(np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0.0]])) + [.28, .69, z], .013, 6, 'leder', GURT, geschlossen=True); a += quader(.05, .02, .05, 'metall', .006, 0, GOLD, g=1.0).t(.28, .908, z)
@@ -254,7 +267,7 @@ def kiste(a):
     for i in range(n):
         y0, y1 = .055 + (H - .10) * i / n, .055 + (H - .10) * (i + 1) / n
         for s in (-1, 1): a += holz((-B + .02, (y0 + y1) / 2, s * (T - .03)), (B - .02, (y0 + y1) / 2, s * (T - .03)), y1 - y0 - .008, .03, C[(i + (s > 0)) % 4]) if S.art != 'qf' else M(); a += holz((s * (B - .03), (y0 + y1) / 2, -T + .02), (s * (B - .03), (y0 + y1) / 2, T - .02), y1 - y0 - .008, .03, C[(i + 2 * (s > 0) + 1) % 4], n=(s, 0, 0)) if S.art != 'qf' else M()
-    if fern(): a += quader(2 * B - .03, H - .08, 2 * T - .03, 'eiche', 0, 0, HOLZ).t(0, .44, 0)
+    if S.art == 'qf': a += quader(2 * B - .03, H - .08, 2 * T - .03, 'eiche', 0, 0, HOLZ).t(0, .44, 0)
     for s in (-1, 1):   # Rahmen und Streben
         for y in (.055, H - .045): a += holz((-B - .012, y, s * (T - .005)), (B + .012, y, s * (T - .005)), .105, .045, HOLZ_D); a += holz((s * (B - .005), y, -T + .03), (s * (B - .005), y, T - .03), .105, .045, HOLZ_D, n=(s, 0, 0)) if nah() else M()
         for x in (-1, 1): a += holz((x * (B - .045), .10, s * (T - .003)), (x * (B - .045), H - .09, s * (T - .003)), .095, .04, HOLZ_D, f=.012); a += holz((s * (B - .003), .10, x * (T - .055)), (s * (B - .003), H - .09, x * (T - .055)), .09, .04, HOLZ_D, n=(s, 0, 0), f=.012) if nah() else M()
@@ -267,7 +280,7 @@ def kiste(a):
                 a += nieten([((sx * (B - .05 + dx), y + dy, sz * (T + .024)), (0, 0, sz)) for y in (.05, H - .03) for dx, dy in ((-.025, .028), (.025, -.028))] + [((sx * (B + .024), y + dy, sz * (T - .05 + dz)), (sx, 0, 0)) for y in (.05, H - .03) for dz, dy in ((-.025, .028), (.025, -.028))], .012, GOLD)
             P = spline([(sx * (B + .012), .60, -.13), (sx * (B + .030), .52, -.10), (sx * (B + .034), .475, 0), (sx * (B + .030), .52, .10), (sx * (B + .012), .60, .13)], je(voll=6, pc=3, q=1)); regt(a, rohr(P, .016, 8, 'seil', SEIL), (sx * (B + .012), .60, 0), Motion('blaettern', osc=4.5, osc_c=3, axis=(0, 0, sx), ph=0)); a += sum((dreh([(0, .016), (.028, .012), (.034, 0)], 12, 'metall', EI2, .7).r(0, 0, -90 * sx).t(sx * (B + .010), .60, z) for z in (-.13, .13)), M())
         a += flocke(.105, .014, '#dff4ff', .4, b=.12).t(0, .43, T + .010); leuchtraute(a, (0, .43, T + .026), .022, .034)
-    a += decke(2 * B + .04, 2 * T + .05, .080, 21, .014, .055, 20, 16).t(0, H + je(voll=.055, pc=.068, q=.074), 0)
+    a += decke(2 * B + .04, 2 * T + .05, .080, 21, .014, .055, 20, 16).t(0, H + je(voll=.055, pc=.068, q=.074, pcf=.092), 0)
     if S.art in ('voll', 'pc'):
         for s in (-1, 1): a += zapfenreihe((-B, H - .0, s * (T + .028)), (B, H - .0, s * (T + .028)), 13, (.03, .16), .013, 23 + s)
         a += zapfenreihe((B + .02, H, -T), (B + .02, H, T), 8, (.03, .12), .012, 26); a += schneestreu([(-.40, 0, T + .035), (.30, 0, T + .03), (B + .02, 0, .2)], .05, 4, .7) if False else M()
@@ -279,16 +292,16 @@ def fassleib(prof, H, n, C, seed=3, luft=.010):
     for i in range(n):
         w0 = i * TAU / n; dw = TAU / n; gap = luft if S.art == 'voll' else 0; h0, h1 = g.uniform(-.004, .006, 2) if nah() else (0, 0)
         def fn(u, v): t = w0 + gap / 2 + (dw - gap) * u; y = h0 + v * (H + h1 - h0); R = prof(y) - .008 * (np.abs(2 * u - 1) ** 6 if S.art == 'voll' else 0); return np.stack([np.sin(t) * R, y, np.cos(t) * R], -1)
-        u0 = g.uniform(); q = _aussen(flaeche(fn, je(voll=6, pc=1, q=1) / S.q, je(voll=18, pc=6, q=4, qf=2) / S.q, 'eiche', C[int(g.integers(len(C)))], beid=False, minu=1, minv=2, uvfn=lambda u, v: uv('eiche', v * H, (u + i % 3) * .10, u0), streu=.03)); y = q.P[:, 1] / H; q.C = q.C * (g.uniform(.86, 1.08) * (1 - .22 * np.clip(.14 - y, 0, .14) / .14))[:, None]; m = m + q
+        u0 = g.uniform(); q = _aussen(flaeche(fn, je(voll=6, pc=1, q=1) / S.q, je(voll=18, pc=6, q=4, qf=2) / S.q, 'eiche', C[int(g.integers(len(C)))], beid=False, minu=1, minv=2, uvfn=lambda u, v: uv('eiche', v * H, (u + i % 3) * 2.0 / n, u0), streu=.03)); y = q.P[:, 1] / H; q.C = q.C * (g.uniform(.86, 1.08) * (1 - .22 * np.clip(.14 - y, 0, .14) / .14))[:, None]; m = m + q
     return m
 
 
 @modell('Fass', 'Frostfass', 'Lager', 'RF_Fass', stufen=2, ao=0.30, note='Einzelne Dauben, Eisenreifen, gefrorene Rinnsale, Schneehaube')
 def fass(a):
-    H = 1.06; prof = lambda y: .345 + .080 * np.sin(np.clip(y / H, 0, 1) * np.pi) ** .85; a += fassleib(prof, H, 20, [HOLZ, HOLZ_H, '#d8ac88', '#e4bc98'], 31); a += dreh([(prof(H) - .005, H - .002), (.315, H - .002), (.315, H - .055), (0, H - .055)][::-1], 40, 'eiche', HOLZ_D, laengs=False); a += dreh([(prof(y) - .018, y) for y in np.linspace(.02, H - .06, 9)], 28, 'eiche', '#4a3034') if S.art == 'voll' else M()
+    H = 1.06; prof = lambda y: .345 + .080 * np.sin(np.clip(y / H, 0, 1) * np.pi) ** .85; a += fassleib(prof, H, 20, [HOLZ, HOLZ_H, '#d8ac88', '#e4bc98'], 31); a += dreh([(prof(H) - .005, H - .002), (.315, H - .002), (.315, H - .055), (0, H - .055)][::-1], je(voll=40, pc=40, q=40, pcf=10, qf=6) / (max(S.q, 1e-6) if fern() else 1), 'eiche', HOLZ_D, laengs=False, hohl=True); a += dreh([(prof(y) - .018, y) for y in np.linspace(.02, H - .06, 9)], 28, 'eiche', '#4a3034') if S.art == 'voll' else M()
     if nah(): a += sum((quader(.118, .022, 2 * np.sqrt(max(.01, .305 ** 2 - x * x)), 'eiche', .005, 2, [HOLZ_H, HOLZ][i % 2]).t(x, H - .046, 0) for i, x in enumerate(np.arange(-.24, .25, .12))), M()) if S.art != 'q' else M(); a += dreh([(.0, .032), (.036, .028), (.046, 0)], 14, 'eiche', HOLZ_D).t(.10, H - .036, .08)
     for y, b in ((.075, .062), (.30, .050), (.755, .050), (.985, .062)):
-        a += dreh([(prof(y - b / 2) - .002, y - b / 2), (prof(y - b / 2) + .009, y - b / 2 + .002), (prof(y) + .013, y), (prof(y + b / 2) + .009, y + b / 2 - .002), (prof(y + b / 2) - .002, y + b / 2)] if nah() else [(prof(y) + .006, y - b / 2), (prof(y) + .006, y + b / 2)], je(voll=48, pc=24, q=12, qf=7) / max(S.q, 1e-6), 'metall', EI if .2 < y < .9 else EI2, .8, laengs=False, hart=30)
+        a += dreh([(prof(y - b / 2) - .002, y - b / 2), (prof(y - b / 2) + .009, y - b / 2 + .002), (prof(y) + .013, y), (prof(y + b / 2) + .009, y + b / 2 - .002), (prof(y + b / 2) - .002, y + b / 2)] if nah() else [(prof(y) + .014, y - b / 2), (prof(y) + .014, y + b / 2), (prof(y) - .012, y + b / 2)], je(voll=48, pc=24, q=10, pcf=10, qf=6) / max(S.q, 1e-6), 'metall', EI if .2 < y < .9 else EI2, .8, laengs=False, hart=30).r(0, 90, 0)   # Ecken der Reifen auf den Ecken der Dauben
         a += nieten([((np.sin(w) * (prof(y) + .012), y, np.cos(w) * (prof(y) + .012)), (np.sin(w), 0, np.cos(w))) for w in np.arange(10) * TAU / 10 + y], .012)
     if nah():
         a += flocke(.115, .012, GOLD, b=.12).t(0, .53, prof(.53) - .004); leuchtraute(a, (0, .53, prof(.53) + .014), .020, .030)
@@ -296,10 +309,10 @@ def fass(a):
         for y in (.955, .73):   # gefrorene Rinnsale unter den Reifen
             for i in range(nz): w = i * TAU / nz + g.uniform(-.08, .08); l = g.uniform(.05, .24) * (.45 + .75 * (np.sin(3 * w + 8 * y) > -.1)); a += zapfen(l, je(voll=.015, pc=.018, q=.026), int(g.integers(1e6)), 7, .02).t(np.sin(w) * (prof(y) + .012), y, np.cos(w) * (prof(y) + .012))
         a += rundhaube(.345, .115, 34, .035, .085, 34, 7, wild=.25).t(0, H - .005, 0)
-        w = np.linspace(0, TAU, je(voll=40, pc=18, q=9)); a += schneelauf(np.c_[np.sin(w) * .40, 0 * w - .012, np.cos(w) * .40], .055, .05, 35, 1, .35, .0)
+        w = np.linspace(np.pi, np.pi + TAU, je(voll=40, pc=18, q=11)); a += schneelauf(np.c_[np.sin(w) * .388, 0 * w - .012, np.cos(w) * .388], .072, .055, 35, 1, je(voll=.28, pc=.22, q=.10), .0)   # Naht hinten
         glitzer(a, [(-.12, 1.175, .10), (.16, 1.15, .12), (.02, 1.19, -.10), (-.22, 1.12, -.08), (.24, 1.12, -.12)][:je(voll=5, pc=4, q=3)], .020, .08, 36); riesel(a, [(.10, 1.00, .42), (-.33, 1.00, .27), (.40, 1.00, -.10)][:je(voll=3, pc=3, q=2)], .92, 37)
-        for i, w in enumerate((.35, 2.3, 4.4)[:je(voll=3, pc=2, q=1)]): p = (np.sin(w) * (prof(.60) + .035), .60, np.cos(w) * (prof(.60) + .035)); a.teil(kugel(.011, 7 / max(S.q, 1e-6), 'eis', '#e0f8ff', sy=1.5).stoff('eis').t(*p), p, Motion('tropfen', bob=.29, bob_c=4 + i, smin=.5, ph=i * .3))
-    else: a += rundhaube(.36, .115, 34, .02, .04)
+        for i, w in enumerate((.35, 2.3, 4.4)[:je(voll=3, pc=2, q=1)]): p = (np.sin(w) * (prof(.60) + .035), .60, np.cos(w) * (prof(.60) + .035)); a.teil(kugel(.011, 7 / max(S.q, 1e-6), 'eis', '#e0f8ff', sy=1.5).stoff('aqua').t(*p), p, Motion('tropfen', bob=.29, bob_c=4 + i, smin=.5, ph=i * .3))
+    else: a += rundhaube(.36, .115, 34, .02, .04).t(0, H - .02, 0)
 
 
 # ------------------------------------------------------------------ Laterne, Wegweiser, Holzstapel

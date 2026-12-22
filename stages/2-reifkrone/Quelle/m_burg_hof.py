@@ -13,21 +13,27 @@ def ringpflaster(r0, r1, y, reihen, feld, seed, farben, **k):
 def hof(a):
     v = S.art == 'voll'; sch = lambda r, y, c, n: dreh([(r, y), (0, y)], n, 'eisstein', c, hart=30, laengs=False, skal=0.06)
     if fern():
-        n = je(pcf=20, qf=14) / S.q; a += dreh([(17.0, -0.3), (17.0, 0.02), (16.3, 0.10), (16.25, 0.33), (15.6, 0.33), (15.5, 0.02), (14.0, 0.02), (0, 0.02)], n, 'eisstein', HELL_ST[1], hart=30, laengs=False, band=1) + flachring(13.7, 14.0, 0.02, 0.04, CYAN, 'metall', n * S.q, 0, 'aqua')
+        n = je(pcf=22, qf=14); fl, dk = '#cdd1d6', '#aab1bb'
+        a += felder([(17.0, -0.3, 17.0, 0.02, HELL_ST[1]), (17.0, 0.02, 16.3, 0.10, SCHNEE[2]), (16.3, 0.10, 16.25, 0.33, NAVY_ST[1]), (16.25, 0.33, 15.6, 0.33, SCHNEE[2]), (15.6, 0.33, 15.5, 0.02, NAVY_ST[1]), (15.5, 0.02, 13.7, 0.02, fl), (13.7, 0.02, 10.9, 0.02, dk), (10.9, 0.02, 5.6, 0.02, fl), (5.6, 0.02, 0, 0.02, '#8d95a2')], n, 4, 0.06) + flachring(13.7, 14.0, 0.03, 0.03, CYAN, 'metall', n / S.q, 0, 'aqua')
         a += sum((kristall(0.2, 1.3, 4, 'aqua', CYAN).t(0, 0.7, 15.1).r(0, 360 * i / je(pcf=12, qf=8), 0) for i in range(je(pcf=12, qf=8))), M()); return
-    a += sch(8.3, 0.0, NAVY_ST[1], je(voll=48, pc=24 / .62, q=16 / .3))
-    fl = ['#c2d4ee', '#aec4e6', '#d4e2f6', '#b8cbe8', '#9fb8de']; dk = ['#6f8fc8', '#7f9cd2', '#6483be', '#8aa6d8']; k = dict(vor=0.014, tiefe=0.03, zelle=0.75, rau=0.004, moertel='#33508e')
+    a += sch(15.52, 0.0, '#737c8a', je(voll=72, pc=48 / .62, q=36 / .3))   # Grund unter den Fugen
+    fl = ['#d6d9dc', '#c6cad0', '#e2e4e6', '#ced3d8', '#babfc8']; dk = ['#b2b8c2', '#a5acb7', '#bcc2cb', '#9ba3af']; k = dict(vor=0.014, tiefe=0.03, zelle=0.75, rau=0.004, moertel='#5f6877')   # grauer Eisstein wie die Mauern; der Himmel färbt liegende Flächen von selbst blau
     if S.art == 'q':   # Quest: glatte Ringe, je Platte eine Farbe
-        g = np.random.default_rng(4)
-        for r0, r1, n, F in ((5.6, 8.2, 14, fl), (8.2, 10.8, 18, dk), (10.8, 13.7, 22, fl), (14.0, 15.5, 26, fl)):
-            w = np.linspace(0, TAU, n + 1)[::-1]; 
-            for i in range(n): p = [(np.sin(w[i]) * r1, 0.022, np.cos(w[i]) * r1), (np.sin(w[i + 1]) * r1, 0.022, np.cos(w[i + 1]) * r1), (np.sin(w[i + 1]) * r0, 0.022, np.cos(w[i + 1]) * r0), (np.sin(w[i]) * r0, 0.022, np.cos(w[i]) * r0)]; u = np.array([(0, 0), (1, 0), (1, 1), (0, 1)], float); e = nach_oben(M(np.array(p), np.tile([0., 1., 0.], (4, 1)), uv('eisstein', u[:, 0] * 2 + i, u[:, 1], 0.0, 1.0, band=True), np.tile(lin(F[int(g.integers(len(F)))]) * g.uniform(0.86, 1.1), (4, 1)), None, np.array([[0, 1, 2], [0, 2, 3]]))); e.N = np.abs(e.N); a += e
+        g = np.random.default_rng(4); n = 36; w = np.linspace(0, TAU, n + 1); HV = STREIFEN['eisstein'][3]
+        for j, (r0, r1, F) in enumerate(((5.6, 6.9, fl), (6.9, 8.2, fl), (8.2, 9.5, dk), (9.5, 10.9, fl), (10.9, 12.3, dk), (12.3, 13.7, dk), (14.0, 15.5, fl))):
+            P, U, C = [], [], []; fg = 0.018
+            for i in range(n):   # je Platte eigene Farbe und Textur in Metern, Fugen zeigen den dunklen Grund
+                u, o = w[i] + fg / r1, w[i + 1] - fg / r1; h = r1 - r0 - 2 * fg; b = r1 * (o - u); d = b * (1 - r0 / r1) / 2; sk = HV / h * 0.97; u0 = g.uniform(0, 1); y = 0.022 + 0.006 * g.uniform(0, 1)
+                P += [[np.sin(t) * r, y, np.cos(t) * r] for t, r in ((u, r0 + fg), (o, r0 + fg), (o, r1 - fg), (u, r1 - fg))]; U.append(uv('eisstein', np.array([d, b - d, b, 0.0]), np.array([0.0, 0.0, h, h]) + 0.002, u0, sk)); C += [lin(F[int(g.integers(len(F)))]) * g.uniform(0.90, 1.08)] * 4
+            q = np.arange(n) * 4; a += nach_oben(M(np.array(P), np.tile([0., 1., 0.], (4 * n, 1)), np.concatenate(U), np.array(C), None, np.concatenate([np.stack([q, q + 1, q + 2], 1), np.stack([q, q + 2, q + 3], 1)])))
+        a.fest.N = np.where((np.abs(a.fest.N[:, 1:2]) > 0.99) & (a.fest.P[:, 1:2] > 0.0), [0.0, 1.0, 0.0], a.fest.N)
     else:
         f = je(voll=1, pc=2.0)
-        a += ringpflaster(5.6, 8.2, 0.012, 3, 1.05 * f, 3, fl, **k) + ringpflaster(8.2, 9.1, 0.014, 1, 1.5 * f, 5, dk, **k) + ringpflaster(9.1, 10.9, 0.012, 2, 1.25 * f, 7, fl, **k) + ringpflaster(10.9, 13.10, 0.012, 1, 2.2 * f, 9, dk, **k) + ringpflaster(13.10, 13.70, 0.016, 1, 1.0 * f, 11, fl, **k) + ringpflaster(14.0, 15.5, 0.012, 2, 1.3 * f, 13, fl, **k)
-    a += flachring(13.70, 14.0, 0.0, 0.05, GOLD, n=je(voll=144, pc=54, q=40)) + flachring(13.77, 13.93, 0.03, 0.035, CYAN, 'metall', je(voll=144, pc=54, q=40), 0, 'aqua') + (flachring(9.02, 9.12, 0.01, 0.03, GOLD, n=je(voll=120, pc=44)) + flachring(10.84, 10.94, 0.01, 0.03, GOLD, n=je(voll=120, pc=44)) if S.art != 'q' else M())
+        a += ringpflaster(5.6, 8.2, 0.012, 3, 1.05 * f, 3, fl, **k) + ringpflaster(8.2, 9.1, 0.014, 1, 1.5 * f, 5, dk, **k) + ringpflaster(9.1, 10.9, 0.012, 2, 1.25 * f, 7, fl, **k) + ringpflaster(10.9, 13.10, 0.012, 2, je(voll=1.7, pc=2.6), 9, dk, **k) + ringpflaster(13.10, 13.70, 0.016, 1, 1.0 * f, 11, fl, **k) + ringpflaster(14.0, 15.5, 0.012, 2, 1.3 * f, 13, fl, **k)
+    a += flachring(13.70, 14.0, 0.0, 0.05, GOLD, n=je(voll=144, pc=54 / .62, q=36 / .3)) + flachring(13.77, 13.93, 0.03, 0.035, CYAN, 'metall', je(voll=144, pc=54 / .62, q=36 / .3), 0, 'aqua') + (flachring(9.02, 9.12, 0.01, 0.03, GOLD, n=je(voll=120, pc=44 / .62, q=9)) + flachring(10.84, 10.94, 0.01, 0.03, GOLD, n=je(voll=120, pc=44 / .62, q=9)) if S.art != 'q' else M())
     for i in range(12):
-        q = flocke(0.92, 0.035, '#f2fbff', 0.0, 'eisstein', b=0.085, aeste=2 if S.art != 'q' else 1).r(-90, 0, 0).t(0, 0.034, 0)
+        q = flocke(0.92, 0.035, '#7fb4ea', 0.0, 'eisstein', b=0.085, aeste=2 if S.art != 'q' else 1).r(-90, 0, 0).t(0, 0.034, 0)
+        if not v: o = q.N[q.F].mean(1)[:, 1] > 0.5; q.F, q.K = q.F[o], q.K[o]   # eingelegt: nur die Oberseite
         if v: q = q + flachring(0.98, 1.03, 0.02, 0.025, GOLD, n=40) + kristall(0.07, 0.05, 6, 'aqua', CYAN).t(0, 0.075, 0)
         a += q.t(0, 0, 12.0).r(0, 30 * i + 15, 0)
     # Kranz: blauer Steinring mit Kristallzinnen
@@ -37,7 +43,7 @@ def hof(a):
     n = je(voll=36, pc=36, q=18)
     for i in range(n):
         w = 360 * i / n + 5
-        if i % 2 or S.art == 'q': q = eiskristall(0.15, 1.28, i % 7, je(voll=6, pc=5, q=4), farbe=EISF, neig=0.0) if False else eiskristall(0.15, 1.26, i % 7, je(voll=6, pc=5, q=4), farbe=EISF)
+        if i % 2 or S.art == 'q': q = eiskristall(0.15, 1.26, i % 7, je(voll=6, pc=5, q=4), farbe=EISF)
         else: q = kristall(0.13, 0.86, je(voll=6, pc=4), 'aqua', CYAN).t(0, 0.52, 0) + dreh([(0.24, 0), (0.24, 0.10), (0.15, 0.22), (0, 0.22)] if v else [(0.22, 0), (0.12, 0.22)], je(voll=8, pc=5 / .62), 'eisstein', HELL_ST[1], hart=30, laengs=False, band=1)
         if v and i % 2: q = q + eiskristall(0.07, 0.6, i % 5 + 3, 5, farbe=EISF).r(12, 0, 14).t(0.13, 0, 0.05) + eiskristall(0.06, 0.45, i % 5 + 9, 5, farbe=EISF).r(-8, 0, -18).t(-0.13, 0, 0.04)
         a += q.t(0, 0.0, 15.10).r(0, w, 0)

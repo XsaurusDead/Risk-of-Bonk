@@ -18,6 +18,9 @@ def tunnel(a):
     # geschlossene Innenhaut hinter den Blöcken: keine Durchblicke nach draußen
     nz, nt = je(voll=30, pc=11, q=6, pcf=2, qf=2), je(voll=34, pc=18, q=11, pcf=8, qf=7); L = HB(4.42, 4.30, -0.9); Z, T = np.meshgrid(np.linspace(-8.3, 8.0, nz + 1), np.linspace(0, 1, nt + 1), indexing='ij'); X = np.vectorize(lambda t: L(t)[0])(T); Y = np.vectorize(lambda t: L(t)[1])(T); P = np.stack([X, Y, Z], -1); Q = P.reshape(-1, 3); P = P + (0.12 * rauschen(Q, 1.2, 1790, 2).reshape(Z.shape))[..., None] * norm(np.stack([X, Y + 0.01, 0 * Z], -1)); Q = P.reshape(-1, 3)
     a += haut(P, nz + 1, nt + 1, uv('eis', Q[:, 2], T.ravel() * 13.0, 0, 0.15 / max(0.45, 13.0 / nt)), rampe(['#1c4a7c', '#3476b0', '#6cb0dc', '#a8dcf4'], np.clip(0.30 + 0.12 * Q[:, 1] / 4 + 0.22 * rauschen(Q, 0.9, 1791, 2), 0, 1)), 'eis', (0, 1.5, 0))
+    # Außenhaut: verwehter Firn zwischen den Blöcken, damit man auch von draußen nicht durch die Fugen sieht
+    mz, mt = je(voll=16, pc=5, q=3, pcf=1, qf=1), je(voll=24, pc=12, q=8, pcf=6, qf=6); L = HB(4.60, 4.50, -0.9); Z, T = np.meshgrid(np.linspace(-8.2, 7.9, mz + 1), np.linspace(0, 1, mt + 1), indexing='ij'); X = np.vectorize(lambda t: L(t)[0])(T); Y = np.vectorize(lambda t: L(t)[1])(T); P = np.stack([X, Y, Z], -1); Q = P.reshape(-1, 3)
+    m = haut(P, mz + 1, mt + 1, uv('schnee', Q[:, 2], T.ravel() * 13.0, 0, 0.15 / max(0.45, 13.0 / mt)), rampe(['#2a6cb4', '#6cb0ec', '#b4dcff', '#e4f4ff'], np.clip(Q[:, 1] / 4.2, 0, 1)), 'atlas', (0, 1.5, 0)); m.F = m.F[:, ::-1]; m.N = -m.N; a += m
     if fern(): return
     g = np.random.default_rng(1792); D = HB(4.05, 3.62, -0.3)
     for z in np.linspace(-7.6, 7.6, je(voll=13, pc=10, q=6)):
