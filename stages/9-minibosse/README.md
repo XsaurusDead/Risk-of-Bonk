@@ -57,7 +57,9 @@ Der Patch setzt auf dem Paket Bosskampf auf (`main` bei `ed9d80c`, dann Stage 5,
 - Lagerplätze über viele Zufallskarten: Suhle in 40 von 40, Kristallnest in 59 von 60. Findet das Nest keinen Platz, entfällt der Miniboss in dieser Karte.
 - Ebene 1, 2, 3, 4, 5 und wieder 1 mit Rückkehr ins Schloss: keine Fehler, der Speicher pendelt sich ein.
 - Ohne die neuen Dateien gestartet: Ersatzgestalt erscheint, Kampf und Beute laufen.
-- Quest-Fassung im Kampf: 125.000 bis 210.000 Dreiecke in den Ebenen 1, 3 und 4. In der großen Halle der Ebene 5 sind es bis zu 460.000, davon rund 430.000 schon vorher.
+- Quest-Fassung im Kampf: 107.000 bis 210.000 Dreiecke in den Ebenen 1 bis 4, bis 103 Aufrufe. In der großen Halle der Ebene 5 sind es 417.000 bis 445.000, über alle acht Angriffe gemessen, bis 96 Aufrufe. Die Halle allein liegt schon bei rund 428.000.
+- Benommenheit des Keilers: in sechs von sechs Läufen gegen einen Baum oder Fels ausgelöst, gut zwei Sekunden lang.
+- Beute mit freigeschalteten Zaubern: Zauberrolle, dreimal Münzen, Heiltrank und Mana. Ohne freigeschaltete Zauber gibt es statt der Rolle Münzen.
 - Alle Dateien sind im glTF-Prüfer von Khronos fehlerfrei.
 - **Nicht geprüft:** echte Brille und Mehrspieler mit zwei Geräten.
 
