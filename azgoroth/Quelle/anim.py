@@ -520,7 +520,7 @@ def wingstorm(t):   # 9 Schwingensturm: Schläge nach vorn bei 0,84 s, 1,50 s, 2
     return folge(t, *kf, (3.5, stand()))
 
 
-@clip('Stagger', 4.0, form='P')
+@clip('Stagger', 4.0)
 def stagger(t):   # 15 benommen: prallt zurück, taumelt mit hängendem Kopf und schleifenden Flügeln (3,3 s), schüttelt sich
     r = key(t, (0, 0), (0.1, 1), (0.45, 0)); k = key(t, (0.15, 0), (0.6, 1), (3.0, 1), (3.5, 0)); sch = key(t, (3.0, 0), (3.2, 1), (3.6, 0)); a, b = np.sin(t * 2.6), np.sin(t * 4.1 + 1)
     p = stand(); p.t['Hips'] = np.array([0.16 * a * k, -0.38 * k - 0.1 * r, -0.5 * r - 0.1 * k]); p.rot('Hips', -8 * r + 2 * k, 3 * a * k, 5 * a * k); p.rot('Spine', 0, 0, 3 * b * k); p.rot('Chest', 6 * k - 10 * r, 5 * a * k, -6 * a * k)
@@ -576,6 +576,95 @@ def flyhit(t):
 def deathfinal(t):   # endgültiger Tod: Schrei, Flügel versagen, stürzt (Aufschlag 1,7 s, Höhe bis dahin auf 0), letztes Aufflackern, erlischt
     a = luft(t, 0.8, 0.9, -30.0); a.neck([-14, -14, -10, -6]); a.aim = (-50, 16 * np.sin(t * 5), 0, 1); a.rot('Jaw', 40); f = luft(0, 1.25, 0.0, -20.0); f.rot('Hips', 0, 24, 34); f.wings(62, 0.18, 10); f.neck([-6, 6, 10, 8], [8] * 4); f.aim = (20, 40, 30, 1); f.rot('Jaw', 24); d = death(1.9); e = death(2.75); hb = death(2.4); hb.neck([-14, -12, -8, -4]); hb.aim = (-14, 22, 6, 1); hb.rot('Jaw', 24); d.wings(20, 0.1, 6)
     p = folge(t, (0, luft(t)), (0.4, a), (0.85, a), (1.25, f), (1.62, f), (1.74, d), (2.2, e), (2.6, e), (3.1, hb), (3.4, hb), (4.0, e), (5.0, e)); p.plumes(t, 3, 7 * (1 - smooth((t - 2) / 2))); return p
+
+# ================================================================ Nachtrag Endboss: drei weitere Angriffe je Form (Paket 10-endboss)
+def seitenhoch(sg):   # aufgebäumt, die Pranke auf der Seite sg weit oben, Schwingen als Segel
+    p = aufbaeumen(1.0); p.rot('Hips', 0, 0, -5 * sg); p.rot('Chest', 0, 8 * sg, -8 * sg); p.foot('FL' if sg > 0 else 'FR', (sg * 0.55, 3.0, 0.25), 55, 20); p.foot('FR' if sg > 0 else 'FL', (-sg * 0.35, 1.55, 0.6), 25, 10)
+    p.neck([-6, -6, -4, 0], [-3 * sg] * 4); p.aim = (14, -10 * sg, 6 * sg, 1); p.rot('Jaw', 12); p.wings(44, 0.02, -14, -6); p.rot('Tail3', 0, -9 * sg); p.rot('Tail5', 0, -9 * sg); return p
+
+
+def seitentief(sg, k=1.0):   # rammt diese Pranke in den Boden, das ganze Gewicht darauf
+    p = niederschlag(0.9 * k); p.rot('Hips', 0, 5 * sg * k, 7 * sg * k); p.rot('Chest', 3 * k, -8 * sg * k, 9 * sg * k); p.foot('FL' if sg > 0 else 'FR', (sg * 0.15, 0, 1.05 * k), 0); p.foot('FR' if sg > 0 else 'FL', (-sg * 0.35, 0, 0.35 * k), 0)
+    p.neck(0, [4 * sg] * 4); p.aim = (12, 8 * sg, -7 * sg, 1); p.rot('Jaw', 8); p.wings(-26 * k, 0.06, 20); p.rot('Tail2', 0, 10 * sg * k); p.rot('Tail4', 0, 12 * sg * k); return p
+
+
+@clip('Cleave', 4.9, form='L')
+def cleave(t):   # 12 Erdspalter: rechte Pranke bei 1,38 s, linke bei 2,58 s, beide bei 3,78 s; danach bebt der Körper nach
+    b = aufbaeumen(1.12); b.wings(50, 0.0, -16, -8); b.aim = (-6, 0, 0, 1); b.rot('Jaw', 14); n = niederschlag(1.1)
+    p = folge(t, (0, stand()), (0.4, niederschlag(0.35)), (0.95, seitenhoch(-1), 0.8), (1.14, seitenhoch(-1)), (1.38, seitentief(-1), 2.0), (1.62, seitentief(-1, 0.94)), (2.12, seitenhoch(1), 0.85), (2.34, seitenhoch(1)), (2.58, seitentief(1), 2.0), (2.82, seitentief(1, 0.94)), (3.32, b, 0.85), (3.54, b), (3.78, n, 2.0), (4.12, niederschlag(1.0)), (4.9, stand()))
+    s = sum(np.exp(-(t - z) * 9) * np.sin((t - z) * 60) for z in (1.38, 2.58, 3.78) if t >= z); p.t['Hips'] = p.t['Hips'] + np.array([0, 0.045 * s, 0]); p.rot('Head', 2.2 * s, 0, 1.5 * s); return p
+
+
+def skorpion(vor):
+    """Schwanz wie ein Stachel über den Rücken gebogen; vor = 0 gespannt, 1 nach vorn geschnellt."""
+    p = stand(); p.t['Hips'] = np.array([0, 0.02 - 0.1 * vor, -0.35 + 0.5 * vor]); p.rot('Hips', 9 + 5 * vor); p.rot('Spine', 3); p.rot('Chest', 7 + 4 * vor); p.neck([24, 14, 2, -6]); p.aim = (6 + 4 * vor, 0, 0, 1); p.rot('Jaw', 12 + 24 * vor); p.wings(4 - 10 * vor, 0.34, 46)
+    g = np.array([38, 24, 16, 13, 12, 12, 12, 10]) * (1 - vor) + np.array([52, 38, 26, 20, 17, 14, 12, 8]) * vor
+    for i in range(8): p.rot(f'Tail{i + 1}', float(g[i]))
+    for f, sg in (('FL', 1), ('FR', -1)): p.foot(f, (sg * 0.28, 0, 0.3 + 0.15 * vor))
+    return p
+
+
+@clip('SpearCast', 2.7, form='L')
+def spearcast(t):   # 13 Speerbann: der Schwanz biegt sich über den Rücken und schleudert die Speere bei 0,96 s nach vorn
+    tief = stand(); tief.t['Hips'] = np.array([0, -0.22, 0.05]); tief.rot('Hips', -4); tief.neck([10, 6, 0, 0]); tief.aim = (6, 0, 0, 1); tief.wings(8, 0.42, 34)
+    for i in range(8): tief.rot(f'Tail{i + 1}', 2, 9 * np.sin(i * 0.9))
+    z = skorpion(0.0); q = np.sin(t * 40) * (0.55 < t < 0.8)
+    for i in range(4, 9): z.rot(f'Tail{i}', 1.3 * q)
+    return folge(t, (0, stand()), (0.26, tief), (0.62, z, 0.85), (0.80, z), (0.96, skorpion(1.0), 1.7), (1.16, skorpion(0.92)), (1.6, skorpion(0.35)), (2.7, stand()))
+
+
+def huelle(z=0.0, k=1.0):   # in die Schwingen gehüllt, Kopf an der Brust
+    p = stand(); p.t['Hips'] = np.array([0.012 * z, -0.72 * k + 0.012 * z, -0.1 * k]); p.rot('Hips', -4 * k); p.rot('Spine', 6 * k); p.rot('Chest', 9 * k + 0.4 * z); p.neck([34 * k, 32 * k, 22 * k, 10 * k + 0.6 * z], [2, 3, 3, 2]); p.aim = (64, 14, 0.8 * z, k); p.rot('Jaw', 2)
+    p.wings(-16 + 0.8 * z, 0.52, -66, 22); s = 1.15 + 0.12 * abs(z); p.s['Throat'] = (s, s, s)
+    for i in range(1, 9): p.rot(f'Tail{i}', 0, -20 if i > 1 else -10)
+    for f, sg in (('FL', 1), ('FR', -1)): p.foot(f, (-sg * 0.08, 0, 0.25))
+    return p
+
+
+@clip('Shell', 5.4, form='L')
+def shell(t):   # 14 Obsidianpanzer: hüllt sich bis 1,08 s ein, das Zittern wächst bis 4,9 s
+    a = stand(); a.t['Hips'] = np.array([0, 0.02, -0.25]); a.rot('Hips', -14); a.rot('Chest', -10); a.neck([-10, -10, -8, -4]); a.aim = (-30, 0, 0, 1); a.rot('Jaw', 36); a.wings(48, 0.0, 4)
+    for f, sg in (('FL', 1), ('FR', -1)): a.foot(f, (sg * 0.25, 0.5, 0.2), 40, 30)
+    z = np.sin(t * 37) * key(t, (1.0, 0), (1.6, 0.35), (3.6, 0.9), (4.9, 2.2), (5.4, 2.4)); b = np.sin(t * 2.4) * 0.03; h = huelle(z); h.t['Hips'] = h.t['Hips'] + np.array([0, b, 0]); return folge(t, (0, stand()), (0.42, a), (0.6, a), (1.08, h, 1.2), (5.4, h))
+
+
+@clip('ShellBurst', 2.2, form='L')
+def shellburst(t):   # 16 Panzer platzt: Schwingen sprengen auf, Schrei
+    s = aufbaeumen(1.0); q = np.sin(t * 42) * (0.2 < t < 1.2); s.aim = (-34 + 0.8 * q, 8 * np.sin(t * 4), 0, 1); s.rot('Jaw', 22 + 1.6 * q); s.wings(46 + 4 * np.sin(t * 9), 0.0, -14); w = 1.35; s.s['Throat'] = (w, w, w)
+    return folge(t, (0, huelle(1.0)), (0.16, s, 0.6), (1.15, s), (1.5, niederschlag(0.8), 1.4), (1.7, niederschlag(0.7)), (2.2, stand()))
+
+
+@clip('SpiritCall', 4.6, form='P')
+def spiritcall(t):   # 18 Geisterschwarm: sammelt Glut unter den Schwingen, wirft sie bei 1,08 s auf, die Geister lösen sich bis 3,4 s
+    a = luft(0, 1.25, 0.0, -10.0); a.wings(-30, 0.16, -40, 16); a.neck([26, 24, 16, 8]); a.aim = (52, 0, 0, 1); a.rot('Jaw', 0); a.t['Hips'] = np.array([0, -0.3, 0.1])
+    o = luft(0, 1.25, 0.0, -36.0); w = np.sin(W2 * (t - 1.08) / 0.78); o.wings(40 + 9 * w, 0.0, -4, -6 + 5 * w); o.neck([-12, -12, -10, -5], [3 * np.sin(t * 2.7)] * 4); o.aim = (-36 + 4 * w, 14 * np.sin(t * 2.7), 0, 1); o.rot('Jaw', 40 + 1.5 * np.sin(t * 44)); o.t['Hips'] = np.array([0, 0.42 + 0.14 * w, -0.1]); s = 1.35; o.s['Throat'] = (s, s, s)
+    for k, sg in (('FL', 1), ('FR', -1)): o.foot(k, (sg * 0.5, 0.9, 0.55), 20, 0)
+    for i in range(1, 9): o.rot(f'Tail{i}', 0, 5 * np.sin(t * 4 - 0.7 * i))
+    p = folge(t, (0, luft(t)), (0.6, a), (0.84, a), (1.08, o, 1.5), (3.4, o), (4.1, luft(t)), (4.6, luft(t))); p.plumes(t, 6, 9, 3); return p
+
+
+@clip('Eclipse', 5.8, form='P')
+def eclipse(t):   # 19 Sonnenfinsternis: stemmt die Sonne über sich und reißt sie bei 4,14 s mit den Schwingen herab
+    z = np.sin(t * 36) * key(t, (0.6, 0), (2.0, 0.4), (3.98, 1.6), (4.1, 0)); w = np.sin(W2 * t / 1.7); h = luft(0, 1.25, 0.0, -40.0); h.t['Hips'] = np.array([0.012 * z, 0.35 + 0.08 * w, -0.2]); h.wings(58 + 4 * w + 0.6 * z, 0.06, -10 + 3 * w, -8); h.neck([-14, -16, -14, -8]); h.aim = (-66 + 0.8 * z, 0, 0, 1); h.rot('Jaw', 18 + 6 * w); s = 1.25 + 0.05 * w; h.s['Throat'] = (s, s, s)
+    for k, sg in (('FL', 1), ('FR', -1)): h.foot(k, (sg * 0.35, 1.9, 0.3), 10, -10)
+    for i in range(1, 9): h.rot(f'Tail{i}', 6 if i < 4 else 2, 4 * np.sin(t * 2.2 - 0.6 * i))
+    r = luft(0, 1.25, 0.0, -8.0); r.wings(-46, 0.0, -16, 18); r.neck([14, 14, 10, 4]); r.aim = (34, 0, 0, 1); r.rot('Jaw', 44); r.t['Hips'] = np.array([0, -0.35, 0.3]); r.s['Throat'] = (1.35, 1.35, 1.35)
+    p = folge(t, (0, luft(t)), (0.75, h), (3.94, h), (4.14, r, 1.6), (4.5, r), (5.2, luft(t)), (5.8, luft(t))); p.plumes(t, 4, 7, 2); return p
+
+
+def schwinge(sg, vor):   # eine Schwinge als Klinge: vor = 0 weit ausgeholt, 1 quer nach vorn durchgezogen
+    p = stand(); s = 'L' if sg > 0 else 'R'; o = 'R' if sg > 0 else 'L'; p.t['Hips'] = np.array([0.12 * sg * vor, -0.12 - 0.12 * vor, -0.3 + 0.65 * vor]); p.rot('Hips', -8 + 10 * vor, (18 - 36 * vor) * sg); p.rot('Spine', 0, (8 - 18 * vor) * sg); p.rot('Chest', -4 + 8 * vor, (12 - 30 * vor) * sg, (-10 + 22 * vor) * sg)
+    p.neck([4 + 6 * vor, 4 + 4 * vor, 0, 0], [(-6 + 9 * vor) * sg] * 4); p.aim = (8, 0, 6 * sg * (1 - 2 * vor), 1); p.rot('Jaw', 14 + 22 * vor)
+    p.flap[s], p.fold[s], p.sweep[s], p.twist[s] = (52, 0.02, 34, -14) if vor < 0.5 else (4, 0.0, -66, 24); p.flap[o], p.fold[o], p.sweep[o], p.twist[o] = (10, 0.45, 24, 0) if vor < 0.5 else (26, 0.3, 40, 0)
+    p.foot('FL' if sg > 0 else 'FR', (sg * 0.2, 0, 0.75 * vor), 0); p.rot('Tail2', 0, (14 - 26 * vor) * sg); p.rot('Tail4', 0, (12 - 22 * vor) * sg); return p
+
+
+@clip('WingBlades', 3.6, form='P')
+def wingblades(t):   # 20 Flammensicheln: rechte Schwinge 0,78 s, linke 1,50 s, beide über Kreuz 2,34 s
+    a = stand(); a.t['Hips'] = np.array([0, -0.05, -0.4]); a.rot('Hips', -26); a.rot('Chest', -14); a.neck([2, 0, -4, 2]); a.aim = (6, 0, 0, 1); a.rot('Jaw', 16); a.wings(54, 0.02, 30, -14); a.rot('Tail1', 12); a.rot('Tail2', 8)
+    b = stand(); b.t['Hips'] = np.array([0, -0.32, 0.5]); b.rot('Hips', 4); b.rot('Chest', 6); b.neck([18, 13, 5, 0]); b.aim = (4, 0, 0, 1); b.rot('Jaw', 42); b.wings(-4, 0.0, -72, 26); b.rot('Tail1', 6)
+    for f, sg in (('FL', 1), ('FR', -1)): a.foot(f, (sg * 0.35, 1.6, 0.25), 45, 40); b.foot(f, (sg * 0.3, 0, 0.7))
+    return folge(t, (0, stand()), (0.52, schwinge(-1, 0)), (0.62, schwinge(-1, 0)), (0.78, schwinge(-1, 1), 1.6), (0.94, schwinge(-1, 1)), (1.26, schwinge(1, 0)), (1.34, schwinge(1, 0)), (1.50, schwinge(1, 1), 1.6), (1.66, schwinge(1, 1)), (2.06, a), (2.16, a), (2.34, b, 1.6), (2.62, b), (3.6, stand()))
 
 
 def sample(fps=FPS, form='L'):

@@ -1,0 +1,386 @@
+{
+ "paket": "Endboss Azgoroth",
+ "fuer": "Runenwächter 2, Endboss der Ebene 5",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "Azgoroth",
+   "titel": "Azgoroth, der Lavadrache",
+   "gruppe": "Endboss",
+   "beschreibung": "Der Lavadrache, erste Form: 17 Angriffe in drei Stufen, neu sind Erdspalter, Speerbann und Obsidianpanzer",
+   "bewegung": "24 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Move",
+    "Attack",
+    "Leap",
+    "Volley",
+    "Roar",
+    "Breath",
+    "Hit",
+    "Death",
+    "Bite",
+    "Combo",
+    "TailSwipe",
+    "WingGust",
+    "Stomp",
+    "ChargeWind",
+    "Charge",
+    "BreathSweep",
+    "Rebirth",
+    "Stagger",
+    "Cleave",
+    "SpearCast",
+    "Shell",
+    "ShellBurst"
+   ],
+   "dauer": {
+    "Idle": 6.0,
+    "Walk": 1.15,
+    "Move": 0.9,
+    "Attack": 1.7,
+    "Leap": 2.7,
+    "Volley": 2.4,
+    "Roar": 2.2,
+    "Breath": 4.3,
+    "Hit": 0.6,
+    "Death": 2.8,
+    "Bite": 1.35,
+    "Combo": 3.3,
+    "TailSwipe": 2.1,
+    "WingGust": 2.6,
+    "Stomp": 1.9,
+    "ChargeWind": 1.2,
+    "Charge": 0.64,
+    "BreathSweep": 3.6,
+    "Rebirth": 4.2,
+    "Stagger": 4.0,
+    "Cleave": 4.9,
+    "SpearCast": 2.7,
+    "Shell": 5.4,
+    "ShellBurst": 2.2
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 144430,
+    "pc": 144430,
+    "quest": 56773
+   },
+   "datei": "Modelle/Kreaturen/Azgoroth.glb",
+   "kb": 4959,
+   "min": [
+    -6.048,
+    -0.031,
+    -7.543
+   ],
+   "max": [
+    6.048,
+    5.244,
+    3.642
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "AzgorothPhoenix",
+   "titel": "Azgoroth, der Phönix",
+   "gruppe": "Endboss",
+   "beschreibung": "Wiedergeboren aus der Asche: 21 Angriffe in der Luft und am Boden, neu sind Feuergeister, Sonnenfinsternis und Flammensicheln",
+   "bewegung": "33 Bewegungen",
+   "clips": [
+    "Idle",
+    "Walk",
+    "Move",
+    "Breath",
+    "Hit",
+    "Combo",
+    "TailSwipe",
+    "ChargeWind",
+    "Charge",
+    "Fly",
+    "Glide",
+    "Rise",
+    "TakeOff",
+    "Land",
+    "FlyVolley",
+    "FlyBreath",
+    "FeatherStorm",
+    "Dive",
+    "SkyFall",
+    "Salvo",
+    "Quake",
+    "WingStorm",
+    "Sow",
+    "FireRing",
+    "Spin",
+    "Nova",
+    "FlyRoar",
+    "FlyHit",
+    "DeathFinal",
+    "Stagger",
+    "SpiritCall",
+    "WingBlades",
+    "Eclipse"
+   ],
+   "dauer": {
+    "Idle": 6.0,
+    "Walk": 1.15,
+    "Move": 0.9,
+    "Breath": 4.3,
+    "Hit": 0.6,
+    "Combo": 3.3,
+    "TailSwipe": 2.1,
+    "ChargeWind": 1.2,
+    "Charge": 0.64,
+    "Fly": 2.5,
+    "Glide": 1.5,
+    "Rise": 3.4,
+    "TakeOff": 2.6,
+    "Land": 1.7,
+    "FlyVolley": 3.0,
+    "FlyBreath": 5.6,
+    "FeatherStorm": 2.7,
+    "Dive": 3.6,
+    "SkyFall": 3.6,
+    "Salvo": 4.8,
+    "Quake": 4.1,
+    "WingStorm": 3.5,
+    "Sow": 5.6,
+    "FireRing": 5.4,
+    "Spin": 2.3,
+    "Nova": 6.0,
+    "FlyRoar": 2.6,
+    "FlyHit": 0.6,
+    "DeathFinal": 5.0,
+    "Stagger": 4.0,
+    "SpiritCall": 4.6,
+    "WingBlades": 3.6,
+    "Eclipse": 5.8
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 226784,
+    "pc": 226784,
+    "quest": 65116
+   },
+   "datei": "Modelle/Kreaturen/AzgorothPhoenix.glb",
+   "kb": 9046,
+   "min": [
+    -6.833,
+    -0.031,
+    -11.599
+   ],
+   "max": [
+    6.833,
+    5.748,
+    3.642
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Speer",
+   "titel": "Obsidianspeer",
+   "gruppe": "Endboss",
+   "ersetzt": "G_Speer",
+   "beschreibung": "Fünf davon stecken im Ring, zwischen ihnen spannen sich Glutseile zum Stern",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 8373,
+    "pc": 1981,
+    "quest": 711
+   },
+   "datei": "Modelle/BW_G_Speer.glb",
+   "kb": 213,
+   "min": [
+    -0.331,
+    -0.02,
+    -0.355
+   ],
+   "max": [
+    0.363,
+    3.079,
+    0.353
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Platte1",
+   "titel": "Panzerschuppe",
+   "gruppe": "Endboss",
+   "ersetzt": "G_Platte1",
+   "beschreibung": "Schuppe aus Vulkanglas mit Glutadern, daraus baut sich die Kuppel auf",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13484,
+    "pc": 1691,
+    "quest": 799
+   },
+   "datei": "Modelle/BW_G_Platte1.glb",
+   "kb": 324,
+   "min": [
+    -0.414,
+    -0.113,
+    -0.657
+   ],
+   "max": [
+    0.503,
+    0.282,
+    0.587
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Platte2",
+   "titel": "Panzerschuppe mit Dornen",
+   "gruppe": "Endboss",
+   "ersetzt": "G_Platte2",
+   "beschreibung": "Schuppe mit Dornen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13217,
+    "pc": 1789,
+    "quest": 716
+   },
+   "datei": "Modelle/BW_G_Platte2.glb",
+   "kb": 328,
+   "min": [
+    -0.532,
+    -0.106,
+    -0.594
+   ],
+   "max": [
+    0.499,
+    0.691,
+    0.574
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Geist",
+   "titel": "Feuergeist",
+   "gruppe": "Endboss",
+   "ersetzt": "G_Geist",
+   "beschreibung": "Rumpf und Schweif eines Feuervogels, rast durch die Arena",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6388,
+    "pc": 1388,
+    "quest": 389
+   },
+   "datei": "Modelle/BW_G_Geist.glb",
+   "kb": 183,
+   "min": [
+    -0.597,
+    -0.303,
+    -2.739
+   ],
+   "max": [
+    0.608,
+    0.873,
+    1.45
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_GeistL",
+   "titel": "Feuergeist, linke Schwinge",
+   "gruppe": "Endboss",
+   "ersetzt": "G_GeistL",
+   "beschreibung": "Linke Schwinge, schlägt im Flug",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1824,
+    "pc": 442,
+    "quest": 86
+   },
+   "datei": "Modelle/BW_G_GeistL.glb",
+   "kb": 54,
+   "min": [
+    -0.059,
+    -0.27,
+    -0.751
+   ],
+   "max": [
+    2.345,
+    0.329,
+    0.322
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_GeistR",
+   "titel": "Feuergeist, rechte Schwinge",
+   "gruppe": "Endboss",
+   "ersetzt": "G_GeistR",
+   "beschreibung": "Rechte Schwinge, schlägt im Flug",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1824,
+    "pc": 443,
+    "quest": 88
+   },
+   "datei": "Modelle/BW_G_GeistR.glb",
+   "kb": 54,
+   "min": [
+    -2.345,
+    -0.27,
+    -0.751
+   ],
+   "max": [
+    0.062,
+    0.327,
+    0.322
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Sonne",
+   "titel": "Finstersonne",
+   "gruppe": "Endboss",
+   "ersetzt": "G_Sonne",
+   "beschreibung": "Schwarze Sonne mit Flammenkranz, wächst über dem Phönix",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 55408,
+    "pc": 9146,
+    "quest": 3427
+   },
+   "datei": "Modelle/BW_G_Sonne.glb",
+   "kb": 1405,
+   "min": [
+    -1.65,
+    -1.669,
+    -1.564
+   ],
+   "max": [
+    1.525,
+    1.613,
+    1.64
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}
