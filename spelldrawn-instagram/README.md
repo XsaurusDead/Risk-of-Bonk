@@ -8,7 +8,7 @@ Alles für den Start des Profils. `posts.json` enthält dieselben Texte maschine
 - **Name:** Spelldrawn | VR Magic Game
 - **Kategorie:** Videospiel (Video Game)
 - **Profilbild:** `profil/profilbild.jpg`
-- **Highlight-Cover:** `highlights/`, Story: `story/`
+- **Highlight-Cover:** `highlights/`, Storys für die Highlights: `story/`
 
 **Bio (Englisch)**
 
@@ -30,22 +30,22 @@ Bald verfügbar
 
 ## Posts
 
-Tag 1 ist der Starttag, jeweils gegen 18:30 Uhr deutscher Zeit.
+Start am 25.12.2026: Post 1 um 10:00, Post 3 um 12:00, das Reel um 18:00 Uhr (deutsche Zeit). Danach etwa jeden zweiten Tag ein Post.
 
 ### 1. Key Art (Tag 1, Bild)
 
 Dateien: `posts/01_coming-soon.jpg`
 
 ```
-Spelldrawn is coming.
+Spelldrawn is coming. 🐉
 
-A VR adventure where you draw your own spells. Trace a rune in the air, aim, let go. Play solo or bring up to three friends. You'll want them for the big one in the back.
+A co-op VR magic game for Meta Quest where you draw your own spells. Trace a rune in the air, aim, let go. Play solo or bring up to three friends. You'll want them for the big one in the back.
 
-Follow along to launch.
+Follow @spelldrawn so you don't miss the release.
 
-🇩🇪 Spelldrawn kommt: ein VR-Abenteuer, in dem du deine Zauber selbst zeichnest. Allein oder mit bis zu drei Freunden.
+🇩🇪 Spelldrawn kommt: ein VR-Zauberspiel, in dem du deine Zauber selbst zeichnest. Allein oder mit bis zu drei Freunden.
 
-#vrgame #metaquest #indiegame #comingsoon #coopgames
+#gaming #videogames #virtualreality #metaquest #dragon
 ```
 
 Alternativtext: Four mages seen from behind face a huge red dragon with spread wings between two lava falls. Text: Spelldrawn, coming soon.
@@ -55,15 +55,17 @@ Alternativtext: Four mages seen from behind face a huge red dragon with spread w
 Dateien: `posts/02_reel.mp4`, `posts/02_reel-cover.jpg`
 
 ```
-Press X to cast? No. Draw it.
+Press X to cast? No. Draw it. ✨
 
-Circle: fireball. Square: meteor. Zigzag: lightning. Triangle: a spear of ice, straight at a dragon.
+Spelldrawn is a VR magic game for Meta Quest. Draw a circle for a fireball, a square for a meteor, a zigzag for lightning and a triangle for a spear of ice.
 
-Which one would you learn first?
+Send this to someone who just unwrapped a Quest. Then tell them to be patient, we're still building it.
+
+Which rune would you learn first?
 
 🇩🇪 Kein Knopf für jeden Zauber: Du zeichnest die Rune, zielst und lässt los. Welche lernst du zuerst?
 
-#vrgame #metaquest #indiegame #vrgaming #magicgame
+#gaming #gamer #virtualreality #metaquest #magic
 ```
 
 Alternativtext: Gameplay from Spelldrawn: a hand with a wand draws glowing runes in the air that turn into a fireball, meteors, lightning and an ice spear.
@@ -73,17 +75,19 @@ Alternativtext: Gameplay from Spelldrawn: a hand with a wand draws glowing runes
 Dateien: `posts/03_fireball_1.jpg`, `posts/03_fireball_2.jpg`, `posts/03_fireball_3.jpg`, `posts/03_fireball_4.jpg`
 
 ```
-How to throw a fireball, in three steps:
+How to throw a fireball in VR:
 
 1. Draw a circle
 2. Hold still until the rune locks in
 3. Aim and let go
 
-The wolves would like a word. Save this for launch day.
+The wolves would like a word. Save this for launch day. 🔥
+
+Spelldrawn is a co-op magic game for Meta Quest, coming soon.
 
 🇩🇪 Feuerball in drei Schritten: Kreis zeichnen, kurz stillhalten, zielen und loslassen.
 
-#vrgame #metaquest #indiegame #vrgaming #gamedev
+#gaming #videogames #vr #metaquest #indiegame
 ```
 
 Alternativtext: Four slides showing how to cast a fireball: draw a circle in the air, hold still so the rune locks in, then let go and watch it explode.
@@ -104,7 +108,7 @@ Comment your letter. Healers, we see you.
 
 🇩🇪 Mit welcher Rune fängst du an? Schreib A, B, C oder D.
 
-#vrgame #metaquest #indiegame #vrgaming #magicgame
+#gaming #virtualreality #metaquest #vrgaming #magicgame
 ```
 
 Alternativtext: Four glowing runes on a violet background: circle for Fireball, zigzag for Chain Lightning, heart for Healing Spring, square for Meteor.
@@ -122,7 +126,7 @@ Tag the three you'd bring.
 
 🇩🇪 Online-Koop für bis zu vier. Den Sprachchat hörst du umso lauter, je näher ihr euch seid. Wen nimmst du mit?
 
-#vrgame #metaquest #indiegame #coopgames #vrgaming
+#gaming #virtualreality #metaquest #coopgames #vrgaming
 ```
 
 Alternativtext: Four mages cheer in the snow in front of the lit stairs of a frost castle at night. Text: Who are your three?
@@ -143,7 +147,7 @@ Who are you picking?
 
 🇩🇪 Vier von zehn Magiern: Kael, Niva, Sylva und Vesper. Wen spielst du?
 
-#vrgame #metaquest #indiegame #characterdesign #gameart
+#gaming #virtualreality #metaquest #characterdesign #gameart
 ```
 
 Alternativtext: Portraits of four mages from Spelldrawn: Kael in red with a flame, Niva in ice blue with a crown, Sylva in green with antlers, Vesper in violet with a witch hat.
@@ -161,7 +165,7 @@ Where would you go first?
 
 🇩🇪 Fünf Welten, eine Reise. Die ersten vier werden bei jedem Run neu gewürfelt.
 
-#vrgame #metaquest #indiegame #gameart #environmentart
+#gaming #virtualreality #metaquest #gameart #environmentart
 ```
 
 Alternativtext: The five worlds of Spelldrawn: green meadows, a frost castle under northern lights, an abandoned mine, a pyramid in a sunken desert and a gate to a lava world.
@@ -179,7 +183,7 @@ Name the smallest one.
 
 🇩🇪 Hier beißt nicht alles. Wie soll das kleinste Küken heißen?
 
-#vrgame #metaquest #indiegame #penguins #cozygames
+#gaming #virtualreality #metaquest #penguins #cozygames
 ```
 
 Alternativtext: A penguin and four grey chicks stand in the snow in front of a warm log cabin under green northern lights. Text: Not everything here bites.
@@ -197,7 +201,7 @@ We won't tell you what waits at the very bottom. Only that you should bring frie
 
 🇩🇪 Der hier schon. Mehr verraten wir nicht, nur: Komm besser nicht allein.
 
-#vrgame #metaquest #indiegame #dragon #bossfight
+#gaming #virtualreality #metaquest #dragon #bossfight
 ```
 
 Alternativtext: Close view of a huge red dragon with golden horns in front of glowing lava. Text: This one does.
