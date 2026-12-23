@@ -198,3 +198,11 @@ def glutgloeckchen(a):
             q = bei(P, t[0]) if k else P[-1]; rr = .075 * t[1]; b = dreh([(0, .0), (rr * .45, -.012), (rr * .72, -rr * .8), (rr * .80, -rr * 1.5), (rr * 1.25, -rr * 2.0), (rr * 1.12, -rr * 1.94), (rr * .62, -rr * 1.2), (0, -rr * .5)][::-1], n_(16, 10, 6), 'weiss', '#ffffff', mod=lambda t_, y, rr=rr: 1 + .13 * np.cos(t_ * 6) * np.clip(-y / rr - 1.2, 0, 1)); b.C = rampe(GLUTF, .22 + .75 * np.clip(-b.P[:, 1] / (rr * 2), 0, 1)); m = m + b.stoff('gluehen').t(*q) + (kugel(rr * .22, n_(7, 5, 4), 'weiss', '#fff0a0').stoff('gluehen').t(q[0], q[1] - rr * 2.0, q[2]) if S.art != 'q' and nah() else M())
         a.wiege(m, (x, 0, z), 4.5, 3 + i % 3, (o[2] + .1, 0, -o[0]), ph=i * .13 % 1)
     k = int(je(voll=54, pc=28, q=12, pcf=7, qf=5)); w = np.arange(k) * 2.4; r = .46 * np.sqrt((np.arange(k) + .5) / k); a.wiege(halme(np.stack([np.cos(w) * r, 0 * w, np.sin(w) * r], 1), np.stack([np.cos(w), 0 * w, np.sin(w)], 1), g.uniform(.14, .34, k), .020 * (54 / k) ** .5, ['#4a2a34', '#8a4640', '#e07a48'], .5, seed=6, stoff='blatt'), (0, 0, 0), 1.8, 4); a += NA.kranz(int(je(voll=7, pc=5, q=2, pcf=0, qf=0)), .46, (.07, .05, .06), 75); funken5(a, 0, .5, 0, .7, 4, .008, .35, 19)
+
+
+@modell('Basaltinsel', 'Basaltinsel', 'Gestein', stufen=2, ao=.9, boden=False, note='Flache Insel aus Basaltsäulen im Lavasee, gut sechs Meter breit; zwischen den Köpfen glimmt es. Trägt Knochenbaum, Seelenorgel und Höllenglocke.')
+def basaltinsel(a):
+    g = np.random.default_rng(23)
+    for i, (x, z, d) in enumerate(waben(3.3, je(voll=.52, pc=.60, q=.86, pcf=1.1, qf=1.3), 23, .03)):
+        t = 0 if d < 2.35 else g.uniform(.25, .9) if d < 2.9 else g.uniform(1.0, 2.0); a += saeule(3.4 - t, je(voll=.51, pc=.59, q=.85, pcf=1.09, qf=1.29), 6, 1200 + i, y0=-3.4, kopf='flach' if t == 0 else 'bruch', fuss=0).t(x, g.uniform(-.05, .0) if t == 0 else 0, z)
+    if nah(): a += risse_auf(a.fest, (0, 1, .01), [[(np.cos(w) * .5, np.sin(w) * .5), (np.cos(w + .25) * 1.4, np.sin(w + .25) * 1.4), (np.cos(w + .1) * 2.7, np.sin(w + .1) * 2.7)] for w in (.3, 1.5, 2.8, 4.1, 5.3)], .13, 23, .015, .22)

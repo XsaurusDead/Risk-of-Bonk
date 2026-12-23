@@ -67,11 +67,11 @@ def wasserrad(a):
     for s in (-1, 1): a += latte((s * .20, yr + .08, -1.75), (s * .20, yr, -.02), .20, .035, H3[s], (1, 0, 0))
     a += latte((0, yr - .02, -1.75), (0, yr - .10, -.02), .40, .035, HOLZ, (0, 1, 0))
     for z in (-1.55, -.95): a += latte((-.26, 0, z), (-.20, yr - .02, z), .10, .10, HOLZ) + latte((.26, 0, z), (.20, yr - .02, z), .10, .10, HOLZ) + latte((-.32, yr - .10, z), (.32, yr - .10, z), .10, .08, HOLZ2)
-    u = flaeche(lambda u, v: np.stack([(u - .5) * .34, yr + .11 - .08 * v + .008 * np.sin(v * 40 + u * 5), -1.75 + 1.75 * v], -1), n_(8, 4, 2), n_(40, 14, 5), 'weiss', '#7fe0e8').stoff('aqua'); a += u
+    u = flaeche(lambda u, v: np.stack([(u - .5) * .34, yr + .11 - .08 * v + .008 * np.sin(v * 40 + u * 5), -1.75 + 1.75 * v], -1), n_(8, 4, 2), n_(40, 14, 5), 'weiss', '#1b7486').stoff('aqua'); faerbe(u, lambda P, N: .45 + .75 * np.sin(P[:, 0] * 46 + np.sin(P[:, 2] * 7)) ** 2); a += u
     def fall(u, v): t = v; return np.stack([(u - .5) * (.34 + .05 * t) + .015 * np.sin(u * 30 + v * 9), yr + .03 - .95 * t ** 1.7, -.02 + .80 * t ** .62 + .02 * np.sin(u * 19)], -1)
-    f = flaeche(fall, n_(18, 8, 4), n_(30, 10, 5), 'weiss', '#a8f0f4', dick=.012).stoff('aqua'); a.teil(f, (0, yr, 0), pulst(.030, 12, sy=.3)) if nah() else a.__iadd__(f)
+    f = flaeche(fall, n_(18, 8, 4), n_(30, 10, 5), 'weiss', '#2e93a6', dick=.012).stoff('aqua'); faerbe(f, lambda P, N: .30 + 1.0 * np.sin(P[:, 0] * 40 + 1.3 * np.sin(P[:, 1] * 6)) ** 2 + .5 * np.clip((yr - .55 - P[:, 1]) * 2, 0, 1)); a.teil(f, (0, yr, 0), pulst(.030, 12, sy=.3)) if nah() else a.__iadd__(f)
     # Becken mit Wasser
-    a += fels((1.05, .10, .95), 86, 13, FELS, FELS2, .10, 1.8).t(0, -.02, .2); q = dreh([(0, .115), (.78, .105), (.86, .06)][::-1], n_(30, 16, 9), 'weiss', '#4ac8d0', hart=60).stoff('aqua').s_(1, 1, .86).t(0, 0, .28); a += q
+    a += fels((1.05, .10, .95), 86, 13, FELS, FELS2, .10, 1.8).t(0, -.02, .2); q = dreh([(0, .115), (.78, .105), (.86, .06)][::-1], n_(30, 16, 9), 'weiss', '#0d5a6a', hart=60).stoff('aqua').s_(1, 1, .86).t(0, 0, .28); faerbe(q, lambda P, N: .22 + 1.0 * np.clip(np.hypot(P[:, 0], P[:, 2] - .28) / .8, 0, 1) ** 2); a += q
     if nah():
         for i in range(3): a.teil(ring(.30, 0, .010, '#d8ffff', 'weiss', n=(33, 17, 10), z=4).stoff('aqua').t(0, .125, .72), (0, .125, .72), Motion('starr', smin=.3, smax=1.35, s_c=4, ph=i / 3))
         glimm(a, [(-.2, .5, .82), (.2, .6, .78), (0, .35, .9), (.3, .3, .7)], gr=.014, h=.28, cyc=6, seed=8)
@@ -177,13 +177,13 @@ def bolz_(P, r): return sum((kugel(r, n_(8, 5, 4), 'metall', MESSING, .9).s_(.6,
 @modell('Sinterbecken', 'Sinterbecken', 'Gestein', stufen=2, ao=.5, note='Leuchtendes Wasser rinnt über Terrassen, Ringe breiten sich aus, Blindfisch zieht Kreise')
 def sinter(a):
     def becken(x, z, y, r, h, s, sd):
-        n = int(je(voll=56, pc=28, q=14, pcf=11, qf=8)); g = np.random.default_rng(sd); p = g.uniform(0, TAU, 3); m = dreh([(r * 1.18, -.12), (r * 1.10, h * .4), (r * 1.06, h * .86), (r * 1.01, h), (r * .95, h * .97), (r * .91, h * .80), (r * .80, h * .62), (0, h * .55)], n / qn(), 'stein', '#e8d4b4', hart=60, mod=lambda t, yy: 1 + .07 * np.sin(3 * t + p[0]) + .04 * np.sin(7 * t + p[1]) + (.012 * np.sin(23 * t) if S.art == 'voll' else 0), streu=.03); m = m.s_(1, 1, s); faerbe(m, lambda P, N: .62 + .46 * np.clip(P[:, 1] / h, 0, 1)); w = dreh([(0, h * .90), (r * .95, h * .90)][::-1], n / qn(), 'weiss', '#5ae0dc', mod=lambda t, yy: 1 + .07 * np.sin(3 * t + p[0]) + .04 * np.sin(7 * t + p[1])).stoff('aqua').s_(1, 1, s); return (m + w).t(x, y, z)
+        n = int(je(voll=56, pc=28, q=14, pcf=11, qf=8)); g = np.random.default_rng(sd); p = g.uniform(0, TAU, 3); m = dreh([(r * 1.18, -.12), (r * 1.10, h * .4), (r * 1.06, h * .86), (r * 1.01, h), (r * .95, h * .97), (r * .91, h * .80), (r * .80, h * .62), (0, h * .55)], n / qn(), 'stein', '#e8d4b4', hart=60, mod=lambda t, yy: 1 + .07 * np.sin(3 * t + p[0]) + .04 * np.sin(7 * t + p[1]) + (.012 * np.sin(23 * t) if S.art == 'voll' else 0), streu=.03); m = m.s_(1, 1, s); faerbe(m, lambda P, N: .62 + .46 * np.clip(P[:, 1] / h, 0, 1)); w = dreh([(0, h * .90), (r * .95, h * .90)][::-1], n / qn(), 'weiss', '#0e6672', mod=lambda t, yy: 1 + .07 * np.sin(3 * t + p[0]) + .04 * np.sin(7 * t + p[1])).stoff('aqua').s_(1, 1, s); faerbe(w, lambda P, N: .22 + 1.0 * np.clip(np.hypot(P[:, 0], P[:, 2] / s) / (r * .9), 0, 1) ** 2); return (m + w).t(x, y, z)
     a += becken(-.15, -.30, .30, .86, .32, .80, 1) + becken(.62, .42, .10, .62, .26, .86, 2) + becken(-.62, .58, 0, .56, .20, .84, 3) + (becken(.10, 1.02, -.04, .38, .15, .8, 4) if nah() else M())
     for i, (x, z, r, h) in enumerate(((-1.02, -.42, .20, 1.15), (.78, -.62, .24, 1.50), (1.02, -.28, .14, .75), (-.62, -.92, .17, .85), (1.22, .30, .10, .48), (-1.16, .30, .11, .52), (.40, -.98, .12, .58))[:7 if nah() else 3]): a += tropfstein(r, h, 40 + i, ('#8a745c', '#cdb494', '#fff0d4')).t(x, -.02, z)
     a += fels((1.15, .10, 1.0), 45, 13, '#8c7c6c', FELS2, .10, 1.8).t(0, -.02, .15)
     # Überläufe
     for p, q in (((.30, .60, .15), (.44, .30, .36)), ((-.45, .60, .28), (-.55, .18, .42)), ((.42, .33, .92), (.22, .10, 1.0))):
-        p, q = a3(p), a3(q); s = flaeche(lambda u, v, p=p, q=q: p * (1 - v[..., None]) + q * v[..., None] + np.stack([(u - .5) * .16, .05 * np.sin(np.pi * v), .06 * np.sin(np.pi * v)], -1), n_(6, 4, 2), n_(12, 6, 3), 'weiss', '#a0f4f0').stoff('aqua'); a.teil(s, tuple(p), pulst(.04, 10, sy=.3)) if nah() else a.__iadd__(s)
+        p, q = a3(p), a3(q); s = flaeche(lambda u, v, p=p, q=q: p * (1 - v[..., None]) + q * v[..., None] + np.stack([(u - .5) * .16, .05 * np.sin(np.pi * v), .06 * np.sin(np.pi * v)], -1), n_(6, 4, 2), n_(12, 6, 3), 'weiss', '#36a0aa').stoff('aqua'); a.teil(s, tuple(p), pulst(.04, 10, sy=.3)) if nah() else a.__iadd__(s)
     if nah():
         for i, (x, y, z, r) in enumerate(((-.15, .598, -.30, .45), (.62, .342, .42, .30), (-.62, .190, .58, .28))):
             for k in range(2): a.teil(ring(r, 0, .008, '#d8ffff', 'weiss', n=(33, 19, 11), oval=.82, z=4).stoff('aqua').t(x, y, z), (x, y, z), Motion('starr', smin=.08, smax=1.4, s_c=2 + i, ph=k / 2 + i * .2))
