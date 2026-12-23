@@ -38,7 +38,7 @@ Davor, gilt weiter: allein arbeiten, ohne Helfer („Ja weniger helfer, mach all
 | 8a | Alle 50 Zauber neu, mit Effekten | fertig, verschickt (`stages/14-zauberwerk`), Galerie 5cp9Jmr5fiB4wHMfwwzvJd |
 | 8b | Alle Zauberstäbe, Anhänger und Leuchtspuren neu | fertig, verschickt (`stages/15-zauberstaebe`), Galerie LEKn3AU61n3Ay55UfQNgf3 |
 | 9a | Schatzkammer: Beute, Tränke, Hände, Robe, Gürtel, Schutzhüllen | fertig, verschickt (`stages/16-schatzkammer`), Galerie VmrW8aRVn8WnYnD4jqzYqx |
-| 9b | Lebendige Welten: neue Tiere, Pflanzen, Bäume, Steine, Pilze, Häuser und Möbel für alle Ebenen und das Schloss | in Arbeit (`stages/17-lebendige-welten`) |
-| 9c | Nachbesserungen: leichtere Quest-Fassung für Ebene 1, Kits der Ebenen 1, 3, 4 und 5 mit den neuesten Verbesserungen, Blick der Gegner | offen |
+| 9b | Lebendige Welten: neue Tiere, Pflanzen, Bäume, Steine, Pilze, Häuser und Möbel für alle Ebenen und das Schloss | fertig, verschickt (`stages/17-lebendige-welten`), Galerie RuXu7eChYL76BCNNrbtU3R |
+| 9c | Nachbesserungen: leichtere Quest-Fassung für Ebene 1, Kits der Ebenen 1, 3, 4 und 5 mit den neuesten Verbesserungen, Blick der Gegner | in Arbeit |
 
 Regel: Jedes fertige Paket sofort committen, pushen und dem anderen Agenten schicken. Er baut ein.

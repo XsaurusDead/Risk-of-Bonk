@@ -1,0 +1,1492 @@
+diff --git a/tools/assets/weitstufe.mjs b/tools/assets/weitstufe.mjs
+index edd9a5e..059c04c 100644
+--- a/tools/assets/weitstufe.mjs
++++ b/tools/assets/weitstufe.mjs
+@@ -1,9 +1,9 @@
+ // Dritte Fernstufe („weit“, für die leichten Kits ab rund 60 m): zu jedem Baustein, der in der Ferne gezeichnet wird, noch einmal weniger Dreiecke
+ // auf denselben Ecken. Ergänzt eine vorhandene <kit>_fern.bin (stufen.mjs / fernstufen.mjs) um zwei Werte je Eintrag [.., Anfang, Länge];
+ // Einträge nur mit Weitstufe (Bausteine mit eigener _fern-Fassung, Waldrand) haben als ersten Anfang -1. Geladen von fernstufen() in mondschloss.js.
+-//   MESHOPT=… node weitstufe.mjs kit_fern.bin kit.glb [Anteil Fehler]     (Fehler in Metern; nach stufen.mjs und nach jeder Änderung am Kit ausführen)
++//   MESHOPT=… node weitstufe.mjs kit_fern.bin kit.glb [Anteil Fehler Laubanteil]     (Fehler in Metern; nach stufen.mjs und nach jeder Änderung am Kit ausführen)
+ import fs from 'fs'; import { lies, netzteil, vereinfache } from './glb_lesen.mjs';
+-const [bin, kit, a = 0.3, f = 0.14] = process.argv.slice(2).map((x, i) => i > 1 ? +x : x), G = lies(kit), { J } = G, namen = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
++const [bin, kit, a = 0.3, f = 0.14, laub = 0.45] = process.argv.slice(2).map((x, i) => i > 1 ? +x : x), G = lies(kit), { J } = G, namen = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
+ const roh = fs.readFileSync(bin), n = roh.readUInt32LE(0), alt = JSON.parse(roh.subarray(4, 4 + n)), I0 = new Uint16Array(new Uint8Array(roh.subarray(4 + n)).buffer), wo = new Map(), kopf = [], daten = []; let ab = 0, vor = 0, nach = 0, zahl = 0;
+ // Laub und Bretterwerk bestehen aus vielen einzelnen Formen, die der Vereinfacher nicht verbindet: Ecken in Würfeln der Kante w zusammenfassen, bis das Ziel erreicht ist
+ function klumpen(T, I, ziel, grenze) {
+@@ -23,7 +23,7 @@ for (const top of J.scenes[0].nodes) {
+   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const { P } of L) P.forEach((x, i) => { lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x); }); const d = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+   L.forEach((T, i) => {
+     const e = wo.get(name + '|' + i), I = e ? Uint32Array.from(I0.subarray(...(([, , , , , , o, l]) => [o, o + l])(alt.find(q => q[0] === name && q[1] === i)))) : T.I, z = I.length / 3; if (z < 24 || T.n > 65535) return;
+-    const g = Math.min(f, 0.015 + 0.025 * d); let N = vereinfache({ ...T, I }, z * a, g, 0.01, 0.01); if (N.length > I.length * 0.6) { const M = klumpen(T, I, z * (T.laub ? 0.45 : a), T.laub ? g * 1.6 : g * 0.6); if (M.length < N.length && (T.laub || M.length < I.length * 0.45)) N = M; }
++    const g = Math.min(f, 0.015 + 0.025 * d); let N = vereinfache({ ...T, I }, z * a, g, 0.01, 0.01); if (N.length > I.length * 0.6) { const M = klumpen(T, I, z * (T.laub ? laub : a), T.laub ? g * 1.6 * Math.max(1, 0.45 / laub) : g * 0.6); if (M.length < N.length && (T.laub || M.length < I.length * 0.45)) N = M; }
+     if (N.length > I.length * 0.8) return; vor += z; nach += N.length / 3; zahl++; if (e) e.push(...lege(N)); else kopf.push([name, i, T.n, T.I.length, -1, 0, -1, 0, ...lege(N)]);
+   });
+ }
+diff --git a/v2/js/bosswerk.js b/v2/js/bosswerk.js
+index b57d402..e6657ae 100644
+--- a/v2/js/bosswerk.js
++++ b/v2/js/bosswerk.js
+@@ -228,6 +228,7 @@ class Bosswerk {
+   }
+   ab() { this.leeren(); this.zeichen.clear(); this.schwaden.update(0); for (const h of Object.values(this.h)) { h.n = 0; h.fertig(); } for (const h of [...Object.values(this.v), ...Object.values(this.st)]) { h.n = 0; h.fertig(); } this.kaemme.neu(); this.kaemme.fertig(); this.gruppe.removeFromParent(); }
+   // ---- Hilfen
++  get muster() { return musterbild(LEICHT); }
+   y(x, z) { return this.H(x, z); }
+   fern(x, z) { const c = this.view.ctx.camera.getWorldPosition(P1); return Math.hypot(c.x - x, c.z - z); }
+   ton(n, x, z, weit = 26) { if ((this.laut[n] || 0) > ZEIT.value || x != null && this.fern(x, z) > weit) return; this.laut[n] = ZEIT.value + 0.09; sfx(n); }
+diff --git a/v2/js/glutthron.js b/v2/js/glutthron.js
+index e9fff54..8c8841d 100644
+--- a/v2/js/glutthron.js
++++ b/v2/js/glutthron.js
+@@ -16,7 +16,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const GT = { boden: null, relief: null, fels: null, feld: null, get an() { return kitHD('GT').an; }, get da() { return kitHD('GT').geladen; }, get leicht() { return kitHD('GT').leicht; } };
+ const U = { t: RFT, heat: { value: 1 }, licht: { value: null }, richt: { value: null }, feld: { value: null }, fels: { value: null } };
+ // Umschaltgrenzen in Metern: Kleinteile und Ränder, große Bauten, Hallenwand
+-const GRENZEN = () => GT.leicht ? { fest: [5.5, 17], gross: [13, 34], wand: [10, 45] } : { fest: [7.5, 21], gross: [18, 48], wand: [12, 52] };
++const GRENZEN = () => GT.leicht ? { fest: [5, 15], gross: [11, 27], wand: [9, 34] } : { fest: [7.5, 21], gross: [18, 48], wand: [12, 52] };
+ 
+ export async function ladeGlutthron(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'glutthron', 'GT', leicht) || GT.feld) return;
+@@ -221,6 +221,9 @@ export function baueGlutthron(L, scene, Q = 1) {
+   for (const c of L.cover) { const g = c.r > 1.3, k = g ? 1.5 : 1.15; fest(g ? 'Deckung1' : 'Deckung2', c.x, 0, c.z, c.seed * 0.01, V(c.r / k, c.h / (g ? 3.7 : 3.4), c.r / k)); }
+   for (let i = 0; i < 11; i++) { const a = 0.5 + i * 0.55 + r() * 0.3, d = 36 + r() * 18, x = Math.sin(a) * d, z = Math.cos(a) * d; if ((Math.abs(x) < 9 && z > 20) || (z < -20 && Math.abs(x) < 14) || imFall(x, z, 5)) continue; const s = 0.9 + r() * 0.6; gross('Buendel' + (1 + i % 3), x, LAVA_Y, z, r() * 6, s); if (r() < 0.7) gross('Buendel3', x + 5.5 * s * Math.sin(a * 5), LAVA_Y, z + 5.5 * s * Math.cos(a * 5), r() * 6, 0.8 + r() * 0.4); }
+ 
++  // Neue Stücke aus „Lebendige Welten“ (lebensplan.js)
++  for (const o of L.leben || []) (o.n === 'Basaltinsel' || Math.hypot(o.x, o.z) < 45 && o.y < 1 ? gross : fest)(o.n, o.x, o.y, o.z, o.rot, o.s);
++
+   // ---- Spawnraum und Gänge: Säulenwände entlang der Außenlinie, Decke aus hängenden Säulen
+   if (L.gang) {
+     const R = L.room, segs = L.gang.slice(0, -1).map((p, i) => [...p, ...L.gang[i + 1]]), im = (x, z, pad) => L.walk(x, z, pad), w0 = L.CHW + 0.12; let nr = 0;
+diff --git a/v2/js/hd.js b/v2/js/hd.js
+index f32a6cf..5c8a89a 100644
+--- a/v2/js/hd.js
++++ b/v2/js/hd.js
+@@ -8,6 +8,7 @@ import * as THREE from 'three';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { lib, verdraengt, weltbilder } from './assets.js';
+ import { fernstufen } from './mondschloss.js';
++import { moveMaterial } from './rfmove.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ const KITS = {};   // Vorsatz -> { geladen, an, leicht }
+@@ -35,14 +36,14 @@ export async function zusatzHD(loadKit, datei, pfx) {
+   if (!kitHD(pfx).geladen) return; const eigen = (n) => n.startsWith(pfx + '_'), vor = new Set(Object.values(lib)), stoff = new Map(), key = (p) => (p.still || p.mat).name + '|' + !!p.mov;
+   for (const [n, e] of Object.entries(lib)) if (eigen(n)) for (const p of e.parts) if (!stoff.has(key(p))) stoff.set(key(p), p);
+   await loadKit('assets/' + datei + '.glb');
+-  for (const [n, e] of Object.entries(lib)) if (eigen(n) && !vor.has(e)) for (const p of e.parts) { const q = stoff.get(key(p)); if (q) { p.mat = q.mat; if (p.still) p.still = q.still; } }
++  for (const [n, e] of Object.entries(lib)) if (eigen(n) && !vor.has(e)) for (const p of e.parts) { let q = stoff.get(key(p)); if (!q) { const w = stoff.get((p.still || p.mat).name + '|' + !p.mov); if (w) { const s = w.still || w.mat; q = { mat: p.mov ? moveMaterial(s) : s, still: s }; } } if (q) { p.mat = q.mat; if (p.still) p.still = q.still || q.mat; } }
+   await fernstufen('assets/' + datei + '_fern.bin').catch(e => console.warn('Fernstufen fehlen:', datei, e));
+ }
+ 
+ // Alle Teile einer Fernfassung mit demselben Stoff als ein Netz
+ const einNetz = (e, mat) => { const l = e.parts.filter(p => p.mat === mat).map(p => p.geo); if (l.length < 2) return l[0] || null; const g = mergeGeometries(l); g.userData.shared = true;
+   if (l.some(q => q.userData.weit)) { let v = 0; const W = []; for (const q of l) { for (const i of q.userData.weit || q.index.array) W.push(i + v); v += q.attributes.position.count; } if (v < 65536) g.userData.weit = Uint16Array.from(W); } return g; };
+-function stufen(e, mittel, fern) {
++export function stufen(e, mittel, fern) {
+   const da = new Set();
+   for (const p of e.parts) { if (da.has(p.mat)) { p.stufen = [mittel ? null : p.geo, null]; continue; } da.add(p.mat); p.stufen = [mittel ? einNetz(mittel, p.mat) : p.geo, einNetz(fern || mittel, p.mat)]; }
+   // Stoffe, die ein Baustein nur in der Ferne (oder nah nur als bewegtes Teil) hat: ein Dreieck ohne Fläche hält ihnen nah den Platz frei
+diff --git a/v2/js/hub.js b/v2/js/hub.js
+index 086db4b..1e69e13 100644
+--- a/v2/js/hub.js
++++ b/v2/js/hub.js
+@@ -2,7 +2,7 @@
+ // (Ruhmeshalle mit Trophäenwand, Bestiarium, Sternwarte, Lesebalkon), östlich der Zauberladen mit Skin-Ecke, westlich das eigene Zimmer.
+ import * as THREE from 'three';
+ import { still } from './scenegraph.js';
+-import { lib, StaticBatch, instantiate, buendeln } from './assets.js';
++import { lib, creatures, StaticBatch, instantiate, buendeln } from './assets.js';
+ import { Colliders } from './collide.js';
+ import { GLOW } from './fx.js';
+ import { makeRng } from './rng.js';
+@@ -15,6 +15,7 @@ import { haendlerDa, macheMirko } from './haendler.js';
+ import { makeNightSky, nightWindowMaterial, MOON_DIR, NOISE } from './hubsky.js';
+ import { RFT } from './rfmove.js';
+ import { hat, lege, tonAus, lichter, gruppe, zwischen, rahmen, teppich, macheHaendler, macheLeitern, macheTor } from './mondschloss.js';
++import { makeTier, oben } from './lebenswelt.js';
+ import { zauberbilder } from './zauberbilder.js';
+ import { canvasTex, normalFrom, plankTexture, mosaicTexture, rugTexture, paintingTexture, signTexture, makeFire } from './hubparts.js';
+ 
+@@ -61,6 +62,20 @@ const HIMMEL = [10.62, -Math.PI / 2 - 0.19];   // Himmelsglobus in der Sternwart
+ const LADDERS_G = [-1.1, Math.PI + 1.1, 0.95, 2.45];  // … und auf der Empore
+ const pol = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
+ 
++// Neue Möbel aus dem Paket „Lebendige Welten“: Name, x, z, Blickrichtung, Größe, Bereich, Halbmesser zum Dagegenlaufen
++const zurMitte = (a) => -a - Math.PI / 2;
++const NEU = [
++  ['Standuhr', ...pol(10.4, -1.09), zurMitte(-1.09), 1, 'h', 0.38],
++  ['Harfe', ...pol(8.3, -1.02), zurMitte(-1.02) + 0.5, 1, 'h', 0.4],
++  ['Zauberschach', 0, -7.95, 0, 1, 'h', 0.42],
++  ['Schaukelstuhl', ...pol(9.95, Math.PI + 1.12), zurMitte(Math.PI + 1.12) + 0.25, 1, 'h', 0.5],
++  ['Aquarium', SHOP.x1 - 4.45, SHOP.z0 + 0.36, 0, 1, 's', 0.5],
++  ['Besen', -15.95, ROOM.z0 + 0.5, 0, 1, 'r', 0.3],
++  ['Grammophon', -19.25, ROOM.z1 - 0.42, Math.PI, 1, 'r', 0.36],
++];
++const TEE = pol(10.15, Math.PI + 0.995), ALRAUNEN = [SHOP.x0 + 0.5, 2.7];   // Teetisch am Schaukelstuhl, Bank mit Alraunen im Laden
++const AMPELN = [[...pol(9.8, -0.93), GY - 0.3, 'h'], [...pol(9.8, Math.PI + 0.93), GY - 0.3, 'h'], [SHOP.x0 + 0.8, 3.55, SHOP.h, 's'], [ROOM.x0 + 0.85, 3.2, ROOM.h, 'r']];   // x, z, Höhe des Hakens
++
+ // ================================================================ Layout: Kollision je Stockwerk, Boden, Startpunkt, Stationen
+ export function makeHubLayout() {
+   const col = new Colliders(4, 40), colUp = new Colliders(4, 40);
+@@ -96,6 +111,8 @@ export function makeHubLayout() {
+   // Zimmer
+   col.addCircle(FIG[0], FIG[1], 0.75); col.addSeg(BED[0], BED[1] - 1.0, BED[0], BED[1] + 1.0, 1.0); col.addSeg(-15.2, -4.05, -13.8, -4.05, 0.5); col.addCircle(-18.6, -4.1, 0.45); col.addCircle(-15.0, 4.0, 0.42);
+   col.addSeg(HEARTH[0] - 0.1, HEARTH[1] - 1.2, HEARTH[0] - 0.1, HEARTH[1] + 1.2, 0.45); col.addCircle(-13.6, -2.2, 0.52); col.addSeg(ROOM.x0 + 0.4, -3.6, ROOM.x0 + 0.4, -2.2, 0.4);
++  // ---- Neue Möbel
++  for (const [n, x, z, , , , rad] of NEU) if (hat(n)) col.addCircle(x, z, rad); if (hat('Teeservice')) col.addCircle(TEE[0], TEE[1], 0.36); if (hat('Alraunen')) col.addSeg(ALRAUNEN[0], ALRAUNEN[1] - 0.5, ALRAUNEN[0], ALRAUNEN[1] + 0.5, 0.3);
+   // ---- Möbel auf der Empore
+   for (const a of BEAST_A) { const [x, z] = pol(10.75, a); colUp.addCircle(x, z, 0.45); }          // Bestiarium
+   { const [x, z] = pol(HIMMEL[0], HIMMEL[1]); colUp.addCircle(x, z, 0.38); }                                 // Himmelsglobus
+@@ -681,6 +698,11 @@ export function buildHub(L, scene) {
+   }
+   put('Feder',-14.27,.815,-4.41,0,.78,'r');
+   put('Sanduhr',-15.15,.815,-4.06,0,.72,'r');
++  // ---- Neue Möbel: Standuhr, Harfe, Zauberschach, Schaukelstuhl mit Tee, Aquarium, Alraunen, Besen, Grammophon, Blumenampeln
++  for (const [n, x, z, rot, s, ch] of NEU) if (hat(n)) { if (n !== 'Grammophon') { put(n, x, 0, z, rot, s, ch); continue; } put('Tisch_Rund', x, 0, z, 0, 0.56, ch); putM(n, mtx(x, boxOf('Tisch_Rund').max.y * 0.56, z, rot, s), ch); }
++  if (hat('Teeservice')) { put('Tisch_Rund', TEE[0], 0, TEE[1], 0, 0.5, 'h'); putM('Teeservice', mtx(TEE[0], boxOf('Tisch_Rund').max.y * 0.5, TEE[1], 0.6, 0.9), 'h'); }
++  if (hat('Alraunen')) { put('Bench', ALRAUNEN[0], 0, ALRAUNEN[1], Math.PI / 2, 1, 's'); putM('Alraunen', mtx(ALRAUNEN[0], boxOf('Bench').max.y, ALRAUNEN[1], Math.PI / 2), 's'); }
++  if (hat('Blumenampel')) for (const [x, z, y, ch] of AMPELN) putM('Blumenampel', mtx(x, y, z, r() * 6.28), ch);
+   for (const p of lib.SH_MD_BookOpen.parts) p.mat.side = THREE.DoubleSide;
+   const chunks = fixed.build(group);
+   void chunks;
+@@ -849,6 +871,12 @@ export function buildHub(L, scene) {
+   const beasts = () => { for (const b of BEASTS) { const won = (profile.stats?.['lvl' + b.lvl] || 0) >= 1; if (won === b.shown) continue; b.shown = won; b.fig.root.visible = won; if (won) b.fig.set(b.file); b.plate.material.map = signTexture(won ? b.name.split(',')[0] : '???', { sub: won ? b.name.split(', ')[1] || '' : 'noch unbesiegt' }); b.plate.material.needsUpdate = true; } };
+   beasts();
+ 
++  // ---- Die Schlosskatze wohnt am Kamin und streift durch die Halle, die Eule sitzt auf der Standuhr
++  const tiere = [], wuerfel = makeRng(77), frei = (x, z) => Math.hypot(x, z) < 10.2 && !L.col.nah(x, z, 0.24);
++  if (creatures.schlosskatze) tiere.push(makeTier({ id: 'schlosskatze', x: 0.95, z: -8.9, r: 5.2, yaw: 0.4 }, () => 0, frei, wuerfel));
++  if (creatures.schlosseule && hat('Standuhr')) { const [x, z] = [NEU[0][1], NEU[0][2]]; tiere.push(makeTier({ id: 'schlosseule', x, z, y: oben(lib.MO_Standuhr, 0, 0) - 0.01, r: 0, yaw: NEU[0][3] }, () => 0, () => true, wuerfel)); }
++  for (const c of tiere) group.add(c.root);
++
+   const tmp = V();
+   // Bewegte Dinge in Laden und Zimmer: nur zeichnen, wenn man sie durch den Türbogen sehen kann (Kasten ±1 m, 2,6 m hoch)
+   let ton = null; const torSchild = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.375), new THREE.MeshBasicMaterial({ map: signTexture('Abenteuertor', { sub: 'Wähle dein Ziel am Globus' }), fog: false })); torSchild.position.set(0, 1.95, RL - 0.16); torSchild.rotation.y = Math.PI; torSchild.visible = false; if (tor) group.add(torSchild);
+@@ -897,7 +925,7 @@ export function buildHub(L, scene) {
+       wg.attributes.position.needsUpdate = true;
+       for (const f of floaters) { const a = f.a + t * f.sp; f.o.position.set(Math.cos(a) * f.r, f.y + Math.sin(t * 0.6 + f.ph) * 0.25, Math.sin(a) * f.r); f.o.rotation.set(Math.sin(t * 0.4 + f.ph) * 0.25, -a + 1.2, Math.sin(t * 0.3 + f.ph) * 0.2); }
+       dollT += dt; if (dollT > 5) { dollT = 0; const n = GESTEN[geste++ % GESTEN.length]; if (n === 'Attack' || !doll.zeige(n)) doll.attack(); }
+-      rollen?.update(dt, camPos); if (camPos) zauber.update(dt, t, camPos, verdeckt);
++      if (camPos) for (const c of tiere) c.update(dt, camPos, c.sichtbar(camPos)); rollen?.update(dt, camPos); if (camPos) zauber.update(dt, t, camPos, verdeckt);
+       if (tor) { const d = camPos.y < 3.4 ? Math.hypot(camPos.x, camPos.z - RL) : 99; torSchild.visible = tor.portal.visible; if (tor.update(dt, t, d < (tor.offen ? 4.3 : 3.6), TORFARBE[selLevel] || TORFARBE[0]) && t - torT > 12) { torT = t; ton?.('portal'); } }
+       if (zeigen(figure.root, FIG[0], FIG[1], camPos)) { const d = camPos.distanceTo(figure.root.position), nah = d < 3.4; figT += dt; if (nah && !figNah && figT > 14 && figure.zeige('Winken')) figT = 0; else if (nah && figT > 16) { figT = 0; figure.zeige('Nicken'); } figNah = nah; figure.update(dt); figure.schau(dt, d < 8 ? camPos : null); }
+       if (zeigen(doll.root, DOLL[0], DOLL[1], camPos)) { doll.update(dt); doll.schau(dt, camPos.distanceTo(doll.root.position) < 6 ? camPos : null); }
+diff --git a/v2/js/layout3.js b/v2/js/layout3.js
+index fccc35b..db815e9 100644
+--- a/v2/js/layout3.js
++++ b/v2/js/layout3.js
+@@ -223,6 +223,30 @@ export function makeLayout3(seed = 49) {
+     if (e) { e.use = 'enge'; const A = e.A, B = e.B, mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, horiz = e.horiz, i = cx(mx), j = cz(mz); if (horiz) rect(i - 2, j - 2, i + 2, j, 0); else rect(i - 2, j - 2, i, j + 2, 0); squeezes.push({ x: mx + (horiz ? 0 : -1.2), z: mz + (horiz ? -1.2 : 0), rot: horiz ? 0 : Math.PI / 2 }); }
+   }
+ 
++  // ---- Seitengrotten: kleine Kammern im Gestein zwischen den Strecken (Durchschlupf drei Zellen breit, dahinter fünf mal fünf Zellen). Hier findet
++  // Platz, was in den engen Stollen keinen hätte (lebensplan.js). Nur an Strecken ohne Gefahr und ohne Kammer; eigener Würfel.
++  const grotten = [];
++  { const q = makeRng((seed * 48271 + 31) >>> 0), kand = [];
++    for (const e of edges) {
++      if (e.use || e.broken || nodes[e.a].chamber || nodes[e.b].chamber || e.a === S || e.b === S || e.a === G || e.b === G) continue;
++      const m = e.horiz ? cx(e.A.x + e.ux * e.len / 2) : cz(e.A.z + e.uz * e.len / 2);
++      for (const sd of [-1, 1]) {
++        const zelle = (a, b) => { const l = sd < 0 ? e.l0 - 1 - b : e.l0 + e.w + b; return e.horiz ? [m + a, l] : [l, m + a]; };
++        const lose = []; let ok = true, tor = true; for (let b = 0; b <= 6 && ok; b++) for (let a = -3; a <= 3; a++) { const [i, j] = zelle(a, b); if (i < 2 || j < 2 || i > CW - 3 || j > CH - 3) ok = false; else if (walk(i, j)) lose.push([i, j]); }
++        for (let a = -1; a <= 1; a++) { const [i, j] = zelle(a, -1); if (!walk(i, j)) tor = false; }
++        if (!ok || !tor || lose.length > 3) continue;   // bis zu drei einzelne Nischenzellen dürfen verschwinden, mehr wäre ein Nachbarstollen
++        kand.push({ e, sd, zelle, lose, m, w: (e.main ? 1 : 0) + (onPath.has(e.a) || onPath.has(e.b) ? 0.6 : 0) + q() });
++      }
++    }
++    while (grotten.length < 7 && kand.length) {
++      let best = null, bw = -1e9; for (const k of kand) { const [i, j] = k.zelle(0, 3), x = X0 + (i + 0.5) * GS, z = Z0 + (j + 0.5) * GS, d = grotten.reduce((s, g) => Math.min(s, Math.hypot(g.x - x, g.z - z)), 24), w = k.w + d * 0.12; if (d > 7 && w > bw) { bw = w; best = { k, x, z }; } }
++      if (!best) break; const { k, x, z } = best, e = k.e; for (const [i, j] of k.lose) set(i, j, 0);
++      for (let b = 0; b <= 5; b++) for (let a = -2; a <= 2; a++) { if (b === 0 && Math.abs(a) === 2 || b === 5 && Math.abs(a) === 2) continue; const [i, j] = k.zelle(a, b); set(i, j); }
++      e.use = 'grotte'; grotten.push({ x, z, dx: e.horiz ? 0 : k.sd, dz: e.horiz ? k.sd : 0, edge: e, side: k.sd, t: Math.abs((e.horiz ? X0 : Z0) + (k.m + 0.5) * GS - (e.horiz ? e.A.x : e.A.z)) });
++      for (let i = kand.length - 1; i >= 0; i--) if (kand[i].e === e) kand.splice(i, 1);
++    }
++  }
++
+   // ---- Kollision: Felskanten in Läufen zusammengefasst. col = Gegner und Geschosse (mit Sperren an den Schluchten), colP = Spieler (kann hineinfallen)
+   const col = new Colliders(4, 150), colP = new Colliders(4, 150);
+   const seg = (ax, az, bx, bz, rr, tag) => { col.addSeg(ax, az, bx, bz, rr, tag); colP.addSeg(ax, az, bx, bz, rr, tag); };
+@@ -249,6 +273,7 @@ export function makeLayout3(seed = 49) {
+   const ceilAt = (x, z) => {
+     let h = 3.15;
+     for (const c of chambers) { const nd = nodes[c.n], d = Math.max(Math.abs(x - nd.x), Math.abs(z - nd.z)); if (d < c.h * GS + 0.5) h = Math.max(h, 3.15 + (c.kind === 'nest' ? 2.6 : 1.5) * Math.min(1, (c.h * GS + 0.5 - d) / 2)); }
++    for (const g of grotten) { const d = Math.max(Math.abs(x - g.x), Math.abs(z - g.z)); if (d < 2.4) h = Math.max(h, 3.15 + 0.9 * Math.min(1, (2.4 - d) / 1.2)); }
+     const da = Math.hypot(x - arena.x, z - arena.z); if (da < arena.r + 1) h = Math.max(h, 3.15 + 6.2 * Math.max(0, Math.cos(Math.min(1, da / (arena.r + 1)) * Math.PI / 2)));
+     const de = Math.max(Math.abs(x - entry.x), Math.abs(z - entry.z - 0.8)); if (de < 4.2) h = Math.max(h, 3.15 + 1.2 * Math.min(1, (4.2 - de) / 1.5));
+     for (const p of pits) { const d = Math.max(Math.abs(x - p.cx) - (p.x1 - p.x0) / 2, Math.abs(z - p.cz) - (p.z1 - p.z0) / 2); if (d < 1.6) h = Math.max(h, 3.15 + 1.1 * Math.min(1, (1.6 - d) / 1.6)); }
+@@ -265,6 +290,7 @@ export function makeLayout3(seed = 49) {
+     for (const p of pits) if (p.edge === e) { const a = T(p.horiz ? p.a0 : p.cx, p.horiz ? p.cz : p.a0), b = T(p.horiz ? p.a1 : p.cx, p.horiz ? p.cz : p.a1); out.push([Math.min(a, b) - 0.9, Math.max(a, b) + 0.9, p]); }
+     for (const v of vents) { const t = T(v.x, v.z); if (Math.abs((e.horiz ? v.z : v.x) - e.lat) < 0.5 && t > 0 && t < e.len) out.push([t - 1.0, t + 1.0]); }
+     for (const q of plates) { const t = T(q.x, q.z); if (Math.abs((e.horiz ? q.z : q.x) - e.lat) < 1.2 && t > 0 && t < e.len) out.push([t - 1.2, t + 1.2]); }
++    for (const g of grotten) if (g.edge === e) out.push([g.t - 1.5, g.t + 1.5]);   // Durchschlupf in die Grotte: davor steht und hängt nichts
+     if (e.a === nest) out.push([-1, 7 * GS + 0.4]); if (e.b === nest) out.push([e.len - 7 * GS - 0.4, e.len + 1]);   // im Kristallnest kein Ausbau
+     return out; };
+   for (const e of edges) {
+@@ -606,7 +632,7 @@ export function makeLayout3(seed = 49) {
+     name: 'Die verlassene Kohlemine', variant: VAR.id, variantName: VAR.name, level: 3, seed, R: 150, col, colP, colFor: () => colP, heightAt, groundAt, ceil: 5.0, reward: 200,
+     start: { x: entry.x, z: entry.z + 2.2, yaw: 0 },
+     grid, X0, Z0, CW, CH, GS, walk, walkAt, pitCell, ceilAt, cx, cz, pitAt, setPit, resetHazards,
+-    maze: { ...maze, nodes, nearNode, entry, arena }, nodes, edges, chambers, stubs, squeezes, pillars, entry, arena, portal,
++    maze: { ...maze, nodes, nearNode, entry, arena }, nodes, edges, chambers, stubs, grotten, squeezes, pillars, entry, arena, portal,
+     taken, frames, rails, props, lamps, webs, signs, planks, seams, decals, pits, plates, vents, carts,
+     miniDeko, chests, bossChest, camps, ambush, fires, pendels, drops, lavaStrips, cracks, wisps, shafts, critters: [],
+     dead: dead.map((n) => ({ n, x: nodes[n].x, z: nodes[n].z })),
+diff --git a/v2/js/lebensplan.js b/v2/js/lebensplan.js
+new file mode 100644
+index 0000000..2ab52a2
+--- /dev/null
++++ b/v2/js/lebensplan.js
+@@ -0,0 +1,196 @@
++// Lebendige Welten, Teil 1: wohin die neuen Bausteine und Tiere kommen (Paket „Lebendige Welten“). Reine Rechnung ohne Darstellung.
++// planeLeben(level, L, da) läuft nach makeLayoutN und vor dem Weltbau. Es sucht für jedes Stück die freieste passende Stelle (Abstand zu
++// Hindernissen, Wegen, Lagern, Fallen, Truhen), trägt es in die Listen der Karte ein (L.statics, L.small, L.leben) und legt Kollision an.
++// Eigener Würfel aus dem Karten-Seed: gleicher Seed = gleiche Plätze auf jedem Gerät, die übrige Karte bleibt, wie sie ist.
++// da(name) sagt, ob es den Baustein gibt; fehlt das Zusatzkit, bleibt die Karte leer wie bisher.
++import { makeRng } from './rng.js';
++
++const TAU = Math.PI * 2, hyp = Math.hypot;
++
++// ---- Was schon da ist: Kreise [x, z, r] in einem Raster. hart = darf nie überdeckt werden
++class Felder {
++  constructor(cell = 8) { this.c = cell; this.g = new Map(); }
++  dazu(x, z, r) { if (!Number.isFinite(x + z + r) || r <= 0) return; const e = [x, z, r], c = this.c; for (let i = Math.floor((x - r) / c); i <= Math.floor((x + r) / c); i++) for (let j = Math.floor((z - r) / c); j <= Math.floor((z + r) / c); j++) { const k = i * 4096 + j; if (!this.g.has(k)) this.g.set(k, []); this.g.get(k).push(e); } }
++  // Abstand zum nächsten Kreis, höchstens max (negativ = überdeckt)
++  luft(x, z, max = 8) { const c = this.c; let d = max; for (let i = Math.floor((x - max) / c); i <= Math.floor((x + max) / c); i++) for (let j = Math.floor((z - max) / c); j <= Math.floor((z + max) / c); j++) for (const e of this.g.get(i * 4096 + j) || []) d = Math.min(d, hyp(e[0] - x, e[1] - z) - e[2]); return d; }
++}
++// Halbmesser, den die Dinge der Karte freihalten: Name der Liste (oder des Einzelplatzes) -> r oder Funktion
++const FREI = {
++  trees: (o) => 1.3 * (o.s || 1), rocks: (o) => 1.4 * (o.s || 1), bushes: (o) => 0.9 * (o.s || 1), spires: (o) => 1.8 * (o.s || 1), crystals: (o) => o.rad + 0.3, statics: (o) => o.s ? 0.9 : 0.9, lanterns: 0.8, houses: 5.5, chests: 2.2, tueren: 3,
++  camps: 7.5, ambush: (o) => (o.r || 7) * 0.75, traps: 2.4, spores: (o) => o.r + 1, arrows: 3, nests: 2, bogs: (o) => o.r + 0.8, sets: (o) => o.r || 3, landmarks: 3.5, miniDeko: 2.5, sites: 0, towers: 6, ruins: 7,
++  seals: (o) => o.r + 1.5, pois: (o) => (o.r || 6) + 2, thin: (o) => o.r + 1, springs: (o) => (o.r || 2) + 1, geysers: 3, drops: 2, tents: 3, fires: 2.4, pyramids: (o) => o.S * 0.72 + 3, relics: (o) => o.r + 1, quick: (o) => o.r + 0.8, plates: 1.6, pillars: (o) => o.r + 0.6,
++  start: 5, arrival: 5, gate: 11, camp: (o) => o.r + 4, cross: 4, grove: 7, hamlet: 5, hut: 6, pond: (o) => o.r + 0.4, tower: 7, shrine: 7.5, altar: 4, fire: 3, bossChest: 3, miniOrt: 8, steg: 4, lake: (o) => o.r + 0.6, oasis: (o) => o.r * 0.92, castle: (o) => o.P + 4, mine: 7, exit: 5, bossSpot: 8,
++};
++function aufnehmen(L) {
++  const F = new Felder(); for (const [k, w] of Object.entries(FREI)) { const v = L[k]; if (!v) continue; for (const o of Array.isArray(v) ? v : [v]) F.dazu(o.x, o.z, typeof w === 'function' ? w(o) : w); }
++  const c = L.crevasse; if (c) for (let t = 0; t <= 1; t += 2 / c.len) F.dazu(c.ax + (c.bx - c.ax) * t, c.az + (c.bz - c.az) * t, c.w / 2 + 2.5);
++  return F;
++}
++
++// Platz suchen. o: r = freier Halbmesser, weg = [mindestens, höchstens] Abstand vom Weg, um = { x, z, von, bis } (sonst ganze Karte), hang = erlaubter
++// Höhenunterschied, wald = 1 will Wald, -1 meidet ihn, abst = Abstand zu den bisherigen Plätzen derselben Art
++function sucher(L, F, r) {
++  const H = L.heightAt, col = L.col, W = L.pathDist || (() => 6);
++  return (o, liste = []) => {
++    let best = null, bw = -1e9; const [w0, w1] = o.weg || [1.5, 60], R = L.R - o.r - (o.rand ?? 10);
++    for (let i = 0; i < (o.versuche || 170); i++) {
++      let x, z; const a = r() * TAU, u = r();
++      if (o.um) { const d = Math.sqrt(o.um.von ** 2 + u * (o.um.bis ** 2 - o.um.von ** 2)); x = o.um.x + Math.cos(a) * d; z = o.um.z + Math.sin(a) * d; } else { const d = Math.sqrt(u) * R; x = Math.cos(a) * d; z = Math.sin(a) * d; }
++      if (hyp(x, z) > R) continue; const w = W(x, z); if (w < w0 + o.r || w > w1 + o.r) continue;
++      if (o.feld ? x < o.feld.x0 + o.r || x > o.feld.x1 - o.r || z < o.feld.z0 + o.r || z > o.feld.z1 - o.r : L.field && x > L.field.x0 - o.r && x < L.field.x1 + o.r && z > L.field.z0 - o.r && z < L.field.z1 + o.r) continue;
++      if (o.nur && !o.nur(x, z)) continue; if (liste.some(p => hyp(p.x - x, p.z - z) < (o.abst ?? 12))) continue;
++      const l = F.luft(x, z, 8) - o.r; if (l < 0 || col.nah(x, z, o.r * 0.95)) continue;
++      const y = H(x, z); let u0 = y, u1 = y; for (let k = 0; k < 8; k++) { const b = k / 8 * TAU, h = H(x + Math.cos(b) * o.r * 0.8, z + Math.sin(b) * o.r * 0.8); u0 = Math.min(u0, h); u1 = Math.max(u1, h); } if (u1 - u0 > (o.hang ?? 0.35 + o.r * 0.22)) continue;
++      const wald = L.forest ? L.forest(x, z) : 0, g = Math.min(l, o.eng ?? 2.5) * 0.7 - (u1 - u0) * 1.5 - Math.abs(w - o.r - (o.nahe ?? (w0 + Math.min(w1, w0 + 9)) / 2)) * 0.09 + wald * (o.wald || 0) * 3 + r() * 1.2;
++      if (g > bw) { bw = g; best = { x, z, y }; }
++    }
++    return best;
++  };
++}
++// Drehung, mit der die Vorderseite (+z) zum Weg zeigt
++function zumWeg(L, x, z) { const W = L.pathDist; if (!W) return 0; const e = 1.5; return Math.atan2(W(x - e, z) - W(x + e, z), W(x, z - e) - W(x, z + e)); }
++
++// ---- Pläne der Ebenen. n = Baustein, zahl, r, k = Kollision (Halbmesser oder Liste [x, z, r] in Modellmaßen), art: 's' feste Netze, 'k' Kleinkram (nur nah sichtbar)
++const PLAN = {
++  1: (L) => { const hof = L.farm, dorf = L.hamlet, T = L.pond; return [
++    { n: 'Windmuehle', zahl: 1, r: 4.8, k: 2.35, um: { x: hof.x, z: hof.z, von: 12, bis: 46 }, weg: [4, 30], hang: 1.6, wald: -1, blick: 1, name: 'muehle' },
++    { n: 'Pilzhaus', zahl: 2, r: 2.7, k: 1.55, weg: [2.5, 16], wald: 0.6, blick: 1, abst: 40, name: 'pilzhaus' },
++    { n: 'Ballon', zahl: 1, r: 3.6, k: 0.95, weg: [5, 24], hang: 1.0, wald: -1, blick: 1 },
++    { n: 'Trauerweide', zahl: 2, r: 1.7, k: 0.5, um: { x: T.x, z: T.z, von: T.r + 2, bis: T.r + 7 }, weg: [1.5, 40], abst: 9, hang: 1.4, name: 'weide' },
++    { n: 'Apfelbaum', zahl: 6, r: 2.0, k: 0.32, um: { x: hof.x, z: hof.z, von: 7, bis: 30 }, weg: [1.5, 24], abst: 5.6, hang: 1.0, wald: -1 },
++    { n: 'Apfelbaum', zahl: 2, r: 2.0, k: 0.32, um: { x: dorf.x, z: dorf.z, von: 8, bis: 26 }, weg: [1.5, 20], abst: 7, hang: 1.0, wald: -1 },
++    { n: 'Heuhaufen', zahl: 2, r: 2.0, k: 1.45, um: { x: hof.x, z: hof.z, von: 6, bis: 32 }, weg: [2, 24], abst: 9, wald: -1 },
++    { n: 'Heuballen', zahl: 5, r: 1.3, k: 0.85, um: { x: hof.x, z: hof.z, von: 6, bis: 34 }, weg: [1.5, 24], abst: 4.5, wald: -1, name: 'ballen' },
++    { n: 'Bienenkoerbe', zahl: 2, r: 1.8, k: [[-1.0, 0, 0.5], [0, 0, 0.55], [1.0, 0, 0.5]], weg: [2, 10], wald: -0.5, blick: 1, abst: 40 },
++    { n: 'Vogelscheuche', zahl: 1, r: 1.4, k: 0.22, feld: L.field, um: { x: (L.field.x0 + L.field.x1) / 2, z: (L.field.z0 + L.field.z1) / 2, von: 0, bis: 6 }, weg: [-9, 90], hang: 1.4, blick: 1 },
++    { n: 'Blumenwagen', zahl: 1, r: 2.0, k: [[-0.7, 0, 0.75], [0.6, 0, 0.75]], um: { x: dorf.x, z: dorf.z, von: 5, bis: 20 }, weg: [0.8, 8], blick: 1 },
++    { n: 'Picknick', zahl: 2, r: 1.7, weg: [2, 12], wald: -0.6, blick: 1, abst: 35, hang: 0.45, dy: 0.1 },
++    { n: 'Kaninchenbau', zahl: 3, r: 2.0, k: 1.1, weg: [3, 16], blick: 1, abst: 24, wald: -0.3, name: 'bau' },
++    { n: 'Vogelhaus', zahl: 5, r: 0.7, k: 0.16, weg: [0.5, 4], blick: 1, abst: 22 },
++    { n: 'Feenpilze', zahl: 5, r: 1.3, k: 0.42, weg: [2.5, 20], wald: 1, abst: 14, blick: 1 },
++    { n: 'Sonnenblumen', zahl: 7, r: 1.1, um: { x: hof.x, z: hof.z, von: 6, bis: 34 }, weg: [0.8, 20], abst: 3.4, wald: -1, blick: 1 },
++    { n: 'Sonnenblumen', zahl: 3, r: 1.1, um: { x: dorf.x, z: dorf.z, von: 6, bis: 22 }, weg: [0.8, 12], abst: 5, wald: -1, blick: 1 },
++    { n: 'Lavendel', zahl: 26, r: 0.6, weg: [0.6, 14], abst: 1.5, wald: -0.6, art: 'k', eng: 0.8, versuche: 40, truppe: 5 },
++    { n: 'Pusteblumen', zahl: 22, r: 0.45, weg: [0.6, 12], abst: 1.3, wald: -0.6, art: 'k', eng: 0.6, versuche: 40, truppe: 4 },
++  ]; },
++  2: (L) => { const S = L.lake; return [
++    { n: 'Blockhuette', zahl: 1, r: 4.6, k: 3.0, weg: [2.5, 18], hang: 1.2, blick: 1, name: 'huette' },
++    { n: 'Iglu', zahl: 2, r: 3.6, k: 2.55, weg: [2.5, 18], hang: 1.0, blick: 1, abst: 45, name: 'iglu' },
++    { n: 'Schneeburg', zahl: 1, r: 3.2, k: [[-1.6, 0, 1.1], [0, 0, 1.2], [1.5, 0, 1.1]], weg: [2, 14], hang: 0.9, blick: 1 },
++    { n: 'Schmucktanne', zahl: 3, r: 2.0, k: 0.55, weg: [1, 7], abst: 30 },
++    { n: 'Schneemann', zahl: 4, r: 1.3, k: 0.7, weg: [0.8, 5], abst: 26, blick: 1 },
++    { n: 'Totempfahl', zahl: 2, r: 1.6, k: 0.5, weg: [1.2, 8], abst: 50, blick: 1 },
++    { n: 'Nordlichtbaum', zahl: 4, r: 1.9, k: 0.4, weg: [2.5, 18], abst: 26 },
++    { n: 'Eisschwan', zahl: 2, r: 1.4, k: 0.75, um: { x: S.x, z: S.z, von: S.r + 1.5, bis: S.r + 10 }, weg: [0.5, 60], abst: 8, hang: 1.0, blick: 1 },
++    { n: 'Schneegloeckchen', zahl: 26, r: 0.5, weg: [0.5, 9], abst: 1.3, art: 'k', eng: 0.6, versuche: 40, truppe: 5 },
++  ]; },
++  4: (L) => { const O = L.oasis; return [
++    { n: 'Wuestenschiff', zahl: 1, r: 4.8, k: [[-2.6, 0, 1.3], [-0.6, 0, 1.6], [1.6, 0, 1.4], [3.4, 0, 0.8]], weg: [4, 26], hang: 1.8, blick: 1 },
++    { n: 'Riesenhand', zahl: 1, r: 2.2, k: 1.15, weg: [4, 24], blick: 1, abst: 20 },
++    { n: 'Teeplatz', zahl: 2, r: 2.2, k: [[-1.35, -1.0, 0.2], [1.35, -1.0, 0.2]], weg: [1.8, 9], blick: 1, abst: 50, hang: 0.7, name: 'tee' },
++    { n: 'Toepferei', zahl: 1, r: 2.2, k: 0.85, weg: [1.6, 9], blick: 1, abst: 20, hang: 0.7 },
++    { n: 'Windspiel', zahl: 3, r: 1.7, k: [[-1.1, 0, 0.16], [1.1, 0, 0.16]], weg: [1.2, 8], blick: 1, abst: 34 },
++    { n: 'Drachenbaum', zahl: 5, r: 1.8, k: 0.42, weg: [2, 20], abst: 20, hang: 1.2 },
++    { n: 'Saguaro', zahl: 12, r: 1.2, k: 0.38, weg: [1.5, 24], abst: 10, hang: 1.2 },
++    { n: 'Feigenkaktus', zahl: 7, r: 1.4, k: 0.75, weg: [1.5, 20], abst: 13, blick: 1 },
++    { n: 'Kugelkakteen', zahl: 10, r: 0.9, k: 0.5, weg: [1, 14], abst: 9 },
++    { n: 'Bluetenteppich', zahl: 14, r: 0.9, um: { x: O.x, z: O.z, von: O.r + 0.5, bis: O.r + 14 }, weg: [0.4, 60], abst: 2.2, art: 'k', eng: 0.8 },
++    { n: 'Bluetenteppich', zahl: 12, r: 0.9, weg: [0.6, 14], abst: 2.0, art: 'k', eng: 0.8, versuche: 50, truppe: 3 },
++  ]; },
++};
++// Vorsatz der Namen in den Listen der jeweiligen Ebene
++const NAME = { 1: (n) => n, 2: (n) => 'RF_' + n, 4: (n) => 'SG_' + n };
++
++export function planeLeben(level, L, da = () => true) {
++  const r = makeRng(((L.seed || 4711) ^ 0x1eb3) >>> 0), orte = {}, tiere = []; L.lebensTiere = tiere;
++  const dreh = (o, x, z) => { const s = Math.sin(o.rot), c = Math.cos(o.rot); return [o.x + x * c + z * s, o.z - x * s + z * c]; };   // Punkt im Modell -> Karte
++  const anlegen = (o, k, cols = [L.col]) => { for (const [x, z, rad] of typeof k === 'number' ? [[0, 0, k]] : k || []) { const [a, b] = dreh(o, x * (o.s || 1), z * (o.s || 1)); for (const c of cols) c.addCircle(a, b, rad * (o.s || 1), 'prop'); } };
++  if (level === 3) planeMine(L, r, da, anlegen, orte, tiere); else if (level === 5) planeSchlund(L, r, da, anlegen, tiere);
++  if (!PLAN[level]) return orte;
++  const F = aufnehmen(L), such = sucher(L, F, r), nn = NAME[level];
++  for (const p of PLAN[level](L)) {
++    if (!da(p.n)) continue; const liste = orte[p.name || p.n] ||= []; let kern = null, rest = 0;
++    for (let i = 0; i < p.zahl; i++) {
++      if (p.truppe && rest <= 0) { kern = null; rest = p.truppe; }   // Blumen wachsen in Gruppen
++      const q = such(kern ? { ...p, um: { x: kern.x, z: kern.z, von: 0.6, bis: 3.4 } } : p.truppe ? { ...p, versuche: 60, abst: 12 } : p, liste); rest--; if (!q) { rest = 0; continue; } if (p.truppe && !kern) kern = q;
++      const o = { n: nn(p.n), x: q.x, z: q.z, rot: p.blick ? zumWeg(L, q.x, q.z) + (r() - 0.5) * 0.5 : r() * TAU, s: p.k && p.r > 2 ? 1 : 0.9 + r() * 0.22, dy: p.dy ?? -0.03, leben: true };
++      liste.push(o); F.dazu(q.x, q.z, p.r); (p.art === 'k' ? L.small : L.statics).push(o); anlegen(o, p.k);
++      for (const [k, f] of RAEUMEN) if (L[k] && p.art !== 'k') { const rr = p.r * f; L[k] = L[k].filter(g => hyp(g.x - q.x, g.z - q.z) > rr); }   // Gras und Kies unter dem Baustein weg
++    }
++  }
++  TIERE[level]?.(L, r, orte, tiere, F, such); return orte;
++}
++const RAEUMEN = [['grass', 1.05], ['flowers', 0.85], ['small', 0.8], ['stones', 0.7]];
++
++// ---- Tiere: { id, x, z, r = Umkreis, ... }. Jedes Rudel wohnt an einem Ort
++const TIERE = {
++  1(L, r, O, T, F, such) {
++    const rund = (id, p, n, d0, d1, rad, o = {}) => { for (let i = 0; i < n; i++) { const a = r() * TAU, d = d0 + r() * (d1 - d0); T.push({ id, x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d, r: rad, ...o }); } };
++    const w = such({ r: 3.6, um: { x: L.farm.x, z: L.farm.z, von: 10, bis: 50 }, weg: [1.5, 30], hang: 2.2, wald: -1 }) || such({ r: 3.2, weg: [1.5, 34], hang: 2.4, wald: -1, versuche: 400 }); if (w) rund('schaf', w, 6, 1, 5.5, 5);
++    const h = such({ r: 2.6, um: { x: L.farm.x, z: L.farm.z, von: 5, bis: 22 }, weg: [0.6, 18], hang: 1.2, wald: -1 }); if (h) rund('huhn', h, 6, 0.4, 3, 3.2);
++    const d = such({ r: 2.2, um: { x: L.hamlet.x, z: L.hamlet.z, von: 5, bis: 20 }, weg: [0.6, 14], hang: 1.2, wald: -1 }); if (d) rund('huhn', d, 3, 0.4, 2.4, 2.6);
++    for (const b of O.bau || []) rund('hase', b, 2, 2, 4, 4.5); for (const p of O.Feenpilze || []) if (r() < 0.6) rund('igel', p, 1, 1.4, 2.4, 2.6); for (const p of (O.Apfelbaum || []).slice(0, 2)) rund('igel', p, 1, 1.2, 2.4, 2.4);
++    const dunkel = L.variant === 'nacht' || L.variant === 'herbst'; for (const b of (O.ballen || []).slice(0, dunkel ? 2 : 1)) T.push({ id: 'waldkauz', x: b.x, z: b.z, r: 0, sitz: 'ballen', yaw: r() * TAU });
++  },
++  2(L, r, O, T, F, such) {
++    const S = L.lake, um = (von, bis) => ({ x: S.x, z: S.z, von: S.r + von, bis: S.r + bis }), rund = (id, p, n, d0, d1, rad) => { for (let i = 0; i < n; i++) { const a = r() * TAU, d = d0 + r() * (d1 - d0); T.push({ id, x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d, r: rad }); } };
++    const k = such({ r: 2.4, um: um(1, 9), weg: [0.5, 60], hang: 1.6 }); if (k) { rund('pinguin', k, 5, 0.6, 3, 3.4); rund('pinguinkueken', k, 4, 0.4, 2, 2.4); }
++    for (const p of O.iglu || []) { rund('pinguin', p, 1, 3.6, 4.6, 3); rund('pinguinkueken', p, 1, 3.6, 4.6, 2.6); }
++    const liste = []; for (let i = 0; i < 3; i++) { const q = such({ r: 1.3, um: um(0.6, 4), weg: [0.5, 60], hang: 1.2, abst: 3 }, liste); if (q) { liste.push(q); T.push({ id: 'robbe', x: q.x, z: q.z, r: 1.6 }); } }
++    const m = such({ r: 4.5, weg: [4, 26], hang: 2.0 }); if (m) rund('mammut', m, 2, 1.5, 4, 5.5);
++    for (let i = 0, l = []; i < 4; i++) { const q = such({ r: 1.8, weg: [1.5, 16], hang: 1.4, abst: 26 }, l); if (q) { l.push(q); rund('schneehase', q, 1, 0, 1, 4.5); } }
++    for (const p of (O.Totempfahl || []).slice(0, 1)) T.push({ id: 'schneeeule', x: p.x, z: p.z, r: 0, sitz: 'Totempfahl', yaw: p.rot }); for (const p of (O.huette || [])) T.push({ id: 'schneeeule', x: p.x, z: p.z, r: 0, sitz: 'huette', yaw: p.rot });
++  },
++  4(L, r, O, T, F, such) {
++    const rund = (id, p, n, d0, d1, rad) => { for (let i = 0; i < n; i++) { const a = r() * TAU, d = d0 + r() * (d1 - d0); T.push({ id, x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d, r: rad }); } };
++    for (let i = 0, l = []; i < 2; i++) { const q = such({ r: 1.8, weg: [1.6, 12], hang: 0.9, abst: 40 }, l); if (q) { l.push(q); rund('erdmaennchen', q, 4, 0.4, 1.8, 2.2); } }
++    for (const p of O.tee || []) { const q = such({ r: 2.2, um: { x: p.x, z: p.z, von: 4, bis: 10 }, weg: [1.2, 20], hang: 1.0 }); if (q) rund('kamel', q, 1, 0, 0.6, 3.2); }
++    const o = L.oasis, q = such({ r: 2.2, um: { x: o.x, z: o.z, von: o.r + 1, bis: o.r + 9 }, weg: [1, 60], hang: 1.2 }); if (q) rund('kamel', q, 1, 0, 0.6, 3.4);
++    for (let i = 0; i < 4; i++) { const a = r() * TAU, d = o.r * (0.82 + r() * 0.2); T.push({ id: 'ibis', x: o.x + Math.cos(a) * d, z: o.z + Math.sin(a) * d, r: 2.4 }); }
++    for (const p of [...(O.Feigenkaktus || []).slice(0, 3), ...(O.Kugelkakteen || []).slice(0, 3)]) rund('gecko', p, 1, 1.2, 2, 2);
++    for (let i = 0, l = []; i < 5; i++) { const w = such({ r: 1.6, weg: [1.5, 18], hang: 1.2, abst: 24 }, l); if (w) { l.push(w); T.push({ id: 'steppenroller', x: w.x, z: w.z, r: 22 }); } }
++  },
++};
++
++// ---- Ebene 3: je Seitengrotte (layout3.js) ein Thema. Das große Stück steht hinten und schaut zum Durchschlupf, davor bleibt Platz zum Stehen
++// Teil: [Name, quer, nach hinten (von der Mitte), Drehung, Größe, Kollision]
++const GROTTEN = [
++  { licht: [0.45, 0.62, 1.0], teile: [['Riesenkristalle', 0.15, 0.75, 0, 1, 1.0], ['Koboldtuer', -1.15, -1.1, 1.35, 0.72, 0]], tier: 'maulwurf' },
++  { licht: [0.25, 0.9, 0.62], teile: [['Pilzgarten', 0, 0.55, 0, 1, 1.0], ['Kanarienkaefig', 1.35, -0.9, -0.7, 0.9, 0.2]], tier: 'maulwurf' },
++  { licht: [1.0, 0.5, 0.18], teile: [['Schmelzofen', -0.2, 0.55, 0, 0.92, 1.25]] },
++  { licht: [0.3, 0.75, 0.95], teile: [['Sinterbecken', 0, 0.5, 0, 1, 1.1]], tier: 'flatterer' },
++  { licht: [0.85, 0.42, 0.95], teile: [['Edelsteinbaum', 0, 0.45, 0, 1.05, 0.55], ['Koboldtuer', 1.2, 1.35, -0.5, 0.7, 0]], tier: 'maulwurf' },
++  { licht: [1.0, 0.72, 0.42], teile: [['Fossilienwand', 0, 1.35, 0, 1.05, 0.7], ['Kanarienkaefig', -1.4, -0.3, 0.8, 0.9, 0.2]], tier: 'flatterer' },
++  { licht: [0.55, 0.8, 1.0], teile: [['Wasserrad', 0, 0.45, 0, 0.95, 1.15]], tier: 'flatterer' },
++  { licht: [1.0, 0.66, 0.34], teile: [['Grubenlok', 0, 0.35, 0, 0.95, [[-1.0, 0, 0.55], [0, 0, 0.6], [1.0, 0, 0.55]]]], tier: 'maulwurf' },
++];
++function planeMine(L, r, da, anlegen, orte, T) {
++  L.leben = []; const G = [...(L.grotten || [])], arten = GROTTEN.map((g, i) => [g, i < 7 ? r() : 0.6 + r() * 0.6]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
++  G.forEach((g, i) => {
++    const th = arten[i % arten.length], rot0 = Math.atan2(-g.dx, -g.dz), qx = Math.cos(rot0), qz = -Math.sin(rot0); let gebaut = false;   // rot0: Vorderseite zum Durchschlupf
++    for (const [n, q, h, w, s, k] of th.teile) { if (!da(n)) continue; gebaut = true; const o = { n, x: g.x + g.dx * h + qx * q, z: g.z + g.dz * h + qz * q, rot: rot0 + w, s, y: 0 }; L.leben.push(o); anlegen(o, k || null, [L.col, L.colP]); }
++    if (!gebaut) return;
++    L.lamps.push({ x: g.x - g.dx * 0.6, y: 2.1, z: g.z - g.dz * 0.6, c: th.licht, k: 1.15, R: 6.5, soft: 2.4, hidden: true });
++    if (th.tier === 'maulwurf') T.push({ id: 'maulwurf', x: g.x - g.dx * 1.2 + qx * 0.6, z: g.z - g.dz * 1.2 + qz * 0.6, r: 1.4 });
++    if (th.tier === 'flatterer') for (const s of [-1, 1]) T.push({ id: 'hoehlenflatterer', x: g.x + qx * s * 0.9 - g.dx * (0.6 + s * 0.4), z: g.z + qz * s * 0.9 - g.dz * (0.6 + s * 0.4), r: 3, haengt: true });
++  });
++  // Wächterhalle: Kristalle am Rand hinter den Pfeilern, Fledermäuse unter der Kuppel
++  const A = L.arena; for (let i = 0; i < 5; i++) { const a = r() * TAU, d = 2 + r() * 5; T.push({ id: 'hoehlenflatterer', x: A.x + Math.cos(a) * d, z: A.z + Math.sin(a) * d, r: 5, haengt: true }); }
++}
++
++// ---- Ebene 5: Spawnraum, Gänge, Insel und Vorsprung haben feste Maße, die Plätze stehen deshalb fest. Dazu Basaltinseln im Lavasee mit den großen Stücken
++// Zeile: [Name, x, z, Drehung, Größe, Kollision, Höhe]
++function planeSchlund(L, r, da, anlegen, T) {
++  const R = L.room, y0 = L.ledge.y, I = L.island; L.leben = [];
++  const setz = (n, x, z, rot, s = 1, k = 0, y = y0) => { if (!da(n)) return null; const o = { n, x, z, rot, s, y }; L.leben.push(o); if (k) anlegen(o, k); return o; };
++  setz('Drachenbrunnen', R.x + 5.0, R.z + 2.6, -2.05, 0.92, 1.4); setz('Stundenglas', R.x - 5.6, R.z + 2.4, 1.95, 1, 0.8); setz('Obsidianrose', R.x - 5.4, R.z + 5.0, 2.3, 0.9, 0.35); setz('Obsidianrose', R.x + 2.9, R.z - 6.9, 0.3, 0.8, 0.3); setz('Glutgloeckchen', R.x - 2.7, R.z - 7.1, 0.5, 0.9); setz('Glutgloeckchen', R.x + 6.9, R.z - 0.4, 4.4, 0.85); setz('Lavakaktus', R.x - 6.4, R.z - 4.4, 0.9, 0.85, 0.5);
++  // Gänge: Kleines am Fuß der Wände, in den Ecken Kakteen und Ranken
++  const c = L.CHW - 0.42; for (const [n, x, z, rot, s, k] of [['Glutgloeckchen', -c, 114.4, 1.57, 0.62], ['Glutgloeckchen', 5.0, 110 + c, 3.14, 0.6], ['Lavakaktus', 13.35, 111.2, -2.4, 0.62, 0.34], ['Obsidianrose', 12 - c + 0.1, 99.6, 1.57, 0.55, 0.22], ['Glutgloeckchen', 4.4, 96 - c, 0, 0.62], ['Glutgloeckchen', -3.6, 96 + c, 3.14, 0.6], ['Lavakaktus', -10.3, 97.2, 2.4, 0.6, 0.34], ['Glutgloeckchen', -9 + c, 86.4, -1.57, 0.6], ['Obsidianrose', 1.2, 82.8, -0.9, 0.55, 0.22]]) setz(n, x, z, rot, s, k || 0);
++  // Vorsprung und Insel
++  setz('Dornenranke', -7.0, 60.6, 1.5, 0.8, 0.3); setz('Dornenranke', 7.0, 60.6, -1.5, 0.8, 0.3); setz('Drachennest', I.x + 4.1, I.z + 3.0, -2.2, 0.85, 1.05, I.y); setz('Obsidianrose', I.x - 4.6, I.z - 2.6, 1.1, 0.85, 0.35, I.y); setz('Lavakaktus', I.x - 3.4, I.z + 4.6, 2.5, 0.85, 0.5, I.y);
++  T.push({ id: 'phoenixkueken', x: I.x + 2.4, z: I.z + 4.4, r: 1.2 }, { id: 'phoenixkueken', x: I.x + 4.6, z: I.z + 0.9, r: 1.2 }, { id: 'lavaschildkroete', x: R.x - 2.6, z: R.z + 5.6, r: 2.2 }, { id: 'lavaschildkroete', x: I.x - 1.8, z: I.z - 4.2, r: 1.8 }, { id: 'lavaschildkroete', x: 11.8, z: 104.4, r: 1.2 });
++  // Basaltinseln im Lavasee: gut zu sehen von Vorsprung, Dämmen und Plattform, unerreichbar
++  if (da('Basaltinsel')) for (const [a, d, y, n, s, n2] of [[0.62, 33.5, -0.5, 'Seelenorgel', 1.35, 'Glutgloeckchen'], [-0.62, 33.5, -0.5, 'Hoellenglocke', 1.3, 'Glutgloeckchen'], [1.5, 34.5, 0.3, 'Knochenbaum', 1.5, 'Obsidianrose'], [-1.5, 34.5, 0.3, 'Knochenbaum', 1.4, 'Lavakaktus'], [2.45, 34, -0.2, 'Drachenbrunnen', 1.35, 'Dornenranke'], [-2.45, 34, -0.2, 'Dornenranke', 1.7, 'Obsidianrose']]) {
++    const x = Math.sin(a) * d, z = Math.cos(a) * d, rot = Math.atan2(-x, -z); setz('Basaltinsel', x, z, r() * TAU, 1, 0, y); setz(n, x, z, rot, s, 0, y - 0.04); for (const k of [-1, 1]) setz(n2, x + Math.cos(rot) * 1.75 * k + Math.sin(rot) * 0.9, z - Math.sin(rot) * 1.75 * k + Math.cos(rot) * 0.9, rot + k * 0.6, 0.72, 0, y - 0.04);
++  }
++}
+diff --git a/v2/js/lebenswelt.js b/v2/js/lebenswelt.js
+new file mode 100644
+index 0000000..f2068e1
+--- /dev/null
++++ b/v2/js/lebenswelt.js
+@@ -0,0 +1,157 @@
++// Lebendige Welten, Teil 2: Laden, Tiere und Bewegliches (Paket „Lebendige Welten“). Die Plätze würfelt lebensplan.js.
++//   ladeLebenswelt(ebene, werkzeuge)   Zusatzkit assets/lebenswelt/w<Ebene>.glb (ohne Bilder, nutzt die Stoffe des Hauptkits) und die Tiere der Ebene
++//   planeWelt(ebene, L)                nach makeLayoutN, vor dem Weltbau: neue Bausteine in die Karte eintragen (mit Kollision)
++//   belebe(ebene, L, world)            nach dem Weltbau: Tiere und Steppenroller; world.update/reset/dispose werden umhüllt
++// Fehlt eine Datei, bleibt die Ebene (oder das eine Tier) wie bisher. Tiere sind nur Darstellung: jeder Spieler sieht sie bei sich, die Simulation kennt sie nicht.
++import * as THREE from 'three';
++import { lib, creatures, loadCreature, spawnCreature, figurStufen } from './assets.js';
++import { kitHD, zusatzHD, stufen } from './hd.js';
++import { zusatz, fernstufen, hat } from './mondschloss.js';
++import { planeLeben } from './lebensplan.js';
++import { makeRng } from './rng.js';
++import { hinten, takt, knochenVon } from './scenegraph.js';
++
++const PFX = { 1: 'MH', 2: 'RK', 3: 'EH', 4: 'DG', 5: 'GT' };
++export const LEBENSTIERE = {
++  1: ['schaf', 'huhn', 'hase', 'igel', 'waldkauz'], 2: ['pinguin', 'pinguinkueken', 'robbe', 'mammut', 'schneehase', 'schneeeule'], 3: ['maulwurf', 'hoehlenflatterer'],
++  4: ['erdmaennchen', 'kamel', 'gecko', 'ibis'], 5: ['lavaschildkroete', 'phoenixkueken'], 0: ['schlosskatze', 'schlosseule'],
++};
++let LEICHT = false;
++const pfad = (id, leicht) => `assets/lebenswelt/${id}${leicht ? '_mobil' : ''}`;
++export async function ladeTiere(ebene, leicht) {
++  LEICHT = !!leicht; const ids = LEBENSTIERE[ebene] || [];
++  await Promise.all(ids.map(id => creatures[id] ? null : loadCreature(id, pfad(id, leicht) + '.glb').catch(() => console.warn('Tier fehlt:', id))));
++  await figurStufen(`assets/lebenswelt/figuren${leicht ? '_mobil' : ''}_fern.bin`, Object.fromEntries(ids.map(id => [id, id])), leicht ? 9 : 16).catch(() => {});
++}
++export async function ladeLebenswelt(ebene, { loadKit, light }) {
++  const pfx = PFX[ebene]; if (!pfx) return;
++  await Promise.all([kitHD(pfx).geladen && !kitHD(pfx).leben ? zusatzHD(loadKit, `lebenswelt/w${ebene}${light ? '_mobil' : ''}`, pfx).then(() => { kitHD(pfx).leben = true; }).catch(e => console.warn('Lebendige Welten fehlen auf Ebene', ebene, e)) : null, ladeTiere(ebene, light)]);
++}
++// Das Schloss: zehn Möbel (w0.glb, Stoffe des Mondschlosses), Katze und Eule. Aufgestellt werden sie in hub.js
++export async function ladeSchlossleben(loadKit, leicht) {
++  if (!hat('Sessel')) return; const vor = new Set(Object.keys(lib)), u = 'assets/lebenswelt/w0' + (leicht ? '_mobil' : '');
++  await Promise.all([ladeTiere(0, leicht), zusatz(loadKit, u + '.glb').then(() => fernstufen(u + '_fern.bin').catch(() => {})).then(() => { for (const n of Object.keys(lib)) if (n.startsWith('MO_') && !vor.has(n) && lib[n + '_fern']) stufen(lib[n], null, lib[n + '_fern']); }).catch(e => console.warn('Neue Möbel fürs Schloss fehlen', e))]);
++}
++export const planeWelt = (ebene, L) => { const pfx = PFX[ebene]; return kitHD(pfx).leben ? planeLeben(ebene, L, (n) => !!lib[pfx + '_' + n]) : {}; };
++
++// Art: geh/lauf = Tempo, bei dem die Füße der Clips nicht rutschen (m/s) · flucht = Abstand, ab dem es wegläuft (0 = zutraulich) · nah = Sichtweite
++// rast = Pause [von, bis] in s · frisst = Anteil der Pausen mit Fressen · extra = besondere Bewegungen, gelegentlich · schaut = dreht sich zum Spieler · gr = Größe
++const ART = {
++  schaf: { geh: 0.45, lauf: 1.76, flucht: 1.5, nah: 60, rast: [4, 13], frisst: 0.7 },
++  huhn: { geh: 0.23, lauf: 0.87, flucht: 1.3, nah: 30, rast: [1.2, 5], frisst: 0.6 },
++  hase: { geh: 0.47, lauf: 1.77, flucht: 3.2, nah: 34, rast: [2, 7], frisst: 0.45, extra: ['Aufrichten'] },
++  igel: { geh: 0.17, lauf: 0.42, flucht: 0.9, nah: 20, rast: [2, 7], frisst: 0.5 },
++  waldkauz: { nah: 34, rast: [5, 12], extra: ['Strecken'], sitzt: true, schaut: 7 },
++  pinguin: { geh: 0.26, lauf: 0.85, flucht: 0, nah: 40, rast: [3, 9], frisst: 0.2, extra: ['Freude'], schaut: 4 },
++  pinguinkueken: { geh: 0.17, lauf: 0.55, flucht: 0, nah: 34, rast: [2, 6], frisst: 0.2, extra: ['Freude'], schaut: 4 },
++  robbe: { geh: 0.45, lauf: 1.4, flucht: 0, nah: 44, rast: [6, 16], frisst: 0.15, extra: ['Klatschen'], schaut: 5 },
++  mammut: { geh: 0.69, lauf: 2.5, flucht: 0, nah: 90, rast: [6, 15], frisst: 0.45, extra: ['Troeten'], platz: 1.4 },
++  schneehase: { geh: 0.47, lauf: 1.77, flucht: 3.2, nah: 34, rast: [2, 7], frisst: 0.4, extra: ['Aufrichten'] },
++  schneeeule: { nah: 40, rast: [5, 12], extra: ['Strecken'], sitzt: true, schaut: 9 },
++  maulwurf: { geh: 0.27, lauf: 0.86, flucht: 1.1, nah: 14, rast: [2, 6], frisst: 0.3, extra: ['Graben'], oft: 0.5 },
++  hoehlenflatterer: { nah: 18, rast: [4, 10], extra: ['Strecken'], haengt: true },
++  erdmaennchen: { geh: 0.46, lauf: 1.72, flucht: 2.2, nah: 32, rast: [2, 7], frisst: 0.3, extra: ['Wachen'], oft: 0.6 },
++  kamel: { geh: 0.95, lauf: 3.5, flucht: 0, nah: 80, rast: [6, 16], frisst: 0.5, extra: ['Roehren'], platz: 1.0, schaut: 4 },
++  gecko: { geh: 0.21, lauf: 0.68, flucht: 1.2, nah: 18, rast: [3, 9], frisst: 0.2, extra: ['Winken'], oft: 0.4 },
++  ibis: { geh: 0.34, lauf: 1.28, flucht: 2.2, nah: 44, rast: [3, 9], frisst: 0.55, extra: ['Strecken'] },
++  lavaschildkroete: { geh: 0.12, lauf: 0.38, flucht: 0, nah: 26, rast: [4, 12], frisst: 0.3, versteckt: 1.5 },
++  phoenixkueken: { geh: 0.36, lauf: 1.23, flucht: 0, nah: 26, rast: [2, 6], frisst: 0.4, extra: ['Flattern'], oft: 0.5, schaut: 3 },
++  schlosskatze: { geh: 0.36, lauf: 2.6, flucht: 0, nah: 30, rast: [6, 16], frisst: 0, extra: ['Putzen', 'Strecken', 'Schlafen'], oft: 0.8, schaut: 2.5, lange: { Schlafen: 26, Putzen: 8 } },
++  schlosseule: { nah: 30, rast: [5, 11], extra: ['Strecken'], sitzt: true, schaut: 6 },
++};
++const winkel = (d) => ((d + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
++
++// Ein Tier. t = { id, x, z, r, sitz?, y?, yaw?, haengt? } aus lebensplan.js, H = Bodenhöhe, ok(x, z) = darf dort laufen
++export function makeTier(t, H, darf, rnd, herde = null) {
++  // Tiere einer Welt weichen einander aus: niemand geht oder stellt sich näher als eine halbe Körperlänge an ein anderes heran
++  const ok = (x, z) => { if (!darf(x, z)) return false; if (herde && ich.rad) for (const o of herde) if (o !== ich && o.rad) { const d = (x - o.x) ** 2 + (z - o.z) ** 2, R = ich.rad + o.rad; if (d < R * R && (!ich.da || d < (s.x - o.x) ** 2 + (s.z - o.z) ** 2)) return false; } return true; };
++  const k = ART[t.id], c = spawnCreature(t.id), root = new THREE.Group(); root.add(c.root); for (const m of c.mats) m.userData.shared = false;
++  const A = c.actions, extra = (k.extra || []).filter(n => A[n]), gr = 0.92 + rnd() * 0.16; root.scale.setScalar(gr); let cur = null, name = '';
++  const play = (n, fade = 0.3, einmal = false, tempo = 1) => { const a = A[n]; if (!a) return 0; if (cur === a && !einmal) { a.timeScale = tempo; return 0; } a.reset(); a.setLoop(einmal ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = einmal; a.timeScale = tempo; if (cur && cur !== a) a.crossFadeFrom(cur, fade, false); a.play(); cur = a; name = n; return a.getClip().duration; };
++  const s = { x: t.x, z: t.z, y: t.y ?? H(t.x, t.z), yaw: t.yaw ?? rnd() * 6.283, tx: t.x, tz: t.z, wait: rnd() * 4, tun: 'Idle', rennt: 0, flug: 0, a: rnd() * 6.283, schreck: 0 };
++  const skel = knochenVon(root), feld = t.r || 0; let lag = 0, bild = Math.floor(rnd() * 6), neig = 0, neigZ = 0;
++  const ich = { rad: 0, da: false, get x() { return s.x; }, get z() { return s.z; } }; if (!k.haengt && !k.sitzt && feld) { const b = new THREE.Box3().setFromObject(root); ich.rad = Math.min(1.1, (b.max.z - b.min.z) * 0.42); }
++  if (!ok(s.x, s.z) && feld) for (let i = 0; i < 40; i++) { const a = rnd() * 6.283, d = 0.4 + rnd() * feld, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d; if (ok(x, z)) { s.x = s.tx = x; s.z = s.tz = z; break; } }
++  const ziel = () => { for (let i = 0; i < 9; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * feld, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d; if (ok(x, z) && ok((x + s.x) / 2, (z + s.z) / 2)) { s.tx = x; s.tz = z; return true; } } return false; };
++  // Was in der Pause geschieht: fressen, sich strecken, wachen … oder einfach schauen
++  const pause = () => { const w = rnd(), oft = k.oft ?? 0.3; s.wait = k.rast[0] + rnd() * (k.rast[1] - k.rast[0]);
++    if (extra.length && w < oft) { const n = extra[Math.floor(rnd() * extra.length)], d = A[n].getClip().duration, soll = k.lange?.[n]; s.tun = n; s.wait = soll ? soll * (0.7 + rnd() * 0.6) : d * (d < 2.5 ? 2 : 1); } else if (A.Eating && w < oft + (k.frisst || 0) * (1 - oft)) s.tun = 'Eating'; else s.tun = 'Idle'; };
++  ich.da = true; herde?.push(ich); const start = { x: s.x, z: s.z };
++  play('Idle'); c.mixer.update(rnd() * 3); if (k.haengt) s.y = t.y;
++  return {
++    root, id: t.id, get x() { return s.x; }, get z() { return s.z; }, get rad() { return ich.rad; }, dist: 0, d2: 1e9,
++    schreck(x, z) { s.schreck = 2.5 + rnd(); const l = Math.hypot(s.x - x, s.z - z) || 1; s.ux = (s.x - x) / l; s.uz = (s.z - z) / l; if (k.haengt) s.flug = 7; },
++    reset() { s.x = s.tx = start.x; s.z = s.tz = start.z; s.wait = 1; s.tun = 'Idle'; s.schreck = s.flug = 0; },
++    sichtbar(cam) { const d = Math.hypot(s.x - cam.x, s.z - cam.z); this.dist = d; return d < k.nah * (LEICHT ? 0.6 : 1) && !hinten(s.x, s.z, 7); },
++    update(dt, cam, vis) {
++      const d = this.dist; s.schreck = Math.max(0, s.schreck - dt);
++      if (k.haengt) {   // hängt kopfüber; kommt jemand zu nah, flattert es ein paar Runden und hängt sich wieder hin
++        if (d < 2.6 && s.flug <= 0 && A.Fly) s.flug = 5 + rnd() * 4;
++        if (s.flug > 0) { s.flug -= dt; s.a += dt * 2.1; const heim = s.flug < 1.2, rr = Math.min(1.5, t.r * 0.45), gx = heim ? t.x : t.x + Math.cos(s.a) * rr, gz = heim ? t.z : t.z + Math.sin(s.a * 1.3) * rr, gy = heim ? t.y : t.y - 0.75 + Math.sin(s.a * 2.7) * 0.2, q = Math.min(1, dt * (heim ? 5 : 3)), ax = s.x, az = s.z, nx = s.x + (gx - s.x) * q, nz = s.z + (gz - s.z) * q; if (ok(nx, nz)) { s.x = nx; s.z = nz; } s.y += (gy - s.y) * q;
++          if (Math.hypot(s.x - ax, s.z - az) > 1e-4) s.yaw += winkel(Math.atan2(s.x - ax, s.z - az) - s.yaw) * Math.min(1, dt * 7); if (vis) play(heim && s.flug < 0.35 ? 'Idle' : 'Fly', 0.3); }
++        else { s.x = t.x; s.z = t.z; s.y = t.y; s.wait -= dt; if (s.wait <= 0) pause(); if (vis) play(s.tun, 0.4); }
++      } else if (k.sitzt) { s.wait -= dt; if (s.wait <= 0) pause(); if (d < k.schaut) s.yaw += winkel(Math.atan2(cam.x - s.x, cam.z - s.z) - s.yaw) * Math.min(1, dt * 1.6); if (vis) play(s.tun, 0.4); }
++      else if (k.versteckt && (d < k.versteckt || s.schreck > 0) && A.Verstecken) { s.wait = 1.5; s.tun = 'Idle'; s.tx = s.x; s.tz = s.z; if (vis && name !== 'Verstecken') play('Verstecken', 0.2, true); }
++      else {
++        let tempo = k.geh; const angst = s.schreck > 0 || k.flucht && d < k.flucht;
++        if (angst) { const l = d || 1, ux = s.schreck > 0 ? s.ux : (s.x - cam.x) / l, uz = s.schreck > 0 ? s.uz : (s.z - cam.z) / l, weit = Math.max(2.5, k.lauf * 1.2); s.rennt = 1.1;
++          if (Math.hypot(s.tx - s.x, s.tz - s.z) < 0.3 || (s.tx - s.x) * ux + (s.tz - s.z) * uz < 0) for (let i = 0; i < 7; i++) { const b = (i + 1 >> 1) * (i & 1 ? 1 : -1) * 0.42, cx = ux * Math.cos(b) - uz * Math.sin(b), cz = ux * Math.sin(b) + uz * Math.cos(b), x = s.x + cx * weit, z = s.z + cz * weit; if (ok(x, z) && ok(s.x + cx * 0.6, s.z + cz * 0.6) && Math.hypot(x - t.x, z - t.z) < feld * 2.6 + 3) { s.tx = x; s.tz = z; s.wait = 0; break; } } }
++        s.rennt = Math.max(0, s.rennt - dt); if (s.rennt > 0) tempo = k.lauf;
++        if (s.wait > 0) { s.wait -= dt; if (k.schaut && d < k.schaut && s.tun !== 'Schlafen') s.yaw += winkel(Math.atan2(cam.x - s.x, cam.z - s.z) - s.yaw) * Math.min(1, dt * 1.8); if (vis) play(s.tun, 0.35); if (s.wait <= 0) { s.tun = 'Idle'; if (!ziel()) s.wait = 2; } }
++        else { const dx = s.tx - s.x, dz = s.tz - s.z, l = Math.hypot(dx, dz), want = Math.atan2(dx, dz), dreh = winkel(want - s.yaw);
++          if (l < 0.06) pause(); else { s.yaw += dreh * Math.min(1, dt * (s.rennt > 0 ? 9 : 3.6)); const st = Math.min(l, tempo * dt * Math.max(0.15, Math.cos(Math.min(1.5, Math.abs(dreh)))) * gr), nx = s.x + Math.sin(s.yaw) * st * 0.6 + dx / l * st * 0.4, nz = s.z + Math.cos(s.yaw) * st * 0.6 + dz / l * st * 0.4; if (ok(nx, nz)) { s.x = nx; s.z = nz; } else { s.tx = s.x; s.tz = s.z; pause(); } if (vis) play(s.rennt > 0 && A.Run ? 'Run' : 'Walk', 0.2); } }
++        s.y = H(s.x, s.z);
++      }
++      root.visible = vis; if (!vis) return; root.position.set(s.x, s.y, s.z);
++      // am Hang neigt sich der Körper mit
++      if (!k.haengt && !k.sitzt && feld) { const e = 0.25, sx = (H(s.x + e, s.z) - H(s.x - e, s.z)) / (2 * e), sz = (H(s.x, s.z + e) - H(s.x, s.z - e)) / (2 * e), f = Math.sin(s.yaw), g = Math.cos(s.yaw), q = Math.min(1, dt * 6); neig += (Math.atan(-(sx * f + sz * g)) - neig) * q; neigZ += (Math.atan(sx * g - sz * f) - neigZ) * q; }
++      root.rotation.set(neig * 0.85, s.yaw, neigZ * 0.7, 'YXZ');
++      lag += dt; const dran = (bild++) % takt(d, 10) === 0; for (const q of skel) q.rast = !dran; if (dran) { c.mixer.update(lag); lag = 0; }
++    },
++    dispose() { c.mixer.stopAllAction(); c.mixer.uncacheRoot(c.root); root.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); for (const m of c.mats) m.dispose(); root.removeFromParent(); },
++  };
++}
++
++// Steppenroller: der Wind treibt ihn in Böen über den Sand, er rollt, hüpft und prallt von Hindernissen ab
++function makeRoller(t, H, frei, rnd, e) {
++  const g = new THREE.Group(), kern = new THREE.Group(), box = e.box, rad = (box.max.y - box.min.y) / 2 * 0.92, my = (box.max.y + box.min.y) / 2; g.add(kern);
++  for (const p of e.parts) { const m = new THREE.Mesh(p.geo, p.still || p.mat); m.position.y = -my; m.frustumCulled = true; kern.add(m); }
++  const s = { x: t.x, z: t.z, vx: 0, vz: 0, h: 0, vh: 0 }, achse = new THREE.Vector3(), dq = new THREE.Quaternion(), ph = rnd() * 40, gr = 0.8 + rnd() * 0.5; kern.scale.setScalar(gr); kern.quaternion.setFromEuler(new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6)); let zeit = rnd() * 60;
++  return { root: g, id: t.id, dist: 0, get x() { return s.x; }, get z() { return s.z; }, reset() { s.x = t.x; s.z = t.z; s.vx = s.vz = 0; }, schreck(x, z) { const l = Math.hypot(s.x - x, s.z - z) || 1; s.vx += (s.x - x) / l * 4; s.vz += (s.z - z) / l * 4; s.vh = 2.4; },
++    sichtbar(cam) { this.dist = Math.hypot(s.x - cam.x, s.z - cam.z); return this.dist < (LEICHT ? 34 : 60); },
++    update(dt, cam, vis) {
++      zeit += dt; const boe = Math.max(0, Math.sin(zeit * 0.31 + ph) + 0.45 * Math.sin(zeit * 0.83 + ph * 2)), wa = 0.7 + Math.sin(zeit * 0.05 + ph) * 0.9 + (Math.hypot(s.x - t.x, s.z - t.z) > t.r ? Math.atan2(t.z - s.z, t.x - s.x) - 0.7 : 0), k = Math.min(1, dt * 1.1);
++      s.vx += (Math.cos(wa) * boe * 2.6 - s.vx) * k; s.vz += (Math.sin(wa) * boe * 2.6 - s.vz) * k; if (this.dist < 1.1) { const l = this.dist || 1; s.vx += (s.x - cam.x) / l * dt * 9; s.vz += (s.z - cam.z) / l * dt * 9; }
++      let nx = s.x + s.vx * dt, nz = s.z + s.vz * dt; if (!frei(nx, nz)) { if (frei(nx, s.z)) { s.vz *= -0.6; nz = s.z; } else if (frei(s.x, nz)) { s.vx *= -0.6; nx = s.x; } else { s.vx *= -0.6; s.vz *= -0.6; nx = s.x; nz = s.z; } }
++      const weg = Math.hypot(nx - s.x, nz - s.z), v = Math.hypot(s.vx, s.vz); if (weg > 1e-5) { achse.set((nz - s.z) / weg, 0, -(nx - s.x) / weg); kern.quaternion.premultiply(dq.setFromAxisAngle(achse, weg / (rad * gr))); } s.x = nx; s.z = nz;
++      if (s.h <= 0 && v > 1.2 && rnd() < dt * 1.6) s.vh = 0.8 + v * 0.5; s.vh -= dt * 7; s.h = Math.max(0, s.h + s.vh * dt); if (s.h <= 0) s.vh = 0;
++      g.visible = vis; if (vis) g.position.set(s.x, H(s.x, s.z) + rad * gr * 0.94 + s.h, s.z);
++    }, dispose() { g.removeFromParent(); } };
++}
++
++// Sitzhöhe über dem Baustein, auf dem ein Tier hockt: [Baustein, quer, Höhe, nach vorn] in Modellmaßen
++const SITZ = { ballen: ['Heuballen', 0, null, 0], Totempfahl: ['Totempfahl', 0, null, 0], huette: ['Blockhuette', 0, null, 0] };
++// Höchster Punkt eines Bausteins an der Stelle (x, z) seiner festen Teile
++export function oben(e, x, z, r = 0.12) { let y = -1e9; for (const p of e.parts) { if (p.mov) continue; const P = p.geo.attributes.position; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i) - x) < r && Math.abs(P.getZ(i) - z) < r) y = Math.max(y, P.getY(i)); } return y; }
++
++export function belebe(ebene, L, world) {
++  const T = L.lebensTiere; if (!T?.length || !world.group) return; const rnd = makeRng(((L.seed || 4711) ^ 0x7e11) >>> 0), H = L.heightAt, pfx = PFX[ebene], gruppe = new THREE.Group(); gruppe.name = 'lebenswelt'; const list = [], herde = [];
++  const nass = (x, z) => L.pond && Math.hypot(x - L.pond.x, z - L.pond.z) < L.pond.r + 0.2 || L.lake && Math.hypot(x - L.lake.x, z - L.lake.z) < L.lake.r + 0.1;
++  const frei = (rad) => (x, z) => !L.col.nah(x, z, rad) && !nass(x, z) && (!L.walkAt || L.walkAt(x, z) && !L.pitAt?.(x, z)) && (ebene !== 5 || L.walk(x, z, -0.5)) && Math.hypot(x, z) < L.R - 3;
++  const plaetze = [...(L.statics || []), ...(L.leben || [])];
++  for (const t of T) {
++    if (t.id === 'steppenroller') { const e = lib[pfx + '_Steppenroller']; if (e) { const c = makeRoller(t, H, frei(0.3), rnd, e); list.push(c); gruppe.add(c.root); } continue; }
++    if (!creatures[t.id]) continue; const k = ART[t.id], u = { ...t };
++    if (t.sitz) { const [n] = SITZ[t.sitz], e = lib[pfx + '_' + n], o = plaetze.find(p => p.leben && p.x === t.x && p.z === t.z); if (!e || !o) continue; const gr = o.s || 1; let hoch = -1e9, wo = [0, 0]; for (const [x, z] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { const y = oben(e, x, z); if (y > hoch) { hoch = y; wo = [x, z]; } } if (hoch < 0.3) continue; const si = Math.sin(o.rot), co = Math.cos(o.rot), y0 = world.sitzhoehe?.(o) ?? o.y ?? tiefster(H, o, e); u.x = o.x + (wo[0] * co + wo[1] * si) * gr; u.z = o.z + (-wo[0] * si + wo[1] * co) * gr; u.y = y0 + (o.dy || 0) + hoch * gr - 0.015; }
++    if (t.haengt) u.y = (L.ceilAt ? L.ceilAt(t.x, t.z) : 3) - 0.12;
++    const c = makeTier(u, H, t.r ? frei(k.platz || 0.28) : () => true, rnd, herde); list.push(c); gruppe.add(c.root);
++  }
++  if (!list.length) return; world.group.add(gruppe);
++  const hoechst = LEICHT ? 7 : 26, u0 = world.update, r0 = world.reset, d0 = world.dispose, da = [];
++  world.update = (dt, t, cam, fx) => { u0.call(world, dt, t, cam, fx); da.length = 0; for (const c of list) if (c.sichtbar(cam)) da.push(c); if (da.length > hoechst) da.sort((a, b) => a.dist - b.dist).length = hoechst; for (const c of list) c.update(dt, cam, da.includes(c)); };
++  world.reset = () => { r0?.call(world); for (const c of list) c.reset(); };
++  world.dispose = () => { for (const c of list) c.dispose(); gruppe.removeFromParent(); d0?.call(world); };
++  const F = world.fauna; world.fauna = { list: [...(F?.list || []), ...list], hit(x, z, rad = 2) { F?.hit(x, z, rad); for (const c of list) if (Math.hypot(c.x - x, c.z - z) < rad + 3) c.schreck(x, z); } };
++  world.lebenswelt = list;
++}
++const tiefster = (H, o, e) => { const b = e.box, r = Math.min(Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 * (o.s || 1) * 0.7, 2); let y = H(o.x, o.z); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; y = Math.min(y, H(o.x + Math.cos(a) * r, o.z + Math.sin(a) * r)); } return y; };
+diff --git a/v2/js/level1.js b/v2/js/level1.js
+index 7e04e18..5c7b4c1 100644
+--- a/v2/js/level1.js
++++ b/v2/js/level1.js
+@@ -8,6 +8,7 @@ import { registerFx, registerLooks } from './view.js';
+ import { registerEnemies } from './sim.js';
+ import { MINI, MINI_LOOKS, ladeMini, lagerDeko } from './minibosse.js';
+ import { FAUNA, loadFauna, addFauna } from './fauna.js';
++import { ladeLebenswelt, planeWelt, belebe } from './lebenswelt.js';
+ import { gangart } from './gang.js';
+ 
+ const r2 = (v) => Math.round(v * 100) / 100;
+@@ -118,8 +119,8 @@ const FILES = { spider: 'BrambleSpider', rat: 'SporeDuelist', wasp: 'GroveSpirit
+ export async function load({ loadKit, loadCreature, light }) {
+   LEICHT = !!light; let keiler;
+   const hd = (k, f) => loadCreature(k, `assets/morgenhain/${f}${light ? '_mobil' : ''}.glb`).catch(() => loadCreature(k, `assets/creatures/${f}.glb`));   // Morgenhain-Fassung, sonst die bisherige
+-  await Promise.all([lib.RW_Dead ? null : loadKit('assets/windhain.glb'), ladeMorgenhain(loadKit, light), ladeWasser(light), ladeWasserleben(loadKit, light), loadFauna(1, light), ladeMini(loadCreature, 'keiler', 'morgenhain/ThornBoar', 'wolf', light).then(f => (keiler = f)), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]); keiler();
+-  await figurStufen(`assets/morgenhain/figuren${light ? '_mobil' : ''}_fern.bin`, { ...FILES, keiler: 'ThornBoar', ...Object.fromEntries(FAUNA[1].map(id => [id, id])) }, light ? 36 : 30).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
++  await Promise.all([lib.RW_Dead ? null : loadKit('assets/windhain.glb'), ladeMorgenhain(loadKit, light), ladeWasser(light), ladeWasserleben(loadKit, light), loadFauna(1, light), ladeMini(loadCreature, 'keiler', 'morgenhain/ThornBoar', 'wolf', light).then(f => (keiler = f)), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]); keiler(); await ladeLebenswelt(1, { loadKit, light });
++  await figurStufen(`assets/morgenhain/figuren${light ? '_mobil' : ''}_fern.bin`, { ...FILES, keiler: 'ThornBoar', ...Object.fromEntries(FAUNA[1].map(id => [id, id])) }, light ? 16 : 30).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
+   gangart('wolf', { weit: 1.8 }); gangart('spider', { weit: 1.5, sprung: 0 }); gangart('snake', { weit: 1.6, sprung: 0.4 }); gangart('rat', { weit: 2 }); gangart('orc', { weit: 1.45, sprung: 0 }); gangart('keiler', { weit: 1.7, sprung: 0.3 });
+ }
+ export function build(scene, Q, seed) {
+@@ -129,6 +130,7 @@ export function build(scene, Q, seed) {
+   layout.fog = { x: layout.camp.x, z: layout.camp.z, r0: 205, r1: 20 };
+   // Zieltext für die Zauberliste. s = { key, boss } (Schlüssel vorhanden, Zustand des Bosses)
+   layout.goal = (s) => s.key ? 'Ziel: Öffne das Portaltor bei der hohen Turmruine und tritt durch das Portal zum Frostschloss' : 'Ziel: Hol den Schlüssel vom Waldriesen in seinem Lager (Rauchsäule)';
++  planeWelt(1, layout);   // Windmühle, Pilzhäuser, Obstgarten … (lebensplan.js)
+   const world = buildWorld1(layout, scene, Q); world.fog = scene.fog; world.background = scene.background;
+   // Zurücksetzen für einen neuen Run
+   world.dispose = () => disposeGroup(world.group);
+@@ -138,5 +140,6 @@ export function build(scene, Q, seed) {
+   const setGate0 = world.setGateOpen; world.setGateOpen = (on) => { if (on && layout.gateDoorCol) layout.gateDoorCol.off = true; setGate0(on); };
+   lagerDeko(layout, world, LEICHT);
+   addFauna(1, layout, world);   // Marienkäfer, Bläulinge, Schwalben, Glühwürmchen
++  belebe(1, layout, world);     // Schafe, Hühner, Hasen, Igel, Waldkauz
+   return { layout, world };
+ }
+diff --git a/v2/js/level2.js b/v2/js/level2.js
+index e5a80f3..b08ad78 100644
+--- a/v2/js/level2.js
++++ b/v2/js/level2.js
+@@ -22,6 +22,7 @@ import { registerRuneProj } from './rune-bridge.js';
+ import { FROST_FILES, FROST_FX_IDS, FROST_LOOKS, loadFrost } from './raureif.js';
+ export const fx = FROST_FX_IDS;   // Gegnereffekte nur dieser Ebene (Vorwärmen, Grafikspeicher)
+ import { makeLayout2 } from './layout2.js';
++import { ladeLebenswelt, planeWelt, belebe } from './lebenswelt.js';
+ import { ladeReifkrone, ladeFrosteffekte, ladeBewegt, reifkroneDa } from './reifkrone.js';
+ import { gangart } from './gang.js';
+ import { buildWorld2 } from './world2.js';
+@@ -319,6 +320,7 @@ export async function load({ loadCreature, loadKit, light }) {
+     ...NZ_ANIM.map(n => animated['NZ_' + n] ? null : bewegt(n)),
+     creatures.stag ? null : loadCreature('stag', `assets/morgenhain/stag${light ? '_mobil' : ''}.glb`).catch(() => loadCreature('stag', 'assets/creatures/stag.glb'))]);   // der Hirsch lebt auch hier
+   await figurStufen(`assets/reifkrone/figuren${light ? '_mobil' : ''}_fern.bin`, FROST_FILES, light ? 18 : 26).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
++  await ladeLebenswelt(2, { loadKit, light });
+   gangart('frostwolf', { weit: 1.7 }); gangart('frostritter', { weit: 1.6 }); gangart('eisskorpion', { weit: 1.5, sprung: 0 }); gangart('frostriese', { weit: 1.5, sprung: 0 }); gangart('koloss', { weit: 1.45, sprung: 0 });
+ }
+ 
+@@ -329,8 +331,9 @@ export function build(scene, Q, seed) {
+   layout.sealsBroken = 0;
+   // Zieltext für die Zauberliste. s = { key, boss }
+   layout.goal = (s) => s.boss === 'dead' ? 'Ziel: Plündere die Truhe am Thron und steig in den Mineneingang am Fuß des Schlossbergs' : s.boss === 'fight' ? 'Ziel: Besiege Hrimgar, den Frostkoloss' : layout.sealsBroken >= layout.seals.length ? 'Ziel: Das Tor ist offen – betritt den Hof des Frostschlosses im Norden' : `Ziel: Brich die Frostsiegel im Tal (${layout.sealsBroken}/${layout.seals.length}) – folge den Lichtkreisen`;
+-  const world = buildWorld2(layout, scene, Q);
++  planeWelt(2, layout); const world = buildWorld2(layout, scene, Q);
+   const onObj0 = world.onObj; world.onObj = (ev) => { if (ev.k === 'siegel' && ev.st === 2) layout.sealsBroken = Math.max(layout.sealsBroken, ev.n || 0); if (ev.k === 'frosttor') { layout.sealsBroken = layout.seals.length; layout.gateCol.off = true; } if (ev.k === 'f3mine' && layout.mineCol) layout.mineCol.off = true; if (ev.k === 'f3portal' && layout.heartCol) layout.heartCol.off = true; onObj0(ev); };   // Kollision auch beim Mitspieler freigeben
+   const reset0 = world.reset; world.reset = () => { layout.sealsBroken = 0; layout.gateCol.off = false; if (layout.heartCol) layout.heartCol.off = false; if (layout.mineCol) layout.mineCol.off = false; reset0(); };
++  belebe(2, layout, world);   // Pinguine, Robben, Mammuts, Schneehasen, Schneeeulen
+   return { layout, world };
+ }
+diff --git a/v2/js/level3.js b/v2/js/level3.js
+index 7d06a94..6915404 100644
+--- a/v2/js/level3.js
++++ b/v2/js/level3.js
+@@ -8,6 +8,7 @@ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+ import { makeLayout3, PIT_EDGE } from './layout3.js';
+ import { buildWorld3, loadErzLive } from './world3.js';
+ import { FAUNA, loadFauna, addFauna } from './fauna.js';
++import { ladeLebenswelt, planeWelt, belebe, LEBENSTIERE } from './lebenswelt.js';
+ import { lib, creatures, figurStufen } from './assets.js';
+ import { gangart } from './gang.js';
+ import { ladeErzherz, figurenlicht } from './erzherz.js';
+@@ -241,9 +242,9 @@ export async function load({ loadKit, loadCreature, light }) {
+   const hd = (k, f) => loadCreature(k, `assets/erzherz/${f}${light ? '_mobil' : ''}.glb`).catch(() => loadCreature(k, `assets/creatures/${f}.glb`));   // Erzherz-Fassung, sonst die bisherige
+   const ganz = await ladeErzherz(loadKit, light);   // vollständig? Dann braucht die Mine die alten Bausätze nicht mehr
+   LEICHT = !!light; let witwe;
+-  await Promise.all([ladeWasser(light), ladeMini(loadCreature, 'witwe', 'erzherz/CrystalWidow', 'skorpion', light).then(f => (witwe = f)), lib.Portalbogen || ganz ? null : loadKit('assets/stage2.glb'), ganz ? null : loadKit('assets/erzlicht.glb'), ganz ? null : loadErzLive(), loadFauna(3, light), ladeErzkampf(light), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]); witwe(); creatures.witwenbrut = creatures.witwe;
++  await Promise.all([ladeWasser(light), ladeMini(loadCreature, 'witwe', 'erzherz/CrystalWidow', 'skorpion', light).then(f => (witwe = f)), lib.Portalbogen || ganz ? null : loadKit('assets/stage2.glb'), ganz ? null : loadKit('assets/erzlicht.glb'), ganz ? null : loadErzLive(), loadFauna(3, light), ladeErzkampf(light), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]); witwe(); creatures.witwenbrut = creatures.witwe; await ladeLebenswelt(3, { loadKit, light });
+   await figurStufen(`assets/erzherz/figuren${light ? '_mobil' : ''}_fern.bin`, { ...FILES, witwe: 'CrystalWidow', ...Object.fromEntries(FAUNA[3].map(id => [id, id])) }, light ? 14 : 20).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
+-  for (const k of [...Object.keys(FILES), 'witwe', ...FAUNA[3]]) if (creatures[k]) creatures[k].stoff = figurenlicht;
++  for (const k of [...Object.keys(FILES), 'witwe', ...FAUNA[3], ...LEBENSTIERE[3]]) if (creatures[k]) creatures[k].stoff = figurenlicht;
+   gangart('kumpel', { weit: 1.6 }); gangart('skorpion', { weit: 1.5, sprung: 0 }); gangart('waechter', { weit: 1.5, sprung: 0 }); gangart('witwe', { weit: 1.5, sprung: 0 });
+ }
+ 
+@@ -251,9 +252,11 @@ export function build(scene, Q, seed) {
+   const layout = makeLayout3(seed);
+   layout.script = script3;
+   layout.goal = (s) => s.boss === 'dead' ? 'Ziel: Geh durch den rot glühenden Durchgang in der Wächterhalle' : 'Ziel: Folge den Gleisen durch den Irrgarten zum Grubenwächter';
++  planeWelt(3, layout);   // Seitengrotten einrichten (lebensplan.js)
+   const world = buildWorld3(layout, scene, Q);
+   const weg = world.dispose; world.dispose = () => { erzsicht(null); weg.call(world); };   // der letzte Blick hielte sonst die ganze Grube im Speicher
+   lagerDeko(layout, world, LEICHT, 0.42);
+   addFauna(3, layout, world);   // Grubenmäuse, Kupferratten, Geodenschnecken, Laternenasseln
++  belebe(3, layout, world);     // Maulwürfe, Höhlenflatterer
+   return { layout, world };
+ }
+diff --git a/v2/js/level4.js b/v2/js/level4.js
+index af64f87..4ad52d1 100644
+--- a/v2/js/level4.js
++++ b/v2/js/level4.js
+@@ -21,6 +21,7 @@ import { registerRuneProj } from './rune-bridge.js';
+ import { DESERT_FILES, DESERT_FX_IDS, DESERT_LOOKS, loadDesert } from './sonnengrab.js';
+ export const fx = DESERT_FX_IDS;   // Gegnereffekte nur dieser Ebene (Vorwärmen, Grafikspeicher)
+ import { makeLayout4 } from './layout4.js';
++import { ladeLebenswelt, planeWelt, belebe } from './lebenswelt.js';
+ import { buildWorld4 } from './world4.js';
+ import { DG, SZ, hatDG, ladeDuenenglanz, kreaturDG } from './duenenglanz.js';   // hochaufgelöste Fassung: Kit, Kreaturen, Boden
+ 
+@@ -305,6 +306,7 @@ export async function load({ loadCreature, loadKit, light }) {
+   await Promise.all([ladeWasser(light), ladeWasserleben(loadKit, light), neu, loadDesert({ loadCreature: kreaturDG(loadCreature, light), loadKit: (u) => alt(() => lib.SG_Pyramide, () => loadKit(u)), light }, preloadRunes),
+     ...SZ.map(n => alt(() => lib['SZ_' + n], () => loadKit(`assets/sonnenfeuer/SZ_${n}.glb`))), alt(() => animated.SZ_Sonnentor, () => loadAnimated('SZ_Sonnentor', 'assets/sonnenfeuer/SZ_Sonnentor.glb'))]);
+   await figurStufen(`assets/duenenglanz/figuren${light ? '_mobil' : ''}_fern.bin`, DESERT_FILES, light ? 18 : 26).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
++  await ladeLebenswelt(4, { loadKit, light });
+   gangart('mumie', { weit: 1.6 }); gangart('schakal', { weit: 1.6 }); gangart('grabwaechter', { weit: 1.6 }); gangart('sandgolem', { weit: 1.5, sprung: 0.15 });
+ }
+ 
+@@ -314,8 +316,9 @@ export function build(scene, Q, seed) {
+   layout.keyHint = 'Das Tor der großen Pyramide öffnen die drei Sonnensteine';
+   layout.relicsDone = 0;
+   layout.goal = (s) => s.boss === 'dead' ? (layout.holeOpen ? 'Ziel: Spring in das Loch in der Halle – unten wartet das rote Portal zur Hölle' : 'Ziel: Plündere die Truhe am Thron') : s.boss === 'fight' ? 'Ziel: Besiege Kheret, den Skarabäuskönig' : layout.relicsDone >= layout.relics.length ? 'Ziel: Das Tor ist offen – betritt die große Pyramide im Norden' : `Ziel: Erwecke die Sonnensteine in den Pyramiden (${layout.relicsDone}/${layout.relics.length}) – folge den Lichtzeichen`;
+-  const world = buildWorld4(layout, scene, Q);
++  planeWelt(4, layout); const world = buildWorld4(layout, scene, Q);
+   const onObj0 = world.onObj; world.onObj = (ev) => { if (ev.k === 'w4relikt' && ev.st === 2) layout.relicsDone = Math.max(layout.relicsDone, ev.n || 0); if (ev.k === 'w4tor') { layout.relicsDone = layout.relics.length; layout.gateCol.off = true; } if (ev.k === 'w4einsturz') layout.holeOpen = true; onObj0(ev); };
+   const reset0 = world.reset; world.reset = () => { layout.relicsDone = 0; layout.gateCol.off = false; layout.holeOpen = false; reset0(); };
++  belebe(4, layout, world);   // Erdmännchen, Kamele, Geckos, Ibisse, Steppenroller
+   return { layout, world };
+ }
+diff --git a/v2/js/level5.js b/v2/js/level5.js
+index 583d9b1..20706b3 100644
+--- a/v2/js/level5.js
++++ b/v2/js/level5.js
+@@ -7,10 +7,11 @@ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+ import { makeLayout5, PLAT_R } from './layout5.js';
+ import { buildWorld5 } from './world5.js';
+ import { FAUNA, loadFauna, addFauna } from './fauna.js';
++import { ladeLebenswelt, planeWelt, belebe } from './lebenswelt.js';
+ import { steer, fireball, eruption, meteors, tornados, near, wave, circle, combo, charge, breathHit, hitCircle, hitCone, beside, emitRing, thud, roar, pick, updateFire, rebirth, stagger, werk, arena, PHOENIX, registerBossFx } from './feuerkampf.js';
+ import { registerRuneProj } from './rune-bridge.js';
+ import { preloadRunes } from './rune-player.js';
+-import { AZGOR_FX_IDS, azgorRegister, loadAzgor } from './azgoroth.js';
++import { AZGOR_FILES_LIGHT, AZGOR_FX_IDS, azgorRegister, loadAzgor } from './azgoroth.js';
+ import { GT, ladeGlutthron, baueGlutthron } from './glutthron.js';
+ import { GT_FILES, GT_FX_IDS, ladeGegner, gegnerAnmelden } from './glutgegner.js';
+ export const fx = [...AZGOR_FX_IDS, ...GT_FX_IDS];   // Gegnereffekte nur dieser Ebene (Vorwärmen, Grafikspeicher)
+@@ -246,7 +247,8 @@ let LEICHT = false;
+ export async function load({ loadCreature, loadKit, light }) {
+   const alt = () => GT.da || lib.GK_Becken ? null : loadKit('assets/glutkrone.glb');   // die bisherige Halle nur, wenn das Kit fehlt
+   LEICHT = !!light; let ritter;
+-  await Promise.all([ladeGlutthron(loadKit, light).then(alt), ladeMini(loadCreature, 'glutritter', 'glutthron/EmberKnight', 'brute', light).then(f => (ritter = f)), loadFauna(5, light), loadAzgor({ loadCreature }, preloadRunes, { light }), ladeGegner({ loadCreature, light }, preloadRunes)]); ritter();
++  await Promise.all([ladeGlutthron(loadKit, light).then(alt), ladeMini(loadCreature, 'glutritter', 'glutthron/EmberKnight', 'brute', light).then(f => (ritter = f)), loadFauna(5, light), loadAzgor({ loadCreature }, preloadRunes, { light }), ladeGegner({ loadCreature, light }, preloadRunes)]); ritter(); await ladeLebenswelt(5, { loadKit, light });
++  if (light) await figurStufen('assets/creatures/azgoroth_mobil_fern.bin', AZGOR_FILES_LIGHT, 24).catch(e => console.warn('Fernstufe des Endbosses fehlt', e));
+   await figurStufen(`assets/glutthron/figuren${light ? '_mobil' : ''}_fern.bin`, { ...GT_FILES, glutritter: 'EmberKnight', ...Object.fromEntries(FAUNA[5].map(id => [id, id])) }, light ? 18 : 26).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
+   gangart('imp', { weit: 1.8 }); gangart('hound', { weit: 1.8 }); gangart('brute', { weit: 1.55, sprung: 0.15 }); gangart('glutritter', { weit: 1.5, sprung: 0.1 });
+ }
+@@ -256,8 +258,10 @@ export function build(scene, Q) {
+   layout.script = script5;
+   // Zieltext für die Zauberliste. s = { key, boss }
+   layout.goal = (s) => s.boss === 'dead' ? 'Ziel: Plündere die Truhe und tritt durch das Portal im Norden der Plattform' : 'Ziel: Besiege Azgoroth auf der großen Plattform';
++  if (GT.an) planeWelt(5, layout);   // Drachenbrunnen, Basaltinseln, Obsidianrosen … (lebensplan.js)
+   const world = (GT.an ? baueGlutthron : buildWorld5)(layout, scene, Q);   // ohne Kit Glutthron die bisherige Welt
+   lagerDeko(layout, world, LEICHT, 0.12);
+   addFauna(5, layout, world);   // Feuerfalter, Glutmolche, Basaltkrabben, Aschensegler
++  belebe(5, layout, world);     // Lavaschildkröten, Phönixküken
+   return { layout, world };
+ }
+diff --git a/v2/js/main.js b/v2/js/main.js
+index 55e6773..adb7f80 100644
+--- a/v2/js/main.js
++++ b/v2/js/main.js
+@@ -17,6 +17,7 @@ import { SPELLS, RARITY, ELEMENT, UPGRADES, CHARACTERS, spellStats, wirkung } fr
+ import { CanvasPanel, Menu3D, drawBracer, drawSpellList, drawAnnouncement } from './ui.js';
+ import { makeHubLayout, buildHub } from './hub.js';
+ import { ladeMondschloss } from './mondschloss.js';
++import { ladeSchlossleben } from './lebenswelt.js';
+ import { ladeZauberbilder } from './zauberbilder.js';
+ import { ladeSternenwerk, werkTakt, werkDa } from './sternenwerk.js';
+ import { Schiene, Ansage, Zeiger } from './anzeigen.js';
+@@ -83,7 +84,7 @@ let Q = QUALITY[quality];
+ const lightKits = () => quality !== 'hoch' || /OculusBrowser|Quest/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('leicht');
+ magierLeicht(lightKits()); stabLeicht(lightKits()); beuteLeicht(lightKits()); haendeLeicht(lightKits()); spurLeicht(lightKits());
+ let loaded = 0; const total = 6; const tick = () => setLoad(`Lade Welt und Kreaturen … ${Math.round(++loaded / total * 100)} %`);
+-await Promise.all([loadKit('assets/stage1_schloss.glb').then(tick), loadKit('assets/custom.glb').then(tick), loadKit('assets/items.glb').then(tick), loadKit('assets/hub.glb').then(tick), loadKit('assets/sternhof.glb').then(tick), ladeMondschloss(loadKit, lightKits()).then(tick), ladeZauberbilder(lightKits()), ladeHaendler(), ladeSternenwerk(lightKits()), ...['700 30px Cinzel', '500 24px "Alegreya Sans"', '700 24px "Alegreya Sans"'].map(f => document.fonts?.load(f).catch(() => null))]);   // nur, was Schloss, Stab und Beute brauchen; die Ebenen laden ihr eigenes nach
++await Promise.all([loadKit('assets/stage1_schloss.glb').then(tick), loadKit('assets/custom.glb').then(tick), loadKit('assets/items.glb').then(tick), loadKit('assets/hub.glb').then(tick), loadKit('assets/sternhof.glb').then(tick), ladeMondschloss(loadKit, lightKits()).then(() => ladeSchlossleben(loadKit, lightKits())).then(tick), ladeZauberbilder(lightKits()), ladeHaendler(), ladeSternenwerk(lightKits()), ...['700 30px Cinzel', '500 24px "Alegreya Sans"', '700 24px "Alegreya Sans"'].map(f => document.fonts?.load(f).catch(() => null))]);   // nur, was Schloss, Stab und Beute brauchen; die Ebenen laden ihr eigenes nach
+ setLoad('Baue die Welt …');
+ await new Promise(r => setTimeout(r, 30));
+ 
+diff --git a/v2/js/mondschloss.js b/v2/js/mondschloss.js
+index f7f68dc..f4cfdbb 100644
+--- a/v2/js/mondschloss.js
++++ b/v2/js/mondschloss.js
+@@ -14,11 +14,11 @@ export async function fernstufen(url) {
+     if (a1 >= 0) g.userData.fern = [I.subarray(a1, a1 + l1), I.subarray(a2, a2 + l2)]; if (l3) g.userData.weit = I.subarray(a3, a3 + l3); }   // weit: dritte Stufe (tools/assets/weitstufe.mjs)
+ }
+ // Zusatzkits kommen ohne Bilder: ihre Teile bekommen die Stoffe des Hauptkits (gleicher Name, bewegt oder fest)
+-async function zusatz(loadKit, url) {
++export async function zusatz(loadKit, url) {
+   const vor = new Set(Object.values(lib)), stoff = new Map(), key = (p) => (p.still || p.mat).name + '|' + !!p.mov;
+   for (const [n, e] of Object.entries(lib)) if (n.startsWith('MO_')) for (const p of e.parts) if (!stoff.has(key(p))) stoff.set(key(p), p);
+   await loadKit(url);
+-  for (const [n, e] of Object.entries(lib)) if (n.startsWith('MO_') && !vor.has(e)) for (const p of e.parts) { const q = stoff.get(key(p)); if (q) { p.mat = q.mat; if (p.still) p.still = q.still; } }
++  for (const [n, e] of Object.entries(lib)) if (n.startsWith('MO_') && !vor.has(e)) for (const p of e.parts) { let q = stoff.get(key(p)); if (!q) { const w = stoff.get((p.still || p.mat).name + '|' + !p.mov); if (w) { const s = w.still || w.mat; q = { mat: p.mov ? moveMaterial(s) : s, still: s }; stoff.set(key(p), q); } } if (q) { p.mat = q.mat; if (p.still) p.still = q.still || q.mat; } }
+ }
+ // mondschloss_mobil_plus.glb: Bausteine, denen die leichte Fassung zu viel weggenommen hatte (Fassreifen, Bücher, Rahmenecken, Kopf des Händlers)
+ export async function ladeMondschloss(loadKit, leicht) {
+@@ -39,7 +39,7 @@ function getoent(geo, c) {
+ export const teile = (name, ton = null) => lib['MO_' + name].parts.map(p => ({ ...p, geo: ton != null && /MO_Farbstoff/.test(p.mat.name) ? getoent(p.geo, ton) : p.geo }));
+ export const lichter = (name) => lib['MO_' + name]?.licht || [];
+ // Baustein in einen StaticBatch legen
+-export const lege = (batch, name, m, chunk, ton = null) => { for (const p of teile(name, ton)) batch.addGeo(p.geo, p.mat, m, chunk); };
++export const lege = (batch, name, m, chunk, ton = null) => { for (const p of teile(name, ton)) batch.addGeo(p.geo, p.mat, m, chunk, p.stufen); };
+ // Farbton aus { Materialname: Farbe }, wie ihn put() im Schloss übergibt
+ export const tonAus = (tints) => tints ? Object.values(tints)[0] : null;
+ 
+diff --git a/v2/js/morgenhain.js b/v2/js/morgenhain.js
+index 810313e..2c437bc 100644
+--- a/v2/js/morgenhain.js
++++ b/v2/js/morgenhain.js
+@@ -13,7 +13,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const MH = { boden: null, relief: null, get an() { return kitHD('MH').an; }, get leicht() { return kitHD('MH').leicht; } };
+ export const hatMH = (name) => hatHD('MH', name);
+ // Umschaltgrenzen in Metern: feste Dinge, Pflanzen und Kleinkram, Bäume, Gras
+-export const GRENZEN = () => MH.leicht ? { fest: [8, 22, 45], klein: [6, 14, 26], baum: 10, gras: 18, feld: 14, weit: [1e4, 1e4, 60] } : { fest: [18, 46, 90], klein: [12, 28, 40], baum: 20, gras: 28, feld: 18, weit: [1e4, 1e4, 110] };   // weit: ferne Bäume, nur die dritte Stufe zählt
++export const GRENZEN = () => MH.leicht ? { fest: [6, 13, 25], klein: [5, 11, 19], baum: 9, gras: 16, feld: 13, weit: [1e4, 1e4, 40] } : { fest: [18, 46, 90], klein: [12, 28, 40], baum: 20, gras: 28, feld: 18, weit: [1e4, 1e4, 110] };   // weit: ferne Bäume, nur die dritte Stufe zählt
+ 
+ // Trankinhalt: Farbton gehört ins Material (der Manatrank färbt es um), die Ecken behalten nur hell und dunkel
+ function inhalt(p) {
+@@ -114,7 +114,7 @@ export function wiesenboden(sh) {
+ 
+ // ---- Wolken: ein Netz, Licht und Schatten der Haufen stecken in den Ecken (der Himmel ist unbeleuchtet)
+ export function wolken(liste, sonne) {
+-  const netz = (g) => g.userData.fern?.[0] || g.index.array;
++  const netz = (g) => g.userData.fern?.[MH.leicht ? 1 : 0] || g.index.array;
+   const L = liste.map(({ x, y, z, s, rot, art }) => ({ g: lib['MH_Wolke_' + (art % 4 + 1)].parts[0].geo, m: lage(x, y, z, rot, s) })); let n = 0, ni = 0; for (const { g } of L) { n += g.attributes.position.count; ni += netz(g).length; }
+   const P = new Float32Array(n * 3), C = new Float32Array(n * 3), I = new Uint32Array(ni), v = V(), q = V(), so = sonne.clone().normalize(); let o = 0, k = 0;
+   for (const { g, m } of L) { const p = werte(g.attributes.position), N = werte(g.attributes.normal), ns = g.attributes.normal.itemSize, F = g.attributes.color ? werte(g.attributes.color) : null, fs = g.attributes.color?.itemSize, c = g.attributes.position.count, J = netz(g);
+diff --git a/v2/js/view.js b/v2/js/view.js
+index 72ad6b8..a036383 100644
+--- a/v2/js/view.js
++++ b/v2/js/view.js
+@@ -50,6 +50,8 @@ const PROJ_LOOK = { glut: [0xff7a20, 0.5, 2], eis: [0xa8ecff, 0.4, 1], feuerball
+   dorn: [0x7ae06a, 0.35, 1], phoenix: [0xffa030, 0.85, 3], speer: [0xbff0ff, 0.9, 2], kugel: [0x9ad0ff, 1.7, 2], klinge: [0xcfe8ff, 0.9, 1], kaefer: [0xc8ff5a, 0.4, 1], pfeil: [0xe8d8b0, 0.18, 1] };
+ // Zonen am Boden: Farbe, Deckkraft der Scheibe, Partikel pro Sekunde
+ const ZONE_LOOK = { heil: [0x6aff8a, 0.3, 14], gift: [0x9aff3a, 0.42, 14], brand: [0xd0501a, 0.4, 14], blizzard: [0x8fc8e0, 0.22, 34], wolke: [0x3f8a34, 0.28, 11], ranken: [0x3f9a3a, 0.4, 8], zeit: [0xd09aff, 0.1, 10], falle: [0xd09aff, 0, 0], turm: [0xd09aff, 0, 4], fwall: [0xff7a20, 0, 26], eiswall: [0xbfeaff, 0, 0] };
++const NEBELFARBE = [null, 0x8fae9c, 0x9fbfd6, 0x7f9a9a, 0xc9a26c, 0x9a5a48];
++const KAMPFART = [null, 'natur', 'eis', 'erz', 'sand', 'glut'];   // Stoff der Bodenzeichen je Ebene (bosswerk.js)
+ let THORNS = null, TRAP = null;
+ function thornGeo() { if (THORNS) return THORNS; const parts = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + (i % 2) * 0.3, r = 0.35 + (i % 3) * 0.3, h = 0.5 + (i % 4) * 0.22; const c = new THREE.ConeGeometry(0.07, h, 4).translate(0, h / 2, 0).rotateZ(((i % 3) - 1) * 0.35).translate(Math.cos(a) * r, 0, Math.sin(a) * r); parts.push(c); } THORNS = mergeGeometries(parts); return THORNS; }
+ function trapGeo() { if (TRAP) return TRAP; TRAP = mergeGeometries([new THREE.RingGeometry(0.95, 1.1, 28), new THREE.RingGeometry(0.4, 0.5, 6), new THREE.RingGeometry(0.62, 0.68, 3)]).rotateX(-Math.PI / 2); return TRAP; }
+@@ -389,7 +391,7 @@ export class View {
+         else { const start = target.clone().add(V(5, 24, 3)); const rock = new THREE.Group(); rock.add(new THREE.Mesh(new THREE.DodecahedronGeometry(radius * 0.18, 0), basic(0xff6a20))); rock.add(glow(color, radius * 1.3)); beams.mesh(rock, delay, (o, k) => { o.position.lerpVectors(start, target, Math.min(1, k * k * 1.05)); o.rotation.x += 0.2; fx.emit(o.position, 4, Math.random() < 0.5 ? color : 0xffc040, { speed: 1, life: 0.6, spread: 0.8 }); }); sfx('meteorCall'); }
+         break;
+       }
+-      case 'ring': { const y = H(ev.x, ev.z) + 0.08; const ring = new THREE.Mesh(new THREE.RingGeometry(ev.r - 0.2, ev.r, 40).rotateX(-Math.PI / 2), basic(0xff4020, { transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })); const disc = new THREE.Mesh(new THREE.CircleGeometry(ev.r, 40).rotateX(-Math.PI / 2), basic(0xff4020, { transparent: true, opacity: 0.25, depthWrite: false })); const g = new THREE.Group(); g.add(ring, disc); g.position.set(ev.x, y, ev.z); beams.mesh(g, ev.d, (o, k) => { disc.scale.setScalar(Math.max(0.01, k)); }); sfx('slamWarn'); break; }
++      case 'ring': if (this.bw.boden) { this.bw.event({ a: 'kreis', x: ev.x, z: ev.z, r: ev.r, d: ev.d, w: 'nichts', s: KAMPFART[this.ctx.ebene] || 'glut' }); break; } else { const y = H(ev.x, ev.z) + 0.08; const ring = new THREE.Mesh(new THREE.RingGeometry(ev.r - 0.2, ev.r, 40).rotateX(-Math.PI / 2), basic(0xff4020, { transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })); const disc = new THREE.Mesh(new THREE.CircleGeometry(ev.r, 40).rotateX(-Math.PI / 2), basic(0xff4020, { transparent: true, opacity: 0.25, depthWrite: false })); const g = new THREE.Group(); g.add(ring, disc); g.position.set(ev.x, y, ev.z); beams.mesh(g, ev.d, (o, k) => { disc.scale.setScalar(Math.max(0.01, k)); }); sfx('slamWarn'); break; }
+       case 'thud': { const p = V(ev.x, H(ev.x, ev.z) + 0.2, ev.z); fx.emit(p, Math.round(30 * ev.r), 0xa09080, { speed: 2.5 * ev.r, life: 0.7, gravity: 3, spread: 1 }); sfx('slam'); if (this.near(p, ev.r + 4)) this.ctx.shake(0.35); break; }
+       case 'swing': fx.emit(V(ev.x, ev.y, ev.z), 24, 0xd8c8b0, { speed: 4, life: 0.35 }); sfx('fizzle'); break;
+       case 'block': fx.emit(V(ev.x, ev.y, ev.z), 22, 0x9fe4ff, { speed: 3, life: 0.5 }); sfx('frost'); break;
+@@ -421,7 +423,8 @@ export class View {
+     const g = new THREE.Group(); g.position.set(ev.x, y, ev.z);
+     const Z = { id: ev.id, k, g, t: ev.d, max: ev.d, x: ev.x, y, z: ev.z, r: ev.r, a: ev.a || 0, hl: ev.hl || 0, vx: ev.vx || 0, vz: ev.vz || 0, col, op, rate, fade: [] };
+     const add = (geo, mat, baseOp) => { const m = new THREE.Mesh(geo, mat); g.add(m); if (baseOp) Z.fade.push([mat, baseOp]); return m; };
+-    if (this.runeFX.zone(ev, Z)) { this.scene.add(g); this.zones.push(Z); }
++    if (k === 'gift' && this.bw.boden) { Z.rate = 0; Z.op = 0; this.bw.event({ a: 'zone', x: ev.x, z: ev.z, r: ev.r, d: 0, l: ev.d, s: 'natur' }); this.scene.add(g); this.zones.push(Z); }   // Giftlache der Gegner: Pilze, Schwaden, Blasen
++    else if (this.runeFX.zone(ev, Z)) { this.scene.add(g); this.zones.push(Z); }
+     else {
+     if (op) add(new THREE.CircleGeometry(ev.r, 28).rotateX(-Math.PI / 2), basic(col, { transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending }), op);
+     if (k === 'ranken') { const m = add(thornGeo(), new THREE.MeshLambertMaterial({ color: 0x4a6a2a })); m.scale.set(ev.r / 1.2, 1, ev.r / 1.2); Z.grow = m; m.scale.y = 0.01; }
+@@ -581,27 +584,29 @@ export class View {
+   // Nebelring: steht am Rand des sicheren Bereichs; wer draußen ist, sieht kaum noch etwas
+   updateFog(dt) {
+     const F = this.L.fog, scene = this.scene; if (!F) return;
++    this.schleier ||= new THREE.Color(NEBELFARBE[this.ctx.ebene] ?? 0x8a9694).multiplyScalar(0.85);
+     if (!this.fogMesh) {
+       if (!this.fogR) return;
+-      const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, uniforms: { t: { value: 0 } },
++      const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, uniforms: { t: { value: 0 }, R: { value: 1 }, muster: { value: this.bw.muster }, farbe: { value: new THREE.Color(NEBELFARBE[this.ctx.ebene] ?? 0x9aa8a4) } },
+         vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+-        fragmentShader: `uniform float t; varying vec3 vP;
+-          float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+-          float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+-          void main(){ float a = atan(vP.z, vP.x); float h = vP.y;
+-          // Schwaden: zwei Lagen Rauschen, die langsam um den Ring wandern
+-          float n = noise(vec2(a * 9.0 + t * 0.05, h * 0.16 - t * 0.03)) * 0.6 + noise(vec2(a * 23.0 - t * 0.08, h * 0.4 + t * 0.05)) * 0.4;
+-          float al = (0.5 + n * 0.45) * smoothstep(36.0, 10.0, h + n * 8.0); gl_FragColor = vec4(mix(vec3(0.50,0.57,0.56), vec3(0.72,0.78,0.76), n), al); }` });
++        fragmentShader: `uniform float t; uniform float R; uniform vec3 farbe; uniform sampler2D muster; varying vec3 vP;
++          // Schwaden in echter Größe, egal wie weit der Ring ist: das Muster wird von zwei Seiten aufgelegt und nach der Wandrichtung gemischt
++          vec3 lage(float m, vec2 zug, vec2 w){ vec2 q = vP.xz * R * m; float h = vP.y * m * 0.9; return texture2D(muster, vec2(q.x, h) + zug).rgb * w.x + texture2D(muster, vec2(q.y + 0.37, h) + zug).rgb * w.y; }
++          void main(){ vec2 w = vP.zx * vP.zx; w = w * w; w /= w.x + w.y; float h = vP.y;
++          vec3 a = lage(0.019, vec2(t * 0.005, -t * 0.006), w), b = lage(0.053, vec2(-t * 0.011 + a.g * 0.12, -t * 0.014 + a.g * 0.09), w); float n = a.g * 0.6 + b.g * 0.4, f = b.g;
++          float al = smoothstep(30.0, 8.0, h + (0.5 - n) * 40.0) * (0.72 + 0.4 * n), licht = smoothstep(0.28, 0.72, n * 0.7 + f * 0.3);
++          vec3 c = mix(farbe * 0.62, mix(farbe, vec3(1.0), 0.45), licht) + farbe * smoothstep(0.55, 0.9, f) * 0.18;   // Kämme fangen Licht
++          gl_FragColor = vec4(c, clamp(al, 0.0, 0.96)); }` });
+       this.fogMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 40, 72, 1, true).translate(0, 16, 0), mat); this.fogMesh.renderOrder = 900; this.fogMesh.frustumCulled = false; scene.add(this.fogMesh);
+       this.fogBase = scene.fog ? { c: scene.fog.color.clone(), n: scene.fog.near, f: scene.fog.far } : null; this.fogShow = 0; this.fogOut = 0;
+     }
+     this.fogShow += ((this.fogR || this.fogShow) - this.fogShow) * Math.min(1, dt * 3);
+     this.fogMesh.visible = this.fogR > 0; if (!this.fogR) { this.fogShow = 0; }
+     const cam = this.ctx.camera.getWorldPosition(V()), d = Math.hypot(cam.x - F.x, cam.z - F.z);
+-    this.fogMesh.position.set(F.x, this.L.heightAt(F.x, F.z) - 4, F.z); this.fogMesh.scale.set(this.fogShow || 1, 1, this.fogShow || 1); this.fogMesh.material.uniforms.t.value = this.time;
++    this.fogMesh.position.set(F.x, this.L.heightAt(F.x, F.z) - 4, F.z); this.fogMesh.scale.set(this.fogShow || 1, 1, this.fogShow || 1); this.fogMesh.material.uniforms.t.value = this.time; this.fogMesh.material.uniforms.R.value = this.fogShow || 1;
+     // draußen: dichter grauer Schleier
+     const out = this.fogR > 0 && d > this.fogR ? 1 : 0; this.fogOut += (out - this.fogOut) * Math.min(1, dt * 2.5);
+-    if (this.fogBase && scene.fog) { const k = this.fogOut; scene.fog.color.copy(this.fogBase.c).lerp(new THREE.Color(0x8a9694), k); scene.fog.near = this.fogBase.n + (1.5 - this.fogBase.n) * k; scene.fog.far = this.fogBase.f + (16 - this.fogBase.f) * k; if (scene.background?.isColor && this.bgBase === undefined) this.bgBase = scene.background.clone(); if (this.bgBase) scene.background.copy(this.bgBase).lerp(new THREE.Color(0x8a9694), k); }
++    if (this.fogBase && scene.fog) { const k = this.fogOut; scene.fog.color.copy(this.fogBase.c).lerp(this.schleier, k); scene.fog.near = this.fogBase.n + (1.5 - this.fogBase.n) * k; scene.fog.far = this.fogBase.f + (16 - this.fogBase.f) * k; if (scene.background?.isColor && this.bgBase === undefined) this.bgBase = scene.background.clone(); if (this.bgBase) scene.background.copy(this.bgBase).lerp(this.schleier, k); }
+   }
+   inFog() { return (this.fogOut || 0) > 0.5; }
+ 
+diff --git a/v2/js/vorrat.js b/v2/js/vorrat.js
+index 9bc6927..d80be33 100644
+--- a/v2/js/vorrat.js
++++ b/v2/js/vorrat.js
+@@ -4,6 +4,7 @@ export const VORRAT = {
+   1: [
+    'assets/morgenhain_mobil.glb',
+    'assets/stage1.glb',
++   'assets/lebenswelt/w1_mobil.glb',
+    'assets/zauberwerk_mobil.glb',
+    'assets/bosswerk_mobil.glb',
+    'assets/windhain.glb',
+@@ -24,19 +25,23 @@ export const VORRAT = {
+    'assets/wasser/grund.jpg',
+    'assets/morgenhain_mobil_plus.glb',
+    'assets/morgenhain/BrambleSpider_mobil.glb',
++   'assets/lebenswelt/igel_mobil.glb',
+    'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/morgenhain/BriarWolf_mobil.glb',
+    'assets/morgenhain/SporeDuelist_mobil.glb',
+    'assets/morgenhain/ThornScout_mobil.glb',
+    'assets/morgenhain/stag_mobil.glb',
++   'assets/lebenswelt/schaf_mobil.glb',
+    'assets/morgenhain/deer_mobil.glb',
+    'assets/morgenhain/GroveSpirit_mobil.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
++   'assets/lebenswelt/hase_mobil.glb',
++   'assets/lebenswelt/waldkauz_mobil.glb',
+    'assets/morgenhain/fox_mobil.glb',
++   'assets/lebenswelt/huhn_mobil.glb',
+    'assets/schatzkammer/Muenzen_mobil.glb',
+-   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/morgenhain/figuren_mobil_fern.bin',
+    'assets/morgenhain/frog_mobil.glb',
+-   'assets/zauberwerk_funken.webp',
+    'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/morgenhain_mobil_plus_fern.bin',
+    'assets/wasser_mobil_fern.bin',
+@@ -46,6 +51,7 @@ export const VORRAT = {
+    'assets/morgenhain/ladybug_mobil.glb',
+    'assets/schatzkammer/Huelle_Schild_mobil.glb',
+    'assets/schatzkammer/Seele_mobil.glb',
++   'assets/lebenswelt/w1_mobil_fern.bin',
+    'assets/schatzkammer/Strahl_mobil.glb',
+    'assets/schatzkammer/Huelle_Schleier_mobil.glb'
+   ],
+@@ -56,6 +62,7 @@ export const VORRAT = {
+    'assets/bosswerk_mobil.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/reifkrone/FrostColossus_mobil.glb',
++   'assets/lebenswelt/w2_mobil.glb',
+    'assets/reifkrone/FrostGiant_mobil.glb',
+    'assets/karte_2_mobil.glb',
+    'assets/reifkrone_mobil_fern.bin',
+@@ -69,6 +76,7 @@ export const VORRAT = {
+    'assets/bosswerk_mobil_fern.bin',
+    'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
++   'assets/lebenswelt/mammut_mobil.glb',
+    'assets/schatzkammer/Rolle_2_mobil.glb',
+    'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/reifkrone/PolarFox_mobil.glb',
+@@ -77,21 +85,25 @@ export const VORRAT = {
+    'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/morgenhain/stag_mobil.glb',
+    'assets/spells/eisbrocken/eisbrocken_mobil.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
++   'assets/lebenswelt/schneeeule_mobil.glb',
+    'assets/spells/geisterhauch/geisterhauch_mobil.glb',
++   'assets/lebenswelt/schneehase_mobil.glb',
+    'assets/spells/riesenstampf/riesenstampf_mobil.glb',
+    'assets/spells/zapfenregen/zapfenregen_mobil.glb',
+    'assets/reifkrone/figuren_mobil_fern.bin',
++   'assets/lebenswelt/robbe_mobil.glb',
+    'assets/spells/eisklinge/eisklinge_mobil.glb',
+    'assets/spells/frostfunke/frostfunke_mobil.glb',
+    'assets/schatzkammer/Muenzen_mobil.glb',
++   'assets/lebenswelt/pinguinkueken_mobil.glb',
+    'assets/spells/kristallsalve/kristallsalve_mobil.glb',
+    'assets/spells/eisdornen/eisdornen_mobil.glb',
+    'assets/spells/frostatem/frostatem_mobil.glb',
+-   'assets/schatzkammer/Huelle_Stein_mobil.glb',
++   'assets/lebenswelt/pinguin_mobil.glb',
+    'assets/spells/kolosshieb/kolosshieb_mobil.glb',
+    'assets/spells/phasensturm/phasensturm_mobil.glb',
+    'assets/spells/sprungschlag/sprungschlag_mobil.glb',
+-   'assets/zauberwerk_funken.webp',
+    'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/spells/frostgeheul/frostgeheul_mobil.glb',
+    'assets/reifkrone/Eissperre_mobil.glb',
+@@ -104,7 +116,8 @@ export const VORRAT = {
+    'assets/schatzkammer/Strahl_mobil.glb',
+    'assets/schatzkammer/Huelle_Schleier_mobil.glb',
+    'assets/spells/bannkreis/bannkreis_mobil.glb',
+-   'assets/reifkrone/Grubenlampe_mobil.glb'
++   'assets/reifkrone/Grubenlampe_mobil.glb',
++   'assets/lebenswelt/w2_mobil_fern.bin'
+   ],
+   3: [
+    'assets/stage1.glb',
+@@ -112,6 +125,7 @@ export const VORRAT = {
+    'assets/zauberwerk_mobil.glb',
+    'assets/bosswerk_mobil.glb',
+    'assets/wasser/wellen.jpg',
++   'assets/lebenswelt/w3_mobil.glb',
+    'assets/erzherz/SkeletonCoalMiner_mobil.glb',
+    'assets/erzherz/CrystalWidow_mobil.glb',
+    'assets/zauberwerk_siegel.webp',
+@@ -140,7 +154,9 @@ export const VORRAT = {
+    'assets/erzherz_mobil_fern.bin',
+    'assets/spells/ehbruchq/ehbruchq.glb',
+    'assets/erzherz/CaveBat_mobil.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/spells/ehirrlichtq/ehirrlichtq.glb',
++   'assets/lebenswelt/maulwurf_mobil.glb',
+    'assets/spells/ehhiebq/ehhiebq.glb',
+    'assets/spells/ehschreiq/ehschreiq.glb',
+    'assets/erzherz/figuren_mobil_fern.bin',
+@@ -148,10 +164,10 @@ export const VORRAT = {
+    'assets/schatzkammer/Muenzen_mobil.glb',
+    'assets/erzherz/mine_mouse_mobil.glb',
+    'assets/erzherz/lamp_louse_mobil.glb',
+-   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/spells/ehschnappq/ehschnappq.glb',
+    'assets/spells/ehdampfq/ehdampfq.glb',
+    'assets/erzherz/geode_snail_mobil.glb',
++   'assets/lebenswelt/hoehlenflatterer_mobil.glb',
+    'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/spells/ehstichq/ehstichq.glb',
+    'assets/spells/ehgruftschlagq/ehgruftschlagq.glb',
+@@ -160,7 +176,8 @@ export const VORRAT = {
+    'assets/schatzkammer/Seele_mobil.glb',
+    'assets/spells/ehbannq/ehbannq.glb',
+    'assets/schatzkammer/Strahl_mobil.glb',
+-   'assets/schatzkammer/Huelle_Schleier_mobil.glb'
++   'assets/schatzkammer/Huelle_Schleier_mobil.glb',
++   'assets/lebenswelt/w3_mobil_fern.bin'
+   ],
+   4: [
+    'assets/duenenglanz_mobil.glb',
+@@ -169,6 +186,7 @@ export const VORRAT = {
+    'assets/bosswerk_mobil.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/duenenglanz/ScarabKing_mobil.glb',
++   'assets/lebenswelt/w4_mobil.glb',
+    'assets/duenenglanz/SandGolem_mobil.glb',
+    'assets/wasser_mobil.glb',
+    'assets/zauberwerk_siegel.webp',
+@@ -192,22 +210,26 @@ export const VORRAT = {
+    'assets/duenenglanz/SandCobra_mobil.glb',
+    'assets/duenenglanz/DG_Fels.jpg',
+    'assets/duenenglanz/SwarmScarab_mobil.glb',
++   'assets/lebenswelt/kamel_mobil.glb',
+    'assets/duenenglanz/Fennec_mobil.glb',
+    'assets/duenenglanz_mobil_fern.bin',
+    'assets/spells/giftsalve/giftsalve.glb',
+    'assets/spells/golemstampf/golemstampf.glb',
++   'assets/lebenswelt/erdmaennchen_mobil.glb',
+    'assets/spells/kaeferschwarm/kaeferschwarm.glb',
+    'assets/spells/totenruf/totenruf.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/spells/einsturz/einsturz.glb',
++   'assets/lebenswelt/gecko_mobil.glb',
+    'assets/spells/scherenhieb/scherenhieb.glb',
+    'assets/spells/kobragift/kobragift.glb',
+    'assets/spells/chepesch/chepesch.glb',
+    'assets/spells/sandwirbel/sandwirbel.glb',
+    'assets/spells/grabfluch/grabfluch.glb',
+    'assets/spells/reliktstrahl/reliktstrahl.glb',
++   'assets/lebenswelt/ibis_mobil.glb',
+    'assets/schatzkammer/Muenzen_mobil.glb',
+    'assets/spells/golemfaust/golemfaust.glb',
+-   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/duenenglanz/figuren_mobil_fern.bin',
+    'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/spells/pfeilfalle/pfeilfalle.glb',
+@@ -220,7 +242,8 @@ export const VORRAT = {
+    'assets/spells/schakalbiss/schakalbiss.glb',
+    'assets/schatzkammer/Strahl_mobil.glb',
+    'assets/schatzkammer/Huelle_Schleier_mobil.glb',
+-   'assets/spells/kaeferbiss/kaeferbiss.glb'
++   'assets/spells/kaeferbiss/kaeferbiss.glb',
++   'assets/lebenswelt/w4_mobil_fern.bin'
+   ],
+   5: [
+    'assets/stage1.glb',
+@@ -230,6 +253,7 @@ export const VORRAT = {
+    'assets/spells/wiedergeburt/wiedergeburt.glb',
+    'assets/bosswerk_mobil.glb',
+    'assets/creatures/AzgorothQuest.glb',
++   'assets/lebenswelt/w5_mobil.glb',
+    'assets/spells/sonnennova/sonnennova.glb',
+    'assets/spells/gt_mal/gt_mal.glb',
+    'assets/spells/hoellenatem/hoellenatem.glb',
+@@ -271,14 +295,16 @@ export const VORRAT = {
+    'assets/spells/phoenixaura/phoenixaura.glb',
+    'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/glutthron/GT_Fels.jpg',
++   'assets/lebenswelt/lavaschildkroete_mobil.glb',
+    'assets/spells/glutspur/glutspur.glb',
+    'assets/glutthron_mobil_fern.bin',
++   'assets/creatures/azgoroth_mobil_fern.bin',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/glutthron/GT_Boden.jpg',
+    'assets/glutthron/cinder_crab_mobil.glb',
+    'assets/glutthron/ember_newt_mobil.glb',
+    'assets/schatzkammer/Muenzen_mobil.glb',
+-   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+-   'assets/zauberwerk_funken.webp',
++   'assets/lebenswelt/phoenixkueken_mobil.glb',
+    'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/glutthron/figuren_mobil_fern.bin',
+    'assets/glutthron/ash_kite_mobil.glb',
+@@ -288,7 +314,8 @@ export const VORRAT = {
+    'assets/schatzkammer/Seele_mobil.glb',
+    'assets/spells/atembann/atembann.glb',
+    'assets/schatzkammer/Strahl_mobil.glb',
+-   'assets/schatzkammer/Huelle_Schleier_mobil.glb'
++   'assets/schatzkammer/Huelle_Schleier_mobil.glb',
++   'assets/lebenswelt/w5_mobil_fern.bin'
+   ]
+  },
+  voll: {
+@@ -296,16 +323,15 @@ export const VORRAT = {
+    'assets/morgenhain.glb',
+    'assets/stage1.glb',
+    'assets/bosswerk.glb',
++   'assets/lebenswelt/w1.glb',
+    'assets/zauberwerk.glb',
+    'assets/wasser.glb',
+-   'assets/magier/Aldren.glb',
+    'assets/morgenhain/ForestGiant.glb',
+    'assets/morgenhain_fern.bin',
+    'assets/windhain.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/karte_1.glb',
+    'assets/morgenhain/ThornBoar.glb',
+-   'assets/schatzkammer/Hand_R.glb',
+    'assets/schatzkammer/Rolle_3.glb',
+    'assets/schatzkammer/Rolle_2.glb',
+    'assets/schatzkammer/Rolle_1.glb',
+@@ -317,32 +343,34 @@ export const VORRAT = {
+    'assets/morgenhain/BrambleSpider.glb',
+    'assets/morgenhain/ThornScout.glb',
+    'assets/zauberwerk_siegel.webp',
++   'assets/lebenswelt/schaf.glb',
+    'assets/morgenhain/SporeDuelist.glb',
+    'assets/morgenhain/GroveSpirit.glb',
+    'assets/morgenhain/stag.glb',
+    'assets/morgenhain/fox.glb',
+-   'assets/schatzkammer/Heiltrank.glb',
++   'assets/lebenswelt/igel.glb',
++   'assets/lebenswelt/hase.glb',
+    'assets/morgenhain/deer.glb',
+-   'assets/zauberstaebe/Lehrling.glb',
++   'assets/lebenswelt/waldkauz.glb',
+    'assets/wasser/eis.jpg',
++   'assets/lebenswelt/huhn.glb',
+    'assets/schatzkammer/Muenzen.glb',
+    'assets/wasser_fern.bin',
+-   'assets/schatzkammer/Manatrank.glb',
+    'assets/morgenhain/frog.glb',
+    'assets/schatzkammer/Rolle_0.glb',
+    'assets/morgenhain/figuren_fern.bin',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/wasser/grund.jpg',
+    'assets/morgenhain/MH_Boden_Relief.jpg',
+-   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/morgenhain/sky_swallow.glb',
+    'assets/schatzkammer/Seele.glb',
+    'assets/morgenhain/blue_wing.glb',
+    'assets/morgenhain/glowfly.glb',
+    'assets/schatzkammer/Huelle_Schild.glb',
+    'assets/morgenhain/ladybug.glb',
+-   'assets/zauberwerk_funken.webp',
+    'assets/schatzkammer/Huelle_Schleier.glb',
+-   'assets/schatzkammer/Strahl.glb'
++   'assets/schatzkammer/Strahl.glb',
++   'assets/lebenswelt/w1_fern.bin'
+   ],
+   2: [
+    'assets/reifkrone.glb',
+@@ -350,7 +378,7 @@ export const VORRAT = {
+    'assets/bosswerk.glb',
+    'assets/zauberwerk.glb',
+    'assets/reifkrone/FrostColossus.glb',
+-   'assets/magier/Aldren.glb',
++   'assets/lebenswelt/w2.glb',
+    'assets/karte_2.glb',
+    'assets/reifkrone/FrostGiant.glb',
+    'assets/wasser/wellen.jpg',
+@@ -373,6 +401,7 @@ export const VORRAT = {
+    'assets/reifkrone/PolarFox.glb',
+    'assets/spells/phasensturm/phasensturm.glb',
+    'assets/zauberwerk_fern.bin',
++   'assets/lebenswelt/mammut.glb',
+    'assets/spells/geisterhauch/geisterhauch.glb',
+    'assets/schatzkammer/Schluessel.glb',
+    'assets/spells/eissturm/eissturm.glb',
+@@ -383,40 +412,43 @@ export const VORRAT = {
+    'assets/morgenhain/stag.glb',
+    'assets/reifkrone/figuren_fern.bin',
+    'assets/spells/frostgeheul/frostgeheul.glb',
++   'assets/lebenswelt/schneehase.glb',
++   'assets/lebenswelt/pinguinkueken.glb',
+    'assets/spells/kristallsalve/kristallsalve.glb',
++   'assets/lebenswelt/schneeeule.glb',
+    'assets/wasser/eis.jpg',
+    'assets/schatzkammer/Muenzen.glb',
++   'assets/lebenswelt/robbe.glb',
++   'assets/lebenswelt/pinguin.glb',
+    'assets/schatzkammer/Rolle_0.glb',
+    'assets/spells/wolfsbiss/wolfsbiss.glb',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/wasser/grund.jpg',
+    'assets/reifkrone/RK_Boden.jpg',
+    'assets/spells/eisstachel/eisstachel.glb',
+-   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/schatzkammer/Seele.glb',
+    'assets/spells/bannkreis/bannkreis.glb',
+    'assets/reifkrone/Minentor.glb',
+    'assets/reifkrone/Eissperre.glb',
+    'assets/reifkrone/RK_Boden_Relief.jpg',
+    'assets/schatzkammer/Huelle_Schild.glb',
+-   'assets/zauberwerk_funken.webp',
+    'assets/schatzkammer/Huelle_Schleier.glb',
+    'assets/reifkrone/Grubenlampe.glb',
+-   'assets/schatzkammer/Strahl.glb'
++   'assets/schatzkammer/Strahl.glb',
++   'assets/lebenswelt/w2_fern.bin'
+   ],
+   3: [
+    'assets/erzherz.glb',
+    'assets/stage1.glb',
+    'assets/bosswerk.glb',
+    'assets/zauberwerk.glb',
+-   'assets/magier/Aldren.glb',
+    'assets/erzherz/SkeletonCoalMiner.glb',
++   'assets/lebenswelt/w3.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/erzherz/CrystalWidow.glb',
+    'assets/erzherz/EH_Fels_Relief.jpg',
+    'assets/spells/ehwirbel/ehwirbel.glb',
+    'assets/spells/ehsprung/ehsprung.glb',
+-   'assets/schatzkammer/Hand_R.glb',
+-   'assets/schatzkammer/Hand_L.glb',
+    'assets/schatzkammer/Rolle_3.glb',
+    'assets/erzherz/EH_Boden.jpg',
+    'assets/spells/ehsteinschlag/ehsteinschlag.glb',
+@@ -440,31 +472,30 @@ export const VORRAT = {
+    'assets/zauberwerk_siegel.webp',
+    'assets/spells/ehschnapp/ehschnapp.glb',
+    'assets/spells/ehschrei/ehschrei.glb',
+-   'assets/schatzkammer/Heiltrank.glb',
++   'assets/lebenswelt/maulwurf.glb',
++   'assets/lebenswelt/hoehlenflatterer.glb',
+    'assets/spells/ehirrlicht/ehirrlicht.glb',
+    'assets/erzherz_fern.bin',
+-   'assets/zauberstaebe/Lehrling.glb',
+    'assets/spells/ehdampf/ehdampf.glb',
+    'assets/wasser/eis.jpg',
+    'assets/erzherz/figuren_fern.bin',
+    'assets/schatzkammer/Muenzen.glb',
+-   'assets/schatzkammer/Manatrank.glb',
+    'assets/erzherz/pit_rat.glb',
+    'assets/schatzkammer/Rolle_0.glb',
+    'assets/erzherz/mine_mouse.glb',
+    'assets/erzherz/lamp_louse.glb',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/spells/ehbiss/ehbiss.glb',
+    'assets/erzherz/geode_snail.glb',
+    'assets/wasser/grund.jpg',
+    'assets/spells/ehstich/ehstich.glb',
+-   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/spells/ehgruftschlag/ehgruftschlag.glb',
+    'assets/schatzkammer/Seele.glb',
+    'assets/schatzkammer/Huelle_Schild.glb',
+    'assets/spells/ehbann/ehbann.glb',
+-   'assets/zauberwerk_funken.webp',
+    'assets/schatzkammer/Huelle_Schleier.glb',
+-   'assets/schatzkammer/Strahl.glb'
++   'assets/schatzkammer/Strahl.glb',
++   'assets/lebenswelt/w3_fern.bin'
+   ],
+   4: [
+    'assets/duenenglanz.glb',
+@@ -472,13 +503,11 @@ export const VORRAT = {
+    'assets/bosswerk.glb',
+    'assets/zauberwerk.glb',
+    'assets/wasser.glb',
+-   'assets/magier/Aldren.glb',
+    'assets/karte_4.glb',
+    'assets/duenenglanz/ScarabKing.glb',
++   'assets/lebenswelt/w4.glb',
+    'assets/duenenglanz/SandGolem.glb',
+    'assets/wasser/wellen.jpg',
+-   'assets/schatzkammer/Hand_R.glb',
+-   'assets/schatzkammer/Hand_L.glb',
+    'assets/schatzkammer/Rolle_3.glb',
+    'assets/schatzkammer/Rolle_2.glb',
+    'assets/schatzkammer/Rolle_1.glb',
+@@ -491,26 +520,27 @@ export const VORRAT = {
+    'assets/zauberwerk_fern.bin',
+    'assets/duenenglanz/DesertJackal.glb',
+    'assets/schatzkammer/Schluessel.glb',
++   'assets/lebenswelt/kamel.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/duenenglanz/SwarmScarab.glb',
+    'assets/duenenglanz/Fennec.glb',
+-   'assets/schatzkammer/Heiltrank.glb',
+-   'assets/zauberstaebe/Lehrling.glb',
++   'assets/lebenswelt/erdmaennchen.glb',
++   'assets/lebenswelt/gecko.glb',
+    'assets/wasser/eis.jpg',
+    'assets/schatzkammer/Muenzen.glb',
+    'assets/wasser_fern.bin',
+-   'assets/schatzkammer/Manatrank.glb',
++   'assets/lebenswelt/ibis.glb',
+    'assets/spells/eingraben/eingraben.glb',
+    'assets/schatzkammer/Rolle_0.glb',
+    'assets/duenenglanz_fern.bin',
+    'assets/duenenglanz/DG_Boden.jpg',
+    'assets/spells/sandregen/sandregen.glb',
+    'assets/duenenglanz/figuren_fern.bin',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/wasser/grund.jpg',
+    'assets/duenenglanz/DG_Fels.jpg',
+    'assets/spells/giftsalve/giftsalve.glb',
+    'assets/spells/golemstampf/golemstampf.glb',
+-   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/spells/kaeferschwarm/kaeferschwarm.glb',
+    'assets/spells/totenruf/totenruf.glb',
+    'assets/spells/einsturz/einsturz.glb',
+@@ -524,7 +554,6 @@ export const VORRAT = {
+    'assets/spells/golemfaust/golemfaust.glb',
+    'assets/schatzkammer/Huelle_Schild.glb',
+    'assets/duenenglanz/DG_Fels_Relief.jpg',
+-   'assets/zauberwerk_funken.webp',
+    'assets/spells/pfeilfalle/pfeilfalle.glb',
+    'assets/spells/mumienhieb/mumienhieb.glb',
+    'assets/duenenglanz/DG_Boden_Relief.jpg',
+@@ -533,8 +562,8 @@ export const VORRAT = {
+    'assets/spells/sandbann/sandbann.glb',
+    'assets/spells/skorpionstich/skorpionstich.glb',
+    'assets/spells/schakalbiss/schakalbiss.glb',
+-   'assets/schrift/alegreya-sans-latin-400-normal.woff2',
+-   'assets/spells/kaeferbiss/kaeferbiss.glb'
++   'assets/spells/kaeferbiss/kaeferbiss.glb',
++   'assets/lebenswelt/w4_fern.bin'
+   ],
+   5: [
+    'assets/glutthron.glb',
+@@ -542,15 +571,13 @@ export const VORRAT = {
+    'assets/bosswerk.glb',
+    'assets/zauberwerk.glb',
+    'assets/creatures/AzgorothPhoenix.glb',
+-   'assets/magier/Aldren.glb',
++   'assets/lebenswelt/w5.glb',
+    'assets/karte_5.glb',
+    'assets/creatures/Azgoroth.glb',
+    'assets/spells/wiedergeburt/wiedergeburt.glb',
+    'assets/glutthron/MagmaBrute.glb',
+    'assets/glutthron/EmberKnight.glb',
+    'assets/spells/sonnennova/sonnennova.glb',
+-   'assets/schatzkammer/Hand_R.glb',
+-   'assets/schatzkammer/Hand_L.glb',
+    'assets/schatzkammer/Rolle_3.glb',
+    'assets/spells/gt_mal/gt_mal.glb',
+    'assets/glutthron/EmberCobra.glb',
+@@ -571,44 +598,43 @@ export const VORRAT = {
+    'assets/spells/lavaeruption/lavaeruption.glb',
+    'assets/spells/hoellenglut/hoellenglut.glb',
+    'assets/zauberwerk_siegel.webp',
++   'assets/lebenswelt/lavaschildkroete.glb',
+    'assets/spells/feuerkranz/feuerkranz.glb',
+    'assets/spells/feuertornado/feuertornado.glb',
+    'assets/spells/drachengebruell/drachengebruell.glb',
+    'assets/spells/aschetod/aschetod.glb',
+    'assets/spells/erdriss/erdriss.glb',
+    'assets/spells/drachensturz/drachensturz.glb',
+-   'assets/schatzkammer/Heiltrank.glb',
+    'assets/spells/gt_biss/gt_biss.glb',
+    'assets/glutthron/GT_Boden_Relief.jpg',
+-   'assets/zauberstaebe/Lehrling.glb',
+    'assets/spells/gt_dreizack/gt_dreizack.glb',
+    'assets/spells/fluegelsturm/fluegelsturm.glb',
+    'assets/schatzkammer/Muenzen.glb',
+    'assets/glutthron/cinder_crab.glb',
+-   'assets/schatzkammer/Manatrank.glb',
++   'assets/lebenswelt/phoenixkueken.glb',
+    'assets/spells/glutfeder/glutfeder.glb',
+    'assets/spells/feuerrad/feuerrad.glb',
+    'assets/schatzkammer/Rolle_0.glb',
+    'assets/spells/schwanzfeger/schwanzfeger.glb',
+    'assets/glutthron/GT_Lavafeld.jpg',
+    'assets/glutthron/ember_newt.glb',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/spells/drachenhieb/drachenhieb.glb',
+    'assets/spells/phoenixaura/phoenixaura.glb',
+    'assets/glutthron/GT_Fels.jpg',
+    'assets/glutthron/ash_kite.glb',
+    'assets/glutthron/figuren_fern.bin',
+    'assets/spells/glutspur/glutspur.glb',
+-   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/glutthron_fern.bin',
+    'assets/glutthron/fire_wing.glb',
+    'assets/glutthron/GT_Boden.jpg',
+    'assets/schatzkammer/Seele.glb',
+    'assets/schatzkammer/Huelle_Schild.glb',
+-   'assets/zauberwerk_funken.webp',
+    'assets/schatzkammer/Huelle_Schleier.glb',
+    'assets/schatzkammer/Strahl.glb',
+    'assets/spells/phoenixglut/phoenixglut.glb',
+-   'assets/spells/atembann/atembann.glb'
++   'assets/spells/atembann/atembann.glb',
++   'assets/lebenswelt/w5_fern.bin'
+   ]
+  }
+ };
+diff --git a/v2/js/world1.js b/v2/js/world1.js
+index 5efbdff..1e6871e 100644
+--- a/v2/js/world1.js
++++ b/v2/js/world1.js
+@@ -18,7 +18,7 @@ const lam = (color, x = {}) => new THREE.MeshLambertMaterial({ color, ...x });
+ const up = new THREE.Vector3(0, 1, 0);
+ // Flach auf dem Gelände: kippt den Baustein in die Hangneigung und setzt ihn auf den tiefsten Punkt seiner Grundfläche,
+ // damit Wegsteine, Bodenplatten und Kiesel am Hang nicht in der Luft schweben (rad = halbe Breite der Grundfläche)
+-const FLAT = /^(Floor|RockPath|Pebble|Bricks|Brick$|ChainCoil|Rope|BearTrap|Pot\dBroken|AxeBronze)/;
++const FLAT = /^(Picknick|Floor|RockPath|Pebble|Bricks|Brick$|ChainCoil|Rope|BearTrap|Pot\dBroken|AxeBronze)/;
+ function onSlope(H, x, z, rot = 0, s = 1, rad = 0.6, sink = 0.02) {
+   const e = Math.max(0.3, rad), hx0 = H(x - e, z), hx1 = H(x + e, z), hz0 = H(x, z - e), hz1 = H(x, z + e);
+   const n = new THREE.Vector3(hx0 - hx1, 2 * e, hz0 - hz1).normalize(), q = new THREE.Quaternion().setFromUnitVectors(up, n).multiply(new THREE.Quaternion().setFromAxisAngle(up, rot));
+@@ -180,7 +180,7 @@ export function buildWorld1(source, scene, Q = 1) {
+ 
+   // ---- Feste Bausteine (zusammengefasst je Gebiet und Material). Alles außer der Einrichtung ist immer sichtbar.
+   const cell = (v, size) => Math.floor(v / size), FZ = HD ? 15 : 22, ck = (x, z) => `s${cell(x, FZ)},${cell(z, FZ)}`;
+-  const fixed = new StaticBatch({ stufen: HD ? GZ.fest : undefined }), houses = fixed, marks = fixed, inside = new StaticBatch({ range: 40 });   // Häuser, Türme, Findlinge: alles in denselben Netzen
++  const fixed = new StaticBatch({ stufen: HD ? GZ.fest : undefined }), houses = fixed, marks = fixed, inside = new StaticBatch({ range: MH.leicht ? 25 : 40 });   // Häuser, Türme, Findlinge: alles in denselben Netzen
+   const foundMat = lam(0x8a8378), wood = libMat('MI_WoodTrim') || lam(0x6a4a2a), stone = libMat('MI_UnevenBrick') || lam(0x7a766c);
+   for (const h of L.houses) {
+     const base = mtx(h.x, h.y, h.z, h.rot);
+@@ -249,7 +249,7 @@ export function buildWorld1(source, scene, Q = 1) {
+   // Gras ebenso: nah jeder Halm, bis GRASS Meter eine leichtere, ausgedünnte Fernstufe; Blumen und Getreide bis GRASS, Kleinpflanzen bis 44 m
+   const GRASS = Math.round(40 + 50 * Q), GN = GZ.gras, halme = HD;   // halme: nahes Gras als Instanzen (als ein Netz wären es 60 MB)
+   const gNear = halme ? new Scatter(GN, 0, 'near') : new StaticBatch({ lod: ['near', GN], range: GN }), gFar = new StaticBatch({ lod: ['band', [GN, GRASS]], range: GRASS });
+-  const KS = HD ? GZ.klein : undefined, deko = new StaticBatch({ lod: ['near', GRASS - 15], range: GRASS - 15, stufen: KS }), klein = new StaticBatch({ lod: ['near', 44], range: 44, stufen: KS }), mid = fixed;
++  const KS = HD ? GZ.klein : undefined, deko = new StaticBatch({ lod: ['near', GRASS - 15], range: GRASS - 15, stufen: KS }), KW = HD && MH.leicht ? 36 : 44, klein = new StaticBatch({ lod: ['near', KW], range: KW, stufen: KS }), mid = fixed;
+   const c24 = o => `${cell(o.x, 9)},${cell(o.z, 9)}`, c36 = o => `${cell(o.x, 14)},${cell(o.z, 14)}`, c64 = o => `${cell(o.x, 18)},${cell(o.z, 18)}`;
+   let gi = 0, gFarN = 0; const keep = () => Q >= 1 || (gi++ * 0.618) % 1 < 0.45 + 0.55 * Q;
+   const wasserY = L.pond ? H(L.pond.x, L.pond.z) + 1.05 : -1e9, nass = (o) => Math.hypot(o.x - L.pond.x, o.z - L.pond.z) < L.pond.r + 3.5 && H(o.x, o.z) < wasserY - 0.04;   // im Teich wächst nur Schilf
+diff --git a/v2/js/world3.js b/v2/js/world3.js
+index 78b6d4c..cddf61c 100644
+--- a/v2/js/world3.js
++++ b/v2/js/world3.js
+@@ -475,6 +475,7 @@ export function buildWorld3(L, scene, Q = 1) {
+   const drips = [], finds = ['Proben','Helm','Vesper','Kerzen','Vermessung','Marken'];
+   let crate = 0;
+   for (const q of L.rails) model('Gleis', q.x, 0.0, q.z, q.rot);
++  for (const o of L.leben || []) setze(o.n, mtx(o.x, o.y, o.z, o.rot, o.s));   // Seitengrotten (lebensplan.js)
+   const live = [];
+   for (const p of L.props) {
+     if (hatEH(p.n) && ['Dampfwinde', 'Bohrer', 'Geode', 'Feuerkorb'].includes(p.n)) { setze(p.n, mtx(p.x, p.y, p.z, p.rot, p.s)); continue; }   // Bewegung steckt im Kit
+@@ -788,9 +789,13 @@ export function buildWorld3(L, scene, Q = 1) {
+     const edge = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.012, 3, 24, Math.PI * 0.8).rotateZ(Math.PI * 1.1), edgeMat); edge.position.y = -q.len + 0.62; swing.add(edge);
+     const beam = new THREE.Mesh(new THREE.BoxGeometry(q.w + 0.6, 0.22, 0.24), beamMat); beam.rotation.y = Math.PI / 2; pivot.add(beam);
+     return { q, swing, last: 0 }; });
++  // Risse im Deckenfels rund um einen lockeren Tropfstein: gezackte, spitz auslaufende Sprünge mit Abzweigen
++  const rissGeo = (() => { const p = []; const sprung = (x, z, a, l, w, tiefe) => { const n = 5; for (let i = 0; i < n; i++) { const k0 = i / n, k1 = (i + 1) / n, b = a + Math.sin(i * 12.9 + a * 7.7) * 0.55, x1 = x + Math.cos(b) * l / n, z1 = z + Math.sin(b) * l / n, w0 = w * (1 - k0), w1 = w * (1 - k1), nx = -Math.sin(b), nz = Math.cos(b);
++      p.push(x - nx * w0, 0, z - nz * w0, x + nx * w0, 0, z + nz * w0, x1 + nx * w1, 0, z1 + nz * w1, x - nx * w0, 0, z - nz * w0, x1 + nx * w1, 0, z1 + nz * w1, x1 - nx * w1, 0, z1 - nz * w1); if (tiefe && i === 2) sprung(x1, z1, b + (Math.sin(a * 5) > 0 ? 0.8 : -0.8), l * 0.45, w * 0.55, 0); x = x1; z = z1; } };
++    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.sin(i * 5.3) * 0.25; sprung(Math.cos(a) * 0.24, Math.sin(a) * 0.24, a, 0.42 + 0.3 * Math.abs(Math.sin(i * 2.7)), 0.024, 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; })();
+   const dropGeo = new THREE.ConeGeometry(0.3, 1.7, 7).rotateX(Math.PI).translate(0, -0.85, 0);
+   const drops = (L.drops || []).map((d) => { const m = hatEH('Tropfsteinfalle') ? instantiate('EH_Tropfsteinfalle') : new THREE.Mesh(dropGeo, S.rockDyn); m.scale.setScalar(d.s); m.position.set(d.x, d.y, d.z); group.add(m);
+-    const crack = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.46, 7).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2a221a, transparent: true, opacity: 0.8, depthWrite: false })); crack.position.set(d.x, d.y - 0.02, d.z); crack.scale.setScalar(d.s); group.add(crack);
++    const crack = new THREE.Mesh(rissGeo, new THREE.MeshBasicMaterial({ color: 0x120d0a, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })); crack.position.set(d.x, d.y - 0.02, d.z); crack.scale.setScalar(d.s); group.add(crack);
+     return { d, m, st: 0, t: 0, v: 0 }; });
+   const resetDrops = () => { for (const r of drops) { r.st = 0; r.t = 0; r.v = 0; r.m.position.y = r.d.y; r.m.rotation.set(0, 0, 0); r.m.visible = true; } };
+   const dropObj = (ev) => { const r = drops[ev.i]; if (!r) return; if (ev.st === 1 && r.st === 0) { r.st = 1; r.t = 0; mineSfx('knarren', vol(r.d.x, r.d.z, 18)); } else if (ev.st === 2) { if (r.st < 2) { r.st = 2; r.v = 0; } } };

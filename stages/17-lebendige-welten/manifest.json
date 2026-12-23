@@ -1,0 +1,3183 @@
+{
+ "paket": "Lebendige Welten",
+ "fuer": "Runenwächter 2, alle fünf Ebenen und das Schloss",
+ "einheiten": "Meter, Y oben, Vorderseite +Z",
+ "modelle": [
+  {
+   "name": "schlosseule",
+   "titel": "Bibliothekseule",
+   "gruppe": "Mondschloss",
+   "beschreibung": "Lila Uhu, sitzt auf der Standuhr, breitet die Flügel aus und schaut dem Spieler nach.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Strecken"
+   ],
+   "dauer": {
+    "Idle": 5.0,
+    "Eating": 2.8,
+    "Walk": 0.8,
+    "Run": 0.42,
+    "Strecken": 3.2
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 68810,
+    "pc": 7648,
+    "quest": 2299
+   },
+   "datei": "Modelle/Kreaturen/schlosseule.glb",
+   "kb": 3997,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "schloss",
+   "min": [
+    -0.1621,
+    0.0004,
+    -0.1715
+   ],
+   "max": [
+    0.1619,
+    0.6007,
+    0.1447
+   ]
+  },
+  {
+   "name": "schlosskatze",
+   "titel": "Schlosskatze",
+   "gruppe": "Mondschloss",
+   "beschreibung": "Streift durch die Halle, putzt sich, streckt sich und schläft am Kamin.",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Putzen",
+    "Strecken",
+    "Schlafen"
+   ],
+   "dauer": {
+    "Idle": 4.2,
+    "Eating": 3.6,
+    "Walk": 0.95,
+    "Run": 0.44,
+    "Putzen": 4.7,
+    "Strecken": 3.2,
+    "Schlafen": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 67482,
+    "pc": 7498,
+    "quest": 2400
+   },
+   "datei": "Modelle/Kreaturen/schlosskatze.glb",
+   "kb": 3325,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "schloss",
+   "min": [
+    -0.1001,
+    -0.0,
+    -0.376
+   ],
+   "max": [
+    0.1001,
+    0.4356,
+    0.2516
+   ]
+  },
+  {
+   "name": "MO_Zauberschach",
+   "titel": "Zauberschach",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Zauberschach",
+   "beschreibung": "Figuren ziehen von selbst: Springer hüpft, Läufer gleitet, Bauer nickt; Mondkristalle leuchten",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 78566,
+    "pc": 13906,
+    "quest": 4993
+   },
+   "datei": "Modelle/MO_Zauberschach.glb",
+   "kb": 1908,
+   "min": [
+    -0.35,
+    -0.001,
+    -0.35
+   ],
+   "max": [
+    0.352,
+    0.817,
+    0.35
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Harfe",
+   "titel": "Selbstspielende Harfe",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Harfe",
+   "beschreibung": "Saiten schwingen nacheinander, Noten steigen auf",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10932,
+    "pc": 4014,
+    "quest": 1312
+   },
+   "datei": "Modelle/MO_Harfe.glb",
+   "kb": 372,
+   "min": [
+    -0.402,
+    -0.013,
+    -0.17
+   ],
+   "max": [
+    0.435,
+    1.772,
+    0.171
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Teeservice",
+   "titel": "Schwebendes Teeservice",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Teeservice",
+   "beschreibung": "Kanne schwebt und schenkt ein, Tassen wippen, Löffel rührt, Dampf steigt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10568,
+    "pc": 4278,
+    "quest": 2119
+   },
+   "datei": "Modelle/MO_Teeservice.glb",
+   "kb": 328,
+   "min": [
+    -0.27,
+    -0.002,
+    -0.256
+   ],
+   "max": [
+    0.27,
+    0.326,
+    0.256
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Aquarium",
+   "titel": "Mondaquarium",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Aquarium",
+   "beschreibung": "Bunte Fische kreisen um ein kleines Schloss, Blasen steigen, Wasserpflanzen wiegen sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 22132,
+    "pc": 6548,
+    "quest": 2272
+   },
+   "datei": "Modelle/MO_Aquarium.glb",
+   "kb": 640,
+   "min": [
+    -0.59,
+    0.01,
+    -0.27
+   ],
+   "max": [
+    0.59,
+    1.324,
+    0.27
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Grammophon",
+   "titel": "Sternen-Grammophon",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Grammophon",
+   "beschreibung": "Platte dreht sich, Tonarm wippt, Kurbel läuft, Noten schweben aus dem Trichter",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 12480,
+    "pc": 3329,
+    "quest": 1531
+   },
+   "datei": "Modelle/MO_Grammophon.glb",
+   "kb": 335,
+   "min": [
+    -0.39,
+    0.0,
+    -0.21
+   ],
+   "max": [
+    0.323,
+    1.147,
+    0.349
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Alraunen",
+   "titel": "Alraunentöpfe",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Alraunen",
+   "beschreibung": "Drei Alraunen mit Gesicht strecken sich, gähnen und nicken in ihren Töpfen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13462,
+    "pc": 4582,
+    "quest": 1788
+   },
+   "datei": "Modelle/MO_Alraunen.glb",
+   "kb": 395,
+   "min": [
+    -0.404,
+    0.0,
+    -0.192
+   ],
+   "max": [
+    0.434,
+    0.458,
+    0.185
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Schaukelstuhl",
+   "titel": "Schaukelstuhl mit Strickzeug",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Schaukelstuhl",
+   "beschreibung": "Schaukelt sanft, die Nadeln stricken von selbst, das Wollknäuel rollt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13054,
+    "pc": 4798,
+    "quest": 1512
+   },
+   "datei": "Modelle/MO_Schaukelstuhl.glb",
+   "kb": 355,
+   "min": [
+    -0.325,
+    -0.018,
+    -0.53
+   ],
+   "max": [
+    0.502,
+    1.274,
+    0.51
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Standuhr",
+   "titel": "Mondphasen-Standuhr",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Standuhr",
+   "beschreibung": "Pendel schwingt, Zeiger laufen, Mondscheibe wandert, Eulenaugen folgen dem Pendel",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 18102,
+    "pc": 5860,
+    "quest": 2248
+   },
+   "datei": "Modelle/MO_Standuhr.glb",
+   "kb": 545,
+   "min": [
+    -0.33,
+    0.0,
+    -0.19
+   ],
+   "max": [
+    0.33,
+    2.47,
+    0.216
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Besen",
+   "titel": "Fegender Zauberbesen",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Besen",
+   "beschreibung": "Fegt von selbst, Staubwölkchen und Funken tanzen, Kehrblech wartet",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6080,
+    "pc": 2124,
+    "quest": 920
+   },
+   "datei": "Modelle/MO_Besen.glb",
+   "kb": 199,
+   "min": [
+    -0.249,
+    0.003,
+    -0.305
+   ],
+   "max": [
+    0.615,
+    1.542,
+    0.14
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "MO_Blumenampel",
+   "titel": "Hängende Blumenampel",
+   "gruppe": "Mondschloss",
+   "ersetzt": "Blumenampel",
+   "beschreibung": "Ranken mit Blüten hängen herab und schwingen, ein kleines Licht schwebt darin (Aufhängung oben im Ursprung)",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 29706,
+    "pc": 3992,
+    "quest": 1270
+   },
+   "datei": "Modelle/MO_Blumenampel.glb",
+   "kb": 918,
+   "min": [
+    -0.234,
+    -1.151,
+    -0.24
+   ],
+   "max": [
+    0.24,
+    0.023,
+    0.248
+   ],
+   "einfaerbbar": false,
+   "welt": "schloss"
+  },
+  {
+   "name": "igel",
+   "titel": "Igel",
+   "gruppe": "Offenes Grasland",
+   "beschreibung": "Hunderte Stacheln und ein roter Apfel auf dem Rücken. Schnuppert, frisst und trippelt davon.",
+   "bewegung": "4 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run"
+   ],
+   "dauer": {
+    "Idle": 3.8,
+    "Eating": 3.6,
+    "Walk": 0.62,
+    "Run": 0.34
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 74124,
+    "pc": 6999,
+    "quest": 3000
+   },
+   "datei": "Modelle/Kreaturen/igel.glb",
+   "kb": 3568,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wiese",
+   "min": [
+    -0.1431,
+    0.0004,
+    -0.2137
+   ],
+   "max": [
+    0.1448,
+    0.3011,
+    0.2493
+   ]
+  },
+  {
+   "name": "huhn",
+   "titel": "Huhn",
+   "gruppe": "Offenes Grasland",
+   "beschreibung": "Scharrt und pickt auf dem Hof, flattert, wenn es sich erschreckt.",
+   "bewegung": "4 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run"
+   ],
+   "dauer": {
+    "Idle": 3.6,
+    "Eating": 2.8,
+    "Walk": 0.74,
+    "Run": 0.36
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 67877,
+    "pc": 7542,
+    "quest": 2200
+   },
+   "datei": "Modelle/Kreaturen/huhn.glb",
+   "kb": 3055,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wiese",
+   "min": [
+    -0.1487,
+    0.0023,
+    -0.3062
+   ],
+   "max": [
+    0.1462,
+    0.578,
+    0.2123
+   ]
+  },
+  {
+   "name": "hase",
+   "titel": "Hase",
+   "gruppe": "Offenes Grasland",
+   "beschreibung": "Schlappohren, runde Bäckchen, weiße Blume. Hoppelt, frisst und stellt sich auf die Hinterläufe.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Aufrichten"
+   ],
+   "dauer": {
+    "Idle": 3.8,
+    "Eating": 3.6,
+    "Walk": 0.72,
+    "Run": 0.44,
+    "Aufrichten": 3.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 58464,
+    "pc": 6496,
+    "quest": 2100
+   },
+   "datei": "Modelle/Kreaturen/hase.glb",
+   "kb": 2989,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wiese",
+   "min": [
+    -0.1352,
+    -0.0019,
+    -0.3025
+   ],
+   "max": [
+    0.1348,
+    0.5917,
+    0.2711
+   ]
+  },
+  {
+   "name": "schaf",
+   "titel": "Schaf",
+   "gruppe": "Offenes Grasland",
+   "beschreibung": "Dicke Wolllocken und eine kleine Glocke am roten Halsband. Weidet in der Herde.",
+   "bewegung": "4 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run"
+   ],
+   "dauer": {
+    "Idle": 4.6,
+    "Eating": 3.6,
+    "Walk": 1.15,
+    "Run": 0.52
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 83071,
+    "pc": 9232,
+    "quest": 2600
+   },
+   "datei": "Modelle/Kreaturen/schaf.glb",
+   "kb": 4057,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wiese",
+   "min": [
+    -0.4071,
+    0.0,
+    -0.7116
+   ],
+   "max": [
+    0.3987,
+    1.0498,
+    0.8961
+   ]
+  },
+  {
+   "name": "waldkauz",
+   "titel": "Waldkauz",
+   "gruppe": "Offenes Grasland",
+   "beschreibung": "Sitzt auf Heuballen, breitet die Flügel aus und dreht sich nach dem Spieler.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Strecken"
+   ],
+   "dauer": {
+    "Idle": 5.0,
+    "Eating": 2.8,
+    "Walk": 0.8,
+    "Run": 0.42,
+    "Strecken": 3.2
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 67491,
+    "pc": 7499,
+    "quest": 2299
+   },
+   "datei": "Modelle/Kreaturen/waldkauz.glb",
+   "kb": 3086,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wiese",
+   "min": [
+    -0.1621,
+    -0.0002,
+    -0.1717
+   ],
+   "max": [
+    0.1619,
+    0.5426,
+    0.1447
+   ]
+  },
+  {
+   "name": "MH_Windmuehle",
+   "titel": "Windmühle",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Windmuehle",
+   "beschreibung": "Flügel drehen sich, Tücher flattern, Säcke und Mühlstein vor der Tür",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 514368,
+    "pc": 65181,
+    "quest": 10692
+   },
+   "datei": "Modelle/MH_Windmuehle.glb",
+   "kb": 15130,
+   "min": [
+    -4.296,
+    -0.079,
+    -2.844
+   ],
+   "max": [
+    4.295,
+    11.215,
+    2.888
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Pilzhaus",
+   "titel": "Wichtelhaus im Pilz",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Pilzhaus",
+   "beschreibung": "Rauch steigt auf, Laterne schaukelt, Pilze wiegen sich, Fenster leuchten",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 41049,
+    "pc": 9490,
+    "quest": 4023
+   },
+   "datei": "Modelle/MH_Pilzhaus.glb",
+   "kb": 1045,
+   "min": [
+    -1.961,
+    -0.068,
+    -1.901
+   ],
+   "max": [
+    1.842,
+    3.97,
+    1.83
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Bienenkoerbe",
+   "titel": "Bienenkörbe",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Bienenkoerbe",
+   "beschreibung": "Bienen kreisen um drei geflochtene Körbe, Honigtöpfe auf der Bank",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 46064,
+    "pc": 13248,
+    "quest": 3832
+   },
+   "datei": "Modelle/MH_Bienenkoerbe.glb",
+   "kb": 1140,
+   "min": [
+    -1.56,
+    -0.049,
+    -0.661
+   ],
+   "max": [
+    1.551,
+    1.501,
+    0.719
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Vogelscheuche",
+   "titel": "Vogelscheuche",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Vogelscheuche",
+   "beschreibung": "Schwankt im Wind, Ärmel und Tuch flattern, Krähe nickt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 24560,
+    "pc": 5582,
+    "quest": 2052
+   },
+   "datei": "Modelle/MH_Vogelscheuche.glb",
+   "kb": 690,
+   "min": [
+    -1.312,
+    -0.1,
+    -0.448
+   ],
+   "max": [
+    1.307,
+    2.768,
+    0.464
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Heuballen",
+   "titel": "Heuballen",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Heuballen",
+   "beschreibung": "Gerollt und gebunden, lose Halme wiegen sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7312,
+    "pc": 2576,
+    "quest": 1120
+   },
+   "datei": "Modelle/MH_Heuballen.glb",
+   "kb": 210,
+   "min": [
+    -1.01,
+    -0.088,
+    -0.72
+   ],
+   "max": [
+    0.927,
+    1.769,
+    0.777
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Heuhaufen",
+   "titel": "Heuhaufen mit Gabel",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Heuhaufen",
+   "beschreibung": "Halme wiegen sich, Mütze am Gabelstiel schaukelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9680,
+    "pc": 2036,
+    "quest": 637
+   },
+   "datei": "Modelle/MH_Heuhaufen.glb",
+   "kb": 313,
+   "min": [
+    -1.682,
+    -0.381,
+    -1.744
+   ],
+   "max": [
+    1.826,
+    2.513,
+    1.702
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Vogelhaus",
+   "titel": "Vogelhaus",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Vogelhaus",
+   "beschreibung": "Rotkehlchen schaut heraus, Schild pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 12682,
+    "pc": 2504,
+    "quest": 1046
+   },
+   "datei": "Modelle/MH_Vogelhaus.glb",
+   "kb": 371,
+   "min": [
+    -0.334,
+    -0.119,
+    -0.32
+   ],
+   "max": [
+    0.359,
+    2.445,
+    0.34
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Trauerweide",
+   "titel": "Trauerweide mit Schaukel",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Trauerweide",
+   "beschreibung": "Lange Zweige schwingen im Wind, die Schaukel pendelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 109559,
+    "pc": 13438,
+    "quest": 3031
+   },
+   "datei": "Modelle/MH_Trauerweide.glb",
+   "kb": 4111,
+   "min": [
+    -3.571,
+    -0.474,
+    -3.567
+   ],
+   "max": [
+    3.669,
+    7.787,
+    3.502
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Apfelbaum",
+   "titel": "Apfelbaum mit Leiter",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Apfelbaum",
+   "beschreibung": "Äpfel pendeln, Laub wiegt sich, Korb und Leiter stehen bereit",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 125283,
+    "pc": 19484,
+    "quest": 4777
+   },
+   "datei": "Modelle/MH_Apfelbaum.glb",
+   "kb": 3687,
+   "min": [
+    -2.778,
+    -0.446,
+    -2.42
+   ],
+   "max": [
+    2.601,
+    5.993,
+    2.28
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Sonnenblumen",
+   "titel": "Sonnenblumen",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Sonnenblumen",
+   "beschreibung": "Blüten nicken im Wind, Kerne in Spiralen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 18732,
+    "pc": 4788,
+    "quest": 672
+   },
+   "datei": "Modelle/MH_Sonnenblumen.glb",
+   "kb": 800,
+   "min": [
+    -0.998,
+    -0.054,
+    -0.922
+   ],
+   "max": [
+    1.247,
+    2.542,
+    1.017
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Pusteblumen",
+   "titel": "Pusteblumen",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Pusteblumen",
+   "beschreibung": "Schirmchen lösen sich und steigen auf",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 5110,
+    "pc": 1742,
+    "quest": 832
+   },
+   "datei": "Modelle/MH_Pusteblumen.glb",
+   "kb": 302,
+   "min": [
+    -0.308,
+    -0.021,
+    -0.358
+   ],
+   "max": [
+    0.426,
+    1.039,
+    0.299
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Lavendel",
+   "titel": "Lavendel",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Lavendel",
+   "beschreibung": "Rispen wiegen sich in Wellen, Hummel sucht Nektar",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 16744,
+    "pc": 2624,
+    "quest": 528
+   },
+   "datei": "Modelle/MH_Lavendel.glb",
+   "kb": 742,
+   "min": [
+    -0.54,
+    -0.0,
+    -0.54
+   ],
+   "max": [
+    0.582,
+    0.775,
+    0.566
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Feenpilze",
+   "titel": "Leuchtende Feenpilze",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Feenpilze",
+   "beschreibung": "Hüte atmen, Sporen steigen auf, leuchten von unten",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23210,
+    "pc": 6958,
+    "quest": 2800
+   },
+   "datei": "Modelle/MH_Feenpilze.glb",
+   "kb": 593,
+   "min": [
+    -1.18,
+    -0.078,
+    -0.92
+   ],
+   "max": [
+    1.15,
+    1.752,
+    0.89
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Kaninchenbau",
+   "titel": "Kaninchenbau",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Kaninchenbau",
+   "beschreibung": "Nasen schauen aus den Löchern, Möhrenbeet",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23261,
+    "pc": 7827,
+    "quest": 2816
+   },
+   "datei": "Modelle/MH_Kaninchenbau.glb",
+   "kb": 695,
+   "min": [
+    -1.62,
+    -0.06,
+    -1.319
+   ],
+   "max": [
+    1.62,
+    1.165,
+    1.678
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Picknick",
+   "titel": "Rast auf der Wiese",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Picknick",
+   "beschreibung": "Schmetterling kreist, Deckenzipfel weht, Dampf über dem Tee",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 28306,
+    "pc": 8889,
+    "quest": 2620
+   },
+   "datei": "Modelle/MH_Picknick.glb",
+   "kb": 663,
+   "min": [
+    -1.298,
+    0.0,
+    -1.124
+   ],
+   "max": [
+    1.315,
+    0.648,
+    0.851
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Blumenwagen",
+   "titel": "Alter Wagen voller Blumen",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Blumenwagen",
+   "beschreibung": "Blüten wiegen sich, Schmetterlinge flattern",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 100790,
+    "pc": 10260,
+    "quest": 3260
+   },
+   "datei": "Modelle/MH_Blumenwagen.glb",
+   "kb": 2972,
+   "min": [
+    -1.962,
+    -0.046,
+    -1.458
+   ],
+   "max": [
+    1.687,
+    1.372,
+    1.045
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "MH_Ballon",
+   "titel": "Heißluftballon",
+   "gruppe": "Offenes Grasland",
+   "ersetzt": "Ballon",
+   "beschreibung": "Schwebt über die Wiese, Brenner flackert, Wimpel wehen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23378,
+    "pc": 7159,
+    "quest": 3416
+   },
+   "datei": "Modelle/MH_Ballon.glb",
+   "kb": 550,
+   "min": [
+    -3.286,
+    -0.002,
+    -3.286
+   ],
+   "max": [
+    3.286,
+    9.9,
+    3.286
+   ],
+   "einfaerbbar": false,
+   "welt": "wiese"
+  },
+  {
+   "name": "pinguinkueken",
+   "titel": "Pinguinküken",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Graues Flaumkugelchen, das den Großen hinterherläuft.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Freude"
+   ],
+   "dauer": {
+    "Idle": 4.2,
+    "Eating": 2.8,
+    "Walk": 0.92,
+    "Run": 0.5,
+    "Freude": 2.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 58500,
+    "pc": 6500,
+    "quest": 2000
+   },
+   "datei": "Modelle/Kreaturen/pinguinkueken.glb",
+   "kb": 3067,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "schnee",
+   "min": [
+    -0.146,
+    -0.0021,
+    -0.1301
+   ],
+   "max": [
+    0.1461,
+    0.5336,
+    0.1284
+   ]
+  },
+  {
+   "name": "pinguin",
+   "titel": "Kaiserpinguin",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Goldgelbe Wangen, orange Füße. Watschelt durch den Schnee und schlägt vor Freude mit den Flügeln.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Freude"
+   ],
+   "dauer": {
+    "Idle": 4.2,
+    "Eating": 2.8,
+    "Walk": 0.92,
+    "Run": 0.5,
+    "Freude": 2.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 58482,
+    "pc": 6498,
+    "quest": 1999
+   },
+   "datei": "Modelle/Kreaturen/pinguin.glb",
+   "kb": 2592,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "schnee",
+   "min": [
+    -0.2717,
+    -0.0061,
+    -0.2709
+   ],
+   "max": [
+    0.2705,
+    0.9565,
+    0.2559
+   ]
+  },
+  {
+   "name": "robbe",
+   "titel": "Robbe",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Robbt am Eis entlang und klatscht mit den Flossen.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Klatschen"
+   ],
+   "dauer": {
+    "Idle": 4.6,
+    "Eating": 3.6,
+    "Walk": 1.1,
+    "Run": 0.62,
+    "Klatschen": 3.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 62195,
+    "pc": 6911,
+    "quest": 2100
+   },
+   "datei": "Modelle/Kreaturen/robbe.glb",
+   "kb": 2516,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "schnee",
+   "min": [
+    -0.4142,
+    -0.0002,
+    -1.0184
+   ],
+   "max": [
+    0.4142,
+    0.5718,
+    0.6014
+   ]
+  },
+  {
+   "name": "schneeeule",
+   "titel": "Schneeeule",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Wacht auf Totempfahl und Hüttendach und breitet die Flügel aus.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Strecken"
+   ],
+   "dauer": {
+    "Idle": 5.0,
+    "Eating": 2.8,
+    "Walk": 0.8,
+    "Run": 0.42,
+    "Strecken": 3.2
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 67482,
+    "pc": 7498,
+    "quest": 2300
+   },
+   "datei": "Modelle/Kreaturen/schneeeule.glb",
+   "kb": 3055,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "schnee",
+   "min": [
+    -0.1621,
+    0.0005,
+    -0.1717
+   ],
+   "max": [
+    0.1619,
+    0.5431,
+    0.1447
+   ]
+  },
+  {
+   "name": "mammut",
+   "titel": "Mammutkalb",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Zotteliges Kalb mit geschwungenen Stoßzähnen, das den Rüssel hebt und trötet.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Troeten"
+   ],
+   "dauer": {
+    "Idle": 5.2,
+    "Eating": 3.6,
+    "Walk": 1.5,
+    "Run": 0.8,
+    "Troeten": 3.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 87900,
+    "pc": 9767,
+    "quest": 2899
+   },
+   "datei": "Modelle/Kreaturen/mammut.glb",
+   "kb": 4755,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "schnee",
+   "min": [
+    -0.5987,
+    -0.0734,
+    -1.1858
+   ],
+   "max": [
+    0.5929,
+    2.0643,
+    1.8458
+   ]
+  },
+  {
+   "name": "schneehase",
+   "titel": "Schneehase",
+   "gruppe": "Frostschloss",
+   "beschreibung": "Weißer Verwandter des Hasen, stellt sich auf und lauscht.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Aufrichten"
+   ],
+   "dauer": {
+    "Idle": 3.8,
+    "Eating": 3.6,
+    "Walk": 0.72,
+    "Run": 0.44,
+    "Aufrichten": 3.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 58464,
+    "pc": 6496,
+    "quest": 2100
+   },
+   "datei": "Modelle/Kreaturen/schneehase.glb",
+   "kb": 2948,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "schnee",
+   "min": [
+    -0.1352,
+    -0.0019,
+    -0.3025
+   ],
+   "max": [
+    0.1348,
+    0.5917,
+    0.2711
+   ]
+  },
+  {
+   "name": "RK_Iglu",
+   "titel": "Iglu mit Licht",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Iglu",
+   "beschreibung": "Eisblöcke mit warmem Licht in den Fugen, Fellvorhang, Fischleine schaukelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 195613,
+    "pc": 23452,
+    "quest": 4648
+   },
+   "datei": "Modelle/RK_Iglu.glb",
+   "kb": 5637,
+   "min": [
+    -3.001,
+    -0.86,
+    -2.71
+   ],
+   "max": [
+    3.35,
+    2.022,
+    3.135
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "RK_Schneemann",
+   "titel": "Winkender Schneemann",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Schneemann",
+   "beschreibung": "Winkt mit dem Astarm, Schal weht, Rotkehlchen wippt auf dem Hut",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 12860,
+    "pc": 4952,
+    "quest": 2230
+   },
+   "datei": "Modelle/RK_Schneemann.glb",
+   "kb": 341,
+   "min": [
+    -1.302,
+    -0.049,
+    -0.938
+   ],
+   "max": [
+    1.153,
+    2.741,
+    0.962
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "RK_Blockhuette",
+   "titel": "Verschneite Blockhütte",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Blockhuette",
+   "beschreibung": "Rauch aus dem Schornstein, warme Fenster, Laterne schaukelt, Holzstoß und Schlitten vor der Tür",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 276528,
+    "pc": 29042,
+    "quest": 6420
+   },
+   "datei": "Modelle/RK_Blockhuette.glb",
+   "kb": 7718,
+   "min": [
+    -3.791,
+    -0.11,
+    -3.243
+   ],
+   "max": [
+    4.183,
+    5.37,
+    3.726
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "RK_Schmucktanne",
+   "titel": "Geschmückte Lichtertanne",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Schmucktanne",
+   "beschreibung": "Lichter funkeln, Kugeln pendeln, Stern dreht sich, Geschenke darunter",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 42828,
+    "pc": 8614,
+    "quest": 2636
+   },
+   "datei": "Modelle/RK_Schmucktanne.glb",
+   "kb": 1519,
+   "min": [
+    -1.921,
+    -0.378,
+    -1.799
+   ],
+   "max": [
+    2.135,
+    6.05,
+    1.839
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "RK_Schneeburg",
+   "titel": "Schneeburg",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Schneeburg",
+   "beschreibung": "Fahnen wehen auf der Schneemauer, Schneebälle gestapelt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 159600,
+    "pc": 18856,
+    "quest": 3480
+   },
+   "datei": "Modelle/RK_Schneeburg.glb",
+   "kb": 4425,
+   "min": [
+    -2.951,
+    -0.03,
+    -2.158
+   ],
+   "max": [
+    2.506,
+    2.725,
+    2.347
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "RK_Eisschwan",
+   "titel": "Eisskulptur Schwan",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Eisschwan",
+   "beschreibung": "Klares Eis auf Steinsockel, Reif funkelt, Schwan atmet Licht",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11054,
+    "pc": 8656,
+    "quest": 1628
+   },
+   "datei": "Modelle/RK_Eisschwan.glb",
+   "kb": 296,
+   "min": [
+    -1.263,
+    -0.03,
+    -1.096
+   ],
+   "max": [
+    1.189,
+    2.171,
+    1.171
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "RK_Totempfahl",
+   "titel": "Totempfahl der Nordleute",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Totempfahl",
+   "beschreibung": "Bär, Eule und Fisch geschnitzt, Augen glimmen, Federn wehen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23934,
+    "pc": 11152,
+    "quest": 4039
+   },
+   "datei": "Modelle/RK_Totempfahl.glb",
+   "kb": 589,
+   "min": [
+    -1.454,
+    -0.1,
+    -0.984
+   ],
+   "max": [
+    1.454,
+    4.424,
+    1.151
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "RK_Schneegloeckchen",
+   "titel": "Schneeglöckchen",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Schneegloeckchen",
+   "beschreibung": "Glocken nicken, Reif glitzert",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4910,
+    "pc": 1564,
+    "quest": 540
+   },
+   "datei": "Modelle/RK_Schneegloeckchen.glb",
+   "kb": 228,
+   "min": [
+    -0.473,
+    -0.03,
+    -0.411
+   ],
+   "max": [
+    0.424,
+    0.43,
+    0.39
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "RK_Nordlichtbaum",
+   "titel": "Nordlichtbaum",
+   "gruppe": "Frostschloss",
+   "ersetzt": "Nordlichtbaum",
+   "beschreibung": "Baum aus Eis, Lichttropfen in Nordlichtfarben pendeln und klingen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 17964,
+    "pc": 7680,
+    "quest": 1906
+   },
+   "datei": "Modelle/RK_Nordlichtbaum.glb",
+   "kb": 1086,
+   "min": [
+    -1.976,
+    -0.465,
+    -1.899
+   ],
+   "max": [
+    1.745,
+    5.274,
+    1.63
+   ],
+   "einfaerbbar": false,
+   "welt": "schnee"
+  },
+  {
+   "name": "hoehlenflatterer",
+   "titel": "Fledermaus",
+   "gruppe": "Kohlemine",
+   "beschreibung": "Hängt kopfüber an der Decke und dreht ein paar Runden, wenn jemand kommt.",
+   "bewegung": "3 Bewegungen",
+   "clips": [
+    "Idle",
+    "Fly",
+    "Strecken"
+   ],
+   "dauer": {
+    "Idle": 4.6,
+    "Fly": 0.52,
+    "Strecken": 2.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 53568,
+    "pc": 5952,
+    "quest": 1800
+   },
+   "datei": "Modelle/Kreaturen/hoehlenflatterer.glb",
+   "kb": 3414,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "mine",
+   "min": [
+    -0.5238,
+    0.1638,
+    -0.059
+   ],
+   "max": [
+    0.5229,
+    0.5525,
+    0.0826
+   ]
+  },
+  {
+   "name": "maulwurf",
+   "titel": "Maulwurf mit Grubenhelm",
+   "gruppe": "Kohlemine",
+   "beschreibung": "Trägt einen Grubenhelm mit Lampe, gräbt mit rosa Schaufelpfoten und schnuppert.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Graben"
+   ],
+   "dauer": {
+    "Idle": 3.6,
+    "Eating": 3.6,
+    "Walk": 0.8,
+    "Run": 0.44,
+    "Graben": 2.8
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 58491,
+    "pc": 6499,
+    "quest": 2000
+   },
+   "datei": "Modelle/Kreaturen/maulwurf.glb",
+   "kb": 3304,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "mine",
+   "min": [
+    -0.2492,
+    0.0003,
+    -0.2955
+   ],
+   "max": [
+    0.2492,
+    0.3059,
+    0.336
+   ]
+  },
+  {
+   "name": "EH_Kanarienkaefig",
+   "titel": "Kanarienkäfig",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Kanarienkaefig",
+   "beschreibung": "Der Käfig schwingt, der Kanarienvogel hüpft und singt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 34849,
+    "pc": 3629,
+    "quest": 2644
+   },
+   "datei": "Modelle/EH_Kanarienkaefig.glb",
+   "kb": 772,
+   "min": [
+    -0.359,
+    -0.092,
+    -0.29
+   ],
+   "max": [
+    0.805,
+    2.02,
+    0.28
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Riesenkristalle",
+   "titel": "Riesenkristalle",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Riesenkristalle",
+   "beschreibung": "Mannshohe Kristalle pulsieren in zwei Farben, Funken steigen auf",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 51584,
+    "pc": 3618,
+    "quest": 1960
+   },
+   "datei": "Modelle/EH_Riesenkristalle.glb",
+   "kb": 1161,
+   "min": [
+    -1.212,
+    -0.279,
+    -1.004
+   ],
+   "max": [
+    1.251,
+    2.692,
+    1.099
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Pilzgarten",
+   "titel": "Pilzgarten der Kobolde",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Pilzgarten",
+   "beschreibung": "Riesenpilze leuchten, Sporen schweben, Gießkanne am Zaun",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 43120,
+    "pc": 4936,
+    "quest": 2279
+   },
+   "datei": "Modelle/EH_Pilzgarten.glb",
+   "kb": 1120,
+   "min": [
+    -1.335,
+    -0.534,
+    -0.936
+   ],
+   "max": [
+    1.315,
+    2.03,
+    1.168
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Wasserrad",
+   "titel": "Grubenwasserrad",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Wasserrad",
+   "beschreibung": "Dreht sich gleichmäßig, Wasser stürzt aus der Rinne, das Zahnrad treibt mit",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 98518,
+    "pc": 6502,
+    "quest": 3565
+   },
+   "datei": "Modelle/EH_Wasserrad.glb",
+   "kb": 2320,
+   "min": [
+    -1.201,
+    -0.195,
+    -1.754
+   ],
+   "max": [
+    1.21,
+    2.48,
+    1.282
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Schmelzofen",
+   "titel": "Schmelzofen",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Schmelzofen",
+   "beschreibung": "Glut flackert, Metall fließt in die Form, Blasebalg pumpt, Funken stieben",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 145572,
+    "pc": 20574,
+    "quest": 4457
+   },
+   "datei": "Modelle/EH_Schmelzofen.glb",
+   "kb": 4276,
+   "min": [
+    -1.484,
+    -0.111,
+    -0.868
+   ],
+   "max": [
+    2.007,
+    2.93,
+    1.9
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Fossilienwand",
+   "titel": "Fossilienwand",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Fossilienwand",
+   "beschreibung": "Riesenammonit, Urfisch und Trilobiten, Laterne schwingt am Gerüst",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 71954,
+    "pc": 8936,
+    "quest": 3804
+   },
+   "datei": "Modelle/EH_Fossilienwand.glb",
+   "kb": 1629,
+   "min": [
+    -1.601,
+    -0.156,
+    -0.649
+   ],
+   "max": [
+    1.42,
+    2.126,
+    0.683
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Grubenlok",
+   "titel": "Grubenlok",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Grubenlok",
+   "beschreibung": "Dampft im Leerlauf, Lampe flackert, Druckmesser zittert, Kessel bebt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 53150,
+    "pc": 6761,
+    "quest": 3365
+   },
+   "datei": "Modelle/EH_Grubenlok.glb",
+   "kb": 1374,
+   "min": [
+    -1.7,
+    -0.015,
+    -0.58
+   ],
+   "max": [
+    1.7,
+    1.961,
+    0.58
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Sinterbecken",
+   "titel": "Sinterbecken",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Sinterbecken",
+   "beschreibung": "Leuchtendes Wasser rinnt über Terrassen, Ringe breiten sich aus, Blindfisch zieht Kreise",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 27789,
+    "pc": 5402,
+    "quest": 2227
+   },
+   "datei": "Modelle/EH_Sinterbecken.glb",
+   "kb": 653,
+   "min": [
+    -1.29,
+    -0.178,
+    -1.116
+   ],
+   "max": [
+    1.431,
+    1.48,
+    1.372
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Edelsteinbaum",
+   "titel": "Edelsteinbaum",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Edelsteinbaum",
+   "beschreibung": "Goldene Zweige, geschliffene Blätter in vier Farben, Früchte pendeln",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 25449,
+    "pc": 11224,
+    "quest": 3162
+   },
+   "datei": "Modelle/EH_Edelsteinbaum.glb",
+   "kb": 887,
+   "min": [
+    -1.085,
+    -0.356,
+    -1.065
+   ],
+   "max": [
+    1.001,
+    2.503,
+    1.035
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "EH_Koboldtuer",
+   "titel": "Koboldtür",
+   "gruppe": "Kohlemine",
+   "ersetzt": "Koboldtuer",
+   "beschreibung": "Augen blinzeln hinter dem Fensterchen, Laterne schaukelt, Rauch aus dem Ofenrohr",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 61173,
+    "pc": 5585,
+    "quest": 3258
+   },
+   "datei": "Modelle/EH_Koboldtuer.glb",
+   "kb": 1377,
+   "min": [
+    -1.081,
+    -0.449,
+    -0.841
+   ],
+   "max": [
+    1.109,
+    1.597,
+    0.83
+   ],
+   "einfaerbbar": false,
+   "welt": "mine"
+  },
+  {
+   "name": "erdmaennchen",
+   "titel": "Erdmännchen",
+   "gruppe": "Versunkene Wüste",
+   "beschreibung": "Stellt sich auf und hält Wache, gräbt nach Futter und rennt bei Gefahr davon.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Wachen"
+   ],
+   "dauer": {
+    "Idle": 3.4,
+    "Eating": 3.6,
+    "Walk": 0.56,
+    "Run": 0.36,
+    "Wachen": 5.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 57852,
+    "pc": 6428,
+    "quest": 2000
+   },
+   "datei": "Modelle/Kreaturen/erdmaennchen.glb",
+   "kb": 2886,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wueste",
+   "min": [
+    -0.085,
+    -0.0002,
+    -0.4238
+   ],
+   "max": [
+    0.0839,
+    0.284,
+    0.2411
+   ]
+  },
+  {
+   "name": "kamel",
+   "titel": "Reitkamel",
+   "gruppe": "Versunkene Wüste",
+   "beschreibung": "Reitkamel mit Sattel, Decke und Zaumzeug. Kaut gemächlich und röhrt.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Roehren"
+   ],
+   "dauer": {
+    "Idle": 5.4,
+    "Eating": 3.6,
+    "Walk": 1.45,
+    "Run": 0.82,
+    "Roehren": 3.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 80559,
+    "pc": 8952,
+    "quest": 2799
+   },
+   "datei": "Modelle/Kreaturen/kamel.glb",
+   "kb": 4533,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wueste",
+   "min": [
+    -0.4236,
+    -0.0103,
+    -0.9398
+   ],
+   "max": [
+    0.4236,
+    2.246,
+    1.4438
+   ]
+  },
+  {
+   "name": "gecko",
+   "titel": "Leopardgecko",
+   "gruppe": "Versunkene Wüste",
+   "beschreibung": "Gefleckter Leopardgecko zwischen den Kakteen. Hebt eine Pfote und winkt.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Winken"
+   ],
+   "dauer": {
+    "Idle": 3.8,
+    "Eating": 3.6,
+    "Walk": 0.62,
+    "Run": 0.3,
+    "Winken": 2.6
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 49421,
+    "pc": 5492,
+    "quest": 1700
+   },
+   "datei": "Modelle/Kreaturen/gecko.glb",
+   "kb": 2560,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wueste",
+   "min": [
+    -0.1277,
+    0.001,
+    -0.3304
+   ],
+   "max": [
+    0.1284,
+    0.1047,
+    0.1968
+   ]
+  },
+  {
+   "name": "ibis",
+   "titel": "Heiliger Ibis",
+   "gruppe": "Versunkene Wüste",
+   "beschreibung": "Schreitet durch das Wasser der Oase, stochert mit dem Schnabel und streckt die Flügel.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Strecken"
+   ],
+   "dauer": {
+    "Idle": 4.4,
+    "Eating": 2.8,
+    "Walk": 1.0,
+    "Run": 0.52,
+    "Strecken": 3.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 58473,
+    "pc": 6497,
+    "quest": 1999
+   },
+   "datei": "Modelle/Kreaturen/ibis.glb",
+   "kb": 2455,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "wueste",
+   "min": [
+    -0.1241,
+    0.0026,
+    -0.3678
+   ],
+   "max": [
+    0.1165,
+    0.7301,
+    0.375
+   ]
+  },
+  {
+   "name": "DG_Saguaro",
+   "titel": "Riesenkaktus",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Saguaro",
+   "beschreibung": "Gerippte Arme, Dornenbüschel und Blüten, Kolibri schwirrt um die Krone",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 38082,
+    "pc": 4706,
+    "quest": 1158
+   },
+   "datei": "Modelle/DG_Saguaro.glb",
+   "kb": 1368,
+   "min": [
+    -1.106,
+    -0.154,
+    -0.807
+   ],
+   "max": [
+    1.178,
+    3.949,
+    1.006
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Kugelkakteen",
+   "titel": "Kugelkakteen",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Kugelkakteen",
+   "beschreibung": "Goldene Dornen, Blütenkränze öffnen und schließen sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 48348,
+    "pc": 5976,
+    "quest": 1792
+   },
+   "datei": "Modelle/DG_Kugelkakteen.glb",
+   "kb": 1695,
+   "min": [
+    -0.743,
+    -0.074,
+    -0.666
+   ],
+   "max": [
+    0.74,
+    0.69,
+    0.667
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Feigenkaktus",
+   "titel": "Feigenkaktus",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Feigenkaktus",
+   "beschreibung": "Fleischige Scheiben mit reifen Feigen, wippt im Wind",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 44400,
+    "pc": 6980,
+    "quest": 1646
+   },
+   "datei": "Modelle/DG_Feigenkaktus.glb",
+   "kb": 1484,
+   "min": [
+    -1.48,
+    -0.044,
+    -0.921
+   ],
+   "max": [
+    1.427,
+    1.733,
+    0.898
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Drachenbaum",
+   "titel": "Drachenbaum",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Drachenbaum",
+   "beschreibung": "Schirmkrone aus Blattschöpfen wiegt sich, rote Beeren, Laterne am Ast",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 19944,
+    "pc": 4056,
+    "quest": 972
+   },
+   "datei": "Modelle/DG_Drachenbaum.glb",
+   "kb": 696,
+   "min": [
+    -2.216,
+    -0.256,
+    -2.133
+   ],
+   "max": [
+    2.201,
+    4.043,
+    2.23
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Bluetenteppich",
+   "titel": "Wüstenblüten",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Bluetenteppich",
+   "beschreibung": "Nach dem Regen: Mohn, Astern und Gräser nicken, Schmetterling tanzt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 35512,
+    "pc": 3640,
+    "quest": 682
+   },
+   "datei": "Modelle/DG_Bluetenteppich.glb",
+   "kb": 1406,
+   "min": [
+    -0.846,
+    -0.033,
+    -0.851
+   ],
+   "max": [
+    0.906,
+    0.532,
+    0.781
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Steppenroller",
+   "titel": "Steppenroller",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Steppenroller",
+   "beschreibung": "Rollt im Spiel vom Wind getrieben über den Sand",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11424,
+    "pc": 3168,
+    "quest": 768
+   },
+   "datei": "Modelle/DG_Steppenroller.glb",
+   "kb": 298,
+   "min": [
+    -0.461,
+    -0.071,
+    -0.536
+   ],
+   "max": [
+    0.456,
+    0.87,
+    0.454
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Wuestenschiff",
+   "titel": "Gestrandetes Wüstenschiff",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Wuestenschiff",
+   "beschreibung": "Zerrissenes Segel weht, Laterne schwingt, Möwe putzt sich auf dem Mast",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 90180,
+    "pc": 9556,
+    "quest": 3196
+   },
+   "datei": "Modelle/DG_Wuestenschiff.glb",
+   "kb": 3546,
+   "min": [
+    -4.1,
+    -0.911,
+    -2.15
+   ],
+   "max": [
+    4.642,
+    4.805,
+    2.22
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Riesenhand",
+   "titel": "Versunkene Riesenhand",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Riesenhand",
+   "beschreibung": "Steinerne Hand trägt einen schwebenden Sonnenstein, Runenring kreist, Sand rieselt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 17428,
+    "pc": 15440,
+    "quest": 2946
+   },
+   "datei": "Modelle/DG_Riesenhand.glb",
+   "kb": 478,
+   "min": [
+    -1.571,
+    -0.82,
+    -1.307
+   ],
+   "max": [
+    1.546,
+    2.97,
+    1.306
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Windspiel",
+   "titel": "Windspiel der Karawane",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Windspiel",
+   "beschreibung": "Klangröhren, Federn und Scherben klimpern im Wind, Windrad dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 5960,
+    "pc": 2192,
+    "quest": 1124
+   },
+   "datei": "Modelle/DG_Windspiel.glb",
+   "kb": 230,
+   "min": [
+    -1.234,
+    -0.05,
+    -0.373
+   ],
+   "max": [
+    1.58,
+    2.843,
+    0.335
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Teeplatz",
+   "titel": "Teeplatz unter dem Sonnensegel",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Teeplatz",
+   "beschreibung": "Tee dampft, Sonnensegel atmet, Lampe pendelt, Datteln und Kissen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 48670,
+    "pc": 5872,
+    "quest": 2972
+   },
+   "datei": "Modelle/DG_Teeplatz.glb",
+   "kb": 1656,
+   "min": [
+    -1.552,
+    -0.05,
+    -1.225
+   ],
+   "max": [
+    1.552,
+    2.468,
+    1.27
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "DG_Toepferei",
+   "titel": "Töpferscheibe",
+   "gruppe": "Versunkene Wüste",
+   "ersetzt": "Toepferei",
+   "beschreibung": "Die Scheibe dreht sich mit frischem Krug, Regal voller Gefäße, Lehmklumpen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 73578,
+    "pc": 6424,
+    "quest": 2462
+   },
+   "datei": "Modelle/DG_Toepferei.glb",
+   "kb": 3047,
+   "min": [
+    -1.299,
+    -0.03,
+    -1.467
+   ],
+   "max": [
+    1.342,
+    1.82,
+    1.442
+   ],
+   "einfaerbbar": false,
+   "welt": "wueste"
+  },
+  {
+   "name": "phoenixkueken",
+   "titel": "Phönixküken",
+   "gruppe": "Höllenschlund",
+   "beschreibung": "Kleiner Feuervogel mit glimmendem Schopf, hüpft und flattert.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Flattern"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Eating": 2.8,
+    "Walk": 0.52,
+    "Run": 0.3,
+    "Flattern": 2.8
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 54000,
+    "pc": 6000,
+    "quest": 1900
+   },
+   "datei": "Modelle/Kreaturen/phoenixkueken.glb",
+   "kb": 2543,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "hoelle",
+   "min": [
+    -0.1352,
+    0.0027,
+    -0.2306
+   ],
+   "max": [
+    0.1315,
+    0.4759,
+    0.1785
+   ]
+  },
+  {
+   "name": "lavaschildkroete",
+   "titel": "Lavaschildkröte",
+   "gruppe": "Höllenschlund",
+   "beschreibung": "Trägt glühende Schollen auf dem Panzer und zieht den Kopf ein, wenn man ihr zu nahe kommt.",
+   "bewegung": "5 Bewegungen",
+   "clips": [
+    "Idle",
+    "Eating",
+    "Walk",
+    "Run",
+    "Verstecken"
+   ],
+   "dauer": {
+    "Idle": 6.0,
+    "Eating": 3.6,
+    "Walk": 2.4,
+    "Run": 1.2,
+    "Verstecken": 5.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 71982,
+    "pc": 7998,
+    "quest": 2500
+   },
+   "datei": "Modelle/Kreaturen/lavaschildkroete.glb",
+   "kb": 3837,
+   "kreatur": true,
+   "einfaerbbar": false,
+   "welt": "hoelle",
+   "min": [
+    -0.5172,
+    -0.0249,
+    -0.7507
+   ],
+   "max": [
+    0.519,
+    0.884,
+    0.802
+   ]
+  },
+  {
+   "name": "GT_Obsidianrose",
+   "titel": "Obsidianrosen",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Obsidianrose",
+   "beschreibung": "Rosen aus Vulkanglas mit Glutherz, die Kelche atmen, Dornenblätter",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 68546,
+    "pc": 14537,
+    "quest": 3517
+   },
+   "datei": "Modelle/GT_Obsidianrose.glb",
+   "kb": 2058,
+   "min": [
+    -0.7,
+    -0.079,
+    -0.724
+   ],
+   "max": [
+    0.744,
+    1.465,
+    0.639
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Dornenranke",
+   "titel": "Feuerdornranke",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Dornenranke",
+   "beschreibung": "Bogen aus verschlungenen Dornenranken, Glutblüten öffnen sich, Ranken wippen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 34505,
+    "pc": 8148,
+    "quest": 1487
+   },
+   "datei": "Modelle/GT_Dornenranke.glb",
+   "kb": 1364,
+   "min": [
+    -1.639,
+    -0.218,
+    -0.851
+   ],
+   "max": [
+    1.601,
+    2.657,
+    0.48
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Knochenbaum",
+   "titel": "Knochenbaum",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Knochenbaum",
+   "beschreibung": "Baum aus alten Knochen, kleine Kerzenschädel leuchten in den Zweigen, Glutblätter fallen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 70094,
+    "pc": 14450,
+    "quest": 4678
+   },
+   "datei": "Modelle/GT_Knochenbaum.glb",
+   "kb": 1685,
+   "min": [
+    -1.529,
+    -0.194,
+    -1.699
+   ],
+   "max": [
+    1.767,
+    3.671,
+    1.643
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Lavakaktus",
+   "titel": "Lavakaktus",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Lavakaktus",
+   "beschreibung": "Schwarze Glieder mit glühenden Furchen, Glasdornen, Blüten wie Flammen",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 66087,
+    "pc": 9806,
+    "quest": 1987
+   },
+   "datei": "Modelle/GT_Lavakaktus.glb",
+   "kb": 2005,
+   "min": [
+    -0.869,
+    -0.106,
+    -0.572
+   ],
+   "max": [
+    0.93,
+    1.524,
+    0.585
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Seelenorgel",
+   "titel": "Seelenorgel",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Seelenorgel",
+   "beschreibung": "Pfeifen aus Basalt und Gold, kleine Flammenseelen steigen im Takt, Tasten spielen von selbst",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 99148,
+    "pc": 15522,
+    "quest": 5934
+   },
+   "datei": "Modelle/GT_Seelenorgel.glb",
+   "kb": 2440,
+   "min": [
+    -1.557,
+    0.0,
+    -1.025
+   ],
+   "max": [
+    1.557,
+    4.31,
+    1.16
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Hoellenglocke",
+   "titel": "Höllenglocke",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Hoellenglocke",
+   "beschreibung": "Schwere Glocke mit Glutrunen schwingt im Hörnerjoch, der Klöppel folgt",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 43109,
+    "pc": 7400,
+    "quest": 2691
+   },
+   "datei": "Modelle/GT_Hoellenglocke.glb",
+   "kb": 1051,
+   "min": [
+    -1.744,
+    -0.075,
+    -1.685
+   ],
+   "max": [
+    1.615,
+    3.625,
+    1.732
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Drachenbrunnen",
+   "titel": "Drachenbrunnen",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Drachenbrunnen",
+   "beschreibung": "Drachenkopf speit flüssige Glut ins Becken, die Oberfläche wogt, Goldmünzen am Rand",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 93546,
+    "pc": 17538,
+    "quest": 4604
+   },
+   "datei": "Modelle/GT_Drachenbrunnen.glb",
+   "kb": 2309,
+   "min": [
+    -1.548,
+    -0.04,
+    -1.551
+   ],
+   "max": [
+    1.554,
+    2.962,
+    1.547
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Drachennest",
+   "titel": "Drachennest",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Drachennest",
+   "beschreibung": "Drei Dracheneier im Nest aus Knochen und Glutzweigen, eines wackelt und bekommt einen Riss",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 21522,
+    "pc": 6122,
+    "quest": 1374
+   },
+   "datei": "Modelle/GT_Drachennest.glb",
+   "kb": 585,
+   "min": [
+    -1.41,
+    -0.103,
+    -1.478
+   ],
+   "max": [
+    1.501,
+    0.972,
+    1.487
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Stundenglas",
+   "titel": "Glut-Stundenglas",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Stundenglas",
+   "beschreibung": "Glutsand rinnt durch das Glas, Goldrahmen mit Drachenklauen, Runenring dreht sich",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23638,
+    "pc": 7560,
+    "quest": 3680
+   },
+   "datei": "Modelle/GT_Stundenglas.glb",
+   "kb": 588,
+   "min": [
+    -0.882,
+    0.001,
+    -0.882
+   ],
+   "max": [
+    0.882,
+    2.145,
+    0.882
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Glutgloeckchen",
+   "titel": "Glutglöckchen",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Glutgloeckchen",
+   "beschreibung": "Hängende Glutkelche läuten im heißen Wind, Aschegras, Glühwürmchen-Funken",
+   "bewegung": "",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 12.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 19164,
+    "pc": 3856,
+    "quest": 624
+   },
+   "datei": "Modelle/GT_Glutgloeckchen.glb",
+   "kb": 529,
+   "min": [
+    -0.624,
+    -0.083,
+    -0.617
+   ],
+   "max": [
+    0.616,
+    0.726,
+    0.616
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  },
+  {
+   "name": "GT_Basaltinsel",
+   "titel": "Basaltinsel",
+   "gruppe": "Höllenschlund",
+   "ersetzt": "Basaltinsel",
+   "beschreibung": "Flache Insel aus Basaltsäulen im Lavasee, gut sechs Meter breit; zwischen den Köpfen glimmt es. Trägt Knochenbaum, Seelenorgel und Höllenglocke.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 180928,
+    "pc": 11838,
+    "quest": 1250
+   },
+   "datei": "Modelle/GT_Basaltinsel.glb",
+   "kb": 6751,
+   "min": [
+    -3.642,
+    -3.447,
+    -3.647
+   ],
+   "max": [
+    3.661,
+    0.055,
+    3.646
+   ],
+   "einfaerbbar": false,
+   "welt": "hoelle"
+  }
+ ]
+}

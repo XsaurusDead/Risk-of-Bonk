@@ -1,0 +1,110 @@
+{
+ "datei": "LebendigeWelten",
+ "fuer": "Runenwächter 2, alle fünf Ebenen und das Schloss",
+ "welten": [
+  [
+   "schloss",
+   "Mondschloss"
+  ],
+  [
+   "wiese",
+   "Offenes Grasland"
+  ],
+  [
+   "schnee",
+   "Frostschloss"
+  ],
+  [
+   "mine",
+   "Kohlemine"
+  ],
+  [
+   "wueste",
+   "Versunkene Wüste"
+  ],
+  [
+   "hoelle",
+   "Höllenschlund"
+  ]
+ ],
+ "tiere": {
+  "hase": "Schlappohren, runde Bäckchen, weiße Blume. Hoppelt, frisst und stellt sich auf die Hinterläufe.",
+  "schaf": "Dicke Wolllocken und eine kleine Glocke am roten Halsband. Weidet in der Herde.",
+  "igel": "Hunderte Stacheln und ein roter Apfel auf dem Rücken. Schnuppert, frisst und trippelt davon.",
+  "huhn": "Scharrt und pickt auf dem Hof, flattert, wenn es sich erschreckt.",
+  "waldkauz": "Sitzt auf Heuballen, breitet die Flügel aus und dreht sich nach dem Spieler.",
+  "pinguin": "Goldgelbe Wangen, orange Füße. Watschelt durch den Schnee und schlägt vor Freude mit den Flügeln.",
+  "pinguinkueken": "Graues Flaumkugelchen, das den Großen hinterherläuft.",
+  "robbe": "Robbt am Eis entlang und klatscht mit den Flossen.",
+  "mammut": "Zotteliges Kalb mit geschwungenen Stoßzähnen, das den Rüssel hebt und trötet.",
+  "schneehase": "Weißer Verwandter des Hasen, stellt sich auf und lauscht.",
+  "schneeeule": "Wacht auf Totempfahl und Hüttendach und breitet die Flügel aus.",
+  "maulwurf": "Trägt einen Grubenhelm mit Lampe, gräbt mit rosa Schaufelpfoten und schnuppert.",
+  "hoehlenflatterer": "Hängt kopfüber an der Decke und dreht ein paar Runden, wenn jemand kommt.",
+  "erdmaennchen": "Stellt sich auf und hält Wache, gräbt nach Futter und rennt bei Gefahr davon.",
+  "kamel": "Reitkamel mit Sattel, Decke und Zaumzeug. Kaut gemächlich und röhrt.",
+  "gecko": "Gefleckter Leopardgecko zwischen den Kakteen. Hebt eine Pfote und winkt.",
+  "ibis": "Schreitet durch das Wasser der Oase, stochert mit dem Schnabel und streckt die Flügel.",
+  "lavaschildkroete": "Trägt glühende Schollen auf dem Panzer und zieht den Kopf ein, wenn man ihr zu nahe kommt.",
+  "phoenixkueken": "Kleiner Feuervogel mit glimmendem Schopf, hüpft und flattert.",
+  "schlosskatze": "Streift durch die Halle, putzt sich, streckt sich und schläft am Kamin.",
+  "schlosseule": "Lila Uhu, sitzt auf der Standuhr, breitet die Flügel aus und schaut dem Spieler nach."
+ },
+ "raeume": {},
+ "sicht": [],
+ "farben": {
+  "bg": "#1f3a3a",
+  "tief": "#102222",
+  "feld": "#2f5450",
+  "line": "#4f7c74",
+  "ink": "#fff6e2",
+  "mute": "#bfd8cc",
+  "kristall": "#ffd27a",
+  "samt": "#8a4a2a",
+  "licht": "#8fd6b4",
+  "dunkel": "#0b1818"
+ },
+ "start": "kamel",
+ "boden": "#3f6a58",
+ "blick": [
+  0.6,
+  0.32,
+  1
+ ],
+ "clips": {
+  "Idle": "In Bewegung",
+  "Eating": "Fressen",
+  "Walk": "Gehen",
+  "Run": "Rennen",
+  "Fly": "Fliegen",
+  "Aufrichten": "Aufrichten",
+  "Freude": "Freut sich",
+  "Klatschen": "Klatschen",
+  "Strecken": "Strecken",
+  "Troeten": "Tröten",
+  "Graben": "Graben",
+  "Wachen": "Wache halten",
+  "Roehren": "Röhren",
+  "Winken": "Winken",
+  "Flattern": "Flattern",
+  "Verstecken": "Verstecken",
+  "Putzen": "Putzen",
+  "Schlafen": "Schlafen"
+ },
+ "gruppenlos": {
+  "Mondschloss": "steht im Schloss"
+ },
+ "suche": "Interaktive 3D-Galerie zu einem Fantasy-VR-Spiel: 68 neue Bauten, Pflanzen, Möbel und Fundstücke und 21 Tiere für fünf Ebenen und das Schloss.",
+ "unter": "Neue Bauten, Pflanzen, Möbel und Tiere für alle Welten. Tippe auf ein Modell, dann kannst du es drehen und seine Bewegungen sehen.",
+ "suchbeispiel": "Suchen, z. B. Mühle, Katze, Kaktus",
+ "filme": [
+  [
+   "film_lebendige_welten",
+   "Rundgang durch alle sechs Welten",
+   "Zwölf Kamerafahrten im laufenden Spiel"
+  ]
+ ],
+ "filmtitel": "Aus dem laufenden Spiel",
+ "filme_zuerst": true,
+ "text": "<h2>Leben in jeder Welt</h2><p>Die Tiere laufen, fressen, ruhen, weichen einander aus und reagieren auf den Spieler: Hasen flüchten, die Schildkröte verkriecht sich in ihren Panzer, die Eule schaut hinterher. 86 der 89 Modelle haben eigene Bewegungen.</p><h2>Drei Detailstufen</h2><p>Die Galerie zeigt die volle Fassung. Im Spiel lädt der PC eine mittlere und die Quest eine leichte Fassung. In der Ferne wechseln beide auf schlankere Stufen. Auf einer echten Brille ist das noch nicht getestet.</p>"
+}
