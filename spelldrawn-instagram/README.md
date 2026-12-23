@@ -30,9 +30,9 @@ Bald verfügbar
 
 ## Posts
 
-Start am 25.12.2026: Post 1 um 10:00, Post 3 um 12:00, das Reel um 18:00 Uhr (deutsche Zeit). Danach etwa jeden zweiten Tag ein Post.
+Alle neun Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit.
 
-### 1. Key Art (Tag 1, Bild)
+### 1. Key Art (Bild, 2026-12-25, 10:00 Uhr)
 
 Dateien: `posts/01_coming-soon.jpg`
 
@@ -50,7 +50,7 @@ Follow @spelldrawn so you don't miss the release.
 
 Alternativtext: Four mages seen from behind face a huge red dragon with spread wings between two lava falls. Text: Spelldrawn, coming soon.
 
-### 2. You draw your spells (Tag 1, Reel)
+### 2. You draw your spells (Reel, 2026-12-25, 18:00 Uhr)
 
 Dateien: `posts/02_reel.mp4`, `posts/02_reel-cover.jpg`
 
@@ -70,7 +70,7 @@ Which rune would you learn first?
 
 Alternativtext: Gameplay from Spelldrawn: a hand with a wand draws glowing runes in the air that turn into a fireball, meteors, lightning and an ice spear.
 
-### 3. How to throw a fireball (Tag 1, Karussell)
+### 3. How to throw a fireball (Karussell, 2026-12-25, 12:00 Uhr)
 
 Dateien: `posts/03_fireball_1.jpg`, `posts/03_fireball_2.jpg`, `posts/03_fireball_3.jpg`, `posts/03_fireball_4.jpg`
 
@@ -92,12 +92,12 @@ Spelldrawn is a co-op magic game for Meta Quest, coming soon.
 
 Alternativtext: Four slides showing how to cast a fireball: draw a circle in the air, hold still so the rune locks in, then let go and watch it explode.
 
-### 4. Which rune first? (Tag 3, Bild)
+### 4. Which rune first? (Bild, 2026-12-27, 18:00 Uhr)
 
 Dateien: `posts/04_which-rune.jpg`
 
 ```
-You get one rune to start with. Which one?
+If you could only learn one rune, which would it be?
 
 A. Fireball
 B. Chain Lightning
@@ -106,14 +106,16 @@ D. Meteor
 
 Comment your letter. Healers, we see you.
 
+Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
+
 🇩🇪 Mit welcher Rune fängst du an? Schreib A, B, C oder D.
 
-#gaming #virtualreality #metaquest #vrgaming #magicgame
+#gaming #virtualreality #metaquest #vrgaming #magic
 ```
 
 Alternativtext: Four glowing runes on a violet background: circle for Fireball, zigzag for Chain Lightning, heart for Healing Spring, square for Meteor.
 
-### 5. Who are your three? (Tag 5, Bild)
+### 5. Who are your three? (Bild, 2026-12-29, 18:00 Uhr)
 
 Dateien: `posts/05_who-are-your-three.jpg`
 
@@ -124,14 +126,16 @@ Voice chat works by distance: the closer your friends are, the louder you hear t
 
 Tag the three you'd bring.
 
+Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
+
 🇩🇪 Online-Koop für bis zu vier. Den Sprachchat hörst du umso lauter, je näher ihr euch seid. Wen nimmst du mit?
 
-#gaming #virtualreality #metaquest #coopgames #vrgaming
+#gaming #virtualreality #metaquest #gamer #coopgames
 ```
 
 Alternativtext: Four mages cheer in the snow in front of the lit stairs of a frost castle at night. Text: Who are your three?
 
-### 6. Pick your mage (Tag 7, Karussell)
+### 6. Pick your mage (Karussell, 2027-01-01, 18:00 Uhr)
 
 Dateien: `posts/06_mages_1.jpg`, `posts/06_mages_2.jpg`, `posts/06_mages_3.jpg`, `posts/06_mages_4.jpg`, `posts/06_mages_5.jpg`
 
@@ -145,6 +149,8 @@ Vesper, Moon Witch
 
 Who are you picking?
 
+Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
+
 🇩🇪 Vier von zehn Magiern: Kael, Niva, Sylva und Vesper. Wen spielst du?
 
 #gaming #virtualreality #metaquest #characterdesign #gameart
@@ -152,7 +158,7 @@ Who are you picking?
 
 Alternativtext: Portraits of four mages from Spelldrawn: Kael in red with a flame, Niva in ice blue with a crown, Sylva in green with antlers, Vesper in violet with a witch hat.
 
-### 7. Five worlds (Tag 9, Karussell)
+### 7. Five worlds (Karussell, 2027-01-03, 18:00 Uhr)
 
 Dateien: `posts/07_worlds_1.jpg`, `posts/07_worlds_2.jpg`, `posts/07_worlds_3.jpg`, `posts/07_worlds_4.jpg`, `posts/07_worlds_5.jpg`, `posts/07_worlds_6.jpg`
 
@@ -163,14 +169,16 @@ The first four are reshuffled on every run.
 
 Where would you go first?
 
+Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
+
 🇩🇪 Fünf Welten, eine Reise. Die ersten vier werden bei jedem Run neu gewürfelt.
 
-#gaming #virtualreality #metaquest #gameart #environmentart
+#gaming #virtualreality #metaquest #gameart #fantasy
 ```
 
 Alternativtext: The five worlds of Spelldrawn: green meadows, a frost castle under northern lights, an abandoned mine, a pyramid in a sunken desert and a gate to a lava world.
 
-### 8. Not everything here bites (Tag 11, Bild)
+### 8. Not everything here bites (Bild, 2027-01-05, 18:00 Uhr)
 
 Dateien: `posts/08_not-everything-bites.jpg`
 
@@ -181,6 +189,8 @@ This family lives just outside the frost castle. They have no quest for you. The
 
 Name the smallest one.
 
+Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
+
 🇩🇪 Hier beißt nicht alles. Wie soll das kleinste Küken heißen?
 
 #gaming #virtualreality #metaquest #penguins #cozygames
@@ -188,7 +198,7 @@ Name the smallest one.
 
 Alternativtext: A penguin and four grey chicks stand in the snow in front of a warm log cabin under green northern lights. Text: Not everything here bites.
 
-### 9. This one does (Tag 13, Bild)
+### 9. This one does (Bild, 2027-01-07, 18:00 Uhr)
 
 Dateien: `posts/09_this-one-does.jpg`
 
@@ -199,9 +209,11 @@ This one does.
 
 We won't tell you what waits at the very bottom. Only that you should bring friends.
 
+Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
+
 🇩🇪 Der hier schon. Mehr verraten wir nicht, nur: Komm besser nicht allein.
 
-#gaming #virtualreality #metaquest #dragon #bossfight
+#gaming #virtualreality #metaquest #dragon #fantasy
 ```
 
 Alternativtext: Close view of a huge red dragon with golden horns in front of glowing lava. Text: This one does.
