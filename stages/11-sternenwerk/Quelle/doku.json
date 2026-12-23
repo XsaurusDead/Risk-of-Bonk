@@ -1,0 +1,213 @@
+{
+ "datei": "Sternenwerk",
+ "fuer": "Runenwächter 2, alle Tafeln und Anzeigen",
+ "gruppen": [
+  "Tafeln",
+  "Anzeigen",
+  "Lebensbalken",
+  "Startmenü"
+ ],
+ "texte": {},
+ "ansicht": {
+  "Rahmen": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.35
+  },
+  "Knopf": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.1
+  },
+  "Siegel": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.1
+  },
+  "Edelstein": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.1
+  },
+  "Roehre": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 0.95
+  },
+  "Schiene": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.1
+  },
+  "Schwingen": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.3
+  },
+  "Bossbalken": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.12
+  },
+  "Minibalken": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.14
+  },
+  "Kleinbalken": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 0.95
+  },
+  "Zeiger": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.0
+  },
+  "Emblem": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.25
+  }
+ },
+ "kachelfarbe": 2833756,
+ "kachelboden": 2240584,
+ "kachelfarbe_css": "#2b3d5c",
+ "farben": {
+  "bg": "#12203a",
+  "tief": "#091226",
+  "feld": "#1b3154",
+  "line": "#3f5f86",
+  "ink": "#fff3d6",
+  "mute": "#b9cce2",
+  "kristall": "#6ff0ff",
+  "samt": "#7a5420",
+  "licht": "#ffd58a",
+  "dunkel": "#081020"
+ },
+ "raeume": {
+  "start": "Startmenü",
+  "globus": "Weltenglobus",
+  "laden": "Zauberladen",
+  "einst": "Einstellungen",
+  "hud": "Armschiene und Ansage",
+  "balkenb": "Lebensbalken der Bosse",
+  "balkenm": "Lebensbalken der Minibosse"
+ },
+ "sicht": [
+  [
+   "Weltenglobus im Schloss",
+   364834,
+   94,
+   431157,
+   99,
+   135087,
+   96
+  ],
+  [
+   "Zauberladen",
+   156275,
+   64,
+   234206,
+   68,
+   60576,
+   67
+  ],
+  [
+   "Einstellungen",
+   156769,
+   67,
+   338351,
+   75,
+   75564,
+   74
+  ],
+  [
+   "Boss-Balken in Ebene 1",
+   259735,
+   60,
+   240484,
+   59,
+   123421,
+   69
+  ]
+ ],
+ "start": "SW_Rahmen",
+ "boden": "#26344e",
+ "clips": {
+  "Idle": "Bewegung"
+ },
+ "gruppenlos": {},
+ "suche": "Interaktive 3D-Galerie der neuen Bedienoberfläche eines Fantasy-VR-Spiels: goldene Tafelrahmen mit Armillarsphäre, Knöpfe, Glasröhren, Armschiene, Boss-Balken, Ansage-Schwingen und Astrolabium.",
+ "unter": "Zwölf Bauteile für Tafeln, Anzeigen und Startmenü. Tippe auf ein Stück, dann kannst du es drehen.",
+ "suchbeispiel": "Suchen, z. B. Balken, Knopf",
+ "text": "<h2>So arbeitet das Sternenwerk</h2><p>Schrift und Zeichen werden weiter gezeichnet, alles andere ist jetzt ein Körper: Knöpfe heben sich beim Zeigen und sinken beim Drücken, Ringe drehen sich, in den Balken schwappt Flüssigkeit.</p><p>Im Spiel glänzt das Gold in einer gedachten Sternwarte mit Fenstern und Kerzen. Hier in der Galerie siehst du die Formen mit einfachem Licht.</p>",
+ "bewegung": {},
+ "blick": [
+  0.2,
+  0.12,
+  1
+ ],
+ "kachelblick": [
+  0.18,
+  0.14,
+  1
+ ],
+ "filme": [
+  [
+   "film_oberflaeche",
+   "Sternenwerk im Spiel",
+   "Tafel, Einstellungen, Ansage, Armschiene und Boss-Balken"
+  ]
+ ],
+ "filmtitel": "Aus dem laufenden Spiel",
+ "farbstart": {}
+}

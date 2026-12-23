@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runenwächter 2</title>
+<style>
+/* Schriften liegen bei (assets/schrift, OFL): ohne fremde Server, auch ohne Netz da und auf jedem Gerät gleich */
+@font-face{font-family:"Cinzel";font-weight:500;font-display:swap;src:url(assets/schrift/cinzel-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(assets/schrift/cinzel-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(assets/schrift/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(assets/schrift/alegreya-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(assets/schrift/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#f3ecff;--dim:#d0c6de;--gold:#ffd27a;--panel:rgba(16,10,28,.78)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0b0714;color:var(--ink);font:17px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow:hidden}
+#stage canvas{position:fixed;inset:0;display:block;touch-action:none}
+#draw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0b0714;font:700 24px "Cinzel",Georgia,serif;color:var(--gold);z-index:6;text-align:center;padding:20px}
+#menu{position:fixed;inset:0;z-index:4;overflow-y:auto;background:linear-gradient(90deg,rgba(11,7,20,.86),rgba(11,7,20,.55) 55%,rgba(11,7,20,.1))}
+.wrap{max-width:760px;padding:clamp(20px,5vw,56px) clamp(18px,5vw,56px) 40px}
+h1{font:700 clamp(40px,7vw,72px)/1.02 "Cinzel",Georgia,serif;margin:0;color:var(--gold);text-shadow:0 0 30px rgba(255,180,80,.35),0 3px 0 #2a1208}
+h1 small{font-size:.42em;color:#fff;opacity:.85;margin-left:.3em}
+h2{font:700 20px/1.2 "Cinzel",Georgia,serif;color:var(--gold);margin:22px 0 8px}
+p{margin:0 0 12px}
+.tag{font-size:19px;color:var(--dim);margin:12px 0 6px;max-width:34em}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 8px}
+button{font:700 18px "Cinzel",Georgia,serif;min-height:52px;padding:0 22px;border-radius:12px;border:2px solid rgba(255,210,122,.6);background:linear-gradient(#3a2066,#22123e);color:#fff;cursor:pointer}
+button:hover:not(:disabled){box-shadow:0 0 24px rgba(154,107,255,.6)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:linear-gradient(#ffcf6a,#d98a2a);color:#2a1208;border-color:#ffe2a0}
+button.quiet{background:rgba(10,6,20,.6);border-color:rgba(196,184,214,.4);font:600 15px "Alegreya Sans",sans-serif;min-height:44px;padding:0 16px}
+#chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button.char{display:block;text-align:left;font:500 15px/1.35 "Alegreya Sans",sans-serif;padding:12px 14px;min-height:0;background:var(--panel);border:2px solid rgba(255,255,255,.18);border-left:8px solid var(--c)}
+button.char strong{display:block;font:700 18px "Cinzel",Georgia,serif;color:#fff;margin-bottom:4px}
+button.char span{color:var(--dim)}
+button.char.sel{border-color:var(--gold);border-left-color:var(--c);box-shadow:0 0 18px rgba(255,210,122,.35)}
+#quality button.sel{border-color:var(--gold);color:var(--gold)}
+#vrmsg,#coins{font-size:15px;color:var(--dim)}
+#coins{color:var(--gold);font-weight:700}
+.card{background:var(--panel);border:1px solid rgba(255,210,122,.22);border-radius:14px;padding:14px 16px;font-size:15.5px;color:var(--dim);margin-top:10px}
+.card ul{margin:0;padding-left:18px}.card b{color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#deskhud{position:fixed;inset:0;pointer-events:none;z-index:3}
+#pausebtn{position:absolute;top:14px;right:14px;pointer-events:auto}
+#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;display:none}
+#cross::before,#cross::after{content:"";position:absolute;background:rgba(255,236,190,.9);box-shadow:0 0 3px #000}
+#cross::before{left:10px;top:0;width:2px;height:22px}#cross::after{top:10px;left:0;height:2px;width:22px}
+body.mlock #cross{display:block}body.mlock #pausebtn{display:none}
+#clickhint{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:rgba(10,6,20,.7);border:1px solid rgba(255,210,122,.4);border-radius:10px;padding:8px 16px;font-size:16px;color:var(--ink);display:none}
+body.canlock:not(.mlock) #clickhint{display:block}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(10,6,20,.6);border-radius:10px;padding:5px 14px;font-size:14px;color:var(--dim);white-space:nowrap;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:96px;text-align:left;padding:14px 18px}
+.tile b{font:700 21px "Cinzel",Georgia,serif}.tile span{font:500 14.5px "Alegreya Sans",sans-serif;opacity:.85}
+.help summary{cursor:pointer;color:var(--gold);font-weight:700}.help ul{margin:6px 0 0;padding-left:18px}.help b{color:var(--ink)}
+#mpwin{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(6,3,14,.66);padding:16px}
+#mpwin[hidden]{display:none}
+.win{width:min(720px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(#24153c,#150c26);border:2px solid rgba(255,210,122,.55);border-radius:16px;padding:18px 22px;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+.winhead{display:flex;align-items:center;justify-content:space-between;gap:12px}.win h2{margin:0;font-size:26px}
+.win h3{font:700 16px "Cinzel",Georgia,serif;color:var(--gold);margin:18px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#mplist{display:grid;gap:8px;min-height:58px;color:var(--dim)}
+.lob{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px}
+.lob b{color:#fff}.lob span{font-size:14.5px}.lob .sp{flex:1}
+#mpcode{width:6.5em;padding:10px 12px;border-radius:10px;border:1px solid #6a5a8a;background:#1a1226;color:#fff;font:600 18px inherit;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.fine{font-size:14px;color:var(--dim);margin:10px 0 0}
+@media(max-width:760px){#chars,.cols,.tiles{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
+</style>
+<link rel="stylesheet" href="../sternensiegel/skin.css">
+<style>/* Name und Spielstände im Hauptmenü */
+.step{font:700 clamp(20px,1.7vw,26px)/1.2 "Cinzel",Georgia,serif;color:#ffe1a3;margin:22px 0 6px;text-shadow:0 2px 6px #000}
+.pg .fine{max-width:535px;text-shadow:0 1px 5px #000}
+.namerow{max-width:535px;margin-top:12px}.namerow input{flex:1;min-width:10em;min-height:54px}
+.slots{display:grid;gap:10px;max-width:535px;margin-top:14px}
+.slot{position:relative;display:flex;align-items:stretch;gap:8px}
+button.slotpick{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:84px;padding:6px 18px 6px 84px}
+button.slotpick:before{position:absolute;content:attr(data-n);left:14px;top:50%;transform:translateY(-50%);width:52px;height:52px;display:grid;place-items:center;font:700 20px "Cinzel",Georgia,serif;color:#ffe1a3}
+button.slotpick b{font:700 19px/1.2 "Cinzel",Georgia,serif;color:#fbf6e8}button.slotpick span{font:500 15px/1.35 "Alegreya Sans","Segoe UI",sans-serif;color:#d9ecf4}
+button.slotpick .last{color:#9fc2d2;font-size:13px}
+.slot.cur button.slotpick:after{content:"zuletzt gewählt";position:absolute;right:14px;top:10px;font:700 12px "Alegreya Sans","Segoe UI",sans-serif;color:#ffdf9c;letter-spacing:.04em;text-transform:uppercase}
+.slotact{display:flex;flex-direction:column;gap:6px;justify-content:center}.slotact button{min-height:38px;font-size:13px;padding:4px 12px}
+.slotact .del{color:#ffb6a8}
+.who{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;max-width:535px;margin:16px 0 -4px;font:500 16px "Alegreya Sans","Segoe UI",sans-serif;color:#e3edf6;text-shadow:0 1px 5px #000}
+.who b{color:#ffe09f}
+#renwin{max-width:460px}#renwin::backdrop{background:#050e20cf}#renname{width:100%;min-height:52px}
+@media(max-width:580px){button.slotpick{padding-left:78px;flex:1 0 100%}.slot{flex-wrap:wrap}.slotact{flex-direction:row}}
+</style>
+<style>/* Hauptmenü: kein Titelbild, dahinter läuft das Schloss als Kamerafahrt */ #menu{background:linear-gradient(90deg,#030f21d8,#07172c8c 40%,#07172c10 70%,transparent 85%)!important} @media(max-width:760px){#menu{background:linear-gradient(#030f21b8,#07172cc4)!important}}</style>
+<!-- fassung:anfang (tools/fassung.mjs) -->
+<meta name="fassung" content="40d72be9ec">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","../sternensiegel/atelier.js":"../sternensiegel/atelier.js?v=8c2ac0ae9d","../sternensiegel/combat.js":"../sternensiegel/combat.js?v=ac60511954","../sternensiegel/control.js":"../sternensiegel/control.js?v=d62a252ae9","./js/assets.js":"./js/assets.js?v=844527dd49","./js/audio.js":"./js/audio.js?v=eb0186ee5e","./js/azgoroth.js":"./js/azgoroth.js?v=4cdfb8712b","./js/board.js":"./js/board.js?v=642cc9c4b2","./js/bosse.js":"./js/bosse.js?v=e378c0865d","./js/bosskampf.js":"./js/bosskampf.js?v=0753a57ec6","./js/bosswerk.js":"./js/bosswerk.js?v=967852c3b8","./js/cast.js":"./js/cast.js?v=1937243c2c","./js/casting.js":"./js/casting.js?v=ac9a8bad84","./js/cells.js":"./js/cells.js?v=6f99a96b56","./js/collide.js":"./js/collide.js?v=122fcce885","./js/cozy1.js":"./js/cozy1.js?v=57c1a6b946","./js/duenenglanz.js":"./js/duenenglanz.js?v=462a4f62a5","./js/erzherz.js":"./js/erzherz.js?v=c0530201db","./js/erzkampf.js":"./js/erzkampf.js?v=072cd167ee","./js/fauna.js":"./js/fauna.js?v=356a44b287","./js/feuerkampf.js":"./js/feuerkampf.js?v=c731a3cc60","./js/fx.js":"./js/fx.js?v=577f6ba4cd","./js/gang.js":"./js/gang.js?v=525a8a687c","./js/glutgegner.js":"./js/glutgegner.js?v=9182b87a75","./js/glutthron.js":"./js/glutthron.js?v=50a7e15169","./js/hd.js":"./js/hd.js?v=3edfee9617","./js/herzblatt.js":"./js/herzblatt.js?v=405bdf4631","./js/holomap.js":"./js/holomap.js?v=79a041cc4d","./js/hub.js":"./js/hub.js?v=9f334677ef","./js/hubparts.js":"./js/hubparts.js?v=adffe8ad3a","./js/hubsky.js":"./js/hubsky.js?v=23f7e043e1","./js/hubui.js":"./js/hubui.js?v=fc8532a690","./js/ice2.js":"./js/ice2.js?v=0b0c1d23d6","./js/lader.js":"./js/lader.js?v=3c5ccea147","./js/layout1.js":"./js/layout1.js?v=5e0ad742e3","./js/layout2.js":"./js/layout2.js?v=9121400a2e","./js/layout3.js":"./js/layout3.js?v=89ed80125d","./js/layout4.js":"./js/layout4.js?v=ba2ef77cbb","./js/layout5.js":"./js/layout5.js?v=b322a0c671","./js/level1.js":"./js/level1.js?v=24561f6b7f","./js/level2.js":"./js/level2.js?v=7c37a2b767","./js/level3.js":"./js/level3.js?v=a9c89ac80c","./js/level4.js":"./js/level4.js?v=ea0cf123b0","./js/level5.js":"./js/level5.js?v=c7aac5aa2d","./js/levels.js":"./js/levels.js?v=6ebbd590d0","./js/lobbydir.js":"./js/lobbydir.js?v=7e937ed07e","./js/mages.js":"./js/mages.js?v=d179bf4f71","./js/main.js":"./js/main.js?v=d922aeab08","./js/mathe.js":"./js/mathe.js?v=3f39137861","./js/mine_sfx.js":"./js/mine_sfx.js?v=a019589fa1","./js/minibosse.js":"./js/minibosse.js?v=8c1060fbfb","./js/mondschloss.js":"./js/mondschloss.js?v=23bd4566fe","./js/mood1.js":"./js/mood1.js?v=24e226bc1a","./js/mood2.js":"./js/mood2.js?v=493398f611","./js/mood4.js":"./js/mood4.js?v=e3185fdbd7","./js/morgenhain.js":"./js/morgenhain.js?v=dff97ecce1","./js/music.js":"./js/music.js?v=22a2ff6a15","./js/nav.js":"./js/nav.js?v=1d4444014e","./js/net.js":"./js/net.js?v=5cfd51aba2","./js/placing.js":"./js/placing.js?v=0e2970287f","./js/post.js":"./js/post.js?v=103bf70e16","./js/progress.js":"./js/progress.js?v=b22503283b","./js/raureif.js":"./js/raureif.js?v=a9655954ca","./js/reifkrone.js":"./js/reifkrone.js?v=6bef66e9ac","./js/rfmove.js":"./js/rfmove.js?v=66e0400344","./js/rig.js":"./js/rig.js?v=1ffcc53e5f","./js/rng.js":"./js/rng.js?v=0b3558e8b9","./js/rune-bridge.js":"./js/rune-bridge.js?v=6ddef25679","./js/rune-player.js":"./js/rune-player.js?v=b413997003","./js/runes.js":"./js/runes.js?v=997583d3c5","./js/scenegraph.js":"./js/scenegraph.js?v=ec84e1e96f","./js/settings.js":"./js/settings.js?v=6bb404e947","./js/sim.js":"./js/sim.js?v=602c900499","./js/sonnengrab.js":"./js/sonnengrab.js?v=47cd321117","./js/spellfx.js":"./js/spellfx.js?v=3d0469c6a9","./js/spells.js":"./js/spells.js?v=6ae4fe1cf5","./js/stand.js":"./js/stand.js?v=136ee64846","./js/tempo.js":"./js/tempo.js?v=19d0aae220","./js/threefix.js":"./js/threefix.js?v=663e4410df","./js/ui.js":"./js/ui.js?v=4f624c5b7e","./js/variant.js":"./js/variant.js?v=45745f685f","./js/view.js":"./js/view.js?v=2a24b3db64","./js/voice.js":"./js/voice.js?v=22282ce46c","./js/vorladen.js":"./js/vorladen.js?v=1cebc9992a","./js/vorrat.js":"./js/vorrat.js?v=625d024fd0","./js/warm.js":"./js/warm.js?v=feb5f8a5eb","./js/wasser.js":"./js/wasser.js?v=a72eb42d95","./js/windhain.js":"./js/windhain.js?v=073c1ddc97","./js/wizard.js":"./js/wizard.js?v=0b58e3347f","./js/world1.js":"./js/world1.js?v=3ff8c1775b","./js/world2.js":"./js/world2.js?v=af761c08f6","./js/world3.js":"./js/world3.js?v=fd35711492","./js/world4.js":"./js/world4.js?v=dfd218688a","./js/world5.js":"./js/world5.js?v=b259c478bb","./js/zauberbilder.js":"./js/zauberbilder.js?v=5689e5336d"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/meshopt_decoder.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/SMAAPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/TexturePass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/shaders/FXAAShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/utils/SkeletonUtils.js" crossorigin>
+<link rel="modulepreload" href="../sternensiegel/atelier.js?v=8c2ac0ae9d">
+<link rel="modulepreload" href="../sternensiegel/combat.js?v=ac60511954">
+<link rel="modulepreload" href="../sternensiegel/control.js?v=d62a252ae9">
+<link rel="modulepreload" href="./js/assets.js?v=844527dd49">
+<link rel="modulepreload" href="./js/audio.js?v=eb0186ee5e">
+<link rel="modulepreload" href="./js/azgoroth.js?v=4cdfb8712b">
+<link rel="modulepreload" href="./js/board.js?v=642cc9c4b2">
+<link rel="modulepreload" href="./js/bosse.js?v=e378c0865d">
+<link rel="modulepreload" href="./js/bosskampf.js?v=0753a57ec6">
+<link rel="modulepreload" href="./js/bosswerk.js?v=967852c3b8">
+<link rel="modulepreload" href="./js/cast.js?v=1937243c2c">
+<link rel="modulepreload" href="./js/casting.js?v=ac9a8bad84">
+<link rel="modulepreload" href="./js/cells.js?v=6f99a96b56">
+<link rel="modulepreload" href="./js/collide.js?v=122fcce885">
+<link rel="modulepreload" href="./js/cozy1.js?v=57c1a6b946">
+<link rel="modulepreload" href="./js/duenenglanz.js?v=462a4f62a5">
+<link rel="modulepreload" href="./js/erzherz.js?v=c0530201db">
+<link rel="modulepreload" href="./js/erzkampf.js?v=072cd167ee">
+<link rel="modulepreload" href="./js/fauna.js?v=356a44b287">
+<link rel="modulepreload" href="./js/feuerkampf.js?v=c731a3cc60">
+<link rel="modulepreload" href="./js/fx.js?v=577f6ba4cd">
+<link rel="modulepreload" href="./js/gang.js?v=525a8a687c">
+<link rel="modulepreload" href="./js/glutgegner.js?v=9182b87a75">
+<link rel="modulepreload" href="./js/glutthron.js?v=50a7e15169">
+<link rel="modulepreload" href="./js/hd.js?v=3edfee9617">
+<link rel="modulepreload" href="./js/herzblatt.js?v=405bdf4631">
+<link rel="modulepreload" href="./js/holomap.js?v=79a041cc4d">
+<link rel="modulepreload" href="./js/hub.js?v=9f334677ef">
+<link rel="modulepreload" href="./js/hubparts.js?v=adffe8ad3a">
+<link rel="modulepreload" href="./js/hubsky.js?v=23f7e043e1">
+<link rel="modulepreload" href="./js/hubui.js?v=fc8532a690">
+<link rel="modulepreload" href="./js/ice2.js?v=0b0c1d23d6">
+<link rel="modulepreload" href="./js/lader.js?v=3c5ccea147">
+<link rel="modulepreload" href="./js/layout1.js?v=5e0ad742e3">
+<link rel="modulepreload" href="./js/layout2.js?v=9121400a2e">
+<link rel="modulepreload" href="./js/layout3.js?v=89ed80125d">
+<link rel="modulepreload" href="./js/layout4.js?v=ba2ef77cbb">
+<link rel="modulepreload" href="./js/layout5.js?v=b322a0c671">
+<link rel="modulepreload" href="./js/level1.js?v=24561f6b7f">
+<link rel="modulepreload" href="./js/level2.js?v=7c37a2b767">
+<link rel="modulepreload" href="./js/level3.js?v=a9c89ac80c">
+<link rel="modulepreload" href="./js/level4.js?v=ea0cf123b0">
+<link rel="modulepreload" href="./js/level5.js?v=c7aac5aa2d">
+<link rel="modulepreload" href="./js/levels.js?v=6ebbd590d0">
+<link rel="modulepreload" href="./js/lobbydir.js?v=7e937ed07e">
+<link rel="modulepreload" href="./js/mages.js?v=d179bf4f71">
+<link rel="modulepreload" href="./js/main.js?v=d922aeab08">
+<link rel="modulepreload" href="./js/mathe.js?v=3f39137861">
+<link rel="modulepreload" href="./js/mine_sfx.js?v=a019589fa1">
+<link rel="modulepreload" href="./js/minibosse.js?v=8c1060fbfb">
+<link rel="modulepreload" href="./js/mondschloss.js?v=23bd4566fe">
+<link rel="modulepreload" href="./js/mood1.js?v=24e226bc1a">
+<link rel="modulepreload" href="./js/mood2.js?v=493398f611">
+<link rel="modulepreload" href="./js/mood4.js?v=e3185fdbd7">
+<link rel="modulepreload" href="./js/morgenhain.js?v=dff97ecce1">
+<link rel="modulepreload" href="./js/music.js?v=22a2ff6a15">
+<link rel="modulepreload" href="./js/nav.js?v=1d4444014e">
+<link rel="modulepreload" href="./js/net.js?v=5cfd51aba2">
+<link rel="modulepreload" href="./js/placing.js?v=0e2970287f">
+<link rel="modulepreload" href="./js/post.js?v=103bf70e16">
+<link rel="modulepreload" href="./js/progress.js?v=b22503283b">
+<link rel="modulepreload" href="./js/raureif.js?v=a9655954ca">
+<link rel="modulepreload" href="./js/reifkrone.js?v=6bef66e9ac">
+<link rel="modulepreload" href="./js/rfmove.js?v=66e0400344">
+<link rel="modulepreload" href="./js/rig.js?v=1ffcc53e5f">
+<link rel="modulepreload" href="./js/rng.js?v=0b3558e8b9">
+<link rel="modulepreload" href="./js/rune-bridge.js?v=6ddef25679">
+<link rel="modulepreload" href="./js/rune-player.js?v=b413997003">
+<link rel="modulepreload" href="./js/runes.js?v=997583d3c5">
+<link rel="modulepreload" href="./js/scenegraph.js?v=ec84e1e96f">
+<link rel="modulepreload" href="./js/settings.js?v=6bb404e947">
+<link rel="modulepreload" href="./js/sim.js?v=602c900499">
+<link rel="modulepreload" href="./js/sonnengrab.js?v=47cd321117">
+<link rel="modulepreload" href="./js/spellfx.js?v=3d0469c6a9">
+<link rel="modulepreload" href="./js/spells.js?v=6ae4fe1cf5">
+<link rel="modulepreload" href="./js/stand.js?v=136ee64846">
+<link rel="modulepreload" href="./js/tempo.js?v=19d0aae220">
+<link rel="modulepreload" href="./js/threefix.js?v=663e4410df">
+<link rel="modulepreload" href="./js/ui.js?v=4f624c5b7e">
+<link rel="modulepreload" href="./js/variant.js?v=45745f685f">
+<link rel="modulepreload" href="./js/view.js?v=2a24b3db64">
+<link rel="modulepreload" href="./js/voice.js?v=22282ce46c">
+<link rel="modulepreload" href="./js/vorladen.js?v=1cebc9992a">
+<link rel="modulepreload" href="./js/vorrat.js?v=625d024fd0">
+<link rel="modulepreload" href="./js/warm.js?v=feb5f8a5eb">
+<link rel="modulepreload" href="./js/wasser.js?v=a72eb42d95">
+<link rel="modulepreload" href="./js/windhain.js?v=073c1ddc97">
+<link rel="modulepreload" href="./js/wizard.js?v=0b58e3347f">
+<link rel="modulepreload" href="./js/world1.js?v=3ff8c1775b">
+<link rel="modulepreload" href="./js/world2.js?v=af761c08f6">
+<link rel="modulepreload" href="./js/world3.js?v=fd35711492">
+<link rel="modulepreload" href="./js/world4.js?v=dfd218688a">
+<link rel="modulepreload" href="./js/world5.js?v=b259c478bb">
+<link rel="modulepreload" href="./js/zauberbilder.js?v=5689e5336d">
+<!-- fassung:ende -->
+<script>
+// Gibt es auf dem Server schon eine neuere Fassung als die aus dem Zwischenspeicher? Dann einmal neu laden, solange noch niemand spielt.
+window.FASSUNG = document.querySelector('meta[name="fassung"]').content;
+fetch(location.pathname, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+  const neu = (/name="fassung" content="(\w+)"/.exec(t) || [])[1]; if (!neu || neu === FASSUNG) return;
+  try { if (sessionStorage.getItem('fassung') === neu) return; sessionStorage.setItem('fassung', neu); } catch { return; }
+  return fetch(location.href, { cache: 'reload' }).then(() => { const g = window.__g; if (!g || (g.G.state === 'menu' && g.MP.role === 'offline')) location.reload(); });
+}).catch(() => {});
+</script>
+</head>
+<body class="rw2">
+<div id="stage"></div>
+<canvas id="draw"></canvas>
+<div id="loading"><span id="loadtext">Lade …</span><div id="loadbar"><i></i></div></div>
+
+<div id="menu" hidden>
+  <div class="wrap">
+    <h1>Runenwächter <small>2</small></h1>
+    <p class="tag">Zeichne Runen, wirke Zauber und erkunde das Windhain-Grasland, die Erzlicht-Mine und den Höllenschlund – allein oder mit bis zu vier Spielern. Los geht es im Magierschloss.</p>
+    <section id="pgName" class="pg" hidden>
+      <h2 class="step">Wie heißt du?</h2>
+      <p class="fine">Dein Name steht im Mehrspieler über deiner Figur und an deiner Lobby. Er gilt für alle drei Spielstände.</p>
+      <form id="nameform" class="row namerow" autocomplete="off"><input id="pname" maxlength="16" autocomplete="nickname" placeholder="Dein Name" spellcheck="false"><button id="namego" class="primary" type="submit">Weiter</button></form>
+    </section>
+    <section id="pgSlot" class="pg" hidden>
+      <h2 class="step" id="slottitle">Spielstand wählen</h2>
+      <p class="fine">Drei getrennte Speicherplätze – zum Beispiel einer für dich allein und einer für die Runden mit Freunden. Münzen, Zauber, Skins und Erfolge gehören immer zum gewählten Spielstand.</p>
+      <div id="slots" class="slots"></div>
+      <div class="row" style="margin-top:12px"><button id="slotname" class="quiet">Name ändern</button></div>
+    </section>
+    <section id="pgMain" class="pg" hidden>
+    <div class="who"><span id="whotext"></span><button id="whochange" class="quiet">Spielstand wechseln</button></div>
+    <div class="tiles">
+      <button id="vr" class="tile primary"><b>In VR spielen</b><span>Meta Quest · im Browser der Brille</span></button>
+      <button id="desk" class="tile"><b>Im Browser spielen</b><span>Maus und Tastatur</span></button>
+      <button id="mpopen" class="tile"><b>Mehrspieler</b><span id="mpstate">Öffentliche Lobbys · privater Code</span></button>
+    </div>
+    <p id="vrmsg"></p>
+    <p id="coins"></p>
+    <div id="quality" class="btns" style="align-items:center;margin-top:0">
+      <span style="color:var(--dim);font-size:15px">Grafik (lädt neu):</span>
+      <button class="quiet" data-q="hoch">Hoch</button><button class="quiet" data-q="mittel">Mittel</button><button class="quiet" data-q="niedrig">Niedrig</button>
+      <button id="reset" class="quiet" style="margin-left:auto">Diesen Spielstand löschen</button>
+    </div>
+    <details class="card help"><summary>Steuerung anzeigen</summary>
+    <div class="cols">
+      <div><b>Meta Quest</b>
+        <ul>
+          <li><b>Abzug rechts halten</b> und Rune zeichnen, <b>zielen und loslassen</b></li>
+          <li><b>Basiszauber</b> sind ein einzelner Strich oder ein Winkel</li>
+          <li>Linker Stick laufen, <b>eindrücken = Sprint</b> · rechter Stick drehen</li>
+          <li><b>A</b> springen · <b>B</b> Zauberliste · <b>X</b> Pause · <b>Y</b> Einstellungen</li>
+          <li><b>Rechten Stick drücken</b>: Holo-Karte mit den Truhen</li>
+          <li><b>Linken Abzug halten</b>: Armschiene mit Leben, Ausdauer, Mana</li>
+          <li>Trank: links vom Gürtel greifen, rechts Korken ziehen, zum Mund kippen</li>
+          <li>Truhen öffnest du mit einem Zauber</li>
+        </ul>
+      </div>
+      <div><b>Browser</b>
+        <ul>
+          <li><b>Maus</b> umsehen und zielen (Klick fängt den Zeiger, Esc gibt ihn frei)</li>
+          <li><b>Linke Taste halten</b>: Rune zeichnen, loslassen zaubert</li>
+          <li><b>Rechte Taste</b>: erster Basiszauber · <b>1–6</b> Schnellzauber</li>
+          <li><b>WASD</b> laufen · <b>Umschalt</b> Sprint · <b>Leertaste</b> springen</li>
+          <li><b>K</b> Holo-Karte · <b>Tab</b> Zauberliste · <b>O</b> Einstellungen</li>
+          <li><b>H</b>/<b>M</b> Heil-/Manatrank · <b>G</b>/<b>B</b> ablegen</li>
+        </ul>
+      </div>
+    </div>
+    </details>
+    </section>
+  </div>
+</div>
+
+<div id="mpwin" hidden>
+  <div class="win" role="dialog" aria-labelledby="mptitle"><i class="kr"></i><i class="fs"></i><div class="winin">
+    <div class="winhead"><h2 id="mptitle">Mehrspieler</h2><button id="mpclose" class="quiet">Schließen</button></div>
+    <p id="mpmsg" style="min-height:1.3em;margin:10px 0 0"></p>
+    <div class="row" style="margin-top:6px"><button id="mpleave" class="quiet" hidden>Lobby verlassen</button><button id="mpgo" class="primary" hidden>Fertig – zurück zum Start</button></div>
+    <h3>Öffentliche Lobbys</h3>
+    <div id="mplist"></div>
+    <div class="row" style="margin-top:8px"><button id="mprefresh" class="quiet">Aktualisieren</button></div>
+    <h3>Mit Code beitreten (privat)</h3>
+    <div class="row">
+      <input id="mpcode" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button id="mpjoin" class="quiet">Beitreten</button>
+    </div>
+    <h3>Eigene Lobby (bis 4 Spieler)</h3>
+    <div class="row">
+      <button id="mphostpub" class="quiet">Öffentliche Lobby erstellen</button>
+      <button id="mphost" class="quiet">Private Lobby erstellen</button>
+    </div>
+    <p class="fine">Öffentlich: jeder sieht die Lobby in der Liste. Privat: nur wer den Code kennt. Der Sprachchat startet mit der Lobby.</p>
+  </div></div>
+</div>
+
+<dialog id="forget" class="win" aria-labelledby="forgetTitle"><i class="kr"></i><i class="fs"></i><div class="winin">
+  <h2 id="forgetTitle">Spielstand löschen?</h2>
+  <p id="forgetText">Alle Münzen, Zauber und Erfolge gehen dauerhaft verloren.</p>
+  <div class="row"><button id="keep" autofocus>Abbrechen</button><button id="erase">Endgültig löschen</button></div>
+</div></dialog>
+<dialog id="renwin" class="win" aria-labelledby="renTitle"><i class="kr"></i><i class="fs"></i><div class="winin">
+  <h2 id="renTitle">Spielstand umbenennen</h2>
+  <form id="renform" method="dialog" class="row" style="margin:18px 0 6px"><input id="renname" maxlength="24" placeholder="z. B. Mit Freunden" spellcheck="false" autocomplete="off"></form>
+  <div class="row" style="margin-top:14px"><button id="rencancel" class="quiet">Abbrechen</button><button id="renok" class="primary">Speichern</button></div>
+</div></dialog>
+<div id="deskhud" hidden>
+  <div class="hint" id="deskhint">Maus: Rune zeichnen, zielen, loslassen · WASD · Leertaste springen · Tab Zauberliste · H Trank · O Einstellungen</div>
+  <button id="pausebtn" class="quiet">Pause (Esc)</button>
+  <div id="cross"></div>
+  <div id="clickhint">Klicken, um mit der Maus zu steuern</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script type="module" src="js/main.js?v=515624f750"></script>
+</body>
+</html>

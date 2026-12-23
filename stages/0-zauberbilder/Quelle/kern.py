@@ -262,12 +262,12 @@ def kasten(sz, f, d=2.2, A=.62):
     return X, teile
 
 
-def einzeln(sz, pfad, f, dauer=8.0, takt=8):
+def einzeln(sz, pfad, f, dauer=8.0, takt=8, vs='ZB', kiste=True, matt=None):
     """Einzeldatei zum Ansehen: übliche Ecken-Farben, je bewegtem Teil ein Knoten, Clip „Idle“. Gibt das geschriebene Netz zurück."""
-    f, teile = kasten(sz, f)
-    g = Glb(); J = g.j; J['materials'] = [dict(name='ZB_Farbe', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=0.75)), dict(name='ZB_Leuchten', pbrMetallicRoughness=dict(baseColorFactor=[0, 0, 0, 1], metallicFactor=0), emissiveFactor=[1, 1, 1]), dict(name='ZB_Gold', pbrMetallicRoughness=dict(metallicFactor=0.85, roughnessFactor=0.35))]
-    J['materials'][1] = dict(name='ZB_Himmel', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=1), extensions={'KHR_materials_unlit': {}}); J['extensionsUsed'] = ['KHR_materials_unlit']
-    art = f['T'][:, 1].astype(int); tl = f['T'][:, 0].astype(int); mat = np.where(np.isin(art, (GLUT, RAUCH, FUNKE, FENSTER, LINIE, STERN, KRISTALL, STAUB, HIMMEL)), 1, np.where(art == GOLD, 2, 0)); idx = []
+    f, teile = kasten(sz, f) if kiste else (f, [dict(t, m=1.0) for t in sz.T])
+    g = Glb(); J = g.j; J['materials'] = [dict(name=vs + '_Farbe', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=0.75)), dict(name=vs + '_Leuchten', pbrMetallicRoughness=dict(baseColorFactor=[0, 0, 0, 1], metallicFactor=0), emissiveFactor=[1, 1, 1]), dict(name=vs + '_Gold', pbrMetallicRoughness=dict(metallicFactor=0.85, roughnessFactor=0.35))]
+    J['materials'][1] = dict(name=vs + '_Himmel', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=1), extensions={'KHR_materials_unlit': {}}); J['extensionsUsed'] = ['KHR_materials_unlit']
+    art = f['T'][:, 1].astype(int); tl = f['T'][:, 0].astype(int); mat = np.where(np.isin(art, (GLUT, RAUCH, FUNKE, FENSTER, LINIE, STERN, KRISTALL, STAUB, HIMMEL)), 1, np.where(art == GOLD, 2, 0)) if matt is None else matt(art); idx = []
     for i, t in enumerate(teile):
         pr = []; off = V(*t['p'])
         for m in range(3):
@@ -275,7 +275,7 @@ def einzeln(sz, pfad, f, dauer=8.0, takt=8):
             if not w.any(): continue
             u, inv = np.unique(f['F'][w], return_inverse=True); C = np.ones((len(u), 4)); C[:, :3] = f['C'][u]; NN = f['N'][u]; NN = NN / np.maximum(np.linalg.norm(NN, axis=1, keepdims=True), 1e-9); NN[np.linalg.norm(NN, axis=1) < .5] = [0, 1, 0]
             pr.append(dict(attributes=dict(POSITION=g.acc((f['P'][u] - off).astype(np.float32), 'VEC3', 34962, mm=True), NORMAL=g.acc(NN.astype(np.float32), 'VEC3', 34962), COLOR_0=g.acc((np.clip(C, 0, 1) * 65535).astype(np.uint16), 'VEC4', 34962, True)), indices=g.acc(inv.ravel().astype(np.uint32), 'SCALAR', 34963), material=m))
-        pp = V(*teile[t['e']]['p']) if t['e'] >= 0 else V(0, 0, 0); no = dict(name=f'ZB_{sz.name}_{t["n"]}', translation=(off - pp).tolist())
+        pp = V(*teile[t['e']]['p']) if t['e'] >= 0 else V(0, 0, 0); no = dict(name=f'{vs}_{sz.name}_{t["n"]}', translation=(off - pp).tolist())
         if pr: J['meshes'].append(dict(name=no['name'], primitives=pr)); no['mesh'] = len(J['meshes']) - 1
         J['nodes'].append(no); idx.append(len(J['nodes']) - 1)
         if t['e'] >= 0: J['nodes'][t['e']].setdefault('children', []).append(i)

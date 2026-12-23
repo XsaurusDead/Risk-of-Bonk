@@ -1,0 +1,27 @@
+// Bilder für Startmenü, Ladeanzeige und Fenster aus den eigenen Modellen, gezeichnet mit dem Shader des Spiels.
+// node bilder.cjs <Spielordner> <bilder/sternenwerk.glb> <Ausgabeordner>   (three und Playwright aus NODE_PATH; vorher: python3 bilder.py)
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'); const [, , SPIEL, KIT, AUS] = process.argv, NM = process.env.NM; fs.mkdirSync(AUS, { recursive: true });
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary' }; let kit = KIT;
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/v2/b.html') { r.writeHead(200, { 'Content-Type': 'text/html' }); r.end('<script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/"}}</script>'); return; } const p = u.startsWith('/nm/') ? NM + u.slice(3) : u.endsWith('/sternenwerk.glb') && kit ? kit : path.join(SPIEL, u); fs.readFile(p, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': mime[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); });
+srv.listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), seite = async () => { const pg = await b.newPage(); pg.on('pageerror', e => console.log('Fehler', e.message)); pg.on('console', m => m.type() === 'error' && console.log(m.text().slice(0, 600))); await pg.goto(`http://localhost:${srv.address().port}/v2/b.html`); return pg; };
+  const leg = (n, u) => fs.writeFileSync(path.join(AUS, n + '.png'), Buffer.from(u.split(',')[1], 'base64'));
+  let pg = await seite();
+  const X = await pg.evaluate(async () => {
+    const T = await import('three'), K = await import('/v2/js/sternenwerk.js'); await K.ladeSternenwerk(false); const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setClearColor(0, 0); const out = {};
+    // Ausschnitt [x0,y0,x1,y1] in Metern, k Punkte je Meter; doppelt so groß gezeichnet und verkleinert
+    const bild = (st, a, k, t) => { const w = Math.round((a[2] - a[0]) * k), h = Math.round((a[3] - a[1]) * k); R.setSize(w * 2, h * 2); const sc = new T.Scene(); sc.add(st.mesh); K.werkTakt(0, t, new T.Vector3()); st.stelle(t); const cam = new T.OrthographicCamera(a[0], a[2], a[3], a[1], .01, 20); cam.position.set(0, 0, 4); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); R.render(sc, cam); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, w, h); return c; };
+    const S = (n) => new K.WerkStueck(n, { schein: false });
+    out.rahmen = bild(S('BRahmen'), [-.60, -.475, .60, .475], 1000, 1).toDataURL(); out.krone = bild(S('BKrone'), [-.30, .355, .30, .56], 1100, 2.2).toDataURL(); out.fuss = bild(S('BFuss'), [-.29, -.52, .29, -.355], 1100, 2).toDataURL();
+    const e = S('BEmblem'), N = 60, G = 200; for (let i = 0; i < N; i++) out['emblem_' + String(i).padStart(3, '0')] = bild(e, [-.64, -.64, .64, .64], G / 1.28, i / N * 4).toDataURL(); return out;
+  });
+  for (const n in X) leg(n, X[n]); kit = null; await pg.close(); pg = await seite();
+  const Y = await pg.evaluate(async () => {
+    const T = await import('three'), K = await import('/v2/js/sternenwerk.js'), U = await import('/v2/js/ui.js'), C = await import('/sternensiegel/control.js'); globalThis.RUNEN_UI_SCALE = 2; await K.ladeSternenwerk(false); const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setClearColor(0, 0); const out = {};
+    for (const [n, o, zeit, art] of [['knopf', {}, 0.35, 1.6], ['knopf_wahl', { sel: true }, 1.0, 1.6], ['knopf_haupt', { fill: 'gruen' }, 0.35, 1.6], ['knopf_aus', { off: true }, 0.35, 1.6], ['knopf_rot', { rot: 1 }, 0.35, 1.6], ['ring', null, 0, 0]]) {
+      const p = new U.CanvasPanel(1024, 768, 1, { werk: true }), w = p.werk; p.draw((g, W, H) => { if (o) { C.button(g, 412, 334, 200, 100, '', { ...o, size: 20, id: 0 }); if (o.rot) { const a = g.createLinearGradient(0, 334, 0, 434); a.addColorStop(0, '#7a2a36'); a.addColorStop(1, '#33121f'); g.fillStyle = a; g.globalAlpha = 0.85; g.fillRect(400, 324, 224, 120); g.globalAlpha = 1; } } else { g.werk.siegel(512, 384, 70, '#5ff0ff'); g.werk.P.push({ x: 0, y: 0, w: 0, h: 0, art: 9, zustand: 1, farbe: '#fff', id: -1 }); } }); if (o) { const i = w.K.F.array; i[3] = art; w.K.F.needsUpdate = true; }
+      const sc = new T.Scene(); sc.add(p.mesh); for (let i = 0; i < 80; i++) { K.werkTakt(1 / 30, zeit, new T.Vector3(0, 0, 1)); } K.werkTakt(1e-5, zeit, new T.Vector3(0, 0, 1)); w.R.mesh.visible = false; p.mesh.material.visible = false; w.K.F.array[3] = o ? art : 9; const a = o ? [-.125, -.077, .125, .077] : [-.09, -.09, .09, .09], k = o ? 1100 : 1000, W = Math.round((a[2] - a[0]) * k), H = Math.round((a[3] - a[1]) * k); R.setSize(W * 2, H * 2); const cam = new T.OrthographicCamera(a[0], a[2], a[3], a[1], .01, 20); cam.position.set(0, 0, 4); cam.updateMatrixWorld(); if (!o) w.K.mesh.visible = false; R.render(sc, cam); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(R.domElement, 0, 0, W, H); out[n] = c.toDataURL();
+    } return out;
+  });
+  for (const n in Y) leg(n, Y[n]); console.log(Object.keys(X).length + Object.keys(Y).length, 'Bilder'); await b.close(); srv.close();
+});

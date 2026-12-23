@@ -44,7 +44,7 @@ def raster(n): sp = 12 if n <= 144 else 16; return sp, -(-n // sp)
 
 def kacheln():
     from PIL import Image, ImageDraw, ImageFont
-    M = json.load(open(f'{ST}/manifest.json'))['modelle']; w, h = 240, 192; items = []
+    M = json.load(open(f'{ST}/manifest.json'))['modelle']; gross = len(M) <= 24; w, h = (480, 384) if gross else (240, 192); items = []
     for m in M:
         n = m['name'].split('_', 1)[1] if not m.get('kreatur') else m['name']; o = dict(url=f"/b/kreaturen/{n}.glb" if m.get('kreatur') else f"/b/stufen/{PFX}_{n}_pc.glb", dir=D.get('kachelblick', [.6, .32, 1]), bg=D['kachelfarbe'], boden=D['kachelboden'], zoom=1.12); lo, hi = m['min'], m['max']; g = [b - a for a, b in zip(lo, hi)]; diag = sum(q * q for q in g) ** .5
         if g[1] > .8 * diag: o['zoom'] = .92   # hohe Dinge ganz zeigen
@@ -60,7 +60,7 @@ def kacheln():
     for q in range(len(items)): b, r = B[q // k], q % k; T.append(b.crop(((r % sp0) * w, r // sp0 * h, (r % sp0 + 1) * w, (r // sp0 + 1) * h)))
     sp, ze = raster(len(T)); I = Image.new('RGB', (sp * 160, ze * 128), D['kachelfarbe_css'])
     for q, t in enumerate(T): I.paste(t.resize((160, 128), Image.LANCZOS), (q % sp * 160, q // sp * 128))
-    os.makedirs(f'{ST}/Bilder', exist_ok=True); I.save(f'{ST}/Bilder/kacheln.jpg', quality=84); f1 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 30); f2 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 14); sp = 10; G = list(dict.fromkeys(m['gruppe'] for m in M)); H = 16 + sum(56 + -(-sum(m['gruppe'] == g for m in M) // sp) * (h + 30) for g in G); K = Image.new('RGB', (sp * w + 32, H), D['farben']['bg']); Z = ImageDraw.Draw(K); y = 12
+    os.makedirs(f'{ST}/Bilder', exist_ok=True); I.save(f'{ST}/Bilder/kacheln.jpg', quality=84); f1 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 30); f2 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 22 if gross else 14); G = list(dict.fromkeys(m['gruppe'] for m in M)); sp = max(3, min(5, max(sum(m['gruppe'] == g for m in M) for g in G))) if gross else 10; H = 16 + sum(56 + -(-sum(m['gruppe'] == g for m in M) // sp) * (h + 30) for g in G); K = Image.new('RGB', (sp * w + 32, H), D['farben']['bg']); Z = ImageDraw.Draw(K); y = 12
     for g in G:
         Z.text((18, y + 6), g, D['farben']['ink'], font=f1); y += 52; L = [(m, T[i]) for i, m in enumerate(M) if m['gruppe'] == g]
         for i, (m, t) in enumerate(L):
@@ -68,7 +68,7 @@ def kacheln():
             while Z.textlength(s, font=f2) > w - 10: s = s[:-2].rstrip() + '…' if not s.endswith('…') else s[:-2].rstrip() + '…'
             Z.text((x + 4, yy + h + 4), s, D['farben']['ink'], font=f2)
         y += -(-len(L) // sp) * (h + 30) + 4
-    K = K.resize((K.width * 3 // 4, K.height * 3 // 4), Image.LANCZOS); K.save(f'{ST}/Katalog.jpg', quality=86, optimize=True); print('Kacheln', I.size, 'Katalog', K.size, os.path.getsize(f'{ST}/Katalog.jpg') // 1024, 'KB')
+    K = K if gross else K.resize((K.width * 3 // 4, K.height * 3 // 4), Image.LANCZOS); K.save(f'{ST}/Katalog.jpg', quality=86, optimize=True); print('Kacheln', I.size, 'Katalog', K.size, os.path.getsize(f'{ST}/Katalog.jpg') // 1024, 'KB')
 
 
 def seite():
