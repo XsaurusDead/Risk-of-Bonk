@@ -1,0 +1,250 @@
+{
+ "datei": "Weltenkarte",
+ "fuer": "Runenwächter 2, Holo-Karte und Buch in der linken Hand",
+ "gruppen": [
+  "Landschaften",
+  "Zauberbuch",
+  "Instrument der Karte",
+  "Zeichen der Karte"
+ ],
+ "texte": {},
+ "ansicht": {
+  "Landschaft1": {
+   "floor": false,
+   "dir": [
+    0.25,
+    0.62,
+    1
+   ],
+   "zoom": 1.25
+  },
+  "Landschaft2": {
+   "floor": false,
+   "dir": [
+    0.25,
+    0.62,
+    1
+   ],
+   "zoom": 1.25
+  },
+  "Landschaft3": {
+   "floor": false,
+   "dir": [
+    0.25,
+    0.62,
+    1
+   ],
+   "zoom": 1.25
+  },
+  "Landschaft4": {
+   "floor": false,
+   "dir": [
+    0.25,
+    0.62,
+    1
+   ],
+   "zoom": 1.25
+  },
+  "Landschaft5": {
+   "floor": false,
+   "dir": [
+    0.25,
+    0.62,
+    1
+   ],
+   "zoom": 1.25
+  },
+  "Buch": {
+   "floor": false,
+   "dir": [
+    0.15,
+    0.25,
+    1
+   ],
+   "zoom": 1.2
+  },
+  "Buchwerk": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.15
+  },
+  "Medaillon": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.1
+  },
+  "Kartenring": {
+   "floor": false,
+   "dir": [
+    0.2,
+    0.75,
+    1
+   ],
+   "zoom": 1.3
+  },
+  "Kartenschild": {
+   "floor": false,
+   "dir": [
+    0.18,
+    0.14,
+    1
+   ],
+   "zoom": 1.15
+  },
+  "Kartentruhe": {
+   "floor": false,
+   "dir": [
+    0.35,
+    0.3,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Kartenfreund": {
+   "floor": false,
+   "dir": [
+    0.35,
+    0.3,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Kartenich": {
+   "floor": false,
+   "dir": [
+    0.35,
+    0.3,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Kartenstern": {
+   "floor": false,
+   "dir": [
+    0.35,
+    0.3,
+    1
+   ],
+   "zoom": 1.05
+  },
+  "Kartenboss": {
+   "floor": false,
+   "dir": [
+    0.35,
+    0.3,
+    1
+   ],
+   "zoom": 1.05
+  }
+ },
+ "kachelfarbe": 2833756,
+ "kachelboden": 2240584,
+ "kachelfarbe_css": "#2b3d5c",
+ "farben": {
+  "bg": "#12203a",
+  "tief": "#091226",
+  "feld": "#1b3154",
+  "line": "#3f5f86",
+  "ink": "#fff3d6",
+  "mute": "#b9cce2",
+  "kristall": "#6ff0ff",
+  "samt": "#7a5420",
+  "licht": "#ffd58a",
+  "dunkel": "#081020"
+ },
+ "raeume": {
+  "karte1": "Karte Offenes Grasland",
+  "karte2": "Karte Frostschloss",
+  "karte3": "Karte Kohlemine",
+  "karte4": "Karte Versunkene Wüste",
+  "karte5": "Karte Höllenschlund",
+  "buch": "Buch in der linken Hand"
+ },
+ "sicht": [
+  [
+   "Karte offen, Ebene 1",
+   237313,
+   127,
+   735961,
+   76,
+   167194,
+   72
+  ],
+  [
+   "Karte offen, Ebene 2",
+   92431,
+   79,
+   589382,
+   44,
+   121267,
+   40
+  ],
+  [
+   "Karte offen, Ebene 5",
+   302750,
+   62,
+   766283,
+   52,
+   138311,
+   52
+  ],
+  [
+   "Buch offen, Ebene 1",
+   402135,
+   96,
+   536392,
+   85,
+   123296,
+   77
+  ]
+ ],
+ "start": "SW_Buch",
+ "boden": "#26344e",
+ "clips": {
+  "Aufschlagen": "Aufschlagen",
+  "Idle": "Bewegung"
+ },
+ "gruppenlos": {
+  "Landschaften": "im Spiel auf der Karte und im Buch",
+  "Zauberbuch": "im Spiel in der linken Hand",
+  "Instrument der Karte": "im Spiel an der Karte",
+  "Zeichen der Karte": "im Spiel auf der Karte"
+ },
+ "suche": "Interaktive 3D-Galerie: fünf lebende Miniaturwelten der Holo-Karte und der Runenkodex, ein Zauberbuch mit Schließen, Glasröhren und Lesezeichen, aus einem Fantasy-VR-Spiel.",
+ "unter": "Fünf Miniaturwelten, das Zauberbuch und die Zeichen der Karte. Tippe auf ein Stück, dann kannst du es drehen.",
+ "suchbeispiel": "Suchen, z. B. Buch, Wüste",
+ "text": "<h2>So arbeiten Karte und Buch</h2><p>Die Karte wird im Spiel aus der echten Ebene gebaut: Jeder Baum, jedes Haus und jeder Stollen steht dort, wo er auch in der Welt steht. Wetter und Tageszeit der Ebene gelten auch auf der Karte.</p><p>Das Buch hat drei Kapitel. Mit der Zauberstabspitze tippst du ein Lesezeichen an, dann blättert die Seite um. Im Kapitel Abenteuer klappt die Landschaft wie in einem Aufklapp-Buch aus den Seiten.</p>",
+ "bewegung": {},
+ "blick": [
+  0.25,
+  0.5,
+  1
+ ],
+ "kachelblick": [
+  0.2,
+  0.35,
+  1
+ ],
+ "filme": [
+  [
+   "film_karte",
+   "Die neue Weltenkarte",
+   "Offenes Grasland, Frostschloss in der Polarnacht, Höllenschlund"
+  ],
+  [
+   "film_buch",
+   "Der Runenkodex",
+   "Aufschlagen, Zauber und Zustand, Aufklapp-Landschaft, Zauberkunde"
+  ]
+ ],
+ "filmtitel": "Aus dem laufenden Spiel",
+ "farbstart": {}
+}

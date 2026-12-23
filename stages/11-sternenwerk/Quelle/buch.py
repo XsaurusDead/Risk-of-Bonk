@@ -30,8 +30,8 @@ def beschlag(s, teil, li, vorn, sx, sy):
     m += platte(f, .0016, .0006, c=G1, g=.65, unten=False, woelb=.0006)
     for w_, l_ in ((225, .034), (200, .027), (250, .027), (181, .024), (269, .024)): m += blatt(l_, l_ * .27, zack=je(4, 4, 2), dick=.0012).r(0, 0, w_ - 90).t(-.012, -.012, .0010)
     if L.stufe != 'q': m += perlkette([(-k * t_, -.0024, .0021) for t_ in np.linspace(.12, .95, 11)] + [(-.0024, -k * t_, .0021) for t_ in np.linspace(.12, .95, 11)], .00085, G3, 7, 5)
-    m += quader(k * .94, .0030, D + .0032, f=je(.0007, .0006, 0), c=G1, g=.65).t(-k * .47 + .0008, .0004, -D / 2) + quader(.0030, k * .94, D + .0032, f=je(.0007, .0006, 0), c=G1, g=.65).t(.0004, -k * .47 + .0008, -D / 2) + kugel((.0036, .0036, .0034), (-.0004, -.0004, -D / 2), G3, 12, 8)
-    a = m.s_(sx, sy, 1).t(sx * B / 2, sy * H / 2, .0004); s.dazu(aussen(a, li), teil, GOLD, w=1.0)
+    mq = quader(k * .94, .0030, D + .0032, f=je(.0007, .0006, 0), c='#8a5a24', g=.5).t(-k * .47 + .0008, .0004, -D / 2) + quader(.0030, k * .94, D + .0032, f=je(.0007, .0006, 0), c='#8a5a24', g=.5).t(.0004, -k * .47 + .0008, -D / 2); m += kugel((.0036, .0036, .0034), (-.0004, -.0004, -D / 2), G3, 12, 8)
+    a = m.s_(sx, sy, 1).t(sx * B / 2, sy * H / 2, .0004); s.dazu(aussen(a, li), teil, GOLD, w=1.0); s.dazu(aussen(mq.s_(sx, sy, 1).t(sx * B / 2, sy * H / 2, .0004), li), teil, LEDER, w=1.0)
     e = Szene('x', 'x', 1, 1); fassung_stein(e, .0044, '#ff4a62' if vorn else WARM, sx * (B / 2 - .0125), sy * (H / 2 - .0125), .0030, p=.3 + .1 * sx + .2 * sy, krallen=je(6, 5, 4), n=je(10, 8, 6))
     for x in e.St: m2 = M(x['P'], x['N'], None, x['C'], x['G'], x['F']); s.dazu(aussen(m2, li), teil, x['a'], p=x['p'], q=x['q'], w=x['w'])
 
@@ -118,11 +118,11 @@ def baue_buch():
         else: g_ = rohr([(-.0045, -.0062, .0008), (-.0045, .0062, .0008), (.0045, -.0062, .0008), (.0045, .0062, .0008)], .0009, je(7, 5, 4), c=G3, g=.85) + kugel(.0015, (-.0045, -.0062, .0008), G3, 8, 6)
         s.dazu(g_.s_(.92, .92, 1).t(X0 + .0100, y_, -.0040), t, GOLD, w=1.0)
     # Lesebändchen: läuft durch den Falz, hängt in drei Gliedern unten heraus, daran ein Anhänger
-    def band(y0, y1, z0, z1, n): y = np.linspace(y0, y1, n); return rohr(np.stack([0 * y + .0004, y, np.linspace(z0, z1, n)], 1), 1.0, quer=np.array([[-.0042, -.0002], [.0042, -.0002], [.0042, .0002], [-.0042, .0002]]), up=(0, 0, 1), runde=False, c=BAND, g=.8)
+    def band(y0, y1, z0, z1, n): y = np.linspace(y0, y1, n); return rohr(np.stack([0 * y + .0004, y, np.linspace(z0, z1, n)], 1), 1.0, quer=np.array([[-.0024, -.0002], [.0024, -.0002], [.0024, .0002], [.0012, .0009], [0, .0011], [-.0012, .0009], [-.0024, .0002]]), up=(0, 0, 1), runde=False, c=BAND, g=.8)
     e_ = s.teil('Band0', (0, 0, -.0070)); s.dazu(band(SH / 2, -SH / 2 - .002, -.0072, -.0068, je(14, 10, 4)), e_, LEDER, w=.6); y_ = -SH / 2 - .002
     for k in range(3):
         t = s.teil(f'Band{k + 1}', (0, y_, -.0068), [('s', 5, .10 + .05 * k, .23, k * -.12), ('s', 3, .06 + .05 * k, .17, .3 - k * .1)], e_); e_ = t; s.dazu(band(y_, y_ - .0170, -.0068, -.0068, je(6, 4, 2)), t, LEDER, w=.6); y_ -= .0168
-    s.dazu(platte(np.array([[-.0052, .0010], [-.0052, -.0040], [0, -.0072], [.0052, -.0040], [.0052, .0010]]), .0020, .0006, c=G1, g=.7, unten=True).t(0, y_, -.0078), e_, GOLD, w=.9); s.dazu(kugel(.0016, (0, y_ - .0080, -.0068), G3, 8, 6), e_, GOLD, w=.6); s.dazu(tropfen(.0050, .0190, '#ff4a62', je(10, 8, 6)).t(0, y_ - .0090, -.0068), e_, KRISTALL, p=.35, w=2.5)
+    s.dazu(platte(np.array([[-.0036, .0010], [-.0036, -.0034], [0, -.0064], [.0036, -.0034], [.0036, .0010]]), .0020, .0006, c=G1, g=.7, unten=True).t(0, y_, -.0078), e_, GOLD, w=.9); s.dazu(kugel(.0016, (0, y_ - .0080, -.0068), G3, 8, 6), e_, GOLD, w=.6); s.dazu(tropfen(.0050, .0190, '#ff4a62', je(10, 8, 6)).t(0, y_ - .0090, -.0068), e_, KRISTALL, p=.35, w=2.5)
     return s
 
 
@@ -178,4 +178,4 @@ def baue_medaillon():
     s.dazu(kranz(je(24, 24, 10), .0190, .0262, .0017, .0002, .0008, G3), art=GOLD, p=.8, w=1.0)
     for i in range(je(12, 12, 6)): a = i * 360 / je(12, 12, 6); s.dazu(schliff(.0013, '#ffffff', je(8, 6, 5)).t(*pol(.0193, a), .0033), art=KRISTALL, p=.1 + (i % 4) * .1, w=2)
     if L.stufe != 'q': s.dazu(perlkette([(*pol(.0163, i * 10), .0013) for i in range(36)], .00065, G3, 6, 4), art=GOLD, p=.1, w=.5)
-    schein(s, .0340, '#8c8c8c', (0, 0, .0060), p=.2); return s
+    schein(s, .0350, '#4e4e4e', (0, 0, .0052), p=.2); return s

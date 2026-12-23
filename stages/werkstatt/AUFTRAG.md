@@ -33,8 +33,8 @@ Davor, gilt weiter: allein arbeiten, ohne Helfer („Ja weniger helfer, mach all
 | 3 | Minibosse: 5–8 Angriffe, eine Phase | fertig, verschickt (703c176 und Nachtrag) |
 | 4 | Endboss: je Phase 2–3 Angriffe mehr | fertig, verschickt (`stages/10-endboss`) |
 | 5 | UI in High Poly, animiert; danach alle Stellen durchsehen | fertig, verschickt (`stages/11-sternenwerk`), Galerie 3BYiTBQhHRrhkkbZACbj1W |
-| 6 | Holo-Karte als Blickfang; Buch in der linken Hand mit UI | in Arbeit |
-| 7 | Gesichter und Blick der NPCs (kein Schielen) | offen |
+| 6 | Holo-Karte als Blickfang; Buch in der linken Hand mit UI | fertig, verschickt (`stages/12-weltenkarte`), Galerie 6PcSPUxPoaWSGKMTfevfHp |
+| 7 | Gesichter und Blick der NPCs (kein Schielen) | in Arbeit |
 | 8 | Alle Zauber und Zauberstäbe neu, mit Effekten | offen |
 | 9 | Alle noch nicht ersetzten Assets plus neue Ideen | offen |
 

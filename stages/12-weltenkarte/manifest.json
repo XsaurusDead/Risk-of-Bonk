@@ -1,0 +1,468 @@
+{
+ "paket": "Weltenkarte und Runenkodex",
+ "fuer": "Runenwächter 2, Holo-Karte und Buch in der linken Hand",
+ "einheiten": "Meter, Y oben, Vorderseite +Z",
+ "modelle": [
+  {
+   "name": "SW_Landschaft1",
+   "titel": "Offenes Grasland",
+   "gruppe": "Landschaften",
+   "ersetzt": "gemalte Karte",
+   "beschreibung": "Weiler, Bauernhof, Turmruine, Teich, Steinkreis und das Lager des Waldriesen zwischen Hunderten Bäumen",
+   "bewegung": "Wolken ziehen, Vögel kreisen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 40.0
+   },
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 427198,
+    "pc": 427198,
+    "quest": 93448
+   },
+   "datei": "Modelle/SW_Landschaft1.glb",
+   "kb": 14240,
+   "min": [
+    -0.4269999861717224,
+    -0.24199999868869781,
+    -0.4269999861717224
+   ],
+   "max": [
+    0.42800000309944153,
+    0.16599999368190765,
+    0.4259999990463257
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Landschaft2",
+   "titel": "Das Frostschloss",
+   "gruppe": "Landschaften",
+   "ersetzt": "gemalte Karte",
+   "beschreibung": "Gletschertal mit Eisbergen, Wehrdorf und dem Schloss auf seinem Berg",
+   "bewegung": "Baut sich beim Öffnen auf",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 428247,
+    "pc": 428247,
+    "quest": 90194
+   },
+   "datei": "Modelle/SW_Landschaft2.glb",
+   "kb": 16374,
+   "min": [
+    -0.41999998688697815,
+    -0.28600001335144043,
+    -0.41999998688697815
+   ],
+   "max": [
+    0.41999998688697815,
+    0.1589999943971634,
+    0.41999998688697815
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Landschaft3",
+   "titel": "Die verlassene Kohlemine",
+   "gruppe": "Landschaften",
+   "ersetzt": "gemalte Karte",
+   "beschreibung": "Aufgeschnittener Fels mit allen Stollen, Gleisen, Lagern und der Halle des Wächters",
+   "bewegung": "Baut sich beim Öffnen auf",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 182338,
+    "pc": 182338,
+    "quest": 64706
+   },
+   "datei": "Modelle/SW_Landschaft3.glb",
+   "kb": 13881,
+   "min": [
+    -0.4300000071525574,
+    -0.23999999463558197,
+    -0.4230000078678131
+   ],
+   "max": [
+    0.42100000381469727,
+    0.14499999582767487,
+    0.42100000381469727
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Landschaft4",
+   "titel": "Die versunkene Wüste",
+   "gruppe": "Landschaften",
+   "ersetzt": "gemalte Karte",
+   "beschreibung": "Pyramiden, Oase, Obelisken und Tempel im Sand der großen Höhle",
+   "bewegung": "Baut sich beim Öffnen auf",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 390031,
+    "pc": 390031,
+    "quest": 76692
+   },
+   "datei": "Modelle/SW_Landschaft4.glb",
+   "kb": 14804,
+   "min": [
+    -0.42100000381469727,
+    -0.24400000274181366,
+    -0.42100000381469727
+   ],
+   "max": [
+    0.42100000381469727,
+    0.10700000077486038,
+    0.42100000381469727
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Landschaft5",
+   "titel": "Der Höllenschlund",
+   "gruppe": "Landschaften",
+   "ersetzt": "gemalte Karte",
+   "beschreibung": "Schollen und Basaltinseln im glühenden See, in der Mitte der Thron",
+   "bewegung": "Baut sich beim Öffnen auf",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 386207,
+    "pc": 386207,
+    "quest": 72313
+   },
+   "datei": "Modelle/SW_Landschaft5.glb",
+   "kb": 16787,
+   "min": [
+    -0.41999998688697815,
+    -0.2590000033378601,
+    -0.41999998688697815
+   ],
+   "max": [
+    0.43700000643730164,
+    0.09700000286102295,
+    0.41999998688697815
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Buch",
+   "titel": "Runenkodex",
+   "gruppe": "Zauberbuch",
+   "ersetzt": "Herzblatt (altes Buch)",
+   "beschreibung": "Gesteppter Lederband mit Goldecken, Rubinen, Saphir im Sternenkranz, Mondphasen, zwei Schließen, drei Lesezeichen und Bändchen",
+   "bewegung": "Schlägt auf, Ringe drehen sich, das Bändchen schwingt",
+   "clips": [
+    "Aufschlagen",
+    "Idle"
+   ],
+   "dauer": {
+    "Aufschlagen": 6.0,
+    "Idle": 8.0
+   },
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 251044,
+    "pc": 85368,
+    "quest": 9443
+   },
+   "datei": "Modelle/SW_Buch.glb",
+   "kb": 8912,
+   "min": [
+    -0.1642,
+    -0.1794,
+    -0.0287
+   ],
+   "max": [
+    0.1718,
+    0.1092,
+    0.0226
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Buchwerk",
+   "titel": "Instrument der rechten Seite",
+   "gruppe": "Zauberbuch",
+   "ersetzt": "gemalte Balken im alten Buch",
+   "beschreibung": "Drei Glasröhren für Leben, Ausdauer und Mana mit Edelsteinzeichen, Phiolen für beide Tränke und eine Münze",
+   "bewegung": "Flüssigkeit schwappt, Zahnräder und Münze drehen sich, das Herz schlägt",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 25290,
+    "pc": 13137,
+    "quest": 4194
+   },
+   "datei": "Modelle/SW_Buchwerk.glb",
+   "kb": 1134,
+   "min": [
+    -0.063,
+    -0.0745,
+    -0.005
+   ],
+   "max": [
+    0.063,
+    0.0807,
+    0.0154
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Medaillon",
+   "titel": "Zauberfassung",
+   "gruppe": "Zauberbuch",
+   "ersetzt": "gemalte Zauberplätze",
+   "beschreibung": "Goldener Kranz um eine dunkle Emailschale; Steine und Schein nehmen die Farbe des Zaubers an",
+   "bewegung": "Der Kranz dreht sich",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 6104,
+    "pc": 3266,
+    "quest": 546
+   },
+   "datei": "Modelle/SW_Medaillon.glb",
+   "kb": 256,
+   "min": [
+    -0.0262,
+    -0.0262,
+    0.0
+   ],
+   "max": [
+    0.0262,
+    0.0262,
+    0.004
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Kartenring",
+   "titel": "Kartenring",
+   "gruppe": "Instrument der Karte",
+   "ersetzt": "flache Scheibe der alten Karte",
+   "beschreibung": "Goldener Ring mit Himmelsrichtungen, Edelsteinen und Nebeluhr, der die schwebende Landschaft hält",
+   "bewegung": "Ringe und Zeiger drehen sich, die Steine der Nebeluhr erlöschen nacheinander",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 186324,
+    "pc": 67888,
+    "quest": 8944
+   },
+   "datei": "Modelle/SW_Kartenring.glb",
+   "kb": 6537,
+   "min": [
+    -0.6018,
+    -0.6018,
+    -0.38
+   ],
+   "max": [
+    0.6018,
+    0.6156,
+    0.0321
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Kartenschild",
+   "titel": "Namensschild",
+   "gruppe": "Instrument der Karte",
+   "ersetzt": "neu",
+   "beschreibung": "Schild mit Schwingen für Ziel und Entfernung",
+   "bewegung": "Klappt auf",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 13348,
+    "pc": 5110,
+    "quest": 890
+   },
+   "datei": "Modelle/SW_Kartenschild.glb",
+   "kb": 465,
+   "min": [
+    -0.1702,
+    -0.078,
+    -0.006
+   ],
+   "max": [
+    0.1702,
+    0.0771,
+    0.0123
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Kartentruhe",
+   "titel": "Truhe auf der Karte",
+   "gruppe": "Zeichen der Karte",
+   "ersetzt": "gelber Punkt",
+   "beschreibung": "Kleine Schatztruhe, offen oder geschlossen",
+   "bewegung": "Schwebt und funkelt",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 1476,
+    "pc": 630,
+    "quest": 266
+   },
+   "datei": "Modelle/SW_Kartentruhe.glb",
+   "kb": 68,
+   "min": [
+    -0.0112,
+    -0.0112,
+    0.0004
+   ],
+   "max": [
+    0.0112,
+    0.0112,
+    0.0254
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Kartenfreund",
+   "titel": "Mitspieler auf der Karte",
+   "gruppe": "Zeichen der Karte",
+   "ersetzt": "farbiger Punkt",
+   "beschreibung": "Kristall im Goldring für jeden Mitspieler",
+   "bewegung": "Dreht sich",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 888,
+    "pc": 682,
+    "quest": 237
+   },
+   "datei": "Modelle/SW_Kartenfreund.glb",
+   "kb": 41,
+   "min": [
+    -0.0137,
+    -0.0137,
+    0.0
+   ],
+   "max": [
+    0.0135,
+    0.0137,
+    0.0336
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Kartenich",
+   "titel": "Dein Platz",
+   "gruppe": "Zeichen der Karte",
+   "ersetzt": "heller Punkt",
+   "beschreibung": "Pfeil aus Kristall, zeigt deine Blickrichtung",
+   "bewegung": "Schwebt, sendet Wellen aus",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 2672,
+    "pc": 874,
+    "quest": 290
+   },
+   "datei": "Modelle/SW_Kartenich.glb",
+   "kb": 97,
+   "min": [
+    -0.0272,
+    -0.0272,
+    0.0006
+   ],
+   "max": [
+    0.0266,
+    0.0299,
+    0.03
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Kartenstern",
+   "titel": "Zielstern",
+   "gruppe": "Zeichen der Karte",
+   "ersetzt": "Lichtsäule",
+   "beschreibung": "Stern über dem nächsten Ziel",
+   "bewegung": "Dreht sich und pulsiert",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 1952,
+    "pc": 930,
+    "quest": 378
+   },
+   "datei": "Modelle/SW_Kartenstern.glb",
+   "kb": 92,
+   "min": [
+    -0.0212,
+    -0.0212,
+    0.0
+   ],
+   "max": [
+    0.0212,
+    0.0212,
+    0.063
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SW_Kartenboss",
+   "titel": "Bosszeichen",
+   "gruppe": "Zeichen der Karte",
+   "ersetzt": "roter Punkt",
+   "beschreibung": "Gehörnter Schädel mit Glutaugen über dem Platz des Bosses",
+   "bewegung": "Schwebt, die Augen glühen",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": null,
+   "dreiecke": {
+    "einzeln": 7440,
+    "pc": 3062,
+    "quest": 570
+   },
+   "datei": "Modelle/SW_Kartenboss.glb",
+   "kb": 221,
+   "min": [
+    -0.0288,
+    -0.0258,
+    -0.0012
+   ],
+   "max": [
+    0.0288,
+    0.0258,
+    0.0516
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}
