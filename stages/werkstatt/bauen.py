@@ -27,6 +27,7 @@ def stufen(name): return ['voll', 'pc', 'q'] + {0: [], 1: ['pcm', 'pcf', 'qm', '
 
 
 def bilder(px, qual, relief=True):
+    if os.environ.get('OHNEBILD'): px = 4   # Zusatzkit: die Stoffe kommen beim Laden vom Hauptkit der Ebene (hd.js, zusatzHD)
     from PIL import Image; import io; out = {}
     for n in [PFX + '_Farbe'] + ([PFX + '_Relief'] if relief else []): b = io.BytesIO(); Image.open(f'{ST}/Texturen/{n}.png').convert('RGB').resize((px, px), Image.LANCZOS).save(b, 'WEBP', quality=qual, method=6); out[n] = b.getvalue()
     return out
