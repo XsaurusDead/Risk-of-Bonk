@@ -1,0 +1,999 @@
+diff --git a/v2/js/bosskampf.js b/v2/js/bosskampf.js
+index 1e3aa53..3eb293d 100644
+--- a/v2/js/bosskampf.js
++++ b/v2/js/bosskampf.js
+@@ -21,7 +21,7 @@ export function schritt(sim, dt, players) {
+ }
+ 
+ export class Kampf {
+-  constructor(sim, e, plan) { sim.bw ||= []; sim.tempo ||= {}; this.sim = sim; this.e = e; this.plan = plan; this.cd = {}; this.nutz = {}; this.zwei = false; this.pause = plan.start ?? 1.2; this.letzt = null; this.weit = 0; }
++  constructor(sim, e, plan) { sim.bw ||= []; sim.tempo ||= {}; this.sim = sim; this.e = e; this.plan = plan; this.cd = {}; this.nutz = {}; this.zwei = false; this.pause = plan.start ?? 1.2; this.letzt = null; this.weit = 0; this.starr = 0; this.gedacht = -99; }
+   get dmg() { return this.e.def.dmg; }
+   get name() { return this.e.def.name; }
+   rnd(a = 1, b = null) { return b == null ? this.sim.rng() * a : a + this.sim.rng() * (b - a); }
+@@ -44,8 +44,8 @@ export class Kampf {
+     }
+     return n;
+   }
+-  frei(x, z) { return this.plan.frei ? this.plan.frei(this.sim, x, z) : true; }
+-  mitte() { return this.plan.mitte(this.sim); }
++  frei(x, z) { return this.plan.frei ? this.plan.frei(this.sim, x, z, this.e) : true; }
++  mitte() { return this.plan.mitte(this.sim, this.e); }
+   // Punkt in der Arena in der Nähe von (x, z)
+   nahe(x, z, streu, min = 0) {
+     for (let i = 0; i < 12; i++) { const a = this.rnd(TAU), d = min + Math.sqrt(this.rnd()) * (streu - min), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (this.frei(px, pz)) return [px, pz]; }
+@@ -59,10 +59,10 @@ export class Kampf {
+     this.fx('kreis', { x: r2(x), z: r2(z), r: r2(r), i: r2(o.innen || 0), d: r2(d), w: o.art || 'stachel', ...(o.s && { s: o.s }) });
+     this.spaeter(d, () => { this.treffe((px, pz) => { const q = Math.hypot(px - x, pz - z); return q < r && q > (o.innen || 0); }, k, o); o.dann?.(x, z); });
+   }
+-  // Kegel vor dem Boss; mit dauer bleibt er stehen und trifft im Takt (Atem), dreh = Drehgeschwindigkeit dabei
++  // Kegel vor dem Boss (dreh = Math.PI: hinter ihm); mit dauer bleibt er stehen und trifft im Takt (Atem)
+   kegel(range, halb, d, k, o = {}) {
+-    const e = this.e; this.fx('kegel', { x: r2(e.x), z: r2(e.z), g: r3(e.rot), r: range, h: r3(halb), d: r2(d), w: o.art || 'stachel', l: r2(o.dauer || 0) });
+-    const drin = (px, pz) => { const dx = px - e.x, dz = pz - e.z, q = Math.hypot(dx, dz); return q < range && q > 0.4 && (dx * Math.sin(e.rot) + dz * Math.cos(e.rot)) / q > Math.cos(halb); };
++    const e = this.e, dr = o.dreh || 0; this.fx('kegel', { x: r2(e.x), z: r2(e.z), g: r3(e.rot + dr), r: range, h: r3(halb), d: r2(d), w: o.art || 'stachel', l: r2(o.dauer || 0) });
++    const drin = (px, pz) => { const dx = px - e.x, dz = pz - e.z, q = Math.hypot(dx, dz); return q < range && q > 0.4 && (dx * Math.sin(e.rot + dr) + dz * Math.cos(e.rot + dr)) / q > Math.cos(halb); };
+     if (!o.dauer) return this.spaeter(d, () => this.treffe(drin, k, o));
+     const einmal = new Map(); this.laufe(o.dauer, () => this.treffe(drin, k, { ...o, einmal, ab: o.takt || 0.3 }), d);
+   }
+@@ -72,6 +72,11 @@ export class Kampf {
+     this.fx('linie', { x: r2(x), z: r2(z), g: r3(g), l: r2(l), b: r2(w), d: r2(d), v, w: o.art || 'stachel' });
+     for (let i = 0; i < n; i++) this.spaeter(d + i * l / n / v, () => { const a = i * l / n, b = a + l / n + 0.3; this.treffe((px, pz) => { const q = (px - x) * sx + (pz - z) * sz, s = (px - x) * sz - (pz - z) * sx; return q > a && q < b && Math.abs(s) < w / 2 + 0.15; }, k, { ...o, einmal, ab: 1.2 }); });
+   }
++  // Flammensichel: rast flach über den Boden (2·b breit), wer springt oder zur Seite geht, bleibt verschont
++  sichel(x, z, g, l, { v = 12, b = 1.5, k = 0.8, h = 0.35, src } = {}) {
++    const sx = Math.sin(g), sz = Math.cos(g), einmal = new Map(); this.fx('sichel', { x: r2(x), z: r2(z), g: r3(g), l: r2(l), b: r2(b), v });
++    this.laufe(l / v, (dt, t) => this.treffe((px, pz, p) => { const q = (px - x) * sx + (pz - z) * sz, s = (px - x) * sz - (pz - z) * sx; return Math.abs(q - v * t) < 0.55 && Math.abs(s) < b && (p.jy || 0) < h; }, k, { src, einmal, ab: 2 }));
++  }
+   // Bodenwelle: läuft als Ring nach außen, wer springt (oder in einer Lücke steht), bleibt verschont
+   welle(x, z, max, k, o = {}) {
+     const v = o.v || 8, d = o.d || 0, L = o.luecken || [], lw = o.lw || 0.32, hit = new Set();
+@@ -108,7 +113,7 @@ export class Kampf {
+   }
+   // Bleibende Zone am Boden (Sporen, Glut, Frost)
+   zone(x, z, r, dauer, k, o = {}) {
+-    const d = o.d || 0, einmal = new Map(); this.fx('zone', { x: r2(x), z: r2(z), r: r2(r), l: r2(dauer), d: r2(d), ...(o.s && { s: o.s }) });
++    const d = o.d || 0, einmal = new Map(); this.fx('zone', { x: r2(x), z: r2(z), r: r2(r), l: r2(dauer), d: r2(d), ...(o.s && { s: o.s }), ...(o.w && { w: o.w }) });
+     this.laufe(dauer, () => this.treffe((px, pz) => Math.hypot(px - x, pz - z) < r, k, { ...o, einmal, ab: 0.5 }), d);
+   }
+   // Einschläge von oben: erst auf die Spieler (mit Vorhalt), dann verstreut
+@@ -143,14 +148,14 @@ export class Kampf {
+     this.fx('kreis', { x: r2(tx), z: r2(tz), r, i: 0, d: r2(w + t), w: 'schlag' });
+     this.hol(w, () => { const fx = e.x, fz = e.z; let q = 0; sim.setActive(e, t, (dt) => { q = Math.min(1, q + dt / t); e.x = fx + (tx - fx) * q; e.z = fz + (tz - fz) * q; e.jump = Math.sin(q * Math.PI) * h; }, () => { e.jump = 0; this.treffe((px, pz) => Math.hypot(px - e.x, pz - e.z) < r, k, { melee: true }); if (welle) this.welle(e.x, e.z, welle, k * 0.6); if (n > 1) this.sprung({ n: n - 1, w, t, h, r, k, welle, dann, atk }); else dann?.(); }); });
+   }
+-  // Sturmlauf: Bahn am Boden, dann rennt der Boss sie entlang; an der Wand ist er kurz benommen
+-  sturm({ w = 0.9, v = 14, l = 16, b = 1.5, k = 1.1, n = 1, dann = null, spur = null, atk = null }) {
++  // Sturmlauf: Bahn am Boden, dann rennt der Boss sie entlang. halt() = true bricht ab (Baum, Fels), dann(prall) erfährt es
++  sturm({ w = 0.9, v = 14, l = 16, b = 1.5, k = 1.1, n = 1, dann = null, spur = null, halt = null, atk = null }) {
+     const { e, sim } = this, T = e.target; if (!T) return; if (atk != null) e.atk = atk;
+     const g = Math.atan2(T.head.x - e.x, T.head.z - e.z); e.rot = g; e.lockFace = true; let L = 3; for (; L < l; L += 0.5) if (!this.frei(e.x + Math.sin(g) * L, e.z + Math.cos(g) * L)) break;
+     this.fx('bahn', { x: r2(e.x), z: r2(e.z), g: r3(g), l: r2(L), b: b * 2, d: r2(w) });
+-    this.hol(w, () => { const einmal = new Map(), dauer = L / v; let s = 0; this.fx('sturm', { l: r2(dauer), b });
+-      sim.setActive(e, dauer, (dt) => { e.x += Math.sin(g) * v * dt; e.z += Math.cos(g) * v * dt; e.rot = g; e.mv = 1; e.run = 1; s += v * dt; this.treffe((px, pz) => Math.hypot(px - e.x, pz - e.z) < e.def.radius + b * 0.7, k, { melee: true, einmal, ab: 2 }); if (spur && s > 1.8) { s = 0; spur(e.x, e.z); } },
+-        () => { e.lockFace = false; if (n > 1) this.sturm({ w, v, l, b, k, n: n - 1, dann, spur, atk }); else dann?.(); }); });
++    this.hol(w, () => { const einmal = new Map(), dauer = L / v; let s = 0, prall = false; this.fx('sturm', { l: r2(dauer), b });
++      sim.setActive(e, dauer, (dt) => { e.x += Math.sin(g) * v * dt; e.z += Math.cos(g) * v * dt; e.rot = g; e.mv = 1; e.run = 1; s += v * dt; this.treffe((px, pz) => Math.hypot(px - e.x, pz - e.z) < e.def.radius + b * 0.7, k, { melee: true, einmal, ab: 2 }); if (spur && s > 1.8) { s = 0; spur(e.x, e.z); } if (halt?.()) { prall = true; e.stT = 0; } },
++        () => { e.lockFace = false; if (n > 1) this.sturm({ w, v, l, b, k, n: n - 1, dann, spur, halt, atk }); else dann?.(prall); }); });
+   }
+   // Diener rufen (höchstens max gleichzeitig)
+   ruf(mobs, { r0 = 5, r1 = 9, max = 4, um = null, wie = null } = {}) {
+@@ -169,6 +174,9 @@ export class Kampf {
+   }
+   denke(T, d, ux, uz, dt, sp) {
+     const { sim, e, plan } = this; if (e.burrow) return;
++    // Auftakt (Schrei) beim ersten Anblick und wieder, wenn er heimgekehrt und geheilt ist
++    const neu = sim.time - this.gedacht > 6 && e.hp >= e.maxHp; this.gedacht = sim.time; if (neu && plan.auftakt) { const a = plan.auftakt; this.cd = {}; this.pause = 0.4; e.atk = a.atk; e.rot = Math.atan2(T.head.x - e.x, T.head.z - e.z); return this.hol(a.w, () => a.fn(this)); }
++    if (this.starr > sim.time) return;   // benommen
+     if (e.hp >= e.maxHp && this.zwei) { this.zwei = false; this.cd = {}; }   // heimgekehrt und geheilt: der Kampf beginnt von vorn
+     e.invul = false; sim.face(e, T.head.x, T.head.z, dt, this.zwei ? 5.5 : 4.5); this.pause -= dt; this.weit = d > 13 ? this.weit + dt : 0;
+     if (plan.wende && !this.zwei && e.hp <= e.maxHp * 0.5) return this.wende(T);
+@@ -188,8 +196,8 @@ export class Kampf {
+     let q = this.rnd(sum); for (const [a, g] of L) if ((q -= g) <= 0) return a; return null;
+   }
+   greife(a, T, d) {
+-    const t = this.sim.time; this.letzt = a.id; this.nutz[a.id] = t; this.cd[a.id] = t + a.cd * (0.85 + this.rnd(0.3)) * (this.zwei && a.p === 1 ? 0.85 : 1) + (a.dauer || 0);
+-    this.pause = this.zwei ? (this.rnd() < 0.3 ? 0.1 : 0.55) : 1.05; if (a.pause != null) this.pause = a.pause * (this.zwei ? 0.8 : 1);
++    const t = this.sim.time, plan = this.plan; this.letzt = a.id; this.nutz[a.id] = t; this.cd[a.id] = t + a.cd * (0.85 + this.rnd(0.3)) * (this.zwei && a.p === 1 ? 0.85 : 1) + (a.dauer || 0);
++    this.pause = this.zwei ? (this.rnd() < 0.3 ? 0.1 : 0.55) : plan.pause ?? 1.05; if (a.pause != null) this.pause = a.pause * (this.zwei ? 0.8 : 1);
+     this.e.atk = a.atk; a.fn(this, T, d); this.sim.bwLog?.(a.id);
+   }
+ }
+diff --git a/v2/js/bosswerk.js b/v2/js/bosswerk.js
+index c65d28f..93851b8 100644
+--- a/v2/js/bosswerk.js
++++ b/v2/js/bosswerk.js
+@@ -22,8 +22,8 @@ const ART = {
+ THEMEN.forEach((n, i) => { ART[n].nr = i; ART[n].name = n; ART[n].hellC = new THREE.Color(ART[n].hell); ART[n].tiefC = new THREE.Color(ART[n].tief); });
+ // Welche Modelle eine Ebene braucht: [Name, höchstens gleichzeitig (PC), höchstens gleichzeitig (Quest)]
+ const grund = (A) => [...A.stachel.map(n => [n, 90, 34]), [A.fall[0], 14, 8]];
+-const VORRAT = { 1: [...grund(ART.natur), ['N_Ranke', 60, 28], ['N_Pilz', 14, 8]], 2: [...grund(ART.eis), ['E_Kralle', 60, 28]], 3: [...grund(ART.erz), ['Z_Hand', 60, 24], ['Z_Lore', 5, 4], ...ART.glut.stachel.map(n => [n, 40, 16])],
+-  4: [...grund(ART.sand), ['S_Obelisk', 14, 9], ['S_Sonne', 2, 1]], 5: [...grund(ART.glut)] };
++const VORRAT = { 1: [...grund(ART.natur), ['N_Ranke', 60, 28], ['N_Pilz', 14, 8], ['N_Furche', 8, 5], ['N_Dornpfeil', 44, 34], ['N_Brocken', 14, 10]], 2: [...grund(ART.eis), ['E_Kralle', 60, 28]], 3: [...grund(ART.erz), ['Z_Hand', 60, 24], ['Z_Lore', 5, 4], ['Z_Netz', 8, 5], ['Z_Netzball', 6, 4], ['Z_Splitter', 40, 30], ...ART.glut.stachel.map(n => [n, 40, 16])],
++  4: [...grund(ART.sand), ['S_Obelisk', 14, 9], ['S_Sonne', 2, 1], ['S_Faust', 6, 4]], 5: [...grund(ART.glut), ['G_Sichel', 6, 4], ['G_Kugel', 24, 18]] };
+ const STUECKE = { 1: ['N_Brocken'], 2: ['E_Brocken'], 3: ['Z_Brocken', 'G_Brocken'], 4: ['S_Brocken'], 5: ['G_Brocken'] };
+ 
+ let LEICHT = false, MUSTER = null; const ZEIT = { value: 0 };
+@@ -187,8 +187,8 @@ class Schwaden {
+   // dichte 1 = deckender Staub, 0 = leuchtender Dunst
+   neu(p, o) { if (this.W.length >= this.max) this.W.shift(); this.W.push({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0.4, vz: 0, s: 0.6, w: 1.1, t: 0, l: 1.2, a: 0.5, d: 1, boden: -1e4, zug: 1.6, r: Math.random() * TAU, dr: wurf(-0.5, 0.5), sd: Math.random(), c: ART.erz.hellC, ...o }); }
+   update(dt) {
+-    const g = this.netz.geometry.attributes; this.W = this.W.filter(w => (w.t += dt) < w.l); let i = 0;
+-    for (const w of this.W) { const k = w.t / w.l, b = Math.max(0, 1 - w.zug * dt); w.vx *= b; w.vz *= b; w.vy = w.vy * b; w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; w.r += w.dr * dt; g.i0.setXYZW(i, w.x, w.y, w.z, w.s + w.w * Math.sqrt(k)); g.i1.setXYZW(i, w.c.r, w.c.g, w.c.b, w.a * weich(0, 0.12, k) * (1 - k * k)); g.i2.setXYZW(i, w.r, w.sd, k, w.d); g.i3.setX(i, w.boden); i++; }
++    const g = this.netz.geometry.attributes; this.W = this.W.filter(w => (w.t += dt) < w.l); let i = 0; const viel = Math.min(1, Math.pow((LEICHT ? 14 : 42) / Math.max(1, this.W.length), 0.7));   // viele Schwaden zugleich: jeder dünner, damit niemand blind kämpft
++    for (const w of this.W) { const k = w.t / w.l, b = Math.max(0, 1 - w.zug * dt); w.vx *= b; w.vz *= b; w.vy = w.vy * b; w.x += w.vx * dt; w.y += w.vy * dt; w.z += w.vz * dt; w.r += w.dr * dt; g.i0.setXYZW(i, w.x, w.y, w.z, w.s + w.w * Math.sqrt(k)); g.i1.setXYZW(i, w.c.r, w.c.g, w.c.b, w.a * viel * weich(0, 0.12, k) * (1 - k * k)); g.i2.setXYZW(i, w.r, w.sd, k, w.d); g.i3.setX(i, w.boden); i++; }
+     const m = this.netz; m.count = i; m.visible = i > 0; if (i) g.i0.needsUpdate = g.i1.needsUpdate = g.i2.needsUpdate = g.i3.needsUpdate = true;
+   }
+ }
+@@ -237,7 +237,7 @@ class Bosswerk {
+   boden(o) { return this.zeichen.lege(this.H, { ...o, nr: ART[o.s].nr }); }
+   matrix(x, y, z, yaw = 0, sx = 1, sy = sx, sz = sx, nx = 0, nz = 0, roll = 0) { Q1.setFromAxisAngle(UP, yaw); if (nx || nz) { N1.set(nx, 1, nz).normalize(); Q2.setFromUnitVectors(UP, N1); Q1.premultiply(Q2); } if (roll) Q1.multiply(Q2.setFromAxisAngle(N1.set(0, 0, 1), roll)); return M1.compose(P1.set(x, y, z), Q1, S1.set(sx, sy, sz)); }
+   // Modell, das aus dem Boden schießt, kurz steht und wieder versinkt. h = Größe, t0 = Verzögerung, halt = Standzeit
+-  dorn(name, x, z, h, { t0 = 0, halt = 0.8, yaw = Math.random() * TAU, nx = 0, nz = 0, auf = 0.13, ab = 0.35, breit = 1 } = {}) { this.dinge.push({ name, x, y: this.y(x, z) - 0.04, z, h, yaw, nx, nz, t: -t0, auf, halt, ab, breit }); }
++  dorn(name, x, z, h, { t0 = 0, halt = 0.8, yaw = Math.random() * TAU, nx = 0, nz = 0, auf = 0.13, ab = 0.35, breit = 1, dy = -0.04 } = {}) { this.dinge.push({ name, x, y: this.y(x, z) + dy, z, h, yaw, nx, nz, t: -t0, auf, halt, ab, breit }); }
+   // Trümmer: springen vom Boden ab und liegen kurz
+   brocken(s, x, y, z, n, { kraft = 5, gr = 0.22, weit = 0.4, hoch = 1 } = {}) {
+     const name = ART[s].brocken; if (!this.st[name]?.netze.length) return; const fern = this.fern(x, z); n = Math.round(n * (LEICHT ? 0.35 : 1) * (fern > 24 ? 0.4 : 1));
+@@ -279,19 +279,41 @@ class Bosswerk {
+     if (Math.random() < dt * (LEICHT ? 7 : 16)) { const a = Math.random() * TAU; this.view.ctx.fx.fine.emit(V(p.x + Math.cos(a) * R * 0.8, p.y + Math.random() * v.def.hc * 1.6, p.z + Math.sin(a) * R * 0.8), 2, A.hell, { speed: 0.5, life: 1.1, gravity: -1.4 }); }
+     if (Math.random() < dt * 3) { const x = p.x + wurf(-R, R), z = p.z + wurf(-R, R), y = this.y(x, z); this.schwaden.neu({ x, y: y + 0.35, z }, { boden: y, s: 0.35, w: 0.9, l: 1.8, a: 0.17 * k, d: 0.35, c: A.hellC, vy: 0.8 }); }
+   }
++  // ---- Geschosse der Minibosse: Modell, Größe, Bewegung (pfeil = Spitze voraus mit Drall, sonst Taumeln), Thema und Schweif. Alle gleichen
++  // liegen in einem Vorrat (ein Aufruf je Stoff, auch wenn 28 Dornen fliegen)
++  minigeschoss(kind) {
++    const M = MINIGESCHOSS[kind], P = this.v[M.n]; if (!P?.netze.length) return null; const g = new THREE.Group(), A = ART[M.s], nr = A.nr, sd = Math.random(), ax = wurf(4, 9), az = wurf(-3, 3), dreh = new THREE.Quaternion(); let q = 0, t = 0;
++    g.userData.bw = (v, dt) => { t += dt; const p = g.position, l = Math.hypot(v.vx, v.vy, v.vz), gr = M.gr * weich(-0.05, 0.12, t);
++      if (M.pfeil) { if (l > 0.1) dreh.setFromUnitVectors(N1.set(0, 0, 1), S1.set(v.vx / l, v.vy / l, v.vz / l)); Q1.copy(dreh).multiply(Q2.setFromAxisAngle(N1.set(0, 0, 1), t * M.pfeil)); } else { E1.set(t * ax, sd * 6, t * az); Q1.setFromEuler(E1); }
++      P.setze(M1.compose(P1.copy(p), Q1, S1.set(gr, gr, gr)));
++      if (M.glanz) { const k = M.glanz * (1 + 0.08 * Math.sin(t * 23)); this.h.kuppel.setze(this.matrix(p.x, p.y, p.z, t * 4, k), 0.14, nr, sd + t * 0.1, 0.75, 1); }
++      if (M.schweif && l > 0.1) { Q1.setFromUnitVectors(N1.set(0, 0, 1), S1.set(-v.vx / l, -v.vy / l, -v.vz / l)); const b = M.schweif * 0.42; this.h.atem.setze(M1.compose(P1.copy(p), Q1, S1.set(b, b, M.schweif * 2.4)), 0, nr, sd, 0.85); }
++      if ((q += dt) < 0.035) return; q = 0; if (M.funken) this.view.ctx.fx.fine.emit(V(p.x, p.y, p.z), LEICHT ? 1 : M.funken, Math.random() < 0.35 ? A.rand : A.hell, { speed: 0.7, life: 0.45, gravity: M.s === 'glut' ? -1.5 : 2, jitter: M.gr * 0.4 }); if (M.staub && Math.random() < 0.7) this.schwaden.neu(p, { s: 0.14 * M.staub, w: 0.45 * M.staub, l: 0.7, a: 0.35, d: 0.8, c: M.s === 'glut' ? SCHWARZ : A.staubC || (A.staubC = new THREE.Color(A.staub)), vy: 0.2 }); };
++    return g;
++  }
+   // ---- Geschosse: Wurfhacke und Sprengfass
+   geschoss(kind) {
++    if (MINIGESCHOSS[kind]) return this.minigeschoss(kind);
+     const n = { bwhacke: 'BW_Z_Hacke', bwfass: 'BW_Z_Fass' }[kind]; if (!n || !lib[n]) return null; const g = new THREE.Group(), m = instantiate(n, { still: true }), halt = new THREE.Group(); m.traverse(o => { if (o.isMesh) o.material = modellstoff2(o.material); }); halt.add(m); g.add(halt); let z = 0;
+     if (kind === 'bwhacke') { m.rotation.x = Math.PI / 2; m.scale.setScalar(0.95); } else m.scale.setScalar(0.85);
+     g.userData.bw = (v, dt) => { if (kind === 'bwhacke') { halt.rotation.y += dt * 19; const h = g.position; for (const q of [0, Math.PI]) this.h.hieb.setze(this.matrix(h.x, h.y - 0.02, h.z, halt.rotation.y + q, 0.95), 0.5, 2, q, 0.8, 1); if ((z += dt) > 0.05) { z = 0; const a = halt.rotation.y, p = g.position; for (const q of [0, Math.PI]) this.view.ctx.fx.fine.emit(V(p.x + Math.sin(a + q + 1.2) * 0.7, p.y, p.z + Math.cos(a + q + 1.2) * 0.7), 2, 0x8affea, { speed: 0.3, life: 0.35 }); } } else { halt.rotation.x += dt * 7; halt.rotation.z += dt * 2; const p = g.position; this.view.ctx.fx.fine.emit(V(p.x, p.y + 0.5, p.z), 2, Math.random() < 0.5 ? 0xffc040 : 0xff7a20, { speed: 1.4, life: 0.4 }); if ((z += dt) > 0.09) { z = 0; this.schwaden.neu(p, { s: 0.15, w: 0.4, l: 0.7, a: 0.4, d: 0.8, c: SCHWARZ, vy: 0.5 }); } } };
+     return g;
+   }
+ }
++const MINIGESCHOSS = {
++  mberde: { n: 'N_Brocken', gr: 0.75, s: 'natur', staub: 1.2 }, mbdorn: { n: 'N_Dornpfeil', gr: 1.25, s: 'natur', pfeil: 6, funken: 2, schweif: 0.8 },
++  mbnetz: { n: 'Z_Netzball', gr: 1, s: 'erz', pfeil: 5, funken: 2 }, mbsplitter: { n: 'Z_Splitter', gr: 1.05, s: 'erz', pfeil: 9, funken: 2, schweif: 0.6 },
++  mbfaust: { n: 'S_Faust', gr: 1.15, s: 'sand', pfeil: 3, staub: 1.5, funken: 3, schweif: 1.1 }, mbkugel: { n: 'G_Kugel', gr: 1, s: 'glut', pfeil: 4, staub: 0.9, funken: 4, schweif: 0.9, glanz: 0.55 },
++};
+ const SCHWARZ = new THREE.Color(0x2a2220), EINZEL = new Map();
+ // Wie modellstoff, aber für einzelne Netze (ohne Lagen): Leuchten als Eigenfarbe
+ // Geschosse leuchten leicht aus eigener Farbe, damit man sie auch in der dunklen Mine rechtzeitig sieht
+ function modellstoff2(m) { if (EINZEL.has(m)) return EINZEL.get(m); const q = m.clone(), l = /Leucht/.test(m.name); q.userData = { shared: true }; q.emissive.set(l ? 0x9adfd8 : 0xffffff); q.emissiveIntensity = l ? 0.7 : 0.55; q.emissiveMap = m.map; EINZEL.set(m, q); return q; }
+ 
++// Stoff, der k-fach in seiner eigenen Farbe leuchtet (Bild mal Eckfarben), für einzelne Netze: Geschosse der Minibosse, Lagerschmuck in der Mine
++const HELL = new Map();
++export function eigenhell(m, k, puls = false) { const n = m.uuid + k + puls; if (HELL.has(n)) return HELL.get(n); const q = m.clone(); q.userData = { shared: true }; q.emissive?.set(0); q.onBeforeCompile = (s) => { s.uniforms.uEigen = { value: k }; s.uniforms.uT = ZEIT; if (puls) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBw = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uEigen, uT;' + (puls ? ' varying vec3 vBw;' : '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * uEigen' + (puls ? ' * (0.75 + 0.4 * sin(uT * 2.3 + dot(vBw, vec3(0.9, 1.6, 0.7))))' : '') + ';'); }; q.customProgramCacheKey = () => 'bwEigen' + puls; HELL.set(n, q); return q; }
++
+ // ================================================================ Einschläge der Kreise
+ const WUCHT = {
+   stachel(B, x, z, r, i, s) { B.stacheln(s, x, z, r, i); B.wucht(s, x, z, r); },
+@@ -303,7 +325,7 @@ const WUCHT = {
+   ausbruch(B, x, z, r, i, s) { B.licht(s, x, z, r * 0.7, 5, 0.6, 1.2); B.stoss1(s, x, B.y(x, z) + 0.2, z, r * 1.2, 0.45, 1); B.wucht(s, x, z, r, 1.6); B.staub(s, x, B.y(x, z) + 0.5, z, 10, r * 0.5, { auf: 3.5, gr: 1 }); },
+   kaefig(B, x, z, r, i, s) { const [m, h] = ART[s].zange, R = (r + i) / 2, n = Math.round(klemm(TAU * R / 1.35, 7, LEICHT ? 9 : 14)); for (let k = 0; k < n; k++) { const a = k * TAU / n, px = x + Math.sin(a) * R, pz = z + Math.cos(a) * R; B.dorn(m, px, pz, h * wurf(0.92, 1.1), { t0: k % 2 * 0.05, halt: 0.95, yaw: a + Math.PI, auf: 0.17, ab: 0.4 }); if (k % 3 === 0) B.brocken(s, px, B.y(px, pz), pz, 4, { kraft: 4, gr: 0.16 }); } B.staub(s, x, B.y(x, z), z, 9, r, { gr: 0.8 }); B.funken(s, x, B.y(x, z) + 0.3, z, 30, { jitter: r * 1.6 }); B.ton(ART[s].ton, x, z); B.beben(x, z, r, 0.25); },
+   hand(B, x, z, r, i, s) { WUCHT.kaefig(B, x, z, r, i, s); B.stoss1(s, x, B.y(x, z) + 0.1, z, r * 1.1, 0.5, 0.7, false, 0.4); },
+-  explosion(B, x, z, r, i, s) { const y = B.y(x, z); B.stoss1(s, x, y + 0.5, z, r * 0.95, 0.75, 1, true, 0.85); B.stoss1(s, x, y + 0.3, z, r * 1.35, 0.35, 1.3); B.wucht(s, x, z, r, 1.5, false); B.staub(s, x, y + 0.8, z, 9, r * 0.5, { c: 0x2a2220, auf: 2.2, gr: 1.1, l: 1.9, a: 0.6 }); B.view.ctx.fx.big.emit(V(x, y + 0.5, z), LEICHT ? 8 : 18, 0xff8a2a, { speed: 4, life: 0.6, gravity: -2 }); B.ton('explode', x, z, 40); B.beben(x, z, r, 0.45); B.blitz(x, y + 1, z, 0xffa040, 0.25); },
++  explosion(B, x, z, r, i, s) { const y = B.y(x, z); B.stoss1(s, x, y + 0.5, z, r * 0.95, 0.75, 1, true, 0.85); B.stoss1(s, x, y + 0.3, z, r * 1.35, 0.35, 1.3); B.wucht(s, x, z, r, 1.5, false); B.staub(s, x, y + 0.8, z, 9, r * 0.5, { c: 0x4e3c38, auf: 2.4, gr: 1.0, l: 1.25, a: 0.42 }); B.view.ctx.fx.big.emit(V(x, y + 0.5, z), LEICHT ? 8 : 18, 0xff8a2a, { speed: 4, life: 0.6, gravity: -2 }); B.ton('explode', x, z, 40); B.beben(x, z, r, 0.45); B.blitz(x, y + 1, z, 0xffa040, 0.25); },
+   obelisk(B, x, z, r, i, s) { B.dorn('S_Obelisk', x, z, 1.6, { halt: 2.1, auf: 0.24, ab: 0.5, yaw: wurf(0, 1.5) }); B.wucht(s, x, z, r, 1.2); const y = B.y(x, z); B.lauf(1.55, (dt, t) => { if (Math.random() < dt * 22) { const a = Math.random() * TAU; B.view.ctx.fx.fine.emit(V(x + Math.cos(a) * 1.5, y + 3.4 + wurf(-1, 1), z + Math.sin(a) * 1.5), 2, 0xffe080, { speed: 2.4, dir: V(-Math.cos(a), 0, -Math.sin(a)), spread: 0.1, life: 0.5, drag: 0 }); } }, { vor: 0.2 }); },
+   sonnenring(B, x, z, r, i, s) { const y = B.y(x, z); B.stoss1(s, x, y + 0.4, z, r * 1.05, 0.5, 1.5, false, 0.35); B.licht(s, x, z, 0.8, 6, 0.55, 1.6); B.funken(s, x, y + 0.5, z, 50, { speed: 7, gravity: 2, dir: null, spread: 1 }); B.staub(s, x, y, z, 8, r * 0.7, { c: 0xffd070, d: 0.25, a: 0.35 }); B.blitz(x, y + 2, z, 0xffd060, 0.2); B.ton('fireball', x, z); B.beben(x, z, r, 0.25); },
+ };
+@@ -365,8 +387,19 @@ const TUN = {
+       B.h.atem.setze(M1.compose(P1.set(px + sx * 1.2, y + 1.1, pz + sz * 1.2), Q1.setFromAxisAngle(UP, g + Math.PI), S1.set(1.4 * k, 1.2 * k, 5)), 0, A.nr, 0.4, 0.8 * k);
+       if ((q += dt) > 0.03) { q = 0; for (const o of [-0.85, 0.85]) B.view.ctx.fx.fine.emit(V(px + sz * o, y + 0.1, pz - sx * o), LEICHT ? 2 : 5, Math.random() < 0.5 ? 0xffc040 : 0x8affea, { speed: 3.5, dir: V(-sx, 0.5, -sz), spread: 0.35, life: 0.4, gravity: 6 }); if (Math.random() < 0.6) B.staub(s, px, y, pz, 1, 0.6, { gr: 0.8, a: 0.4 }); B.beben(px, pz, 2, 0.12); } }, { vor: d, id: ev.id, ende: () => { const px = x + sx * l, pz = z + sz * l; B.stoss1(s, px, B.y(px, pz) + 1, pz, 2.4, 0.4, 1); B.wucht(s, px, pz, 1.6, 1.4); } });
+   },
++  // Furche und Erdauswurf hinter dem Keiler
++  furche(B, ev, s) { const { x, z, g } = ev, y = B.y(x, z), e = 0.6, nx = (B.y(x - e, z) - B.y(x + e, z)) / (2 * e), nz = (B.y(x, z - e) - B.y(x, z + e)) / (2 * e); B.dorn('N_Furche', x, z, wurf(0.85, 1.1), { yaw: g + wurf(-0.15, 0.15), auf: 0.12, halt: 7, ab: 1.2, nx, nz, dy: -0.02 }); B.brocken(s, x, y, z, 6, { kraft: 5, gr: 0.17, weit: 0.6 }); B.staub(s, x, y, z, 3, 0.7, { gr: 0.9 }); },
++  // Benommen: Lichter und Splitter kreisen um den Kopf
++  benommen(B, ev, s, v) { const l = ev.l; B.lauf(l, (dt, t) => { if (!v?.root) return; const m = B.maul(v, 0.2), k = weich(0, 0.2, t) * weich(0, 0.4, l - t), P = B.st[ART[s].brocken]; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + t * 4.5, px = m.x + Math.cos(a) * 0.95, pz = m.z + Math.sin(a) * 0.95, py = m.y + 1.0 + 0.12 * Math.sin(t * 6 + i * 2); if (i % 2 && P) { E1.set(a, a * 2, 0); const q = 0.16 * k; P.setze(M1.compose(P1.set(px, py, pz), Q1.setFromEuler(E1), S1.set(q, q, q))); } else if (Math.random() < dt * 40) B.view.ctx.fx.emit(V(px, py, pz), 1, 0xffe27a, { speed: 0.15, life: 0.35, gravity: 0 }); } B.h.scheibe.setze(B.matrix(m.x, m.y + 0.95, m.z, t * 3, 1.15, 1, 1.15), 0, ART[s].nr, 0.4, 0.8 * k, 1); }, { id: ev.id }); if (v && v.actions.Hit) { B.view.play(v, 'Hit', 0.08, true); v.holdT = 0.7; } B.ton('slam', ev.x, ev.z); },
++  // Flammensichel: rast flach über den Boden und zieht Feuer hinter sich her
++  sichel(B, ev, s) {
++    const { x, z, g, l, b, v } = ev, sx = Math.sin(g), sz = Math.cos(g), A = ART[s], y0 = B.y(x, z), T = l / v, sd = Math.random(); let q = 0, yy = y0; B.ton('fireball', x, z, 30);
++    B.lauf(T, (dt, t) => { const w = v * t, px = x + sx * w, pz = z + sz * w, k = weich(0, 0.1, t) * weich(0, 0.18, T - t); yy += (Math.max(B.y(px, pz), y0 - 1.2) - yy) * Math.min(1, dt * 14); B.v.G_Sichel?.setze(B.matrix(px, yy - 0.18, pz, g, b / 1.5 * (0.6 + 0.4 * k), k, 1)); B.h.hieb.setze(B.matrix(px - sx * b * 0.55, yy + 0.42, pz - sz * b * 0.55, g, b * 1.25), 0.45, A.nr, sd, k, 1); B.h.scheibe.setze(B.matrix(px, yy + 0.06, pz, 0, b * 1.1, 1, b * 0.7), 0, A.nr, sd, k * 0.7);
++      if ((q += dt) > 0.03) { q = 0; for (let i = 0; i < (LEICHT ? 2 : 5); i++) { const o = wurf(-b, b), ex = px + sz * o - sx * Math.abs(o) * 0.5, ez = pz - sx * o - sz * Math.abs(o) * 0.5; B.view.ctx.fx.big.emit(V(ex, yy + 0.25, ez), 1, Math.random() < 0.5 ? 0xff8a20 : 0xffc040, { speed: 0.6, life: 0.45, gravity: -2.5 }); } B.funken(s, px, yy + 0.2, pz, 4, { jitter: b, speed: 2 }); if (Math.random() < 0.5) B.schwaden.neu({ x: px - sx, y: yy + 0.5, z: pz - sz }, { c: SCHWARZ, a: 0.3, s: 0.3, w: 0.8, vy: 0.9, l: 0.9 }); } }, { ende: () => { const px = x + sx * l, pz = z + sz * l; B.stoss1(s, px, yy + 0.4, pz, b * 1.2, 0.35, 0.9, true); } });
++  },
+   zone(B, ev, s) {
+-    const { x, z, r, l, d } = ev, y = B.y(x, z); B.boden({ art: 3, x, z, r, d, leben: l, s }); if (s === 'natur') B.fuelle(x, z, r * 0.8, 0, LEICHT ? 2 : 4, (px, pz) => B.dorn('N_Pilz', px, pz, wurf(0.6, 1.05), { t0: d + wurf(0, 0.3), auf: 0.35, halt: l - 0.7, ab: 0.5 })); if (s === 'eis') B.fuelle(x, z, r * 0.85, 0, LEICHT ? 2 : 4, (px, pz, q, cx, cz, i) => B.dorn(ART.eis.stachel[i % 2], px, pz, wurf(0.3, 0.55), { t0: d + wurf(0, 0.2), halt: l - 0.7, ab: 0.5 }));
++    const { x, z, r, l, d } = ev, y = B.y(x, z); if (ev.w === 'netz') { B.boden({ art: 3, x, z, r, d, leben: l, s, kraft: 0.45 }); B.dorn('Z_Netz', x, z, r, { t0: d, auf: 0.16, halt: l - 0.9, ab: 0.7, dy: 0.03 }); B.staub(s, x, y, z, 4, r * 0.5, { c: 0xe8fff8, a: 0.3, gr: 0.6 }); B.funken(s, x, y + 0.2, z, 16, { jitter: r }); B.ton('bwhieb', x, z); return; }
++    B.boden({ art: 3, x, z, r, d, leben: l, s }); if (s === 'natur') B.fuelle(x, z, r * 0.8, 0, LEICHT ? 2 : 4, (px, pz) => B.dorn('N_Pilz', px, pz, wurf(0.6, 1.05), { t0: d + wurf(0, 0.3), auf: 0.35, halt: l - 0.7, ab: 0.5 })); if (s === 'eis') B.fuelle(x, z, r * 0.85, 0, LEICHT ? 2 : 4, (px, pz, q, cx, cz, i) => B.dorn(ART.eis.stachel[i % 2], px, pz, wurf(0.3, 0.55), { t0: d + wurf(0, 0.2), halt: l - 0.7, ab: 0.5 }));
+     let q = 0; B.lauf(l, (dt) => { if ((q += dt) < (LEICHT ? 0.22 : 0.09)) return; q = 0; const a = Math.random() * TAU, R = Math.sqrt(Math.random()) * r, px = x + Math.cos(a) * R, pz = z + Math.sin(a) * R; if (s === 'glut') { B.view.ctx.fx.big.emit(V(px, y + 0.2, pz), 2, Math.random() < 0.5 ? 0xff7a18 : 0xff3a08, { speed: 0.5, life: 0.6, gravity: -3 }); B.view.ctx.fx.fine.emit(V(px, y + 0.3, pz), 2, 0xffd060, { speed: 1, life: 0.7, gravity: -2.5 }); if (Math.random() < 0.3) B.schwaden.neu({ x: px, y: y + 0.7, z: pz }, { c: SCHWARZ, a: 0.35, vy: 1.2, s: 0.3, w: 0.8 }); }
+       else { B.schwaden.neu({ x: px, y: y + 0.25, z: pz }, { c: Math.random() < 0.5 ? ART[s].hellC : ART[s].tiefC, a: s === 'natur' ? 0.34 : 0.24, d: 0.45, s: 0.4, w: 0.9, vy: 0.45, l: 1.5 }); B.view.ctx.fx.fine.emit(V(px, y + 0.2, pz), 2, ART[s].hell, { speed: 0.4, life: 1.1, gravity: -0.9 }); } }, { vor: d });
+   },
+diff --git a/v2/js/layout1.js b/v2/js/layout1.js
+index 3e4e653..7d82c33 100644
+--- a/v2/js/layout1.js
++++ b/v2/js/layout1.js
+@@ -592,6 +592,20 @@ export function makeLayout1(seed = 1337) {
+     // Sumpflöcher am Teich: zäher Schlamm bremst und zieht ein wenig Leben
+     L.bogs = []; if (L.pond) for (let i = 0; i < 40 && L.bogs.length < 3; i++) { const a = qr(0, 6.283), d = L.pond.r + qr(1.8, 3.4), x = L.pond.x + Math.cos(a) * d, z = L.pond.z + Math.sin(a) * d; if (L.pathDist(x, z) < 2 || L.bogs.some(b => dist(b, { x, z }) < 5)) continue; L.bogs.push({ x, z, r: 1.6 + q() * 0.6 }); }
+   }
++  // ---- Lager des Dornenkeilers: offene, flache Wiese in Sichtweite eines Wegs, mit Schlammsuhle, aufgewühlter Erde und Wurzelstöcken
++  // (eigener Würfel; Bäume und Felsen am Rand bleiben stehen, an ihnen rennt er sich den Schädel an)
++  { const q = makeRng((seed ^ 0x6b0a42) >>> 0), qr = (a, b) => a + q() * (b - a); L.miniDeko = []; let best = null;
++    for (let i = 0; i < 500; i++) {
++      const p = pol(qr(0, 6.283), qr(26, 90)), w = L.pathDist(p.x, p.z); if (w < 8 || w > 17 || dist(p, L.start) < 42 || dist(p, L.camp) < 38 || sites.some(s => dist(s, p) < 21) || !free(p.x, p.z, 6) || forest(p.x, p.z) > 0.45) continue;
++      const h = L.heightAt(p.x, p.z); let steil = 0, voll = 0; for (let k = 0; k < 16; k++) { const a = k * 0.3927, d = k % 2 ? 8 : 4, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; steil = Math.max(steil, Math.abs(L.heightAt(x, z) - h)); if (!clear(x, z, 0.8)) voll += d < 5 ? 2 : 1; }
++      if (!clear(p.x, p.z, 2.6)) voll += 4; const nah = Math.min(40, ...L.camps.map(c => dist(c, p))), g = steil * 1.6 + voll * 0.8 + Math.max(0, 24 - nah) * 0.25 + Math.abs(w - 11) * 0.12; if (!best || g < best.g) best = { ...p, g };
++    }
++    if (best) { const { x, z } = best, deko = (n, dx, dz, rot, s, o = {}) => L.miniDeko.push({ n, x: x + dx, z: z + dz, rot, s, ...o });
++      deko('N_Suhle', 0, 0, qr(0, 6.283), 1.05, { flach: true });
++      for (let k = 0, a = qr(0, 6.283); k < 4; k++, a += 1.571 + qr(-0.3, 0.3)) { const d = qr(4.2, 6.6); deko('N_Furche', Math.cos(a) * d, Math.sin(a) * d, qr(0, 6.283), qr(0.9, 1.25), { flach: true }); }
++      for (let k = 0, n = 0, a = qr(0, 6.283); k < 14 && n < 3; k++, a += 1.25) { const d = qr(8.2, 10.5), sx = x + Math.cos(a) * d, sz = z + Math.sin(a) * d; if (L.pathDist(sx, sz) < 2.6 || !clear(sx, sz, 1.5)) continue; const rot = qr(0, 6.283); deko('N_Stumpf', sx - x, sz - z, rot, qr(0.85, 1.15)); L.col.addSeg(sx + Math.cos(rot) * 0.7, sz - Math.sin(rot) * 0.7, sx - Math.cos(rot) * 0.7, sz + Math.sin(rot) * 0.7, 0.75, 'prop'); n++; }
++      for (const k of ['grass', 'flowers', 'small', 'wheat', 'bushes']) if (L[k]) L[k] = L[k].filter(o => { const d = Math.hypot(o.x - x, o.z - z); return d > (k === 'bushes' ? 4.5 : 2.5) && !L.miniDeko.some(e => e.n !== 'N_Suhle' && Math.hypot(o.x - e.x, o.z - e.z) < (e.n === 'N_Stumpf' ? 1.1 : 0.7)); });
++      camp('keiler', x, z, ['keiler'], { tight: 0, wake: 46 }); L.miniOrt = { x, z }; } }
+   // ---- Eingänge frei halten: vor jeder Haustür und jeder Turmtür bleibt eine Gasse (3,2 m breit, 5 m tief) ohne Dinge und ohne Kollision
+   { const gates = [...L.houses.map(h => ({ o: h, dx: h.type === 'C' ? 1 : 0, z0: h.l / 2 - 0.3, z1: h.l / 2 + 5 })), ...L.towers.map(T => ({ o: T, dx: 1, z0: 1.7, z1: 6.5 }))];
+     const inGate = (x, z, m = 0) => gates.some(g => { const c = Math.cos(g.o.rot), sn = Math.sin(g.o.rot), dx = x - g.o.x, dz = z - g.o.z, lx = dx * c - dz * sn, lz = dx * sn + dz * c; return Math.abs(lx - g.dx) < 1.6 + m && lz > g.z0 - m && lz < g.z1 + m; });
+diff --git a/v2/js/layout3.js b/v2/js/layout3.js
+index 711367e..fccc35b 100644
+--- a/v2/js/layout3.js
++++ b/v2/js/layout3.js
+@@ -145,9 +145,12 @@ export function makeLayout3(seed = 49) {
+   let station = path[Math.floor(path.length * 0.5)]; for (let o = 0; o < 6 && special.has(station); o++) station = path[Math.floor(path.length * 0.5) + (o % 2 ? -1 : 1) * (1 + (o >> 1))] ?? station;
+   const deep = [...dead].filter(n => !special.has(n)).sort((a, b) => depth(b) - depth(a) || a - b).slice(0, 2);
+   const chambers = [{ n: station, kind: 'station', h: 5 }, ...(deep[0] != null ? [{ n: deep[0], kind: 'floez', h: 4 }] : []), ...(deep[1] != null ? [{ n: deep[1], kind: 'lager', h: 4 }] : [])].filter(c => !special.has(c.n) || c.kind !== 'station');
++  // Nest der Kristallwitwe: große Kammer auf dem richtigen Weg, etwa nach zwei Dritteln (gerade Stelle im Weg: ihr Lager ersetzt die Gruppe dort)
++  let nest = null; for (let o = 0; o < 40 && nest == null; o++) { const k = 2 * Math.round((path.length * 0.68 + (o % 2 ? -2 : 2) * ((o % 20 + 1) >> 1)) / 2), n = path[k]; if (n == null || k < 3 || k > path.length - 3 || special.has(n) || n === station || adj[station].has?.(n) || [...adj[station]].includes(n) || o < 20 && maze.stubs.some(s => s[0] === n) || chambers.some(c => c.n === n || [...adj[n]].includes(c.n))) continue; nest = n; }
++  if (nest != null) chambers.push({ n: nest, kind: 'nest', h: 7 });
+   for (const c of chambers) { const nd = nodes[c.n], i = cx(nd.x), j = cz(nd.z); rect(i - c.h, j - c.h, i + c.h, j + c.h); for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) set(i + (sx < 0 ? -c.h : c.h - 1), j + (sz < 0 ? -c.h : c.h - 1), 0); nd.chamber = c.kind; nd.h = c.h; }
+   // Eingestürzte Stummel
+-  const stubs = maze.stubs.map(([a, b]) => { const A = nodes[a], B = nodes[b], dx = Math.sign(B.x - A.x), dz = Math.sign(B.z - A.z), len = 5.6; drift(A.x, A.z, A.x + dx * len, A.z + dz * len, 4); return { x: A.x + dx * (len - 0.9), z: A.z + dz * (len - 0.9), dx, dz, a, b }; });
++  const stubs = maze.stubs.filter(s => s[0] !== nest).map(([a, b]) => { const A = nodes[a], B = nodes[b], dx = Math.sign(B.x - A.x), dz = Math.sign(B.z - A.z), len = 5.6; drift(A.x, A.z, A.x + dx * len, A.z + dz * len, 4); return { x: A.x + dx * (len - 0.9), z: A.z + dz * (len - 0.9), dx, dz, a, b }; });
+   // Eingangshalle (Süden) und Wächterhalle (Norden)
+   drift(nodes[S].x, nodes[S].z, entry.x, entry.z, 5); rect(cx(entry.x) - 5, cz(entry.z) - 3, cx(entry.x) + 5, cz(entry.z) + 5);
+   drift(nodes[G].x, nodes[G].z, arena.x, arena.z, 5);
+@@ -245,7 +248,7 @@ export function makeLayout3(seed = 49) {
+   // ---- Firsthöhe: Strecken 3,2 m, Kammern höher, die Wächterhalle wölbt sich bis 9 m
+   const ceilAt = (x, z) => {
+     let h = 3.15;
+-    for (const c of chambers) { const nd = nodes[c.n], d = Math.max(Math.abs(x - nd.x), Math.abs(z - nd.z)); if (d < c.h * GS + 0.5) h = Math.max(h, 3.15 + 1.5 * Math.min(1, (c.h * GS + 0.5 - d) / 2)); }
++    for (const c of chambers) { const nd = nodes[c.n], d = Math.max(Math.abs(x - nd.x), Math.abs(z - nd.z)); if (d < c.h * GS + 0.5) h = Math.max(h, 3.15 + (c.kind === 'nest' ? 2.6 : 1.5) * Math.min(1, (c.h * GS + 0.5 - d) / 2)); }
+     const da = Math.hypot(x - arena.x, z - arena.z); if (da < arena.r + 1) h = Math.max(h, 3.15 + 6.2 * Math.max(0, Math.cos(Math.min(1, da / (arena.r + 1)) * Math.PI / 2)));
+     const de = Math.max(Math.abs(x - entry.x), Math.abs(z - entry.z - 0.8)); if (de < 4.2) h = Math.max(h, 3.15 + 1.2 * Math.min(1, (4.2 - de) / 1.5));
+     for (const p of pits) { const d = Math.max(Math.abs(x - p.cx) - (p.x1 - p.x0) / 2, Math.abs(z - p.cz) - (p.z1 - p.z0) / 2); if (d < 1.6) h = Math.max(h, 3.15 + 1.1 * Math.min(1, (1.6 - d) / 1.6)); }
+@@ -262,6 +265,7 @@ export function makeLayout3(seed = 49) {
+     for (const p of pits) if (p.edge === e) { const a = T(p.horiz ? p.a0 : p.cx, p.horiz ? p.cz : p.a0), b = T(p.horiz ? p.a1 : p.cx, p.horiz ? p.cz : p.a1); out.push([Math.min(a, b) - 0.9, Math.max(a, b) + 0.9, p]); }
+     for (const v of vents) { const t = T(v.x, v.z); if (Math.abs((e.horiz ? v.z : v.x) - e.lat) < 0.5 && t > 0 && t < e.len) out.push([t - 1.0, t + 1.0]); }
+     for (const q of plates) { const t = T(q.x, q.z); if (Math.abs((e.horiz ? q.z : q.x) - e.lat) < 1.2 && t > 0 && t < e.len) out.push([t - 1.2, t + 1.2]); }
++    if (e.a === nest) out.push([-1, 7 * GS + 0.4]); if (e.b === nest) out.push([e.len - 7 * GS - 0.4, e.len + 1]);   // im Kristallnest kein Ausbau
+     return out; };
+   for (const e of edges) {
+     const { A, B, horiz, ux, uz, len, wM } = e, rot = horiz ? Math.PI / 2 : 0, ko = keepOut(e), free = (t, m = 0) => !ko.some(([a, b]) => t > a - m && t < b + m);
+@@ -338,6 +342,7 @@ export function makeLayout3(seed = 49) {
+     lamp(nd.x - 1.6, nd.z - 1.4, 3.3, c.kind !== 'station', 1.2); lamp(nd.x + 1.7, nd.z + 1.5, 3.3, c.kind === 'floez', 1.0);
+     if (c.kind === 'station') { prop('Lore', nd.x + 2.4, nd.z - 2.3, 0.3, 1, 0.1, 0.6); props.push({ n: 'Lore_Ladung', x: nd.x + 2.4, y: 0.1, z: nd.z - 2.3, rot: 0.3, s: 1 }); prop('Lore', nd.x - 2.5, nd.z + 2.2, 1.9, 1, 0.1, 0.6); prop('Kohlehaufen', nd.x - 2.6, nd.z - 2.5, 1, 1.2, 0, 0.7); prop('CrateWooden', nd.x + 2.8, nd.z + 2.6, 0.4, 1, 0, 0.5); prop('Barrel', nd.x + 2.0, nd.z + 3.0, 0, 1, 0, 0.4); prop('Holzstapel', nd.x - 2.9, nd.z - 0.2, Math.PI / 2, 1, 0, 0.6); props.push({ n: 'Werkzeug', x: nd.x + c.h * GS - 0.12, y: 0, z: nd.z - 0.4, rot: Math.PI / 2, s: 1, flat: true }); prop('Seilrolle', nd.x - 1.2, nd.z + 3.2, 1, 1, 0); props.push({ n: 'Kette', x: nd.x + 0.4, y: 4.5, z: nd.z + 0.4, rot: 0, s: 1.6, top: true }); }
+     else if (c.kind === 'floez') { for (let k = 0; k < 4; k++) { const a = k * 1.57 + 0.6; prop('Kohlehaufen', nd.x + Math.cos(a) * R * 0.9, nd.z + Math.sin(a) * R * 0.9, a, 0.9 + (k % 2) * 0.4, 0, 0.6); } props.push({ n: 'Werkzeug', x: nd.x + 0.8, y: 0, z: nd.z - c.h * GS + 0.12, rot: Math.PI, s: 1, flat: true }); prop('Schubkarre', nd.x - 1.0, nd.z + 0.9, 2.2, 1, 0, 0.5); seams.push({ x: nd.x, z: nd.z - c.h * GS, horiz: true, w: 0, side: 1, len: 5, wall: true }, { x: nd.x - c.h * GS, z: nd.z, horiz: false, w: 0, side: 1, len: 5, wall: true }); }
++    else if (c.kind === 'nest') continue;   // siehe unten: Kristallnest
+     else { prop('CrateWooden', nd.x - R, nd.z - R + 0.3, 0.2, 1, 0, 0.5); prop('CrateWooden', nd.x - R + 1.0, nd.z - R, 1.1, 1, 0, 0.5); prop('Barrel', nd.x + R, nd.z - R + 0.2, 0, 1, 0, 0.4); prop('Barrel', nd.x + R - 0.8, nd.z - R, 0, 1, 0, 0.4); prop('Fels_2', nd.x + R - 0.3, nd.z + R - 0.4, 2, 1, 0, 0.7); prop('Holzstapel', nd.x, nd.z + R + 0.1, 0, 1, 0, 0.6); prop('Knochen', nd.x - R + 0.4, nd.z + R - 0.6, 0.8, 1, 0); }
+   }
+   // Eingangshalle: das Tor von Ebene 1 liegt im Rücken, zwei Lampen, Kisten, Werkzeug
+@@ -443,7 +448,7 @@ export function makeLayout3(seed = 49) {
+   const camps = [], ambush = [];
+   const groupsMain = [['kumpel', 'kumpel'], ['fledermaus', 'fledermaus', 'fledermaus'], ['kumpel', 'geist'], ['kumpel', 'kumpel', 'geist'], ['geist', 'geist']];
+   let gi = Math.floor(r() * 5);
+-  for (let k = 2; k < path.length - 1; k += 2) { const nd = nodes[path[k]]; if (k % 4 === 0 && !nd.chamber) ambush.push({ id: 'a' + k, x: nd.x, z: nd.z, mobs: ['kumpel', 'kumpel'], r: 6.5 }); else camps.push({ id: 'p' + k, x: nd.x + 0.4, z: nd.z + 0.4, mobs: groupsMain[gi++ % groupsMain.length], tight: 1.3, wake: 26 }); }
++  for (let k = 2; k < path.length - 1; k += 2) { const nd = nodes[path[k]]; if (path[k] === nest) { gi++; camps.push({ id: 'nest', x: nd.x, z: nd.z, mobs: ['witwe'], tight: 0, wake: 20 }); } else if (k % 4 === 0 && !nd.chamber) ambush.push({ id: 'a' + k, x: nd.x, z: nd.z, mobs: ['kumpel', 'kumpel'], r: 6.5 }); else camps.push({ id: 'p' + k, x: nd.x + 0.4, z: nd.z + 0.4, mobs: groupsMain[gi++ % groupsMain.length], tight: 1.3, wake: 26 }); }
+   const mimicAt = new Set([Math.floor(r() * dead.length), (Math.floor(r() * dead.length) + 3) % dead.length]);
+   dead.forEach((n, k) => { const nd = nodes[n]; if (mimicAt.has(k)) { camps.push({ id: 'mim' + k, x: nd.x * 0.4 + chests[k].x * 0.6, z: nd.z * 0.4 + chests[k].z * 0.6, mobs: ['mimic'], tight: 0, wake: 18 }); return; } camps.push({ id: 'd' + k, x: (nd.x + chests[k].x) / 2, z: (nd.z + chests[k].z) / 2, mobs: nd.old ? ['skorpion', 'skorpion'] : k % 3 === 0 ? ['kumpel', 'geist'] : k % 3 === 1 ? ['fledermaus', 'fledermaus', 'fledermaus'] : ['kumpel', 'kumpel'], tight: 1.0, wake: 24 }); });
+   for (const nd of nodes.slice(0, N)) if (nd.old && nd.deg >= 2 && !onPath.has(nd.id) && r() < 0.45) camps.push({ id: 'o' + nd.id, x: nd.x, z: nd.z, mobs: ['skorpion', 'skorpion', 'fledermaus'], tight: 1.2, wake: 24 });
+@@ -512,6 +517,16 @@ export function makeLayout3(seed = 49) {
+         if (q() < 0.18) { const t = 2 + q() * (e.len - 4), sd = q() < 0.5 ? -1 : 1, p = e.at(t, sd * (e.wM / 2 - 0.45)); props.push({ n: 'Kerzen', x: p.x, y: 0, z: p.z, rot: q() * 6.28, s: 1.3 }); props.push({ n: 'Skull', x: p.x + 0.35, y: 0, z: p.z - 0.2, rot: q() * 6.28, s: 1 }); lamps.push({ x: p.x, y: 0.5, z: p.z, c: [1.0, 0.7, 0.35], k: 0.6, R: 3.4, soft: 2, hidden: true }); } }
+     }
+   }
++  // ---- Kristallnest: Kokons und Eier an den Wänden, Netze in den Ecken und am Boden, türkises Glimmen (Modelle aus bosswerk.glb, minibosse.js)
++  const miniDeko = [], nestRect = [];
++  if (nest != null) { const nd = nodes[nest], R = 7 * GS, stelle = [[-3.75, -1], [3.75, -1], [1, -3.75], [1, 3.75], [3.75, 1], [-3.75, 1], [-1, 3.75], [-1, -3.75]];
++    for (const L0 of [props, lamps, webs, decals]) for (let i = L0.length - 1; i >= 0; i--) { const p = L0[i]; if (Math.max(Math.abs(p.x - nd.x), Math.abs(p.z - nd.z)) < R + 0.2 && (L0 !== lamps || !p.hidden)) L0.splice(i, 1); }
++    stelle.forEach(([a, b], i) => { const quer = Math.abs(a) < 2, x = nd.x + (quer ? a * (R - 0.95) : a), z = nd.z + (quer ? b : b * (R - 0.95)), rot = quer ? (a < 0 ? Math.PI / 2 : -Math.PI / 2) : (b < 0 ? 0 : Math.PI), ei = i % 2 === 1 || i === 6;
++      miniDeko.push(ei ? { n: 'Z_Ei', x, z, y: 0, rot: rot + i * 1.3, s: 1 + (i % 3) * 0.12 } : { n: 'Z_Kokon', x, z, y: 0, rot, s: 0.95 + (i % 3) * 0.08 }); nestRect.push([x, z]); circle(x, z, ei ? 0.62 : 0.55, 'ding');
++      if (ei) lamps.push({ x: x + (quer ? -a * 0.7 : 0), y: 0.9, z: z + (quer ? 0 : -b * 0.7), c: [0.24, 0.95, 0.85], k: 1.25, R: 7, soft: 3, crystal: true }); });
++    for (const [sx, sz, rot] of [[-1, -1, 0], [-1, 1, Math.PI / 2], [1, 1, Math.PI], [1, -1, -Math.PI / 2]]) miniDeko.push({ n: 'Z_Eckennetz', x: nd.x + sx * (R - 0.75), z: nd.z + sz * (R - 0.75), y: 3.15, rot, s: 1.15 });
++    for (const [dx, dz, s] of [[2.6, 2.4, 1.5], [-2.7, -2.2, 1.3], [-2.4, 2.8, 1.15], [2.9, -2.7, 1.2]]) miniDeko.push({ n: 'Z_Netz', x: nd.x + dx, z: nd.z + dz, y: 0.035, rot: dx * 3, s });
++    lamps.push({ x: nd.x, y: 4.2, z: nd.z, c: [0.35, 0.85, 0.82], k: 1.9, R: 12, soft: 40, hidden: true, crystal: true }); }
+   // ---- Aufräumen: Was lose am Stoß oder an der Firste steht, weicht Stempeln, Gleisen, Fallen und den anderen Dingen aus (ohne Würfel).
+   // Die festen Zusammenstellungen (Einstürze, Maschinen, Säulen, Gleisenden) bleiben, wo sie sind. Findet sich kein Platz, entfällt das Teil.
+   const taken = new Footprints(FOOT3, 4), high = new Footprints(FOOT3, 4), stoss = new Footprints(FOOT3, 4);   // Boden, Firste, Wandfläche
+@@ -524,7 +539,7 @@ export function makeLayout3(seed = 49) {
+     for (const l of lamps) if (!l.hidden && !l.crystal) high.add(high.rect(l.x, l.z, 0.18, 0.18), 'lampe');
+     for (const q of rails) box(taken, q, 0, 0, 0.56, 1.2, 'gleis');
+     for (const s of signs) taken.add(taken.rect(s.x, s.z, 0.3, 0.3), 'schild');
+-    for (const c of chests) taken.add(taken.rect(c.x, c.z, 0.65, 0.65), 'truhe');
++    for (const c of chests) taken.add(taken.rect(c.x, c.z, 0.65, 0.65), 'truhe'); for (const [x, z] of nestRect) taken.add(taken.rect(x, z, 0.8, 0.8), 'nest');
+     taken.add(taken.rect(bossChest.x, bossChest.z, 0.8, 0.8), 'truhe'); taken.add(taken.rect(portal.x, portal.z, 3.0, 0.9), 'portal');
+     for (const b of lavaStrips) taken.add(taken.rect((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2), 'lava');
+     for (const p of pits) taken.add(taken.rect(p.cx, p.cz, (p.x1 - p.x0) / 2 + 0.25, (p.z1 - p.z0) / 2 + 0.25), 'schlucht');
+@@ -593,7 +608,7 @@ export function makeLayout3(seed = 49) {
+     grid, X0, Z0, CW, CH, GS, walk, walkAt, pitCell, ceilAt, cx, cz, pitAt, setPit, resetHazards,
+     maze: { ...maze, nodes, nearNode, entry, arena }, nodes, edges, chambers, stubs, squeezes, pillars, entry, arena, portal,
+     taken, frames, rails, props, lamps, webs, signs, planks, seams, decals, pits, plates, vents, carts,
+-    chests, bossChest, camps, ambush, fires, pendels, drops, lavaStrips, cracks, wisps, shafts, critters: [],
++    miniDeko, chests, bossChest, camps, ambush, fires, pendels, drops, lavaStrips, cracks, wisps, shafts, critters: [],
+     dead: dead.map((n) => ({ n, x: nodes[n].x, z: nodes[n].z })),
+     fog: { x: arena.x, z: arena.z, r0: 120, r1: 13.5 },
+     boss: { key: 'waechter', x: arena.x, z: arena.z - 2.5 },
+diff --git a/v2/js/layout5.js b/v2/js/layout5.js
+index 46d02a2..30a51ba 100644
+--- a/v2/js/layout5.js
++++ b/v2/js/layout5.js
+@@ -50,6 +50,9 @@ export function makeLayout5(seed = 9031) {
+     return hit;
+   };
+ 
++  // Duellplatz auf dem Vorsprung: Stelen und Glutschwerter im Rund, der Weg in der Mitte (x = 0) bleibt frei
++  const stelen = [[-6.7, 64.6], [6.7, 64.6], [-6.9, 58.0], [6.9, 58.0]].map(([x, z]) => ({ n: 'G_Stele', x, z, y: ledge.y, rot: Math.atan2(-x, ledge.z - z), s: 1.15 })), schwerter = [[-5.0, 67.2, 0.4], [5.1, 67.0, 2.1], [-7.2, 63.1, 1.2], [7.2, 63.3, 4.0], [4.0, 55.3, 5.2]].map(([x, z, rot], i) => ({ n: 'G_Schwert', x, z, y: ledge.y, rot, s: 0.95 + (i % 3) * 0.12 }));
++  for (const o of stelen) col.addCircle(o.x, o.z, 0.5, 'deko'); for (const o of schwerter) col.addCircle(o.x, o.z, 0.42, 'deko');
+   // Funde in den Gängen: an der Wand, damit der Weg frei bleibt; jedes Stück hat eine kleine Kollision
+   const gangDeco = [[13.35, 103, 'Rippen', Math.PI / 2, 0.55, 0.7], [-10.45, 91, 'Schaedel', 1.8, 1, 0.35], [13.4, 106, 'Truemmer', 0.2, 0.8, 0.5], [-10.4, 87.6, 'Urne', 0.9, 1, 0.4]];
+   for (const [x, z, , , , rad] of gangDeco) col.addCircle(x, z, rad, 'deko');
+@@ -79,7 +82,10 @@ export function makeLayout5(seed = 9031) {
+     exit: { x: 6.5, z: -18 },                   // Portal nach Hause (erscheint nach dem Sieg)
+     chests: [{ id: 'l3a', x: -4.4, z: 40.2, rot: Math.PI / 2 }, { id: 'l3b', x: 4.4, z: 38.8, rot: -Math.PI / 2 }],
+     bossChest: { id: 'l3boss', x: -6.5, z: -18, rot: 0 },
++    // Vharok, der Glutritter, bewacht den Vorsprung: Duellstelen und Glutschwerter säumen den Rand (minibosse.js)
++    miniDeko: [...stelen, ...schwerter],
+     camps: [
++      { id: 'l3ritter', x: ledge.x, z: ledge.z, mobs: ['glutritter'], tight: 0, wake: 21 },
+       { id: 'l3insel', x: 0, z: 39.5, mobs: ['imp', 'hound', 'imp'], tight: 2.6, wake: 34 },
+       { id: 'l3tor', x: 0, z: 17.5, mobs: ['brute', 'spitter', 'watcher'], tight: 3, wake: 30 },
+       { id: 'l3gang', x: 2, z: 96, mobs: ['imp', 'hound'], tight: 2, wake: 16 },
+diff --git a/v2/js/level1.js b/v2/js/level1.js
+index 4563887..7e04e18 100644
+--- a/v2/js/level1.js
++++ b/v2/js/level1.js
+@@ -4,7 +4,9 @@ import { makeLayout1 } from './layout1.js';
+ import { buildWorld1 } from './world1.js';
+ import { disposeGroup, figurStufen, lib } from './assets.js';
+ import { ladeWasser, ladeWasserleben } from './wasser.js';
+-import { registerFx } from './view.js';
++import { registerFx, registerLooks } from './view.js';
++import { registerEnemies } from './sim.js';
++import { MINI, MINI_LOOKS, ladeMini, lagerDeko } from './minibosse.js';
+ import { FAUNA, loadFauna, addFauna } from './fauna.js';
+ import { gangart } from './gang.js';
+ 
+@@ -110,13 +112,15 @@ export const script1 = {
+ 
+ // ---------------------------------------------------------------- Anbindung (gleiche Form für alle Ebenen, siehe levels.js)
+ export const meta = { id: 1, ambient: 'wiese' };
+-export function register() { registerFx('pfeilplatte', (view, ev) => view.world.trapFx?.(ev)); }   // Gegner und Aussehen der Ebene 1 stehen direkt in sim.js und view.js
++export function register() { registerFx('pfeilplatte', (view, ev) => view.world.trapFx?.(ev)); registerEnemies({ keiler: MINI.keiler }); registerLooks({ keiler: MINI_LOOKS.keiler }); }   // die übrigen Gegner der Ebene 1 stehen direkt in sim.js und view.js
++let LEICHT = false;
+ const FILES = { spider: 'BrambleSpider', rat: 'SporeDuelist', wasp: 'GroveSpirit', snake: 'ThornScout', wolf: 'BriarWolf', orc: 'ForestGiant', frog: 'frog', stag: 'stag', deer: 'deer', fox: 'fox' };   // Schlüssel in der Simulation -> Modelldatei
+ export async function load({ loadKit, loadCreature, light }) {
++  LEICHT = !!light; let keiler;
+   const hd = (k, f) => loadCreature(k, `assets/morgenhain/${f}${light ? '_mobil' : ''}.glb`).catch(() => loadCreature(k, `assets/creatures/${f}.glb`));   // Morgenhain-Fassung, sonst die bisherige
+-  await Promise.all([lib.RW_Dead ? null : loadKit('assets/windhain.glb'), ladeMorgenhain(loadKit, light), ladeWasser(light), ladeWasserleben(loadKit, light), loadFauna(1, light), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]);
+-  await figurStufen(`assets/morgenhain/figuren${light ? '_mobil' : ''}_fern.bin`, { ...FILES, ...Object.fromEntries(FAUNA[1].map(id => [id, id])) }, light ? 36 : 30).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
+-  gangart('wolf', { weit: 1.8 }); gangart('spider', { weit: 1.5, sprung: 0 }); gangart('snake', { weit: 1.6, sprung: 0.4 }); gangart('rat', { weit: 2 }); gangart('orc', { weit: 1.45, sprung: 0 });
++  await Promise.all([lib.RW_Dead ? null : loadKit('assets/windhain.glb'), ladeMorgenhain(loadKit, light), ladeWasser(light), ladeWasserleben(loadKit, light), loadFauna(1, light), ladeMini(loadCreature, 'keiler', 'morgenhain/ThornBoar', 'wolf', light).then(f => (keiler = f)), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]); keiler();
++  await figurStufen(`assets/morgenhain/figuren${light ? '_mobil' : ''}_fern.bin`, { ...FILES, keiler: 'ThornBoar', ...Object.fromEntries(FAUNA[1].map(id => [id, id])) }, light ? 36 : 30).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
++  gangart('wolf', { weit: 1.8 }); gangart('spider', { weit: 1.5, sprung: 0 }); gangart('snake', { weit: 1.6, sprung: 0.4 }); gangart('rat', { weit: 2 }); gangart('orc', { weit: 1.45, sprung: 0 }); gangart('keiler', { weit: 1.7, sprung: 0.3 });
+ }
+ export function build(scene, Q, seed) {
+   const layout = makeLayout1(seed);
+@@ -132,6 +136,7 @@ export function build(scene, Q, seed) {
+   world.reset = () => { for (const c of layout.col.all) if (c.tag === 'gate') c.off = false; for (const t of layout.traps || []) t.off = false; for (const n of layout.nests || []) n.off = false; for (const a of layout.arrows || []) a.cd = 0; for (const sp of layout.spores || []) sp.cd = 0; reset0?.(); world.setGateOpen(false); };
+   // Tor offen: jeder Spieler gibt die Torflügel selbst frei (beim Mitspieler läuft keine Simulation, er bekommt nur das Ereignis)
+   const setGate0 = world.setGateOpen; world.setGateOpen = (on) => { if (on && layout.gateDoorCol) layout.gateDoorCol.off = true; setGate0(on); };
++  lagerDeko(layout, world, LEICHT);
+   addFauna(1, layout, world);   // Marienkäfer, Bläulinge, Schwalben, Glühwürmchen
+   return { layout, world };
+ }
+diff --git a/v2/js/level2.js b/v2/js/level2.js
+index 9f8dd2d..e5a80f3 100644
+--- a/v2/js/level2.js
++++ b/v2/js/level2.js
+@@ -11,6 +11,7 @@ import * as THREE from 'three';
+ import { registerEnemies, registerProj } from './sim.js';
+ import { kampfAI } from './bosskampf.js';
+ import { HRIMGAR } from './bosse.js';
++import { MINI, MINI_LOOKS } from './minibosse.js';
+ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+ import { creatures, lib, animated, loadAnimated, figurStufen } from './assets.js';
+ // Zusatzmodelle des Frost-Pakets „Nordlicht“ (v2/assets/nordlicht/NZ_*.glb)
+@@ -65,42 +66,6 @@ function scorpAI(sim, e, T, d, ux, uz, dt, sp) {
+     });
+   } else sim.move(e, -uz, ux, sp * 0.5, dt, 0);
+ }
+-// Eisspieße: Bannkreis am Boden kündigt sie an, dann brechen Dornen hervor (Schaden, bremst)
+-function spikes(sim, x, z, r, delay, dmg, src) {
+-  sim.io.emit({ t: 'fx', k: 'f3ring', x: r2(x), z: r2(z), r, d: delay });
+-  sim.later(delay, () => { if (sim.done || sim.over) return; for (const p of sim.alive()) if (Math.hypot(p.head.x - x, p.head.z - z) < r) sim.hurtPlayer(p, dmg, src, { slow: 1.6 }); sim.io.emit({ t: 'fx', k: 'f3spikes', x: r2(x), z: r2(z), r }); });
+-}
+-// Frostriese (Elite am dritten Siegel). Angriffe (atk = Bewegung): 0 Keule, 1 Stampfen, 2 Eisbrocken-Wurf, 3 Brüllen
+-function rieseAI(sim, e, T, d, ux, uz, dt, sp) {
+-  const def = e.def; sim.face(e, T.head.x, T.head.z, dt, 5);
+-  e.stompT = (e.stompT ?? 5) - dt; e.throwT = (e.throwT ?? 3) - dt;
+-  // Brüllen: beim ersten Anblick und einmal bei halber Kraft (ruft dann zwei Frostwölfe)
+-  const roar = !e.roared || (!e.roared2 && e.hp < e.maxHp * 0.5);
+-  if (roar && e.cool <= 0) {
+-    const second = !!e.roared; e.roared = true; if (second) e.roared2 = true; e.atk = 3;
+-    sim.setWind(e, 0.9, () => {
+-      rfx(sim, 'frostgeheul', 'area', e.x, e.z, { y: r2(e.y + 0.1), s: 9 }); sim.io.emit({ t: 'fx', k: 'roar', x: r2(e.x), y: r2(e.y + 4), z: r2(e.z) });
+-      if (second) sim.scaleMobs(['frostwolf', 'frostwolf']).forEach((k, i) => { const a = e.rot + (i ? 1.6 : -1.6), w = sim.spawn(k, e.x + Math.sin(a) * 4, e.z + Math.cos(a) * 4, { camp: e.camp, home: e.home }); w.st = 1; w.target = T; w.tgtT = 4; sim.io.emit({ t: 'fx', k: 'boom', x: r2(w.x), y: r2(sim.L.heightAt(w.x, w.z) + 0.5), z: r2(w.z), r: 1.3, el: 'eis' }); });
+-      e.cool = 1.2;
+-    });
+-    return;
+-  }
+-  if (d < 3.6 && e.cool <= 0) {
+-    e.atk = 0;
+-    sim.setWind(e, 0.75, () => { const hx = e.x + Math.sin(e.rot) * 2.4, hz = e.z + Math.cos(e.rot) * 2.4; sim.melee(e, 3.8); e.cool = 1.6; rfx(sim, 'riesenstampf', 'impact', hx, hz, { s: 1.3 }); sim.io.emit({ t: 'fx', k: 'thud', x: r2(hx), z: r2(hz), r: 1.5 }); });
+-  } else if (e.stompT <= 0 && d < 9) {
+-    e.atk = 1; e.stompT = 7 + sim.rng() * 3; const R = 5.5;
+-    sim.io.emit({ t: 'fx', k: 'f3ring', x: r2(e.x), z: r2(e.z), r: R, d: 1.0 });
+-    sim.setWind(e, 1.0, () => { for (const p of sim.alive()) if (Math.hypot(p.head.x - e.x, p.head.z - e.z) < R) sim.hurtPlayer(p, def.dmg * 0.8, def.name, { slow: 1.6 }); rfx(sim, 'riesenstampf', 'area', e.x, e.z, { s: R }); sim.io.emit({ t: 'fx', k: 'thud', x: r2(e.x), z: r2(e.z), r: 3 }); e.cool = 1.2; });
+-  } else if (e.throwT <= 0 && d > 7 && d < 24 && !sim.col.blocked(e.x, e.z, T.head.x, T.head.z, 0.3)) {
+-    // Eisbrocken im Bogen: fliegt 1,1 s, zerschellt am Ziel
+-    e.atk = 2; e.throwT = 6 + sim.rng() * 3;
+-    sim.setWind(e, 0.95, () => {
+-      const T2 = 1.1, ox = e.x + Math.sin(e.rot) * 0.8, oz = e.z + Math.cos(e.rot) * 0.8, oy = e.y + 4.3, ty = sim.H(T.head.x, T.head.z) + 0.8;
+-      sim.shoot('f3brocken', ox, oy, oz, (T.head.x - ox) / T2, (ty - oy) / T2 + 0.5 * 9.8 * T2, (T.head.z - oz) / T2, { dmg: def.dmg, src: def.name, life: 3, slow: 1 }); e.cool = 1.0;
+-    });
+-  } else if (d > 2.8) sim.move(e, ux, uz, sp, dt, d > 6 ? 1 : 0);
+-}
+ 
+ const SEAL_TIME = 20;
+ export const script2 = {
+@@ -277,7 +242,7 @@ export function register() {
+     frostlaterne: { name: 'Frostlaterne', hp: 52, speed: 2.5, walk: 0.9, radius: 0.55, hc: 1.4, dmg: 11, ai: lanternAI, aggro: 17, range: 12, windup: 0.75 },
+     frostritter: { name: 'Frostritter', hp: 112, speed: 2.9, walk: 1.0, radius: 0.6, hc: 1.25, dmg: 16, ai: 'chaser', aggro: 14, range: 2.0, windup: 0.6 },
+     eisskorpion: { name: 'Eisskorpion', hp: 60, speed: 3.3, walk: 1.0, radius: 0.8, hc: 0.65, dmg: 11, ai: scorpAI, aggro: 15, range: 1.6, windup: 0.45 },
+-    frostriese: { name: 'Frostriese', hp: 460, speed: 2.7, walk: 1.0, radius: 1.3, hc: 2.4, dmg: 22, ai: rieseAI, aggro: 18 },
++    frostriese: MINI.frostriese,   // Miniboss am dritten Siegel (minibosse.js)
+     polarfuchs: { name: 'Polarfuchs', hp: 15, speed: 6.5, walk: 1.2, radius: 0.3, hc: 0.35, ai: 'critter' },
+     koloss: { name: BOSS, hp: 2300, speed: 3.0, walk: 1.1, radius: 2.2, hc: 3.2, dmg: 23, ai: kampfAI(HRIMGAR), aggro: 26, boss: true, phasen: 2, thema: 'eis' },
+   });
+@@ -288,6 +253,7 @@ export function register() {
+   registerRuneProj('f3brocken', 'eisbrocken', 1.6, 1.2, 0xcfeaff); registerRuneProj('f3kristall', 'kristallsalve', 1, 1, 0xa8e8ff);
+   // Aussehen: Raureif-Looks plus eigene Bewegungen und Effekte je Gegner; alle Figuren spielen ihren eigenen Sterbe-Clip
+   const looks = {}; for (const [k, l] of Object.entries(FROST_LOOKS)) looks[k] = { ...l, death: 'Death', ausklang: true, ...LOOK_FX[k], ...FEIN[k] };
++  looks.frostriese = { ...looks.frostriese, ...MINI_LOOKS.frostriese };
+   registerLooks(looks);
+ 
+   // Ereignis vom Host: ein Raureif-Effekt an fester Stelle
+diff --git a/v2/js/level3.js b/v2/js/level3.js
+index c1f40cc..7d06a94 100644
+--- a/v2/js/level3.js
++++ b/v2/js/level3.js
+@@ -1,6 +1,7 @@
+ // Ebene 3 – Die verlassene Kohlemine: Gegner, Wächter-Boss, Ablauf und Anbindung an das Spiel (Form siehe levels.js).
+ import { kampfAI } from './bosskampf.js';
+ import { morlPlan } from './bosse.js';
++import { MINI, MINI_LOOKS, ladeMini, lagerDeko } from './minibosse.js';
+ import { ladeWasser } from './wasser.js';
+ import { registerEnemies, registerProj } from './sim.js';
+ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+@@ -210,6 +211,9 @@ export function register() {
+     // Truhenschnapper: sitzt still wie eine Truhe und schnappt erst zu, wenn jemand ganz nah ist
+     mimic: { name: 'Truhenschnapper', hp: 110, speed: 3.4, walk: 0, radius: 0.6, hc: 0.6, dmg: 16, ai: aiKumpel, aggro: 3.4, range: 1.6, windup: 0.4 },
+     waechter: { name: 'Morl, der Skelett-Kumpel', hp: 1800, speed: 3.2, walk: 1.2, radius: 1.15, hc: 1.9, dmg: 24, ai: kampfAI(morlPlan({ sees, steer, rise, freeSpot })), aggro: 17, boss: true, phasen: 2, thema: 'erz' },
++    // Miniboss im Kristallnest und ihre Brut (minibosse.js)
++    witwe: MINI.witwe({ sees, steer }),
++    witwenbrut: { name: 'Kristallspinne', hp: 26, speed: 4.0, walk: 1.2, radius: 0.4, hc: 0.4, dmg: 7, ai: aiKumpel, aggro: 14, range: 1.3, windup: 0.4 },
+   });
+   registerProj({ irrlicht: { r: 0.22, enemy: true } });
+   // Neue Kreaturen bringen Treffer, Tod und zweite Schläge mit; mit den bisherigen Modellen bleiben diese Clips einfach aus
+@@ -222,6 +226,7 @@ export function register() {
+     mimic: { s: 0.85, ...G, alt, bar: 1.2, tarn: 'Lauern', ...KAMPF.mimic },
+     waechter: { s: 0.85, ...G, runSpeed: 1.7, hitPause: 3, attacks: ['Attack_Hieb', 'Attack_Sprung', 'Attack_Wirbel', 'Attack_Totenruf', 'Attack_Steinschlag', 'Attack_Raserei', 'Attack_Wirbel_Raserei', 'Attack_Hackenwurf', 'Attack_Fasswurf', 'Attack_Laterne', 'Attack_Kristallader', 'Attack_Lorenpfiff', 'Attack_Dreier'], ausklang: true, bar: 0, bossBar: 3.6, ...KAMPF.waechter },
+   });
++  registerLooks({ witwe: MINI_LOOKS.witwe, witwenbrut: MINI_LOOKS.witwenbrut });
+   registerProjLooks({ irrlicht: [0x5affc8, 0.8, 2] });
+   // Steinschlag: Brocken fallen sichtbar von der Firste (die Welt der Mine zeichnet sie)
+   for (const [k, f] of Object.entries(EREIGNISSE)) registerFx(k, f);
+@@ -230,14 +235,16 @@ export function register() {
+   for (const k of ['m2dampf', 'm2lore', 'm2knarren']) registerFx(k, (view, ev) => { erzsicht(view); view.world.hazard?.(ev); });
+ }
+ 
++let LEICHT = false;
+ const FILES = { kumpel: 'CryptKnight', geist: 'LanternWraith', skorpion: 'AmethystScorpion', fledermaus: 'CaveBat', mimic: 'VaultMimic', waechter: 'SkeletonCoalMiner' };
+ export async function load({ loadKit, loadCreature, light }) {
+   const hd = (k, f) => loadCreature(k, `assets/erzherz/${f}${light ? '_mobil' : ''}.glb`).catch(() => loadCreature(k, `assets/creatures/${f}.glb`));   // Erzherz-Fassung, sonst die bisherige
+   const ganz = await ladeErzherz(loadKit, light);   // vollständig? Dann braucht die Mine die alten Bausätze nicht mehr
+-  await Promise.all([ladeWasser(light), lib.Portalbogen || ganz ? null : loadKit('assets/stage2.glb'), ganz ? null : loadKit('assets/erzlicht.glb'), ganz ? null : loadErzLive(), loadFauna(3, light), ladeErzkampf(light), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]);
+-  await figurStufen(`assets/erzherz/figuren${light ? '_mobil' : ''}_fern.bin`, { ...FILES, ...Object.fromEntries(FAUNA[3].map(id => [id, id])) }, light ? 14 : 20).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
+-  for (const k of [...Object.keys(FILES), ...FAUNA[3]]) if (creatures[k]) creatures[k].stoff = figurenlicht;
+-  gangart('kumpel', { weit: 1.6 }); gangart('skorpion', { weit: 1.5, sprung: 0 }); gangart('waechter', { weit: 1.5, sprung: 0 });
++  LEICHT = !!light; let witwe;
++  await Promise.all([ladeWasser(light), ladeMini(loadCreature, 'witwe', 'erzherz/CrystalWidow', 'skorpion', light).then(f => (witwe = f)), lib.Portalbogen || ganz ? null : loadKit('assets/stage2.glb'), ganz ? null : loadKit('assets/erzlicht.glb'), ganz ? null : loadErzLive(), loadFauna(3, light), ladeErzkampf(light), ...Object.entries(FILES).map(([k, f]) => hd(k, f))]); witwe(); creatures.witwenbrut = creatures.witwe;
++  await figurStufen(`assets/erzherz/figuren${light ? '_mobil' : ''}_fern.bin`, { ...FILES, witwe: 'CrystalWidow', ...Object.fromEntries(FAUNA[3].map(id => [id, id])) }, light ? 14 : 20).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
++  for (const k of [...Object.keys(FILES), 'witwe', ...FAUNA[3]]) if (creatures[k]) creatures[k].stoff = figurenlicht;
++  gangart('kumpel', { weit: 1.6 }); gangart('skorpion', { weit: 1.5, sprung: 0 }); gangart('waechter', { weit: 1.5, sprung: 0 }); gangart('witwe', { weit: 1.5, sprung: 0 });
+ }
+ 
+ export function build(scene, Q, seed) {
+@@ -246,6 +253,7 @@ export function build(scene, Q, seed) {
+   layout.goal = (s) => s.boss === 'dead' ? 'Ziel: Geh durch den rot glühenden Durchgang in der Wächterhalle' : 'Ziel: Folge den Gleisen durch den Irrgarten zum Grubenwächter';
+   const world = buildWorld3(layout, scene, Q);
+   const weg = world.dispose; world.dispose = () => { erzsicht(null); weg.call(world); };   // der letzte Blick hielte sonst die ganze Grube im Speicher
++  lagerDeko(layout, world, LEICHT, 0.42);
+   addFauna(3, layout, world);   // Grubenmäuse, Kupferratten, Geodenschnecken, Laternenasseln
+   return { layout, world };
+ }
+diff --git a/v2/js/level4.js b/v2/js/level4.js
+index 5b9aa3d..af64f87 100644
+--- a/v2/js/level4.js
++++ b/v2/js/level4.js
+@@ -8,6 +8,7 @@
+ // Wüsten-Paket „Sonnengrab“ (sonnengrab.js): zehn Kreaturen mit eigenen Clips und 20 Effekte im RuneFX-Format.
+ import { kampfAI } from './bosskampf.js';
+ import { kheretPlan } from './bosse.js';
++import { MINI, MINI_LOOKS } from './minibosse.js';
+ import { ladeWasser, ladeWasserleben } from './wasser.js';
+ import * as THREE from 'three';
+ import { registerEnemies, registerProj } from './sim.js';
+@@ -61,20 +62,6 @@ function blast(sim, x, z, r, delay, dmg, src, kind = 'f4sand') {
+   else sim.io.emit({ t: 'fx', k: 'f4ring', x: r2(x), z: r2(z), r, d: delay });
+   sim.later(delay, () => { if (sim.done || sim.over) return; for (const p of sim.alive()) if (Math.hypot(p.head.x - x, p.head.z - z) < r) sim.hurtPlayer(p, dmg, src, { slow: 1.2 }); if (kind !== 'f4fall') sim.io.emit({ t: 'fx', k: kind, x: r2(x), z: r2(z), r }); });
+ }
+-// Sandgolem (Elite am dritten Sonnenstein): Faustschlag, stampft Sand aus dem Boden
+-function golemAI(sim, e, T, d, ux, uz, dt, sp) {
+-  const def = e.def; sim.face(e, T.head.x, T.head.z, dt, 5); e.stompT = (e.stompT ?? 4) - dt;
+-  if (!e.roared && e.hp < e.maxHp * 0.5) {
+-    // Brüllen: Sandstaub fegt durch die Gruft, Skarabäen krabbeln aus den Ritzen
+-    e.roared = true; e.atk = 2; sim.setWind(e, 1.4, () => { rfx(sim, 'golemstampf', 'area', e.x, e.z, { s: 7 }); sim.io.emit({ t: 'fx', k: 'roar', x: r2(e.x), y: r2(e.y + 3), z: r2(e.z) });
+-      for (const p of sim.alive()) if (Math.hypot(p.head.x - e.x, p.head.z - e.z) < 7) sim.hurtPlayer(p, def.dmg * 0.4, def.name, { slow: 1.8 });
+-      sim.scaleMobs(['skarabaeus_klein', 'skarabaeus_klein']).forEach((k, i) => { const a = e.rot + (i ? 1.6 : -1.6), w = sim.spawn(k, e.x + Math.sin(a) * 2.5, e.z + Math.cos(a) * 2.5, { camp: e.camp, home: e.home }); arise(w, T); }); });
+-    return;
+-  }
+-  if (d < 3.4 && e.cool <= 0) { e.atk = 0; sim.setWind(e, 0.75, () => { sim.melee(e, 3.6); e.cool = 1.5; sim.io.emit({ t: 'fx', k: 'thud', x: r2(e.x + Math.sin(e.rot) * 2), z: r2(e.z + Math.cos(e.rot) * 2), r: 1.6 }); }); }
+-  else if (e.stompT <= 0 && d < 10) { e.atk = 1; e.stompT = 6.5 + sim.rng() * 2; sim.setWind(e, 0.9, () => { blast(sim, e.x, e.z, 5.2, 0.7, def.dmg * 0.8, def.name, 'f4stampf'); sim.io.emit({ t: 'fx', k: 'thud', x: r2(e.x), z: r2(e.z), r: 3 }); }); }
+-  else if (d > 2.8) sim.move(e, ux, uz, sp, dt, d > 6 ? 1 : 0);
+-}
+ // ================================================================ Ablauf der Ebene
+ const RELIC_TIME = 16;
+ export const script4 = {
+@@ -231,7 +218,7 @@ export function register() {
+     schakal: { name: 'Schakal', hp: 58, speed: 4.8, walk: 1.3, radius: 0.55, hc: 0.7, dmg: 11, ai: 'lunge', aggro: 19, range: 1.6, windup: 0.42 },
+     grabgeist: { name: 'Grabgeist', hp: 44, speed: 2.6, walk: 0.9, radius: 0.45, hc: 1.3, dmg: 11, ai: rangedAI('w4fluch'), aggro: 16, range: 11, windup: 0.75 },
+     grabwaechter: { name: 'Grabwächter', hp: 120, speed: 2.8, walk: 1.0, radius: 0.6, hc: 1.3, dmg: 16, ai: 'chaser', aggro: 14, range: 1.9, windup: 0.6 },
+-    sandgolem: { name: 'Sandgolem', hp: 440, speed: 2.5, walk: 0.9, radius: 1.2, hc: 2.0, dmg: 22, ai: golemAI, aggro: 16 },
++    sandgolem: MINI.sandgolem,   // Miniboss am dritten Sonnenstein (minibosse.js)
+     skarabaeus_klein: { name: 'Skarabäus', hp: 18, speed: 4.2, walk: 1.2, radius: 0.35, hc: 0.25, dmg: 6, ai: 'chaser', aggro: 20, range: 1.2, windup: 0.3 },
+     fennek: { name: 'Fennek', hp: 15, speed: 6.5, walk: 1.2, radius: 0.3, hc: 0.35, ai: 'critter' },
+     skarabaeus: { name: BOSS, hp: 2400, speed: 3.3, walk: 1.1, radius: 1.8, hc: 2.2, dmg: 24, ai: kampfAI(kheretPlan({ blast, lob, arise, rfx })), aggro: 26, boss: true, phasen: 2, thema: 'sand' },
+@@ -246,6 +233,7 @@ export function register() {
+   const LAUF = { mumie: 2, sandskorpion: 2.4, schakal: 1.55, grabwaechter: 2, sandgolem: 1.7, skarabaeus_klein: 2.6, skarabaeus: 1.8 };
+   const LIEGEN = { mumie: 1.95, sandskorpion: 1.65, wuestenkobra: 1.75, schakal: 1.75, grabgeist: 1.7, grabwaechter: 1.85, sandgolem: 2.8, skarabaeus_klein: 1.1, skarabaeus: 2.9, fennek: 1.7 };
+   const looks = {}; for (const [k, l] of Object.entries(DESERT_LOOKS)) looks[k] = { ...l, death: 'Death', liegen: LIEGEN[k], ...(LAUF[k] ? { runSpeed: LAUF[k] } : {}), ...LOOK_FX[k] };
++  looks.sandgolem = { ...looks.sandgolem, ...MINI_LOOKS.sandgolem };
+   registerLooks(looks);
+ 
+   // Ereignis vom Host: ein Sonnengrab-Effekt an fester Stelle
+diff --git a/v2/js/level5.js b/v2/js/level5.js
+index 1bdf470..0e663a9 100644
+--- a/v2/js/level5.js
++++ b/v2/js/level5.js
+@@ -2,6 +2,7 @@
+ import { figurStufen, lib } from './assets.js';
+ import { gangart } from './gang.js';
+ import { registerEnemies, registerProj } from './sim.js';
++import { MINI, MINI_LOOKS, ladeMini, lagerDeko } from './minibosse.js';
+ import { registerLooks, registerProjLooks, registerFx } from './view.js';
+ import { makeLayout5, PLAT_R } from './layout5.js';
+ import { buildWorld5 } from './world5.js';
+@@ -195,19 +196,23 @@ export function register() {
+     watcher: { name: 'Sonnenauge', hp: 46, speed: 2.4, walk: 0.8, radius: 0.6, hc: 1.6, dmg: 12, ai: spitterAI, aggro: 18, range: 13, windup: 0.8, proj: 'gtsonne', mund: 1.6 },
+     azgor: { name: BOSS, hp: 1600, speed: 3.3, walk: 1.2, radius: 1.7, body: 2.9, hc: 2.3, spots: [[3.0, 3.8, 1.1]], dmg: 18, ai: bossAI, aggro: 23, boss: true, lethal: rebirth },
+     phoenix: PHOENIX,
++    glutritter: MINI.glutritter,   // Miniboss auf dem Vorsprung (minibosse.js)
+   });
+   registerProj({ hglut: { r: 0.24, enemy: true }, phglut: { r: 0.3, enemy: true }, phkranz: { r: 0.3, enemy: true }, phfeder: { r: 0.26, enemy: true } });
+   gegnerAnmelden({ registerLooks, registerProj, registerProjLooks, registerRuneProj, registerFx });   // Modelle, Bewegungen, Effekte (Paket „Glutthron“)
+   registerProjLooks({ hglut: [0xff6a20, 0.9, 3], phglut: [0xffb030, 1.3, 1], phkranz: [0xff9a30, 1.2, 0], phfeder: [0xffb040, 1, 0] });
++  registerLooks({ glutritter: MINI_LOOKS.glutritter });
+   registerBossFx();
+   azgorRegister({ registerLooks, registerFx, registerRuneProj });   // Drache und Phönix: Modelle, Bewegungen, Effekte (Paket „Azgoroth“)
+ }
+ 
++let LEICHT = false;
+ export async function load({ loadCreature, loadKit, light }) {
+   const alt = () => GT.da || lib.GK_Becken ? null : loadKit('assets/glutkrone.glb');   // die bisherige Halle nur, wenn das Kit fehlt
+-  await Promise.all([ladeGlutthron(loadKit, light).then(alt), loadFauna(5, light), loadAzgor({ loadCreature }, preloadRunes, { light }), ladeGegner({ loadCreature, light }, preloadRunes)]);
+-  await figurStufen(`assets/glutthron/figuren${light ? '_mobil' : ''}_fern.bin`, { ...GT_FILES, ...Object.fromEntries(FAUNA[5].map(id => [id, id])) }, light ? 18 : 26).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
+-  gangart('imp', { weit: 1.8 }); gangart('hound', { weit: 1.8 }); gangart('brute', { weit: 1.55, sprung: 0.15 });
++  LEICHT = !!light; let ritter;
++  await Promise.all([ladeGlutthron(loadKit, light).then(alt), ladeMini(loadCreature, 'glutritter', 'glutthron/EmberKnight', 'brute', light).then(f => (ritter = f)), loadFauna(5, light), loadAzgor({ loadCreature }, preloadRunes, { light }), ladeGegner({ loadCreature, light }, preloadRunes)]); ritter();
++  await figurStufen(`assets/glutthron/figuren${light ? '_mobil' : ''}_fern.bin`, { ...GT_FILES, glutritter: 'EmberKnight', ...Object.fromEntries(FAUNA[5].map(id => [id, id])) }, light ? 18 : 26).catch(e => console.warn('Fernstufen der Figuren fehlen', e));
++  gangart('imp', { weit: 1.8 }); gangart('hound', { weit: 1.8 }); gangart('brute', { weit: 1.55, sprung: 0.15 }); gangart('glutritter', { weit: 1.5, sprung: 0.1 });
+ }
+ 
+ export function build(scene, Q) {
+@@ -216,6 +221,7 @@ export function build(scene, Q) {
+   // Zieltext für die Zauberliste. s = { key, boss }
+   layout.goal = (s) => s.boss === 'dead' ? 'Ziel: Plündere die Truhe und tritt durch das Portal im Norden der Plattform' : 'Ziel: Besiege Azgoroth auf der großen Plattform';
+   const world = (GT.an ? baueGlutthron : buildWorld5)(layout, scene, Q);   // ohne Kit Glutthron die bisherige Welt
++  lagerDeko(layout, world, LEICHT, 0.12);
+   addFauna(5, layout, world);   // Feuerfalter, Glutmolche, Basaltkrabben, Aschensegler
+   return { layout, world };
+ }
+diff --git a/v2/js/minibosse.js b/v2/js/minibosse.js
+new file mode 100644
+index 0000000..873bf85
+--- /dev/null
++++ b/v2/js/minibosse.js
+@@ -0,0 +1,167 @@
++// Minibosse: fünf Einzelkämpfe mit je acht Angriffen und ohne zweite Phase (Bausteine in bosskampf.js, gezeichnet in bosswerk.js).
++// Aufbau eines Angriffs wie in bosse.js: atk = Bewegung (Stelle in look.attacks) · d = Abstand in Metern · cd = Abklingzeit · w = Gewicht ·
++// blind = geht auch ohne freie Sicht. Zeiten: Trefferzeit im Clip = Ausholzeit × 1,2.
++// auftakt = Schrei beim ersten Anblick; danach schlägt der Kampf ohne lange Pausen los (plan.pause).
++import * as THREE from 'three';
++import { kampfAI, TAU } from './bosskampf.js';
++import { creatures, lib } from './assets.js';
++import { eigenhell } from './bosswerk.js';
++
++const alle = (K, fn) => K.spieler().forEach(fn), vorn = (e, d, g = 0) => [e.x + Math.sin(e.rot + g) * d, e.z + Math.cos(e.rot + g) * d];
++const offen = (sim, e, T) => !sim.col.blocked(e.x, e.z, T.head.x, T.head.z, 0.25);
++// Kampfplatz rund um das Lager (r Meter); geh = begehbar?
++const platz = (r, geh = null) => ({ mitte: (sim, e) => ({ x: e.home.x, z: e.home.z, r }), frei: (sim, x, z, e) => Math.hypot(x - e.home.x, z - e.home.z) < r && (!geh || geh(sim, x, z, e)) });
++const auftakt = (atk, w, r = 0) => ({ atk, w, fn: (K) => { K.fx('ruhm', {}); if (r) K.welle(K.e.x, K.e.z, r, 0.35, { v: 8 }); } });
++// Folge von Hieben: Z = [[Zeit nach dem ersten, fn], …]; der Kämpfer rückt dabei mit v m/s nach
++function folge(K, w, erster, Z, { v = 3, dreh = 3.2, ende = null } = {}) {
++  const e = K.e, S = K.sim, letzte = Z[Z.length - 1][0];
++  K.hol(w, () => { erster(); let t = 0, n = 0; S.setActive(e, letzte + 0.12, (dt) => { t += dt; const T = e.target; if (T) { S.face(e, T.head.x, T.head.z, dt, dreh); if (t < letzte - 0.12 && Math.hypot(T.head.x - e.x, T.head.z - e.z) > 1.7) S.move(e, Math.sin(e.rot), Math.cos(e.rot), v, dt, 0); } while (n < Z.length && t >= Z[n][0]) Z[n++][1](); }, () => { while (n < Z.length) Z[n++][1](); ende?.(); }); });
++}
++// Wirbel: der Kämpfer dreht sich und verfolgt sein Ziel
++function dreher(K, { w, dauer, r, v, k, je = null, takt = 0.5, slow = 0 }) {
++  const e = K.e, S = K.sim; K.fx('kreis', { x: e.x, z: e.z, r, i: 0, d: w, w: 'nichts' });
++  K.hol(w, () => { const einmal = new Map(); let s = takt * 0.6; K.fx('dreh', { l: dauer, r }); S.setActive(e, dauer, (dt) => { const T = e.target; if (T) { const dx = T.head.x - e.x, dz = T.head.z - e.z, l = Math.hypot(dx, dz) || 1; if (l > 0.7) S.move(e, dx / l, dz / l, v, dt, 1); } K.treffe((px, pz) => Math.hypot(px - e.x, pz - e.z) < r - 0.1, k, { melee: true, einmal, ab: 0.65, slow }); if (je && (s -= dt) <= 0) { s += takt; je(); } }); });
++}
++const bahnen = (K, n, streu, l, b, d, k, o = {}) => { const e = K.e; e.lockFace = true; for (let i = 0; i < n; i++) { const g = e.rot + (n > 1 ? (i / (n - 1) - 0.5) * streu : 0); K.linie(e.x + Math.sin(g) * (o.vor ?? 1.6), e.z + Math.cos(g) * (o.vor ?? 1.6), g, l, b, d, k, o); } };
++
++// ================================================================ Grimmhauer, der Dornenkeiler (Ebene 1)
++// 0 Hauer, 1 Dreierhauer, 2 Sturm, 3 Wühlen, 4 Stampfen, 5 Dornenkranz, 6 Tritt, 7 Wurzeln, 8 Schrei
++export const GRIMMHAUER = {
++  thema: 'natur', farbe: '#d8f08a', nah: 2.3, pause: 0.75, ...platz(17), sicht: offen, auftakt: auftakt(8, 0.9),
++  angriffe: [
++    { id: 'hauer', p: 1, atk: 0, d: [0, 3.3], cd: 1.4, w: 3, fn: (K) => K.hol(0.55, () => K.hieb(3.6, 1, { hoch: 0.9 })) },
++    { id: 'dreier', p: 1, atk: 1, d: [0, 4.8], cd: 6, w: 2, fn: (K) => folge(K, 0.5, () => K.hieb(3.5, 0.7, { hoch: 0.9, seite: 1 }), [[0.5, () => K.hieb(3.5, 0.7, { hoch: 0.9, seite: -1 })], [1.0, () => { const [x, z] = vorn(K.e, 1.7); K.kreis(x, z, 2.7, 0.01, 1.1, { art: 'schlag', melee: true }); }]], { v: 4 }) },
++    // Sturmlauf, zweimal hintereinander. Rennt er dabei gegen einen Baum oder Stein, ist er benommen.
++    { id: 'sturm', p: 1, atk: 2, d: [5, 24], cd: 7.5, w: 2.2, fn: (K) => { const S = K.sim, e = K.e; K.hinweis('keiler', 'Lock Grimmhauer gegen einen Baum oder Felsen: Dann ist er kurz benommen und verwundbarer.');
++      const lauf = (n) => { const x0 = e.x, z0 = e.z; K.sturm({ w: n === 2 ? 0.9 : 0.75, v: 13, l: 19, b: 1.15, k: 1.15, atk: 2, spur: (x, z) => K.fx('furche', { x, z, g: e.rot }), halt: () => S.col.blocked(e.x, e.z, e.x + Math.sin(e.rot) * 1.7, e.z + Math.cos(e.rot) * 1.7, 0.2), dann: (prall) => {
++        if (prall) { K.starr = S.time + 2.4; e.markT = Math.max(e.markT, 2.4); K.fx('kreis', { x: e.x + Math.sin(e.rot), z: e.z + Math.cos(e.rot), r: 2.2, i: 0, d: 0, w: 'schlag' }); K.fx('benommen', { l: 2.4 }); K.pause = 0.6; return; }
++        if (n > 1 && Math.hypot(e.x - x0, e.z - z0) > 2) lauf(n - 1); else K.pause = 1.1; } }); }; lauf(2); } },
++    { id: 'wuehlen', p: 1, atk: 3, d: [3, 20], cd: 7, w: 1.6, fn: (K, T) => { const e = K.e; K.hol(0.8, () => { K.kegel(3.2, 0.7, 0.01, 0.7); K.fx('furche', { x: e.x + Math.sin(e.rot) * 1.6, z: e.z + Math.cos(e.rot) * 1.6, g: e.rot }); const [tx, tz] = K.voraus(T, 0.45), dx = tx - e.x, dz = tz - e.z; for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.33, c = Math.cos(a), s = Math.sin(a), q = i % 2 ? 0.8 : 1.04, x = e.x + (dx * c + dz * s) * q, z = e.z + (dz * c - dx * s) * q, t = 0.95 + 0.07 * i; K.wurf('mberde', x, z, t, 0.35, { hoch: 0.7, vor: 1.5 }); K.kreis(x, z, 1.7, t, 0.6, { art: 'schlag' }); } }); } },
++    { id: 'stampf', p: 1, atk: 4, d: [0, 11], cd: 9, w: 1.5, blind: true, fn: (K) => { const e = K.e; e.lockFace = true; K.kreis(e.x, e.z, 3.6, 1.0, 1, { art: 'schlag', dann: (x, z) => { K.welle(x, z, 13, 0.55, { v: 7.5 }); K.spaeter(0.6, () => K.welle(x, z, 13, 0.55, { v: 7.5 })); } }); K.hol(1.0, () => { e.lockFace = false; }); } },
++    { id: 'dornen', p: 1, atk: 5, d: [1.5, 18], cd: 8, w: 1.6, fn: (K) => { const e = K.e; e.lockFace = true; K.hol(0.8, () => { K.kranz('mbdorn', 14, 9.5, 0.45, { a0: e.rot, hoch: 1.05 }); let t = 0, n = 0; K.sim.setActive(e, 0.62, (dt) => { if ((t += dt) > 0.5 && !n++) K.kranz('mbdorn', 14, 9.5, 0.45, { a0: e.rot + TAU / 28, hoch: 1.05 }); }, () => { e.lockFace = false; }); }); } },
++    // wirft sich herum und tritt nach hinten aus
++    { id: 'tritt', p: 1, atk: 6, d: [0, 3.8], cd: 7, w: 1.5, fn: (K, T) => { const e = K.e; e.rot = Math.atan2(e.x - T.head.x, e.z - T.head.z); e.lockFace = true; K.kegel(4.6, 0.75, 0.45, 1.05, { dreh: Math.PI, melee: true }); K.hol(0.45, () => { e.lockFace = false; for (const a of [-0.4, 0, 0.4]) { const [x, z] = vorn(e, 7, Math.PI + a); K.wurf('mberde', x, z, 0.75, 0.35, { hoch: 0.8, vor: -1.4 }); } }); } },
++    { id: 'wurzeln', p: 1, atk: 7, d: [3, 18], cd: 8, w: 1.5, blind: true, fn: (K) => { bahnen(K, 3, 0.8, 14, 1.8, 0.9, 0.85, { slow: 1 }); K.hol(0.9, () => { K.e.lockFace = false; }); } },
++  ],
++};
++
++// ================================================================ Frostriese am dritten Siegel (Ebene 2)
++// 0 Keule, 1 Stampfen, 2 Wurf, 3 Brüllen, 4 Dreierhieb, 5 Keulenwirbel, 6 Spalten, 7 Lawine, 8 Sprung
++export const FROSTRIESE = {
++  thema: 'eis', farbe: '#bfe8ff', nah: 2.9, pause: 0.8, ...platz(17), sicht: offen, auftakt: auftakt(3, 0.9, 9),
++  angriffe: [
++    { id: 'hieb', p: 1, atk: 0, d: [0, 3.9], cd: 1.7, w: 3, fn: (K) => K.hol(0.75, () => { K.hieb(4.3, 1, { hoch: 1.8, slow: 0.6 }); const [x, z] = vorn(K.e, 2.6); K.fx('kreis', { x, z, r: 1.7, i: 0, d: 0, w: 'schlag' }); }) },
++    { id: 'stampf', p: 1, atk: 1, d: [0, 11], cd: 9, w: 1.5, blind: true, fn: (K) => { const e = K.e; e.lockFace = true; K.kreis(e.x, e.z, 4.6, 1.0, 1, { art: 'schlag', slow: 1.4, dann: (x, z) => K.welle(x, z, 14, 0.55, { v: 7.5, slow: 0.8 }) }); K.hol(1.0, () => { e.lockFace = false; }); } },
++    { id: 'wurf', p: 1, atk: 2, d: [6, 28], cd: 7, w: 1.6, fn: (K, T) => K.hol(0.95, () => { const e = K.e, [tx, tz] = K.voraus(T, 0.5), dx = tx - e.x, dz = tz - e.z; for (let i = 0; i < 3; i++) { const a = (i - 1) * 0.3, c = Math.cos(a), s = Math.sin(a), x = e.x + dx * c + dz * s, z = e.z + dz * c - dx * s, t = 1.1 + 0.14 * Math.abs(i - 1); K.wurf('f3brocken', x, z, t, 0.5, { hoch: 4.3, vor: 0.8, slow: 1 }); K.kreis(x, z, 2.3, t, 0.75, { art: 'schlag', slow: 1 }); } }) },
++    { id: 'dreier', p: 1, atk: 4, d: [0, 6], cd: 8, w: 2, fn: (K) => folge(K, 0.6, () => K.hieb(4.4, 0.75, { hoch: 1.8, seite: 1, slow: 0.4 }), [[0.5, () => K.hieb(4.4, 0.75, { hoch: 1.8, seite: -1, slow: 0.4 })], [1.1, () => { const [x, z] = vorn(K.e, 2.6); K.kreis(x, z, 3.4, 0.01, 1.15, { art: 'schlag', slow: 1 }); }]], { v: 3.2, dreh: 2.6 }) },
++    { id: 'wirbel', p: 1, atk: 5, d: [0, 8], cd: 13, w: 1.4, fn: (K) => dreher(K, { w: 0.8, dauer: 1.5, r: 4.3, v: 4.2, k: 0.65, slow: 0.6 }) },
++    { id: 'spalten', p: 1, atk: 6, d: [3, 20], cd: 8.5, w: 1.5, blind: true, fn: (K) => { bahnen(K, 3, 0.95, 16, 2.1, 0.9, 0.95, { slow: 1.4, vor: 2.2 }); K.hol(0.9, () => { K.e.lockFace = false; }); } },
++    { id: 'lawine', p: 1, atk: 7, d: [0, 26], cd: 14, w: 1.3, blind: true, fn: (K) => { const e = K.e; e.lockFace = true; K.beben(3, 3.1, 0.8, { d: 0.7, takt: 0.35 }); K.hol(0.7, () => { K.regen(7, { r: 2.1, d: 1.2, takt: 0.2, streu: 7, k: 0.8, slow: 1, src: 'Eiszapfen' }); K.sim.setActive(e, 0.72, () => {}, () => { e.lockFace = false; }); }); } },
++    { id: 'sprung', p: 1, atk: 8, d: [6, 18], cd: 9, w: 1.6, fn: (K) => K.sprung({ w: 0.7, t: 0.7, h: 2.8, r: 4.1, k: 1.2, welle: 10 }) },
++  ],
++};
++
++// ================================================================ Veshra, die Kristallwitwe (Ebene 3)
++// 0 Biss, 1 Dreifachstich, 2 Sprung, 3 Netzwurf, 4 Kristallsalve, 5 Adern, 6 Brut, 7 Beintrommel, 8 Schrei
++export const veshraPlan = ({ sees, steer }) => ({
++  thema: 'erz', farbe: '#9af0e0', nah: 2.2, pause: 0.7, ...platz(9, (sim, x, z) => sim.L.walkAt(x, z) && sim.L.walkAt(x + 0.7, z) && sim.L.walkAt(x - 0.7, z) && sim.L.walkAt(x, z + 0.7) && sim.L.walkAt(x, z - 0.7)),
++  sicht: (sim, e, T) => sees(sim, e.x, e.z, T.head.x, T.head.z), weg: steer, auftakt: auftakt(8, 0.9),
++  angriffe: [
++    { id: 'biss', p: 1, atk: 0, d: [0, 3.0], cd: 1.3, w: 3, fn: (K) => K.hol(0.5, () => K.hieb(3.2, 1, { hoch: 0.8, slow: 0.4 })) },
++    // die Vorderbeine stechen dorthin, wo der Spieler steht oder hinläuft
++    { id: 'stich', p: 1, atk: 1, d: [0, 5], cd: 5.5, w: 2.2, fn: (K, T) => { const e = K.e, ziel = (v) => { let [x, z] = K.voraus(T, v); const dx = x - e.x, dz = z - e.z, l = Math.hypot(dx, dz) || 1, q = Math.min(l, 4.4) / l; return [e.x + dx * q, e.z + dz * q]; }, st = (d, v) => { const [x, z] = ziel(v); K.kreis(x, z, 1.35, d, 0.8, { slow: 0.6 }); };
++      st(0.5, 0.1); K.spaeter(0.35, () => st(0.5, 0.3)); K.spaeter(0.75, () => st(0.55, 0.3)); K.hol(0.5, () => K.sim.setActive(e, 0.85, (dt) => { if (e.target) K.sim.face(e, e.target.head.x, e.target.head.z, dt, 4); })); } },
++    { id: 'sprung', p: 1, atk: 2, d: [3.5, 13], cd: 7, w: 1.8, fn: (K) => K.sprung({ w: 0.7, t: 0.7, h: 1.5, r: 3.0, k: 1.1, dann: () => K.kranz('mbsplitter', 10, 9, 0.35, { a0: K.rnd(1), hoch: 0.8, life: 1.6 }) }) },
++    { id: 'netz', p: 1, atk: 3, d: [2.5, 15], cd: 8, w: 1.7, fn: (K, T) => K.hol(0.8, () => { const w = (x, z, t) => { K.wurf('mbnetz', x, z, t, 0.3, { hoch: 1.5, vor: 1.0, slow: 1.8, g: 6 }); K.spaeter(t, () => K.zone(x, z, 2.1, 6.5, 0.08, { w: 'netz', slow: 1.1, src: 'Klebriges Netz' })); }; w(...K.voraus(T, 0.45), 0.75); K.spaeter(0.2, () => w(...K.nahe(T.head.x, T.head.z, 3.6, 2.2), 0.85)); K.hinweis('netz', 'Netze am Boden halten dich fest und schwächen dich: Lauf außen herum.'); }) },
++    { id: 'salve', p: 1, atk: 4, d: [3, 18], cd: 6.5, w: 1.8, fn: (K) => { const f = (off, lead) => K.faecher('mbsplitter', 5, 0.75, 12.5, 0.36, { hoch: 1.1, vor: 1.3, off, lead }); folge(K, 0.7, () => f(0, 0), [[0.25, () => f(0.09, 0.25)], [0.5, () => f(-0.09, 0.45)]], { v: 0, dreh: 2.5 }); } },
++    { id: 'adern', p: 1, atk: 5, d: [0, 15], cd: 9, w: 1.4, blind: true, fn: (K) => { const e = K.e; e.lockFace = true; for (let i = 0; i < 6; i++) { const g = e.rot + i * TAU / 6, sx = Math.sin(g), sz = Math.cos(g); let l = 1.6; while (l < 11 && K.sim.L.walkAt(e.x + sx * (l + 1), e.z + sz * (l + 1))) l += 0.8; if (l > 2.6) K.linie(e.x + sx * 1.3, e.z + sz * 1.3, g, l, 1.5, 0.9, 0.85, { slow: 0.8, v: 15 }); } K.hol(0.9, () => { e.lockFace = false; }); } },
++    { id: 'brut', p: 1, atk: 6, d: [0, 18], cd: 21, w: 1.6, blind: true, wenn: (K) => K.sim.enemies.filter(o => o.herr === K.e.id && o.st !== 5).length < 2, fn: (K) => K.hol(0.9, () => { K.ruf(['witwenbrut', 'witwenbrut', 'witwenbrut'], { r0: 1.6, r1: 3.6, max: 4 }); K.sage('Veshras Brut schlüpft!'); }) },
++    { id: 'trommel', p: 1, atk: 7, d: [0, 18], cd: 12, w: 1.3, blind: true, fn: (K) => { const e = K.e; e.lockFace = true; const b = () => { K.fx('kreis', { x: e.x, z: e.z, r: 2.4, i: 0, d: 0, w: 'schlag' }); K.treffe((px, pz) => Math.hypot(px - e.x, pz - e.z) < 2.4, 0.5, { melee: true }); K.regen(3, { r: 1.7, d: 1.0, takt: 0.09, streu: 5, k: 0.75, src: 'Steinschlag' }); }; folge(K, 0.6, b, [[0.3, b], [0.6, b], [1.0, b]], { v: 0, dreh: 0, ende: () => { e.lockFace = false; } }); } },
++  ],
++});
++
++// ================================================================ Sandgolem in der Pyramide des dritten Sonnensteins (Ebene 4)
++// 0 Faust, 1 Stampfen, 2 Brüllen, 3 Dreierschlag, 4 Faustwurf, 5 Wirbel, 6 Sonnenstrahl, 7 Sturm, 8 Graben
++const inPyr = (sim, x, z, e) => { const p = e.pyr ??= sim.L.pyramids?.find(q => q.hi && q.toL(e.home.x, e.home.z).every(v => Math.abs(v) < q.hi)); if (!p) return true; const [a, b] = p.toL(x, z); return Math.abs(a) < p.hi - 1.1 && Math.abs(b) < p.hi - 1.1 && Math.hypot(a, b) > 1.9; };
++export const SANDGOLEM = {
++  thema: 'sand', farbe: '#ffe0a0', nah: 2.7, pause: 0.8, ...platz(16, inPyr), sicht: offen, auftakt: { atk: 2, w: 0.85, fn: (K) => { K.fx('ruhm', {}); K.welle(K.e.x, K.e.z, 9, 0.35, { v: 8 }); } },
++  angriffe: [
++    { id: 'hieb', p: 1, atk: 0, d: [0, 3.6], cd: 1.6, w: 3, fn: (K) => K.hol(0.75, () => { K.hieb(4.0, 1, { hoch: 1.6 }); const [x, z] = vorn(K.e, 2.2); K.fx('kreis', { x, z, r: 1.6, i: 0, d: 0, w: 'schlag' }); }) },
++    { id: 'stampf', p: 1, atk: 1, d: [0, 10], cd: 8.5, w: 1.5, blind: true, fn: (K) => { const e = K.e; e.lockFace = true; K.kreis(e.x, e.z, 4.2, 0.88, 1, { art: 'schlag', slow: 1, dann: (x, z) => { const a = K.rnd(TAU); K.welle(x, z, 12, 0.6, { v: 7, luecken: [a, a + Math.PI], lw: 0.42 }); } }); K.hol(0.88, () => { e.lockFace = false; }); } },
++    { id: 'dreier', p: 1, atk: 3, d: [0, 5.4], cd: 7.5, w: 2, fn: (K) => folge(K, 0.6, () => K.hieb(4.0, 0.75, { hoch: 1.6, seite: 1 }), [[0.45, () => K.hieb(4.0, 0.75, { hoch: 1.6, seite: -1 })], [1.05, () => { const [x, z] = vorn(K.e, 2.2); K.kreis(x, z, 3.1, 0.01, 1.15, { art: 'schlag' }); }]], { v: 3.2, dreh: 2.6 }) },
++    // schleudert beide Fäuste, der Sand formt ihm neue
++    { id: 'faustwurf', p: 1, atk: 4, d: [4, 24], cd: 6.5, w: 1.8, fn: (K) => folge(K, 0.7, () => K.faecher('mbfaust', 1, 0, 14, 0.95, { hoch: 2.3, vor: 1.6, lead: 0.12, life: 2.5 }), [[0.45, () => K.faecher('mbfaust', 1, 0, 14, 0.95, { hoch: 2.3, vor: 1.6, lead: 0.5, life: 2.5 })]], { v: 0, dreh: 5 }) },
++    { id: 'wirbel', p: 1, atk: 5, d: [0, 7], cd: 12, w: 1.4, fn: (K) => dreher(K, { w: 0.8, dauer: 1.5, r: 3.8, v: 3.9, k: 0.65, takt: 0.7, je: () => { const a = K.rnd(TAU); K.wirbel({ x: K.e.x, z: K.e.z, vx: Math.sin(a) * 3.4, vz: Math.cos(a) * 3.4, r: 1.0, dauer: 2, d: 0.3, k: 0.35 }); } }) },
++    { id: 'strahl', p: 1, atk: 6, d: [2, 22], cd: 12, w: 1.5, fn: (K, T) => { const e = K.e, s = K.rnd() < 0.5 ? 1 : -1, g = Math.atan2(T.head.x - e.x, T.head.z - e.z) - 0.62 * s; e.rot = g; e.lockFace = true; K.strahl({ n: 1, v: 0.78 * s, dauer: 1.75, l: 15, w: 0.75, k: 0.6, d: 0.9, g, src: 'Sonnenkern', deckung: true }); K.hinweis('sonnenkern', 'Der Sonnenkern strahlt! Stell dich hinter eine Säule oder lauf vor dem Strahl davon.'); K.hol(0.9, () => K.sim.setActive(e, 1.75, () => {}, () => { e.lockFace = false; })); } },
++    { id: 'sturm', p: 1, atk: 7, d: [4.5, 18], cd: 9, w: 1.6, fn: (K) => K.sturm({ w: 0.8, v: 9.5, l: 13, b: 1.5, k: 1.15, atk: 7, dann: () => { const e = K.e; K.kreis(e.x, e.z, 3.0, 0.35, 0.9, { art: 'schlag' }); K.pause = 0.9; } }) },
++    { id: 'graben', p: 1, atk: 8, d: [2, 18], cd: 9, w: 1.4, blind: true, fn: (K, T) => { const e = K.e; e.lockFace = true; const g = e.rot, sx = Math.sin(g), sz = Math.cos(g); for (const o of [-3.1, 0, 3.1]) K.linie(e.x + sx * 1.8 + sz * o, e.z + sz * 1.8 - sx * o, g, 14, 1.9, 0.9 + Math.abs(o) * 0.08, 0.9, { v: 15 }); alle(K, p => { const [x, z] = K.voraus(p, 0.8); K.spaeter(0.7, () => K.kreis(x, z, 2.0, 1.0, 0.85)); }); K.hol(0.9, () => { e.lockFace = false; }); } },
++  ],
++};
++
++// ================================================================ Vharok, der Glutritter auf dem Vorsprung (Ebene 5)
++// 0 Hieb, 1 Dreierhieb, 2 Flammenschnitt, 3 Sprung, 4 Schwertwirbel, 5 Glutpflug, 6 Feuerregen, 7 Glutfaust, 8 Schrei
++const aufFels = (sim, x, z) => sim.L.walk(x, z, -0.7);
++export const VHAROK = {
++  thema: 'glut', farbe: '#ffb070', nah: 2.4, pause: 0.65, ...platz(13, aufFels), sicht: offen, auftakt: auftakt(8, 0.9),
++  angriffe: [
++    { id: 'hieb', p: 1, atk: 0, d: [0, 3.4], cd: 1.4, w: 3, fn: (K) => K.hol(0.55, () => K.hieb(3.8, 1, { hoch: 1.5 })) },
++    { id: 'dreier', p: 1, atk: 1, d: [0, 5], cd: 6, w: 2.2, fn: (K) => folge(K, 0.5, () => K.hieb(3.8, 0.75, { hoch: 1.5, seite: 1 }), [[0.4, () => K.hieb(3.8, 0.75, { hoch: 1.4, seite: -1 })], [0.9, () => { const [x, z] = vorn(K.e, 2.2); K.kreis(x, z, 2.8, 0.01, 1.1, { art: 'explosion' }); }]], { v: 4.2, dreh: 3.5 }) },
++    // zwei Flammensicheln über den Boden: drüberspringen oder ausweichen
++    { id: 'flamme', p: 1, atk: 2, d: [3, 22], cd: 6.5, w: 1.9, fn: (K, T) => { const e = K.e; K.hinweis('sichel', 'Feuersichel! Spring darüber (A am rechten Controller, im Browser Leertaste) oder weich zur Seite.'); const los = (off, vor) => { const [x, z] = K.voraus(T, vor), g = Math.atan2(x - e.x, z - e.z) + off; K.sichel(e.x + Math.sin(g) * 1.4, e.z + Math.cos(g) * 1.4, g, 17, { v: 12, b: 1.5, k: 0.85 }); }; folge(K, 0.7, () => los(0, 0.1), [[0.4, () => { los(0.26, 0.35); los(-0.26, 0.35); }]], { v: 0, dreh: 5 }); } },
++    { id: 'sprung', p: 1, atk: 3, d: [4.5, 15], cd: 7.5, w: 1.8, fn: (K) => K.sprung({ w: 0.7, t: 0.7, h: 3.0, r: 3.2, k: 1.2, dann: () => { const e = K.e, a = K.rnd(1); for (let i = 0; i < 5; i++) { const g = a + i * TAU / 5; K.linie(e.x + Math.sin(g) * 1.6, e.z + Math.cos(g) * 1.6, g, 7, 1.3, 0.35, 0.7, { v: 16 }); } K.zone(e.x, e.z, 2.0, 3.5, 0.2, { src: 'Glutboden', d: 0.5 }); } }) },
++    { id: 'wirbel', p: 1, atk: 4, d: [0, 7], cd: 11, w: 1.5, fn: (K) => dreher(K, { w: 0.7, dauer: 1.5, r: 3.6, v: 4.4, k: 0.65, takt: 0.5, je: () => K.kranz('mbkugel', 5, 8, 0.35, { a0: K.rnd(TAU), hoch: 1.0, life: 1.8 }) }) },
++    { id: 'pflug', p: 1, atk: 5, d: [4, 18], cd: 9, w: 1.7, fn: (K) => { const e = K.e; K.sturm({ w: 0.9, v: 9.5, l: 12, b: 1.05, k: 1.0, atk: 5, spur: (x, z) => K.zone(x, z, 1.15, 4.5, 0.2, { src: 'Feuerspur' }), dann: () => { e.atk = 5; K.sim.setActive(e, 0.16, () => {}, () => { K.hieb(3.8, 1, { hoch: 1.4 }); const [x, z] = vorn(e, 1.8); K.fx('kreis', { x, z, r: 2.2, i: 0, d: 0, w: 'schlag' }); K.pause = 0.9; }); } }); } },
++    { id: 'feuerregen', p: 1, atk: 6, d: [0, 24], cd: 13, w: 1.4, blind: true, fn: (K) => { const e = K.e; e.lockFace = true; K.fx('ruf', { x: e.x, z: e.z, r: 2.2 }); K.hol(0.9, () => { K.regen(8, { r: 2.0, d: 1.15, takt: 0.2, streu: 6, k: 0.8, src: 'Feuerregen', dann: (x, z) => { if (K.rnd() < 0.4) K.zone(x, z, 1.2, 3, 0.18, { src: 'Glutboden' }); } }); K.sim.setActive(e, 1.15, () => {}, () => { e.lockFace = false; }); }); } },
++    { id: 'faust', p: 1, atk: 7, d: [3, 22], cd: 6, w: 1.7, fn: (K) => { const f = (n, lead) => K.faecher('mbkugel', n, 0.42, 12.5, 0.6, { hoch: 1.8, vor: 1.1, lead }); folge(K, 0.65, () => f(1, 0.1), [[0.35, () => f(1, 0.4)], [0.7, () => f(3, 0.25)]], { v: 0, dreh: 5 }); } },
++  ],
++};
++
++// ================================================================ Anmeldung
++// mini = großer Name über dem Kopf, eigener Lebensbalken ohne Strich, reiche Beute; leine = so weit folgt er einem vom Lager weg
++const wer = (name, spruch, plan, w) => ({ name, spruch, ai: kampfAI(plan), mini: true, thema: plan.thema, ...w });
++export const MINI = {
++  keiler: wer('Grimmhauer, der Dornenkeiler', 'wittert euch und scharrt mit den Hufen!', GRIMMHAUER, { hp: 520, speed: 4.0, walk: 1.2, radius: 0.95, hc: 1.15, dmg: 17, aggro: 17, leine: 27 }),
++  frostriese: wer('Hrodgrim, der Frostriese', 'erhebt sich aus dem Schnee!', FROSTRIESE, { hp: 640, speed: 2.9, walk: 1.0, radius: 1.3, hc: 2.4, dmg: 20, aggro: 18, leine: 27 }),
++  witwe: (H) => wer('Veshra, die Kristallwitwe', 'lässt sich von der Firste herab!', veshraPlan(H), { hp: 620, speed: 3.4, walk: 1.1, radius: 1.05, hc: 1.05, dmg: 18, aggro: 14, leine: 16 }),
++  sandgolem: wer('Khaz-Ur, der Sandgolem', 'ist aus dem Stein erwacht!', SANDGOLEM, { hp: 680, speed: 2.7, walk: 0.9, radius: 1.2, hc: 2.0, dmg: 20, aggro: 16, leine: 20 }),
++  glutritter: wer('Vharok, der Glutritter', 'fordert euch zum Duell!', VHAROK, { hp: 760, speed: 3.1, walk: 1.1, radius: 0.85, hc: 1.7, dmg: 20, aggro: 15, leine: 19 }),
++};
++const B = { s: 1, idle: 'Idle', walk: 'Move', run: 'Move', attack: 'Attack', hit: 'Hit', hitPause: 3, death: 'Death', ausklang: true, bar: 0 };
++export const MINI_LOOKS = {
++  keiler: { ...B, runSpeed: 1.8, bossBar: 2.95, saum: [0xa8ff6a, 0.5], dis0: 2.6, aufprall: 1.35, attacks: ['Attack', 'Attack_Dreier', 'Attack_Sturm', 'Attack_Wuehlen', 'Attack_Stampf', 'Attack_Dornen', 'Attack_Tritt', 'Attack_Wurzeln', 'Schrei'] },
++  frostriese: { ...B, bossBar: 5.5, saum: [0x7ad8ff, 0.5], attacks: ['Attack', 'Stomp', 'Throw', 'Roar', 'Attack_Dreier', 'Attack_Wirbel', 'Attack_Spalten', 'Attack_Lawine', 'Attack_Sprung'] },
++  witwe: { ...B, runSpeed: 1.7, bossBar: 2.75, saum: [0x6affe6, 0.6], dis0: 2.5, aufprall: 1.2, attacks: ['Attack', 'Attack_Stich', 'Attack_Sprung', 'Attack_Netz', 'Attack_Salve', 'Attack_Adern', 'Attack_Brut', 'Attack_Trommel', 'Schrei'] },
++  sandgolem: { ...B, bossBar: 4.6, saum: [0xffd070, 0.5], attacks: ['Attack', 'Stomp', 'Roar', 'Attack_Dreier', 'Attack_Faustwurf', 'Attack_Wirbel', 'Attack_Strahl', 'Attack_Sturm', 'Attack_Graben'] },
++  witwenbrut: { ...B, s: 0.34, hitPause: 1, runSpeed: 2.4, bar: 1.0 },
++  glutritter: { ...B, runSpeed: 1.7, bossBar: 3.75, saum: [0xff8a30, 1.0], dis0: 3.0, aufprall: 1.9, attacks: ['Attack', 'Attack_Dreier', 'Attack_Flamme', 'Attack_Sprung', 'Attack_Wirbel', 'Attack_Sturm', 'Attack_Feuerregen', 'Attack_Faust', 'Schrei'] },
++};
++
++// Figur laden; fehlt die Datei, springt eine andere Gestalt der Ebene ein, damit die Ebene trotzdem spielbar bleibt
++export async function ladeMini(loadCreature, key, datei, ersatz, light) {
++  await loadCreature(key, `assets/${datei}${light ? '_mobil' : ''}.glb`).catch(e => { console.warn('Miniboss fehlt', key, e); });
++  return () => { creatures[key] ||= creatures[ersatz]; };
++}
++
++// ================================================================ Lagerschmuck
++// Modelle aus bosswerk.glb rund um die Lager (Schlammsuhle, Eier, Kokons, Schwerter …), je Lager zu wenigen Netzen verschmolzen, mit Fernstufe.
++// Liste aus dem Layout: L.miniDeko = [{ n, x, z, y?, rot, s, flach? }], flach = schmiegt sich dem Gelände an. licht = Eigenhelligkeit (dunkle Mine)
++export function lagerDeko(L, world, leicht, licht = 0) {
++  const D = (L.miniDeko || []).filter(o => lib['BW_' + o.n]); if (!D.length || !world.group) return;
++  const mx = D.reduce((s, o) => s + o.x, 0) / D.length, mz = D.reduce((s, o) => s + o.z, 0) / D.length, H = L.heightAt, my = H(mx, mz), je = new Map();
++  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), nm = new THREE.Matrix3(), v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
++  for (const o of D) for (const p of lib['BW_' + o.n].parts) { const mat = p.still || p.mat; if (!je.has(mat)) je.set(mat, []); je.get(mat).push([o, p.geo]); }
++  const netz = (liste, mat, fern) => {
++    const P = [], N = [], U = [], C = [], I = []; const farbe = liste.some(([, g]) => g.attributes.color);
++    for (const [o, g] of liste) {
++      const A = g.attributes, b = P.length / 3, y0 = o.y ?? H(o.x, o.z), s = o.s || 1; m.compose(v.set(o.x - mx, y0 - my, o.z - mz), q.setFromAxisAngle(UP, o.rot || 0), new THREE.Vector3(s, s, s)); nm.getNormalMatrix(m);
++      for (let i = 0; i < A.position.count; i++) { v.fromBufferAttribute(A.position, i).applyMatrix4(m); if (o.flach) v.y += H(v.x + mx, v.z + mz) - y0; P.push(v.x, v.y, v.z); v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); U.push(A.uv ? A.uv.getX(i) : 0, A.uv ? A.uv.getY(i) : 0); if (farbe) C.push(A.color ? A.color.getX(i) : 1, A.color ? A.color.getY(i) : 1, A.color ? A.color.getZ(i) : 1); }
++      const J = (fern && (g.userData.weit || g.userData.fern?.[1] || g.userData.fern?.[0])) || g.index?.array; if (J?.length) for (const j of J) I.push(j + b); else for (let j = 0; j < A.position.count; j++) I.push(j + b);
++    }
++    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); if (farbe) g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
++    const stoff = /Leucht/.test(mat.name) ? eigenhell(mat, 1.15, true) : licht ? eigenhell(mat, licht) : mat;   // Eier, Klingen und Runen glimmen im Takt
++    const n = new THREE.Mesh(g, stoff); n.receiveShadow = true; n.castShadow = !leicht && !fern && !/Leucht/.test(mat.name); return n;
++  };
++  const lod = new THREE.LOD(); lod.name = 'lagerDeko'; lod.position.set(mx, my, mz);
++  for (const [fern, ab] of [[false, 0], [true, leicht ? 8 : 24]]) { const g = new THREE.Group(); for (const [mat, l] of je) g.add(netz(l, mat, fern)); lod.addLevel(g, ab, 0.08); }
++  lod.addLevel(new THREE.Object3D(), leicht ? 55 : 90, 0.08); world.group.add(lod); lod.updateMatrixWorld(true);
++}
+diff --git a/v2/js/sim.js b/v2/js/sim.js
+index 410f0de..80c36ae 100644
+--- a/v2/js/sim.js
++++ b/v2/js/sim.js
+@@ -27,7 +27,11 @@ export const PROJ = {
+   stern: { r: 0.1 }, hammer: { r: 0.22 }, wasser: { r: 0.14 }, mond: { r: 0.9 },
+   pfeil: { r: 0.07, enemy: true },   // Pfeilfallen (Ebene 1)
+   bwhacke: { r: 0.42, enemy: true }, bwfass: { r: 0.4, g: 9.8, enemy: true },   // Morl: Wurfhacke, Sprengfass (gezeichnet in bosswerk.js)
++  // Minibosse: Erdbrocken, Dorn, Netzballen, Kristallsplitter, Steinfaust, Glutkugel (gezeichnet in bosswerk.js)
++  mberde: { r: 0.3, g: 9.8, enemy: true }, mbdorn: { r: 0.16, enemy: true }, mbnetz: { r: 0.35, g: 6, enemy: true }, mbsplitter: { r: 0.16, enemy: true }, mbfaust: { r: 0.45, enemy: true }, mbkugel: { r: 0.3, enemy: true },
+ };
++// Bosse und Minibosse lassen sich nicht betäuben, fesseln oder wegstoßen, nur verlangsamen
++const zaeh = (e) => !!(e.def.boss || e.def.mini);
+ export const PROJ_KEYS = Object.keys(PROJ);
+ // Werte eines gewirkten Zaubers; u = Stufe der Verbesserung „Schaden“ des Zaubernden
+ const castStats = (msg) => spellStats(msg.s, msg.r || 0, [0, Math.max(0, Math.min(UPGRADES[1].max, msg.u | 0)), 0]);
+@@ -87,7 +91,7 @@ export class Sim {
+     const [s, lvl] = l[Math.floor(this.rng() * l.length)];
+     return { s, q: rollRarity(this.rng, lvl, this.diff.loot * k) };
+   }
+-  scaleMobs(list) { const n = Math.max(1, Math.round(list.length * this.diff.spawn)), out = []; for (let i = 0; i < n; i++) out.push(list[i % list.length]); return out; }
++  scaleMobs(list) { const n = Math.max(1, Math.round(list.length * this.diff.spawn)), out = []; for (let i = 0; i < n; i++) { const k = list[i % list.length]; if (!(ENEMIES[k]?.mini && out.includes(k))) out.push(k); } return out; }   // ein Miniboss kommt nie doppelt
+   nearestEnemy(x, z, maxD, skip) { let b = null, bd = maxD; for (const e of this.enemies) { if (e.st === 5 || e.def.ai === 'critter' || e === skip || (skip && skip.has?.(e))) continue; const d = Math.hypot(e.x - x, e.z - z); if (d < bd) { bd = d; b = e; } } return b; }
+ 
+   // ------------------------------------------------------------ Gegner
+@@ -133,9 +137,9 @@ export class Sim {
+     // Bruchteile zählen mit (sonst bliebe +5 % bei kleinen Treffern ohne Wirkung), angezeigt wird gerundet
+     amount = Math.max(1, amount); e.hp -= amount; if (e.hp < 0.5 && e.hp > 0) e.hp = 0;
+     if (o.slow) e.slowT = Math.max(e.slowT, o.slow);
+-    if (o.stun && !e.def.boss) e.stunT = Math.max(e.stunT, o.stun);
+-    if (o.stun && e.def.boss) e.slowT = Math.max(e.slowT, o.stun);
+-    if (o.root) { if (e.def.boss) e.slowT = Math.max(e.slowT, o.root); else e.rootT = Math.max(e.rootT, o.root); }
++    if (o.stun && !zaeh(e)) e.stunT = Math.max(e.stunT, o.stun);
++    if (o.stun && zaeh(e)) e.slowT = Math.max(e.slowT, o.stun);
++    if (o.root) { if (zaeh(e)) e.slowT = Math.max(e.slowT, o.root); else e.rootT = Math.max(e.rootT, o.root); }
+     if (o.mark) e.markT = Math.max(e.markT, o.mark);
+     if (o.dot && e.hp > 0) this.addDot(e, { ...o.dot, el: o.el, by, c: color, cid: o.cid });
+     this.dmg.push([e.id, Math.round(amount), color]);
+@@ -151,6 +155,7 @@ export class Sim {
+     if (e.def.ai === 'critter' || e.st === 5) return;
+     e.st = 1; e.target = target && !this.hidden(target) ? target : this.nearest(e.x, e.z); e.tgtT = 2;
+     if (e.def.boss && this.bossState !== 'fight') { this.bossState = 'fight'; this.io.emit({ t: 'boss', st: 'fight', id: e.id }); this.io.emit({ t: 'ann', l: [e.def.name, { t: 'stellt sich euch in den Weg!', c: '#ff9a7a' }], d: 3.5 }); }
++    if (e.def.mini && !(e.gemeldet > this.time)) { e.gemeldet = this.time + 45; this.io.emit({ t: 'ann', l: [e.def.name, { t: e.def.spruch || 'stellt sich euch in den Weg!', c: '#ffc27a' }], d: 3.2 }); }
+     // Rudel alarmieren
+     if (cascade) for (const o of this.enemies) if (o !== e && (o.st === 8 || o.st === 9) && o.def.ai !== 'critter' && Math.hypot(o.x - e.x, o.z - e.z) < 15) this.aggro(o, e.target, false);
+   }
+@@ -174,7 +179,16 @@ export class Sim {
+       if (this.fogR > 0) for (const p of this.players()) this.io.sendTo(p.id, { t: 'st', k: 'nebel' });
+       this.S.onBossDead?.(this, e, y);
+       for (const o2 of this.enemies) if (o2 !== e && o2.st !== 5 && o2.camp === 'boss') this.damage(o2, 9999, null);
+-    } else if (e.def.ai !== 'critter') { const q = this.rng(); if (q < 0.07) this.spawnPickup('trank', e.x, y, e.z, {}); else if (q < 0.14) this.spawnPickup('mana', e.x, y, e.z, {}); }   // Gegner lassen Heil- und Manatränke fallen
++    } else if (e.def.mini) this.minibeute(e, by, y);
++    else if (e.def.ai !== 'critter') { const q = this.rng(); if (q < 0.07) this.spawnPickup('trank', e.x, y, e.z, {}); else if (q < 0.14) this.spawnPickup('mana', e.x, y, e.z, {}); }   // Gegner lassen Heil- und Manatränke fallen
++  }
++  // Minibosse lassen reiche Beute da: Münzen in drei Haufen, Zauberrolle, Heil- und Manatrank. Ihre gerufenen Diener vergehen mit ihnen.
++  minibeute(e, by, y) {
++    for (let i = 0; i < 3; i++) this.spawnPickup('muenzen', e.x, y, e.z, { v: Math.round((12 + this.rng() * 6) * this.diff.coins) });
++    const who = by || this.nearest(e.x, e.z)?.id, rolle = this.rollScroll(who, 2); if (rolle) this.spawnPickup('rolle', e.x, y, e.z, { ...rolle }); else this.spawnPickup('muenzen', e.x, y, e.z, { v: Math.round(25 * this.diff.coins) });
++    this.spawnPickup('trank', e.x, y, e.z, {}); this.spawnPickup('mana', e.x, y, e.z, {});
++    for (const o of this.enemies) if (o.herr === e.id && o.st !== 5) this.damage(o, 9999, null);
++    this.io.emit({ t: 'ann', l: [{ t: e.def.name.split(',')[0] + ' ist besiegt!', c: '#ffe2a0' }], d: 2.6 });
+   }
+   curse(e, k, dur, jump, by, sid) { e.curseT = dur; e.curseK = k; e.curseJump = jump; e.curseBy = by; e.curseS = sid || e.curseS; this.io.emit({ t: 'fx', k: 'curse', x: r2(e.x), y: r2(e.y + e.def.hc), z: r2(e.z), s: e.curseS }); }
+ 
+@@ -253,10 +267,10 @@ export class Sim {
+       if (p.owner && !p.ghost) {
+         for (const e of this.enemies) {
+           if (e.st === 5 || p.hit.has(e.id)) continue;
+-          const hr = e.def.radius + p.def.r + (e.def.boss ? 0.3 : 0.15), dy = p.y - (e.y + e.def.hc);
++          const hr = e.def.radius + p.def.r + (zaeh(e) ? 0.3 : 0.15), dy = p.y - (e.y + e.def.hc);
+           // def.spots [[vor, hoch, Radius]]: weitere Trefferzonen großer Gegner (z. B. der Kopf weit vor dem Rumpf)
+           const spot = e.def.spots?.some(([f, h, r]) => Math.hypot(p.x - e.x - Math.sin(e.rot) * f, p.y - e.y - h, p.z - e.z - Math.cos(e.rot) * f) < r + p.def.r);
+-          if (spot || (Math.hypot(p.x - e.x, p.z - e.z) < hr && Math.abs(dy) < hr + (e.def.boss ? 1.4 : 0.35))) { this.projHit(p, e); if (p.dead) break; }
++          if (spot || (Math.hypot(p.x - e.x, p.z - e.z) < hr && Math.abs(dy) < hr + (e.def.boss ? 1.4 : e.def.mini ? 0.9 : 0.35))) { this.projHit(p, e); if (p.dead) break; }
+         }
+         if (p.dead) continue;
+         for (const c of this.allChests()) if (!this.chests[c.id] && Math.hypot(p.x - c.x, p.z - c.z) < 0.62 + p.def.r && Math.abs(p.y - ((c.y ?? this.H(c.x, c.z)) + 0.35)) < 0.8) { this.openChest(c, null, p.owner); this.projHit(p, null); break; }
+@@ -572,7 +586,7 @@ export class Sim {
+     const T = e.target;
+     // Ziel unter dem Nachtschleier verloren: ratlos stehen bleiben statt heimzulaufen
+     if (!T && this.alive().some(p => this.hidden(p) && Math.hypot(p.head.x - e.x, p.head.z - e.z) < 60)) { if (e.st !== 1) { e.st = 1; e.onFire = e.onTick = e.onEnd = null; e.wind = 0; e.jump = 0; } e.rot += dt * 1.5; this.physics(e, dt); return; }
+-    if (!T || Math.hypot(e.x - e.home.x, e.z - e.home.z) > (def.boss ? 34 : 62)) { e.st = 9; e.target = null; this.physics(e, dt); return; }
++    if (!T || Math.hypot(e.x - e.home.x, e.z - e.home.z) > (def.leine ?? (def.boss ? 34 : 62)) || def.mini && Math.hypot(T.head.x - e.home.x, T.head.z - e.home.z) > def.leine + 10) { e.st = 9; e.target = null; this.physics(e, dt); return; }
+     const dx = T.head.x - e.x, dz = T.head.z - e.z; let d = Math.hypot(dx, dz) || 0.01, ux = dx / d, uz = dz / d;
+     e.cool -= dt;
+     if (e.st === 2) {
+@@ -804,14 +818,14 @@ export class Sim {
+       const cx = e.x - ox, cy = e.y + e.def.hc - oy, cz = e.z - oz, d = Math.hypot(cx, cy, cz);
+       if (d < S.range + e.def.radius && (d < e.def.radius + 0.6 || (cx * dx + cy * dy + cz * dz) / d > cosMax)) {
+         this.damage(e, S.dmg, pid, c, o); total += S.dmg; hit.push(e);
+-        if (S.knock && !e.def.boss) { const l = Math.hypot(cx, cz) || 1; e.kx = cx / l * S.knock * 2.2; e.kz = cz / l * S.knock * 2.2; e.stunT = Math.max(e.stunT, 0.5); }
++        if (S.knock && !zaeh(e)) { const l = Math.hypot(cx, cz) || 1; e.kx = cx / l * S.knock * 2.2; e.kz = cz / l * S.knock * 2.2; e.stunT = Math.max(e.stunT, 0.5); }
+       }
+     }
+     for (const p of this.projectiles) { if (p.owner) continue; const cx = p.x - ox, cy = p.y - oy, cz = p.z - oz, d = Math.hypot(cx, cy, cz); if (d < S.range && (cx * dx + cy * dy + cz * dz) / d > cosMax) p.dead = true; }
+     if (S.leech && total > 0) this.io.sendTo(pid, { t: 'heal', a: Math.round(Math.min(S.leechMax || 99, total * S.leech)) });
+     // Legendäre Sturmfront: zieht die Getroffenen danach zusammen
+     if (S.pull && hit.length > 1) this.later(0.7, () => {
+-      const live = hit.filter(e => e.st !== 5 && !e.def.boss); if (live.length < 2) return;
++      const live = hit.filter(e => e.st !== 5 && !zaeh(e)); if (live.length < 2) return;
+       let mx = 0, mz = 0; for (const e of live) { mx += e.x; mz += e.z; } mx /= live.length; mz /= live.length;
+       for (const e of live) { e.kx = (mx - e.x) * 3.4; e.kz = (mz - e.z) * 3.4; e.stunT = Math.max(e.stunT, 0.6); }
+       this.io.emit({ t: 'fx', k: 'pull', x: r2(mx), y: r2(this.H(mx, mz) + 1), z: r2(mz) });
+diff --git a/v2/js/view.js b/v2/js/view.js
+index 7aa11d5..7a069fe 100644
+--- a/v2/js/view.js
++++ b/v2/js/view.js
+@@ -30,7 +30,7 @@ function felsInHand(view, v) {
+ // Größe und Animationen je Kreatur. clips: idle, walk, run, attack, death
+ // ausklang: Angriffsclip nach dem Treffer zu Ende spielen; tempo: Clip-Tempo je Angriff (sonst 1.2), so gewählt, dass der Hieb im Clip auf den Schaden im sim fällt;
+ // dis0: Beginn des Auflösens beim Tod, aufprall: Zeitpunkt, zu dem der Körper in der Sterbebewegung aufschlägt (Staub), fall: siehe updateDeath
+-const LOOK = {
++export const LOOK = {
+   wolf: { s: 1, idle: 'Idle', walk: 'Move', run: 'Move', attack: 'Attack', death: 'Death', hit: 'Hit', alt: ['Attack', 'Attack2'], bar: 1.3, runSpeed: 1.7 },
+   spider: { s: 1, idle: 'Idle', walk: 'Move', run: 'Move', attack: 'Attack', death: 'Death', hit: 'Hit', bar: 0.95, runSpeed: 1.6, ausklang: true, dis0: 1.15, aufprall: 0.74 },
+   wasp: { s: 0.9, idle: 'Idle', walk: 'Move', run: 'Move', attack: 'Attack', death: 'Death', hit: 'Hit', bar: 1.6, ausklang: true, dis0: 1.15, fall: [0.1, 0.75], aufprall: 0.86 },
+@@ -53,16 +53,16 @@ function trapGeo() { if (TRAP) return TRAP; TRAP = mergeGeometries([new THREE.Ri
+ 
+ // Auflösen besiegter Gegner: Der Körper zerfällt entlang eines Rauschmusters von unten nach oben, die Kante glüht in der Zauberfarbe.
+ // Der Shader hängt von Anfang an am Material (uDis = 0 heißt: nichts passiert), damit beim ersten Tod nichts nachgeladen werden muss.
+-export function dissolvable(m, geo) {
++export function dissolvable(m, geo, saum = null) {   // saum = [Farbe, Stärke]: feiner Lichtsaum an den Umrissen, damit große Gegner sich vom Hintergrund abheben
+   if (!geo.boundingBox) geo.computeBoundingBox();
+   const bb = geo.boundingBox, h = Math.max(1e-4, bb.max.y - bb.min.y);
+-  const u = m.userData.dis = { uTon: { value: new THREE.Color(0) }, uDis: { value: 0 }, uDisCol: { value: new THREE.Color(0xffd080) }, uDisBox: { value: new THREE.Vector3(bb.min.y, h, 7 / h) } };
++  const u = m.userData.dis = { uTon: { value: new THREE.Color(0) }, uDis: { value: 0 }, uDisCol: { value: new THREE.Color(0xffd080) }, uDisBox: { value: new THREE.Vector3(bb.min.y, h, 7 / h) }, ...(saum && { uSaum: { value: new THREE.Color(saum[0]).multiplyScalar(saum[1]) } }) };
+   const vor = Object.hasOwn(m, 'onBeforeCompile') ? m.onBeforeCompile : null, schluessel = vor ? m.customProgramCacheKey.call(m) : '';   // vorhandene Zusätze der Ebene bleiben erhalten
+   m.onBeforeCompile = (sh, r) => {
+     vor?.call(m, sh, r); Object.assign(sh.uniforms, u);
+     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDisP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDisP = position;');
+     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+-      uniform float uDis; uniform vec3 uTon; uniform vec3 uDisCol; uniform vec3 uDisBox; varying vec3 vDisP;
++      uniform float uDis; uniform vec3 uTon; uniform vec3 uDisCol; uniform vec3 uDisBox; varying vec3 vDisP; ${saum ? 'uniform vec3 uSaum;' : ''}
+       float disH(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+       float disN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+         return mix(mix(mix(disH(i), disH(i + vec3(1,0,0)), f.x), mix(disH(i + vec3(0,1,0)), disH(i + vec3(1,1,0)), f.x), f.y),
+@@ -70,11 +70,11 @@ export function dissolvable(m, geo) {
+       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+       float disE = 1.0;
+       if (uDis > 0.0) { disE = disN(vDisP * uDisBox.z) * 0.55 + clamp((vDisP.y - uDisBox.x) / uDisBox.y, 0.0, 1.0) * 0.45 - uDis * 1.08; if (disE < 0.0) discard; }`)
+-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += uTon;')   // Aufblitzen und Frost liegen über dem ganzen Körper, nicht nur auf den Leuchtstellen der Textur
++      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += uTon;' + (saum ? '\n  { float sk = 1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0); totalEmissiveRadiance += uSaum * sk * sk * sk * (0.75 + 0.25 * normal.y); }' : ''))   // Aufblitzen und Frost liegen über dem ganzen Körper, nicht nur auf den Leuchtstellen der Textur
+       .replace('#include <dithering_fragment>', `if (uDis > 0.0 && disE < 0.09) gl_FragColor.rgb = mix(gl_FragColor.rgb, uDisCol * 1.6 + 0.25, 1.0 - disE / 0.09);
+       #include <dithering_fragment>`);
+   };
+-  m.customProgramCacheKey = () => 'aufloesen' + schluessel;
++  m.customProgramCacheKey = () => 'aufloesen' + (saum ? 'saum' : '') + schluessel;
+ }
+ 
+ // Truhen bekommen die Holztextur des Dorf-Pakets (die Modelle bringen dafür passende Koordinaten mit). In Ebene 1 stehen
+@@ -181,7 +181,7 @@ export class View {
+     root.position.set(x, y, z); root.rotation.y = rot;
+     const v = { id, key, def, look, root, model: c.root, mixer: c.mixer, actions: c.actions, mats: c.mats, shs: def.radius * 3.2, cur: null, tx: x, ty: y, tz: z, trot: rot, hp: 100, st: 8, t: Math.random() * 10, flashT: 0, tint: -1, lastSt: -1, grazeT: Math.random() * 8 };
+     for (const m of c.mats) m.userData.base = m.emissive.clone();
+-    c.root.traverse(o => { if (o.isMesh) dissolvable(o.material, o.geometry); });
++    c.root.traverse(o => { if (o.isMesh) dissolvable(o.material, o.geometry, look.saum); });
+     // look.spawn: wer erst während der Ebene erscheint (nicht beim Laden), spielt einmal seinen Auftritt (Mumie steigt aus dem Sarg …)
+     if (look.spawn && this.time > 3 && c.actions[look.spawn]) { v.spawnClip = look.spawn; v.holdT = c.actions[look.spawn].getClip().duration; }
+     const bx = c.box.getSize(V()); v.h = bx.y * look.s; v.tall = bx.y > Math.max(bx.x, bx.z) * 0.95;
+@@ -195,6 +195,11 @@ export class View {
+       bar.position.y = h; bar.visible = false; root.add(bar);
+       v.bossBar = bar; v.bossFill = fill; v.bossW = w; v.bossStrich = strich;
+     }
++    if (def.mini) {
++      // Miniboss: kleinerer Balken mit Namen in Silber, ohne Strich (es gibt keine zweite Phase)
++      const w = 2.1, { bar, fill } = this.makeBossBar(w, def.name, 0, true);
++      bar.position.y = look.bossBar ?? v.h + 0.5; bar.visible = false; root.add(bar); v.bossBar = bar; v.bossFill = fill; v.bossW = w;
++    }
+     if (def.boss) this.bossId = id;
+     if (v.spawnClip) this.play(v, v.spawnClip, 0, true); else this.play(v, look.idle, 0);
+     this.scene.add(root);
+@@ -307,12 +312,12 @@ export class View {
+     dress(bg,fill); bar.add(bg, fill); return { bar, fill };
+   }
+   // phasen: Strich bei halbem Leben, dort beginnt die zweite Phase
+-  makeBossBar(w, name, phasen = 0) {
++  makeBossBar(w, name, phasen = 0, mini = false) {
+     const bar = new THREE.Group();
+-    const bg = new THREE.Mesh(this.barGeo, basic(0x140606, { transparent: true, opacity: 0.8, depthWrite: false })); bg.scale.set(w + 0.08, 3.6, 1); bg.position.x = -w / 2 - 0.04;
+-    const fill = new THREE.Mesh(this.barGeo, basic(0xff3a2a, { depthWrite: false })); fill.scale.set(w, 2.6, 1); fill.position.set(-w / 2, 0, 0.004);
+-    const label = makeTextSprite([name], { width: Math.max(512, name.length * 36 + 80), font: 54, color: '#ffe2a0' }, 0.42); label.position.y = 0.5;
+-    dress(bg,fill,true); bar.add(bg, fill, label); bg.renderOrder = 950; fill.renderOrder = 951;
++    const bg = new THREE.Mesh(this.barGeo, basic(0x140606, { transparent: true, opacity: 0.8, depthWrite: false })); bg.scale.set(w + 0.08, mini ? 2.7 : 3.6, 1); bg.position.x = -w / 2 - 0.04;
++    const fill = new THREE.Mesh(this.barGeo, basic(0xff3a2a, { depthWrite: false })); fill.scale.set(w, mini ? 1.9 : 2.6, 1); fill.position.set(-w / 2, 0, 0.004);
++    const label = makeTextSprite([name], { width: Math.max(512, name.length * 36 + 80), font: 54, color: mini ? '#e4eefc' : '#ffe2a0' }, mini ? 0.32 : 0.42); label.position.y = mini ? 0.39 : 0.5;
++    dress(bg,fill,true); if (mini) { bg.material.color.set(0xb8cdf0); fill.material.color.set(0xffb48a); } bar.add(bg, fill, label); bg.renderOrder = 950; fill.renderOrder = 951;
+     let strich = null; if (phasen) { strich = new THREE.Mesh(STRICH.geo, STRICH.mat()); strich.position.z = 0.008; strich.renderOrder = 952; bar.add(strich); }
+     return { bar, fill, strich };
+   }
+diff --git a/v2/js/warm.js b/v2/js/warm.js
+index b760b1a..329bb0d 100644
+--- a/v2/js/warm.js
++++ b/v2/js/warm.js
+@@ -2,7 +2,7 @@
+ // übersetzt und zur Grafikkarte geschickt. Sonst passiert das erst beim ersten Anblick – und ruckelt dann mitten im Kampf.
+ import * as THREE from 'three';
+ import { creatures, spawnCreature } from './assets.js';
+-import { dissolvable } from './view.js';
++import { dissolvable, LOOK } from './view.js';
+ import { runeSamples } from './rune-player.js';
+ import { ZELLEN } from './cells.js';
+ 
+@@ -10,7 +10,7 @@ import { ZELLEN } from './cells.js';
+ const SAMPLES = new Map();
+ function enemySample(key) {
+   if (!creatures[key]) return null;
+-  if (!SAMPLES.has(key)) { const c = spawnCreature(key); c.root.traverse(o => { if (o.isMesh) dissolvable(o.material, o.geometry); }); c.root.scale.setScalar(0.01); SAMPLES.set(key, c.root); }
++  if (!SAMPLES.has(key)) { const c = spawnCreature(key); c.root.traverse(o => { if (o.isMesh) dissolvable(o.material, o.geometry, LOOK[key]?.saum); }); c.root.scale.setScalar(0.01); SAMPLES.set(key, c.root); }
+   return SAMPLES.get(key);
+ }
+ const hasLight = (o) => { let l = false; o.traverse(q => { if (q.isLight) l = true; }); return l; };

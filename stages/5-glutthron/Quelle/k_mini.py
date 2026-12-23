@@ -44,7 +44,7 @@ def flammglut(p, d, l): return lambda P, N, C: np.clip(lin('#f03004') * .85 + (l
 @wesen('EmberKnight', 'Vharok, der Glutritter', 'Minibosse')
 def glutritter():
     w = Glutwesen('EmberKnight', 'Vharok, der Glutritter', _skelett(), 2.7, (17500, 5200), 1024, 2, .018, q=.70); w.basis = 21000; r = S.rng
-    w.feder = [(f'Um{j}{i}', (k, d, 1.0)) for j in range(3) for i, (k, d) in enumerate(((95, 7), (75, 6), (62, 5.2)))] + [('Helm0', (150, 8, 0)), ('Helm1', (100, 6, 0)), ('Helm2', (80, 5, 0)), ('Lohe0', (130, 7, 0)), ('Lohe1', (110, 6, 0)), ('Lohe2', (90, 5, 0)), ('Schurz0', (95, 7, 1.0)), ('Schurz1', (75, 6, 1.0))]
+    w.feder = [(f'Um{j}{i}', (k, d, 1.0)) for j in range(3) for i, (k, d) in enumerate(((95, 7), (75, 6), (62, 5.2)))] + [('Helm0', (150, 8, 0)), ('Helm1', (100, 6, 0)), ('Helm2', (80, 5, 0)), ('Lohe0', (420, 24, 0)), ('Lohe1', (330, 20, 0)), ('Lohe2', (260, 17, 0)), ('Schurz0', (95, 7, 1.0)), ('Schurz1', (75, 6, 1.0))]
     w.spitze = {**{f'Um{j}2': V3((j - 1) * .05, -.66, -.08) for j in range(3)}, 'Helm2': V3(0, -.10, -.30), 'Schurz1': V3(0, -.36, .04), **{f'Lohe{i}': AX * .34 for i in range(3)}}
     k = w.g('haut', 'leder', anteil=.55, vox=.018, k=.03, mass=.6); p = w.g('ruestung', 'metall', anteil=2.0, amp=1.4, vox=.0145, k=.012, saum=.10); w.haut = 'haut'; ri = lambda P: riss(P, 4.6, 5, .034, .50, (.10, .55)); mit_riss(w, p, ri, .005); mit_riss(w, k, lambda P: riss(P, 6.5, 9, .060, .55, (-.35, .30)), .003)
     # ---- Unterzeug aus verkohltem Leder, Leib mit Glut in den Fugen

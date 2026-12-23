@@ -38,11 +38,19 @@ def _(a):
 
 @modell('N_Furche', 'Aufgewühlte Furche', 'Wald', None)
 def _(a):
-    g = np.random.default_rng(12); nl, nq = je(voll=30, pc=22, q=10), je(voll=16, pc=12, q=8); U, V = np.meshgrid(np.linspace(-1, 1, nl), np.linspace(-1, 1, nq), indexing='ij'); br = .42 * np.clip(1 - np.abs(U) ** 3, .06, 1); X = V * br + .10 * np.sin(U * 2.2); Z = U * .95; e = np.clip(1 - np.abs(U) ** 4, 0, 1); Y = (.17 * np.exp(-((np.abs(V) - .62) / .22) ** 2) * (1 + .3 * np.sin(U * 13 + V * 3)) - .03 * np.exp(-(V / .4) ** 2)) * e + .02 - .10 * np.clip((np.abs(V) - .8) / .2, 0, 1) - .06 * (1 - e)
-    P = np.stack([X, Y, Z], -1); N = norm(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)) + 1e-9); N *= np.sign(N[..., 1:2] + 1e-9); i = np.arange(U.size).reshape(U.shape); q0, q1, q2, q3 = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel(); m = M(P.reshape(-1, 3), N.reshape(-1, 3), uv('stein', Z.ravel(), np.mod(X.ravel() * .5 + .5, .14)), None, None, np.r_[np.c_[q0, q1, q2], np.c_[q0, q2, q3]]); m.C = np.clip(misch('#3a281a', '#7e5c3e', np.clip(Y / .16, 0, 1).ravel()) * (1 + .15 * np.sin(Z * 19 + X * 7)).ravel()[:, None], 0, 1.3); a += m
-    for k in range(je(voll=22, pc=16, q=6)): s = g.uniform(.035, .10); a += brocken((s, s * .7, s * .8), 80 + k, 9, 7, 4, c='#6a4c34', c2='#46321f', stoff='stein', moos=['#3a6a24', '#6ea03a', '#a8c850'] if k % 3 == 0 else None, nmin=1).t(g.choice([-1, 1]) * g.uniform(.24, .56), s * .4, g.uniform(-.9, .9))
-    for k in range(je(voll=5, pc=4, q=2)): z = -.7 + k * .34; s = 1 if k % 2 else -1; a += dorn([(s * .30, -.02, z), (s * .18, .16, z + .05), (s * -.02, .13, z + .12), (s * -.16, .02, z + .10)], .026, .004, 7, c=RI, seed=k, rille=.1)
-    n = je(voll=40, pc=26, q=8); s = g.choice([-1, 1], n); a += halme(np.c_[s * g.uniform(.34, .50, n), np.full(n, .02), g.uniform(-.85, .85, n)], norm(np.c_[s * .8, np.ones(n), g.normal(0, .4, n)]), g.uniform(.14, .28, n), np.full(n, .032), ['#4c7a2c', '#8cb84a', '#d0d878'], seed=2)
+    """Von Hauern aufgerissener Grasboden: drei flache Rinnen, Grassoden am Rand, lose Erde. Rand läuft in die Wiese aus."""
+    g = np.random.default_rng(12); nl, nq = je(voll=44, pc=30, q=13), je(voll=30, pc=21, q=10); U, V = np.meshgrid(np.linspace(-1, 1, nl), np.linspace(-1, 1, nq), indexing='ij')
+    wel = lambda x, y, s: np.sin(x * 5.1 + s) * np.cos(y * 4.3 - s * 1.7) + .5 * np.sin(x * 11.7 - y * 9.1 + s * 2.3)
+    br = .62 * np.sqrt(np.clip(1.02 - U ** 2, .0, 1)) * (1 + .13 * np.sin(U * 6 + 1) + .09 * np.sin(U * 13)) + .03; X = V * br + .12 * np.sin(U * 2.2); Z = U * 1.0 * (1 + .05 * np.sin(V * 5)); e = np.clip(1 - np.maximum(np.abs(U) ** 4, np.abs(V) ** 5), 0, 1)
+    rin = sum(np.exp(-((V - m) / .15) ** 2) for m in (-.52, .02, .56)); Y = e * (.060 + .055 * (1 - rin) - .035 * rin + .020 * wel(U * 2.4, V * 2.2, .6)) - .05 * (1 - e)
+    P = np.stack([X, Y, Z], -1); N = norm(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1)) + 1e-9); N *= np.sign(N[..., 1:2] + 1e-9); i = np.arange(U.size).reshape(U.shape); q0, q1, q2, q3 = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel(); m = M(P.reshape(-1, 3), N.reshape(-1, 3), uv('stein', Z.ravel(), np.mod(X.ravel() * .5 + .5, .14)), None, None, np.r_[np.c_[q0, q1, q2], np.c_[q0, q2, q3]])
+    f = np.clip((Y - .015) / .11, 0, 1).ravel(); rnd = np.clip((np.maximum(np.abs(U), np.abs(V)) - .72) / .26 + .14 * wel(U * 3, V * 3, 2), 0, 1).ravel()[:, None]; m.C = np.clip((misch('#4a3120', '#a87c50', f) * (1 - rnd) + misch('#5c8a34', '#6e9c3c', f) * rnd) * (1 + .10 * wel(U * 4, V * 4, 3)).ravel()[:, None], 0, 1.3); a += m
+    for k in range(je(voll=34, pc=24, q=8)): s = g.uniform(.025, .080); w = g.uniform(0, TAU); q = g.uniform(.35, 1.15); a += brocken((s * 1.2, s * .62, s), 80 + k, 9, 7, 4, c='#94683f', c2='#5a3e28', stoff='stein', moos=['#3a6a24', '#6ea03a', '#a8c850'] if k % 3 == 0 else None, nmin=1).t(np.cos(w) * q * .62 + .05, s * .35 + .02, np.sin(w) * q * .95)
+    # ausgerissene Grassoden, hochgeklappt am Rand
+    for k in range(je(voll=7, pc=6, q=3)):
+        w = k * TAU / 7 * (1 if S.art != 'q' else 2.3) + .4; d = np.array([np.cos(w), 0, np.sin(w)]); p = np.array([d[0] * .60 + .03, .05, d[2] * .88]); a += brocken((.13, .045, .10), 130 + k, 12, 8, 4, c='#6e4a2e', c2='#4a3120', stoff='stein').r(0, -np.degrees(w), 18 + 5 * (k % 3)).t(*p)
+        n = je(voll=16, pc=10, q=4); o = g.normal(0, .055, (n, 2)); a += halme(np.c_[p[0] + o[:, 0], np.full(n, .075), p[2] + o[:, 1]], norm(np.c_[np.full(n, d[0] * .7) + g.normal(0, .3, n), np.ones(n), np.full(n, d[2] * .7) + g.normal(0, .3, n)]), g.uniform(.14, .26, n), np.full(n, .030), ['#4c7a2c', '#8cb84a', '#d0d878'], seed=k)
+    for k in range(je(voll=5, pc=4, q=2)): z = -.6 + k * .32; s = 1 if k % 2 else -1; a += dorn([(s * .30, .0, z), (s * .16, .13, z + .05), (s * -.02, .11, z + .10), (s * -.14, .03, z + .08)], .017, .003, 7, c=RI, seed=k, rille=.1)
 
 
 @modell('N_Stumpf', 'Umgewühlter Wurzelstock', 'Wald', None)
@@ -156,9 +164,9 @@ def flammen(a, P, D, l, b, seed=1, n3=3):
 
 @modell('G_Kugel', 'Glutkugel', 'Hölle', None)
 def _(a):
-    g = np.random.default_rng(5); a += kugel(.225, je(voll=22, pc=16, q=9), 'lava', '#ffb050').stoff('leucht')
-    for i in range(je(voll=26, pc=17, q=11)): k = i + .5; y = 1 - 2 * k / je(voll=26, pc=17, q=11); r = np.sqrt(max(0, 1 - y * y)); w = k * 2.39996; d = np.array([np.cos(w) * r, y, np.sin(w) * r]); s = g.uniform(.050, .074); a += setz(klotz((s, .045, s * .9), 60 + i, 10, c='#5a4e5e', c2='#2c2430', stoff='obsidian', schief=.3, schnitt=(.68, .9)), d * .225, d)
-    n = je(voll=16, pc=12, q=6); w = np.arange(n) * 2.4; D = norm(np.stack([np.cos(w) * .5, np.sin(w) * .5, np.full(n, -1.0)], 1)); flammen(a, D * .18, D, g.uniform(.34, .56, n), np.full(n, .11), 3)
+    g = np.random.default_rng(5); a += kugel(.225, je(voll=22, pc=16, q=8), 'lava', '#ffb050').stoff('leucht')
+    for i in range(je(voll=26, pc=17, q=7)): k = i + .5; y = 1 - 2 * k / je(voll=26, pc=17, q=7); r = np.sqrt(max(0, 1 - y * y)); w = k * 2.39996; d = np.array([np.cos(w) * r, y, np.sin(w) * r]); s = g.uniform(.050, .074); a += setz(klotz((s, .045, s * .9), 60 + i, 10, c='#5a4e5e', c2='#2c2430', stoff='obsidian', schief=.3, schnitt=(.68, .9)), d * .225, d)
+    n = je(voll=16, pc=12, q=4); w = np.arange(n) * 2.4; D = norm(np.stack([np.cos(w) * .5, np.sin(w) * .5, np.full(n, -1.0)], 1)); flammen(a, D * .18, D, g.uniform(.34, .56, n), np.full(n, .11), 3)
 
 
 @modell('G_Sichel', 'Feuersichel', 'Hölle', None)

@@ -1,0 +1,727 @@
+{
+ "paket": "Minibosse",
+ "fuer": "Runenwächter 2, Minibosse der Ebenen 1 bis 5",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "ThornBoar",
+   "titel": "Grimmhauer, der Dornenkeiler",
+   "gruppe": "Miniboss",
+   "beschreibung": "Ebene 1, Schlammsuhle am Wegrand: Hauer, Sturmlauf, Dornenregen, Wurzeln. Rennt er gegen einen Baum, ist er kurz benommen",
+   "bewegung": "13 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack_Dreier",
+    "Attack_Sturm",
+    "Attack_Wuehlen",
+    "Attack_Stampf",
+    "Attack_Dornen",
+    "Attack_Tritt",
+    "Attack_Wurzeln",
+    "Schrei",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Move": 0.86,
+    "Attack": 1.35,
+    "Attack_Dreier": 2.5,
+    "Attack_Sturm": 3.3,
+    "Attack_Wuehlen": 1.9,
+    "Attack_Stampf": 2.2,
+    "Attack_Dornen": 2.4,
+    "Attack_Tritt": 1.3,
+    "Attack_Wurzeln": 2.1,
+    "Schrei": 2.3,
+    "Hit": 0.45,
+    "Death": 2.1
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 170683,
+    "pc": 15998,
+    "quest": 4799
+   },
+   "datei": "Modelle/Kreaturen/ThornBoar.glb",
+   "kb": 8579,
+   "min": [
+    -0.7446,
+    -0.0014,
+    -1.8435
+   ],
+   "max": [
+    0.7356,
+    2.3129,
+    1.9165
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "FrostGiant",
+   "titel": "Hrodgrim, der Frostriese",
+   "gruppe": "Miniboss",
+   "beschreibung": "Ebene 2, am Runenstein im Schnee: Keulenwirbel, Eisbahnen, drei Eisringe, Sprung und Eisblöcke",
+   "bewegung": "13 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Stomp",
+    "Throw",
+    "Roar",
+    "Hit",
+    "Death",
+    "Attack_Dreier",
+    "Attack_Wirbel",
+    "Attack_Spalten",
+    "Attack_Lawine",
+    "Attack_Sprung"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Move": 1.4,
+    "Attack": 1.5,
+    "Stomp": 1.4,
+    "Throw": 1.5,
+    "Roar": 2.0,
+    "Hit": 0.5,
+    "Death": 2.2,
+    "Attack_Dreier": 2.9,
+    "Attack_Wirbel": 3.7,
+    "Attack_Spalten": 2.1,
+    "Attack_Lawine": 2.8,
+    "Attack_Sprung": 2.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 89416,
+    "pc": 19499,
+    "quest": 6000
+   },
+   "datei": "Modelle/Kreaturen/FrostGiant.glb",
+   "kb": 10290,
+   "min": [
+    -1.6982,
+    -0.0738,
+    -1.0653
+   ],
+   "max": [
+    1.7891,
+    4.9343,
+    2.7023
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "CrystalWidow",
+   "titel": "Veshra, die Kristallwitwe",
+   "gruppe": "Miniboss",
+   "beschreibung": "Ebene 3, eigenes Kristallnest auf dem Hauptweg: Netze, Kristallsalve, Steinschlag und ihre Brut",
+   "bewegung": "13 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Attack_Stich",
+    "Attack_Sprung",
+    "Attack_Netz",
+    "Attack_Salve",
+    "Attack_Adern",
+    "Attack_Brut",
+    "Attack_Trommel",
+    "Schrei",
+    "Hit",
+    "Death"
+   ],
+   "dauer": {
+    "Idle": 3.4,
+    "Move": 0.8,
+    "Attack": 1.3,
+    "Attack_Stich": 2.2,
+    "Attack_Sprung": 2.3,
+    "Attack_Netz": 1.9,
+    "Attack_Salve": 2.2,
+    "Attack_Adern": 2.3,
+    "Attack_Brut": 2.4,
+    "Attack_Trommel": 2.7,
+    "Schrei": 2.3,
+    "Hit": 0.45,
+    "Death": 2.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 119987,
+    "pc": 17500,
+    "quest": 5000
+   },
+   "datei": "Modelle/Kreaturen/CrystalWidow.glb",
+   "kb": 7884,
+   "min": [
+    -1.6263,
+    0.0061,
+    -2.1175
+   ],
+   "max": [
+    1.6137,
+    2.4818,
+    1.5685
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "SandGolem",
+   "titel": "Khaz-Ur, der Sandgolem",
+   "gruppe": "Miniboss",
+   "beschreibung": "Ebene 4, in der Pyramide: wirft seine Steinfäuste, Sonnenstrahl, Sturmlauf, Wände aus dem Boden",
+   "bewegung": "13 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Stomp",
+    "Roar",
+    "Hit",
+    "Death",
+    "Attack_Dreier",
+    "Attack_Faustwurf",
+    "Attack_Wirbel",
+    "Attack_Strahl",
+    "Attack_Sturm",
+    "Attack_Graben"
+   ],
+   "dauer": {
+    "Idle": 3.4,
+    "Move": 1.5,
+    "Attack": 1.4,
+    "Stomp": 1.5,
+    "Roar": 2.2,
+    "Hit": 0.5,
+    "Death": 2.6,
+    "Attack_Dreier": 2.8,
+    "Attack_Faustwurf": 2.1,
+    "Attack_Wirbel": 3.5,
+    "Attack_Strahl": 3.8,
+    "Attack_Sturm": 3.3,
+    "Attack_Graben": 2.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 77666,
+    "pc": 19420,
+    "quest": 5799
+   },
+   "datei": "Modelle/Kreaturen/SandGolem.glb",
+   "kb": 7409,
+   "min": [
+    -1.4356,
+    -0.023,
+    -0.7146
+   ],
+   "max": [
+    1.4353,
+    3.8895,
+    0.7859
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "EmberKnight",
+   "titel": "Vharok, der Glutritter",
+   "gruppe": "Miniboss",
+   "beschreibung": "Ebene 5, Duellplatz vor dem Tor: Flammenbögen, Feuerregen, brennende Furche, Glutkugeln",
+   "bewegung": "13 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Hit",
+    "Death",
+    "Attack",
+    "Attack_Dreier",
+    "Attack_Flamme",
+    "Attack_Sprung",
+    "Attack_Wirbel",
+    "Attack_Sturm",
+    "Attack_Feuerregen",
+    "Attack_Faust",
+    "Schrei"
+   ],
+   "dauer": {
+    "Idle": 3.2,
+    "Move": 0.9,
+    "Hit": 0.45,
+    "Death": 2.6,
+    "Attack": 1.45,
+    "Attack_Dreier": 2.45,
+    "Attack_Flamme": 2.1,
+    "Attack_Sprung": 2.4,
+    "Attack_Wirbel": 3.2,
+    "Attack_Sturm": 3.3,
+    "Attack_Feuerregen": 3.0,
+    "Attack_Faust": 2.2,
+    "Schrei": 2.4
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 83148,
+    "pc": 17499,
+    "quest": 5199
+   },
+   "datei": "Modelle/Kreaturen/EmberKnight.glb",
+   "kb": 6017,
+   "min": [
+    -1.1317,
+    -0.0089,
+    -0.8999
+   ],
+   "max": [
+    0.9133,
+    3.162,
+    0.7558
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Dornpfeil",
+   "titel": "Dornengeschoss",
+   "gruppe": "Wald",
+   "ersetzt": "N_Dornpfeil",
+   "beschreibung": "Fliegt beim Dornenregen in alle Richtungen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1230,
+    "pc": 551,
+    "quest": 376
+   },
+   "datei": "Modelle/BW_N_Dornpfeil.glb",
+   "kb": 38,
+   "min": [
+    -0.155,
+    -0.163,
+    -0.527
+   ],
+   "max": [
+    0.168,
+    0.153,
+    0.52
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Suhle",
+   "titel": "Schlammsuhle",
+   "gruppe": "Wald",
+   "ersetzt": "N_Suhle",
+   "beschreibung": "Grimmhauers Lager: Schlamm, Pfützen, Knochen und Trittspuren",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 45480,
+    "pc": 7306,
+    "quest": 1278
+   },
+   "datei": "Modelle/BW_N_Suhle.glb",
+   "kb": 1075,
+   "min": [
+    -2.466,
+    -0.187,
+    -2.536
+   ],
+   "max": [
+    2.676,
+    0.499,
+    2.477
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Furche",
+   "titel": "Aufgewühlte Furche",
+   "gruppe": "Wald",
+   "ersetzt": "N_Furche",
+   "beschreibung": "Aufgerissener Grasboden rund um die Suhle und hinter dem Sturmlauf",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 52848,
+    "pc": 6421,
+    "quest": 866
+   },
+   "datei": "Modelle/BW_N_Furche.glb",
+   "kb": 1245,
+   "min": [
+    -0.772,
+    -0.05,
+    -1.054
+   ],
+   "max": [
+    0.816,
+    0.397,
+    1.073
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_N_Stumpf",
+   "titel": "Umgewühlter Wurzelstock",
+   "gruppe": "Wald",
+   "ersetzt": "N_Stumpf",
+   "beschreibung": "Umgeworfener Wurzelstock mit abgebrochenem Hauer",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13430,
+    "pc": 2927,
+    "quest": 999
+   },
+   "datei": "Modelle/BW_N_Stumpf.glb",
+   "kb": 312,
+   "min": [
+    -1.329,
+    -0.05,
+    -0.978
+   ],
+   "max": [
+    1.277,
+    1.762,
+    1.173
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Netzball",
+   "titel": "Seidenknäuel",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Netzball",
+   "beschreibung": "Veshras Seidenknäuel, klebt am Boden fest",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10503,
+    "pc": 3484,
+    "quest": 961
+   },
+   "datei": "Modelle/BW_Z_Netzball.glb",
+   "kb": 258,
+   "min": [
+    -0.406,
+    -0.39,
+    -0.602
+   ],
+   "max": [
+    0.406,
+    0.468,
+    0.334
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Netz",
+   "titel": "Bodennetz",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Netz",
+   "beschreibung": "Bodennetz mit Tautropfen, wer hineintritt, wird langsam",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 14232,
+    "pc": 3860,
+    "quest": 766
+   },
+   "datei": "Modelle/BW_Z_Netz.glb",
+   "kb": 335,
+   "min": [
+    -1.0,
+    -0.038,
+    -0.964
+   ],
+   "max": [
+    1.102,
+    0.121,
+    1.002
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Splitter",
+   "titel": "Kristallsplitter",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Splitter",
+   "beschreibung": "Geschoss der Kristallsalve",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 550,
+    "pc": 444,
+    "quest": 309
+   },
+   "datei": "Modelle/BW_Z_Splitter.glb",
+   "kb": 37,
+   "min": [
+    -0.194,
+    -0.164,
+    -0.4
+   ],
+   "max": [
+    0.167,
+    0.17,
+    0.6
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Ei",
+   "titel": "Spinneneier",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Ei",
+   "beschreibung": "Glimmen im Takt, wenn die Brut kommt",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 15768,
+    "pc": 3225,
+    "quest": 1220
+   },
+   "datei": "Modelle/BW_Z_Ei.glb",
+   "kb": 366,
+   "min": [
+    -0.882,
+    -0.075,
+    -0.749
+   ],
+   "max": [
+    0.839,
+    0.73,
+    0.749
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Kokon",
+   "titel": "Eingesponnener Kumpel",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Kokon",
+   "beschreibung": "Ein eingesponnener Kumpel mit Helm und Hacke",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 18306,
+    "pc": 4888,
+    "quest": 1414
+   },
+   "datei": "Modelle/BW_Z_Kokon.glb",
+   "kb": 422,
+   "min": [
+    -0.895,
+    -0.015,
+    -1.022
+   ],
+   "max": [
+    0.952,
+    1.964,
+    0.385
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_Z_Eckennetz",
+   "titel": "Netz in der Kammerecke",
+   "gruppe": "Mine",
+   "ersetzt": "Z_Eckennetz",
+   "beschreibung": "Hängt in den Ecken des Nests",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 5152,
+    "pc": 2023,
+    "quest": 760
+   },
+   "datei": "Modelle/BW_Z_Eckennetz.glb",
+   "kb": 144,
+   "min": [
+    0.056,
+    -0.916,
+    0.062
+   ],
+   "max": [
+    2.515,
+    0.311,
+    2.488
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_S_Faust",
+   "titel": "Steinfaust",
+   "gruppe": "Wüste",
+   "ersetzt": "S_Faust",
+   "beschreibung": "Khaz-Urs Faust, fliegt los und kommt zurück",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 299931,
+    "pc": 12787,
+    "quest": 2622
+   },
+   "datei": "Modelle/BW_S_Faust.glb",
+   "kb": 7959,
+   "min": [
+    -0.438,
+    -0.269,
+    -0.784
+   ],
+   "max": [
+    0.387,
+    0.337,
+    0.602
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Kugel",
+   "titel": "Glutkugel",
+   "gruppe": "Hölle",
+   "ersetzt": "G_Kugel",
+   "beschreibung": "Glutkugel aus Lava und Obsidian",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 423843,
+    "pc": 10731,
+    "quest": 1802
+   },
+   "datei": "Modelle/BW_G_Kugel.glb",
+   "kb": 11214,
+   "min": [
+    -0.26,
+    -0.422,
+    -0.694
+   ],
+   "max": [
+    0.315,
+    0.361,
+    0.251
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Sichel",
+   "titel": "Feuersichel",
+   "gruppe": "Hölle",
+   "ersetzt": "G_Sichel",
+   "beschreibung": "Flammenbogen aus Vharoks Klinge, läuft über den Boden",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 3900,
+    "pc": 785,
+    "quest": 120
+   },
+   "datei": "Modelle/BW_G_Sichel.glb",
+   "kb": 112,
+   "min": [
+    -1.487,
+    0.293,
+    -0.693
+   ],
+   "max": [
+    1.516,
+    1.215,
+    0.586
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Schwert",
+   "titel": "Glutschwert im Fels",
+   "gruppe": "Hölle",
+   "ersetzt": "G_Schwert",
+   "beschreibung": "Klingen besiegter Gegner, stecken rund um den Duellplatz",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 147316,
+    "pc": 6188,
+    "quest": 2114
+   },
+   "datei": "Modelle/BW_G_Schwert.glb",
+   "kb": 3916,
+   "min": [
+    -0.825,
+    -0.202,
+    -0.754
+   ],
+   "max": [
+    0.917,
+    1.66,
+    0.782
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "BW_G_Stele",
+   "titel": "Duellstele",
+   "gruppe": "Hölle",
+   "ersetzt": "G_Stele",
+   "beschreibung": "Stein mit glühenden Runen am Rand des Duellplatzes",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 121246,
+    "pc": 5321,
+    "quest": 1148
+   },
+   "datei": "Modelle/BW_G_Stele.glb",
+   "kb": 2501,
+   "min": [
+    -0.502,
+    -0.187,
+    -0.402
+   ],
+   "max": [
+    0.494,
+    1.692,
+    0.404
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

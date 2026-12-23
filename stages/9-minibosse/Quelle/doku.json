@@ -1,0 +1,135 @@
+{
+ "datei": "Minibosse",
+ "fuer": "Runenwächter 2, Minibosse der Ebenen 1 bis 5",
+ "zaehlung": null,
+ "altvorsatz": [],
+ "gruppen": [
+  "Wald",
+  "Mine",
+  "Wüste",
+  "Hölle"
+ ],
+ "weglassen": [],
+ "kreaturen": [
+  "ThornBoar",
+  "FrostGiant",
+  "CrystalWidow",
+  "SandGolem",
+  "EmberKnight"
+ ],
+ "texte": {
+  "ThornBoar": "Ebene 1, Schlammsuhle am Wegrand: Hauer, Sturmlauf, Dornenregen, Wurzeln. Rennt er gegen einen Baum, ist er kurz benommen",
+  "FrostGiant": "Ebene 2, am Runenstein im Schnee: Keulenwirbel, Eisbahnen, drei Eisringe, Sprung und Eisblöcke",
+  "CrystalWidow": "Ebene 3, eigenes Kristallnest auf dem Hauptweg: Netze, Kristallsalve, Steinschlag und ihre Brut",
+  "SandGolem": "Ebene 4, in der Pyramide: wirft seine Steinfäuste, Sonnenstrahl, Sturmlauf, Wände aus dem Boden",
+  "EmberKnight": "Ebene 5, Duellplatz vor dem Tor: Flammenbögen, Feuerregen, brennende Furche, Glutkugeln",
+  "N_Dornpfeil": "Fliegt beim Dornenregen in alle Richtungen",
+  "N_Suhle": "Grimmhauers Lager: Schlamm, Pfützen, Knochen und Trittspuren",
+  "N_Furche": "Aufgerissener Grasboden rund um die Suhle und hinter dem Sturmlauf",
+  "N_Stumpf": "Umgeworfener Wurzelstock mit abgebrochenem Hauer",
+  "Z_Netzball": "Veshras Seidenknäuel, klebt am Boden fest",
+  "Z_Netz": "Bodennetz mit Tautropfen, wer hineintritt, wird langsam",
+  "Z_Splitter": "Geschoss der Kristallsalve",
+  "Z_Ei": "Glimmen im Takt, wenn die Brut kommt",
+  "Z_Kokon": "Ein eingesponnener Kumpel mit Helm und Hacke",
+  "Z_Eckennetz": "Hängt in den Ecken des Nests",
+  "S_Faust": "Khaz-Urs Faust, fliegt los und kommt zurück",
+  "G_Kugel": "Glutkugel aus Lava und Obsidian",
+  "G_Sichel": "Flammenbogen aus Vharoks Klinge, läuft über den Boden",
+  "G_Schwert": "Klingen besiegter Gegner, stecken rund um den Duellplatz",
+  "G_Stele": "Stein mit glühenden Runen am Rand des Duellplatzes"
+ },
+ "ansicht": {},
+ "kachelfarbe": 8359066,
+ "kachelboden": 11055256,
+ "kachelfarbe_css": "#7f8c9a",
+ "farben": {
+  "bg": "#1c2430",
+  "tief": "#10161f",
+  "feld": "#2a3546",
+  "line": "#475a74",
+  "ink": "#f4f8ff",
+  "mute": "#bccadd",
+  "kristall": "#8ff0e0",
+  "samt": "#3f7a8c",
+  "licht": "#ffc46a",
+  "dunkel": "#0d1219"
+ },
+ "raeume": {},
+ "sicht": [],
+ "start": "ThornBoar",
+ "boden": "#b8a894",
+ "clips": {
+  "Idle": "Ruhe",
+  "Move": "Laufen",
+  "Hit": "Treffer",
+  "Death": "Tod",
+  "Attack": "Hieb",
+  "Schrei": "Schrei",
+  "Roar": "Brüllen",
+  "Stomp": "Stampfen",
+  "Throw": "Eiswurf",
+  "Attack_Dreier": "Dreierschlag",
+  "Attack_Sturm": "Sturmlauf",
+  "Attack_Wuehlen": "Erdwurf",
+  "Attack_Stampf": "Stampfen",
+  "Attack_Dornen": "Dornenregen",
+  "Attack_Tritt": "Tritt nach hinten",
+  "Attack_Wurzeln": "Wurzeln",
+  "Attack_Wirbel": "Wirbel",
+  "Attack_Spalten": "Eisbahnen",
+  "Attack_Lawine": "Drei Eisringe",
+  "Attack_Sprung": "Sprung",
+  "Attack_Stich": "Beinstiche",
+  "Attack_Netz": "Netzwurf",
+  "Attack_Salve": "Kristallsalve",
+  "Attack_Adern": "Kristalladern",
+  "Attack_Brut": "Brut rufen",
+  "Attack_Trommel": "Trommeln",
+  "Attack_Faustwurf": "Faustwurf",
+  "Attack_Strahl": "Sonnenstrahl",
+  "Attack_Graben": "Wände aus dem Boden",
+  "Attack_Flamme": "Flammenbögen",
+  "Attack_Feuerregen": "Feuerregen",
+  "Attack_Faust": "Glutkugeln"
+ },
+ "gruppenlos": {
+  "Miniboss": "Minibosse der Ebenen 1 bis 5",
+  "Wald": "Lager und Angriffe von Grimmhauer",
+  "Mine": "Nest und Angriffe von Veshra",
+  "Wüste": "Angriffe von Khaz-Ur",
+  "Hölle": "Duellplatz und Angriffe von Vharok"
+ },
+ "suche": "Interaktive 3D-Galerie der fünf Minibosse eines Fantasy-VR-Spiels mit allen Angriffsbewegungen, dazu ihre Geschosse und die Teile ihrer Lager. Oben kurze Filme aus dem laufenden Kampf.",
+ "unter": "Fünf Minibosse mit je acht Angriffen, dazu ihre Geschosse und die Dinge in ihren Lagern. Tippe auf einen Miniboss und spiele seine Angriffe ab.",
+ "suchbeispiel": "Suchen, z. B. Veshra, Netz, Schwert",
+ "text": "<h2>So läuft ein Kampf</h2><p>Jeder Miniboss wohnt an einem eigenen Ort und hat acht Angriffe, aber nur eine Phase. Kommst du näher, brüllt er zuerst, dann geht es los. Läufst du weit weg, kehrt er um und heilt sich.</p><p>Jeder Angriff zeigt vorher auf dem Boden, wo er trifft. Nach dem Sieg gibt es Münzen, eine Zauberrolle und Tränke.</p><h2>Die Bewegungen hier</h2><p>Die Galerie zeigt nur die Figur und ihre Bewegung. Licht, Rauch, Strahlen und Bodenzeichen sind in den Filmen oben zu sehen.</p><p>Auf einer echten Brille ist das noch nicht getestet.</p>",
+ "filme": [
+  [
+   "film_grimmhauer",
+   "Grimmhauer, Ebene 1",
+   "Hauer, Sturmlauf, Erdwurf, Dornenregen, Wurzeln"
+  ],
+  [
+   "film_hrodgrim",
+   "Hrodgrim, Ebene 2",
+   "Eiswurf, Dreierschlag, Wirbel, Eisbahnen, Sprung"
+  ],
+  [
+   "film_veshra",
+   "Veshra, Ebene 3",
+   "Sprung, Netze, Kristallsalve, Brut, Steinschlag"
+  ],
+  [
+   "film_khazur",
+   "Khaz-Ur, Ebene 4",
+   "Faustwurf, Sonnenstrahl, Sturmlauf, Wände"
+  ],
+  [
+   "film_vharok",
+   "Vharok, Ebene 5",
+   "Flammenbögen, Feuerregen, Furche, Glutkugeln"
+  ]
+ ],
+ "filmtitel": "Filme aus dem laufenden Kampf"
+}
