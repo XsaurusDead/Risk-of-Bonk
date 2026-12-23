@@ -35,7 +35,8 @@ Davor, gilt weiter: allein arbeiten, ohne Helfer („Ja weniger helfer, mach all
 | 5 | UI in High Poly, animiert; danach alle Stellen durchsehen | fertig, verschickt (`stages/11-sternenwerk`), Galerie 3BYiTBQhHRrhkkbZACbj1W |
 | 6 | Holo-Karte als Blickfang; Buch in der linken Hand mit UI | fertig, verschickt (`stages/12-weltenkarte`), Galerie 6PcSPUxPoaWSGKMTfevfHp |
 | 7 | Gesichter und Blick der NPCs (kein Schielen) | fertig, verschickt (`stages/13-runenmagier`), Galerie 6XWRMgGMu2pAwo9r5G9PGu |
-| 8 | Alle Zauber und Zauberstäbe neu, mit Effekten | in Arbeit |
+| 8a | Alle 50 Zauber neu, mit Effekten | fertig, verschickt (`stages/14-zauberwerk`), Galerie 5cp9Jmr5fiB4wHMfwwzvJd |
+| 8b | Alle Zauberstäbe neu, mit bewegten Teilen | in Arbeit (`stages/15-zauberstaebe`) |
 | 9 | Alle noch nicht ersetzten Assets plus neue Ideen | offen |
 
 Regel: Jedes fertige Paket sofort committen, pushen und dem anderen Agenten schicken. Er baut ein.

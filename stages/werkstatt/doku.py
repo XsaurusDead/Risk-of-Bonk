@@ -75,8 +75,8 @@ def seite():
     M = json.load(open(f'{ST}/manifest.json'))['modelle']; s = open(f'{HIER}/galerie.html').read(); sp, ze = raster(len(M)); tri = sum(m['dreiecke']['einzeln'] for m in M) / 1e6
     daten = dict(vorsatz=PFX, raeume=D['raeume'], sicht=[[r[0], r[1], r[3], r[5]] for r in D['sicht']], start=D['start'], boden=D['boden'], clips=D['clips'], farbstart=D.get('farbstart', {}), gruppenlos=D.get('gruppenlos', {}), blick=D.get('blick'), kurz=bool(D.get('bewegung')))
     F = D.get('filme', []); film = '' if not F else '<section class="band"><h2>' + D.get('filmtitel', 'Aus dem laufenden Kampf') + '</h2><div class="filme">' + ''.join(f'<figure><video src="Bilder/{k}.mp4" poster="Bilder/{k}.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>{t}</b>{b}</figcaption></figure>' for k, t, b in F) + '</div></section>\n'
-    E = {'@FILME@': film, '@TITEL@': stage.TITEL, '@SUCHE@': D['suche'], '@FARBEN@': ';'.join(f'--{k}:{v}' for k, v in D['farben'].items()), '@UNTER@': D['unter'], '@SUCHBEISPIEL@': D['suchbeispiel'], '@SP@': str(sp), '@ZE@': str(ze), '@TEXT@': D['text'], '@DATEN@': json.dumps(daten, ensure_ascii=False).replace('</', '<\\/'),
-         '@ZAHLEN@': f'<div><b>{len(M)}</b>Modelle</div><div><b>{sum(bool(m["clips"]) for m in M)}</b>animiert</div><div><b>{tri:.1f}'.replace('.', ',') + ' Mio.</b>Dreiecke</div>'}
+    E = {'@FILMEOBEN@': film if D.get('filme_zuerst') else '', '@FILME@': '' if D.get('filme_zuerst') else film, '@TITEL@': stage.TITEL, '@SUCHE@': D['suche'], '@FARBEN@': ';'.join(f'--{k}:{v}' for k, v in D['farben'].items()), '@UNTER@': D['unter'], '@SUCHBEISPIEL@': D['suchbeispiel'], '@SP@': str(sp), '@ZE@': str(ze), '@TEXT@': D['text'], '@DATEN@': json.dumps(daten, ensure_ascii=False).replace('</', '<\\/'),
+         '@ZAHLEN@': f'<div><b>{len(M)}</b>Modelle</div>{D.get("zahlen") or f'<div><b>{sum(bool(m["clips"]) for m in M)}</b>animiert</div>'}<div><b>{tri:.1f}'.replace('.', ',') + ' Mio.</b>Dreiecke</div>'}
     for a, b in E.items(): s = s.replace(a, b)
     open(f'{ST}/{D["datei"]}.html', 'w').write(s); print('Seite', len(s) // 1024, 'KB')
 

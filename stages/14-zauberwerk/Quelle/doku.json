@@ -1,0 +1,329 @@
+{
+ "datei": "Zauberwerk",
+ "fuer": "Runenwächter 2, alle 50 Zauber der Spieler",
+ "zaehlung": null,
+ "altvorsatz": [],
+ "gruppen": [
+  "Wesen",
+  "Feuer",
+  "Eis",
+  "Sturm",
+  "Natur",
+  "Schatten",
+  "Arkan",
+  "Zeit"
+ ],
+ "weglassen": [],
+ "kreaturen": [],
+ "texte": {
+  "Eissplitter": "Klarer Kristall mit Bruchkanten. Drei davon fliegen beim Eissplitter, viele kleine zerspringen beim Aufprall",
+  "Eislanze": "Lange Lanze aus gewachsenem Eis mit Widerhaken",
+  "Gletscherspeer": "Schwerer Speer aus einem Stück Gletscher, der sich im Flug dreht",
+  "Eisstachel1": "Bricht bei Frostnova und Gletscherspeer aus dem Boden",
+  "Eisstachel2": "Schräge Klinge zwischen den Eisstacheln",
+  "Eisplatte": "Sechseckige Platte mit Rune, kreist beim Frostschild um dich",
+  "Eiswall1": "Baustein der Eiswand. Er wächst aus dem Boden und zerspringt am Ende",
+  "Eisstern": "Fein verzweigter Schneestern im Auge des Blizzards",
+  "Eisbrocken": "Trümmer aus Eis",
+  "Flutschlange": "Schlange aus Wasser, die beim Wasserstrahl vorausschwimmt",
+  "Delfin": "Springt beim Flutring aus der Welle",
+  "Windsichel": "Gebogene Klinge aus Wind mit gefiedertem Rand",
+  "Donnerkeil": "Fährt beim Donnerschlag in den Boden und bleibt kurz stecken",
+  "Glutpfeil": "Geschoss mit Obsidianspitze und glühendem Schaft",
+  "Feuerkern": "Glühende Kugel mit wandernden Schollen, Herz des Feuerballs",
+  "Meteor": "Brocken aus Obsidian mit Lavaadern und offenem Glutkern",
+  "Glutbrocken": "Trümmer mit glühendem Inneren",
+  "Vogel_FluegelR": "Gefiederter Flügel, schlägt im Flug",
+  "Vogel_FluegelL": "Gefiederter Flügel, schlägt im Flug",
+  "Hammer": "Schmiedehammer mit glühender Rune, überschlägt sich im Flug",
+  "Turm_Fuss": "Gemauerter Turm mit Glutschale",
+  "Turm_Kopf": "Feuerauge, das sein Ziel verfolgt",
+  "Sonne": "Goldene Scheibe mit gegenläufigen Strahlen",
+  "Drachenkopf": "Der Drachenatem kommt aus dem Maul eines Drachen aus Feuer",
+  "Drachenkiefer": "Öffnet sich beim Feuerspeien",
+  "Dorn": "Verholzter Dorn mit Widerhaken und zwei Blättern",
+  "Ranke1": "Schießt aus dem Boden und packt zu",
+  "Ranke2": "Gebogene Ranke mit Dornen",
+  "Lotuskern": "Goldene Mitte der heilenden Blüte",
+  "Blume1": "Sprießt um die heilende Blüte",
+  "Blume2": "Sprießt um Blüte und Heilquell",
+  "Quellschale": "Moosige Steinschale, aus der Wasser springt",
+  "Steinplatte": "Bemooste Platte mit leuchtender Rune, kreist bei der Steinhaut um dich",
+  "Giftpilz1": "Wachsen in der Giftwolke",
+  "Giftpilz2": "Wächst in der Giftwolke",
+  "Totenkopf": "Steigt aus der Giftwolke auf und klappert mit dem Kiefer",
+  "Kaefer": "Käfer mit leuchtendem Hinterleib und schlagenden Flügeln",
+  "Sense": "Fegt bei der Seelenernte im Kreis über den Boden",
+  "Mondsichel": "Silberne Sichel mit eingelegtem Sternenstein",
+  "Mond": "Mond mit Kratern, hängt über verfluchten Gegnern",
+  "Auge": "Öffnet sich über dem Ziel und starrt es an",
+  "Portalring": "Ring aus Schattensplittern, aus dem du trittst",
+  "Seele": "Steigt aus dem Boden, mit offenem Mund und wehendem Schleier",
+  "Stern": "Facettierter Stern, Kern der Sternschnuppe",
+  "Sternring": "Zarter Ring mit kleinen Sternen",
+  "Arkanpfeil": "Pfeil aus Kristall und Gold",
+  "Kristall": "Schwebender Kristall für Falle und Geschütz",
+  "Geschuetz_Fuss": "Dreifuß aus Gold, darüber schweben Kristall und Ringe",
+  "Zahnrad1": "Dreht sich in der Wand der Zeitblase",
+  "Zahnrad2": "Dreht sich in der Wand der Zeitblase",
+  "Zifferring": "Ziffernblatt am Boden der Zeitblase, mit laufenden Zeigern",
+  "Runenstein": "Steinsiegel, das auf Beute wartet",
+  "Runenring": "Ring mit umlaufenden Runen"
+ },
+ "ansicht": {
+  "Totenkopf": {
+   "dir": [
+    -0.55,
+    0.15,
+    -1
+   ]
+  },
+  "Seele": {
+   "dir": [
+    -0.7,
+    0.25,
+    -1
+   ]
+  },
+  "Drachenkopf": {
+   "dir": [
+    1,
+    0.3,
+    -0.75
+   ],
+   "floor": false
+  },
+  "Drachenkiefer": {
+   "dir": [
+    1,
+    0.45,
+    -0.6
+   ]
+  },
+  "Vogel_Rumpf": {
+   "dir": [
+    1,
+    0.5,
+    -0.3
+   ],
+   "floor": false
+  },
+  "Sturmring": {
+   "dir": [
+    0.6,
+    0.7,
+    1
+   ]
+  },
+  "Sternring": {
+   "dir": [
+    0.6,
+    0.9,
+    1
+   ]
+  },
+  "Zifferring": {
+   "dir": [
+    0.4,
+    1.2,
+    0.8
+   ]
+  },
+  "Runenring": {
+   "dir": [
+    0.6,
+    0.6,
+    1
+   ]
+  },
+  "Windsichel": {
+   "dir": [
+    0.3,
+    1,
+    0.5
+   ]
+  },
+  "Mondsichel": {
+   "dir": [
+    0.3,
+    1,
+    0.6
+   ]
+  },
+  "Runenstein": {
+   "dir": [
+    0.5,
+    0.8,
+    1
+   ]
+  }
+ },
+ "kachelfarbe": 2893904,
+ "kachelboden": 4867192,
+ "kachelfarbe_css": "#2c2850",
+ "farben": {
+  "bg": "#17142c",
+  "tief": "#0e0c1e",
+  "feld": "#262246",
+  "line": "#4c4580",
+  "ink": "#fff4e0",
+  "mute": "#c8c2e8",
+  "kristall": "#8fd8ff",
+  "samt": "#7a4ad0",
+  "licht": "#ffc46a",
+  "dunkel": "#0b0a18"
+ },
+ "raeume": {
+  "feuerball": "Feuerball",
+  "frostnova": "Frostnova",
+  "kettenblitz": "Kettenblitz",
+  "seelenernte": "Seelenernte"
+ },
+ "sicht": [
+  [
+   "Feuerball",
+   512000,
+   61,
+   558000,
+   66,
+   137000,
+   66
+  ],
+  [
+   "Frostnova",
+   512000,
+   60,
+   582000,
+   60,
+   135000,
+   60
+  ],
+  [
+   "Kettenblitz",
+   518000,
+   71,
+   546000,
+   66,
+   143000,
+   66
+  ],
+  [
+   "Seelenernte",
+   512000,
+   61,
+   544000,
+   67,
+   134000,
+   67
+  ]
+ ],
+ "start": "ZW_Drachenkopf",
+ "boden": "#38325c",
+ "clips": {},
+ "zahlen": "<div><b>50</b>Zauber</div>",
+ "gruppenlos": {
+  "Wesen": "Geister, Tiere und Seelen aus den Zaubern"
+ },
+ "suche": "Interaktive 3D-Galerie der Zauber eines Fantasy-VR-Spiels: 50 Zauber als Bilder und Filme, dazu die Modelle daraus wie Geisterdrache, Phönix, Gletscherspeer, Uhrwerk und Seelensense.",
+ "unter": "Alle 50 Zauber sind neu. Zuerst siehst du sie im Spiel, danach kannst du die einzelnen Modelle drehen.",
+ "suchbeispiel": "Suchen, z. B. Drache, Eis, Uhr",
+ "text": "<h2>Alle 50 Zauber</h2><p>Jeder Zauber hat ein eigenes Bild vom Stab bis zum Einschlag. Modelle, Flammen, Wasser, Blitze und Bodensiegel bewegen sich im Spiel. Die 3D-Ansicht zeigt nur die Modelle, ohne Leuchten und Rauch.</p><p><img src=\"Bilder/zauber.jpg\" alt=\"Alle 50 Zauber im Spiel, jeweils mit Namen\" style=\"width:100%;border-radius:12px\" loading=\"lazy\"></p><p>Auf einer echten Brille ist das noch nicht getestet.</p>",
+ "filme": [
+  [
+   "film_feuer",
+   "Feuer",
+   "Feuerball, Phönixfunke, Meteor, Drachenatem"
+  ],
+  [
+   "film_eis",
+   "Eis und Wasser",
+   "Gletscherspeer, Frostnova, Flutring, Blizzard"
+  ],
+  [
+   "film_sturm",
+   "Sturm und Sterne",
+   "Kettenblitz, Kugelblitz, Donnerschlag, Sternenregen, Sturmfront"
+  ],
+  [
+   "film_natur",
+   "Schatten und Natur",
+   "Seelenernte, Schwarmruf, Dornenranken, Giftwolke"
+  ],
+  [
+   "film_kreis",
+   "Um dich herum",
+   "Heilende Blüte, Lichtblitz, Schattenschritt, Zeitblase"
+  ]
+ ],
+ "filmtitel": "Aus dem laufenden Spiel",
+ "kachelblick": [
+  0.7,
+  0.35,
+  1
+ ],
+ "blick": [
+  0.7,
+  0.35,
+  1
+ ],
+ "bewegung": {
+  "Totenkopf": "im Zauber",
+  "Donnerkeil": "im Zauber",
+  "Glutbrocken": "im Zauber",
+  "Hammer": "im Zauber",
+  "Ranke1": "im Zauber",
+  "Eislanze": "im Zauber",
+  "Eisplatte": "im Zauber",
+  "Stern": "im Zauber",
+  "Vogel_FluegelR": "im Zauber",
+  "Sonne": "im Zauber",
+  "Giftpilz2": "im Zauber",
+  "Eisstachel1": "im Zauber",
+  "Steinplatte": "im Zauber",
+  "Glutpfeil": "im Zauber",
+  "Ranke2": "im Zauber",
+  "Seele": "im Zauber",
+  "Drachenkiefer": "im Zauber",
+  "Sense": "im Zauber",
+  "Gletscherspeer": "im Zauber",
+  "Mondsichel": "im Zauber",
+  "Eissplitter": "im Zauber",
+  "Eisstern": "im Zauber",
+  "Delfin": "im Zauber",
+  "Vogel_FluegelL": "im Zauber",
+  "Giftpilz1": "im Zauber",
+  "Turm_Fuss": "im Zauber",
+  "Kristall": "im Zauber",
+  "Kaefer": "im Zauber",
+  "Zifferring": "im Zauber",
+  "Blume1": "im Zauber",
+  "Sternring": "im Zauber",
+  "Auge": "im Zauber",
+  "Mond": "im Zauber",
+  "Dorn": "im Zauber",
+  "Blume2": "im Zauber",
+  "Feuerdorn": "im Zauber",
+  "Zahnrad1": "im Zauber",
+  "Windsichel": "im Zauber",
+  "Eiswall1": "im Zauber",
+  "Runenstein": "im Zauber",
+  "Zahnrad2": "im Zauber",
+  "Arkanpfeil": "im Zauber",
+  "Vogel_Rumpf": "im Zauber",
+  "Quellschale": "im Zauber",
+  "Eisstachel2": "im Zauber",
+  "Turm_Kopf": "im Zauber",
+  "Sturmring": "im Zauber",
+  "Portalring": "im Zauber",
+  "Eisbrocken": "im Zauber",
+  "Flutschlange": "im Zauber",
+  "Geschuetz_Fuss": "im Zauber",
+  "Lotuskern": "im Zauber",
+  "Lotusblatt": "im Zauber",
+  "Feuerkern": "im Zauber",
+  "Meteor": "im Zauber",
+  "Drachenkopf": "im Zauber",
+  "Runenring": "im Zauber"
+ },
+ "filme_zuerst": true
+}

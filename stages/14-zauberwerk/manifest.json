@@ -1,0 +1,1660 @@
+{
+ "paket": "Zauberwerk",
+ "fuer": "Runenwächter 2, alle 50 Zauber der Spieler",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "ZW_Flutschlange",
+   "titel": "Flutschlange",
+   "gruppe": "Wesen",
+   "ersetzt": "Flutschlange",
+   "beschreibung": "Schlange aus Wasser, die beim Wasserstrahl vorausschwimmt",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10524,
+    "pc": 2967,
+    "quest": 736
+   },
+   "datei": "Modelle/ZW_Flutschlange.glb",
+   "kb": 192,
+   "min": [
+    -0.183,
+    -0.081,
+    -0.377
+   ],
+   "max": [
+    0.183,
+    0.148,
+    0.879
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Delfin",
+   "titel": "Wasserdelfin",
+   "gruppe": "Wesen",
+   "ersetzt": "Delfin",
+   "beschreibung": "Springt beim Flutring aus der Welle",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7536,
+    "pc": 2039,
+    "quest": 498
+   },
+   "datei": "Modelle/ZW_Delfin.glb",
+   "kb": 134,
+   "min": [
+    -0.262,
+    -0.147,
+    -0.57
+   ],
+   "max": [
+    0.262,
+    0.276,
+    0.62
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Vogel_Rumpf",
+   "titel": "Geistervogel, Rumpf",
+   "gruppe": "Wesen",
+   "ersetzt": "Vogel_Rumpf",
+   "beschreibung": "Phönix, Sturmadler und Rabe: dieselbe Gestalt in drei Farbwelten.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13826,
+    "pc": 4009,
+    "quest": 996
+   },
+   "datei": "Modelle/ZW_Vogel_Rumpf.glb",
+   "kb": 264,
+   "min": [
+    -0.234,
+    -0.122,
+    -0.676
+   ],
+   "max": [
+    0.234,
+    0.4,
+    1.325
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Vogel_FluegelR",
+   "titel": "Geistervogel, rechter Flügel",
+   "gruppe": "Wesen",
+   "ersetzt": "Vogel_FluegelR",
+   "beschreibung": "Gefiederter Flügel, schlägt im Flug",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 2064,
+    "pc": 640,
+    "quest": 116
+   },
+   "datei": "Modelle/ZW_Vogel_FluegelR.glb",
+   "kb": 43,
+   "min": [
+    -0.022,
+    -0.106,
+    -0.258
+   ],
+   "max": [
+    1.6,
+    0.069,
+    0.328
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Vogel_FluegelL",
+   "titel": "Geistervogel, linker Flügel",
+   "gruppe": "Wesen",
+   "ersetzt": "Vogel_FluegelL",
+   "beschreibung": "Gefiederter Flügel, schlägt im Flug",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 2064,
+    "pc": 656,
+    "quest": 116
+   },
+   "datei": "Modelle/ZW_Vogel_FluegelL.glb",
+   "kb": 43,
+   "min": [
+    -1.6,
+    -0.106,
+    -0.258
+   ],
+   "max": [
+    0.022,
+    0.069,
+    0.328
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Drachenkopf",
+   "titel": "Geisterdrache, Kopf",
+   "gruppe": "Wesen",
+   "ersetzt": "Drachenkopf",
+   "beschreibung": "Der Drachenatem kommt aus dem Maul eines Drachen aus Feuer",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 25832,
+    "pc": 6180,
+    "quest": 1442
+   },
+   "datei": "Modelle/ZW_Drachenkopf.glb",
+   "kb": 458,
+   "min": [
+    -0.383,
+    -0.091,
+    -0.765
+   ],
+   "max": [
+    0.383,
+    0.544,
+    0.927
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Drachenkiefer",
+   "titel": "Geisterdrache, Unterkiefer",
+   "gruppe": "Wesen",
+   "ersetzt": "Drachenkiefer",
+   "beschreibung": "Öffnet sich beim Feuerspeien",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 8394,
+    "pc": 2289,
+    "quest": 674
+   },
+   "datei": "Modelle/ZW_Drachenkiefer.glb",
+   "kb": 153,
+   "min": [
+    -0.19,
+    -0.172,
+    -0.698
+   ],
+   "max": [
+    0.19,
+    0.101,
+    0.06
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Totenkopf",
+   "titel": "Giftiger Totenkopf",
+   "gruppe": "Wesen",
+   "ersetzt": "Totenkopf",
+   "beschreibung": "Steigt aus der Giftwolke auf und klappert mit dem Kiefer",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 12360,
+    "pc": 3569,
+    "quest": 606
+   },
+   "datei": "Modelle/ZW_Totenkopf.glb",
+   "kb": 234,
+   "min": [
+    -0.185,
+    -0.2,
+    -0.211
+   ],
+   "max": [
+    0.185,
+    0.245,
+    0.245
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Kaefer",
+   "titel": "Glühkäfer",
+   "gruppe": "Wesen",
+   "ersetzt": "Kaefer",
+   "beschreibung": "Käfer mit leuchtendem Hinterleib und schlagenden Flügeln",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4256,
+    "pc": 1540,
+    "quest": 739
+   },
+   "datei": "Modelle/ZW_Kaefer.glb",
+   "kb": 105,
+   "min": [
+    -0.096,
+    -0.054,
+    -0.182
+   ],
+   "max": [
+    0.096,
+    0.086,
+    0.126
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Seele",
+   "titel": "Seele",
+   "gruppe": "Wesen",
+   "ersetzt": "Seele",
+   "beschreibung": "Steigt aus dem Boden, mit offenem Mund und wehendem Schleier",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6376,
+    "pc": 1881,
+    "quest": 406
+   },
+   "datei": "Modelle/ZW_Seele.glb",
+   "kb": 116,
+   "min": [
+    -0.203,
+    -0.126,
+    -0.341
+   ],
+   "max": [
+    0.203,
+    0.174,
+    0.75
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Glutpfeil",
+   "titel": "Glutpfeil",
+   "gruppe": "Feuer",
+   "ersetzt": "Glutpfeil",
+   "beschreibung": "Geschoss mit Obsidianspitze und glühendem Schaft",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 3906,
+    "pc": 1031,
+    "quest": 472
+   },
+   "datei": "Modelle/ZW_Glutpfeil.glb",
+   "kb": 101,
+   "min": [
+    -0.085,
+    -0.107,
+    -0.6
+   ],
+   "max": [
+    0.123,
+    0.107,
+    0.34
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Feuerkern",
+   "titel": "Feuerkern",
+   "gruppe": "Feuer",
+   "ersetzt": "Feuerkern",
+   "beschreibung": "Glühende Kugel mit wandernden Schollen, Herz des Feuerballs",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 60298,
+    "pc": 8179,
+    "quest": 1662
+   },
+   "datei": "Modelle/ZW_Feuerkern.glb",
+   "kb": 1350,
+   "min": [
+    -0.513,
+    -0.533,
+    -0.497
+   ],
+   "max": [
+    0.551,
+    0.519,
+    0.591
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Meteor",
+   "titel": "Meteor",
+   "gruppe": "Feuer",
+   "ersetzt": "Meteor",
+   "beschreibung": "Brocken aus Obsidian mit Lavaadern und offenem Glutkern",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 108672,
+    "pc": 8974,
+    "quest": 1860
+   },
+   "datei": "Modelle/ZW_Meteor.glb",
+   "kb": 2430,
+   "min": [
+    -0.675,
+    -0.6,
+    -0.619
+   ],
+   "max": [
+    0.627,
+    0.67,
+    0.648
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Glutbrocken",
+   "titel": "Glutbrocken",
+   "gruppe": "Feuer",
+   "ersetzt": "Glutbrocken",
+   "beschreibung": "Trümmer mit glühendem Inneren",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 21820,
+    "pc": 1487,
+    "quest": 566
+   },
+   "datei": "Modelle/ZW_Glutbrocken.glb",
+   "kb": 456,
+   "min": [
+    -0.54,
+    -0.397,
+    -0.446
+   ],
+   "max": [
+    0.532,
+    0.391,
+    0.398
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Hammer",
+   "titel": "Runenhammer",
+   "gruppe": "Feuer",
+   "ersetzt": "Hammer",
+   "beschreibung": "Schmiedehammer mit glühender Rune, überschlägt sich im Flug",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7516,
+    "pc": 1985,
+    "quest": 951
+   },
+   "datei": "Modelle/ZW_Hammer.glb",
+   "kb": 195,
+   "min": [
+    -0.227,
+    -0.126,
+    -0.345
+   ],
+   "max": [
+    0.227,
+    0.126,
+    0.45
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Turm_Fuss",
+   "titel": "Runenturm",
+   "gruppe": "Feuer",
+   "ersetzt": "Turm_Fuss",
+   "beschreibung": "Gemauerter Turm mit Glutschale",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 28562,
+    "pc": 5010,
+    "quest": 1972
+   },
+   "datei": "Modelle/ZW_Turm_Fuss.glb",
+   "kb": 691,
+   "min": [
+    -0.592,
+    -0.06,
+    -0.52
+   ],
+   "max": [
+    0.528,
+    1.28,
+    0.618
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Turm_Kopf",
+   "titel": "Runenturm, Feuerauge",
+   "gruppe": "Feuer",
+   "ersetzt": "Turm_Kopf",
+   "beschreibung": "Feuerauge, das sein Ziel verfolgt",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6656,
+    "pc": 2535,
+    "quest": 1012
+   },
+   "datei": "Modelle/ZW_Turm_Kopf.glb",
+   "kb": 173,
+   "min": [
+    -0.258,
+    -0.258,
+    -0.213
+   ],
+   "max": [
+    0.258,
+    0.257,
+    0.213
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Sonne",
+   "titel": "Sonnenscheibe",
+   "gruppe": "Feuer",
+   "ersetzt": "Sonne",
+   "beschreibung": "Goldene Scheibe mit gegenläufigen Strahlen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7812,
+    "pc": 3258,
+    "quest": 1492
+   },
+   "datei": "Modelle/ZW_Sonne.glb",
+   "kb": 208,
+   "min": [
+    -0.485,
+    -0.485,
+    -0.089
+   ],
+   "max": [
+    0.485,
+    0.485,
+    0.062
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Feuerdorn",
+   "titel": "Feuerdorn",
+   "gruppe": "Feuer",
+   "ersetzt": "Feuerdorn",
+   "beschreibung": "Aus dem Boden gebrochene Glutkruste unter der Flammenwand.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 14699,
+    "pc": 1525,
+    "quest": 448
+   },
+   "datei": "Modelle/ZW_Feuerdorn.glb",
+   "kb": 356,
+   "min": [
+    -0.287,
+    -0.069,
+    -0.29
+   ],
+   "max": [
+    0.296,
+    0.406,
+    0.328
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Eissplitter",
+   "titel": "Eissplitter",
+   "gruppe": "Eis",
+   "ersetzt": "Eissplitter",
+   "beschreibung": "Klarer Kristall mit Bruchkanten. Drei davon fliegen beim Eissplitter, viele kleine zerspringen beim Aufprall",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 521,
+    "pc": 397,
+    "quest": 263
+   },
+   "datei": "Modelle/ZW_Eissplitter.glb",
+   "kb": 29,
+   "min": [
+    -0.091,
+    -0.109,
+    -0.3
+   ],
+   "max": [
+    0.114,
+    0.103,
+    0.18
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Eislanze",
+   "titel": "Eislanze",
+   "gruppe": "Eis",
+   "ersetzt": "Eislanze",
+   "beschreibung": "Lange Lanze aus gewachsenem Eis mit Widerhaken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4043,
+    "pc": 1624,
+    "quest": 817
+   },
+   "datei": "Modelle/ZW_Eislanze.glb",
+   "kb": 131,
+   "min": [
+    -0.184,
+    -0.157,
+    -0.68
+   ],
+   "max": [
+    0.142,
+    0.156,
+    0.593
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Gletscherspeer",
+   "titel": "Gletscherspeer",
+   "gruppe": "Eis",
+   "ersetzt": "Gletscherspeer",
+   "beschreibung": "Schwerer Speer aus einem Stück Gletscher, der sich im Flug dreht",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 5391,
+    "pc": 1903,
+    "quest": 786
+   },
+   "datei": "Modelle/ZW_Gletscherspeer.glb",
+   "kb": 244,
+   "min": [
+    -0.363,
+    -0.36,
+    -1.15
+   ],
+   "max": [
+    0.362,
+    0.362,
+    0.64
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Eisstachel1",
+   "titel": "Eisstachel",
+   "gruppe": "Eis",
+   "ersetzt": "Eisstachel1",
+   "beschreibung": "Bricht bei Frostnova und Gletscherspeer aus dem Boden",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9373,
+    "pc": 1340,
+    "quest": 287
+   },
+   "datei": "Modelle/ZW_Eisstachel1.glb",
+   "kb": 279,
+   "min": [
+    -0.372,
+    -0.078,
+    -0.348
+   ],
+   "max": [
+    0.383,
+    0.984,
+    0.348
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Eisstachel2",
+   "titel": "Eisklinge",
+   "gruppe": "Eis",
+   "ersetzt": "Eisstachel2",
+   "beschreibung": "Schräge Klinge zwischen den Eisstacheln",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9282,
+    "pc": 1357,
+    "quest": 266
+   },
+   "datei": "Modelle/ZW_Eisstachel2.glb",
+   "kb": 271,
+   "min": [
+    -0.394,
+    -0.08,
+    -0.337
+   ],
+   "max": [
+    0.296,
+    0.908,
+    0.376
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Eisplatte",
+   "titel": "Schildplatte aus Eis",
+   "gruppe": "Eis",
+   "ersetzt": "Eisplatte",
+   "beschreibung": "Sechseckige Platte mit Rune, kreist beim Frostschild um dich",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1076,
+    "pc": 659,
+    "quest": 518
+   },
+   "datei": "Modelle/ZW_Eisplatte.glb",
+   "kb": 58,
+   "min": [
+    -0.443,
+    -0.503,
+    -0.04
+   ],
+   "max": [
+    0.443,
+    0.503,
+    0.125
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Eiswall1",
+   "titel": "Eiswall, Säulenblock",
+   "gruppe": "Eis",
+   "ersetzt": "Eiswall1",
+   "beschreibung": "Baustein der Eiswand. Er wächst aus dem Boden und zerspringt am Ende",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13063,
+    "pc": 1704,
+    "quest": 410
+   },
+   "datei": "Modelle/ZW_Eiswall1.glb",
+   "kb": 393,
+   "min": [
+    -0.603,
+    -0.111,
+    -0.386
+   ],
+   "max": [
+    0.588,
+    2.3,
+    0.477
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Eisstern",
+   "titel": "Schneestern",
+   "gruppe": "Eis",
+   "ersetzt": "Eisstern",
+   "beschreibung": "Fein verzweigter Schneestern im Auge des Blizzards",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1364,
+    "pc": 1445,
+    "quest": 1074
+   },
+   "datei": "Modelle/ZW_Eisstern.glb",
+   "kb": 116,
+   "min": [
+    -0.433,
+    -0.5,
+    -0.055
+   ],
+   "max": [
+    0.433,
+    0.5,
+    0.055
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Eisbrocken",
+   "titel": "Eisbrocken",
+   "gruppe": "Eis",
+   "ersetzt": "Eisbrocken",
+   "beschreibung": "Trümmer aus Eis",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 16125,
+    "pc": 1319,
+    "quest": 593
+   },
+   "datei": "Modelle/ZW_Eisbrocken.glb",
+   "kb": 342,
+   "min": [
+    -0.474,
+    -0.465,
+    -0.336
+   ],
+   "max": [
+    0.591,
+    0.493,
+    0.453
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Sturmring",
+   "titel": "Sturmring",
+   "gruppe": "Sturm",
+   "ersetzt": "Sturmring",
+   "beschreibung": "Drei gegenläufige Reife halten den Kugelblitz.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7764,
+    "pc": 2583,
+    "quest": 1794
+   },
+   "datei": "Modelle/ZW_Sturmring.glb",
+   "kb": 245,
+   "min": [
+    -0.558,
+    -0.115,
+    -0.558
+   ],
+   "max": [
+    0.558,
+    0.115,
+    0.558
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Windsichel",
+   "titel": "Windsichel",
+   "gruppe": "Sturm",
+   "ersetzt": "Windsichel",
+   "beschreibung": "Gebogene Klinge aus Wind mit gefiedertem Rand",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 3024,
+    "pc": 266,
+    "quest": 52
+   },
+   "datei": "Modelle/ZW_Windsichel.glb",
+   "kb": 57,
+   "min": [
+    -0.939,
+    -0.069,
+    -1.0
+   ],
+   "max": [
+    0.939,
+    0.069,
+    -0.21
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Donnerkeil",
+   "titel": "Donnerkeil",
+   "gruppe": "Sturm",
+   "ersetzt": "Donnerkeil",
+   "beschreibung": "Fährt beim Donnerschlag in den Boden und bleibt kurz stecken",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 2314,
+    "pc": 904,
+    "quest": 694
+   },
+   "datei": "Modelle/ZW_Donnerkeil.glb",
+   "kb": 81,
+   "min": [
+    -0.203,
+    -0.724,
+    -0.181
+   ],
+   "max": [
+    0.302,
+    0.644,
+    0.181
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Dorn",
+   "titel": "Dornenpfeil",
+   "gruppe": "Natur",
+   "ersetzt": "Dorn",
+   "beschreibung": "Verholzter Dorn mit Widerhaken und zwei Blättern",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 3542,
+    "pc": 970,
+    "quest": 431
+   },
+   "datei": "Modelle/ZW_Dorn.glb",
+   "kb": 89,
+   "min": [
+    -0.077,
+    -0.082,
+    -0.34
+   ],
+   "max": [
+    0.082,
+    0.082,
+    0.356
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Ranke1",
+   "titel": "Dornenranke",
+   "gruppe": "Natur",
+   "ersetzt": "Ranke1",
+   "beschreibung": "Schießt aus dem Boden und packt zu",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 21500,
+    "pc": 3343,
+    "quest": 816
+   },
+   "datei": "Modelle/ZW_Ranke1.glb",
+   "kb": 508,
+   "min": [
+    -0.267,
+    -0.066,
+    -0.296
+   ],
+   "max": [
+    0.509,
+    1.08,
+    0.521
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Ranke2",
+   "titel": "Dornenranke, Bogen",
+   "gruppe": "Natur",
+   "ersetzt": "Ranke2",
+   "beschreibung": "Gebogene Ranke mit Dornen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 21398,
+    "pc": 3299,
+    "quest": 797
+   },
+   "datei": "Modelle/ZW_Ranke2.glb",
+   "kb": 506,
+   "min": [
+    -0.22,
+    -0.069,
+    -0.607
+   ],
+   "max": [
+    0.565,
+    1.128,
+    0.436
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Lotusblatt",
+   "titel": "Lotus, Blütenblatt",
+   "gruppe": "Natur",
+   "ersetzt": "Lotusblatt",
+   "beschreibung": "Die heilende Blüte öffnet sich aus vielen einzelnen Blättern.",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 2176,
+    "pc": 623,
+    "quest": 180
+   },
+   "datei": "Modelle/ZW_Lotusblatt.glb",
+   "kb": 51,
+   "min": [
+    -0.322,
+    -0.002,
+    -0.014
+   ],
+   "max": [
+    0.322,
+    1.002,
+    0.217
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Lotuskern",
+   "titel": "Lotus, Kern",
+   "gruppe": "Natur",
+   "ersetzt": "Lotuskern",
+   "beschreibung": "Goldene Mitte der heilenden Blüte",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7740,
+    "pc": 2719,
+    "quest": 827
+   },
+   "datei": "Modelle/ZW_Lotuskern.glb",
+   "kb": 218,
+   "min": [
+    -0.584,
+    0.0,
+    -0.612
+   ],
+   "max": [
+    0.621,
+    0.351,
+    0.612
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Blume1",
+   "titel": "Heilblume",
+   "gruppe": "Natur",
+   "ersetzt": "Blume1",
+   "beschreibung": "Sprießt um die heilende Blüte",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4096,
+    "pc": 880,
+    "quest": 318
+   },
+   "datei": "Modelle/ZW_Blume1.glb",
+   "kb": 149,
+   "min": [
+    -0.209,
+    -0.034,
+    -0.217
+   ],
+   "max": [
+    0.231,
+    0.412,
+    0.17
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Blume2",
+   "titel": "Glockenblume",
+   "gruppe": "Natur",
+   "ersetzt": "Blume2",
+   "beschreibung": "Sprießt um Blüte und Heilquell",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4048,
+    "pc": 876,
+    "quest": 314
+   },
+   "datei": "Modelle/ZW_Blume2.glb",
+   "kb": 147,
+   "min": [
+    -0.232,
+    -0.034,
+    -0.24
+   ],
+   "max": [
+    0.209,
+    0.463,
+    0.174
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Quellschale",
+   "titel": "Quellschale",
+   "gruppe": "Natur",
+   "ersetzt": "Quellschale",
+   "beschreibung": "Moosige Steinschale, aus der Wasser springt",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 39371,
+    "pc": 6128,
+    "quest": 1900
+   },
+   "datei": "Modelle/ZW_Quellschale.glb",
+   "kb": 907,
+   "min": [
+    -0.631,
+    -0.083,
+    -0.638
+   ],
+   "max": [
+    0.64,
+    0.6,
+    0.618
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Steinplatte",
+   "titel": "Steinplatte",
+   "gruppe": "Natur",
+   "ersetzt": "Steinplatte",
+   "beschreibung": "Bemooste Platte mit leuchtender Rune, kreist bei der Steinhaut um dich",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 6256,
+    "pc": 1555,
+    "quest": 596
+   },
+   "datei": "Modelle/ZW_Steinplatte.glb",
+   "kb": 148,
+   "min": [
+    -0.266,
+    -0.288,
+    -0.086
+   ],
+   "max": [
+    0.265,
+    0.28,
+    0.105
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Giftpilz1",
+   "titel": "Giftpilze",
+   "gruppe": "Natur",
+   "ersetzt": "Giftpilz1",
+   "beschreibung": "Wachsen in der Giftwolke",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 21088,
+    "pc": 4593,
+    "quest": 1310
+   },
+   "datei": "Modelle/ZW_Giftpilz1.glb",
+   "kb": 513,
+   "min": [
+    -0.254,
+    -0.043,
+    -0.264
+   ],
+   "max": [
+    0.31,
+    0.451,
+    0.238
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Giftpilz2",
+   "titel": "Giftmorchel",
+   "gruppe": "Natur",
+   "ersetzt": "Giftpilz2",
+   "beschreibung": "Wächst in der Giftwolke",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 17038,
+    "pc": 3765,
+    "quest": 1025
+   },
+   "datei": "Modelle/ZW_Giftpilz2.glb",
+   "kb": 412,
+   "min": [
+    -0.221,
+    -0.049,
+    -0.248
+   ],
+   "max": [
+    0.223,
+    0.501,
+    0.222
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Sense",
+   "titel": "Seelensense",
+   "gruppe": "Schatten",
+   "ersetzt": "Sense",
+   "beschreibung": "Fegt bei der Seelenernte im Kreis über den Boden",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7872,
+    "pc": 2940,
+    "quest": 1243
+   },
+   "datei": "Modelle/ZW_Sense.glb",
+   "kb": 213,
+   "min": [
+    -1.28,
+    -0.18,
+    -0.134
+   ],
+   "max": [
+    0.082,
+    2.025,
+    0.134
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Mondsichel",
+   "titel": "Mondsichel",
+   "gruppe": "Schatten",
+   "ersetzt": "Mondsichel",
+   "beschreibung": "Silberne Sichel mit eingelegtem Sternenstein",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 3416,
+    "pc": 1242,
+    "quest": 608
+   },
+   "datei": "Modelle/ZW_Mondsichel.glb",
+   "kb": 115,
+   "min": [
+    -0.54,
+    -0.05,
+    -0.527
+   ],
+   "max": [
+    0.306,
+    0.05,
+    0.527
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Mond",
+   "titel": "Fluchmond",
+   "gruppe": "Schatten",
+   "ersetzt": "Mond",
+   "beschreibung": "Mond mit Kratern, hängt über verfluchten Gegnern",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4034,
+    "pc": 1688,
+    "quest": 808
+   },
+   "datei": "Modelle/ZW_Mond.glb",
+   "kb": 129,
+   "min": [
+    -0.6,
+    -0.647,
+    -0.054
+   ],
+   "max": [
+    0.294,
+    0.647,
+    0.054
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Auge",
+   "titel": "Fluchauge",
+   "gruppe": "Schatten",
+   "ersetzt": "Auge",
+   "beschreibung": "Öffnet sich über dem Ziel und starrt es an",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7088,
+    "pc": 1846,
+    "quest": 751
+   },
+   "datei": "Modelle/ZW_Auge.glb",
+   "kb": 170,
+   "min": [
+    -0.55,
+    -0.486,
+    -0.2
+   ],
+   "max": [
+    0.55,
+    0.486,
+    0.259
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Portalring",
+   "titel": "Schattentor",
+   "gruppe": "Schatten",
+   "ersetzt": "Portalring",
+   "beschreibung": "Ring aus Schattensplittern, aus dem du trittst",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7552,
+    "pc": 2333,
+    "quest": 1110
+   },
+   "datei": "Modelle/ZW_Portalring.glb",
+   "kb": 189,
+   "min": [
+    -0.583,
+    -0.583,
+    -0.052
+   ],
+   "max": [
+    0.646,
+    0.646,
+    0.052
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Stern",
+   "titel": "Sternfunke",
+   "gruppe": "Arkan",
+   "ersetzt": "Stern",
+   "beschreibung": "Facettierter Stern, Kern der Sternschnuppe",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1448,
+    "pc": 591,
+    "quest": 451
+   },
+   "datei": "Modelle/ZW_Stern.glb",
+   "kb": 50,
+   "min": [
+    -0.504,
+    -0.435,
+    -0.2
+   ],
+   "max": [
+    0.504,
+    0.53,
+    0.2
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Sternring",
+   "titel": "Sternring",
+   "gruppe": "Arkan",
+   "ersetzt": "Sternring",
+   "beschreibung": "Zarter Ring mit kleinen Sternen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 3912,
+    "pc": 1773,
+    "quest": 1068
+   },
+   "datei": "Modelle/ZW_Sternring.glb",
+   "kb": 113,
+   "min": [
+    -0.515,
+    -0.03,
+    -0.513
+   ],
+   "max": [
+    0.523,
+    0.03,
+    0.513
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Arkanpfeil",
+   "titel": "Arkaner Pfeil",
+   "gruppe": "Arkan",
+   "ersetzt": "Arkanpfeil",
+   "beschreibung": "Pfeil aus Kristall und Gold",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 1818,
+    "pc": 863,
+    "quest": 556
+   },
+   "datei": "Modelle/ZW_Arkanpfeil.glb",
+   "kb": 57,
+   "min": [
+    -0.056,
+    -0.075,
+    -0.3
+   ],
+   "max": [
+    0.086,
+    0.077,
+    0.28
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Kristall",
+   "titel": "Arkankristall",
+   "gruppe": "Arkan",
+   "ersetzt": "Kristall",
+   "beschreibung": "Schwebender Kristall für Falle und Geschütz",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 2162,
+    "pc": 922,
+    "quest": 604
+   },
+   "datei": "Modelle/ZW_Kristall.glb",
+   "kb": 78,
+   "min": [
+    -0.244,
+    -0.31,
+    -0.223
+   ],
+   "max": [
+    0.246,
+    0.31,
+    0.223
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Geschuetz_Fuss",
+   "titel": "Arkanes Geschütz",
+   "gruppe": "Arkan",
+   "ersetzt": "Geschuetz_Fuss",
+   "beschreibung": "Dreifuß aus Gold, darüber schweben Kristall und Ringe",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23578,
+    "pc": 4043,
+    "quest": 1496
+   },
+   "datei": "Modelle/ZW_Geschuetz_Fuss.glb",
+   "kb": 580,
+   "min": [
+    -0.536,
+    -0.06,
+    -0.493
+   ],
+   "max": [
+    0.478,
+    1.345,
+    0.564
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Runenstein",
+   "titel": "Runenfalle, Siegelstein",
+   "gruppe": "Arkan",
+   "ersetzt": "Runenstein",
+   "beschreibung": "Steinsiegel, das auf Beute wartet",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 3612,
+    "pc": 1807,
+    "quest": 1191
+   },
+   "datei": "Modelle/ZW_Runenstein.glb",
+   "kb": 125,
+   "min": [
+    -0.443,
+    -0.05,
+    -0.443
+   ],
+   "max": [
+    0.443,
+    0.19,
+    0.443
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Runenring",
+   "titel": "Runenring",
+   "gruppe": "Arkan",
+   "ersetzt": "Runenring",
+   "beschreibung": "Ring mit umlaufenden Runen",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7400,
+    "pc": 3284,
+    "quest": 2049
+   },
+   "datei": "Modelle/ZW_Runenring.glb",
+   "kb": 218,
+   "min": [
+    -0.496,
+    -0.055,
+    -0.497
+   ],
+   "max": [
+    0.536,
+    0.055,
+    0.497
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Zahnrad1",
+   "titel": "Zahnrad, groß",
+   "gruppe": "Zeit",
+   "ersetzt": "Zahnrad1",
+   "beschreibung": "Dreht sich in der Wand der Zeitblase",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4946,
+    "pc": 1272,
+    "quest": 1062
+   },
+   "datei": "Modelle/ZW_Zahnrad1.glb",
+   "kb": 158,
+   "min": [
+    -0.5,
+    -0.5,
+    -0.05
+   ],
+   "max": [
+    0.5,
+    0.5,
+    0.05
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Zahnrad2",
+   "titel": "Zahnrad, klein",
+   "gruppe": "Zeit",
+   "ersetzt": "Zahnrad2",
+   "beschreibung": "Dreht sich in der Wand der Zeitblase",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 2584,
+    "pc": 510,
+    "quest": 462
+   },
+   "datei": "Modelle/ZW_Zahnrad2.glb",
+   "kb": 89,
+   "min": [
+    -0.499,
+    -0.499,
+    -0.077
+   ],
+   "max": [
+    0.499,
+    0.499,
+    0.077
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZW_Zifferring",
+   "titel": "Zifferring",
+   "gruppe": "Zeit",
+   "ersetzt": "Zifferring",
+   "beschreibung": "Ziffernblatt am Boden der Zeitblase, mit laufenden Zeigern",
+   "bewegung": "",
+   "clips": [],
+   "dauer": {},
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 4896,
+    "pc": 2774,
+    "quest": 1487
+   },
+   "datei": "Modelle/ZW_Zifferring.glb",
+   "kb": 173,
+   "min": [
+    -0.502,
+    -0.01,
+    -0.502
+   ],
+   "max": [
+    0.502,
+    0.01,
+    0.502
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

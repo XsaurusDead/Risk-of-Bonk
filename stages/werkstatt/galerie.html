@@ -79,7 +79,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}
   <div><h1>@TITEL@</h1><p>@UNTER@</p></div>
   <div class="zahl">@ZAHLEN@</div>
 </header>
-<main>
+@FILMEOBEN@<main>
   <section id="schau" aria-label="3D-Ansicht">
     <div id="stage"><div id="load">Lade 3D-Ansicht …</div></div>
     <div id="info">
@@ -164,7 +164,7 @@ const key = (m) => m.name.replace(VOR, '').toLowerCase().replace(/_/g, '-');
 
 function filter() {
   const n = {}; man.modelle.forEach(m => { n[m.gruppe] = (n[m.gruppe] || 0) + 1; });
-  const F = [['Alle', man.modelle.length], ['Animiert', man.modelle.filter(m => m.clips.length).length], ...Object.entries(n)];
+  const F = [['Alle', man.modelle.length], ['Animiert', man.modelle.filter(m => m.clips.length).length], ...Object.entries(n)].filter(f => f[1]);
   $('filter').innerHTML = F.map(([g, k]) => `<button data-g="${esc(g)}" aria-pressed="${g === gruppe}">${esc(g)} ${k}</button>`).join('');
 }
 function liste() {
