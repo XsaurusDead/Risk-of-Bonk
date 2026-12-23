@@ -104,3 +104,9 @@ def huhn():
     for i, x in enumerate(np.linspace(-1, 1, 9)):
         for j in (0, 1): w.teil(blatt3((x * .020, .365 - .02 * j, -.185), (x * .42, .95 - .30 * abs(x) - .35 * j, -.75), (x * .8, .4, .9), .135 - .03 * abs(x) - .02 * j, .036, ['#7c3c22', '#4a2a20'][i % 2], ['#e0904a', '#2c5a4a'][i % 2], 'oval', 5, .12, .35, .04, 'weiss'), 'Tail')
     w.fokus((0, .47, .15), .10, 1.6); return zwei_leben(w, 3.6, .018, 34, (44, 40), dict(T=.74, schritt=.050, hub=.030, stand=.60, fuss=40, wipp=.03, nick=9), dict(T=.36, schritt=.075, hub=.045, stand=.48, wipp=.05, nick=7, fl=34, vor=12))
+
+
+@wesen('waldkauz', 'Waldkauz', 'Tier')
+def waldkauz():
+    from lw_eule import eule_bauen
+    return eule_bauen('waldkauz', 'Waldkauz', ('#a87848', '#e8c898', '#5c3c22', '#f4e2c0', '#f0dcb8'), '#3a2414', gr=.50)
