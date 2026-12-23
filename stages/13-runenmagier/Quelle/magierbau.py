@@ -75,7 +75,7 @@ def sicher(n):
 
 if __name__ == '__main__':
     import multiprocessing as mp; arg = [a for a in sys.argv[1:] if not a.startswith('--')]; namen = arg[0].split(',') if arg else list(wteile.REG); tab = f'{BAU}/figuren.json'; T = json.load(open(tab)) if os.path.exists(tab) else {}
-    with mp.get_context('fork').Pool(min(int(os.environ.get('PROZ', 2)), len(namen))) as p:
+    with mp.get_context('fork').Pool(min(int(os.environ.get('PROZ', 2)), len(namen)), maxtasksperchild=1) as p:
         for n, t, z, s in p.imap_unordered(sicher, namen):
             if t is None: print('FEHLER', n, z, flush=True); continue
             T[n] = t; print(n, f'{s:.0f}s', {k: t[k] for k in ('voll', 'pc', 'q')}, t['bilder'], t['kasten'], {k: round(v, 1) for k, v in z.items()}, flush=True); json.dump(T, open(tab, 'w'), ensure_ascii=False, indent=1)

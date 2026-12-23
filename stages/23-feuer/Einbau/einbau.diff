@@ -1,0 +1,441 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index 865ab7c..a2fdc9e 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -220,12 +220,19 @@ Weltkarte auf dem Globus, Bosse, Magier, Zauberstäbe, Trophäen, Gemälde und W
+ | `mondschloss.glb` | PC-Fassung (97 Bausteine), unverändert übernommen |
+ | `mondschloss_mobil.glb` | leichte Fassung für Quest und niedrigere Grafikstufen, unverändert übernommen |
+ | `mondschloss_extra.glb` | Himmelsglobus der Sternwarte, aus dem Einzelmodell verkleinert |
+-| `mondschloss_mobil_plus.glb` | zwölf Bausteine der leichten Fassung in besserer Qualität, neu aus der PC-Fassung (Fassreifen, Bücher, Rahmenecken, Münzen, Kopf des Händlers …) |
++| `mondschloss_mobil_plus.glb` | 25 Bausteine der leichten Fassung in besserer Qualität, neu aus der PC-Fassung (Kamin, Laterne, Pflanzen, Kessel, Banner, Käfig, Fassreifen, Bücher, Rahmen, Münzen, Kopf des Händlers …) |
+ | `mondschloss_fern.bin`, `mondschloss_mobil_fern.bin` | Fernstufen: zwei kürzere Dreieckslisten je Teil |
+ 
+ Die letzten vier entstehen mit `kit_schonend.mjs` und `fernstufen.mjs` (Aufrufe stehen in den Dateien). Der fertige Gemälderahmen des
+ Pakets ist im Spiel aus Leiste und Ecke zusammengesetzt, damit er zu jedem Bild passt. Fehlt das Kit, baut das Spiel das alte Schloss.
+ 
++## Feuer (alle Ebenen und das Schloss)
++
++`v2/assets/feuer/flammen.jpg` (PC) und `flammen_mobil.jpg` (Quest) sind Bildfolgen aus einer eigenen Strömungssimulation: Fackel, Lagerfeuer und
++Feuerwand, je 64 Bilder als nahtlose Schleife, eine Sorte je Farbkanal. `v2/js/feuer.js` ersetzt nach dem Laden der Kits alle
++Flammen aus festen Kegeln (Material `*_Flamme`) durch diese Feuer, an derselben Stelle und in derselben Größe. Fehlt eine Datei, bleiben die alten
++Flammen. Erstellt für dieses Spiel; Simulation und Packer liegen im Paket (`23-feuer/Quelle`).
++
+ ## Morgenhain (Ebene 1)
+ 
+ Alle Modelle des Offenen Graslands in High Poly, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 193 Modelle:
+diff --git a/tools/assets/kit_schonend.mjs b/tools/assets/kit_schonend.mjs
+index 349b0f4..5d170d1 100644
+--- a/tools/assets/kit_schonend.mjs
++++ b/tools/assets/kit_schonend.mjs
+@@ -2,7 +2,9 @@
+ //   MESHOPT=… node kit_schonend.mjs quelle.glb ziel.glb "Regex:Dreiecke:FehlerInMetern" …      Regex ohne das MO_ davor; danach glb_pack.mjs ziel.glb
+ // So entstanden (Paket „Mondschloss“):
+ //   mondschloss_mobil_plus.glb aus mondschloss.glb: Barrel:900:0.006 Flatterbuch:900:0.02 Bilderrahmen_Ecke:260:0.006 CoinPile:2600:0.008
+-//     Haendler_Kopf:4600:0.004 "BookStack_[12]:900:0.005" "BookGroupSmall_[123]:800:0.005" Mug:700:0.004 Schilderkette:260:0.003
++//     Haendler_Kopf:4600:0.004 "BookStack_[12]:900:0.005" "BookGroupSmall_[123]:800:0.005" Mug:700:0.004 Schilderkette:260:0.003 Kamin:7500:0.006
++//     Laterne:1100:0.0016 Pflanze_7:2600:0.01 Pflanze_6:2600:0.0012 Pflanze_4:1500:0.004 Pflanze_8:2600:0.012 Kerzenstumpf:260:0.004
++//     Cauldron:2800:0.006 Holzscheite:700:0.004 MD_BookOpen:900:0.003 Bilderrahmen_Leiste:48:0.0001 "Banner_[12]:3000:0.0016" CageSmall:2200:0.003
+ //   mondschloss_extra.glb aus dem Einzelmodell MO_Himmelsglobus.glb: Himmelsglobus:9000:0.006
+ // Paket „Morgenhain“ (PFX=MH FARBE=0.03, danach glb_pack.mjs und stufen.mjs morgenhain_mobil_plus_fern.bin):
+ //   morgenhain_mobil_plus.glb aus morgenhain.glb: Skull:900:0.005 Pot2:480:0.008 Pot1Broken:520:0.008 Pot2Broken:460:0.008 Pot3Broken:500:0.008
+diff --git a/v2/js/erzherz.js b/v2/js/erzherz.js
+index 389e129..27358bc 100644
+--- a/v2/js/erzherz.js
++++ b/v2/js/erzherz.js
+@@ -43,7 +43,7 @@ export const grubenzeit = (t) => { LF.uEhT.value = t; };
+ // Stoff liest das Lichtfeld (verkettet sich mit vorhandenen Shader-Zusätzen, etwa den Bewegungen). glanz: Stärke der Spitzlichter
+ // Kristalle und Pilze leuchten dazu aus sich heraus, am Rand stärker
+ export function grubenlicht(m, glanz = null) {
+-  if (m.userData.ehLicht) return m; m.userData.ehLicht = true; const alt = m.onBeforeCompile, key0 = m.customProgramCacheKey, leucht = /Aqua|Lila|Gruen/.test(m.name), G = (glanz ?? (/Glanz|Aqua|Lila|Gruen/.test(m.name) ? 0.55 : 0.16)).toFixed(2);
++  if (m.userData.ehLicht || m.userData.feuer) return m; m.userData.ehLicht = true; const alt = m.onBeforeCompile, key0 = m.customProgramCacheKey, leucht = /Aqua|Lila|Gruen/.test(m.name), G = (glanz ?? (/Glanz|Aqua|Lila|Gruen/.test(m.name) ? 0.55 : 0.16)).toFixed(2);
+   m.onBeforeCompile = function (sh, r) {
+     alt.call(this, sh, r); Object.assign(sh.uniforms, LF);
+     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform sampler3D uEhL; uniform sampler3D uEhR; uniform vec4 uEhO; uniform float uEhT; varying vec3 vEhL; varying vec3 vEhD;')
+diff --git a/v2/js/feuer.js b/v2/js/feuer.js
+new file mode 100644
+index 0000000..e75e6bc
+--- /dev/null
++++ b/v2/js/feuer.js
+@@ -0,0 +1,183 @@
++// Echtes Feuer für alle Flammen im Spiel: Kerzen, Fackeln, Lagerfeuer, Feuerbecken, Kamin und Feuerwände.
++// Die Kits brachten einfache Zackenformen mit (Stoffe *_Flamme). feuerFuer(pfx, leicht) nimmt sie heraus und setzt an dieselbe Stelle Flächen, die sich zum
++// Betrachter drehen und eine gerechnete Feuerströmung zeigen (assets/feuer/flammen.jpg: 8 x 8 Bilder als Schleife, Rot Fackel, Grün Lagerfeuer,
++// Blau Feuerwand; Quelle: stages/23-feuer). Große Feuer bestehen aus mehreren Lagen an verschiedenen Orten (in VR räumlich), dazu fliegen Funken auf.
++// Kerzen zeichnet der Shader selbst: Tropfenform, blauer Fuß, Docht und ein kleiner Lichthof.
++// Alles läuft über die Bewegungsfelder rf* (rfmove.js), die StaticBatch, Instanzen und gruppe() schon mitnehmen: ein Stoff, je Welt ein Zeichenaufruf.
++//   rfPiv Fußpunkt · rfA [Hochachse (Feuerwand: Querachse), Ecke quer] · rfB [Breite, Höhe, Ecke hoch, Versatz zum Betrachter]
++//   rfC [Art, Zufall, Tempo, Kraft] · rfD [Takt, Schwingen rad, Schwingen Hz, Maßstab]
++// Hängt die Flamme an einem schwingenden Träger (Laterne, Kronleuchter), ist position dessen Aufhängung und normal die Schwingachse; sonst nur der Umriss.
++import * as THREE from 'three';
++import { lib, weltbilder } from './assets.js';
++import { RFT } from './rfmove.js';
++import './luft.js';
++
++export const KERZE = 0, FACKEL = 1, LAGER = 2, WAND = 3, FUNKE = 4;
++let laden = null, LEICHT = false, DA = false; const BILD = { value: null };
++export const feuerDa = () => DA;
++export function ladeFeuer(leicht) {
++  return laden ||= new Promise((ok) => { LEICHT = leicht; new THREE.TextureLoader().load(`assets/feuer/flammen${leicht ? '_mobil' : ''}.jpg`, (t) => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.userData.shared = true; weltbilder.add(t); BILD.value = t; DA = true; ok(true); }, undefined, () => { console.warn('Feuerbild fehlt, es bleibt bei den bisherigen Flammen'); ok(false); }); });
++}
++
++const VERT = `uniform float uRfT; attribute vec3 rfPiv; attribute vec4 rfA, rfB, rfC, rfD; varying vec2 vU; flat varying vec4 vF; flat varying vec3 vT; varying float vK;
++#include <common>
++#include <fog_pars_vertex>
++void main(){
++  #include <begin_vertex>
++  float an = dot(abs(transformed - position), vec3(1.0)) > 1e-4 ? 0.0 : 1.0;   // Fernstufen (lodMaterial) ziehen das Netz auf einen Punkt zusammen
++  mat4 M = modelMatrix;
++  #ifdef USE_INSTANCING
++    M = modelMatrix * instanceMatrix;
++  #endif
++  vec3 P = (M * vec4(rfPiv, 1.0)).xyz;
++  if (rfD.y > 0.0) {   // Schwung des Trägers, gleich gerechnet wie in rfmove.js
++    vec3 R = (M * vec4(position, 1.0)).xyz, d = P - R, a = normalize(mat3(M) * normal); float hs = rfD.w < 0.0 ? 0.0 : fract(sin(dot(floor(R.xz * 3.1) + floor(R.y * 2.0), vec2(12.9898, 78.233))) * 43758.5453), w = rfD.y * sin(6.2831853 * rfD.z * (uRfT + hs * 17.0 + rfD.x * 3.0));
++    P = R + d * cos(w) + cross(a, d) * sin(w) + a * dot(a, d) * (1.0 - cos(w));
++  }
++  vec3 hoch = normalize(mat3(M) * rfA.xyz), z = cameraPosition - P; float mas = abs(rfD.w) * length(M[1].xyz), weit = length(z); vec3 zn = z / max(weit, 1e-3);
++  float ort = rfD.w < 0.0 ? 0.0 : fract(sin(dot(floor(P.xz * 3.1) + floor(P.y * 2.0), vec2(12.9898, 78.233))) * 43758.5453), art = rfC.x, t = (uRfT + rfD.x) * rfC.z / sqrt(max(abs(rfD.w) > 0.0 ? mas : 1.0, 0.2)), zufall = fract(ort + rfC.y);
++  float b = rfB.x * mas * an, h = rfB.y * mas * an; vec2 e = vec2(rfA.w, rfB.z); vec3 quer, auf; vK = 0.0;
++  if (art > 2.5 && art < 3.5) { quer = hoch; auf = vec3(0.0, 1.0, 0.0); }   // Feuerwand steht fest
++  else {
++    vec3 q = cross(hoch, zn); float l = length(q); quer = l > 0.02 ? q / l : vec3(1.0, 0.0, 0.0);
++    float kipp = dot(hoch, zn); vK = smoothstep(0.2, 0.9, kipp); auf = normalize(hoch - zn * kipp * (art > 3.5 ? 1.0 : 0.62 * smoothstep(0.15, 0.95, abs(kipp)) + 0.15));   // von oben gesehen lehnt sich das Feuer zum Auge
++  }
++  vec3 W = P + zn * rfB.w * mas; vF = vec4(art, 0.0, zufall, rfC.w); vT = color; vU = vec2(e.x + 0.5, e.y);
++  if (art > 3.5) {   // Funken steigen im Wirbel auf und verglühen
++    float f = fract(t * 0.42 + zufall * 7.0 + rfC.y * 13.0), w = f * 5.0 + zufall * 40.0 + rfC.y * 17.0; float rauf = h * pow(f, 0.82);
++    W += hoch * rauf + vec3(sin(w) + 0.6 * sin(w * 2.3 + 1.0), 0.0, cos(w * 1.1) + 0.6 * cos(w * 1.9)) * (0.05 + 0.14 * f) * h * 0.55;
++    float gr = b * smoothstep(0.0, 0.05, f) * (1.0 - 0.55 * f); gr = max(gr, weit * 0.0016 * step(0.0001, b)); W += (quer * e.x + auf * (e.y - 0.5) * 1.25) * gr; vF.y = f; vF.w *= (1.0 - f * f) * (0.65 + 0.35 * sin(t * 23.0 + zufall * 50.0));
++  } else if (art < 0.5) {   // Kerze: e.y 0 … 1 reicht von unter dem Docht bis über die Spitze
++    float un = sin(t * 7.3 + zufall * 30.0) * 0.5 + sin(t * 11.7 + zufall * 17.0) * 0.3 + sin(t * 2.1 + zufall * 9.0) * 0.6; vF.y = un; W += quer * e.x * b + auf * (e.y - 0.21) * h;
++  } else { vF.y = t * 30.0 + zufall * 640.0; if (fract(rfC.y * 7.31 + ort) > 0.5) vU.x = 1.0 - vU.x; W += quer * e.x * b + auf * (e.y - 0.025) * h; }
++  vec4 mvPosition = viewMatrix * vec4(W, 1.0); gl_Position = projectionMatrix * mvPosition;
++  #include <fog_vertex>
++}`;
++
++const FRAG = `uniform sampler2D uFeuer; uniform float uRfT; varying vec2 vU; flat varying vec4 vF; flat varying vec3 vT; varying float vK;
++#include <common>
++#include <fog_pars_fragment>
++vec3 bild(float f, vec2 u){ f = mod(f, 64.0); return texture2D(uFeuer, vec2((u.x + mod(f, 8.0)) / 8.0, 1.0 - (floor(f / 8.0) + 1.0 - u.y) / 8.0)).rgb; }
++// Glut: je heißer, desto weiter laufen Rot, Gelb und zuletzt Weiß voll
++vec3 glut(float x, vec3 ton){ return 1.0 - exp(-x * ton); }
++void main(){
++  float art = vF.x, D = 0.0; vec3 L = vec3(0.0); vec3 ton = vT;
++  if (art < 0.5) {
++    vec2 p = vec2((vU.x - 0.5) * 1.9, vU.y * 2.35 - 0.50); float un = vF.y; p.x -= 0.045 * un * smoothstep(0.1, 1.1, p.y) * p.y; float gr = 1.0 + 0.055 * un, y = p.y / gr;
++    float s = clamp(y, 0.0, 1.0), breit = 0.205 * pow(sin(3.14159 * pow(s, 0.60)), 0.80) * (1.0 - 0.18 * s) + 0.004, kante = breit - abs(p.x), innen = smoothstep(-0.008, 0.045, kante) * step(0.0, y) * step(y, 1.0);
++    float kern = smoothstep(0.0, 1.0, kante / max(breit, 1e-3)), saat = smoothstep(0.10, 0.42, y) * (1.0 - 0.35 * smoothstep(0.75, 1.0, y)); float hell = innen * (0.10 + 0.90 * saat) * (0.45 + 0.75 * kern);
++    L = glut(hell * 9.0, ton) * 1.25; L += vec3(0.05, 0.16, 0.75) * innen * smoothstep(0.34, 0.02, y) * (1.1 - 0.6 * kern) * 0.9;   // blauer Fuß
++    float docht = smoothstep(0.022, 0.010, abs(p.x + 0.010 * sin(y * 9.0))) * smoothstep(-0.12, -0.10, p.y) * smoothstep(0.20, 0.17, p.y); D = docht * 0.9; L *= 1.0 - docht * 0.85; L += vec3(1.0, 0.30, 0.05) * docht * smoothstep(0.06, 0.17, p.y);
++    float r = length((p - vec2(0.0, 0.42)) * vec2(1.0, 0.85)), hof = max(0.0, 1.0 - r / 0.92); L += ton * hof * hof * hof * (0.20 + 0.03 * un); D = max(D, max(innen * 0.99, hof * hof * hof * 0.22)); L *= vF.w;
++  } else if (art < 3.5) {
++    float f = floor(vF.y), k = vF.y - f; vec2 u = clamp(vU, vec2(0.006), vec2(0.994)); vec3 m = mix(bild(f, u), bild(f + 1.0, u), k); float x = art < 1.5 ? m.r : art < 2.5 ? m.g : m.b; x *= x;
++    float bogen = (u.x - 0.5) * 2.4; x *= smoothstep(0.0, 0.05 + 0.22 * vK, u.y - (0.02 + 0.16 * vK) * bogen * bogen);   // Fuß rund auslaufen lassen, vor allem von oben gesehen
++    float heiss = x * x * 5.5 + x * 1.7; L = glut(heiss * vF.w, ton) * 1.30; D = (1.0 - exp(-x * 7.0)) * 0.93 * vF.w;
++    L += vec3(0.03, 0.08, 0.32) * smoothstep(0.16, 0.0, u.y) * smoothstep(0.10, 0.5, x) * 0.5;
++  } else { vec2 p = (vU - 0.5) * 2.0; float r = dot(p, p), x = exp(-r * 7.0) + 0.16 * max(0.0, 1.0 - r); L = glut(x * 5.0, ton) * vF.w * 1.4; }
++  if (max(L.r, max(L.g, L.b)) < 0.004 && D < 0.004) discard;
++  gl_FragColor = vec4(L, D);
++  #include <tonemapping_fragment>
++  #include <colorspace_fragment>
++  #ifdef USE_FOG
++  { vec4 merk = gl_FragColor; vec3 a, b; gl_FragColor = vec4(0.0);
++    {
++      #include <fog_fragment>
++    }
++    a = gl_FragColor.rgb; gl_FragColor = vec4(1.0);
++    {
++      #include <fog_fragment>
++    }
++    b = gl_FragColor.rgb; gl_FragColor = merk * pow(clamp(b.g - a.g, 0.0, 1.0), 0.75); }
++  #endif
++}`;
++
++let STOFF = null;
++export function feuerstoff() {
++  if (STOFF) return STOFF;
++  // Kopien (Fernstufen, Instanzen) teilen sich Zeit und Bild, statt sie zu vervielfältigen
++  class Feuerstoff extends THREE.ShaderMaterial { clone() { const m = new Feuerstoff(EIN()); m.uniforms = { ...this.uniforms }; m.name = this.name; m.userData = { ...this.userData }; return m; } }
++  const EIN = () => ({ uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uRfT: RFT, uFeuer: BILD }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, fog: true, vertexColors: true, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
++  STOFF = new Feuerstoff(EIN()); STOFF.uniforms.uRfT = RFT; STOFF.uniforms.uFeuer = BILD; STOFF.name = 'RF_Feuer'; STOFF.userData = { shared: true, feuer: true }; return STOFF;
++}
++
++// ---- Netz aus einer Liste von Flächen { x y z, art, b, h, ton [r g b], zufall, tempo, kraft, vor, achse }
++const ORANGE = [1.0, 0.235, 0.035], GLUT = [1.0, 0.30, 0.05];
++export function feuerNetz(l) {
++  const T = l.filter(q => q.traeger); if (T.length) { const g = (k, f) => f(...T.map(q => q[k])); l = [...l, { x: (g('x', Math.min) + g('x', Math.max)) / 2, y: g('y', Math.min), z: (g('z', Math.min) + g('z', Math.max)) / 2, b: 0, h: 0, art: KERZE, umriss: [[g('x', Math.min) - 0.1, g('y', Math.min), g('z', Math.min) - 0.1], [g('x', Math.max) + 0.1, Math.max(...T.map(q => q.y + q.h)), g('z', Math.max) + 0.1]] }]; }   // unsichtbare Fläche: hält den Umriss am Ort der Flammen
++  const n = l.length, nor = new Float32Array(n * 12), pos = new Float32Array(n * 12), piv = new Float32Array(n * 12), A = new Float32Array(n * 16), B = new Float32Array(n * 16), C = new Float32Array(n * 16), D = new Float32Array(n * 16), F = new Float32Array(n * 12), I = new Uint16Array(n * 6);
++  l.forEach((q, i) => {
++    const ax = q.achse || [0, 1, 0], ton = q.ton || ORANGE;
++    for (let k = 0; k < 4; k++) {
++      const u = k === 1 || k === 2 ? 0.5 : -0.5, v = k > 1 ? 1 : 0, o = i * 4 + k; piv.set([q.x, q.y, q.z], o * 3); A.set([...ax, u], o * 4); B.set([q.b, q.h, v, q.vor || 0], o * 4); C.set([q.art, q.zufall ?? (i * 0.381966) % 1, q.tempo ?? 1, q.kraft ?? 1], o * 4); D.set([0, q.traeger?.osc || 0, q.traeger?.of || 0, 1], o * 4); nor.set(q.traeger?.ax || [0, 1, 0], o * 3); F.set(ton, o * 3);
++      const r = q.art === FUNKE ? q.h * 0.3 : q.b / 2, wand = q.art === WAND; pos.set(q.traeger ? q.traeger.piv : q.umriss ? q.umriss[k >> 1] : [q.x + (wand ? ax[0] * u * q.b : u * 2 * r), q.y + (v - (q.art === KERZE ? 0.21 : 0.025)) * q.h, q.z + (wand ? ax[2] * u * q.b : (k & 1 ? 1 : -1) * r)], o * 3);   // nur für den Umriss: der Shader stellt die Flächen auf
++    }
++    const o = i * 4; I.set([o, o + 1, o + 2, o, o + 2, o + 3], i * 6);
++  });
++  const g = new THREE.BufferGeometry(), a = (k, f, s) => g.setAttribute(k, new THREE.BufferAttribute(f, s)); a('position', pos, 3); a('normal', nor, 3); a('color', F, 3); a('rfPiv', piv, 3); a('rfA', A, 4); a('rfB', B, 4); a('rfC', C, 4); a('rfD', D, 4); g.setIndex(new THREE.BufferAttribute(I, 1)); g.userData.shared = true; return g;
++}
++// Ein Feuer als Liste von Flächen. m: { x, y, z, bx, bz, h } Fuß und Maße der Flamme, stufe 0 nah, 1 mittel, 2 fern
++let ZAHL = 0;
++export function feuer({ x, y, z, bx, bz = bx, h, ton, art = null, funken = null }, stufe = 0) {
++  const B = Math.max(bx, bz), k = Math.min(bx, bz), l = [], s = (ZAHL++ * 0.618034) % 1, weit = B / h; ton ||= ORANGE;
++  if (art === KERZE || (art === null && h < 0.24 && B < 0.17)) return [{ x, y, z, art: KERZE, b: h * 1.9, h: h * 2.35, ton, zufall: s, tempo: 1, kraft: 1 }];
++  const tempo = Math.min(1.7, Math.max(0.62, Math.sqrt(0.75 / h)));
++  const flaeche = (dx, dz, mass, a, kraft, i) => { const H = h * mass * (a === FACKEL ? 1.42 : 1.72), nat = a === FACKEL ? 0.5 : 0.545, br = a === FACKEL ? B / 0.40 : Math.max(k, B * 0.72) / 0.52; l.push({ x: x + dx, y, z: z + dz, art: a, b: Math.min(H * nat * 1.45, Math.max(H * nat * 0.8, br * mass)), h: H, ton, zufall: (s + i * 0.271) % 1, tempo: tempo * (1 + 0.08 * (i % 3 - 1)), kraft, vor: 0 }); };
++  if (art === FACKEL || (art === null && weit < 0.62 && B < 0.6)) { flaeche(0, 0, 1, FACKEL, 1, 0); if (!stufe && (h > 0.3) && !LEICHT) { flaeche(k * 0.10, -k * 0.12, 0.74, FACKEL, 0.7, 1); } }
++  else if (weit > 1.25 && B > k * 1.5) {   // langes Feuer (Kamin): Lagen nebeneinander
++    const n = stufe ? 2 : Math.min(LEICHT ? 3 : 5, Math.max(3, Math.round(weit * 3))), quer = bx >= bz; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n - 0.5, mass = 1.12 - 0.36 * Math.abs(u) * 2 - (i % 2 ? 0.08 : 0); flaeche(quer ? u * B * 0.82 : ((i % 2) - 0.5) * k * 0.5, quer ? ((i % 2) - 0.5) * k * 0.5 : u * B * 0.82, mass, LAGER, 0.85, i); }
++  } else { const n = stufe > 1 ? 1 : stufe || LEICHT ? 2 : 3; for (let i = 0; i < n; i++) { const a = i * 6.283 / n + s * 6.283, r = n > 1 ? 0.15 + 0.08 * Math.min(1, weit) : 0; flaeche(Math.cos(a) * r * bx, Math.sin(a) * r * bz, i ? 0.86 - 0.08 * i : 1, i === 1 ? FACKEL : LAGER, n > 1 ? 0.8 : 1, i); } }
++  const nf = stufe ? 0 : funken ?? (h > 0.3 ? Math.min(14, Math.round(3 + h * 6)) : 0), N = LEICHT ? Math.ceil(nf / 2) : nf;
++  for (let i = 0; i < N; i++) { const a = i * 2.4 + s * 9, r = Math.sqrt((i + 0.5) / N) * 0.32; l.push({ x: x + Math.cos(a) * r * bx, y: y + h * 0.12, z: z + Math.sin(a) * r * bz, art: FUNKE, b: Math.min(0.055, 0.010 + 0.015 * h), h: h * 1.5 + 0.25, ton: ton === ORANGE ? GLUT : ton, zufall: (s + i * 0.618034) % 1, tempo: tempo * (0.7 + 0.5 * ((i * 0.37) % 1)), kraft: 1 }); }
++  return l;
++}
++export const feuerMesh = (l) => { const m = new THREE.Mesh(feuerNetz(l), feuerstoff()); m.renderOrder = 2; return m; };
++
++// ---- Flammen eines Bausteins finden: zusammenhängende Körper, dann überlappende Zungen zu einem Feuer zusammenfassen
++const lies = (a) => { const n = a.count, F = new Float32Array(n * 3); for (let i = 0; i < n; i++) { F[i * 3] = a.getX(i); F[i * 3 + 1] = a.getY(i); F[i * 3 + 2] = a.getZ(i); } return F; };
++function koerper(p) {
++  const P = lies(p.geo.attributes.position), C = p.geo.attributes.color ? lies(p.geo.attributes.color) : null, I = p.geo.index?.array, n = P.length / 3, V = new Int32Array(n), je = new Map();
++  for (let i = 0; i < n; i++) { const k = Math.round(P[i * 3] * 4000) + ',' + Math.round(P[i * 3 + 1] * 4000) + ',' + Math.round(P[i * 3 + 2] * 4000); if (!je.has(k)) je.set(k, i); V[i] = je.get(k); }
++  const w = (i) => { while (V[i] !== i) i = V[i] = V[V[i]]; return i; }, m = I ? I.length : n; for (let i = 0; i < m; i += 3) { const a = w(I ? I[i] : i), b = w(I ? I[i + 1] : i + 1), c = w(I ? I[i + 2] : i + 2); V[b] = a; V[w(c)] = a; }
++  const K = new Map(); for (let i = 0; i < n; i++) { const r = w(i); let k = K.get(r); if (!k) K.set(r, k = { a: [1e9, 1e9, 1e9], b: [-1e9, -1e9, -1e9], c: [0, 0, 0], n: 0 }); for (let q = 0; q < 3; q++) { const x = P[i * 3 + q]; if (x < k.a[q]) k.a[q] = x; if (x > k.b[q]) k.b[q] = x; if (C) k.c[q] += C[i * 3 + q]; } k.n++; }
++  return [...K.values()].map(k => ({ ...k, c: k.c.map(x => x / k.n), bew: p.mov?.bew || 'starr', traeger: p.mov?.bew === 'starr' && p.mov.osc ? { piv: p.mov.piv.toArray(), ax: p.mov.ax.toArray(), osc: p.mov.osc, of: p.mov.of } : null }));
++}
++const breite = (p) => { p.geo.computeBoundingBox(); return p.geo.boundingBox.max.x - p.geo.boundingBox.min.x; };
++const nah = (p, q) => { const r = 0.02 + 0.06 * Math.min(p.b[1] - p.a[1], q.b[1] - q.a[1]); for (const k of [0, 2]) if (p.a[k] > q.b[k] + r || q.a[k] > p.b[k] + r) return false; return p.a[1] < q.b[1] && q.a[1] < p.b[1]; };
++function zusammen(l) {
++  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (nah(l[i], l[j])) { const p = l[i], q = l[j], g = (k) => (k.b[0] - k.a[0]) * (k.b[1] - k.a[1]); if (g(q) > g(p)) p.c = q.c; for (let k = 0; k < 3; k++) { p.a[k] = Math.min(p.a[k], q.a[k]); p.b[k] = Math.max(p.b[k], q.b[k]); } l.splice(j, 1); i = -1; break; }
++  return l;
++}
++// Farbton: warme Flammen einheitlich, farbige (blau, grün, violett) behalten ihren Ton
++const tonAus = (c) => { const m = Math.max(...c); if (m <= 0 || (c[0] >= c[1] && c[1] >= c[2] * 0.9)) return ORANGE; return c.map(x => Math.max(0.05, x / m)); };
++const GROSS = { MO_Kaminfeuer: 1.55 };   // Feuer, die höher schlagen sollen als die alten Zungen
++const FLAMME = /_Flamme$/, NIE = /Sonnenkristall|Hoellenportal|Bookcase|Glutpilze|Schmucktanne|Totempfahl|Iglu|Aquarium/;   // dort ist es Kristall, Tränkeinhalt, Pilzhut, Lichterkette oder Auge
++const ZUNGEN = /^(MO_Kaminfeuer|DG_Wandfackel|DG_Feuerschale|DG_Oellampe|DG_Glutbecken|DG_Schlangenfackel|EH_Kohleofen)(_|$)/, FROST = /^RK_(Frostfackel|Frostaltar|Riesenschaedel)(_|$)/, FROSTTON = [0.06, 0.42, 1.0];   // Bausteine, deren Zungen aus dem Glut- oder Eisstoff sind
++// Tore mit Flammenvorhang: die gemalten Zungen (Umriss höchstens so breit) weichen zwei Lagen Feuerwand
++const VORHANG = { DG_Ankunft: { breit: 2.8, x: 0, y: 0.02, z: -0.16, b: 3.3, h: 4.9 } };
++// Die Glutfläche hinter dem Vorhang: unten hell, nach oben dunkelrot (vorher eine gleichmäßig orange Platte)
++function tiefe(e, T) {
++  for (const p of e.parts) { if (T.includes(p) || !/_Glut$/.test((p.still || p.mat).name) || !p.geo.attributes.color) continue; const P = lies(p.geo.attributes.position), C = lies(p.geo.attributes.color), g = koerper(p).filter(q => q.b[0] - q.a[0] > 2 && q.b[1] - q.a[1] > 3); if (!g.length) continue;
++    for (let i = 0; i < P.length; i += 3) for (const q of g) if ([0, 1, 2].every(k => P[i + k] >= q.a[k] - 1e-3 && P[i + k] <= q.b[k] + 1e-3)) { const u = Math.max(0, 1 - (P[i + 1] - q.a[1]) / (q.b[1] - q.a[1])), w = 0.10 + 0.62 * u * u; C[i] = 0.95 * w; C[i + 1] = 0.16 * w * w; C[i + 2] = 0.015 * w; }
++    p.geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); }
++}
++export function setzeFeuer(name, e, stufe) {
++  const vh = VORHANG[name.replace(/_(mittel|fern)$/, '')];
++  if (NIE.test(name)) return 0; const frost = FROST.test(name), T = e.parts.filter(p => { const n = (p.still || p.mat).name; return !p.feuer && (FLAMME.test(n) || vh && p.mov?.bew === 'schimmern' && breite(p) < vh.breit || p.mov?.bew === 'flackern' && (ZUNGEN.test(name) && /_Glut$/.test(n) || frost && /_Aqua$/.test(n))); }); if (!T.length && !vh) return 0; if (vh) tiefe(e, T);
++  const F = [], K = [], bleibt = new Set();
++  for (const p of T) { const bew = p.mov?.bew || 'starr', k = koerper(p); if (vh && bew === 'schimmern') continue; if (bew === 'tropfen' || bew === 'schimmern') { bleibt.add(p); continue; } if (!p.mov && k.length < 3 && k.every(q => Math.min(q.b[0] - q.a[0], q.b[2] - q.a[2]) < 0.12 * (q.b[1] - q.a[1]))) { bleibt.add(p); continue; }   // flache, unbewegte Scheibe: erleuchtetes Fenster
++    for (const q of k) (bew === 'funken' || bew === 'dampf' || q.b[1] - q.a[1] < 0.045 ? K : F).push(q); }
++  if (!F.length && !K.length && !vh) return 0;
++  const l = []; if (vh) for (let i = 0; i < (stufe || LEICHT ? 1 : 2); i++) l.push({ x: vh.x, y: vh.y, z: vh.z - i * 0.22, art: WAND, b: vh.b, h: vh.h * (1 - 0.06 * i), achse: [i ? -1 : 1, 0, 0], ton: ORANGE, zufall: 0.13 + i * 0.41, tempo: 0.62 + 0.1 * i, kraft: i ? 0.9 : 0.85 }); for (const q of zusammen(F)) { const bx = q.b[0] - q.a[0], bz = q.b[2] - q.a[2], h = (q.b[1] - q.a[1]) * (GROSS[name.replace(/_(mittel|fern)$/, '')] || 1); if (Math.max(bx, bz) > 3 * h && h < 0.4) continue; l.push(...feuer({ x: (q.a[0] + q.b[0]) / 2, y: q.a[1] - (q.bew === 'starr' && h < 0.24 && bx > 0.7 * h ? 0.07 * h : 0), z: (q.a[2] + q.b[2]) / 2, bx, bz, h, ton: frost ? FROSTTON : tonAus(q.c) }, stufe).map(f => q.traeger ? { ...f, traeger: q.traeger } : f)); }
++  // einzelne Funken ohne Flamme (Glutpflanzen, Tore) bleiben als Funken; über Flammen fliegen schon welche
++  if (!stufe) for (const q of K) { const x = (q.a[0] + q.b[0]) / 2, y = q.a[1], z = (q.a[2] + q.b[2]) / 2; if (F.some(f => x > f.a[0] - 0.4 && x < f.b[0] + 0.4 && z > f.a[2] - 0.4 && z < f.b[2] + 0.4 && y > f.a[1] - 0.3 && y < f.b[1] + 1.2)) continue; const g = Math.max(q.b[0] - q.a[0], q.b[1] - q.a[1]); for (let i = 0; i < (LEICHT ? 1 : 2); i++) l.push({ x, y, z, art: FUNKE, b: Math.min(0.05, g * 0.9), h: 0.35 + 9 * g, ton: q.c[1] > 0.5 ? [1, 0.55, 0.13] : GLUT, zufall: (ZAHL++ * 0.618034) % 1, tempo: 0.7 + 0.3 * i, kraft: 1 }); }
++  const bleib = e.parts.filter(p => !T.includes(p) || bleibt.has(p)); if (l.length) bleib.push({ geo: feuerNetz(l), mat: feuerstoff(), feuer: true }); e.parts.length = 0; e.parts.push(...bleib); return l.length;
++}
++// Einzelmodell mit eigenen Clips (Grubenlampe): die Flamme bleibt an ihrem Knoten und schwingt mit ihm
++export function feuerImModell(szene) {
++  if (DA) szene.traverse(o => { if (!o.isMesh || !FLAMME.test(o.material.name)) return; const e = { parts: [{ geo: o.geometry, mat: o.material }] }; if (setzeFeuer('Modell', e, 0)) { const p = e.parts.find(q => q.feuer); o.geometry = p.geo; o.material = p.mat; o.renderOrder = 2; } });
++}
++// Nach dem Laden eines Kits und seiner Fernstufen (deren Listen zählen die Teile der Reihe nach, darum erst jetzt)
++export async function feuerFuer(pfx, leicht) {
++  if (!await ladeFeuer(leicht)) return; for (const [n, e] of Object.entries(lib)) if (n.startsWith(pfx + '_') && e.parts && !e.feuer) { e.feuer = true; setzeFeuer(n, e, /_fern$/.test(n) ? 2 : /_mittel$/.test(n) ? 1 : 0); }
++}
+diff --git a/v2/js/glutthron.js b/v2/js/glutthron.js
+index f395264..33e3b59 100644
+--- a/v2/js/glutthron.js
++++ b/v2/js/glutthron.js
+@@ -80,7 +80,7 @@ const ATLAS = `#ifdef USE_MAP
+   #endif`;
+ const fertig = new WeakSet();
+ export function stoff(m, art = null) {
+-  if (fertig.has(m)) return m; fertig.add(m); const n = m.name, vor = m.onBeforeCompile, schluessel = m.customProgramCacheKey;
++  if (fertig.has(m) || m.userData.feuer) return m; fertig.add(m); const n = m.name, vor = m.onBeforeCompile, schluessel = m.customProgramCacheKey;
+   art ||= /Lava/.test(n) ? 'lava' : /Gluehen|Flamme|Glut|Aqua|Lila|Gruen/.test(n) ? 'glut' : /Obsidian/.test(n) ? 'glas' : /Glanz/.test(n) ? 'metall' : 'fels';
+   m.onBeforeCompile = (sh, r) => {
+     if (vor && vor !== THREE.Material.prototype.onBeforeCompile) vor.call(m, sh, r);
+diff --git a/v2/js/hd.js b/v2/js/hd.js
+index 5c8a89a..37c7327 100644
+--- a/v2/js/hd.js
++++ b/v2/js/hd.js
+@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { lib, verdraengt, weltbilder } from './assets.js';
+ import { fernstufen } from './mondschloss.js';
+ import { moveMaterial } from './rfmove.js';
++import { feuerFuer } from './feuer.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ const KITS = {};   // Vorsatz -> { geladen, an, leicht }
+@@ -28,7 +29,7 @@ export const bild = (url) => new Promise((ok) => new THREE.TextureLoader().load(
+ export async function ladeHD(loadKit, datei, pfx, leicht) {
+   const k = kitHD(pfx); if (k.geladen) return true; const u = 'assets/' + datei + (leicht ? '_mobil' : '');
+   try { await loadKit(u + '.glb'); } catch (e) { console.warn('HD-Kit fehlt, es bleibt beim alten Bausatz:', u, e); return false; }
+-  k.geladen = true; k.leicht = leicht; await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', u, e)); return true;
++  k.geladen = true; k.leicht = leicht; await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', u, e)); await feuerFuer(pfx, leicht); return true;
+ }
+ 
+ // Zusatzkit ohne Bilder (tools/assets/kit_schonend.mjs): seine Bausteine ersetzen die gleichnamigen des Hauptkits und bekommen dessen Stoffe
+@@ -37,7 +38,7 @@ export async function zusatzHD(loadKit, datei, pfx) {
+   for (const [n, e] of Object.entries(lib)) if (eigen(n)) for (const p of e.parts) if (!stoff.has(key(p))) stoff.set(key(p), p);
+   await loadKit('assets/' + datei + '.glb');
+   for (const [n, e] of Object.entries(lib)) if (eigen(n) && !vor.has(e)) for (const p of e.parts) { let q = stoff.get(key(p)); if (!q) { const w = stoff.get((p.still || p.mat).name + '|' + !p.mov); if (w) { const s = w.still || w.mat; q = { mat: p.mov ? moveMaterial(s) : s, still: s }; } } if (q) { p.mat = q.mat; if (p.still) p.still = q.still || q.mat; } }
+-  await fernstufen('assets/' + datei + '_fern.bin').catch(e => console.warn('Fernstufen fehlen:', datei, e));
++  await fernstufen('assets/' + datei + '_fern.bin').catch(e => console.warn('Fernstufen fehlen:', datei, e)); await feuerFuer(pfx, kitHD(pfx).leicht);
+ }
+ 
+ // Alle Teile einer Fernfassung mit demselben Stoff als ein Netz
+diff --git a/v2/js/hub.js b/v2/js/hub.js
+index f970541..fa8891f 100644
+--- a/v2/js/hub.js
++++ b/v2/js/hub.js
+@@ -1,6 +1,7 @@
+ // Hub: das Magierschloss. Runde Bibliothek unter einer Glaskuppel mit Nachthimmel, Kaminecke, zwei Treppen zur begehbaren Empore
+ // (Ruhmeshalle mit Trophäenwand, Bestiarium, Sternwarte, Lesebalkon), östlich der Zauberladen mit Skin-Ecke, westlich das eigene Zimmer.
+ import * as THREE from 'three';
++import { feuer, feuerDa, feuerMesh, KERZE } from './feuer.js';
+ import { still } from './scenegraph.js';
+ import { lib, creatures, StaticBatch, instantiate, buendeln } from './assets.js';
+ import { Spuren } from './spuren.js';
+@@ -545,7 +546,7 @@ export function buildHub(L, scene) {
+     fixed.addGeo(log, darkWood, at(-0.12, 0.81, -0.13, 0.25), chunk); fixed.addGeo(log, darkWood, at(0.15, 0.81, 0.06, -0.3), chunk); fixed.addGeo(log, darkWood, at(0.02, 0.95, -0.04, 0.06, 0.85), chunk);
+     }
+     const f = makeFire(1.4 * s, 1.05 * s); f.group.position.set(0, 0.76, -0.05).applyMatrix4(m); f.group.rotation.y = rot; if (!feuer) group.add(f.group); fires.push(f);
+-    f.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xff8a30, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.5 })); f.glow.scale.setScalar(2.4 * s); f.glow.position.set(0, 1.25, 0.3).applyMatrix4(m); group.add(f.glow);
++    f.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xff8a30, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.5 })); f.glow.scale.setScalar(2.4 * s); f.glow.position.set(0, 1.25, feuer && feuerDa() ? -0.28 : 0.3).applyMatrix4(m); f.schein = feuer && feuerDa() ? 0.5 : 1; group.add(f.glow);
+     f.pos = V(0, 1.05, 0.05).applyMatrix4(m); f.s = s;   // Ausgangspunkt der Funken
+     return f;
+   };
+@@ -809,7 +810,8 @@ export function buildHub(L, scene) {
+     fragmentShader: `varying float vH; void main() { vec3 col = mix(vec3(1.0, 0.93, 0.62), vec3(1.0, 0.5, 0.1), smoothstep(0.25, 1.0, vH)); gl_FragColor = vec4(col, 1.0);
+       #include <colorspace_fragment>
+       }` });
+-  { const fgeo = new THREE.LatheGeometry([[0.0001, -0.02], [0.012, -0.012], [0.016, 0.002], [0.011, 0.022], [0.0001, 0.05]].map(([x, y]) => new THREE.Vector2(x, y)), 6);
++  if (feuerDa()) { const l = []; for (let i = 0; i < flames.length; i += 3) l.push(...feuer({ x: flames[i], y: flames[i + 1] - 0.018, z: flames[i + 2], bx: 0.03, h: 0.082, art: KERZE })); if (l.length) { const m = feuerMesh(l); m.frustumCulled = false; group.add(m); extra.push(m); } }
++  else { const fgeo = new THREE.LatheGeometry([[0.0001, -0.02], [0.012, -0.012], [0.016, 0.002], [0.011, 0.022], [0.0001, 0.05]].map(([x, y]) => new THREE.Vector2(x, y)), 6);
+     const n = flames.length / 3, im = new THREE.InstancedMesh(fgeo, flameMat, n), m4 = new THREE.Matrix4();
+     for (let i = 0; i < n; i++) im.setMatrixAt(i, m4.makeTranslation(flames[i * 3], flames[i * 3 + 1] + 0.005, flames[i * 3 + 2]));
+     im.frustumCulled = false; group.add(im); extra.push(im); }
+@@ -972,7 +974,7 @@ export function buildHub(L, scene) {
+       // Feuer flackert (Kamine stärker als die Leuchter)
+       const fl = 1 + Math.sin(t * 11) * 0.08 + Math.sin(t * 23.7) * 0.06 + Math.sin(t * 5.3) * 0.05;
+       lights[0].intensity = lights[0].userData.base * (1 + Math.sin(t * 7) * 0.012); lights[1].intensity = lights[1].userData.base * fl; lights[2].intensity = lights[2].userData.base * (1 + Math.sin(t * 9) * 0.02); lights[3].intensity = lights[3].userData.base * (0.9 + (fl - 1) * 0.6 + 0.1);
+-      fires.forEach((f, i) => { f.update(t + i * 3.3); f.glow.material.opacity = 0.42 + (fl - 1) * 0.9; });
++      fires.forEach((f, i) => { f.update(t + i * 3.3); f.glow.material.opacity = (0.42 + (fl - 1) * 0.9) * f.schein; });
+       flameMat.uniforms.uT.value = t; RFT.value = t; livingT.value = t; flameGlow.material.size = 0.34 * (0.94 + 0.06 * fl);
+       nimmLuft(null); sky.update(dt, t, Math.min(2, window.devicePixelRatio || 1) * 1.2); for (const w of windows) w.uniforms.t.value = t;
+       mirror.userData.glass.material.uniforms.t.value = t; mirror.userData.shaft.material.uniforms.t.value = t; mirror.userData.spot.material.opacity = 0.27 + Math.sin(t * 0.23) * 0.05;
+diff --git a/v2/js/lebenswelt.js b/v2/js/lebenswelt.js
+index 9e314fb..b93321b 100644
+--- a/v2/js/lebenswelt.js
++++ b/v2/js/lebenswelt.js
+@@ -7,6 +7,7 @@ import * as THREE from 'three';
+ import { lib, creatures, loadCreature, spawnCreature, figurStufen } from './assets.js';
+ import { kitHD, zusatzHD, stufen } from './hd.js';
+ import { zusatz, fernstufen, hat } from './mondschloss.js';
++import { feuerFuer } from './feuer.js';
+ import { planeLeben } from './lebensplan.js';
+ import { makeRng } from './rng.js';
+ import { raucher } from './dunst.js';
+@@ -31,7 +32,7 @@ export async function ladeLebenswelt(ebene, { loadKit, light }) {
+ // Das Schloss: zehn Möbel (w0.glb, Stoffe des Mondschlosses), Katze und Eule. Aufgestellt werden sie in hub.js
+ export async function ladeSchlossleben(loadKit, leicht) {
+   if (!hat('Sessel')) return; const vor = new Set(Object.keys(lib)), u = 'assets/lebenswelt/w0' + (leicht ? '_mobil' : '');
+-  await Promise.all([ladeTiere(0, leicht), zusatz(loadKit, u + '.glb').then(() => fernstufen(u + '_fern.bin').catch(() => {})).then(() => { for (const n of Object.keys(lib)) if (n.startsWith('MO_') && !vor.has(n) && lib[n + '_fern']) stufen(lib[n], null, lib[n + '_fern']); }).catch(e => console.warn('Neue Möbel fürs Schloss fehlen', e))]);
++  await Promise.all([ladeTiere(0, leicht), zusatz(loadKit, u + '.glb').then(() => fernstufen(u + '_fern.bin').catch(() => {})).then(() => { for (const n of Object.keys(lib)) if (n.startsWith('MO_') && !vor.has(n) && lib[n + '_fern']) stufen(lib[n], null, lib[n + '_fern']); }).then(() => feuerFuer('MO', leicht)).catch(e => console.warn('Neue Möbel fürs Schloss fehlen', e))]);
+ }
+ export const planeWelt = (ebene, L) => { const pfx = PFX[ebene]; return kitHD(pfx).leben ? planeLeben(ebene, L, (n) => !!lib[pfx + '_' + n]) : {}; };
+ 
+diff --git a/v2/js/mondschloss.js b/v2/js/mondschloss.js
+index 4a54ddf..0d03bad 100644
+--- a/v2/js/mondschloss.js
++++ b/v2/js/mondschloss.js
+@@ -2,6 +2,8 @@
+ // Jeder Baustein heißt wie der bisherige, nur mit MO_ davor, und hat denselben Ursprung, dieselbe Größe und Blickrichtung.
+ // Fehlt das Kit, bleibt alles beim Alten: hub.js fragt überall mit hat(name) nach und baut sonst wie bisher.
+ import * as THREE from 'three';
++import { feuerFuer } from './feuer.js';
++import { moveMaterial } from './rfmove.js';
+ import { lib, buendeln, instanzMat } from './assets.js';
+ 
+ const V = (x, y, z) => new THREE.Vector3(x, y, z);
+@@ -25,7 +27,7 @@ export async function ladeMondschloss(loadKit, leicht) {
+   const u = 'assets/mondschloss' + (leicht ? '_mobil' : '');
+   try { await loadKit(u + '.glb'); } catch (e) { console.warn('Mondschloss-Kit fehlt, das Schloss bleibt beim alten Bausatz', e); return; }
+   for (const z of leicht ? ['assets/mondschloss_extra.glb', 'assets/mondschloss_mobil_plus.glb'] : ['assets/mondschloss_extra.glb']) await zusatz(loadKit, z).catch(e => console.warn('Zusatz fehlt:', z, e));
+-  await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen des Schlosses fehlen, alles bleibt fein', e));
++  await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen des Schlosses fehlen, alles bleibt fein', e)); await feuerFuer('MO', leicht);
+ }
+ 
+ // ---- Teile eines Bausteins. Einfärbbarer Stoff (Material MO_Farbstoff) bekommt den Farbton in die Ecken gerechnet: ein Material für alles.
+diff --git a/v2/js/reifkrone.js b/v2/js/reifkrone.js
+index abd2514..279c072 100644
+--- a/v2/js/reifkrone.js
++++ b/v2/js/reifkrone.js
+@@ -5,6 +5,7 @@ import * as THREE from 'three';
+ import { lib, animated, werte } from './assets.js';
+ import { lader } from './lader.js';
+ import { moveMaterial } from './rfmove.js';
++import { feuerImModell } from './feuer.js';
+ import { registerRune } from './rune-player.js';
+ import { kitHD, hatHD, ladeHD, tauscheHD, ersetze, fuerEbene, bild, lage } from './hd.js';
+ 
+@@ -41,7 +42,7 @@ export async function ladeBewegt(n, leicht, laden) {
+   if (!kitHD('RK').geladen) return false; const key = 'NZ_' + n;
+   try { await laden(key, `assets/reifkrone/${n}${leicht ? '_mobil' : ''}.glb`); } catch { return false; }
+   const stoffe = new Map(); for (const k of Object.keys(lib)) if (k.startsWith('RK_')) for (const p of lib[k].parts) if (!p.mov && !stoffe.has(p.mat.name)) stoffe.set(p.mat.name, p.still || p.mat);
+-  animated[key].scene.traverse(o => { if (o.isMesh && stoffe.has(o.material.name)) o.material = stoffe.get(o.material.name); }); return true;
++  animated[key].scene.traverse(o => { if (o.isMesh && stoffe.has(o.material.name)) o.material = stoffe.get(o.material.name); }); feuerImModell(animated[key].scene); return true;
+ }
+ // Angriffseffekte: Die Quest nimmt die leichte Fassung <id>_mobil.glb; was fehlt, lädt preload wie bisher als <id>.glb
+ export async function ladeFrosteffekte(ids, leicht, preload) {
+diff --git a/v2/js/world1.js b/v2/js/world1.js
+index bdfabad..6ed2a92 100644
+--- a/v2/js/world1.js
++++ b/v2/js/world1.js
+@@ -1,5 +1,6 @@
+ // Ebene 1: baut aus dem Layout die sichtbare Welt.
+ import * as THREE from 'three';
++import { feuer, feuerDa, feuerMesh } from './feuer.js';
+ import { baueZelt } from './himmel.js';
+ import { still } from './scenegraph.js';
+ import { kacheln } from './cells.js';
+@@ -327,7 +328,8 @@ export function buildWorld1(source, scene, Q = 1) {
+   if (hatMH('Lagerfeuer')) { const feuer = instantiate('MH_Lagerfeuer'); feuer.position.set(L.fire.x, H(L.fire.x, L.fire.z), L.fire.z); group.add(feuer); feuer.traverse(o => { if (o.isMesh && o.userData.mov) nurNah(o, 60); }); }
+   else { const logs = new THREE.Group(); const lg0 = new THREE.CylinderGeometry(0.1, 0.12, 1.5, 6), lm = lam(0x2a1c12); for (let i = 0; i < 5; i++) { const lg = new THREE.Mesh(lg0, lm); lg.rotation.set(1.1, i * 1.26, 0, 'YXZ'); lg.position.y = 0.45; logs.add(lg); } logs.position.set(L.fire.x, H(L.fire.x, L.fire.z), L.fire.z); group.add(logs); }
+   // Flammen über der Glut: die Kerzenflammen des Kits in groß (sie flackern im Vertex-Shader), außen orange, innen gelb
+-  if (hatMH('Lagerfeuer')) { const F = (lib.MH_Candles_1?.parts || []).filter(p => p.mov && /Flamme/.test(p.mat.name)), [aussen, innen] = FEUER ||= [['Feuer_aussen', 0xff5a10], ['Feuer_innen', 0xffa030]].map(([name, color]) => moveMaterial(new THREE.MeshBasicMaterial({ name, color, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false }))), y0 = H(L.fire.x, L.fire.z) + 0.1;
++  if (feuerDa()) { const m = feuerMesh(feuer({ x: 0, y: 0.10, z: 0, bx: 1.25, h: 2.05, funken: 14 })); m.position.set(L.fire.x, H(L.fire.x, L.fire.z), L.fire.z); group.add(m); nurNah(m, 90); }
++  else if (hatMH('Lagerfeuer')) { const F = (lib.MH_Candles_1?.parts || []).filter(p => p.mov && /Flamme/.test(p.mat.name)), [aussen, innen] = FEUER ||= [['Feuer_aussen', 0xff5a10], ['Feuer_innen', 0xffa030]].map(([name, color]) => moveMaterial(new THREE.MeshBasicMaterial({ name, color, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false }))), y0 = H(L.fire.x, L.fire.z) + 0.1;
+     [[0, 0, 6.6, 8.6, aussen], [0.2, 0.1, 4.6, 6.0, aussen], [-0.2, 0.12, 5.0, 6.8, aussen], [0.02, -0.2, 4.6, 5.6, aussen], [0, 0.02, 3.8, 5.4, innen], [0.12, 0.1, 2.6, 3.4, innen], [-0.12, 0.08, 2.8, 3.8, innen]].forEach(([x, z, k, h, mat], i) => { const p = F[i % F.length]; if (!p) return; const v = p.mov.piv, m = new THREE.Mesh(p.geo, mat);
+       m.scale.set(k, h, k); m.position.set(L.fire.x + x - v.x * k, y0 - (v.y - 0.03) * h, L.fire.z + z - v.z * k); group.add(m); }); }
+   // Rauchsäule über dem Lager: weithin sichtbarer Wegweiser zum Waldriesen
+diff --git a/v2/js/world4.js b/v2/js/world4.js
+index 3be31b1..c381dd3 100644
+--- a/v2/js/world4.js
++++ b/v2/js/world4.js
+@@ -20,6 +20,7 @@ import { R4, ceilAt, ceilY } from './layout4.js';
+ import { makeGround } from './stand.js';
+ import { Spuren, neigung } from './spuren.js';
+ import { lichthoefe } from './lichthof.js';
++import { feuerDa } from './feuer.js';
+ import { verwischen, fransen, wegenden } from './bodenbild.js';
+ const WIRFT = /^(SG_(Amphoren|Brunnen|FelsKlein|Feuerschale|Geroell|Glutpilze|Gong|Handkarren|Kamel|Kanopen|Kisten|Knochen|Laterne|Marktstand|Obelisk|Saeule|SaeuleBruch|Stalagmit|Steinbloecke|Widdersphinx|Zelt|Saguaro|Kugelkakteen|Feigenkaktus|Drachenbaum|Wuestenschiff|Riesenhand|Toepferei)|SZ_(Glutbecken|Lotuslaterne|Schlangenfackel|Schreiberpult|Sonnenuhr))$/;   // steht im Sand
+ import { laeufer, kammersicht } from './kammerwerk.js';
+@@ -209,7 +210,7 @@ export function buildWorld4(L, scene, Q = 1) {
+   const portalLight = new THREE.PointLight(0xff4a18, 0, 18, 1.4); portalLight.position.set(hole.x, G.y - 11, hole.z); group.add(portalLight);   // leuchtet den Schacht aus, die Halle nur schwach
+   const sunPortal = instantiate('SG_Portal'); sunPortal.position.set(G.portal.x, G.y - 5.4, G.portal.z); sunPortal.rotation.y = G.portal.rot; sunPortal.visible = false; group.add(sunPortal);
+   // Ankunft: rot glühender Durchgang hinter dem Start (aus der Mine kommt man hier heraus)
+-  { const A = L.arrival, y = H(A.x, A.z); fixed.add('SG_Ankunft', M4(A.x, y - 0.05, A.z, A.rot), ck(A.x, A.z)); addGlow(A.x, y + 2.4, A.z, 0xff5a20, 1.2); srcL.push({ x: A.x, y: y + 2.4, z: A.z, c: 0xff5a20, k: 6 }); }
++  { const A = L.arrival, y = H(A.x, A.z); fixed.add('SG_Ankunft', M4(A.x, y - 0.05, A.z, A.rot), ck(A.x, A.z)); if (!feuerDa()) addGlow(A.x, y + 2.4, A.z, 0xff5a20, 1.2); srcL.push({ x: A.x, y: y + 2.4, z: A.z, c: 0xff5a20, k: 6 }); }
+ 
+   // ================================================================ Sonnensteine: der Lichtkranz wächst beim Aufladen (Ladekreis und Lichtsäule sind Effekte)
+   for (const q of L.relics) {
+@@ -258,7 +259,8 @@ export function buildWorld4(L, scene, Q = 1) {
+     S.build(group); }
+ 
+   // ================================================================ Leuchtpunkte und Lichter
+-  for (const l of L.lights) { const y = l.abs ? l.y : H(l.x, l.z) + l.y, c = typeof l.c === 'number' ? l.c : LC[l.c] ?? 0xffffff; if (!(l.fire && L.fires.some(f => Math.hypot(f.x - l.x, f.z - l.z) < 1))) addGlow(l.x, y, l.z, c, Math.min(1.4, l.glanz ?? l.k)); if (!l.fire && !l.pyr) srcL.push({ x: l.x, y, z: l.z, c, k: 6 * l.k }); if (l.fire && !L.fires.some(f => Math.hypot(f.x - l.x, f.z - l.z) < 1)) srcL.push({ x: l.x, y: y + 0.3, z: l.z, c, k: 7 * l.k }); }
++  for (const l of L.lights) { const y = l.abs ? l.y : H(l.x, l.z) + l.y, c = typeof l.c === 'number' ? l.c : LC[l.c] ?? 0xffffff; if (!(l.fire && L.fires.some(f => Math.hypot(f.x - l.x, f.z - l.z) < 1))) { const f = feuerDa() && (l.fire || l.c === 'fire'); addGlow(l.x, y - (f ? 0.6 : 0), l.z, c, Math.min(1.4, l.glanz ?? l.k) * (f ? 0.4 : 1)); }   // im gerechneten Feuer nur ein sanfter Schein, keine Lichtkugel
++    if (!l.fire && !l.pyr) srcL.push({ x: l.x, y, z: l.z, c, k: 6 * l.k }); if (l.fire && !L.fires.some(f => Math.hypot(f.x - l.x, f.z - l.z) < 1)) srcL.push({ x: l.x, y: y + 0.3, z: l.z, c, k: 7 * l.k }); }
+   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(glowPos, 3)); gg.setAttribute('color', new THREE.Float32BufferAttribute(glowCol, 3));
+   const glows = new THREE.Points(gg, new THREE.PointsMaterial({ size: 1.3, map: GLOW, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); group.add(glows);
+   const pool = []; for (let i = 0; i < (Q >= 1 ? 5 : 3); i++) { const pl = new THREE.PointLight(0xffa850, 0, 13, 1.5); group.add(pl); pool.push(pl); }
