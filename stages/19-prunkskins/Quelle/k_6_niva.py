@@ -7,7 +7,7 @@ HN = '#f6d2c2'
 
 @prunk('Niva', 'Saphir', 'Schneeflockenprinzessin', 'Keine Flocke gleicht der anderen, und jede kennt ihren Namen.', ('anmut', 'gleiten', 'erhebung', 'pirouette', 'schwebt', 'anmut'), dict(boden='flocke', teil='flocke', spur='flocke', stoss='flocke', schiller=1), dict(A='#5a9af0', D='#1c3a8a', B='#e8f4ff', L='#ffffff', M='#c8d4ec', MH='#ffffff'), hoch=.05)
 def _(w):
-    p = w.p; rumpf(w, rocklang=.08, rockweit=1.20, umhang=.06, hand='#e8f0ff', stiefel='#a8c0e8'); grund_niva(w, HW='#f4faff', c2='#a8d0ff', lang=.86); krone(w, 'kristall', 15, .30, zack=(1, .55)); fellkragen(w, '#ffffff', '#d8e8ff', 1.12, l=1.2); flockenrad(w, .70, .20); platten(w, 1, .14, c='#a8d0ff'); stab_ring(w, lambda kn, c, o: flocke_(w, kn, c, o.A[:, 2], .085), .14, 6); zauber_kugel(w, .092); baender(w, '#a8d0ff', '#ffffff', .12, 1.0, .4)
+    p = w.p; rumpf(w, rocklang=.08, rockweit=1.20, umhang=.06, hand='#e8f0ff', stiefel='#a8c0e8'); grund_niva(w, HW='#f4faff', c2='#a8d0ff', lang=.86); krone(w, 'kristall', 15, .30, zack=(1, .55)); fellkragen(w, '#9cc4f4', '#5c92dc', 1.18, l=1.2); flockenrad(w, .70, .20); platten(w, 1, .14, c='#a8d0ff'); stab_ring(w, lambda kn, c, o: flocke_(w, kn, c, o.A[:, 2], .085), .14, 6); zauber_kugel(w, .092); baender(w, '#a8d0ff', '#ffffff', .12, 1.0, .4)
     gaeste(w, 6, lambda kn, o: flocke_(w, kn, o.c, o.d(1, .2, 0), o.gr * .5), R=.82, gr=.19, je=.11, yy=(.6, 1.5, .9, 1.75, .7, 1.25))
 
 

@@ -1,0 +1,642 @@
+diff --git a/v2/js/hub.js b/v2/js/hub.js
+index 05f7d18..86e56a1 100644
+--- a/v2/js/hub.js
++++ b/v2/js/hub.js
+@@ -906,8 +906,11 @@ export function buildHub(L, scene) {
+   let wandShow = null, wandCharm = null, schauId = 'standard', schauT = 99;
+   const figure = new MageFigure(0.9); figure.root.position.set(FIG[0], 0.19, FIG[1]); figure.root.rotation.y = Math.PI / 2; group.add(figure.root);
+   const doll = new MageFigure(0.9); doll.root.position.set(DOLL[0], 0.19, DOLL[1]); doll.root.rotation.y = Math.PI + 0.5; group.add(doll.root);
++  figure.sockel = doll.sockel = 0.64;
+   figure.kopf = 0.55; doll.kopf = 0.8;   // so weit drehen sie den Kopf zum Betrachter
+   let dollT = 0, beastT = 0, figT = 0, figNah = false; const GESTEN = ['Winken', 'Attack', 'Jubel', 'Nicken', 'Attack', 'Reden']; let geste = 0;
++  // Prunk-Skins zeigen sich: große Pose, Zauber, Jubel, dazu dreht sich die Puppe einmal ganz herum (Schwingen, Schweife und Umhänge sitzen hinten)
++  const SCHAU = ['Pose', 'Attack', 'Jubel', 'Attack', 'Winken', 'Attack'], DOLLW = Math.PI + 0.5; let drehT = 0;
+   const merchant = haendlerDa() ? macheMirko() : hat('Haendler_Koerper') ? macheHaendler() : makeWizard(LOOKS.haendler, { hat: 'krempe', robe: 0x3a2a5a, trim: 0xd8b040, hatc: 0x2a1c44 });
+   merchant.root.position.set(SHOP.x1 - 1.6, 0, 0.2); merchant.root.rotation.y = -Math.PI / 2; group.add(merchant.root);
+   const wandSpot = new THREE.Group(); wandSpot.position.set(-18.7, 1.02, -4.1); group.add(wandSpot);
+@@ -937,9 +940,9 @@ export function buildHub(L, scene) {
+     // Abbild im Spiegel und Puppe im Skin-Laden: Datei des Skins (assets/mages/...)
+     set ton(f) { ton = f; }, tor, rollen, merchant, figure, doll,
+     setFigure(file) { figure.set(file); },
+-    setDoll(file) { doll.set(file); dollT = 0; },
++    setDoll(file) { if (doll.file !== file) { drehT = 0; geste = 0; dollT = 1.6; } doll.set(file); },
+     // Nach einem Kauf: der Händler freut sich, die Puppe jubelt
+-    gekauft(skin) { merchant.freue?.(); if (skin) { dollT = 0; doll.zeige('Jubel'); } },
++    gekauft(skin) { merchant.freue?.(); if (skin) { dollT = 0; doll.prunk?.auftritt(); doll.zeige('Jubel'); } },
+     // Ausgestellter Stab mit Anhänger
+     // steht im Halter: Stab, Anhänger daneben, die Leuchtspur windet sich darum. figur() baut den Anhänger
+     setWand(model, figur, glow, kit = null, spur = 'standard', charmId = null) {
+@@ -975,10 +978,10 @@ export function buildHub(L, scene) {
+       for (let i = 0; i < WISPS; i++) { const w = wisps[i], a = w.a + t * w.sp; wispPos[i * 3] = Math.cos(a) * (w.r + Math.sin(t * 0.21 + w.ph) * 0.8); wispPos[i * 3 + 1] = w.y + Math.sin(t * 0.37 + w.ph) * w.bob; wispPos[i * 3 + 2] = Math.sin(a) * (w.r + Math.cos(t * 0.17 + w.ph) * 0.8); }
+       wg.attributes.position.needsUpdate = true;
+       for (const f of floaters) { const a = f.a + t * f.sp; f.o.position.set(Math.cos(a) * f.r, f.y + Math.sin(t * 0.6 + f.ph) * 0.25, Math.sin(a) * f.r); f.o.rotation.set(Math.sin(t * 0.4 + f.ph) * 0.25, -a + 1.2, Math.sin(t * 0.3 + f.ph) * 0.2); }
+-      dollT += dt; if (dollT > 5) { dollT = 0; const n = GESTEN[geste++ % GESTEN.length]; if (n === 'Attack' || !doll.zeige(n)) doll.attack(); }
++      dollT += dt; if (doll.model) drehT += dt; { const k = THREE.MathUtils.smootherstep(drehT % 17, 7.5, 14.5); doll.root.rotation.y = DOLLW + (doll.prunk ? Math.PI * 2 * k : 0); } if (dollT > (doll.prunk ? 4 : 5)) { dollT = 0; const G = doll.prunk ? SCHAU : GESTEN, n = G[geste++ % G.length]; if (n === 'Attack' || !doll.zeige(n)) doll.attack(); }
+       if (camPos) for (const c of tiere) c.update(dt, camPos, c.sichtbar(camPos)); rollen?.update(dt, camPos); if (camPos) zauber.update(dt, t, camPos, verdeckt);
+       if (tor) { const d = camPos.y < 3.4 ? Math.hypot(camPos.x, camPos.z - RL) : 99; torSchild.visible = tor.portal.visible; if (tor.update(dt, t, d < (tor.offen ? 4.3 : 3.6), TORFARBE[selLevel] || TORFARBE[0]) && t - torT > 12) { torT = t; ton?.('portal'); } }
+-      if (zeigen(figure.root, FIG[0], FIG[1], camPos)) { const d = camPos.distanceTo(figure.root.position), nah = d < 3.4; figT += dt; if (nah && !figNah && figT > 14 && figure.zeige('Winken')) figT = 0; else if (nah && figT > 16) { figT = 0; figure.zeige('Nicken'); } figNah = nah; figure.update(dt); figure.schau(dt, d < 8 ? camPos : null); }
++      if (zeigen(figure.root, FIG[0], FIG[1], camPos)) { const d = camPos.distanceTo(figure.root.position), nah = d < 3.4; figT += dt; if (nah && !figNah && figT > 14 && figure.zeige('Winken')) figT = 0; else if (nah && figT > 16) { figT = 0; figure.zeige(figure.prunk ? 'Pose' : 'Nicken'); } figNah = nah; figure.update(dt); figure.schau(dt, d < 8 ? camPos : null); }
+       if (zeigen(doll.root, DOLL[0], DOLL[1], camPos)) { doll.update(dt); doll.schau(dt, camPos.distanceTo(doll.root.position) < 6 ? camPos : null); }
+       if (zeigen(merchant.root, merchant.root.position.x, merchant.root.position.z, camPos)) merchant.update(dt, t, camPos.distanceTo(merchant.root.position) < 8 ? camPos : null);
+       beastT -= dt; if (beastT <= 0) { beastT = 3; beasts(); } for (const b of BEASTS) if (b.shown) { if (b.near) b.fig.root.visible = camPos.y > GY - 0.5 && camPos.distanceTo(b.fig.root.position) < b.near; if (!b.fig.root.visible) continue; b.fig.update(dt); if (b.modell !== b.fig.model) umriss(b); }   // near: detailreiche Figur nur aus der Nähe und nur auf der Empore
+diff --git a/v2/js/hubui.js b/v2/js/hubui.js
+index d344f6a..d70f4e8 100644
+--- a/v2/js/hubui.js
++++ b/v2/js/hubui.js
+@@ -8,7 +8,7 @@ import { RUNES } from './runes.js';
+ import {
+   profile, saveProfile, DIFFS, LEVELS, ACHIEVEMENTS, WANDS, CHARMS, TRAILS, CHAR_NEED,
+   stat, tierOf, hasTier, needText, tierLabel, tierReward, charUnlocked, levelUnlocked, spellOwned, spellPrice, buySpell, upOf, upSum, upPrice, buyUpgrade,
+-  costumesFor, currentCostume, currentWand, currentCharm, currentTrail, discount, skinOwned, buySkin,
++  costumesFor, currentCostume, currentWand, currentCharm, currentTrail, discount, skinOwned, buySkin, SKINS, SKIN_STUFE,
+ } from './progress.js';
+ 
+ const EL = Object.keys(ELEMENT);
+@@ -97,7 +97,19 @@ export function makeStations(hub, ctx) {
+     const bw = (ui.W - 72 - 4 * 8) / 5;
+     CHARACTERS.forEach((c, i) => { const open = charUnlocked(c.id); ui.button(36 + (i % 5) * (bw + 8), y + Math.floor(i / 5) * (h + 8), bw, h, c.name, () => pick(c, i, open), { sel: sel === c.id, sub: c.title, lock: !open, color: open ? hex(ELEMENT[c.el].color) : '#9a90a8', size: 23, align: open ? 'center' : 'left' }); });
+   };
+-  const swatch = (ui,k,x,y) => ss.robe(ui.g,k,x,y);
++  // Bildkarten aller Skins (320 × 160, 5 je Zeile, Reihenfolge wie SKINS)
++  const KARTEN = { da: false, bild: new Image() }; KARTEN.bild.onload = () => { KARTEN.da = true; for (const n of ['skins', 'spiegel']) if (boards[n]) boards[n].dirty = true; }; KARTEN.bild.src = 'assets/magier/prunk/Karten.webp';
++  const rund = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
++  // Karte eines Skins als Knopf: Bild, Rahmen in der Farbe seiner Stufe, unten Titel und Preis
++  const karte = (ui, k, x, y, w, h, fn, { sel = false, own = false, dunkel = false, rechts = '' } = {}) => {
++    const g = ui.g, st = SKIN_STUFE[k.slot], i = SKINS.indexOf(k), auf = ui.button(x, y, w, h, '', fn, { sel }), m = 5, bx = x + m, by = y + m, bw = w - 2 * m, bh = h - 2 * m;
++    g.save(); rund(g, bx, by, bw, bh, 12); g.clip(); g.fillStyle = k.color; g.fillRect(bx, by, bw, bh); if (dunkel) g.globalAlpha = 0.55;
++    if (KARTEN.da) { const v = bw / bh, sw = Math.min(320, 160 * v), sh = sw / v, z = auf || sel ? 0.94 : 1; g.drawImage(KARTEN.bild, i % 5 * 320 + (320 - sw * z) / 2 + 0.5, Math.floor(i / 5) * 160 + (160 - sh * z) * 0.35 + 0.5, sw * z - 1, sh * z - 1, bx, by, bw, bh); }
++    g.globalAlpha = 1; const v = g.createLinearGradient(0, by + bh - 66, 0, by + bh); v.addColorStop(0, 'rgba(6,5,14,0)'); v.addColorStop(0.45, 'rgba(6,5,14,0.72)'); v.addColorStop(1, 'rgba(6,5,14,0.94)'); g.fillStyle = v; g.fillRect(bx, by + bh - 66, bw, 66); g.restore();
++    g.save(); rund(g, bx, by, bw, bh, 12); g.lineWidth = sel ? 5 : 2.5; g.strokeStyle = st.farbe; if (sel || k.slot >= 5) { g.shadowColor = st.farbe; g.shadowBlur = sel ? 20 : 11; } g.stroke(); if (sel) { g.shadowBlur = 0; g.lineWidth = 1.5; g.strokeStyle = '#ffffff'; rund(g, bx + 3, by + 3, bw - 6, bh - 6, 10); g.stroke(); } g.restore();
++    ui.text(k.titel, x + 16, y + h - 39, { size: 22, bold: true, title: true, color: '#fff6e2', maxW: w - 32 });
++    ui.text(st.name, x + 16, y + h - 17, { size: 17, bold: true, color: st.farbe, maxW: w * 0.45 }); ui.text(rechts, x + w - 16, y + h - 17, { size: 18, bold: true, align: 'right', color: own ? '#9aff9a' : '#ffe2a0', maxW: w * 0.5 });
++  };
+   boards.spiegel.set((ui) => {
+     ui.frame('Spiegel', 'Magier und Skin');
+     charButtons(ui, 108, profile.char, (c, i, open) => { if (!open) { no(); say('spiegel', 'Gesperrt. ' + needText(CHAR_NEED[c.id])); return; } profile.char = c.id; S.msg.spiegel = null; ok(); equip(); });
+@@ -105,11 +117,10 @@ export function makeStations(hub, ctx) {
+     c.base.forEach((id, i) => { const sp = SPELLS[id], x = 36 + i * 480; ss.row(ui.g,x,256,472,76,hex(sp.color)); ui.rune(sp.rune, x + 8, 262, 64, hex(sp.color)); ui.text(sp.name, x + 84, 280, { size: 26, bold: true, title: true }); ui.text(`${sp.desc} · Rune: ${runeName(sp.rune)}`, x + 84, 312, { size: 19, color: '#b8acc8', maxW: 376 }); });
+     const cur = currentCostume(c.id);
+     costumesFor(c.id).forEach((k, i) => {
+-      const own = skinOwned(k), x = 36 + (i % 2) * 480, y = 348 + Math.floor(i / 2) * 84;
+-      ui.button(x, y, 472, 74, k.name, () => { if (!own) { no(); say('spiegel', `Den Skin „${k.name}“ kaufst du im Skin-Laden (im Zauberladen, ${k.price} Münzen).`); return; } profile.costume[c.id] = k.name; S.msg.spiegel = null; ok(); equip(); }, { sel: cur.id === k.id, lock: !own, align: 'left', reserve: 64, sub: k.slot === 1 ? 'Grundlook' : own ? 'gekauft' : `Skin-Laden · ${k.price} Münzen`, color: own ? '#ffffff' : '#9a90a8', size: 26 });
+-      swatch(ui, k, x + 410, y + 16);
++      const own = skinOwned(k), x = 36 + (i % 3) * 320, y = 344 + Math.floor(i / 3) * 142;
++      karte(ui, k, x, y, 312, 136, () => { if (!own) { no(); say('spiegel', `„${k.titel}“ kaufst du im Skin-Laden (im Zauberladen, ${k.price} Münzen).`); return; } profile.costume[c.id] = k.name; S.msg.spiegel = null; ok(); equip(); }, { sel: cur.id === k.id, own, dunkel: !own, rechts: cur.id === k.id ? 'angelegt' : own ? 'anlegen' : `${k.price} Münzen` });
+     });
+-    note(ui, 'spiegel', 636);
++    note(ui, 'spiegel', 650);
+     ui.wrap('Jeder Magier hat zwei eigene Basiszauber. Weitere Magier schalten Erfolge frei, weitere Skins gibt es im Skin-Laden.', ui.W / 2, 700, ui.W - 100, { size: 20, color: '#8a809a', align: 'center' });
+   });
+ 
+@@ -117,19 +128,20 @@ export function makeStations(hub, ctx) {
+   const showDoll = () => { const c = CHARACTERS[S.skinChar], list = costumesFor(c.id); hub.setDoll((list.find(k => k.id === S.skinSel) || currentCostume(c.id)).file); };
+   boards.skins.set((ui) => {
+     const { W } = ui; ui.frame('Skin-Laden', `${profile.coins} Münzen`);
+-    charButtons(ui, 108, CHARACTERS[S.skinChar].id, (c, i) => { S.skinChar = i; S.skinSel = null; S.msg.skins = null; tick(); showDoll(); });
+-    const c = CHARACTERS[S.skinChar], open = charUnlocked(c.id), list = costumesFor(c.id);
++    charButtons(ui, 106, CHARACTERS[S.skinChar].id, (c, i) => { S.skinChar = i; S.skinSel = null; S.msg.skins = null; tick(); showDoll(); }, 52);
++    const c = CHARACTERS[S.skinChar], open = charUnlocked(c.id), list = costumesFor(c.id), an = currentCostume(c.id);
+     list.forEach((k, i) => {
+-      const own = skinOwned(k), x = 36 + (i % 2) * 480, y = 262 + Math.floor(i / 2) * 88;
+-      ui.button(x, y, 472, 78, k.name, () => { S.skinSel = k.id; S.msg.skins = null; tick(); showDoll(); }, { sel: S.skinSel === k.id, align: 'left', reserve: 64, sub: k.slot === 1 ? 'Grundlook' : own ? 'gekauft' : `${k.price} Münzen`, color: own ? '#ffffff' : '#ffe2a0', size: 27 });
+-      swatch(ui, k, x + 410, y + 18);
++      const own = skinOwned(k), x = 36 + (i % 3) * 320, y = 226 + Math.floor(i / 3) * 164;
++      karte(ui, k, x, y, 312, 158, () => { S.skinSel = k.id; S.msg.skins = null; tick(); showDoll(); }, { sel: S.skinSel === k.id, own, rechts: an.id === k.id ? 'angelegt' : own ? 'gekauft' : `${k.price} Münzen` });
+     });
+     const k = list.find(x => x.id === S.skinSel);
+-    note(ui, 'skins', 548);
+-    if (!k) ui.text('Wähle einen Skin – die Puppe neben der Tafel zeigt ihn.', W / 2, 620, { size: 24, align: 'center', color: '#b8acc8' });
+-    else if (skinOwned(k)) ui.button(W / 2 - 250, 590, 500, 80, open ? `„${k.name}“ anlegen` : 'Magier noch gesperrt', () => { profile.char = c.id; profile.costume[c.id] = k.name; ok(); say('skins', `${c.name} trägt jetzt „${k.name}“.`, '#9aff9a'); equip(); }, { off: !open, color: '#9aff9a', size: 30 });
+-    else { const can = profile.coins >= k.price; ui.button(W / 2 - 250, 590, 500, 80, `„${k.name}“ kaufen · ${k.price} Münzen`, () => { if (buySkin(k)) { ok(); hub.gekauft?.(true); say('skins', `Gekauft: ${c.name} – ${k.name}.`, '#9aff9a'); ctx.onEquip(); all(); } else { no(); say('skins', `Dafür fehlen dir ${k.price - profile.coins} Münzen.`); } }, { color: can ? '#ffe2a0' : '#8a809a', size: 30, fill: can ? 'rgba(255,210,122,0.2)' : null }); }
+-    ui.wrap(open ? 'Skins ändern nur das Aussehen. Gekaufte Skins legst du hier oder am Spiegel in deinem Zimmer an.' : `${c.name} ist noch gesperrt (${needText(CHAR_NEED[c.id])}). Skins kannst du trotzdem schon kaufen.`, W / 2, 706, W - 100, { size: 20, color: '#8a809a', align: 'center' });
++    if (!k) { ui.text('Wähle eine Karte – die Puppe neben der Tafel führt den Skin vor.', W / 2, 588, { size: 24, align: 'center', color: '#e8dcf4' }); ui.wrap('Jeder Skin ist eine eigene Figur mit eigenen Bewegungen, Bodenkreis, Laufspur und Auftritt. Mitspieler sehen alles davon.', W / 2, 628, W - 120, { size: 20, color: '#a89cc0', align: 'center' }); }
++    else {
++      const st = SKIN_STUFE[k.slot]; if (S.msg.skins) note(ui, 'skins', 578); else ui.text(k.slot > 1 ? `„${k.text}“` : `Der Grundlook von ${c.name}.`, W / 2, 578, { size: 22, align: 'center', color: '#e8dcf4', maxW: W - 90 });
++      if (skinOwned(k)) ui.button(W / 2 - 280, 606, 560, 74, open ? (an.id === k.id && profile.char === c.id ? `„${k.titel}“ ist angelegt` : `„${k.titel}“ anlegen`) : 'Magier noch gesperrt', () => { profile.char = c.id; profile.costume[c.id] = k.name; ok(); say('skins', `${c.name} trägt jetzt „${k.titel}“.`, '#9aff9a'); equip(); }, { off: !open || (an.id === k.id && profile.char === c.id), color: '#9aff9a', size: 28 });
++      else { const can = profile.coins >= k.price; ui.button(W / 2 - 280, 606, 560, 74, `„${k.titel}“ kaufen · ${k.price} Münzen`, () => { if (buySkin(k)) { ok(); hub.gekauft?.(true); say('skins', `Gekauft: ${c.name} – ${k.titel}!`, '#9aff9a'); ctx.onEquip(); all(); } else { no(); say('skins', `Dafür fehlen dir ${k.price - profile.coins} Münzen.`); } }, { color: can ? st.farbe : '#8a809a', size: 28, fill: can ? st.farbe + '33' : null }); }
++    }
++    ui.wrap(open ? 'Skins ändern nur das Aussehen. Gekaufte Skins legst du hier oder am Spiegel in deinem Zimmer an.' : `${c.name} ist noch gesperrt (${needText(CHAR_NEED[c.id])}). Skins kannst du trotzdem schon kaufen.`, W / 2, 712, W - 100, { size: 20, color: '#8a809a', align: 'center' });
+   });
+ 
+   // ---------------------------------------------------------------- Stabständer
+diff --git a/v2/js/mages.js b/v2/js/mages.js
+index 286f882..82fa123 100644
+--- a/v2/js/mages.js
++++ b/v2/js/mages.js
+@@ -1,16 +1,18 @@
+ // Magier-Figuren aus den fertigen Modellen (assets/mages): Abbild im Spiegel, Puppe im Skin-Laden, Mitspieler.
+ // Runenmagier (assets/magier): je Figur ein Modell mit den Bewegungen Idle, Move, Attack, Winken, Jubel, Reden, Nicken und Fallen, dazu je Skin
+ // ein Farbbild. Der Skin schaltet außerdem seinen Schmuck ein (Netze Schmuck2…Schmuck6) und färbt die Leuchtteile. Fehlt etwas, kommen die bisherigen
+-// Modelle (assets/mages, nur Idle, Move, Attack). Geladen wird nur der gerade gebrauchte Skin; lange nicht gebrauchte Farbbilder werden freigegeben.
++// Modelle (assets/mages, nur Idle, Move, Attack). Die kaufbaren Skins (Platz 2 bis 6) sind eigene Prunk-Modelle (assets/magier/prunk) mit eigenen
++// Bewegungen, Auftritt, Pose und Effekten (prunk.js); fehlt eines, kommt der Runenmagier mit dem Schmuck dieses Platzes. Geladen wird nur der gerade gebrauchte Skin; lange nicht gebrauchte Farbbilder werden freigegeben.
+ import * as THREE from 'three';
+ import { lader } from './lader.js';
+ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+ import { flacheFigur } from './assets.js';
+ import { SKINS } from './progress.js';
+ import { Blick } from './blick.js';
++import { Prunk, prunkVon, prunkDatei, prunkStoff, ladePrunk } from './prunk.js';
+ 
+ const loader = lader, cache = new Map(), formen = new Map(), bilder = new THREE.TextureLoader(); let leicht = false;
+-export const magierLeicht = (l) => { leicht = l; };
++export const magierLeicht = (l) => { leicht = l; ladePrunk(l); };
+ // Leuchtfarbe je Skin
+ const GLUT = { Saphir: 0x4ae0ff, Granat: 0xffd23a, Jade: 0x5effb8, Amethyst: 0xf08cff, Bernstein: 0x5cf0e4, Perlmutt: 0xfc60ea, Smaragd: 0x4cfcfc, Glut: 0xffc41c, Onyx: 0xbc78ff, Obsidian: 0xff5a1c, Eisblau: 0x6af4ff, Elfenbein: 0x3cfce8, Pflaume: 0xf880ff, Sakura: 0xff70c4, Grund: 0xffd070 };
+ const form = (name) => { if (!formen.has(name)) formen.set(name, loader.loadAsync(`assets/magier/${name}${leicht ? '_mobil' : ''}.glb`).catch(e => { formen.delete(name); throw e; })); return formen.get(name); };
+@@ -26,8 +28,20 @@ export async function ladeMagier(name, skin, slot = 1) {
+     o.material = m; o.frustumCulled = false;
+   });
+   for (const o of weg) o.removeFromParent();
+-  return { scene, clips: Object.fromEntries(g.animations.map(c => [c.name, c])), farbe: map, stoff: m, n: 0, neu: true };
++  return { scene, clips: bewegungen(g), farbe: map, stoff: m, n: 0, neu: true };
+ }
++// Prunk-Skin: ein eigenes Modell je Skin, Bilder und Bewegungen stecken darin
++export async function ladePrunkskin(name, skin) {
++  const key = prunkVon(name, skin); if (!key) throw new Error('kein Prunk-Skin'); const g = await loader.loadAsync(prunkDatei(key, leicht)); let haut = null;
++  g.scene.traverse(o => { if (!o.isMesh) return; haut = o; o.frustumCulled = false; for (const t of ['map', 'normalMap', 'emissiveMap']) if (o.material[t]) o.material[t].anisotropy = leicht ? 2 : 4; });
++  const weg = () => { for (const t of ['map', 'normalMap', 'emissiveMap']) { haut.material[t]?.dispose(); haut.material[t]?.source?.data?.close?.(); } haut.geometry.dispose(); haut.material.dispose(); };
++  // Stabspitze: höchster Punkt, der am Knochen Staff hängt, gemessen von diesem Knochen aus (in Ruhelage sind alle Knochen ungedreht)
++  const si = haut.skeleton.bones.findIndex(b => b.name === 'Staff'), J = haut.geometry.attributes.skinIndex, G = haut.geometry.attributes.skinWeight, P = haut.geometry.attributes.position, spitze = new THREE.Vector3(0, -9, 0);
++  if (si >= 0) { for (let i = 0; i < P.count; i++) if (J.getX(i) === si && G.getX(i) > 0.9 && P.getY(i) > spitze.y) spitze.fromBufferAttribute(P, i); spitze.applyMatrix4(haut.skeleton.boneInverses[si]); spitze.y -= 0.10; }
++  return { scene: g.scene, clips: bewegungen(g), prunk: key, spitze, weg, n: 0, neu: true };
++}
++// Beim Laufen kein Lidschlag aus der Bewegung: Sie dauert nur eine knappe Sekunde, die Figur würde ununterbrochen blinzeln. Das übernimmt blick.js
++const bewegungen = (g) => Object.fromEntries(g.animations.map(c => { if (c.name === 'Move') c.tracks = c.tracks.filter(t => !t.name.startsWith('Lid')); return [c.name, c]; }));
+ // Körper und Schmuck hängen an denselben Knochen: eine Knochentabelle genügt
+ export const eineHaut = (m) => { let s = null; m.traverse(o => { if (!o.isSkinnedMesh) return; if (s) { if (o.skeleton !== s) o.bind(s, o.bindMatrix); } else s = o.skeleton; }); };
+ const alt = (file) => loader.loadAsync(file).then(g => {
+@@ -38,7 +52,7 @@ const alt = (file) => loader.loadAsync(file).then(g => {
+ export function loadMage(file) {
+   if (!cache.has(file)) {
+     const [, name, skin] = file.match(/assets\/mages\/\w+\/(\w+?)_(\w+)\.glb$/) || [];
+-    const p = (name ? ladeMagier(name, skin, SKINS.find(k => k.file === file)?.slot).catch(e => { console.warn('Runenmagier fehlt, bisheriges Modell:', file, e); return alt(file); }) : alt(file)).then(q => { q.file = file; return q; }, e => { cache.delete(file); throw e; });
++    const p = (name ? (prunkVon(name, skin) ? ladePrunkskin(name, skin).catch(e => { console.warn('Prunk-Skin fehlt, Runenmagier mit Schmuck:', file, e); return ladeMagier(name, skin, SKINS.find(k => k.file === file)?.slot); }) : ladeMagier(name, skin, SKINS.find(k => k.file === file)?.slot)).catch(e => { console.warn('Runenmagier fehlt, bisheriges Modell:', file, e); return alt(file); }) : alt(file)).then(q => { q.file = file; return q; }, e => { cache.delete(file); throw e; });
+     cache.set(file, p);
+   }
+   return cache.get(file);
+@@ -46,13 +60,14 @@ export function loadMage(file) {
+ // Farbbilder, die niemand mehr trägt: die letzten vier bleiben für schnelles Zurückblättern
+ let frei = [];
+ const nimm = (q) => { q.n++; frei = frei.filter(f => f !== q); }, gib = (q) => { if (q?.neu && --q.n <= 0) raeume(q); };
+-const raeume = (q) => { q.n = 0; frei = frei.filter(f => f !== q); frei.push(q); while (frei.length > 4) { const f = frei.shift(); cache.delete(f.file); f.farbe.dispose(); f.stoff.dispose(); } };
++const raeume = (q) => { q.n = 0; frei = frei.filter(f => f !== q); frei.push(q); while (frei.length > 4) { const f = frei.shift(); cache.delete(f.file); if (f.weg) f.weg(); else { f.farbe.dispose(); f.stoff.dispose(); } } };
+ 
+ const Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Q3 = new THREE.Quaternion(), Q4 = new THREE.Quaternion(), Q5 = new THREE.Quaternion(), Q6 = new THREE.Quaternion(), E1 = new THREE.Euler();
+ const P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), P3 = new THREE.Vector3(), P4 = new THREE.Vector3();
++// boden(x, z): Bodenhöhe für Kreis und Spur der Prunk-Skins · sockel: Halbmesser des Bodenkreises (kleiner, wenn die Figur auf einem Sockel steht)
+ // Eine Figur, die ihren Skin wechseln kann. Bis das Modell geladen ist, bleibt die Gruppe leer (oder zeigt den alten Skin).
+ export class MageFigure {
+-  constructor(scale = 0.88) { this.root = new THREE.Group(); this.scale = scale; this.file = null; this.model = null; this.mixer = null; this.actions = {}; this.cur = null; this.attackT = 0; }
++  constructor(scale = 0.88) { this.root = new THREE.Group(); this.scale = scale; this.file = null; this.model = null; this.mixer = null; this.actions = {}; this.cur = null; this.attackT = 0; this.prunk = null; this.boden = null; this.sockel = 1.12; }
+   set(file) {
+     if (file === this.file) return; this.file = file;
+     loadMage(file).then(src => {
+@@ -60,9 +75,11 @@ export class MageFigure {
+       const t = this.cur ? this.cur.time : 0;
+       if (this.model) { this.free(); this.root.remove(this.model); } this.quelle = src; if (src.neu) nimm(src);
+       this.model = SkeletonUtils.clone(src.scene); eineHaut(this.model); this.model.scale.setScalar(this.scale); this.root.add(this.model);
++      this.stoff = null; if (src.prunk) { this.model.traverse(o => { if (o.isMesh) o.material = this.stoff = prunkStoff(o.material, src.prunk); }); this.prunk = new Prunk(src.prunk, { mass: this.sockel }); this.prunk.root.scale.setScalar(this.scale / 0.9); this.root.add(this.prunk.root); }
+       this.mixer = new THREE.AnimationMixer(this.model); this.actions = {}; for (const [n, c] of Object.entries(src.clips)) this.actions[n] = this.mixer.clipAction(c);
+       this.blick = src.neu ? new Blick(this.model, { kopf: this.kopf ?? 0 }) : null; this.liegt = false; this.geste = null; this.attackT = 0;
+       this.cur = null; this.play('Idle'); if (this.cur) this.cur.time = t % this.cur.getClip().duration;
++      if (this.prunk) { this.prunk.auftritt(); this.zeige('Auftritt'); }
+     }).catch(() => { /* Datei fehlt: Figur bleibt, wie sie ist */ });
+   }
+   play(name, once = false) {
+@@ -71,7 +88,10 @@ export class MageFigure {
+     if (this.cur && this.cur !== a) a.crossFadeFrom(this.cur, 0.15, false);
+     a.play(); this.cur = a;
+   }
+-  attack() { this.geste = null; this.attackT = 0.85; this.play('Attack', true); }
++  attack() { this.geste = null; this.attackT = 0.85; this.play('Attack', true); if (this.prunk && this.model) this.prunk.stoss(this.spitze()); }
++  // Spitze des Stabs in Weltmaßen
++  spitze() { const o = this.knochen().Staff; if (!o) return null; o.updateWorldMatrix(true, false); return this.quelle?.spitze ? P1.copy(this.quelle.spitze).applyMatrix4(o.matrixWorld) : o.getWorldPosition(P1); }
++  knochen() { if (this.bonesOf !== this.model) { this.bonesOf = this.model; this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[o.name] = o; }); } return this.bones; }
+   // Einmalige Geste (Winken, Jubel, Reden, Nicken …), danach geht es von selbst weiter. false: das Modell kennt sie nicht
+   zeige(name) { const a = this.actions[name]; if (!a || this.liegt) return false; this.attackT = 0; this.geste = name; this.gesteT = a.getClip().duration - 0.15; this.play(name, true); return true; }
+   // Umfallen und liegen bleiben. false: das bisherige Modell kann es nicht, dann kippt der Aufrufer die Figur
+@@ -87,8 +107,7 @@ export class MageFigure {
+   // right/left: Hände des Spielers (Welt) oder null · bodyYaw: Blickrichtung des Körpers
+   limbs({ yawRel = 0, pitch = 0, head, right = null, left = null, bodyYaw = 0 }) {
+     if (!this.model) return;
+-    if (this.bonesOf !== this.model) { this.bonesOf = this.model; this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[o.name] = o; }); }
+-    const B = this.bones; this.root.updateMatrixWorld(true);
++    const B = this.knochen(); this.root.updateMatrixWorld(true);
+     const rootQ = this.root.getWorldQuaternion(Q1);
+     const turn = (bone, wq) => { const cur = bone.getWorldQuaternion(Q2), par = bone.parent.getWorldQuaternion(Q3).invert(); bone.quaternion.copy(par.multiply(Q4.copy(wq).multiply(cur))); bone.updateMatrixWorld(true); };
+     const aim = (bone, child, dir) => { const a = bone.getWorldPosition(P1), c = child.getWorldPosition(P2).sub(a); if (c.lengthSq() < 1e-8 || dir.lengthSq() < 1e-8) return; turn(bone, Q5.setFromUnitVectors(c.normalize(), P3.copy(dir).normalize())); };
+@@ -131,8 +150,9 @@ export class MageFigure {
+     else if (this.attackT > 0) { this.geste = null; this.attackT -= dt; if (this.attackT <= 0) { this.cur = null; this.play(moving ? 'Move' : 'Idle'); } }
+     else { this.geste = null; this.play(moving ? 'Move' : 'Idle'); }
+     this.mixer.update(dt); this.blick?.merke();
++    this.prunk?.update(dt, { boden: this.boden, stoff: this.stoff, amBoden: !(this.airH > 0.05), lebt: !this.liegt });
+   }
+   dispose() { this.root.removeFromParent(); this.free(); this.file = null; }
+   // Knochen-Textur der bisherigen Figur freigeben
+-  free() { this.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); gib(this.quelle); this.quelle = null; }
++  free() { this.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); this.prunk?.dispose(); this.prunk = null; this.stoff?.dispose(); this.stoff = null; gib(this.quelle); this.quelle = null; }
+ }
+diff --git a/v2/js/main.js b/v2/js/main.js
+index 2e81ec5..2257c9e 100644
+--- a/v2/js/main.js
++++ b/v2/js/main.js
+@@ -27,6 +27,7 @@ import { makeCharm } from './wizard.js';
+ import { GLOW, makeTextSprite } from './fx.js';
+ import { Net, MAX_PLAYERS } from './net.js';
+ import { MageFigure, magierLeicht } from './mages.js';
++import { Prunk, ladePrunk, prunkMuster } from './prunk.js';
+ import { ladeHaendler } from './haendler.js';
+ import { Anhaenger, stabLeicht } from './staebe.js';
+ import { Fundstueck, beuteLeicht, ladeBeute } from './beute.js';
+@@ -642,6 +643,16 @@ setInterval(() => {
+ 
+ // Figuren der Mitspieler
+ const avatars = new Map(), AUGE = V();
++// Bodenhöhe unter (x, z), gesehen von Augenhöhe y aus
++const bodenBei = (x, z, y) => G.layout.floorNear ? G.layout.floorNear(x, z, y) : G.layout.groundAt ? G.layout.groundAt(x, z, y - 1.4) : G.layout.heightAt(x, z);
++// Eigener Prunk-Skin in der Ich-Sicht: Bodenkreis, Laufspur und ein paar Teilchen auf Kniehöhe (abschaltbar: Einstellungen, Effekte)
++let pracht = null; const PO = V(), prachtBoden = (x, z) => bodenBei(x, z, PO.y + 1.6);
++function updatePracht(dt) {
++  const key = SET.aura && G.layout && (G.state === 'hub' || G.state === 'play' || G.state === 'end') ? currentCostume(G.char.id).prunk : null;
++  if (pracht && pracht.key !== key) { pracht.dispose(); pracht = null; } if (!key) return;
++  if (!pracht) { pracht = new Prunk(key, { selbst: true, mass: 1.0 }); scene.add(pracht.root); pracht.auftritt(); }
++  const h = rig.headPos(); PO.set(h.x, rig.baseY, h.z); pracht.root.position.copy(PO); pracht.root.updateMatrixWorld(true); pracht.update(dt, { boden: prachtBoden, amBoden: rig.jumpY < 0.05, lebt: LP.alive || G.state !== 'play' });
++}
+ function updateAvatars(dt) {
+   const list = !online() ? [] : MP.role === 'host' ? [...MP.remotes.values()].map(r => r.pose).filter(Boolean) : MP.poses.filter(p => p[0] !== me.slot);
+   const seen = new Set(), ph = myPhase();
+@@ -650,7 +661,7 @@ function updateAvatars(dt) {
+     let a = avatars.get(slot);
+     if (!a) {
+       a = { fig: new MageFigure(0.9), orb: new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xb48cff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })), x, z, yaw, rx, ry, rz, casts, label: null, name: '' };
+-      a.fig.root.rotation.order = 'YXZ'; a.orb.scale.setScalar(0.14); scene.add(a.fig.root, a.orb); avatars.set(slot, a);
++      a.fig.root.rotation.order = 'YXZ'; a.fig.boden = (bx, bz) => bodenBei(bx, bz, a.augen ?? y); a.orb.scale.setScalar(0.14); scene.add(a.fig.root, a.orb); avatars.set(slot, a);
+     }
+     const look = MP.roster[slot];
+     if (look?.file) a.fig.set(look.file);
+@@ -660,9 +671,9 @@ function updateAvatars(dt) {
+     mateBook(a, dt, show && !!alive && !!vr && (bits & 1), { hp: php ?? 100, maxHp: pmhp || 100, mana: pmana ?? 100, maxMana: pmmana || 100, stamina: pstam ?? 100 }, pspells, yaw);
+     mateMap(a, dt, show && G.state === 'play' && (bits & 2), slot, y, yaw, list);
+     if (!show) { a.x = x; a.z = z; continue; }
+-    const k = Math.min(1, dt * 12), moved = Math.hypot(x - a.x, z - a.z);
++    a.augen = y; const k = Math.min(1, dt * 12), moved = Math.hypot(x - a.x, z - a.z);
+     a.x += (x - a.x) * k; a.z += (z - a.z) * k; let dy = yaw - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (Math.abs(dy) > 0.75 || moved > 0.02) a.turning = true; else if (Math.abs(dy) < 0.12) a.turning = false; if (a.turning) a.yaw += dy * Math.min(1, dt * 6);   // der Körper dreht erst nach, wenn der Kopf weit zur Seite schaut oder man läuft
+-    a.fig.root.position.set(a.x, G.layout.floorNear ? G.layout.floorNear(a.x, a.z, y) : G.layout.groundAt ? G.layout.groundAt(a.x, a.z, y - 1.4) : G.layout.heightAt(a.x, a.z), a.z); a.fig.root.rotation.set(a.fig.tot(!alive) || alive ? 0 : -1.45, a.yaw, 0);   // Runenmagier fallen selbst um
++    a.fig.root.position.set(a.x, bodenBei(a.x, a.z, y), a.z); a.fig.root.rotation.set(a.fig.tot(!alive) || alive ? 0 : -1.45, a.yaw, 0);   // Runenmagier fallen selbst um
+     a.rx += (rx - a.rx) * k; a.ry += (ry - a.ry) * k; a.rz += (rz - a.rz) * k; a.orb.position.set(a.rx, a.ry, a.rz); a.orb.visible = show && !!alive;
+     if (casts !== a.casts) { a.casts = casts; a.fig.attack(); }
+     a.fig.update(dt, moved > 0.04); a.fig.air(alive ? jy || 0 : 0, dt);
+@@ -697,7 +708,7 @@ function mateMap(a, dt, open, slot, y, yaw, list) {
+ const mapSelf = (a, y, yaw) => ({ x: a.x, y, z: a.z, yaw, fx: Math.sin(yaw), fz: Math.cos(yaw) });
+ 
+ function mpUpdate(dt) {
+-  updateAvatars(dt);
++  updateAvatars(dt); updatePracht(dt);
+   if (!online()) return;
+   MP.sendT -= dt;
+   if (MP.sendT <= 0) {
+@@ -885,7 +896,7 @@ async function beginLevel(lvl, diff, carry, seed) {
+   await ladeKarte(lvl.id, lightKits()); if (tok !== loadTok) return; holoMap.forget(); holoMap.bereite(L); holoFor = L;   // Weltenkarte schon bauen, damit sie mit vorgewärmt wird
+   // Bild ist noch schwarz: Shader, Texturen und Formen der ganzen Ebene vorbereiten, damit im Spiel nichts nachlädt
+   wasserVorbereiten(renderer);
+-  await warmer.run({ skip: [hub.group], keys: levelMobs[lvl.id] || [], more: G.view.samples(), ohne: fremdeFx(lvl.id), ready: G.view.runeFX.ready });
++  await warmer.run({ skip: [hub.group], keys: levelMobs[lvl.id] || [], more: [...G.view.samples(), prunkMuster()], ohne: fremdeFx(lvl.id), ready: G.view.runeFX.ready });
+   if (tok !== loadTok) return;
+   // Mehr Spieler: Gegner halten mehr aus
+   const n = 1 + MP.remotes.size, dN = { ...diff, hp: diff.hp * (1 + 0.4 * (n - 1)) };
+@@ -902,6 +913,7 @@ async function beginLevel(lvl, diff, carry, seed) {
+ 
+ function endRun(ev, silent = false) {
+   G.state = 'end'; casting.cancel(); if (settings.open) settings.close(); if (!silent) setMusic('ende', { restart: true });
++  if (ev.win) for (const a of avatars.values()) a.fig.zeige('Jubel');   // Sieg: die Mitspieler jubeln
+   const gain = ev.win ? ev.reward + ev.coins : Math.floor(ev.coins / 2);
+   recordRun({ level: G.level.id, diff: DIFFS.indexOf(G.diff), time: ev.time, win: ev.win, coins: gain, noDamage: !RUN.damaged, potions: RUN.potions, onlyBase: !RUN.usedSlot, hpFrac: LP.hp / LP.maxHp, epicSlots: G.slots.filter(s => s && s.rarity >= 2).length, players: 1 + (MP.role === 'host' ? MP.remotes.size : Math.max(0, MP.poses.length - 1)), fogBoss: !!RUN.fogBoss });
+   // Marathon: alle drei Ebenen hintereinander in einem Run
+@@ -1018,7 +1030,7 @@ $('erase').addEventListener('click', () => {
+ })();
+ try { await document.fonts?.ready; } catch (e) { /* egal */ }
+ applyEquip(); refreshMenu(); setWorld('hub');   // das Schloss ist der Hintergrund des Hauptmenüs
+-setLoad('Entzünde die Kerzen …'); await warmer.run({ runes: false, ready: Promise.all([rig.stab?.bereit, rig.charm?.bereit, hub.auslage?.()]), more: herzblatt.buch ? [herzblatt.buch.root] : [] });
++setLoad('Entzünde die Kerzen …'); await warmer.run({ runes: false, ready: Promise.all([rig.stab?.bereit, rig.charm?.bereit, hub.auslage?.(), ladePrunk(lightKits())]), more: [prunkMuster(), ...(herzblatt.buch ? [herzblatt.buch.root] : [])] });
+ $('loading').hidden = true; $('menu').hidden = false; showPage(playerName() ? 'pgSlot' : 'pgName');
+ // Am Globus gewählte Ebene: ihre Dateien gleich vorholen (kurz warten, falls nur durchgeblättert wird)
+ { const waehle = hub.setLevel; let uhr = 0; hub.setLevel = (i) => { waehle.call(hub, i); clearTimeout(uhr); if (LEVELS[i]?.built) uhr = setTimeout(() => vorholen(LEVELS[i].id, lightKits()), 900); }; }
+@@ -1026,4 +1038,4 @@ $('loading').hidden = true; $('menu').hidden = false; showPage(playerName() ? 'p
+ setTimeout(() => loadLevel(1).then(warmRuneFX).catch(() => { /* beim Betreten wird es erneut versucht */ }), 1200);
+ 
+ // Für automatische Tests
+-window.__g = { leib, belt, buchInfo, schiene, schwingen, zeiger, ptrDot, texts, announce, announcer, listPanel, toggleList, openMenu, get layout() { return (WORLDS[1] || G).layout; }, warmer, enterHub, dropWorlds, herzblatt, holoMap, toggleMap, bracerPanel, settings, STATS, toggleSettings, applySettings, SET, post, get seed() { return TEST.seed; }, set seed(v) { TEST.seed = v; }, scene, setMusic, MP, net, avatars, G, LP, me, rig, WORLDS, buildLevel, beginLevel, loadLevel, DIFFS, LEVELS, hubLayout, hub, stations, renderer, profile, casting, menu, V, SPELLS, handleEvent, startRun, backToMenu, quality, saveProfile, checkAchievements, get RUN() { return RUN; } };
++window.__g = { get pracht() { return pracht; }, leib, belt, buchInfo, schiene, schwingen, zeiger, ptrDot, texts, announce, announcer, listPanel, toggleList, openMenu, get layout() { return (WORLDS[1] || G).layout; }, warmer, enterHub, dropWorlds, herzblatt, holoMap, toggleMap, bracerPanel, settings, STATS, toggleSettings, applySettings, SET, post, get seed() { return TEST.seed; }, set seed(v) { TEST.seed = v; }, scene, setMusic, MP, net, avatars, G, LP, me, rig, WORLDS, buildLevel, beginLevel, loadLevel, DIFFS, LEVELS, hubLayout, hub, stations, renderer, profile, casting, menu, V, SPELLS, handleEvent, startRun, backToMenu, quality, saveProfile, checkAchievements, get RUN() { return RUN; } };
+diff --git a/v2/js/progress.js b/v2/js/progress.js
+index 660008f..e6c89d3 100644
+--- a/v2/js/progress.js
++++ b/v2/js/progress.js
+@@ -2,6 +2,7 @@
+ // Alles außer den drei Start-Magiern und ihren Basiszaubern ist am Anfang gesperrt:
+ // Zauber kauft man im Laden mit Münzen, alles andere schalten Erfolge frei.
+ import { SPELLS, UPGRADES, CHARACTERS } from './spells.js';
++import { PRUNK } from './prunkdaten.js';
+ 
+ // ================================================================ Schwierigkeit und Ebenen
+ // loot = Faktor auf die Chancen für seltene, epische und legendäre Zauber
+@@ -88,8 +89,10 @@ const SKIN_ROWS = [
+   ['vesper', 'Obsidian', 6, '#383043', '#ff4b14'],
+ ];
+ export const SKIN_PRICE = [0, 0, 300, 500, 800, 1200, 2000]; // nach Platz
++// Stufe je Platz: Name und Farbe im Skin-Laden
++export const SKIN_STUFE = [null, { name: 'Grundlook', farbe: '#b8c4d4' }, { name: 'Selten', farbe: '#4a9aff' }, { name: 'Episch', farbe: '#b868ff' }, { name: 'Mythisch', farbe: '#ff4f86' }, { name: 'Legendär', farbe: '#ffb82e' }, { name: 'Göttlich', farbe: '#7dfff0' }];
+ const cap = (s) => s[0].toUpperCase() + s.slice(1);
+-export const SKINS = SKIN_ROWS.map(([char, name, slot, color, accent]) => ({ id: char + ':' + name, char, name, slot, color, accent, price: SKIN_PRICE[slot], file: `assets/mages/${cap(char)}/${cap(char)}_${name}.glb` }));
++export const SKINS = SKIN_ROWS.map(([char, name, slot, color, accent]) => ({ id: char + ':' + name, char, name, slot, color, accent, price: SKIN_PRICE[slot], file: `assets/mages/${cap(char)}/${cap(char)}_${name}.glb`, prunk: PRUNK[`${cap(char)}_${name}`] ? `${cap(char)}_${name}` : null, titel: PRUNK[`${cap(char)}_${name}`]?.titel || name, text: PRUNK[`${cap(char)}_${name}`]?.text || '' }));
+ 
+ const I = (id, name, need, x = {}) => ({ id, name, need, ...x });
+ export const WANDS = [
+diff --git a/v2/js/prunk.js b/v2/js/prunk.js
+new file mode 100644
+index 0000000..d0b8ddf
+--- /dev/null
++++ b/v2/js/prunk.js
+@@ -0,0 +1,190 @@
++// Prunk-Skins: Alles, was ein kaufbarer Skin außer seinem Modell mitbringt – leuchtender Körper, Bodenkreis, schwebende Teilchen, Laufspur,
++// Zauberstoß und Auftritt in der Lichtsäule. Daten je Skin in prunkdaten.js, Bilder in assets/magier/prunk (Teile.webp, Kreise.webp).
++// Alles läuft auf der Grafikkarte: Der Prozessor schreibt nur neue Spuren und ein paar Zahlen je Figur. Zwei Zeichenaufrufe je Figur (Kreise
++// und Säule, Teilchen). Mitspieler sehen dasselbe ohne eigene Netznachricht: Aussehen, Zauber und Gang sind schon Teil der Haltung.
++import * as THREE from 'three';
++import { PRUNK, TEILE, KREISE } from './prunkdaten.js';
++
++const jetzt = () => performance.now() / 1000 % 4096, ZEIT = { value: 0 };
++const leer = (n) => { const t = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; t.name = n; return t; };
++const BILD = { teile: { value: null }, kreise: { value: null } }; let laden = null, LEICHT = false;
++// Bilderbogen (Kacheln nebeneinander) als Stapel: jede Kachel wiederholt sich für sich und hat eigene Verkleinerungen
++async function stapel(url, b, h, n, rg) {
++  const im = await new THREE.ImageLoader().loadAsync(url), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
++  const D = g.getImageData(0, 0, c.width, c.height).data, sp = c.width / b, k = rg ? 2 : 4, A = new Uint8Array(b * h * n * k);
++  for (let i = 0; i < n; i++) { const x0 = i % sp * b, y0 = Math.floor(i / sp) * h; for (let y = 0; y < h; y++) for (let x = 0; x < b; x++) { const q = ((y0 + (rg ? h - 1 - y : y)) * c.width + x0 + x) * 4, z = ((i * h + y) * b + x) * k; for (let e = 0; e < k; e++) A[z + e] = D[q + e]; } }
++  c.width = 0; const t = new THREE.DataArrayTexture(A, b, h, n); t.format = rg ? THREE.RGFormat : THREE.RGBAFormat; t.wrapS = rg ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = LEICHT ? 2 : 4; t.userData.shared = true; t.needsUpdate = true; return t;
++}
++export function ladePrunk(leicht) {
++  LEICHT = leicht; BILD.teile.value ||= leer('teile'); BILD.kreise.value ||= leer('kreise');
++  return laden ||= Promise.all([stapel('assets/magier/prunk/Teile.webp', 128, 128, TEILE.length, true), stapel('assets/magier/prunk/Kreise.webp', 256, 128, Object.keys(KREISE).length, false)]).then(([a, b]) => { BILD.teile.value = a; BILD.kreise.value = b; return true; }).catch((e) => { console.warn('Bilder der Prunk-Skins fehlen, die Effekte bleiben aus', e); return false; });
++}
++export const prunkVon = (name, skin) => PRUNK[`${name}_${skin}`] ? `${name}_${skin}` : null;
++export const prunkDatei = (key, leicht) => `assets/magier/prunk/${key}${leicht ? '_mobil' : ''}.glb`;
++
++// ================================================================ Körper
++// Eigenlicht und Lichtsaum, pulsierende Glut, ein Glanz, der über die Figur wandert, Schillern (Perlmutt) und das Erscheinen im Licht:
++// Was noch über der Lichtkante liegt, zieht sich auf ihre Spitze zusammen und wächst mit ihr nach oben.
++const koerperU = (d) => ({ uPt: ZEIT, uPa: { value: new THREE.Color(d.f[1]) }, uPk: { value: new THREE.Color(d.f[2]) }, uPs: { value: 0 }, uPf: { value: 9 }, uSch: { value: d.schiller || 0 } });
++const koerperShader = (U) => (s) => {
++  Object.assign(s.uniforms, U);
++  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uPf; varying vec3 vPo;')
++    .replace('#include <project_vertex>', `vPo = transformed;\n  if (uPf < 8.0) { float q = smoothstep(uPf + 0.12, uPf - 0.30, transformed.y); transformed.xz *= q; transformed.y = min(transformed.y, uPf + 0.12); }\n#include <project_vertex>`);
++  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPt, uPs, uPf, uSch; uniform vec3 uPa, uPk; varying vec3 vPo;')
++    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= 1.12 + 0.30 * sin(uPt * 2.3 + vPo.y * 3.5) + 1.7 * uPs;')
++    .replace('#include <opaque_fragment>', `{
++    vec3 pg = diffuseColor.rgb; float pr = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
++    outgoingLight += pg * (0.20 + 0.55 * pr) + uPa * pr * (0.22 + 0.9 * uPs);
++    float pb = vPo.y * 0.62 + vPo.x * 0.42 - fract(uPt * 0.115) * 5.2 + 1.2; outgoingLight += (pg * 1.1 + uPk * 0.16) * smoothstep(0.15, 0.0, abs(pb)) * 0.75;
++    if (uSch > 0.0) { vec3 pi = 0.5 + 0.5 * cos(6.2832 * (pr * 1.25 + vPo.y * 0.42 + vPo.x * 0.22 + uPt * 0.07 + vec3(0.0, 0.33, 0.67))); float ph = dot(outgoingLight, vec3(0.30, 0.55, 0.15)); outgoingLight = mix(outgoingLight, outgoingLight * 0.62 + pi * (0.10 + ph * 0.80), uSch * (0.14 + 0.52 * pr)); }
++    if (uPf < 8.0) outgoingLight += (uPa * 0.75 + uPk * 0.22) * smoothstep(uPf - 0.55, uPf, vPo.y);
++  }\n#include <opaque_fragment>`);
++};
++// Stoff eines Prunk-Modells mit eigenen Reglern (jede Figur erscheint und leuchtet für sich, der Shader ist für alle derselbe)
++export function prunkStoff(vorlage, key) {
++  const d = PRUNK[key], m = new THREE.MeshLambertMaterial({ map: vorlage.map, normalMap: vorlage.normalMap || null, emissiveMap: vorlage.emissiveMap || null, emissive: vorlage.emissiveMap ? 0xffffff : 0, name: 'Runes' });
++  if (vorlage.normalScale) m.normalScale.copy(vorlage.normalScale); m.userData.prunk = koerperU(d); m.onBeforeCompile = koerperShader(m.userData.prunk); m.customProgramCacheKey = () => 'prunk'; return m;
++}
++
++// ================================================================ Teilchen
++// Art der Bewegung: 0 steigt, 1 fällt, 2 kreist · Größe · deckt (1 = fester Stoff, 0 = reines Licht) · eigene Farben [dunkel, hell]
++const STOFF = {
++  flamme: [0, 0.17, 0.25], funke: [0, 0.075, 0], funkgold: [0, 0.15, 0], stern: [0, 0.095, 0.4], blatt: [1, 0.12, 1, ['#1c7a34', '#c8ff8a']], ahorn: [1, 0.15, 1, ['#b82a0c', '#ffb43a']], bluete: [1, 0.105, 1, ['#ff4a98', '#ffc4dc']], rosenblatt: [1, 0.11, 1, ['#7a0820', '#ff5a78']],
++  feder: [1, 0.17, 1, ['#a898e0', '#ffffff']], rabenfeder: [1, 0.19, 1, ['#0a1030', '#6a8cf0'], 'feder'], federglut: [0, 0.18, 0.6, ['#e83204', '#ffe48a'], 'feder'], splitter: [2, 0.14, 0.6], zahnrad: [2, 0.15, 1, ['#8a4a14', '#ffd88a']], blase: [0, 0.10, 0.15], blitz: [2, 0.22, 0], rune: [0, 0.14, 0.1], gift: [0, 0.13, 0.35],
++  fledermaus: [2, 0.26, 1, ['#12060f', '#7a1c34', '#ffd0a0']], seele: [0, 0.19, 0.3], schatten: [0, 0.34, 0.75], perle: [0, 0.075, 1, ['#d88ab8', '#ffffff']], flocke: [1, 0.10, 0.3], herz: [0, 0.10, 1, ['#ff2a78', '#ffd8ea']], muenze: [1, 0.10, 1, ['#a86414', '#ffec90']], klee: [1, 0.12, 1, ['#0c8a2c', '#b4ff80']], bonbon: [1, 0.13, 1, ['#ff1f78', '#ffc0da']], spore: [0, 0.11, 0.1],
++  wasser: [0, 0.16, 0.2, null, 'blase'], netz: [2, 0.20, 0.3],
++};
++// Laufspur: Art (0 liegt, 1 steht und züngelt, 2 Wolke) · Größe · Abstand der Abdrücke · Dauer · Streuung seitlich · Farben
++const SPUR = {
++  flamme: [1, 0.30, 0.15, 1.1, 0.13], blatt: [0, 0.17, 0.13, 3.0, 0.24], kristall: [1, 0.34, 0.27, 2.2, 0.16], uhr: [0, 0.46, 0.50, 2.4, 0], stern: [0, 0.15, 0.10, 2.4, 0.26], blase: [2, 0.13, 0.10, 1.6, 0.20], blitz: [0, 0.42, 0.24, 0.8, 0.12], lava: [0, 0.55, 0.28, 2.8, 0.05], runen: [0, 0.50, 0.52, 2.6, 0], gift: [2, 0.24, 0.13, 1.7, 0.16],
++  schatten: [2, 0.52, 0.17, 1.6, 0.10], feder: [0, 0.22, 0.17, 3.0, 0.24], rabenfeder: [0, 0.25, 0.16, 3.0, 0.24], seele: [1, 0.26, 0.24, 1.5, 0.18], wasser: [0, 0.60, 0.30, 1.8, 0.09], flocke: [0, 0.18, 0.12, 2.8, 0.26], pfote: [0, 0.17, 0.27, 3.6, 0.10], rosenblatt: [0, 0.15, 0.12, 3.0, 0.24], netz: [0, 0.58, 0.40, 3.0, 0.06], nordlicht: [1, 0.72, 0.16, 1.8, 0.08],
++  bluete: [0, 0.14, 0.10, 3.0, 0.26], ahorn: [0, 0.20, 0.14, 3.0, 0.24], spore: [2, 0.17, 0.11, 2.0, 0.22], regenbogen: [3, 0.46, 0.15, 2.4, 0], sand: [2, 0.46, 0.15, 1.3, 0.12], bonbon: [0, 0.17, 0.18, 3.0, 0.22],
++};
++const kachel = (n) => Math.max(0, TEILE.indexOf(STOFF[n]?.[4] || (TEILE.includes(n) ? n : 'glanz')));
++// Leuchtfarben satter machen: helle Töne würden auf dem Schirm sonst zu Weiß
++const satt = (c, l, s = 1.35) => { const f = new THREE.Color(c), h = f.getHSL({}, THREE.SRGBColorSpace); return f.setHSL(h.h, Math.min(1, h.s * s), Math.min(h.l, l), THREE.SRGBColorSpace); };
++const farben = (d, n) => { const e = STOFF[n]?.[3]; return e ? [e[0], e[1], e[2] || e[1]].map(c => new THREE.Color(c)) : [satt(d.f[0], 0.50), satt(d.f[1], 0.60), satt(d.f[2], 0.88, 1)]; };
++const TV = `attribute vec4 a0, a1, a2; uniform float uPt, uAn, uSelbst, uH; uniform vec4 uTeil, uStoss, uSpur, uOrt[2]; uniform vec3 uWind, uTf[3], uSf[3], uLf[3]; flat varying vec3 S, H, K; varying vec2 vU; flat varying vec3 vL; varying float vA;
++vec2 dreh(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(p.x * c - p.y * s, p.x * s + p.y * c); }
++void main(){
++  vec2 q = position.xy; vU = uv; vA = 0.0; vL = vec3(0.0); float g = 0.0, w = 0.0; vec3 o = vec3(0.0); bool welt = false, flach = false; S = uTf[0]; H = uTf[1]; K = uTf[2];
++  if (a0.x < 0.5) {                                  // schwebt um die Figur
++    float art = uTeil.y, dauer = 2.4 + 2.2 * a0.z + art * 0.9, k = fract(uPt / dauer + a0.y), n = floor(uPt / dauer + a0.y), z = fract(sin((a0.w + n * 0.37) * 91.7) * 437.5), a = 6.2832 * (a0.w + z * 0.31), r, y;
++    if (art < 0.5) { r = mix(0.78, 0.40 + 0.30 * z, k); y = 0.03 + uH * k * (0.55 + 0.55 * a0.z); a += k * 2.2; g = (0.55 + 0.75 * z) * smoothstep(0.0, 0.16, k) * (1.0 - 0.65 * k); }
++    else if (art < 1.5) { r = 0.42 + 0.48 * z; y = uH * (1.08 + 0.1 * z) * (1.0 - k); a += k * 2.6 + sin(k * 9.0 + z * 6.0) * 0.25; r += sin(k * 8.0 + z * 9.0) * 0.07; g = 0.75 + 0.5 * a0.z; w = k * 7.0 * (z - 0.5) + z * 6.28; q.x *= 0.28 + 0.72 * abs(cos(k * 13.0 + z * 6.0)); }
++    else { r = 0.66 + 0.26 * a0.z; a = 6.2832 * (a0.w + uPt * (0.05 + 0.06 * a0.y)); y = uH * (0.22 + 0.72 * a0.y) + 0.10 * sin(uPt * 1.3 + a0.w * 19.0); g = 0.75 + 0.55 * a0.z; k = 0.5; if (uTeil.w > 2.0) { q.x *= 0.45 + 0.55 * abs(sin(uPt * (7.0 + 4.0 * a0.z) + a0.w * 30.0)); w = 0.25 * sin(uPt * 1.7 + a0.w * 9.0); y += 0.05 * sin(uPt * 8.0 + a0.w * 30.0); } else w = uTeil.w * uPt * (a0.z - 0.5) * 2.0; }
++    float vorn = smoothstep(0.35, 0.85, cos(a)); y *= 1.0 - 0.42 * vorn; if (uSelbst > 0.5) { y *= 0.42; r *= 0.95; }
++    o = vec3(sin(a) * r, y, cos(a) * r) - uWind * (0.10 + 0.34 * k) * (0.6 + 0.6 * z); vA = smoothstep(0.0, 0.12, k) * smoothstep(1.0, 0.72, k) * uAn; vL = vec3(uTeil.x + (uTeil.w < 0.0 ? floor(a0.z * 4.0) : 0.0), uTeil.z, 0.0); }
++  else if (a0.x < 2.5) {                             // springt beim Zaubern vom Stab
++    vec4 u = uOrt[int(a0.x + 0.5) - 1]; float alt = (uPt - u.w) / (0.62 + 0.55 * a0.z); S = uSf[0]; H = uSf[1]; K = uSf[2];
++    if (alt >= 0.0 && alt < 1.0) { float a = 6.2832 * a0.w, b = a0.y * 1.9 - 0.75; vec3 d = normalize(vec3(cos(a) * cos(b), sin(b) + 0.25, sin(a) * cos(b) * 0.7 + 0.45)); o = u.xyz + d * (1.0 - exp(-3.4 * alt)) * (0.45 + 0.65 * a0.z); o.y -= 0.35 * alt * alt; g = (0.7 + 0.9 * a0.y) * (1.0 - 0.6 * alt) * smoothstep(0.0, 0.08, alt); vA = smoothstep(1.0, 0.55, alt); w = a0.w * 6.28 + alt * 5.0 * (a0.z - 0.5) * uStoss.w; }
++    vL = vec3(uStoss.x + (uStoss.w < 0.0 ? floor(a0.z * 4.0) : 0.0), uStoss.z, 0.0); }
++  else {                                             // Abdruck am Boden, in Weltmaßen
++    float alt = (uPt - a1.w) / uSpur.w, art = uSpur.y; S = uLf[0]; H = uLf[1]; K = uLf[2]; welt = true;
++    if (alt >= 0.0 && alt < 1.0) { o = a1.xyz; vA = smoothstep(1.0, 0.5, alt) * uAn; g = 1.0; w = a2.x;
++      if (art < 0.5 || art > 2.5) { flach = true; o.y += 0.022 + 0.004 * a0.y; g = art > 2.5 ? 1.0 : 0.35 + 0.65 * smoothstep(0.0, 0.10, alt); }
++      else if (art < 1.5) { g = smoothstep(0.0, 0.14, alt) * mix(1.0, 0.45, alt) * (0.75 + 0.5 * a0.z); w = 0.10 * sin(uPt * 7.0 + a0.w * 40.0); q.y += 0.42; o.y += 0.02; }
++      else { g = (0.55 + 0.75 * alt) * (0.75 + 0.5 * a0.z); o.y += 0.10 + alt * (0.25 + 0.35 * a0.y); w = a0.w * 6.28; } }
++    vL = vec3(uSpur.x, uSpur.z, art > 2.5 ? 1.0 : 0.0); }
++  float gr = a0.x < 0.5 ? uGr.x : a0.x < 2.5 ? uGr.y : uGr.z; q *= g * gr;
++  vec4 p = welt ? vec4(o, 1.0) : modelMatrix * vec4(o, 1.0);
++  if (flach) { q = dreh(q, w); p.xyz += vec3(q.x, 0.0, -q.y); p.y += dot(a2.yz, vec2(q.x, -q.y)); }
++  vec4 mv = viewMatrix * p; if (!flach) mv.xy += dreh(q, w); vA *= smoothstep(34.0, 20.0, -mv.z) * smoothstep(0.12, 0.40, -mv.z);
++  if (vA < 0.004) mv = vec4(0.0, 0.0, 1.0, 1.0); gl_Position = projectionMatrix * mv; if (vA < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
++}`.replace('uniform vec3 uWind', 'uniform vec3 uGr, uWind');
++const ENDE = `\n  #include <tonemapping_fragment>\n  #include <colorspace_fragment>\n`;
++const TF = `precision highp sampler2DArray; uniform sampler2DArray tTeile; flat varying vec3 S, H, K; varying vec2 vU; flat varying vec3 vL; varying float vA;
++void main(){
++  vec3 c; float a, deckt = vL.y;
++  if (vL.z > 0.5) { a = smoothstep(0.0, 0.10, vU.y) * smoothstep(1.0, 0.90, vU.y) * vA * 0.80; float s = 1.0 - vU.y; c = pow(clamp(vec3(abs(s * 6.0 - 3.0) - 1.0, 2.0 - abs(s * 6.0 - 2.0), 2.0 - abs(s * 6.0 - 4.0)) * vec3(1.0, 1.0, 1.0) + vec3(0.12, 0.06, 0.12), 0.0, 1.0), vec3(1.4)) * 0.85; deckt = 0.85; }
++  else { vec2 q = texture(tTeile, vec3(vU, vL.x)).rg; a = q.g * vA; c = deckt > 0.9 ? mix(mix(S, H, smoothstep(0.12, 0.80, q.r)), K, smoothstep(0.80, 1.0, q.r)) : mix(mix(S, H, smoothstep(0.0, 0.55, q.r)), K, smoothstep(0.68, 1.02, q.r)); }
++  if (a < 0.006) discard; gl_FragColor = vec4(c * mix(1.30, 1.0, deckt), 1.0);${ENDE}  gl_FragColor = vec4(gl_FragColor.rgb * a, a * deckt);
++}`;
++
++// ================================================================ Bodenkreis, Zauberkreis am Stab, Druckwelle und Lichtsäule
++const KV = `attribute float art; attribute vec2 polar; varying vec2 vR; uniform float uPt, uAn, uAuf, uSelbst, uMass; uniform vec2 uNeig; uniform vec4 uOrt[2]; varying vec2 vP; flat varying float vArt; varying float vA, vS; flat varying float vK;
++void main(){
++  vS = 1.0; vP = position.xy; vR = polar; vArt = art; vK = 0.0; vec4 p; vA = uAn; bool boden = false;
++  if (art < 0.5) { float e = clamp((uPt - uAuf) / 0.9, 0.0, 1.0); vK = e; p = modelMatrix * vec4(position.x * uMass, 0.024, -position.y * uMass, 1.0); boden = true; }
++  else if (art < 1.5) { vec4 u = uOrt[0].w > uOrt[1].w ? uOrt[0] : uOrt[1]; vK = (uPt - u.w) / 0.55; if (vK < 0.0 || vK > 1.0) vA = 0.0; float r = 0.16 + 0.44 * (1.0 - exp(-5.0 * vK)); p = modelMatrix * vec4(u.xyz + vec3(position.xy * r, 0.16 + 0.10 * vK), 1.0); }
++  else if (art < 2.5) { vec4 u = uOrt[0].w > uOrt[1].w ? uOrt[0] : uOrt[1]; float a = (uPt - u.w) / 0.70, b = (uPt - uAuf - 0.35) / 1.1; vK = b > 0.0 && b < 1.0 ? b : a; if (vK < 0.0 || vK > 1.0) vA = 0.0; float r = (b > 0.0 && b < 1.0 ? 2.6 : 1.7) * (0.25 + 0.75 * (1.0 - exp(-3.2 * vK))); p = modelMatrix * vec4(position.x * r, 0.030, -position.y * r, 1.0); boden = true; }
++  else { vK = (uPt - uAuf) / 1.7; if (vK < 0.0 || vK > 1.0) vA = 0.0; float r = 0.80 * (1.0 - 0.35 * vK) * (art > 3.5 ? 0.62 : 1.0); p = modelMatrix * vec4(sin(position.x * 6.2832) * r, position.y * 3.3, cos(position.x * 6.2832) * r, 1.0); vec3 n = normalize(mat3(modelMatrix) * vec3(sin(position.x * 6.2832), 0.0, cos(position.x * 6.2832))); vec3 b = cameraPosition - p.xyz; b.y = 0.0; vS = abs(dot(n, normalize(b))); }
++  if (boden) { vec3 m = modelMatrix[3].xyz; p.y += dot(uNeig, p.xz - m.xz); }
++  vec4 mv = viewMatrix * p; vA *= smoothstep(38.0, 24.0, -mv.z); gl_Position = vA < 0.004 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * mv;
++}`;
++const KF = `precision highp sampler2DArray; uniform sampler2DArray tKreise; uniform float uPt, uSelbst; uniform vec4 uKreis; uniform vec3 uKf[3]; varying vec2 vP, vR; flat varying float vArt; varying float vA, vS; flat varying float vK;
++vec3 lagen(vec3 tempo){ vec3 u = (vR.x + uPt * tempo) * uKreis.y; float v = clamp(vR.y, 0.004, 0.996); return vec3(texture(tKreise, vec3(u.x, v, uKreis.x)).r, texture(tKreise, vec3(u.y, v, uKreis.x)).g, texture(tKreise, vec3(u.z, v, uKreis.x)).b); }
++void main(){
++  float r = vR.y, D = 0.0; vec3 L = vec3(0.0);
++  if (vArt < 0.5) { vec3 l = lagen(uKreis.z * mix(1.0, 0.4, uSelbst) * vec3(0.022, -0.036, 0.055)); float ein = smoothstep(vK * 1.15, vK * 1.15 - 0.14, r), puls = 0.78 + 0.22 * sin(uPt * 2.1 - r * 5.0), w = smoothstep(0.10, 0.0, abs(fract(uPt * 0.30) * 1.5 - r)); l *= ein * (puls + 0.7 * w);
++    L = uKf[0] * l.x * 1.25 + uKf[1] * l.y * 1.15 + mix(uKf[1], uKf[2], 0.35) * l.z * 0.85 + uKf[1] * smoothstep(0.05, 0.0, abs(r - vK * 1.15)) * step(vK, 0.99); D = ein * max(uKreis.w * smoothstep(1.0, 0.45, r), 0.85 * clamp(max(l.x, max(l.y, l.z)), 0.0, 1.0)); float s = mix(1.0, 0.62, uSelbst); L *= s * (uKreis.z < 0.0 ? mix(0.55, 0.36, uSelbst) : 1.0); D *= s; }
++  else if (vArt < 1.5) { vec3 l = lagen(vec3(0.5, -0.7, 1.1)); float f = (1.0 - vK) * (1.0 - vK) * smoothstep(0.0, 0.10, vK); L = (uKf[0] * l.x + uKf[1] * l.y + mix(uKf[1], uKf[2], 0.4) * l.z * smoothstep(0.0, 0.5, r)) * 1.35 * f + uKf[1] * exp(-r * 6.0) * 0.45 * f; D = 0.2 * f * max(l.x, l.y); }
++  else if (vArt < 2.5) { float b = r - 0.90, w = b > 0.0 ? smoothstep(0.035, 0.0, b) : smoothstep(0.30, 0.0, -b) * smoothstep(0.30, 0.0, -b), f = 1.0 - vK; L = mix(uKf[1], uKf[2], w * w * w * 0.45) * w * f * f * 0.72; D = 0.22 * w * f; }
++  else { float u = vP.x * 6.2832, z = vArt - 3.0, y = vP.y, s = 0.5 + 0.5 * sin(u * 9.0 + sin(y * 5.0 - uPt * 6.0) * 0.8 + z * 2.0), t = 0.5 + 0.5 * sin(u * 23.0 - uPt * 3.0), f = smoothstep(0.0, 0.10, vK) * pow(1.0 - vK, 1.6), a = pow(1.0 - y, 1.3) * f * (0.30 + 0.45 * s * s + 0.35 * t * s); a += f * 0.8 * smoothstep(0.05, 0.0, abs(y - fract(vK * 2.2 + z * 0.5))) * (1.0 - y); a *= vS * vS * vS; L = mix(uKf[1], uKf[2], z * 0.45 + 0.08) * a * 0.72; D = a * 0.16; }
++  gl_FragColor = vec4(L, 1.0);${ENDE}  gl_FragColor = vec4(gl_FragColor.rgb * vA, clamp(D, 0.0, 1.0) * vA); if (gl_FragColor.a + gl_FragColor.r + gl_FragColor.g + gl_FragColor.b < 0.008) discard;
++}`;
++const MISCH = { transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 };
++
++// Formen: Kreise und Säule sind für alle Figuren gleich, Teilchen haben je Figur eigene Spurplätze
++let KREISFORM = null; const RUHE = new Map();
++function kreisform() {
++  if (KREISFORM) return KREISFORM; const P = [], A = [], R = [], I = [];
++  // Scheibe aus Ringen: Winkel und Radius stehen in den Ecken, der Pixel-Shader muss sie nicht ausrechnen
++  const scheibe = (a, n = 64, L = [0, 0.10, 0.20, 0.34, 0.52, 0.74, 1]) => { const o = P.length / 3, b = n + 1; for (const r of L) for (let i = 0; i <= n; i++) { const w = i / n * Math.PI * 2; P.push(Math.sin(w) * r, Math.cos(w) * r, 0); R.push(i / n, r); A.push(a); } for (let k = 0; k + 1 < L.length; k++) for (let i = 0; i < n; i++) { const q = o + k * b + i; I.push(q, q + b + 1, q + b, q, q + 1, q + b + 1); } };
++  scheibe(0); scheibe(2, 40, [0.52, 0.74, 1]); for (const a of [3, 4]) { const n = 24, o = P.length / 3; for (let i = 0; i <= n; i++) for (const y of [0, 1]) { P.push(i / n, y, 0); R.push(i / n, y); A.push(a); } for (let i = 0; i < n; i++) I.push(o + i * 2, o + i * 2 + 2, o + i * 2 + 1, o + i * 2 + 1, o + i * 2 + 2, o + i * 2 + 3); } scheibe(1, 40);
++  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('art', new THREE.Float32BufferAttribute(A, 1)); g.setAttribute('polar', new THREE.Float32BufferAttribute(R, 2)); g.setIndex(I); g.userData.shared = true; return KREISFORM = g;
++}
++const zahl = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
++function teilform(nT, nS, nL) {
++  const g = new THREE.InstancedBufferGeometry(), n = nT + 2 * nS + nL, k = nT + '/' + nS + '/' + nL; g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
++  if (!RUHE.has(k)) { const A = new Float32Array(n * 4); for (let i = 0; i < n; i++) A.set([i < nT ? 0 : i < nT + nS ? 1 : i < nT + 2 * nS ? 2 : 3, i < nT ? (i + zahl(i)) / nT : zahl(i), zahl(i + 500), i < nT ? (i * 0.618034) % 1 : zahl(i + 900)], i * 4); RUHE.set(k, A); }
++  g.setAttribute('a0', new THREE.InstancedBufferAttribute(RUHE.get(k), 4)); const a1 = new THREE.InstancedBufferAttribute(new Float32Array(n * 4).fill(-99), 4), a2 = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); a1.setUsage(THREE.DynamicDrawUsage); a2.setUsage(THREE.DynamicDrawUsage); g.setAttribute('a1', a1); g.setAttribute('a2', a2); g.instanceCount = n; return g;
++}
++const GRUND = { schatten: 0.55, galaxie: 0.60, blut: 0.52, netz: 0.55, mond: 0.50, runen: 0.46 }, W1 = new THREE.Vector3(), W2 = new THREE.Vector3(), QI = new THREE.Quaternion();
++
++// Alle Effekte einer Figur. Hängt an ihrer Wurzel (Füße am Boden, Blick nach +z). selbst: die eigene Figur in der Ich-Sicht – kleiner, tiefer, ohne Säule
++export class Prunk {
++  constructor(key, { selbst = false, mass = 1.12 } = {}) {
++    const d = this.daten = PRUNK[key]; this.key = key; this.selbst = selbst; this.root = new THREE.Group(); this.root.name = 'prunk'; const T = STOFF[d.teil], X = STOFF[d.stoss], L = SPUR[d.spur], fl = LEICHT, viel = selbst ? 0.45 : 1;
++    this.nT = Math.round((T[0] === 2 ? (fl ? 9 : 16) : fl ? 22 : 54) * (d.teil === 'schatten' ? 0.5 : 1) * viel); this.nS = selbst ? 0 : fl ? 10 : 24; this.nL = fl ? 18 : 34; this.spur = L; this.an = 0; this.ziel = 1; this.i = 0; this.weit = 0; this.seite = 1; this.wind = new THREE.Vector3(); this.neig = new THREE.Vector2(); this.neigT = 0; this.letzte = null; this.licht = 0; this.slot = 0;
++    const F = (n) => farben(d, n), dw = (n) => n === 'rune' ? -1 : n === 'fledermaus' ? 5 : STOFF[n]?.[0] === 2 ? 1 : 0; ladePrunk(LEICHT);
++    this.uT = { uPt: ZEIT, tTeile: BILD.teile, uAn: { value: 0 }, uSelbst: { value: selbst ? 1 : 0 }, uH: { value: 2.0 }, uTeil: { value: new THREE.Vector4(kachel(d.teil), T[0], T[2], dw(d.teil)) }, uStoss: { value: new THREE.Vector4(kachel(d.stoss), 0, X[2], d.stoss === 'rune' ? -1 : 1) }, uSpur: { value: new THREE.Vector4(TEILE.includes(d.spur) ? TEILE.indexOf(d.spur) : kachel(d.spur), L[0], Math.max(0.6, STOFF[d.spur]?.[2] ?? 0), L[3]) }, uGr: { value: new THREE.Vector3(T[1], X[1] * (d.stoss === 'blitz' ? 0.5 : d.stoss === 'schatten' ? 0.7 : 1.0), L[1]) },
++      uOrt: { value: [new THREE.Vector4(0, 1, 0, -99), new THREE.Vector4(0, 1, 0, -99)] }, uWind: { value: this.wind }, uTf: { value: F(d.teil) }, uSf: { value: F(d.stoss) }, uLf: { value: F(d.spur) } };
++    this.uK = { uPt: ZEIT, tKreise: BILD.kreise, uAn: this.uT.uAn, uSelbst: this.uT.uSelbst, uAuf: { value: -99 }, uMass: { value: mass }, uNeig: { value: this.neig }, uOrt: this.uT.uOrt, uKreis: { value: new THREE.Vector4(Object.keys(KREISE).indexOf(d.boden), KREISE[d.boden], d.boden === 'galaxie' ? -1.6 : 1, GRUND[d.boden] ?? 0.40) }, uKf: { value: d.boden === 'schatten' || d.boden === 'blut' ? farben(d, '') : [satt(d.f[1], 0.60), satt(d.f[3], 0.60), satt(d.f[2], 0.86, 1)] } };
++    this.kreise = new THREE.Mesh(kreisform(), new THREE.ShaderMaterial({ ...MISCH, name: 'Prunkkreise', uniforms: this.uK, vertexShader: KV, fragmentShader: KF })); this.teile = new THREE.Mesh(teilform(this.nT, this.nS, this.nL), new THREE.ShaderMaterial({ ...MISCH, name: 'Prunkteile', uniforms: this.uT, vertexShader: TV, fragmentShader: TF }));
++    this.kreise.renderOrder = 3; this.teile.renderOrder = 5; for (const m of [this.kreise, this.teile]) { m.frustumCulled = false; m.raycast = () => {}; this.root.add(m); }
++    ZEIT.value = jetzt();
++  }
++  // Erscheinen in der Lichtsäule: Kreis zeichnet sich, Figur wächst aus dem Boden ins Licht
++  auftritt() { this.uK.uAuf.value = this.auf = jetzt(); this.ziel = 1; }
++  // Zauberstoß: ort = Spitze des Stabs in Weltmaßen
++  stoss(ort) { this.licht = 1; if (!ort) return; this.slot ^= 1; this.root.worldToLocal(W1.copy(ort)); this.uT.uOrt.value[this.slot].set(W1.x, W1.y, W1.z, jetzt()); }
++  // boden(x, z): Bodenhöhe an dieser Stelle oder null; stoff: Material des Körpers; amBoden: keine Spuren im Sprung
++  update(dt, { boden = null, stoff = null, amBoden = true, lebt = true } = {}) {
++    const t = ZEIT.value = jetzt(), d = this.daten, L = this.spur; this.an += ((lebt ? this.ziel : 0) - this.an) * Math.min(1, dt * 4); this.uT.uAn.value = this.an; this.root.visible = this.an > 0.01; this.licht = Math.max(0, this.licht - dt * 1.9);
++    if (stoff?.userData.prunk) { const U = stoff.userData.prunk, e = this.auf === undefined ? 9 : t - this.auf; U.uPs.value = this.licht * this.licht; U.uPf.value = e >= 0 && e < 1.15 ? -0.15 + 3.4 * Math.pow(e / 1.15, 1.25) : 9; }
++    const o = this.root.getWorldPosition(W1); this.root.getWorldQuaternion(QI).invert();
++    if (this.letzte && o.distanceToSquared(this.letzte) > 9) this.letzte = null;      // versetzt oder neu aufgetaucht: keine Spur quer durch die Welt
++    if (!this.letzte) { this.letzte = o.clone(); this.abdruck = o.clone(); this.wind.set(0, 0, 0); this.neigT = 0; return; }
++    W2.copy(o).sub(this.letzte).divideScalar(Math.max(dt, 1e-3)); W2.y = 0; if (W2.length() > 6) W2.setLength(6); this.wind.lerp(W2.applyQuaternion(QI), Math.min(1, dt * 5)); this.letzte.copy(o);
++    if ((this.neigT -= dt) <= 0) { this.neigT = 0.12; const h = (x, z) => { const y = boden?.(o.x + x, o.z + z); return y == null || Math.abs(y - o.y) > 0.62 ? 0 : y - o.y; }, r = 0.7; this.neigZ = boden ? [THREE.MathUtils.clamp((h(r, 0) - h(-r, 0)) / (2 * r), -0.8, 0.8), THREE.MathUtils.clamp((h(0, r) - h(0, -r)) / (2 * r), -0.8, 0.8)] : [0, 0]; }
++    const k = Math.min(1, dt * 9); this.neig.x += (this.neigZ[0] - this.neig.x) * k; this.neig.y += (this.neigZ[1] - this.neig.y) * k;
++    const dx = o.x - this.abdruck.x, dz = o.z - this.abdruck.z, s = Math.hypot(dx, dz); if (!lebt || !amBoden) { if (s > 0.5) this.abdruck.copy(o); return; }
++    if (s < L[2]) return; const a1 = this.teile.geometry.attributes.a1, a2 = this.teile.geometry.attributes.a2, n = Math.min(6, Math.floor(s / L[2])), yaw = Math.atan2(dx, dz), c0 = this.nT + 2 * this.nS;
++    for (let j = 1; j <= n; j++) {
++      const f = j / n, i = c0 + this.i, z = Math.random() - 0.5; this.i = (this.i + 1) % this.nL; this.seite = -this.seite; const q = d.spur === 'pfote' ? this.seite * L[4] : z * 2 * L[4], x = this.abdruck.x + dx * f + Math.cos(yaw) * q, w = this.abdruck.z + dz * f - Math.sin(yaw) * q, y = boden?.(x, w), h = y == null || Math.abs(y - o.y) > 0.8 ? this.abdruck.y + (o.y - this.abdruck.y) * f : y;
++      a1.setXYZW(i, x, h, w, t - (1 - f) * dt); a2.setXYZW(i, L[0] === 3 ? yaw + Math.PI / 2 : d.spur === 'pfote' ? yaw + Math.PI : Math.random() * 6.28, this.neig.x, this.neig.y, 0); a1.addUpdateRange(i * 4, 4); a2.addUpdateRange(i * 4, 4);
++    }
++    a1.needsUpdate = a2.needsUpdate = true; this.abdruck.copy(o);
++  }
++  dispose() { this.root.removeFromParent(); this.kreise.material.dispose(); this.teile.material.dispose(); this.teile.geometry.dispose(); }
++}
++
++// Zum Vorwärmen: ein winziger Körper mit allen Bildarten und je ein Satz Effekte. So sind die Shader übersetzt, bevor der erste Skin erscheint
++let MUSTER = null;
++export function prunkMuster() {
++  if (MUSTER) return MUSTER;
++  const g = new THREE.BoxGeometry(0.01, 0.01, 0.01), n = g.attributes.position.count; g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4)); const w = new Float32Array(n * 4); for (let i = 0; i < n; i++) w[i * 4] = 1; g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4));
++  const px = (c, farbe) => { const t = new THREE.DataTexture(new Uint8Array(c), 1, 1); if (farbe) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }, B = [px([128, 128, 128, 255], true), px([128, 128, 255, 255]), px([0, 0, 0, 255], true)], key = Object.keys(PRUNK)[0], m = prunkStoff({ map: B[0], normalMap: LEICHT ? null : B[1], emissiveMap: B[2] }, key);
++  const o = new THREE.SkinnedMesh(g, m), b = new THREE.Bone(); o.add(b); o.bind(new THREE.Skeleton([b])); const G = new THREE.Group(), P = new Prunk(key); P.an = 1; P.uT.uAn.value = 1; G.name = 'prunkmuster'; G.add(o, P.root); G.scale.setScalar(0.01); G.position.y = -4; return MUSTER = G;
++}
+diff --git a/v2/js/prunkdaten.js b/v2/js/prunkdaten.js
+new file mode 100644
+index 0000000..02a83a3
+--- /dev/null
++++ b/v2/js/prunkdaten.js
+@@ -0,0 +1,57 @@
++// Aus stages/19-prunkskins/Quelle/prunkdaten.py erzeugt, nicht von Hand ändern.
++// Je Skin: Titel, Beschreibung, Bodenkreis, Teilchen, Laufspur, Zauberstoß, Schillern und die Farben [Rand, Glut, Kern, Zweitfarbe].
++export const TEILE = ["flamme", "funke", "funkgold", "stern", "blatt", "ahorn", "bluete", "rosenblatt", "feder", "splitter", "zahnrad", "blase", "blitz", "rune", "rune1", "rune2", "rune3", "gift", "fledermaus", "seele", "schatten", "perle", "wasser", "flocke", "herz", "pfote", "netz", "muenze", "klee", "bonbon", "spore", "uhr", "runen", "lava", "kristall", "nordlicht", "sand", "mond", "glanz"];
++// Bodenkreise mit der Zahl ihrer Wiederholungen je Umlauf
++export const KREISE = {"runen": 4, "uhr": 4, "flamme": 6, "lava": 3, "wasser": 6, "sonne": 6, "blatt": 6, "kristall": 6, "galaxie": 2, "mond": 4, "flocke": 6, "bluete": 6, "lotus": 8, "rose": 5, "netz": 10, "klee": 6, "bonbon": 6, "schatten": 3, "gift": 4, "blut": 6, "blitz": 6};
++export const PRUNK = {
++  Vesper_Sakura: { titel: "Zuckerhexe", text: "Ihr Häuschen ist aus Lebkuchen. Bitte nicht am Türrahmen knabbern.", boden: 'bonbon', teil: 'bonbon', spur: 'bonbon', stoss: 'bonbon', f: ['#ff83bf', '#ff7ac8', '#fff0fa', '#ffd86a'] },
++  Vesper_Smaragd: { titel: "Kesselhexe", text: "Eine Prise Froschlaich, zwei Prisen Unfug.", boden: 'gift', teil: 'gift', spur: 'gift', stoss: 'gift', f: ['#1c9a3a', '#7aff4a', '#f0ffd8', '#c89a3a'] },
++  Vesper_Glut: { titel: "Kürbishexe", text: "Süßes oder Saures. Sie nimmt beides.", boden: 'flamme', teil: 'fledermaus', spur: 'flamme', stoss: 'flamme', f: ['#f04a08', '#ffb01c', '#fff2b0', '#e0a038'] },
++  Vesper_Perlmutt: { titel: "Mondgöttin", text: "Ebbe und Flut fragen sie um Erlaubnis.", boden: 'mond', teil: 'stern', spur: 'stern', stoss: 'stern', schiller: 1, f: ['#decdff', '#c8a8ff', '#ffffff', '#e0b468'] },
++  Vesper_Obsidian: { titel: "Sonnenfinsternis", text: "Um zwölf Uhr mittags wird es dunkel. Das ist ihr Gruß.", boden: 'schatten', teil: 'schatten', spur: 'schatten', stoss: 'schatten', f: ['#c01808', '#ff6a1c', '#ffe8c0', '#b06a3a'] },
++  Aldren_Granat: { titel: "Drachenbändiger", text: "Drei Drachen folgen seinem Ruf, und sein Mantel ist aus ihren Schuppen gemacht.", boden: 'flamme', teil: 'flamme', spur: 'flamme', stoss: 'flamme', f: ['#ff3c10', '#ffae1c', '#fff0a8', '#d08a2c'] },
++  Aldren_Jade: { titel: "Jadekaiser", text: "Der Himmelsdrache windet sich um seinen Kaiser und weicht nie von seiner Seite.", boden: 'blatt', teil: 'blatt', spur: 'blatt', stoss: 'blatt', f: ['#3eb57d', '#5effb8', '#e0fff0', '#d89a38'] },
++  Aldren_Amethyst: { titel: "Geodenweiser", text: "Unter seinem Bart wächst Kristall, und wo er steht, beginnt der Fels zu singen.", boden: 'kristall', teil: 'splitter', spur: 'kristall', stoss: 'splitter', f: ['#aa5ed6', '#f08cff', '#ffe4ff', '#d89a38'] },
++  Aldren_Bernstein: { titel: "Zeitenwächter", text: "Er stellt die Stunde, und die Stunde gehorcht.", boden: 'uhr', teil: 'zahnrad', spur: 'uhr', stoss: 'zahnrad', f: ['#97a376', '#5cf0e4', '#dcfffa', '#d8a048'] },
++  Aldren_Perlmutt: { titel: "Sternengott", text: "Planeten sind seine Krone. Er berührt den Boden nur noch aus Höflichkeit.", boden: 'galaxie', teil: 'stern', spur: 'stern', stoss: 'stern', schiller: 1, f: ['#9142b5', '#fc60ea', '#ffdcfa', '#d89a38'] },
++  Brann_Smaragd: { titel: "Tiefsee-Ingenieur", text: "Am Grund des Meeres fand er eine Schmiede, die noch brannte.", boden: 'wasser', teil: 'blase', spur: 'blase', stoss: 'blase', f: ['#29c0bd', '#4cfcfc', '#dcffff', '#c8963c'] },
++  Brann_Saphir: { titel: "Sturmhammer", text: "Wenn er zuschlägt, hört man es zwei Täler weiter donnern.", boden: 'blitz', teil: 'blitz', spur: 'blitz', stoss: 'blitz', f: ['#3b97dc', '#4ae0ff', '#d8faff', '#c8b070'] },
++  Brann_Glut: { titel: "Schmelzmeister", text: "Sein Bart brennt seit dem großen Guss. Löschen will er ihn nicht.", boden: 'lava', teil: 'funke', spur: 'lava', stoss: 'flamme', f: ['#e02808', '#ff9a14', '#fff0a0', '#e0a038'] },
++  Brann_Onyx: { titel: "Runenpanzer", text: "Halb Zwerg, halb Festung. Die Runen halten zusammen, was der Hammer nicht schafft.", boden: 'runen', teil: 'rune', spur: 'runen', stoss: 'rune', f: ['#73509f', '#bc78ff', '#f0dcff', '#b4b8cc'] },
++  Brann_Perlmutt: { titel: "Götterschmied", text: "Die Götter tragen seine Arbeit. Den Rest trägt er selbst.", boden: 'sonne', teil: 'funkgold', spur: 'stern', stoss: 'stern', schiller: 1, f: ['#f9e0a6', '#ffd23a', '#fff8d0', '#e0a030'] },
++  Corvin_Smaragd: { titel: "Pestdoktor", text: "Gegen alles hat er ein Mittel. Manches davon hilft sogar.", boden: 'gift', teil: 'gift', spur: 'gift', stoss: 'gift', f: ['#1a9a5a', '#5aff9a', '#e4ffe8', '#b89a5a'] },
++  Corvin_Granat: { titel: "Blutgraf", text: "Er lädt gern zum Abendessen ein. Zurück kam noch niemand.", boden: 'blut', teil: 'fledermaus', spur: 'schatten', stoss: 'fledermaus', f: ['#8a2633', '#ff3a4a', '#ffd0c8', '#c8a050'] },
++  Corvin_Perlmutt: { titel: "Eulenorakel", text: "Die Eule sieht, was kommt. Das Fragen kostet eine Feder.", boden: 'mond', teil: 'feder', spur: 'feder', stoss: 'feder', schiller: 1, f: ['#f4abf3', '#fc60ea', '#ffdcfa', '#d8b060'] },
++  Corvin_Bernstein: { titel: "Phönixfeder", text: "Aus der Asche kam er zurück und brachte das Feuer mit.", boden: 'flamme', teil: 'federglut', spur: 'flamme', stoss: 'flamme', f: ['#f03008', '#ffa01c', '#fff2a8', '#d8a048'] },
++  Corvin_Saphir: { titel: "Rabenkönig", text: "Tausend schwarze Schwingen beugen sich, wenn er die Krone richtet.", boden: 'runen', teil: 'rabenfeder', spur: 'rabenfeder', stoss: 'rabenfeder', f: ['#3a8ccb', '#4ae0ff', '#d8faff', '#c8ccdc'] },
++  Kael_Obsidian: { titel: "Vulkanherz", text: "In seiner Brust schlägt ein Berg, der noch nicht ausgebrochen ist.", boden: 'lava', teil: 'funke', spur: 'lava', stoss: 'flamme', f: ['#d81c08', '#ff7a1c', '#ffe0a0', '#c47a48'] },
++  Kael_Eisblau: { titel: "Geisterfeuer", text: "Seine Flammen sind kalt. Darin sieht man die, die vor ihm kamen.", boden: 'schatten', teil: 'seele', spur: 'seele', stoss: 'seele', f: ['#1a6ae0', '#4af0ff', '#eaffff', '#a8b4c8'] },
++  Kael_Jade: { titel: "Nagafürst", text: "Die Schlange auf seinen Schultern flüstert. Er hört zu.", boden: 'gift', teil: 'gift', spur: 'gift', stoss: 'gift', f: ['#57ad49', '#a0ff4a', '#f0ffd0', '#d0a030'] },
++  Kael_Amethyst: { titel: "Abgrundfürst", text: "Er hat den Abgrund besiegt und dann entschieden, zu bleiben.", boden: 'schatten', teil: 'schatten', spur: 'schatten', stoss: 'schatten', f: ['#8a1ae0', '#e05aff', '#ffe0ff', '#d89a38'] },
++  Kael_Elfenbein: { titel: "Drachenkaiser", text: "Vor ihm verneigen sich selbst die, die Berge fressen.", boden: 'sonne', teil: 'funkgold', spur: 'flamme', stoss: 'stern', schiller: 1, f: ['#f9d07c', '#ffb82a', '#fff4c8', '#e0a02c'] },
++  Naia_Granat: { titel: "Korallenkönigin", text: "Ein ganzes Riff hat sie gekrönt, und jeder Fisch war eingeladen.", boden: 'wasser', teil: 'blase', spur: 'wasser', stoss: 'blase', f: ['#9f9494', '#5affe8', '#e8fffa', '#d89a38'] },
++  Naia_Elfenbein: { titel: "Perlenprinzessin", text: "Die große Muschel öffnet sich nur für sie.", boden: 'wasser', teil: 'perle', spur: 'wasser', stoss: 'blase', schiller: 1, f: ['#f9c5d7', '#ff9ad0', '#fff0fa', '#e0b070'] },
++  Naia_Pflaume: { titel: "Quallenkaiserin", text: "Berühren verboten. Bewundern ausdrücklich erlaubt.", boden: 'wasser', teil: 'blase', spur: 'seele', stoss: 'blase', f: ['#b64eb8', '#ff7af0', '#ffe8ff', '#d89a6a'] },
++  Naia_Saphir: { titel: "Leviathan", text: "Das Meer hat einen Wächter. Und der Wächter hat eine Freundin.", boden: 'wasser', teil: 'blase', spur: 'wasser', stoss: 'wasser', f: ['#389bd8', '#5affff', '#e8ffff', '#b8c8e0'] },
++  Naia_Sakura: { titel: "Koi-Göttin", text: "Zwei Kois schwimmen seit tausend Jahren um sie herum. Sie zählt nicht mehr mit.", boden: 'lotus', teil: 'bluete', spur: 'wasser', stoss: 'bluete', schiller: 1, f: ['#ff93bf', '#ff8ac8', '#fff0fa', '#e8b04a'] },
++  Niva_Saphir: { titel: "Schneeflockenprinzessin", text: "Keine Flocke gleicht der anderen, und jede kennt ihren Namen.", boden: 'flocke', teil: 'flocke', spur: 'flocke', stoss: 'flocke', schiller: 1, f: ['#53baf7', '#4ae0ff', '#d8faff', '#c8d4ec'] },
++  Niva_Sakura: { titel: "Schneehase", text: "Flauschig, flink und mit einer Vorliebe für Mohrrüben.", boden: 'bluete', teil: 'herz', spur: 'pfote', stoss: 'herz', f: ['#ff87c2', '#ff70c4', '#ffe0f2', '#e8bc84'] },
++  Niva_Granat: { titel: "Winterrose", text: "Die rote Königin des Winters. Ihre Rosen blühen nur im Frost.", boden: 'rose', teil: 'rosenblatt', spur: 'rosenblatt', stoss: 'rosenblatt', f: ['#dc2e4e', '#ff4a6a', '#ffe0e4', '#c8b0b8'] },
++  Niva_Onyx: { titel: "Spinnenkönigin", text: "Sie webt keine Kleider. Sie webt Schicksale.", boden: 'netz', teil: 'schatten', spur: 'netz', stoss: 'netz', f: ['#7d3498', '#e04aff', '#ffd8ff', '#a8a0c0'] },
++  Niva_Smaragd: { titel: "Nordlicht-Walküre", text: "Wenn der Himmel tanzt, reitet sie mit.", boden: 'runen', teil: 'flocke', spur: 'nordlicht', stoss: 'splitter', schiller: 1, f: ['#38cfab', '#5affc0', '#e8fff8', '#c8d8e8'] },
++  Orin_Onyx: { titel: "Anubis", text: "Er wiegt die Herzen. Deines ist hoffentlich leicht.", boden: 'runen', teil: 'schatten', spur: 'schatten', stoss: 'seele', f: ['#683c92', '#b45aff', '#f0dcff', '#d8a030'] },
++  Orin_Glut: { titel: "Sonnenfalke", text: "Ra selbst leiht ihm die Schwingen. Zurückgeben will er sie nicht.", boden: 'sonne', teil: 'funke', spur: 'flamme', stoss: 'flamme', f: ['#f03808', '#ffb01c', '#fff4b0', '#e0a030'] },
++  Orin_Eisblau: { titel: "Mondpharao", text: "Tags schläft die Wüste. Nachts gehört sie ihm.", boden: 'mond', teil: 'stern', spur: 'stern', stoss: 'stern', schiller: 1, f: ['#81d1f7', '#8af0ff', '#f0ffff', '#c4cce4'] },
++  Orin_Jade: { titel: "Skarabäuskönig", text: "Sie rollen die Sonne über den Himmel. Er sagt ihnen, wohin.", boden: 'blatt', teil: 'gift', spur: 'gift', stoss: 'gift', schiller: 1, f: ['#31c79d', '#4affc8', '#e8fff4', '#e0b040'] },
++  Orin_Pflaume: { titel: "Ewiger Pharao", text: "Vier Pyramiden kreisen um ihn. Die fünfte hat er bewohnt.", boden: 'sonne', teil: 'funkgold', spur: 'stern', stoss: 'stern', schiller: 1, f: ['#f9bee5', '#ff8aff', '#fff0ff', '#e0a82c'] },
++  Sylva_Sakura: { titel: "Kirschblütenfee", text: "Wo sie landet, ist Frühling. Auch im Dezember.", boden: 'bluete', teil: 'bluete', spur: 'bluete', stoss: 'bluete', schiller: 1, f: ['#ff8cc4', '#ff7ac8', '#fff0fa', '#e8bc84'] },
++  Sylva_Bernstein: { titel: "Herbstfürstin", text: "Sie lässt die Blätter fallen, damit der Wald träumen kann.", boden: 'blatt', teil: 'ahorn', spur: 'ahorn', stoss: 'ahorn', f: ['#ea8d22', '#ffc02a', '#fff2b0', '#d8a048'] },
++  Sylva_Eisblau: { titel: "Winterhirschin", text: "Der Schnee trägt ihre Spuren, aber nie ihr Geräusch.", boden: 'flocke', teil: 'flocke', spur: 'flocke', stoss: 'flocke', schiller: 1, f: ['#71d3f2', '#7af4ff', '#f0ffff', '#c4d0e8'] },
++  Sylva_Pflaume: { titel: "Pilzhexe", text: "Manche Pilze reden. Ihre singen.", boden: 'gift', teil: 'spore', spur: 'spore', stoss: 'spore', f: ['#bf56ac', '#ff8ae8', '#ffe8ff', '#d89a6a'] },
++  Sylva_Obsidian: { titel: "Waldbrand", text: "Der Wald brannte. Sie blieb stehen und lernte, zu brennen wie er.", boden: 'lava', teil: 'funke', spur: 'lava', stoss: 'flamme', f: ['#d82008', '#ff7a1c', '#ffe4a8', '#a8643a'] },
++  Tiko_Saphir: { titel: "Piratenkapitän", text: "Er hat das Meer bestohlen. Es hat ihm verziehen.", boden: 'wasser', teil: 'muenze', spur: 'wasser', stoss: 'muenze', f: ['#358cc7', '#4ae0ff', '#d8faff', '#e0a838'] },
++  Tiko_Jade: { titel: "Glückskobold", text: "Am Ende des Regenbogens steht ein Topf. Er steht jetzt auf seiner Hand.", boden: 'klee', teil: 'klee', spur: 'regenbogen', stoss: 'muenze', f: ['#4ec74a', '#8aff5a', '#f4ffd8', '#d89a38'] },
++  Tiko_Sakura: { titel: "Schreinfuchs", text: "Klopf zweimal, verbeug dich und bring gebratenen Tofu mit.", boden: 'bluete', teil: 'bluete', spur: 'bluete', stoss: 'seele', f: ['#2a5ae0', '#5ab8ff', '#e8f8ff', '#e0a838'] },
++  Tiko_Elfenbein: { titel: "Wüstenprinz", text: "Sein Teppich kennt jede Düne beim Vornamen.", boden: 'sonne', teil: 'funkgold', spur: 'sand', stoss: 'stern', schiller: 1, f: ['#aaf0ee', '#4af0ff', '#e8ffff', '#e0a830'] },
++  Tiko_Obsidian: { titel: "Neunschwänziger Feuerfuchs", text: "Neun Schwänze, neun Leben, neun Gründe, nicht im Weg zu stehen.", boden: 'flamme', teil: 'flamme', spur: 'flamme', stoss: 'flamme', f: ['#e02408', '#ff8a1c', '#fff0b0', '#c47a48'] },
++};
+diff --git a/v2/js/settings.js b/v2/js/settings.js
+index 723c7fa..ec0150c 100644
+--- a/v2/js/settings.js
++++ b/v2/js/settings.js
+@@ -8,7 +8,7 @@ import { sfxVolume, ambientVolume, sfx } from './audio.js';
+ const KEY = 'runenwaechter2.einstellungen';
+ // rand: Schärfe am Bildrand (Foveation: 0 = überall scharf, 1 = am schnellsten), aufl: Auflösung in VR, drehen: Schritt in Grad (0 = weich), hz: Bildrate der Brille (0 = auto)
+ import { VOX, saveVoice, setMic, listMics } from './voice.js';
+-export const SET = { rand: 1, aufl: 1, drehen: 30, vib: true, fps: false, hz: 0, maus: 1, invY: false, post: (() => { try { return /OculusBrowser|Quest|Pico/i.test(navigator.userAgent) ? 'aus' : 'voll'; } catch (e) { return 'voll'; } })(), ton: 'film',   /* auf der Brille selbst (2D-Ansicht vor VR) ohne Nachbearbeitung */ hell: 1, sonne: true, blitz: true };
++export const SET = { aura: true, rand: 1, aufl: 1, drehen: 30, vib: true, fps: false, hz: 0, maus: 1, invY: false, post: (() => { try { return /OculusBrowser|Quest|Pico/i.test(navigator.userAgent) ? 'aus' : 'voll'; } catch (e) { return 'voll'; } })(), ton: 'film',   /* auf der Brille selbst (2D-Ansicht vor VR) ohne Nachbearbeitung */ hell: 1, sonne: true, blitz: true };
+ try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k of Object.keys(SET)) if (typeof o[k] === typeof SET[k]) SET[k] = o[k]; } catch (e) { /* egal */ }
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SET)); } catch (e) { /* egal */ } };
+ 
+@@ -70,10 +70,11 @@ export function makeSettings(ctx) {
+     } else if (S.tab === 3) {   // Bildeffekte: im Browser echte Nachbearbeitung, in VR leichte Varianten (siehe post.js)
+       const vr = ctx.vr();
+       choice(ui, y0, 'Nachbearbeitung', vr ? 'nur im Browser – in VR zu teuer, dort wirken Farbstil und MSAA' : 'Leuchten, Linsenreflexe, Farbgebung, Kantenglättung', [['aus', 'aus'], ['leicht', 'leicht'], ['voll', 'voll']], SET.post, (v) => set('post', v), { w: 130 });
+-      choice(ui, y0 + 96, 'Farbstil', 'Tonwertkurve (wirkt auch in VR)', [['film', 'Film'], ['weich', 'Weich'], ['natur', 'Natürlich']], SET.ton, (v) => set('ton', v), { w: 150 });
+-      choice(ui, y0 + 192, 'Helligkeit', 'Belichtung des Bildes', [[0.85, 'dunkler'], [1, 'normal'], [1.18, 'heller']], SET.hell, (v) => set('hell', v), { w: 140 });
+-      choice(ui, y0 + 288, 'Sonnenblendung', 'Linsenreflexe der Sonne am Tag (nur Browser)', [[true, 'an'], [false, 'aus']], SET.sonne, (v) => set('sonne', v), { w: 120 });
+-      choice(ui, y0 + 384, 'Blitze', 'helle Blitze beim Gewitter (aus bei Lichtempfindlichkeit)', [[true, 'an'], [false, 'gedämpft']], SET.blitz, (v) => set('blitz', v), { w: 140 });
++      choice(ui, y0 + 82, 'Farbstil', 'Tonwertkurve (wirkt auch in VR)', [['film', 'Film'], ['weich', 'Weich'], ['natur', 'Natürlich']], SET.ton, (v) => set('ton', v), { w: 150 });
++      choice(ui, y0 + 164, 'Helligkeit', 'Belichtung des Bildes', [[0.85, 'dunkler'], [1, 'normal'], [1.18, 'heller']], SET.hell, (v) => set('hell', v), { w: 140 });
++      choice(ui, y0 + 246, 'Sonnenblendung', 'Linsenreflexe der Sonne am Tag (nur Browser)', [[true, 'an'], [false, 'aus']], SET.sonne, (v) => set('sonne', v), { w: 120 });
++      choice(ui, y0 + 328, 'Blitze', 'helle Blitze beim Gewitter (aus bei Lichtempfindlichkeit)', [[true, 'an'], [false, 'gedämpft']], SET.blitz, (v) => set('blitz', v), { w: 140 });
++      choice(ui, y0 + 410, 'Skin-Aura', 'Bodenkreis und Spur deines Skins in deiner eigenen Sicht (Mitspieler sehen sie immer)', [[true, 'an'], [false, 'aus']], SET.aura, (v) => set('aura', v), { w: 120 });
+     } else {
+       if (ctx.vr()) {
+       choice(ui, y0, 'Drehen', 'rechter Stick: in Schritten oder weich', [[30, '30°'], [45, '45°'], [90, '90°'], [0, 'weich']], SET.drehen, (v) => set('drehen', v), { w: 118 });
