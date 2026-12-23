@@ -1,0 +1,39 @@
+from rezept import *
+from rezept import _motiv, _stern3, _schulter, _flocke, _umachse
+
+def rumpf(w, **k): koerper(w, **{**dict(taille=.88, brust=.72, rocklang=.30, rockweit=1.02, umhang=.24, muster='welle', hand='#4fb4ac', stiefel='#1e4a5a'), **k})
+
+
+@prunk('Naia', 'Granat', 'Korallenkönigin', 'Ein ganzes Riff hat sie gekrönt, und jeder Fisch war eingeladen.', ('anmut', 'gleiten', 'schwung', 'tanz', 'wirbel', 'anmut'), dict(boden='wasser', teil='blase', spur='wasser', stoss='blase'), dict(A='#d83c50', D='#6a1430', B='#f08a5a', L='#ffb8a0', G='#5affe8', GH='#e8fffa'))
+def _(w):
+    p = w.p; rumpf(w, rocklang=.12, rockweit=1.14, hand='#f0a088'); grund_naia(w, HA='#f0a088', HR='#a81c44', c2='#e84a5a', iris='#38e0d0', kamm=False, f0='#e84a5a', f1='#ffd0b0', schuppe='#ffd8c0'); krone(w, 'koralle', 13, .30); schulterrosen(w, 1.0, lambda w, kn, c, d, r, **k: lotus(w, kn, c, d, r, '#f04a5a', '#ffd8b8'), 3); platten(w, 1, .14, c='#f08a5a'); stab_korall(w); zauber_kugel(w, .092, True, lambda c: koi(w, 'Spell', Ort(c, (1, 0, .3), (0, 1, 0), .080), '#fff0e0', '#ffa03a')); armschienen(w, '#f08a5a')
+    r = np.random.default_rng(6); [w.teil(rohr(spline(a3([(x, w.P['Arm1'][1] - .20, -.17), (x * 1.8, w.P['Arm1'][1] + .10, -.32), (x * 2.5 + r.uniform(-.06, .06), w.P['Arm1'][1] + .42 + .20 * (i % 2), -.40)]), 5), lambda t: .040 * (1 - .92 * t ** 2.2), 9 / S.q, 'knochen', '#f04a5a'), 'Body', lambda P, N, C: misch(C, '#ffd8b8', maske(P[:, 1], w.P['Arm1'][1] + .05, w.P['Arm1'][1] + .5))) or [w.teil(rohr(spline(a3([(x * (1.4 + .5 * j), w.P['Arm1'][1] - .02 + .16 * j, -.30), (x * (1.4 + .5 * j) + z * .10, w.P['Arm1'][1] + .10 + .16 * j, -.36), (x * (1.4 + .5 * j) + z * .13, w.P['Arm1'][1] + .24 + .16 * j, -.34)]), 4), lambda t: .025 * (1 - .5 * t), 8 / S.q, 'knochen', '#f8705a'), 'Body') or w.teil(kugelteil((x * (1.4 + .5 * j) + z * .13, w.P['Arm1'][1] + .245 + .16 * j, -.34), .024, '#ffe8d0', 10), 'Body') for j in range(3) for z in (1, -1)] for i, x in enumerate((-.24, -.12, .0, .12, .24))]
+    gaeste(w, 5, lambda kn, o, i: koi(w, kn, o, ('#ffd24a', '#5ad8ff', '#ff8a5a', '#fff0e0', '#c07aff')[i], ('#ff8a2a', '#2a6ae0', '#e83a4a', '#ff5a3a', '#6a2ac0')[i]), R=.86, gr=.13, je=.17, yy=(1.6, .8, 1.3, 1.05, 1.75))
+
+
+@prunk('Naia', 'Elfenbein', 'Perlenprinzessin', 'Die große Muschel öffnet sich nur für sie.', ('anmut', 'gleiten', 'erhebung', 'pirouette', 'schwebt', 'anmut'), dict(boden='wasser', teil='perle', spur='wasser', stoss='blase', schiller=1), dict(A='#f4e8dc', D='#c890a8', B='#8ad8d0', L='#ffffff', G='#ff9ad0', GH='#fff0fa', M='#e0b070'), hoch=.05)
+def _(w):
+    p = w.p; rumpf(w, rocklang=.08, rockweit=1.18, umhang=.12, hand='#a8e0d8'); grund_naia(w, HA='#a8e0d8', HR='#f0c8dc', c2='#fff0f6', iris='#e85aa8', kamm=False, f0='#ffb0d8', f1='#ffffff', lang=.80, schuppe='#ffffff'); krone(w, 'perle', 13, .24); muschelrad(w, .74); platten(w, 2, .14, c='#ffe0ec'); stab_ring(w, lambda kn, c, o: perle(w, kn, c, .075) if False else w.teil(kugelteil(c, .078, '#fff4fa', 22), kn, glas(w, c, .078), leucht(w, .4)), .135, 0); baender(w, '#ffc8e0', '#ffffff', .13, 1.0, .4)
+    c = sp(w); [w.teil(blatt3(c + V3(0, -.05, -.04), (np.sin(a), .75 * np.cos(a) + .55, -.35), (0, .3, 1), .20, .085, '#ffb0cc', '#fff4ec', 'oval', 6, .25, .25, .05, 'knochen'), 'Spell', rund=False) for a in np.linspace(-1.25, 1.25, 7)]; [w.teil(blatt3(c + V3(0, -.05, -.04), (np.sin(a), -.18, np.cos(a) * .9), (0, 1, 0), .17, .075, '#ffb0cc', '#fff4ec', 'oval', 6, -.25, -.25, .05, 'knochen'), 'Spell', rund=False) for a in np.linspace(-1.3, 1.3, 7)]; w.teil(kugelteil(c + V3(0, .02, .03), .062, '#ffffff', 22), 'Spell', glas(w, c + V3(0, .02, .03), .062), leucht(w, .6))
+    gaeste(w, 9, lambda kn, o, i: w.teil(kugelteil(o.c, .030 + .010 * (i % 3), ('#fff4fa', '#ffd8ec', '#e8fff8')[i % 3], 16), kn, None, lambda P, N, C: C * .35), R=.74, gr=.1, je=.12, yy=[.6 + .13 * ((i * 4) % 9) for i in range(9)])
+
+
+@prunk('Naia', 'Pflaume', 'Quallenkaiserin', 'Berühren verboten. Bewundern ausdrücklich erlaubt.', ('schwebt', 'gleiten', 'drehung', 'schweben', 'schwebt', 'anmut'), dict(boden='wasser', teil='blase', spur='seele', stoss='blase'), dict(A='#7a2a8a', D='#2a1048', B='#5a2ab0', L='#ff9ae0', G='#ff7af0', GH='#ffe8ff'), hoch=.14)
+def _(w):
+    p = w.p; rumpf(w, rocklang=.10, rockweit=1.14, hand='#8a78d0', umhang=None); grund_naia(w, HA='#8a78d0', HR='#4a1c7a', c2='#a04ae0', iris='#ff7af0', kamm=False, f0='#a04ae0', f1='#ffb0f0', schuppe='#ffd0ff'); pilzhut(w, .46, '#c04ae0', '#ffd8ff', y=.12, hoch=.32, lam='#ffb0f0', n=19, hell=.75); o = huttop(w, .12, -8)
+    for i in range(12):
+        a = i * TAU / 12 + .13; L = [o.v(np.sin(a) * .38, .0, np.cos(a) * .38 - .02), o.v(np.sin(a) * .41, -.16, np.cos(a) * .41 - .02), o.v(np.sin(a) * .38, -.34 - .10 * (i % 2), np.cos(a) * .38 - .02)]; k0 = w.knochen(f'Tent{i}', 'Head', L[0], (55, 3.0, .5)); w.spitze[k0] = L[-1] - L[0]
+        if not .35 < np.cos(a): w.teil(rohr(spline(a3(L), 5), lambda t: .014 * (1 - .6 * t), 7 / S.q, 'weiss', '#ffffff'), k0, lambda P, N, C, y0=L[0][1]: misch(lin('#ff8af0') * np.ones((len(P), 1)), '#6a2ae0', maske(P[:, 1], y0, y0 - .4)), leucht(w, .5)); w.teil(kugelteil(L[-1], .020, '#ffd8ff', 9), k0, None, leucht(w, .8))
+    platten(w, 2, .14, c='#7a2ac0'); baender(w, '#a04ae0', '#ff9ae0', .16, 1.15, .5); s, ax, o = stab(w); kelch(w, o, .05); Kn = w.knochen('Stern', 'Staff', o.v(0, .24, 0)); qualle(w, Kn, Ort(o.v(0, .25, 0), (0, 0, 1), ax, .19), '#c04ae0', '#ffd0ff'); zauber_kopf(w, lambda w, kn, o: qualle(w, kn, o, '#ff7ad8', '#ffe8ff', 6), .13); gaeste(w, 5, lambda kn, o, i: qualle(w, kn, o, ('#ff7ad8', '#8a5aff', '#5ac8ff', '#ff9ac0', '#c04ae0')[i], '#fff0ff', 6), R=.92, gr=.19, je=.09, hoch=.14, blick='aus', yy=(1.65, 1.1, 1.8, .85, 1.4))
+
+
+@prunk('Naia', 'Saphir', 'Leviathan', 'Das Meer hat einen Wächter. Und der Wächter hat eine Freundin.', ('stolz', 'gleiten', 'schwung', 'bruellen', 'aufstieg', 'herrscher'), dict(boden='wasser', teil='blase', spur='wasser', stoss='wasser'), dict(A='#1c4ab8', D='#0c1a4a', B='#0e6a9a', L='#7ae0ff', G='#5affff', GH='#e8ffff', M='#b8c8e0', MH='#ffffff'))
+def _(w):
+    p = w.p; rumpf(w, rocklang=.12, rockweit=1.10, umhang=.12, hand='#4a9ad0'); grund_naia(w, HA='#4a9ad0', HR='#101c5a', c2='#2a5ad8', iris='#5affff', f0='#1c4ab8', f1='#7ae0ff', schuppe='#a8f0ff'); krone(w, 'koralle', 11, .26); schuppenmantel(w, '#123088', '#3a8ae8', 3, .15, .12); platten(w, 2, .16, c='#1c4ab8', stachel=.14); armschienen(w, '#1c4ab8', flosse_=True); brustplatte(w, '#1c4ab8')
+    schlange(w, r=.085, c0='#1c5ad0', c1='#a8f8ff', gr=.27); dreizack(w, gr=1.2); zauber_kugel(w, .095); gaeste(w, 5, lambda kn, o, i: w.teil(kugelteil(o.c, .026 + .012 * (i % 3), '#ffffff', 14), kn, glas(w, o.c, .026 + .012 * (i % 3)), leucht(w, .4)), R=.84, gr=.1, je=.14, yy=(.7, 1.7, 1.1, .5, 1.45))
+
+
+@prunk('Naia', 'Sakura', 'Koi-Göttin', 'Zwei Kois schwimmen seit tausend Jahren um sie herum. Sie zählt nicht mehr mit.', ('schwebt', 'gleiten', 'erhebung', 'pirouette', 'schwebt', 'anmut'), dict(boden='lotus', teil='bluete', spur='wasser', stoss='bluete', schiller=1), dict(A='#ff9ab8', D='#a83c6a', B='#fff0f4', L='#ffffff', G='#ff8ac8', GH='#fff0fa', M='#e8b04a'), hoch=.12)
+def _(w):
+    p = w.p; rumpf(w, rocklang=.08, rockweit=1.14, umhang=.10, aermel=1.35, hand='#ffd8d0', muster='welle'); grund_naia(w, HA='#ffd8d0', HR='#3a1c3c', c2='#7a2a5a', iris='#ff6aa8', kamm=False, f0='#ff7a9a', f1='#ffffff', schuppe='#ffffff', lang=.84); lotusrad(w, .66, 3, 13, y=.22, c0='#ff7aa8', c1='#fff4fa'); krone(w, 'perle', 11, .18, y=.16); [lotus(w, 'Head', kopfp(w, s * .20, .10, .10), (s * .8, .4, .7), .085, '#ff6a9a', '#fff0f6') for s in (1, -1)]; platten(w, 1, .15, c='#ff9ab8'); baender(w, '#ff9ab8', '#ffffff', .15, 1.2, .55); stab_blume(w, lotus, .15); zauber_blume(w, lotus, .12)
+    gaeste(w, 2, lambda kn, o, i: koi(w, kn, o, ('#fff4ec', '#ffd24a')[i], ('#ff4a3a', '#ff7a2a')[i]), R=.92, y=1.2, gr=.30, je=.16, hoch=.16, yy=(1.45, .95))

@@ -1,0 +1,38 @@
+from rezept import *
+from rezept import _motiv, _stern3, _schulter, _flocke, _umachse
+
+def rumpf(w, **k): koerper(w, **{**dict(taille=1.0, rocklang=.30, umhang=.26, muster='sonne', hand='#2e2838', stiefel='#5a3a2a'), **k})
+
+
+@prunk('Orin', 'Onyx', 'Anubis', 'Er wiegt die Herzen. Deines ist hoffentlich leicht.', ('finster', 'stampf', 'schwung', 'salut', 'aufstieg', 'herrscher'), dict(boden='runen', teil='schatten', spur='schatten', stoss='seele'), dict(A='#2a2438', D='#100c1a', B='#5a1c8a', L='#e0b03a', M='#d8a030', MH='#ffe48a', G='#b45aff', GH='#f0dcff'))
+def _(w):
+    p = w.p; rumpf(w, umhang=.14, hand='#1a1622'); grund_orin(w, '#1a1622', '#2c2438', '#d08aff', 1.2); nemes(w, '#2a2448', '#d8a030', 'kobra'); platten(w, 3, .17, c='#2a2438', stachel=.12); brustplatte(w, '#d8a030', '#2a2448'); armschienen(w, '#d8a030'); beinschienen(w, '#d8a030'); hochkragen(w, '#100c1a', '#5a1c8a', .26, .30); stab_sense(w, .60); runen(w, 6, .80, 1.05, .13)
+    c = sp(w); w.knochen('Bahn', 'Spell', c); w.teil(rohr([c + V3(-.13, .10, 0), c + V3(0, .125, 0), c + V3(.13, .10, 0)], .009, 7, 'metall', p['M']), 'Bahn'); w.teil(rohr([c + V3(0, -.13, 0), c + V3(0, .16, 0)], .009, 7, 'metall', p['MH']), 'Bahn'); w.teil(kugelteil(c + V3(0, .17, 0), .020, p['GH'], 10), 'Bahn', None, leucht(w))
+    for s in (1, -1): e = c + V3(s * .13, .10, 0); [w.teil(rohr([e, e + V3(np.sin(a) * .045, -.12, np.cos(a) * .045)], .0028, 4, 'metall', p['M']), 'Bahn') for a in np.arange(3) * TAU / 3]; w.teil(dreh(spline([(0, -.026), (.040, -.018), (.056, .004), (.050, .004), (.0, -.012)], 3), 20, 'metall', p['MH']).t(*(e - V3(0, .12, 0))), 'Bahn')
+    w.teil(blatt3(c + V3(-.13, -.02, 0), (.2, 1, 0), (0, 0, 1), .10, .04, '#ffffff', p['G'], 'lanze', 5, .2, .2, .05, 'halm'), 'Bahn', None, leucht(w, .8), rund=False); w.teil(kugelteil(c + V3(.13, -.005, 0), (.030, .034, .024), '#e03a5a', 12), 'Bahn', None, lambda P, N, C: C * .6)
+
+
+@prunk('Orin', 'Glut', 'Sonnenfalke', 'Ra selbst leiht ihm die Schwingen. Zurückgeben will er sie nicht.', ('stolz', 'flug', 'erhebung', 'bruellen', 'landung', 'herrscher'), dict(boden='sonne', teil='funke', spur='flamme', stoss='flamme'), dict(A='#d8401c', D='#5a1420', B='#e8a01c', L='#ffd24a', G='#ffb01c', GH='#fff4b0', F='#f03808', M='#e0a030'), hoch=.10)
+def _(w):
+    p = w.p; rumpf(w, schulter=None, rocklang=.24, umhang=.12, hand='#8a4a2a'); grund_orin(w, '#a85a30', '#ffd8a0', '#ffb01c', .9); nemes(w, '#d8401c', '#ffc83a', 'scheibe'); krone(w, 'flamme', 7, .22, y=.175, von=-75, bis=75); sonnenrad(w, .50, 18, lang=.28, y=.22); platten(w, 2, .17, c='#e0a030'); schulterfedern(w, '#b82c10', ['#ffc83a', '#f0641c'], .24, 3, auf=-.1); brustplatte(w, '#e0a030', '#d8401c'); armschienen(w, '#e0a030'); beinschienen(w, '#e0a030'); schwingen(w, 'feder', 1.18, .75, farben=('#c02c10', '#ffd24a', '#f0701c', '#e0a030', '#fff0a8'), n=(10, 9, 6), glut=.45, weit=24); stab_ring(w, lambda kn, c, o: scheibe(w, kn, c, o.A[:, 2], .080, .9), .135, 12, 0); zauber_flamme(w, .32, .090)
+
+
+@prunk('Orin', 'Eisblau', 'Mondpharao', 'Tags schläft die Wüste. Nachts gehört sie ihm.', ('anmut', 'gleiten', 'schwung', 'schweben', 'wirbel', 'anmut'), dict(boden='mond', teil='stern', spur='stern', stoss='stern', schiller=1), dict(A='#7ab8f0', D='#142a6a', B='#1c3488', L='#ffffff', M='#c4cce4', MH='#ffffff', G='#8af0ff', GH='#f0ffff'), hoch=.08)
+def _(w):
+    p = w.p; rumpf(w, rocklang=.14, rockweit=1.08, umhang=.10, muster='mond', hand='#3a4478'); grund_orin(w, '#4a5490', '#a8b8f0', '#8af0ff', 1.1); nemes(w, '#1c3488', '#e8f0ff', 'scheibe'); mondrad(w, .66, y=.24); platten(w, 2, .16, c='#c4d4f4'); brustplatte(w, '#1c3488', '#ffffff'); armschienen(w, '#c4d4f4'); baender(w, '#1c3488', '#a8d8ff', .15, 1.1, .5); stab_mond(w, .18); zauber_planet(w, .085); gaeste(w, 7, lambda kn, o, i: w.teil(_stern3(.055, .022) if False else kris(o.v(0, -.45, 0), o.v(0, .45, 0), .16 * o.gr, 4, '#ffffff', p['G'], .5, .1), kn, None, leucht(w, .9), rund=False), R=.82, gr=.13, je=.10, yy=(1.7, .7, 1.4, 1.0, 1.85, .55, 1.2))
+
+
+@prunk('Orin', 'Jade', 'Skarabäuskönig', 'Sie rollen die Sonne über den Himmel. Er sagt ihnen, wohin.', ('stolz', 'flug', 'stoss', 'tanz', 'landung', 'held'), dict(boden='blatt', teil='gift', spur='gift', stoss='gift', schiller=1), dict(A='#1c9a7a', D='#0c3a3a', B='#1c5ab8', L='#8affd0', G='#4affc8', GH='#e8fff4', M='#e0b040', MH='#fff0a0'), hoch=.06)
+def _(w):
+    p = w.p; rumpf(w, schulter=None, umhang=None, rocklang=.24, hand='#1c4a4a'); grund_orin(w, '#1c4a4a', '#3a8a7a', '#ffd24a', 1.0); nemes(w, '#1c9a7a', '#e0b040', 'scheibe')
+    for s in (1, -1): horn(w, 'Head', [kopfp(w, s * .10, .20, .10), kopfp(w, s * .22, .30, .14), kopfp(w, s * .24, .46, .16), kopfp(w, s * .10, .58, .20)], .046, '#0c3a3a', '#4affc8', (.18,), glut=True)
+    platten(w, 3, .19, c='#1c9a7a'); brustplatte(w, '#1c9a7a'); armschienen(w, '#1c9a7a', True); beinschienen(w, '#1c9a7a', True); falter(w, 1.05, '#1c9a7a', '#8affd0', '#e0b040', muster='kaefer' if False else 'falter', je=2.6, stoff='email' if False else 'samt'); s_, ax, o = stab(w); kelch(w, o, .05); K = w.knochen('Stern', 'Staff', o.v(0, .16, 0)); skarabaeus(w, K, Ort(o.v(0, .16, 0), ax, (0, 0, 1), .17)); w.teil(kugelteil(o.v(0, .35, 0), .050, '#ffffff', 16), K, glas(w, o.v(0, .35, 0), .050), leucht(w)); zauber_kopf(w, lambda w, kn, o: skarabaeus(w, kn, o), .12); gaeste(w, 5, lambda kn, o, i: skarabaeus(w, kn, o, ('#1c9a7a', '#1c5ab8', '#8a3ac0', '#e0a030', '#1c9a7a')[i]), R=.92, gr=.13, je=.17, yy=(1.65, .8, 1.4, 1.05, 1.8))
+
+
+@prunk('Orin', 'Pflaume', 'Ewiger Pharao', 'Vier Pyramiden kreisen um ihn. Die fünfte hat er bewohnt.', ('schwebt', 'gleiten', 'erhebung', 'schweben', 'schwebt', 'herrscher'), dict(boden='sonne', teil='funkgold', spur='stern', stoss='stern', schiller=1), dict(A='#f4e8d0', D='#5a1c4a', B='#8a1c6a', L='#ffd86a', M='#e0a82c', MH='#fff2a8', G='#ff8aff', GH='#fff0ff'), hoch=.14)
+def _(w):
+    p = w.p; rumpf(w, rocklang=.12, rockweit=1.10, umhang=.08, hand='#c89040'); grund_orin(w, '#d8a040', '#fff0c0', '#ff6aff', 1.05); nemes(w, '#8a1c6a', '#ffd23a', 'kobra')
+    o = huttop(w, .16, -10); w.teil(o.m(dreh(spline([(.215, -.02), (.222, .06), (.236, .16), (.250, .22), (.236, .222), (.20, .12), (0, .12)], 4), 46, 'metall', '#b81c5a', laengs=False)), 'Head'); w.teil(o.m(dreh(spline([(.175, .10), (.168, .24), (.120, .38), (.080, .46), (.092, .52), (.060, .57), (0, .58)], 4), 40, 'weiss', '#fff8ec', laengs=False)), 'Head'); w.teil(rohr(spline(a3([o.v(0, .14, .19), o.v(0, .34, .24), o.v(0, .44, .30), o.v(0, .40, .36), o.v(0, .35, .33)]), 5), lambda t: .012 * (1 - .5 * t), 7, 'metall', p['MH']), 'Head'); w.teil(rohr([o.v(np.sin(a) * .250, .22, np.cos(a) * .250) for a in np.linspace(0, TAU, 57)[:-1]], .009, 7 / S.q, 'metall', p['MH'], geschlossen=True), 'Head')
+    platten(w, 3, .17, c='#f4e8d0'); brustplatte(w, '#e0a82c', '#8a1c6a'); armschienen(w, '#e0a82c'); schwingen(w, 'klinge', 1.10, .50, farben=('#8a1c6a', '#ffd23a', '#c83a9a', p['M'], p['MH']), glut=.6, weit=18); sonnenrad(w, .40, 16, lang=.18, y=.28); baender(w, '#8a1c6a', '#ffd86a', .14, 1.1, .5); stab_ring(w, lambda kn, c, o: scheibe(w, kn, c, o.A[:, 2], .080, .9), .135, 10, 2); zauber_pyramide(w, .11)
+    def pyr(kn, o): r = o.gr; V = [o.v(-1, -.55, -1), o.v(1, -.55, -1), o.v(1, -.55, 1), o.v(-1, -.55, 1), o.v(0, .75, 0)]; w.teil(flach([tuple(q) for q in V], [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0), (0, 1, 2), (0, 2, 3)], np.ones((6, 3)) * lin('#f0c85a')), kn, lambda P, N, C: C * (.78 + .22 * np.sign(np.sin((P[:, 1] - o.c[1]) / r * 22)))[:, None], lambda P, N, C: lin(p['G']) * (.95 * maske(P[:, 1], o.c[1] + r * .34, o.c[1] + r * .40))[:, None], rund=False)
+    gaeste(w, 4, pyr, R=.96, gr=.11, je=.10, blick='aus', yy=(1.55, .9, 1.3, 1.05))
