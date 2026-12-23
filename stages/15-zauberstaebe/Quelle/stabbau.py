@@ -55,6 +55,7 @@ class Stab:
         """voll: Drehungen stehen in den Bewegungen (Einzeldatei); im Spiel dreht der Code stufenlos weiter."""
         out = {}
         for nm, T in ZEIT.items():
+            if nm not in getattr(s, 'nur', ZEIT): continue
             n = int(round(T * (12 if nm == 'Idle' else 20))) + 1; t = np.linspace(0, T, n); p = t / T; C = {}
             for kn, b in s.B.items():
                 v = b['von'] * .30
@@ -108,7 +109,7 @@ class Stab:
             for m, w in s.netze:
                 F = m.F[m.K == k]
                 if not len(F): continue
-                i, inv = np.unique(F, return_inverse=True); W = np.zeros((len(i), len(s.K)))
+                i, inv = np.unique(F, return_inverse=True); W = np.zeros((len(i), max(4, len(s.K))))
                 if isinstance(w, str): W[:, ix[w]] = 1
                 else: W[:, [ix[q] for q in w[0]]] = w[1](m.P[i])
                 T.append((m.P[i], m.N[i], m.U[i], np.c_[np.clip(m.C[i], 0, 1), (1 - np.clip(m.G[i], 0, 1)) if voll else np.full(len(i), .25) if k == leu else 1 - .5 * np.clip(m.G[i], 0, 1)], W, inv.ravel()))
