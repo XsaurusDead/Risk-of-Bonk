@@ -1,0 +1,132 @@
+{
+ "datei": "Runenmagier",
+ "fuer": "Runenwächter 2, spielbare Magier, Spiegelbild, Skin-Laden, Mitspieler und Händler",
+ "zaehlung": null,
+ "altvorsatz": [],
+ "gruppen": [
+  "Magier",
+  "Händler"
+ ],
+ "weglassen": [],
+ "kreaturen": [
+  "Aldren",
+  "Kael",
+  "Niva",
+  "Sylva",
+  "Vesper",
+  "Naia",
+  "Brann",
+  "Tiko",
+  "Corvin",
+  "Orin",
+  "Haendler"
+ ],
+ "texte": {
+  "Aldren": "Alter Sternenmagier mit langem Bart, blauer Sternenrobe und Spitzhut. In der Hand schwebt eine Sternenlinse, im Stab dreht sich ein Stern",
+  "Kael": "Glutrufer mit spitzen Ohren und Bernsteinaugen. Sein Krallenstab hält ein loderndes Feuer",
+  "Niva": "Frostweberin mit Eiskrone, Pelzkragen und Kristallstab",
+  "Sylva": "Waldhüterin mit Geweih, Blätterkranz und Zopf. Der Stab ist aus lebendem Holz gewachsen",
+  "Vesper": "Mondhexe mit Mondsichel am Hut und einem aufgeschlagenen Zauberbuch, das neben ihr schwebt",
+  "Naia": "Flutsängerin mit Schuppen, Flossenohren und einer Perle, um die Wasser kreist",
+  "Brann": "Zwergischer Runenschmied mit Hörnerhelm, Schutzbrille und Zöpfen im Bart. Er zaubert mit einem Hammer",
+  "Tiko": "Glücksfuchs mit Weste und buschigem Schwanz, der bei jeder Bewegung mitschwingt",
+  "Corvin": "Rabengelehrter mit Federkragen, Monokel und Laternenstab",
+  "Orin": "Sonnenpriester mit Löwenmähne und einem Stab, in dem eine kleine Sonne kreist",
+  "Haendler": "Mirko steht im Zauberladen. Er winkt, wenn du hereinkommst, redet, zeigt auf seine Regale, lacht über einen guten Kauf und wirft in ruhigen Minuten seine Münze"
+ },
+ "ansicht": {},
+ "kachelfarbe": 4015208,
+ "kachelboden": 5660038,
+ "kachelfarbe_css": "#3d4468",
+ "farben": {
+  "bg": "#1b1a30",
+  "tief": "#100f20",
+  "feld": "#2a2948",
+  "line": "#4d4a7c",
+  "ink": "#fff6e2",
+  "mute": "#c6c3e4",
+  "kristall": "#7be8ff",
+  "samt": "#6a4a9a",
+  "licht": "#ffd27a",
+  "dunkel": "#0d0c1a"
+ },
+ "raeume": {
+  "gesicht": "Gesicht des Händlers",
+  "magier": "Fünf Magier am Globus"
+ },
+ "sicht": [
+  [
+   "Vor dem Händler",
+   276388,
+   79,
+   371415,
+   69,
+   101006,
+   69
+  ],
+  [
+   "Zauberladen",
+   332911,
+   81,
+   427938,
+   71,
+   112384,
+   71
+  ],
+  [
+   "Fünf Magier am Globus",
+   531571,
+   123,
+   811820,
+   119,
+   236396,
+   116
+  ]
+ ],
+ "start": "Aldren",
+ "boden": "#3a3558",
+ "clips": {
+  "Idle": "Stehen",
+  "Move": "Laufen",
+  "Attack": "Zaubern",
+  "Winken": "Winken",
+  "Jubel": "Jubeln",
+  "Reden": "Reden",
+  "Nicken": "Nicken",
+  "Fallen": "Umfallen",
+  "Zeigen": "Zeigen",
+  "Lachen": "Lachen",
+  "Muenzwurf": "Münze werfen"
+ },
+ "gruppenlos": {
+  "Magier": "spielbar, je sechs Skins",
+  "Händler": "im Zauberladen"
+ },
+ "suche": "Interaktive 3D-Galerie von zehn Magiern und einem Händler aus einem Fantasy-VR-Spiel, mit Gesichtern, die blinzeln und reden, und bis zu acht Bewegungen je Figur.",
+ "unter": "Zehn Magier und der Händler. Tippe auf eine Figur, dreh sie und spiele ihre Bewegungen ab.",
+ "suchbeispiel": "Suchen, z. B. Fuchs, Zwerg, Händler",
+ "text": "<h2>Blick und Gesicht</h2><p>Jede Figur hat runde Augäpfel, Ober- und Unterlider, Brauen und einen Mund, der sich beim Reden bewegt. Im Spiel schauen sie dir ins Gesicht: zuerst die Augen, dann dreht der Kopf nach. Beide Augen zielen auf denselben Punkt und stehen fast gleich, darum schielt niemand mehr. Alle paar Sekunden blinzeln sie, und die Lider gehen mit dem Blick mit.</p><h2>60 Skins</h2><p>Zu jedem Magier gehören sechs Skins mit eigenen Farben, eigenem Leuchten und ab dem zweiten Skin eigenem Schmuck: Federn, Blätter, Flügel, Kristalle oder ein Heiligenschein.</p><p><img src=\"Bilder/skins.jpg\" alt=\"Alle 60 Skins der zehn Magier nebeneinander\" style=\"width:100%;border-radius:12px\" loading=\"lazy\"></p>",
+ "filme": [
+  [
+   "film_haendler",
+   "Mirko im Zauberladen",
+   "Blick, Winken, Reden, Zeigen, Lachen, Münzwurf"
+  ],
+  [
+   "film_magier",
+   "Die zehn Magier",
+   "Winken, Zaubern, Jubeln"
+  ]
+ ],
+ "filmtitel": "Aus dem laufenden Spiel",
+ "kachelblick": [
+  0.35,
+  0.12,
+  1
+ ],
+ "blick": [
+  0.3,
+  0.12,
+  1
+ ]
+}

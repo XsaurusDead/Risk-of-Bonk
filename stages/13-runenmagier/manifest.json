@@ -1,0 +1,522 @@
+{
+ "paket": "Runenmagier",
+ "fuer": "Runenwächter 2, spielbare Magier, Spiegelbild, Skin-Laden, Mitspieler und Händler",
+ "einheiten": "Meter, Y oben, Vorderseite +Z; Ursprung und Maße wie beim jeweiligen alten Baustein",
+ "modelle": [
+  {
+   "name": "Aldren",
+   "titel": "Aldren, der Sternenmagier",
+   "gruppe": "Magier",
+   "beschreibung": "Alter Sternenmagier mit langem Bart, blauer Sternenrobe und Spitzhut. In der Hand schwebt eine Sternenlinse, im Stab dreht sich ein Stern",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 197307,
+    "pc": 45999,
+    "quest": 12500
+   },
+   "datei": "Modelle/Kreaturen/Aldren.glb",
+   "kb": 9701,
+   "min": [
+    -0.889,
+    -0.002,
+    -0.41
+   ],
+   "max": [
+    0.809,
+    2.167,
+    0.501
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Kael",
+   "titel": "Kael, der Glutrufer",
+   "gruppe": "Magier",
+   "beschreibung": "Glutrufer mit spitzen Ohren und Bernsteinaugen. Sein Krallenstab hält ein loderndes Feuer",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 186272,
+    "pc": 46569,
+    "quest": 12500
+   },
+   "datei": "Modelle/Kreaturen/Kael.glb",
+   "kb": 9358,
+   "min": [
+    -0.937,
+    -0.002,
+    -0.417
+   ],
+   "max": [
+    0.797,
+    2.177,
+    0.463
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Niva",
+   "titel": "Niva, die Frostweberin",
+   "gruppe": "Magier",
+   "beschreibung": "Frostweberin mit Eiskrone, Pelzkragen und Kristallstab",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 170620,
+    "pc": 42659,
+    "quest": 12500
+   },
+   "datei": "Modelle/Kreaturen/Niva.glb",
+   "kb": 8726,
+   "min": [
+    -0.784,
+    -0.003,
+    -0.404
+   ],
+   "max": [
+    0.662,
+    2.198,
+    0.463
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Sylva",
+   "titel": "Sylva, die Waldhüterin",
+   "gruppe": "Magier",
+   "beschreibung": "Waldhüterin mit Geweih, Blätterkranz und Zopf. Der Stab ist aus lebendem Holz gewachsen",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 171306,
+    "pc": 42827,
+    "quest": 12500
+   },
+   "datei": "Modelle/Kreaturen/Sylva.glb",
+   "kb": 8736,
+   "min": [
+    -0.829,
+    -0.003,
+    -0.407
+   ],
+   "max": [
+    0.698,
+    2.146,
+    0.478
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Vesper",
+   "titel": "Vesper, die Mondhexe",
+   "gruppe": "Magier",
+   "beschreibung": "Mondhexe mit Mondsichel am Hut und einem aufgeschlagenen Zauberbuch, das neben ihr schwebt",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 180365,
+    "pc": 45095,
+    "quest": 12500
+   },
+   "datei": "Modelle/Kreaturen/Vesper.glb",
+   "kb": 8976,
+   "min": [
+    -0.753,
+    -0.003,
+    -0.43
+   ],
+   "max": [
+    0.763,
+    2.176,
+    0.474
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Naia",
+   "titel": "Naia, die Flutsängerin",
+   "gruppe": "Magier",
+   "beschreibung": "Flutsängerin mit Schuppen, Flossenohren und einer Perle, um die Wasser kreist",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 176144,
+    "pc": 44037,
+    "quest": 12500
+   },
+   "datei": "Modelle/Kreaturen/Naia.glb",
+   "kb": 8936,
+   "min": [
+    -0.848,
+    -0.003,
+    -0.407
+   ],
+   "max": [
+    0.759,
+    2.204,
+    0.46
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Brann",
+   "titel": "Brann, der Runenschmied",
+   "gruppe": "Magier",
+   "beschreibung": "Zwergischer Runenschmied mit Hörnerhelm, Schutzbrille und Zöpfen im Bart. Er zaubert mit einem Hammer",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 183291,
+    "pc": 45825,
+    "quest": 12500
+   },
+   "datei": "Modelle/Kreaturen/Brann.glb",
+   "kb": 9224,
+   "min": [
+    -1.005,
+    -0.014,
+    -0.42
+   ],
+   "max": [
+    0.849,
+    1.831,
+    0.487
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Tiko",
+   "titel": "Tiko, der Glücksfuchs",
+   "gruppe": "Magier",
+   "beschreibung": "Glücksfuchs mit Weste und buschigem Schwanz, der bei jeder Bewegung mitschwingt",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 162501,
+    "pc": 40626,
+    "quest": 12499
+   },
+   "datei": "Modelle/Kreaturen/Tiko.glb",
+   "kb": 8506,
+   "min": [
+    -0.781,
+    -0.004,
+    -0.584
+   ],
+   "max": [
+    0.668,
+    1.692,
+    0.425
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Corvin",
+   "titel": "Corvin, der Rabengelehrte",
+   "gruppe": "Magier",
+   "beschreibung": "Rabengelehrter mit Federkragen, Monokel und Laternenstab",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 166481,
+    "pc": 41622,
+    "quest": 12500
+   },
+   "datei": "Modelle/Kreaturen/Corvin.glb",
+   "kb": 8174,
+   "min": [
+    -0.825,
+    -0.003,
+    -0.406
+   ],
+   "max": [
+    0.695,
+    2.092,
+    0.464
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Orin",
+   "titel": "Orin, der Sonnenpriester",
+   "gruppe": "Magier",
+   "beschreibung": "Sonnenpriester mit Löwenmähne und einem Stab, in dem eine kleine Sonne kreist",
+   "bewegung": "8 Bewegungen",
+   "clips": [
+    "Idle",
+    "Move",
+    "Attack",
+    "Winken",
+    "Jubel",
+    "Reden",
+    "Nicken",
+    "Fallen"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Move": 0.82,
+    "Attack": 0.89,
+    "Winken": 2.6,
+    "Jubel": 2.2,
+    "Reden": 4.0,
+    "Nicken": 1.5,
+    "Fallen": 1.5
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 167615,
+    "pc": 41905,
+    "quest": 12499
+   },
+   "datei": "Modelle/Kreaturen/Orin.glb",
+   "kb": 8555,
+   "min": [
+    -0.993,
+    -0.002,
+    -0.419
+   ],
+   "max": [
+    0.89,
+    2.149,
+    0.512
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  },
+  {
+   "name": "Haendler",
+   "titel": "Mirko, der fahrende Händler",
+   "gruppe": "Händler",
+   "beschreibung": "Mirko steht im Zauberladen. Er winkt, wenn du hereinkommst, redet, zeigt auf seine Regale, lacht über einen guten Kauf und wirft in ruhigen Minuten seine Münze",
+   "bewegung": "7 Bewegungen",
+   "clips": [
+    "Idle",
+    "Winken",
+    "Reden",
+    "Nicken",
+    "Zeigen",
+    "Lachen",
+    "Muenzwurf"
+   ],
+   "dauer": {
+    "Idle": 5.6,
+    "Winken": 2.8,
+    "Reden": 4.4,
+    "Nicken": 1.5,
+    "Zeigen": 2.4,
+    "Lachen": 2.6,
+    "Muenzwurf": 1.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 183141,
+    "pc": 45786,
+    "quest": 12499
+   },
+   "datei": "Modelle/Kreaturen/Haendler.glb",
+   "kb": 8806,
+   "min": [
+    -0.635,
+    -0.003,
+    -0.505
+   ],
+   "max": [
+    0.638,
+    2.011,
+    0.438
+   ],
+   "kreatur": true,
+   "einfaerbbar": false
+  }
+ ]
+}

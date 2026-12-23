@@ -1,0 +1,358 @@
+diff --git a/v2/js/blick.js b/v2/js/blick.js
+new file mode 100644
+index 0000000..852bb40
+--- /dev/null
++++ b/v2/js/blick.js
+@@ -0,0 +1,52 @@
++// Blick: Augen, Lider und Kopf der Runenmagier schauen ihr Gegenüber an. Gerechnet wird mit der Mitte zwischen den Augen: beide Augen
++// stehen fast gleich (höchstens CONV nach innen), darum schielt niemand, auch nicht aus der Nähe oder von der Seite.
++// Ablauf je Bild: vor() – mixer.update() – [Kopf und Arme] – nach(dt, ziel)
++import * as THREE from 'three';
++const G = Math.PI / 180, CONV = 1.6 * G, AUGE_Y = 27 * G, HOCH = 17 * G, TIEF = 21 * G, KOPF_Y = 58 * G, KOPF_X = 20 * G, ZU = 60 * G;
++const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler(0, 0, 0, 'YXZ'), klemm = THREE.MathUtils.clamp;
++const drehX = (q) => 2 * Math.atan2(q.x, q.w), drehY = (q) => 2 * Math.atan2(q.y, q.w), zufall = (a, b) => a + Math.random() * (b - a);
++
++export class Blick {
++  // kopf: Anteil, mit dem der Kopf mitgeht (0 = nur die Augen, 1 = Kopf folgt ganz)
++  constructor(modell, { kopf = 0 } = {}) {
++    const K = this.K = {}; modell.traverse(o => { if (o.isBone) K[o.name] = o; });
++    this.gut = !!(K.Head && K.Auge1 && K['Auge-1']); if (!this.gut) return;
++    this.kopf = kopf; this.modell = modell; this.halter = ['Head', 'Body', 'Arm1', 'Arm-1', 'Elbow1', 'Elbow-1', 'Auge1', 'Auge-1', 'Lid1', 'Lid-1'].map(n => K[n]).filter(Boolean); this.ruhe = this.halter.map(b => b.quaternion.clone());
++    this.mitte = K.Auge1.position.clone().add(K['Auge-1'].position).multiplyScalar(0.5); this.ab = Math.abs(K.Auge1.position.x - K['Auge-1'].position.x) / 2;
++    this.ay = this.ax = this.ky = this.kx = this.w = this.sy = this.sx = 0; this.sT = 1; this.lid = 9; this.lT = zufall(1, 4); this.doppelt = false;
++  }
++  // Haltung der Bewegung zurückholen: der Mixer schreibt nur, was sich geändert hat
++  vor() { if (this.gut) this.halter.forEach((b, i) => b.quaternion.copy(this.ruhe[i])); }
++  merke() { if (this.gut) this.halter.forEach((b, i) => this.ruhe[i].copy(b.quaternion)); }
++  // ziel: Weltpunkt (Augen des Gegenübers) oder null; fest: der Kopf wird schon von außen geführt
++  nach(dt, ziel, fest = false) {
++    if (!this.gut) return; const K = this.K, H = K.Head, k = (v) => 1 - Math.exp(-dt * v);
++    let ty = 0, tx = 0, an = 0, weit = 9;
++    if (ziel) {   // Richtung im Körper messen, damit Kopf und Augen sich nicht gegenseitig nachlaufen
++      const B = H.parent; B.updateWorldMatrix(true, false); V2.copy(this.mitte).applyQuaternion(H.quaternion).add(H.position); B.worldToLocal(V1.copy(ziel)).sub(V2); weit = V1.length();
++      ty = Math.atan2(V1.x, V1.z); tx = Math.atan2(V1.y, Math.hypot(V1.x, V1.z)); an = Math.abs(ty) < (this.w > 0.5 ? 1.95 : 1.6) ? 1 : 0;   // hinter dem Rücken: wieder geradeaus
++    }
++    this.w += (an - this.w) * k(3);
++    // Kopf: langsamer als die Augen, nimmt den größeren Teil der Drehung
++    if (this.kopf && !fest) {
++      const ky = klemm(ty * 0.72, -KOPF_Y, KOPF_Y) * an * this.kopf, kx = klemm(tx * 0.6, -KOPF_X, KOPF_X) * an * this.kopf; this.ky += (ky - this.ky) * k(3.6); this.kx += (kx - this.kx) * k(3.6);
++      H.quaternion.premultiply(Q1.setFromEuler(E1.set(-this.kx, this.ky, -this.ky * 0.08)));
++      if (K.Body && Math.abs(this.ky) > 0.5) { const m = (Math.abs(this.ky) - 0.5) * 0.45 * Math.sign(this.ky); K.Body.quaternion.multiply(Q1.setFromEuler(E1.set(0, m, 0))); }
++    }
++    // Augen: was nach der Kopfdrehung übrig bleibt, gemessen im Kopf
++    let ey = 0, ex = 0; if (ziel) { H.updateWorldMatrix(true, false); H.worldToLocal(V1.copy(ziel)).sub(this.mitte); weit = V1.length(); ey = klemm(Math.atan2(V1.x, V1.z), -AUGE_Y, AUGE_Y); ex = klemm(Math.atan2(V1.y, Math.hypot(V1.x, V1.z)), -TIEF, HOCH); }
++    this.ay += (ey - this.ay) * k(16); this.ax += (ex - this.ax) * k(16);
++    // Kleine Blicksprünge: ohne Gegenüber wandert der Blick durch den Raum
++    this.sT -= dt; if (this.sT <= 0) { const n = this.w < 0.4; this.sT = n ? zufall(0.8, 2.6) : zufall(0.5, 1.7); this.sy = (n ? zufall(-13, 13) : zufall(-1.6, 1.6)) * G; this.sx = (n ? zufall(-7, 5) : zufall(-1.1, 1.1)) * G; }
++    this.jy = (this.jy ?? 0) + (this.sy - (this.jy ?? 0)) * k(28); this.jx = (this.jx ?? 0) + (this.sx - (this.jx ?? 0)) * k(28);
++    // Blinzeln alle paar Sekunden, manchmal doppelt
++    this.lT -= dt; if (this.lT <= 0) { this.lid = 0; this.doppelt = !this.doppelt && Math.random() < 0.18; this.lT = this.doppelt ? 0.26 : zufall(2.2, 6); }
++    this.lid += dt; const zu = this.lid < 0.06 ? this.lid / 0.06 : this.lid < 0.1 ? 1 : Math.max(0, 1 - (this.lid - 0.1) / 0.11);
++    for (const s of [1, -1]) {
++      const A = K['Auge' + s], L = K['Lid' + s], cx = -drehX(A.quaternion), cy = drehY(A.quaternion), innen = this.w * s * Math.min(CONV, Math.atan2(this.ab, Math.max(0.2, weit)));
++      const x = klemm(cx + (this.ax - cx) * this.w + this.jx, -TIEF, HOCH), y = klemm(cy + (this.ay - cy) * this.w + this.jy, -AUGE_Y, AUGE_Y) - innen;
++      if (L) { const l = Math.max(0, drehX(L.quaternion) + 0.7 * cx); L.quaternion.setFromEuler(E1.set(klemm(Math.max(l, zu * ZU) - x * 0.65, -12 * G, 62 * G), 0, 0)); }   // Lider gehen mit dem Blick mit
++      A.quaternion.setFromEuler(E1.set(-x, y, 0));
++    }
++  }
++}
+diff --git a/v2/js/haendler.js b/v2/js/haendler.js
+new file mode 100644
+index 0000000..416d6f5
+--- /dev/null
++++ b/v2/js/haendler.js
+@@ -0,0 +1,34 @@
++// Mirko, der fahrende Händler (assets/magier/Haendler*.glb): eine bewegte Figur statt fester Teile, gleiche Schnittstelle wie macheHaendler().
++// Kommt jemand in den Laden, winkt er. In der Nähe redet er, zeigt auf seine Regale, lacht oder nickt; allein wirft er seine Münze. Kopf und Augen folgen dem Gast.
++import * as THREE from 'three';
++import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
++import { ladeMagier } from './mages.js';
++import { Blick } from './blick.js';
++
++let quelle = null;
++export const ladeHaendler = () => ladeMagier('Haendler', 'Grund').then(q => { quelle = q; }).catch(e => console.warn('Neuer Händler fehlt, der bisherige bleibt:', e));
++export const haendlerDa = () => !!quelle;
++export function macheMirko() {
++  const root = new THREE.Group(), modell = SkeletonUtils.clone(quelle.scene), mixer = new THREE.AnimationMixer(modell), A = Object.fromEntries(Object.entries(quelle.clips).map(([n, c]) => [n, mixer.clipAction(c)])), blick = new Blick(modell, { kopf: 1 });
++  let jetzt = null, rest = 0, pause = 3, letzte = '', nahe = false, ruhe = 0; const tmp = new THREE.Vector3();
++  modell.scale.setScalar(0.98); root.add(modell);
++  const spiele = (n, einmal) => { const a = A[n]; if (!a) return; a.reset(); a.setLoop(einmal ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = !!einmal; if (jetzt && jetzt !== a) a.crossFadeFrom(jetzt, einmal ? 0.18 : 0.3, false); a.play(); jetzt = a; rest = einmal ? a.getClip().duration - 0.05 : 0; };
++  const zeige = (n) => { letzte = n; spiele(n, true); };
++  spiele('Idle');
++  return {
++    root, winke() { zeige('Winken'); }, zeige,
++    // Nach einem Einkauf: er freut sich
++    freue() { zeige(Math.random() < 0.6 ? 'Lachen' : 'Nicken'); pause = 5; },
++    update(dt, t, ziel) {
++      let weit = 99; if (ziel) { root.worldToLocal(tmp.copy(ziel)); weit = Math.hypot(tmp.x, tmp.z); }
++      if (weit < 6.5) { if (!nahe && t > ruhe) { zeige('Winken'); ruhe = t + 25; pause = 3 + Math.random() * 3; } nahe = true; } else if (weit > 7.5) nahe = false;
++      if (rest > 0) { rest -= dt; if (rest <= 0) spiele('Idle'); }
++      else if ((pause -= dt) <= 0) {
++        const wahl = (weit < 3.6 ? ['Reden', 'Zeigen', 'Nicken', 'Reden', 'Lachen'] : ['Muenzwurf', 'Muenzwurf', 'Zeigen']).filter((n, i, l) => n !== letzte || l.every(m => m === n));
++        zeige(wahl[Math.floor(Math.random() * wahl.length)]); pause = weit < 3.6 ? 5 + Math.random() * 6 : 9 + Math.random() * 9;
++      }
++      blick.vor(); mixer.update(dt); blick.merke(); blick.nach(dt, ziel);
++    },
++    dispose() { root.removeFromParent(); modell.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); },
++  };
++}
+diff --git a/v2/js/hub.js b/v2/js/hub.js
+index ae42ee5..5eec5bb 100644
+--- a/v2/js/hub.js
++++ b/v2/js/hub.js
+@@ -9,6 +9,7 @@ import { makeRng } from './rng.js';
+ import { LEVELS, LOOKS, profile } from './progress.js';
+ import { makeWizard } from './wizard.js';
+ import { MageFigure } from './mages.js';
++import { haendlerDa, macheMirko } from './haendler.js';
+ import { makeNightSky, nightWindowMaterial, MOON_DIR, NOISE } from './hubsky.js';
+ import { RFT } from './rfmove.js';
+ import { hat, lege, tonAus, lichter, gruppe, zwischen, rahmen, teppich, macheHaendler, macheLeitern, macheTor } from './mondschloss.js';
+@@ -831,8 +832,9 @@ export function buildHub(L, scene) {
+   let wandShow = null;
+   const figure = new MageFigure(0.9); figure.root.position.set(FIG[0], 0.19, FIG[1]); figure.root.rotation.y = Math.PI / 2; group.add(figure.root);
+   const doll = new MageFigure(0.9); doll.root.position.set(DOLL[0], 0.19, DOLL[1]); doll.root.rotation.y = Math.PI + 0.5; group.add(doll.root);
+-  let dollT = 0, beastT = 0;
+-  const merchant = hat('Haendler_Koerper') ? macheHaendler() : makeWizard(LOOKS.haendler, { hat: 'krempe', robe: 0x3a2a5a, trim: 0xd8b040, hatc: 0x2a1c44 });
++  figure.kopf = 0.55; doll.kopf = 0.8;   // so weit drehen sie den Kopf zum Betrachter
++  let dollT = 0, beastT = 0, figT = 0, figNah = false; const GESTEN = ['Winken', 'Attack', 'Jubel', 'Nicken', 'Attack', 'Reden']; let geste = 0;
++  const merchant = haendlerDa() ? macheMirko() : hat('Haendler_Koerper') ? macheHaendler() : makeWizard(LOOKS.haendler, { hat: 'krempe', robe: 0x3a2a5a, trim: 0xd8b040, hatc: 0x2a1c44 });
+   merchant.root.position.set(SHOP.x1 - 1.6, 0, 0.2); merchant.root.rotation.y = -Math.PI / 2; group.add(merchant.root);
+   const wandSpot = new THREE.Group(); wandSpot.position.set(-18.7, 1.02, -4.1); group.add(wandSpot);
+   const wandLight = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xb48cff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.6 })); wandLight.scale.setScalar(0.5); wandSpot.add(wandLight);
+@@ -850,9 +852,11 @@ export function buildHub(L, scene) {
+   return {
+     group, fog: new THREE.Fog(0x14101c, 40, 120), background: new THREE.Color(0x0a0812), stations: L.stations,
+     // Abbild im Spiegel und Puppe im Skin-Laden: Datei des Skins (assets/mages/...)
+-    set ton(f) { ton = f; }, tor, rollen, merchant,
++    set ton(f) { ton = f; }, tor, rollen, merchant, figure, doll,
+     setFigure(file) { figure.set(file); },
+     setDoll(file) { doll.set(file); dollT = 0; },
++    // Nach einem Kauf: der Händler freut sich, die Puppe jubelt
++    gekauft(skin) { merchant.freue?.(); if (skin) { dollT = 0; doll.zeige('Jubel'); } },
+     // Ausgestellter Stab mit Anhänger
+     setWand(model, charm, glow) { if (wandShow) wandSpot.remove(wandShow); wandShow = new THREE.Group(); const w = instantiate(model); w.rotation.x = Math.PI / 2; w.scale.setScalar(1.6); wandShow.add(w); if (charm) { charm.scale.setScalar(1.6); charm.position.set(0, -0.06, 0); wandShow.add(charm); } const wb = new THREE.Box3().setFromObject(w); wandShow.position.y = 0.64 - wandSpot.position.y - wb.min.y; wandSpot.add(wandShow); wandLight.material.color.set(glow); wandLight.position.y = 0.64 - wandSpot.position.y + (wb.max.y - wb.min.y) * 0.75; },   // steht im Halter
+     setLevel(i) { if (i !== selLevel) selT = 0; selLevel = i; aimAt(LEVELS[i]); },
+@@ -880,10 +884,11 @@ export function buildHub(L, scene) {
+       for (let i = 0; i < WISPS; i++) { const w = wisps[i], a = w.a + t * w.sp; wispPos[i * 3] = Math.cos(a) * (w.r + Math.sin(t * 0.21 + w.ph) * 0.8); wispPos[i * 3 + 1] = w.y + Math.sin(t * 0.37 + w.ph) * w.bob; wispPos[i * 3 + 2] = Math.sin(a) * (w.r + Math.cos(t * 0.17 + w.ph) * 0.8); }
+       wg.attributes.position.needsUpdate = true;
+       for (const f of floaters) { const a = f.a + t * f.sp; f.o.position.set(Math.cos(a) * f.r, f.y + Math.sin(t * 0.6 + f.ph) * 0.25, Math.sin(a) * f.r); f.o.rotation.set(Math.sin(t * 0.4 + f.ph) * 0.25, -a + 1.2, Math.sin(t * 0.3 + f.ph) * 0.2); }
+-      dollT += dt; if (dollT > 5) { dollT = 0; doll.attack(); }
++      dollT += dt; if (dollT > 5) { dollT = 0; const n = GESTEN[geste++ % GESTEN.length]; if (n === 'Attack' || !doll.zeige(n)) doll.attack(); }
+       rollen?.update(dt, camPos); if (camPos) zauber.update(dt, t, camPos, verdeckt);
+       if (tor) { const d = camPos.y < 3.4 ? Math.hypot(camPos.x, camPos.z - RL) : 99; torSchild.visible = tor.portal.visible; if (tor.update(dt, t, d < (tor.offen ? 4.3 : 3.6), TORFARBE[selLevel] || TORFARBE[0]) && t - torT > 12) { torT = t; ton?.('portal'); } }
+-      if (zeigen(figure.root, FIG[0], FIG[1], camPos)) figure.update(dt); if (zeigen(doll.root, DOLL[0], DOLL[1], camPos)) doll.update(dt);
++      if (zeigen(figure.root, FIG[0], FIG[1], camPos)) { const d = camPos.distanceTo(figure.root.position), nah = d < 3.4; figT += dt; if (nah && !figNah && figT > 14 && figure.zeige('Winken')) figT = 0; else if (nah && figT > 16) { figT = 0; figure.zeige('Nicken'); } figNah = nah; figure.update(dt); figure.schau(dt, d < 8 ? camPos : null); }
++      if (zeigen(doll.root, DOLL[0], DOLL[1], camPos)) { doll.update(dt); doll.schau(dt, camPos.distanceTo(doll.root.position) < 6 ? camPos : null); }
+       if (zeigen(merchant.root, merchant.root.position.x, merchant.root.position.z, camPos)) merchant.update(dt, t, camPos.distanceTo(merchant.root.position) < 8 ? camPos : null);
+       beastT -= dt; if (beastT <= 0) { beastT = 3; beasts(); } for (const b of BEASTS) if (b.shown) { if (b.near) b.fig.root.visible = camPos.y > GY - 0.5 && camPos.distanceTo(b.fig.root.position) < b.near; if (!b.fig.root.visible) continue; b.fig.update(dt); if (b.modell !== b.fig.model) umriss(b); }   // near: detailreiche Figur nur aus der Nähe und nur auf der Empore
+       if (wandShow) wandShow.rotation.y = t * 0.8;
+diff --git a/v2/js/hubui.js b/v2/js/hubui.js
+index fab04d4..bc1a1f4 100644
+--- a/v2/js/hubui.js
++++ b/v2/js/hubui.js
+@@ -52,7 +52,7 @@ export function makeStations(hub, ctx) {
+   // (freischalten, danach drei Verbesserungen: Fundchance, Schaden, Zauberzeit)
+   const kaufen = (ui, x, y, w, h, price, sub, fn) => {
+     const can = profile.coins >= price;
+-    ui.button(x, y, w, h, dez(price), () => { if (fn()) { ok(); ctx.onEquip(); all(); } else { no(); say('laden', `Dafür fehlen dir ${dez(price - profile.coins)} Münzen.`); } }, { color: can ? '#ffe2a0' : '#8a809a', price: true, sub, size: 27 });
++    ui.button(x, y, w, h, dez(price), () => { if (fn()) { ok(); hub.gekauft?.(); ctx.onEquip(); all(); } else { no(); say('laden', `Dafür fehlen dir ${dez(price - profile.coins)} Münzen.`); } }, { color: can ? '#ffe2a0' : '#8a809a', price: true, sub, size: 27 });
+   };
+   boards.laden.set((ui) => {
+     const { W } = ui, disc = discount(), ids = FINDABLE.filter(id => SPELLS[id].el === EL[S.shopEl]), id = ids.includes(S.shopSel) ? S.shopSel : ids[0];
+@@ -128,7 +128,7 @@ export function makeStations(hub, ctx) {
+     note(ui, 'skins', 548);
+     if (!k) ui.text('Wähle einen Skin – die Puppe neben der Tafel zeigt ihn.', W / 2, 620, { size: 24, align: 'center', color: '#b8acc8' });
+     else if (skinOwned(k)) ui.button(W / 2 - 250, 590, 500, 80, open ? `„${k.name}“ anlegen` : 'Magier noch gesperrt', () => { profile.char = c.id; profile.costume[c.id] = k.name; ok(); say('skins', `${c.name} trägt jetzt „${k.name}“.`, '#9aff9a'); equip(); }, { off: !open, color: '#9aff9a', size: 30 });
+-    else { const can = profile.coins >= k.price; ui.button(W / 2 - 250, 590, 500, 80, `„${k.name}“ kaufen · ${k.price} Münzen`, () => { if (buySkin(k)) { ok(); say('skins', `Gekauft: ${c.name} – ${k.name}.`, '#9aff9a'); ctx.onEquip(); all(); } else { no(); say('skins', `Dafür fehlen dir ${k.price - profile.coins} Münzen.`); } }, { color: can ? '#ffe2a0' : '#8a809a', size: 30, fill: can ? 'rgba(255,210,122,0.2)' : null }); }
++    else { const can = profile.coins >= k.price; ui.button(W / 2 - 250, 590, 500, 80, `„${k.name}“ kaufen · ${k.price} Münzen`, () => { if (buySkin(k)) { ok(); hub.gekauft?.(true); say('skins', `Gekauft: ${c.name} – ${k.name}.`, '#9aff9a'); ctx.onEquip(); all(); } else { no(); say('skins', `Dafür fehlen dir ${k.price - profile.coins} Münzen.`); } }, { color: can ? '#ffe2a0' : '#8a809a', size: 30, fill: can ? 'rgba(255,210,122,0.2)' : null }); }
+     ui.wrap(open ? 'Skins ändern nur das Aussehen. Gekaufte Skins legst du hier oder am Spiegel in deinem Zimmer an.' : `${c.name} ist noch gesperrt (${needText(CHAR_NEED[c.id])}). Skins kannst du trotzdem schon kaufen.`, W / 2, 706, W - 100, { size: 20, color: '#8a809a', align: 'center' });
+   });
+ 
+diff --git a/v2/js/mages.js b/v2/js/mages.js
+index 4cbdb80..4221735 100644
+--- a/v2/js/mages.js
++++ b/v2/js/mages.js
+@@ -1,19 +1,51 @@
+ // Magier-Figuren aus den fertigen Modellen (assets/mages): Abbild im Spiegel, Puppe im Skin-Laden, Mitspieler.
+-// Jedes Modell bringt die Bewegungen Idle, Move und Attack mit. Geladen wird nur der gerade gebrauchte Skin.
++// Runenmagier (assets/magier): je Figur ein Modell mit den Bewegungen Idle, Move, Attack, Winken, Jubel, Reden, Nicken und Fallen, dazu je Skin
++// ein Farbbild. Der Skin schaltet außerdem seinen Schmuck ein (Netze Schmuck2…Schmuck6) und färbt die Leuchtteile. Fehlt etwas, kommen die bisherigen
++// Modelle (assets/mages, nur Idle, Move, Attack). Geladen wird nur der gerade gebrauchte Skin; lange nicht gebrauchte Farbbilder werden freigegeben.
+ import * as THREE from 'three';
+ import { lader } from './lader.js';
+ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+ import { flacheFigur } from './assets.js';
++import { SKINS } from './progress.js';
++import { Blick } from './blick.js';
+ 
+-const loader = lader, cache = new Map();
++const loader = lader, cache = new Map(), formen = new Map(), bilder = new THREE.TextureLoader(); let leicht = false;
++export const magierLeicht = (l) => { leicht = l; };
++// Leuchtfarbe je Skin
++const GLUT = { Saphir: 0x4ae0ff, Granat: 0xffd23a, Jade: 0x5effb8, Amethyst: 0xf08cff, Bernstein: 0x5cf0e4, Perlmutt: 0xfc60ea, Smaragd: 0x4cfcfc, Glut: 0xffc41c, Onyx: 0xbc78ff, Obsidian: 0xff5a1c, Eisblau: 0x6af4ff, Elfenbein: 0x3cfce8, Pflaume: 0xf880ff, Sakura: 0xff70c4, Grund: 0xffd070 };
++const form = (name) => { if (!formen.has(name)) formen.set(name, loader.loadAsync(`assets/magier/${name}${leicht ? '_mobil' : ''}.glb`).catch(e => { formen.delete(name); throw e; })); return formen.get(name); };
++// Etwas eigenes Licht: Gesichter bleiben auch im Schatten lesbar
++const aufhellen = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * 0.13;\n#include <opaque_fragment>'); };
++const farbbild = (u) => bilder.loadAsync(u).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = leicht ? 2 : 4; return t; });
++// Runenmagier: Modell und Farbbild zusammensetzen. slot = Schmuckstufe
++export async function ladeMagier(name, skin, slot = 1) {
++  const [g, map] = await Promise.all([form(name), farbbild(`assets/magier/${name}_${skin}${leicht ? '_mobil' : ''}.webp`)]), scene = SkeletonUtils.clone(g.scene); let m = null; const weg = [];
++  scene.traverse(o => {
++    if (!o.isMesh) return; if (o.name.startsWith('Schmuck') && o.name !== 'Schmuck' + slot) { weg.push(o); return; }
++    const s = o.material; m ||= new THREE.MeshLambertMaterial({ map, normalMap: s.normalMap || null, emissiveMap: s.emissiveMap || null, emissive: s.emissiveMap ? GLUT[skin] ?? 0xffffff : 0, name: 'Runes' }); m.onBeforeCompile = aufhellen; m.customProgramCacheKey = () => 'magier';
++    o.material = m; o.frustumCulled = false;
++  });
++  for (const o of weg) o.removeFromParent();
++  return { scene, clips: Object.fromEntries(g.animations.map(c => [c.name, c])), farbe: map, stoff: m, n: 0, neu: true };
++}
++// Körper und Schmuck hängen an denselben Knochen: eine Knochentabelle genügt
++export const eineHaut = (m) => { let s = null; m.traverse(o => { if (!o.isSkinnedMesh) return; if (s) { if (o.skeleton !== s) o.bind(s, o.bindMatrix); } else s = o.skeleton; }); };
++const alt = (file) => loader.loadAsync(file).then(g => {
++  g.scene.traverse(o => { if (o.isMesh) { const s = o.material, m = new THREE.MeshLambertMaterial({ color: s.color?.clone() ?? 0xffffff, map: s.map || null, vertexColors: !!(s.vertexColors || o.geometry.attributes.color), flatShading: !o.geometry.attributes.normal }); if (s.emissiveMap) { m.emissiveMap = s.emissiveMap; m.emissive.set(0xffffff); } o.material = m; o.frustumCulled = false; } });
++  flacheFigur(g.scene);
++  return { scene: g.scene, clips: Object.fromEntries(g.animations.map(c => [c.name, c])), n: 0 };
++});
+ export function loadMage(file) {
+-  if (!cache.has(file)) cache.set(file, loader.loadAsync(file).then(g => {
+-    g.scene.traverse(o => { if (o.isMesh) { const s = o.material, m = new THREE.MeshLambertMaterial({ color: s.color?.clone() ?? 0xffffff, map: s.map || null, vertexColors: !!(s.vertexColors || o.geometry.attributes.color), flatShading: !o.geometry.attributes.normal }); if (s.emissiveMap) { m.emissiveMap = s.emissiveMap; m.emissive.set(0xffffff); } o.material = m; o.frustumCulled = false; } });
+-    flacheFigur(g.scene);
+-    return { scene: g.scene, clips: Object.fromEntries(g.animations.map(c => [c.name, c])) };
+-  }).catch(e => { cache.delete(file); throw e; }));
++  if (!cache.has(file)) {
++    const [, name, skin] = file.match(/assets\/mages\/\w+\/(\w+?)_(\w+)\.glb$/) || [];
++    const p = (name ? ladeMagier(name, skin, SKINS.find(k => k.file === file)?.slot).catch(e => { console.warn('Runenmagier fehlt, bisheriges Modell:', file, e); return alt(file); }) : alt(file)).then(q => { q.file = file; return q; }, e => { cache.delete(file); throw e; });
++    cache.set(file, p);
++  }
+   return cache.get(file);
+ }
++// Farbbilder, die niemand mehr trägt: die letzten vier bleiben für schnelles Zurückblättern
++let frei = [];
++const nimm = (q) => { q.n++; frei = frei.filter(f => f !== q); }, gib = (q) => { if (!q?.neu || --q.n > 0) return; frei.push(q); while (frei.length > 4) { const f = frei.shift(); cache.delete(f.file); f.farbe.dispose(); f.stoff.dispose(); } };
+ 
+ const Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), Q3 = new THREE.Quaternion(), Q4 = new THREE.Quaternion(), Q5 = new THREE.Quaternion(), Q6 = new THREE.Quaternion(), E1 = new THREE.Euler();
+ const P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), P3 = new THREE.Vector3(), P4 = new THREE.Vector3();
+@@ -25,10 +57,11 @@ export class MageFigure {
+     loadMage(file).then(src => {
+       if (this.file !== file) return; // inzwischen wurde ein anderer Skin gewählt
+       const t = this.cur ? this.cur.time : 0;
+-      if (this.model) { this.free(); this.root.remove(this.model); }
+-      this.model = SkeletonUtils.clone(src.scene); this.model.scale.setScalar(this.scale); this.root.add(this.model);
++      if (this.model) { this.free(); this.root.remove(this.model); } this.quelle = src; if (src.neu) nimm(src);
++      this.model = SkeletonUtils.clone(src.scene); eineHaut(this.model); this.model.scale.setScalar(this.scale); this.root.add(this.model);
+       this.mixer = new THREE.AnimationMixer(this.model); this.actions = {}; for (const [n, c] of Object.entries(src.clips)) this.actions[n] = this.mixer.clipAction(c);
+-      this.cur = null; this.play('Idle'); if (this.cur) this.cur.time = t;
++      this.blick = src.neu ? new Blick(this.model, { kopf: this.kopf ?? 0 }) : null; this.liegt = false; this.geste = null; this.attackT = 0;
++      this.cur = null; this.play('Idle'); if (this.cur) this.cur.time = t % this.cur.getClip().duration;
+     }).catch(() => { /* Datei fehlt: Figur bleibt, wie sie ist */ });
+   }
+   play(name, once = false) {
+@@ -37,7 +70,17 @@ export class MageFigure {
+     if (this.cur && this.cur !== a) a.crossFadeFrom(this.cur, 0.15, false);
+     a.play(); this.cur = a;
+   }
+-  attack() { this.attackT = 0.85; this.play('Attack', true); }
++  attack() { this.geste = null; this.attackT = 0.85; this.play('Attack', true); }
++  // Einmalige Geste (Winken, Jubel, Reden, Nicken …), danach geht es von selbst weiter. false: das Modell kennt sie nicht
++  zeige(name) { const a = this.actions[name]; if (!a || this.liegt) return false; this.attackT = 0; this.geste = name; this.gesteT = a.getClip().duration - 0.15; this.play(name, true); return true; }
++  // Umfallen und liegen bleiben. false: das bisherige Modell kann es nicht, dann kippt der Aufrufer die Figur
++  tot(ja) {
++    const a = this.actions.Fallen; if (!a) return false;
++    if (ja && !this.liegt) { this.liegt = true; this.geste = null; this.attackT = 0; this.play('Fallen', true); a.clampWhenFinished = true; } else if (!ja && this.liegt) { this.liegt = false; this.play('Idle'); }
++    return true;
++  }
++  // Blick auf einen Weltpunkt (nach update() und limbs() aufrufen); null: der Blick wandert
++  schau(dt, ziel, fest = false) { if (this.blick && this.model) this.blick.nach(dt, this.liegt ? null : ziel, fest); }
+   // Kopf und Arme folgen den echten Bewegungen des Spielers (nach update() aufrufen, überschreibt dort die Animation).
+   // yawRel/pitch: Kopfdrehung gegenüber dem Körper und Neigung (Radiant, hoch = positiv) · head: Kopf des Spielers (Welt)
+   // right/left: Hände des Spielers (Welt) oder null · bodyYaw: Blickrichtung des Körpers
+@@ -81,11 +124,14 @@ export class MageFigure {
+   // moving: läuft die Figur gerade?
+   update(dt, moving = false) {
+     if (!this.mixer) return;
+-    if (this.attackT > 0) { this.attackT -= dt; if (this.attackT <= 0) { this.cur = null; this.play(moving ? 'Move' : 'Idle'); } }
+-    else this.play(moving ? 'Move' : 'Idle');
+-    this.mixer.update(dt);
++    this.blick?.vor();
++    if (this.liegt) { /* bleibt liegen */ }
++    else if (this.geste && !moving) { this.gesteT -= dt; if (this.gesteT <= 0) { this.geste = null; this.play('Idle'); } }
++    else if (this.attackT > 0) { this.geste = null; this.attackT -= dt; if (this.attackT <= 0) { this.cur = null; this.play(moving ? 'Move' : 'Idle'); } }
++    else { this.geste = null; this.play(moving ? 'Move' : 'Idle'); }
++    this.mixer.update(dt); this.blick?.merke();
+   }
+   dispose() { this.root.removeFromParent(); this.free(); this.file = null; }
+   // Knochen-Textur der bisherigen Figur freigeben
+-  free() { this.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); }
++  free() { this.model?.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); gib(this.quelle); this.quelle = null; }
+ }
+diff --git a/v2/js/main.js b/v2/js/main.js
+index 50a827c..183d829 100644
+--- a/v2/js/main.js
++++ b/v2/js/main.js
+@@ -25,7 +25,8 @@ import { makeStations } from './hubui.js';
+ import { makeCharm } from './wizard.js';
+ import { GLOW, makeTextSprite } from './fx.js';
+ import { Net, MAX_PLAYERS } from './net.js';
+-import { MageFigure } from './mages.js';
++import { MageFigure, magierLeicht } from './mages.js';
++import { ladeHaendler } from './haendler.js';
+ import { profile, saveProfile, resetProfile, SLOTS, activeSlot, slotInfo, useSlot, renameSlot, deleteSlot, playerName, setPlayerName, DIFFS, LEVELS, LOOKS, addStat, maxStat, collectAchievements, recordRun, startSlots, upOf, lootPool, currentCostume, currentWand, currentCharm, currentTrail, charUnlocked, levelUnlocked, tierLabel, tierOf, ACHIEVEMENTS, WANDS } from './progress.js';
+ import { initAudio, sfx, setAmbient, stumm } from './audio.js';
+ import { setMusic, unlockMusic } from './music.js';
+@@ -75,8 +76,9 @@ let Q = QUALITY[quality];
+ // light: leichtere Bausätze (z. B. Frost-Kit „Nordlicht“ in der Mobil-Fassung) auf der Quest und bei mittlerer oder niedriger Qualität
+ const lightKits = () => quality !== 'hoch' || /OculusBrowser|Quest/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('leicht');
+ const WAND_KITS = WANDS.filter(w => w.kit).map(w => w.kit);   // Zauberstäbe der Stabwerkstatt (je ein Modell)
++magierLeicht(lightKits());
+ let loaded = 0; const total = 6 + WAND_KITS.length; const tick = () => setLoad(`Lade Welt und Kreaturen … ${Math.round(++loaded / total * 100)} %`);
+-await Promise.all([loadKit('assets/stage1_schloss.glb').then(tick), loadKit('assets/custom.glb').then(tick), loadKit('assets/items.glb').then(tick), loadKit('assets/hub.glb').then(tick), loadKit('assets/sternhof.glb').then(tick), ladeMondschloss(loadKit, lightKits()).then(tick), ladeZauberbilder(lightKits()), ladeSternenwerk(lightKits()), ...['700 30px Cinzel', '500 24px "Alegreya Sans"', '700 24px "Alegreya Sans"'].map(f => document.fonts?.load(f).catch(() => null)), ...WAND_KITS.map(u => loadKit(u).then(tick))]);   // nur, was Schloss, Stab und Beute brauchen; die Ebenen laden ihr eigenes nach
++await Promise.all([loadKit('assets/stage1_schloss.glb').then(tick), loadKit('assets/custom.glb').then(tick), loadKit('assets/items.glb').then(tick), loadKit('assets/hub.glb').then(tick), loadKit('assets/sternhof.glb').then(tick), ladeMondschloss(loadKit, lightKits()).then(tick), ladeZauberbilder(lightKits()), ladeHaendler(), ladeSternenwerk(lightKits()), ...['700 30px Cinzel', '500 24px "Alegreya Sans"', '700 24px "Alegreya Sans"'].map(f => document.fonts?.load(f).catch(() => null)), ...WAND_KITS.map(u => loadKit(u).then(tick))]);   // nur, was Schloss, Stab und Beute brauchen; die Ebenen laden ihr eigenes nach
+ setLoad('Baue die Welt …');
+ await new Promise(r => setTimeout(r, 30));
+ 
+@@ -615,7 +617,7 @@ setInterval(() => {
+ }, 2000);
+ 
+ // Figuren der Mitspieler
+-const avatars = new Map();
++const avatars = new Map(), AUGE = V();
+ function updateAvatars(dt) {
+   const list = !online() ? [] : MP.role === 'host' ? [...MP.remotes.values()].map(r => r.pose).filter(Boolean) : MP.poses.filter(p => p[0] !== me.slot);
+   const seen = new Set(), ph = myPhase();
+@@ -636,7 +638,7 @@ function updateAvatars(dt) {
+     if (!show) { a.x = x; a.z = z; continue; }
+     const k = Math.min(1, dt * 12), moved = Math.hypot(x - a.x, z - a.z);
+     a.x += (x - a.x) * k; a.z += (z - a.z) * k; let dy = yaw - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (Math.abs(dy) > 0.75 || moved > 0.02) a.turning = true; else if (Math.abs(dy) < 0.12) a.turning = false; if (a.turning) a.yaw += dy * Math.min(1, dt * 6);   // der Körper dreht erst nach, wenn der Kopf weit zur Seite schaut oder man läuft
+-    a.fig.root.position.set(a.x, G.layout.floorNear ? G.layout.floorNear(a.x, a.z, y) : G.layout.groundAt ? G.layout.groundAt(a.x, a.z, y - 1.4) : G.layout.heightAt(a.x, a.z), a.z); a.fig.root.rotation.set(alive ? 0 : -1.45, a.yaw, 0);
++    a.fig.root.position.set(a.x, G.layout.floorNear ? G.layout.floorNear(a.x, a.z, y) : G.layout.groundAt ? G.layout.groundAt(a.x, a.z, y - 1.4) : G.layout.heightAt(a.x, a.z), a.z); a.fig.root.rotation.set(a.fig.tot(!alive) || alive ? 0 : -1.45, a.yaw, 0);   // Runenmagier fallen selbst um
+     a.rx += (rx - a.rx) * k; a.ry += (ry - a.ry) * k; a.rz += (rz - a.rz) * k; a.orb.position.set(a.rx, a.ry, a.rz); a.orb.visible = show && !!alive;
+     if (casts !== a.casts) { a.casts = casts; a.fig.attack(); }
+     a.fig.update(dt, moved > 0.04); a.fig.air(alive ? jy || 0 : 0, dt);
+@@ -644,6 +646,7 @@ function updateAvatars(dt) {
+     if (alive) { let hy = yaw - a.yaw; hy = Math.atan2(Math.sin(hy), Math.cos(hy)); a.hy = (a.hy || 0) + (Math.max(-1.3, Math.min(1.3, hy)) - (a.hy || 0)) * k; a.hp = (a.hp || 0) + ((pitch || 0) - (a.hp || 0)) * k;
+       if (vr) { a.l ||= V(lx, ly, lz); a.l.lerp(V(lx, ly, lz), k); } else a.l = null;
+       a.fig.limbs({ yawRel: a.hy, pitch: a.hp, head: V(a.x, y, a.z), right: V(a.rx, a.ry, a.rz), left: a.l, bodyYaw: a.yaw }); }
++    a.fig.schau(dt, Math.hypot(a.x - camera.matrixWorld.elements[12], a.z - camera.matrixWorld.elements[14]) < 9 ? AUGE.setFromMatrixPosition(camera.matrixWorld) : null, true);   // schaut dich an, wenn du in der Nähe bist
+   }
+   for (const [slot, a] of avatars) if (!seen.has(slot)) { a.fig.dispose(); scene.remove(a.orb); if (a.book) scene.remove(a.book.root); if (a.map) scene.remove(a.map.group); avatars.delete(slot); }
+ }
+diff --git a/v2/js/vorrat.js b/v2/js/vorrat.js
+index 6bf045f..da2de76 100644
+--- a/v2/js/vorrat.js
++++ b/v2/js/vorrat.js
+@@ -27,14 +27,12 @@ export const VORRAT = {
+    'assets/morgenhain/fox_mobil.glb',
+    'assets/morgenhain/figuren_mobil_fern.bin',
+    'assets/morgenhain/frog_mobil.glb',
+-   'assets/mages/Aldren/Aldren_Saphir.glb',
+    'assets/morgenhain_mobil_plus_fern.bin',
+    'assets/wasser_mobil_fern.bin',
+    'assets/morgenhain/blue_wing_mobil.glb',
+    'assets/morgenhain/sky_swallow_mobil.glb',
+    'assets/morgenhain/glowfly_mobil.glb',
+-   'assets/morgenhain/ladybug_mobil.glb',
+-   'assets/schrift/alegreya-sans-latin-400-normal.woff2'
++   'assets/morgenhain/ladybug_mobil.glb'
+   ],
+   2: [
+    'assets/reifkrone_mobil.glb',

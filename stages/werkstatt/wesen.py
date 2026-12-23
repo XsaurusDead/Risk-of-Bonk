@@ -27,7 +27,7 @@ class Gruppe:
 
     def kette(g, kn, L, c='#ffffff', k=None, sx=1.0, sy=1.0, seite=(1, 0, 0), op=0, zieh=1.0):
         """L = [(x, y, z, r), …]; kn = Knochen oder Liste (je Abschnitt)."""
-        n = len(L) - 1; kn = [kn] * n if isinstance(kn, str) else kn; c = [c] * n if isinstance(c, str) or c is None else c
+        n = len(L) - 1; kn = [kn] * n if isinstance(kn, str) else kn; c = [c] * n if isinstance(c, str) or c is None or isinstance(c, np.ndarray) and c.ndim == 1 else c
         for i, (a, b) in enumerate(zip(L[:-1], L[1:])):
             q = np.zeros(S3.SP); a_, b_ = V3(*a[:3]), V3(*b[:3]); d = b_ - a_; l = max(np.linalg.norm(d), 1e-6); d = d / l; s = V3(*seite); s = s - d * (s @ d); s = s / max(np.linalg.norm(s), 1e-9) if np.linalg.norm(s) > 1e-3 else norm(np.cross(d, [0.3, 0.5, 0.8])); q[1:4], q[4:7], q[7], q[8], q[9], q[10] = a_, b_, a[3], b[3], sx, sy; q[11:14], q[14:17], q[31] = s, np.cross(d, s), l * l; g._add(kn[min(i, len(kn) - 1)], q, c[min(i, len(c) - 1)], k, op, zieh)
         return g

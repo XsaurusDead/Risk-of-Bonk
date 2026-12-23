@@ -217,6 +217,7 @@ def _spiegel(z, n):
 def rohr(pfad, r=0.01, n=10, stoff='metall', c=None, g=0.0, quer=None, dreh_=0.0, zu=True, geschlossen=False, up=None, skal=1.0, band=False, streu=0.05, runde=True):
     """Querschnitt (Kreis oder Punkte quer [(x, y)...]) entlang pfad ziehen. r: Zahl oder Funktion t->Radius. dreh_: Verdrehung in Umdrehungen."""
     A = np.asarray(pfad, float)
+    if geschlossen and not np.allclose(A[0], A[-1]): A = np.vstack([A, A[:1]])   # Ring schließen
     if len(A) == 2:   # gerade Stäbe unterteilen, sonst zieht der Schatten der verdeckten Enden durch
         A = A[0] + (A[1] - A[0]) * np.array([0, 0.07, 0.93, 1.0] if voll() else [0, 1.0] if S.spar else [0, 0.5, 1.0])[:, None]
     m = len(A); nq = det(n, 4) if quer is None else len(quer)
