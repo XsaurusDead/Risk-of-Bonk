@@ -259,10 +259,10 @@ def netz(w, R=.60, y=.12):
 
 
 def armillar(w, R=.66, n=3, y=1.02, dick=.012, sterne=True):
-    """Große Ringe, die um die ganze Figur kreisen, mit Planeten."""
+    """Große Ringe, die um die ganze Figur kreisen, mit Planeten: hinten hoch wie ein Schein, vorn tief, damit das Gesicht frei bleibt."""
     p = w.p; c = V3(0, y, 0)
     for i in range(n):
-        a = w.knochen(f'Bogen{i}', 'Body', c); kn = w.knochen(f'Bogen{i}r', a, c); r = R * (1 + .10 * i); A = rotm_((64, 74, 58)[i], 0, (24, -30, 78)[i]); w.teil(rohr([c + A @ (ei_(t) * r) for t in np.linspace(0, TAU, 97)[:-1]], dick * (1 - .2 * i), 7 / S.q, 'metall', p['M'] if i % 2 else p['MH'], geschlossen=True), kn, None, lambda P, N, C: lin(p['G']) * .16 + 0 * C)
+        a = w.knochen(f'Bogen{i}', 'Body', c); kn = w.knochen(f'Bogen{i}r', a, c); r = R * (1 + .10 * i); A = rotm_((-64, -74, -58)[i], 0, (24, -30, 78)[i]); w.teil(rohr([c + A @ (ei_(t) * r) for t in np.linspace(0, TAU, 97)[:-1]], dick * (1 - .2 * i), 7 / S.q, 'metall', p['M'] if i % 2 else p['MH'], geschlossen=True), kn, None, lambda P, N, C: lin(p['G']) * .16 + 0 * C)
         for j in range(24): t = j * TAU / 24; q = c + A @ (ei_(t) * (r + .010)); w.teil(kugelteil(q, .0085, p['MH'], 6, 'metall'), kn) if j % 6 else None
         if sterne: q = c + A @ (ei_(.9 + i * 2) * r); planet(w, kn, q, (.062, .046, .054)[i], i)
         ax = 'y'; w.takt.append(lambda c_, kn=kn, i=i, A=A: _umachse(w, c_, kn, A @ V3(0, 0, 1), runden(w, c_, (.16, .22, .12)[i]) * (-1) ** i)); w.zauber.append(a); wiegt(w, a, (5, 0, 5), .16, i)

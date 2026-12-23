@@ -85,3 +85,50 @@ def straehnen(w, L, farben, name='haar', flach=.5, **k):
     h = haargruppe(w, name)
     for i, (kn, P) in enumerate(L): h.locke(kn, P, farben[i % len(farben)], flach=flach, **k)
     return h
+
+
+def _treffen(w, g, P, D, ab, n=34):
+    """Punkte P entlang D (nach innen) bis auf Abstand ab vor die Haut von g schieben."""
+    P = P.reshape(-1, 3).copy(); D = D.reshape(-1, 3)
+    if not hasattr(g, 'Qa'): g.Qa = np.asarray(g.Q, np.float32)
+    for _ in range(n): P += D * np.clip(g.f(P) - ab, -.03, .03)[:, None] * .85
+    return P
+
+
+def binde(w, g, h, breite, neig=(0, 0), von=0.0, bis=360.0, farbe='#e8d9b2', farbe2='#a68a5c', kn='Head', ab=.006, dick=.006, n=40, m=3, mitte=(0, 0, -.01), welle=.10, seed=0, zotteln=0.0, senkrecht=False, stoff='samt'):
+    """Leinenbinde um den Kopf (nach mimik.kopf): schmiegt sich an die Haut. h Höhe, breite, ab, dick in Kopfeinheiten (Kopfradius ≈ .22); neig Neigung (x, z) in Grad; von/bis Winkel in Grad ab der Nase; senkrecht: als Riemen unter dem Kinn durch und über den Scheitel, Winkel ab dem Kinn, h nach vorn."""
+    from bau import flaeche, lin, S; from wteile import misch, maske; import sdfn as S3
+    k = w.kk; a, b = np.radians(neig); A = np.array([-np.sin(b), np.cos(b) * np.cos(a), np.sin(a)]); A /= np.linalg.norm(A); A = (lambda q: q / np.linalg.norm(q))(np.array([np.sin(b), np.sin(a), 1.0])) if senkrecht else A
+    Z = np.array([0, -1.0, 0]) if senkrecht else np.array([0, 0, 1.0]); Z = Z - A * (Z @ A); Z /= np.linalg.norm(Z); X = np.cross(A, Z); C = w.C0 + np.asarray(mitte, float) * k; rng = np.random.default_rng(seed + 17); f = rng.uniform(0, TAU, 4)
+    def fn(u, v):
+        t = np.radians(von + (bis - von) * u); vv = (v - .5) * breite * (1 + welle * np.sin(t * 5 + f[0])) * (1 - .75 * zotteln * np.clip((u - .8) / .2, 0, 1)); y = h + vv + .006 * np.sin(t * 3 + f[1]); r = X * np.sin(t)[..., None] + Z * np.cos(t)[..., None]
+        P = C + (A * y[..., None] + r * .42) * k; Q = _treffen(w, g, P, -r, np.ravel(ab * k * (1 + .5 * np.sin(t * 7 + f[2]) ** 2))); return Q.reshape(P.shape)
+    q = flaeche(fn, int(n / S.q), m, stoff, '#ffffff', dick=dick * k)
+    c1, c2 = lin(farbe), lin(farbe2)
+    def mal(P, N, C_):
+        y = ((P - C) @ A) / k - h; r = np.arctan2((P - C) @ X, (P - C) @ Z); s = .5 + .5 * S3.nz(P / k, 9, 3 + seed, 2); fa = .5 + .5 * np.sin(y * 620 + 3 * S3.nz(P / k, 12, 5, 1)); C_ = C_ * (c1 * (1 - .55 * s[:, None]) + c2 * .55 * s[:, None]) * (.86 + .16 * fa)[:, None]
+        C_ = C_ * (1 - .42 * maske(np.abs(y), breite * .34, breite * .50))[:, None]; return misch(C_, '#7a5030', .40 * maske(S3.nz(P / k, 5, 11 + seed, 3), .25, .8))
+    if senkrecht: kn = lambda P: (lambda t: {'Head': 1 - t, 'Kiefer': t})(maske((P[:, 1] - w.C0[1]) / k, -.07, -.15))   # Kinnriemen geht mit dem Kiefer mit
+    w.teil(q, kn, mal); w.teile[-1]['eigen'] = max(60, int(n * m * 1.1)); return w.teile[-1]
+
+
+def schale(w, g, rand, loch, farbe, kn='Head', ab=.010, dick=.010, nu=96, nv=9, mal=None, stoff='metall', glut=None, eigen=420, mitte=(0, 0, -.01)):
+    """Schale (Maske) auf dem Gesicht: rand und loch sind Linien aus (Länge, Breite) in Grad um die Kopfmitte, dazwischen schmiegt sich die Fläche an die Haut."""
+    from bau import flaeche, S
+    k = w.kk; C = w.C0 + np.asarray(mitte, float) * k
+    def bahn(L):
+        L = np.asarray(L, float); L = np.vstack([L, L[:1]]); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]; s /= s[-1]; return lambda u: np.stack([np.interp(u % 1.0, s, L[:, i]) for i in (0, 1)], -1)
+    lo = np.asarray(loch, float); m0 = lo.mean(0); R_ = bahn(rand); L_ = bahn(loch); us = np.linspace(0, 1, 721)[:-1]; W = lambda q: np.arctan2(q[:, 1] - m0[1], q[:, 0] - m0[0])
+    li = L_(us); wi = W(li); oi = np.argsort(wi)
+    def ort(u, v): q = R_(u); a = W(q.reshape(-1, 2)).reshape(u.shape); p = np.stack([np.interp(a, wi[oi], li[oi, i], period=TAU) for i in (0, 1)], -1); return p + (q - p) * v[..., None]
+    def fn(u, v):
+        L = np.radians(ort(u % 1.0, v ** .85)); D = np.stack([np.sin(L[..., 0]) * np.cos(L[..., 1]), np.sin(L[..., 1]), np.cos(L[..., 0]) * np.cos(L[..., 1])], -1); return _treffen(w, g, C + D * .40 * k, -D, ab * k).reshape(D.shape)
+    w.teil(flaeche(fn, int(nu / S.q), nv, stoff, farbe, dick=dick * k), kn, mal, glut=glut); w.teile[-1]['eigen'] = eigen
+    linie = lambda L, h=ab + .5 * dick: [tuple(p) for p in (lambda D: _treffen(w, g, C + D * .40 * k, -D, h * k))((lambda q: np.stack([np.sin(q[:, 0]) * np.cos(q[:, 1]), np.sin(q[:, 1]), np.cos(q[:, 0]) * np.cos(q[:, 1])], -1))(np.radians(np.asarray(L, float))))]
+    return w.teile[-1], linie
+
+
+def kinn(w, ge):
+    """Gewichte des Kinns (nach mimik.kopf): für Bärte und Riemen, die dem Kinn folgen. Liefert (Funktion für w.teil(…, kn=…), Funktion für gruppe.wfn)."""
+    W, kn = ge.wfn(np.array([w.H(0, -.176, .125)]), np.ones((1, 1)), ['Head']); d = {b: float(W[0, j]) for j, b in enumerate(kn) if W[0, j] > 1e-3}
+    return (lambda P: {b: np.full(len(P), v) for b, v in d.items()}), (lambda P, W, kn: (np.tile(list(d.values()), (len(P), 1)), list(d)))

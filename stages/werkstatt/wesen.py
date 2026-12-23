@@ -104,12 +104,13 @@ class Wesen:
     def teil(s, m, kn=None, mal=None, glut=None, unter=None, art=None, anker=None, weich=False, matt=1.0, rund=True):
         """Teil aus dem Formenbaukasten. kn = Knochen (starr) oder None (folgt der Haut am Anker). mal(P, N, C) -> C. glut = Farbe oder Funktion."""
         if m.tris: s.teile.append(dict(m=m, kn=kn, mal=mal, glut=glut, unter=unter, anker=anker, weich=weich, matt=matt, rund=rund))
-    def auge(s, kn, p, r, blick=(0, 0, 1), iris='#ffb020', pupille='#140a08', weiss='#fff6e4', gross=0.72, pup=0.36, schlitz=1.0, glut=None, form=(1.0, 1.0), neig=0.0, platt=1.0, licht=True):
+    def auge(s, kn, p, r, blick=(0, 0, 1), iris='#ffb020', pupille='#140a08', weiss='#fff6e4', gross=0.72, pup=0.36, schlitz=1.0, glut=None, form=(1.0, 1.0), neig=0.0, platt=1.0, licht=True, spalt=None):
         """Augapfel mit gemalter Iris, Pupille und Glanzpunkt."""
         b, o, u = achsen(blick, neig if p[0] >= 0 else -neig); A = form[0] * np.outer(o, o) + form[1] * np.outer(u, u) + platt * np.outer(b, b); Ai = np.linalg.inv(A); m = kugel(r, 20 / S.q, 'weiss', '#ffffff').mat(A).t(*p); c0 = V3(*p); l_ = norm(b + 0.42 * u + 0.30 * o)
         def mal(P, N, C):
             d = norm((P - c0) @ Ai.T); x, y, z = d @ o, d @ u, d @ b; w = np.arccos(np.clip(z, -1, 1)); a = np.arctan2(y, x); st = 0.5 + 0.5 * S3.nz(np.c_[np.cos(a) * 9, np.sin(a) * 9, w * 2], 1.3, 5, 2); wp = np.sqrt((x / schlitz) ** 2 + y ** 2); wp = np.where(z > 0, np.arcsin(np.clip(wp, 0, 1)), 9)
             I = lin(iris) * (0.55 + 0.75 * st[:, None]) * (0.62 + 0.75 * np.clip(w / gross, 0, 1) ** 1.5)[:, None]; k = lambda x_, b_: np.clip((b_ - x_) / 0.05 + 0.5, 0, 1)[:, None]; C = lin(weiss) * np.ones((len(P), 1)) * (1 - 0.35 * np.clip((w - 1.0) / 0.6, 0, 1))[:, None]; q = k(w, gross); C = C * (1 - q) + I * q; q = k(w, gross) * (1 - k(w, gross - 0.10)); C = C * (1 - 0.75 * q); q = k(wp, pup); C = C * (1 - q) + lin(pupille) * q
+            if spalt: ws = np.where(z > 0, np.arcsin(np.clip(np.sqrt((x / spalt[0]) ** 2 + (y / spalt[1]) ** 2), 0, 1)), 9); q = np.clip((1.0 - ws) / .30 + .5, 0, 1)[:, None]; C = C * (1 - q) + lin(spalt[2]) * q   # Schlitzpupille im Leuchtauge: gibt dem Blick eine Richtung
             if licht: q = k(np.arccos(np.clip(d @ l_, -1, 1)), 0.20); C = C * (1 - q) + q; q = k(np.arccos(np.clip(d @ norm(b - 0.35 * u - 0.3 * o), -1, 1)), 0.09); C = C * (1 - 0.8 * q) + 0.8 * q
             return C
         def gl(P, N, C): return C * 0 + lin(glut) * np.clip(mal(P, N, C).mean(1, keepdims=True) * 1.6, 0, 1)
@@ -419,6 +420,11 @@ def geteilt(w, V, F, FG, ziel, gesicht, leicht=False):
         if S_: k_ = min(1, KOPFTEILE / sum(b for _, b in S_)); H.append(vereinfachen(V, w.N, w.UV, np.concatenate([x for x, _ in S_]), 0, [(len(x), max(8, int(b * k_))) for x, b in S_])); ziel = max(ziel - len(H[-1]), gesicht + 8000)
     ist = np.array([g.fein_teil for g in w.gl] + [False] * 1000 + [bool(p.get('gesicht')) for p in w.teile]); ix = np.where(FG >= 1000, FG - 1000 + len(w.gl) + 1000, FG); m = ist[ix]; A, B = F[m], F[~m]; za = min(gesicht, len(A)); zb = ziel - za
     fest = _naht(V, A, FG[m], w) if leicht and len(A) else None
+    if leicht and len(B):   # Schmuck, Panzer, Kragen, Bänder am Körper: jedes Stück für sich und nur so weit, wie seine Form es verträgt, sonst zerfallen Schulterplatten und Federn zu Splittern
+        GB = FG[~m]; fl = lambda X: (lambda e: np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1).sum() / 2)(V[X] * w.gr); S_ = [X for X in (B[GB == i] for i in np.unique(GB[GB >= 1000])) if len(X)]
+        if S_:
+            G_ = B[GB < 1000]; sg = np.sqrt(fl(G_)) if len(G_) else 0; q = np.array([np.sqrt(fl(X)) for X in S_]); Q_ = q * np.array([len(X) for X in S_]) ** .4; a = max(min(KOERPERTEILE if len(G_) else 1, q.sum() / (q.sum() + 2.6 * sg + 1e-9)) * zb, 18 * len(S_)); B_ = np.maximum(min(18, .7 * a / len(S_)), a * Q_ / Q_.sum())
+            H.append(vereinfachen(V, w.N, w.UV, np.concatenate(S_), 0, [(len(X), int(min(len(X), b))) for X, b in zip(S_, B_)], treu=.075)); zb = max(zb - len(H[-1]), int(.38 * zb)); B = G_; w.zeit['koerperq'] = len(S_), len(H[-1]), zb
     return np.concatenate([vereinfachen(V, w.N, w.UV, X, z, rand=r, fest=f) if len(X) > 1.05 * z else X for X, z, r, f in ((A, za, leicht, fest), (B, zb, False, None)) if len(X)] + H)
 
 
@@ -445,7 +451,10 @@ def einzug(w):
     J, W_ = w.haut_gewichte(w.V, G1); K = np.zeros((len(w.V), len(w.K)), np.float32); [np.add.at(K, (np.arange(len(J)), J[:, c]), W_[:, c]) for c in range(J.shape[1])]
     sc = rtcs.EmbreeScene(); A = w.V[w.F]; TriangleMesh(sc, A.astype(np.float32)); N = norm(w.N[g]).astype(np.float32); O = (w.V[g] + N * .0004 * w.gr).astype(np.float32); h = sc.run(O, N, query='INTERSECT'); ok = h >= 0; d = np.full(len(g), 9.0); f = w.F[h[ok]]; n = np.cross(A[h[ok], 1] - A[h[ok], 0], A[h[ok], 2] - A[h[ok], 0]); s = (n * N[ok]).sum(1)
     d[ok] = np.abs(((A[h[ok], 0] - O[ok]) * n).sum(1) / np.where(np.abs(s) < 1e-12, 1e-12, s)); gut = (w.FG[h[ok]] != G1[g[ok]]) & (np.minimum(K[f].mean(1), K[g[ok]]).sum(1) > .7); d[ok] = np.where(gut, d[ok], 9.0); o = np.clip(.0115 * w.gr - d, 0, .0080 * w.gr)
-    V = w.V.copy(); V[g] -= N * o[:, None]; return V
+    V = w.V.copy(); V[g] -= N * o[:, None]
+    for i, p in enumerate(w.teile):   # Augäpfel eine Spur vor: die gröbere Haut am Augenwinkel schneidet sonst Zacken hinein
+        if p.get('auge') and not hasattr(w, 'C0'): V[G1 == 1000 + i] += norm(V3(*p['auge'][2])) * p['auge'][1] * .06 / w.gr
+    return V
 
 
 def _naht(V, F, FG, w):
@@ -461,7 +470,7 @@ def _naht(V, F, FG, w):
 NAHT = .0030
 
 
-KOPFTEILE = 3400
+KOPFTEILE = 3400; KOERPERTEILE = .60
 def vereinfachen(P, N, UV, F, ziel, liste=None, rand=False, fest=None, treu=0, uvg=0):
     """rand: offene Ränder festhalten (Naht zwischen Haut und Mund), sonst klaffen sie auseinander."""
     d = tempfile.mkdtemp(); liste is not None and np.array(liste, np.uint32).tofile(f'{d}/l'); fest is not None and fest.tofile(f'{d}/f'); np.c_[P, N, UV].astype(np.float32).tofile(f'{d}/v'); F.astype(np.uint32).tofile(f'{d}/i'); subprocess.run(['node', f'{HIER}/verein.mjs', d, str(ziel)] + (['rand'] if rand else [''] if treu else []) + ([str(treu)] if treu else []), check=True, env={**os.environ, 'MESHOPT': MESHOPT, 'UVG': str(uvg or '')}); o = np.fromfile(f'{d}/o', np.uint32).reshape(-1, 3).astype(np.int64)

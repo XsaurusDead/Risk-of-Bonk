@@ -135,7 +135,7 @@ def stab(p, q, r0, r1=0.0, c='#ffffff', stoff='eis', n=4):
 
 def fest(w, kn, *L, **k):
     for i, m in enumerate(L): n = len(w.teile); w.teil(m, kn, **k); w.platten.update({1000 + j: i for j in range(n, len(w.teile))})   # 0 Platte, 1 Rand
-def kristallauge(w, kn, p, r, blick, form=(1.5, .62), neig=22, c='#58ecff', kern='#f4ffff', glut='#6ce8ff', platt=.55): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.5, form=form, neig=neig, platt=platt, glut=glut, licht=False)
+def kristallauge(w, kn, p, r, blick, form=(1.5, .62), neig=22, c='#58ecff', kern='#f4ffff', glut='#6ce8ff', platt=.55): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.5, form=form, neig=neig, platt=platt, glut=glut, licht=False, spalt=(.13, .50, '#04222c'))
 
 
 # ------------------------------------------------------------------ Eis

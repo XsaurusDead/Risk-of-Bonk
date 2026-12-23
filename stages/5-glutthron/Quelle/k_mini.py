@@ -49,11 +49,11 @@ def glutritter():
     w.spitze = {**{f'Um{j}2': V3((j - 1) * .05, -.66, -.08) for j in range(3)}, 'Helm2': V3(0, -.10, -.30), 'Schurz1': V3(0, -.36, .04), **{f'Lohe{i}': AX * .34 for i in range(3)}}
     k = w.g('haut', 'leder', anteil=.55, vox=.018, k=.03, mass=.6); p = w.g('ruestung', 'metall', anteil=2.0, amp=1.4, vox=.0145, k=.012, saum=.10); w.haut = 'haut'; ri = lambda P: riss(P, 4.6, 5, .034, .50, (.10, .55)); mit_riss(w, p, ri, .005); mit_riss(w, k, lambda P: riss(P, 6.5, 9, .060, .55, (-.35, .30)), .003)
     # ---- Unterzeug aus verkohltem Leder, Leib mit Glut in den Fugen
-    k.kette('Becken', [(0, 1.16, 0, .20), (0, 1.34, 0, .20)], SW, sx=1.12, sy=.84); k.kette('Body', [(0, 1.36, 0, .19), (0, 1.62, 0, .205), (0, 1.94, -.01, .28)], SW, sx=1.10, sy=.82, k=.05); k.kette('Head', [(0, 2.12, 0, .14), (0, 2.34, 0, .16)], SW)
+    k.kette('Becken', [(0, 1.16, 0, .20), (0, 1.34, 0, .20)], SW, sx=1.12, sy=.84); k.kette('Body', [(0, 1.36, 0, .19), (0, 1.62, 0, .205), (0, 1.94, -.01, .28)], SW, sx=1.10, sy=.82, k=.05); k.kette('Head', [(0, 2.12, 0, .14), (0, 2.27, -.02, .125)], SW)
     # ---- Brustharnisch: gewölbte Brust, Bauchschienen, Halsberge, Rückenplatte
     p.ei('Body', (0, 1.92, .01), (.385, .275, .290), OB, None, .04); [p.ei('Body', (s * .165, 1.955, .165), (.195, .165, .130), OB, (0, s * 16, s * 4), .035) for s in (1, -1)]; p.ei('Body', (0, 1.90, .325), (.135, .135, .11), SW, None, .014, 1); p.kette('Body', [(0, 2.11, .215, .020), (0, 2.055, .262, .030)], OBH, k=.02); p.ei('Body', (0, 1.90, .325), (.120, .120, .10), SW, None, .012, 1)
     for y, R in ((1.690, .292), (1.600, .272), (1.510, .262), (1.425, .274)): p.ei('Body' if y > 1.45 else 'Becken', (0, y, .004), (R, .062, R * .82), OB if y != 1.60 else '#2e2932')
-    p.kette('Body', [(0, 2.125, -.01, .220), (0, 2.215, -.005, .245)], OB, sy=.92, k=.014); p.ei('Body', (0, 2.33, .0), (.215, .165, .200), SW, None, .012, 1)
+    p.kette('Body', [(0, 2.110, -.02, .215), (0, 2.165, -.030, .240)], OB, sy=.80, k=.014); p.ei('Body', (0, 2.30, .02), (.220, .165, .225), SW, None, .012, 1)
     g_ = a3([[np.cos(a) * .125, 1.90 + np.sin(a) * .125, .262 + .020 * abs(np.cos(a)) ** 2] for a in np.linspace(0, TAU, 25)[:-1]]); w.teil(rohr(g_, .024, 6, 'metall', AU, geschlossen=True), 'Kern'); w.teil(kugelteil((0, 1.90, .205), (.105, .105, .060), '#ffb03a', 16, 'weiss'), 'Kern', glut='#ff8a20')
     for a in np.radians((45, 135, 0, 90)): d = V3(np.cos(a), np.sin(a), 0) * .125; w.teil(rohr(np.array([V3(0, 1.90, .268) - d, V3(0, 1.90, .300), V3(0, 1.90, .268) + d]), .0125, 5, 'eisen', OB), 'Kern')
     for a in np.radians(np.arange(8) * 45 + 22.5): d = V3(np.cos(a), np.sin(a), .1); q = V3(0, 1.90, .262) + d * [.138, .138, 0]; heissdorn(w, 'Kern', q, q + d * [.085, .085, .45], .022, AUD, AUH, (0, 0, .05), 5, 3, 'metall', von=.7, k=.6)
@@ -85,18 +85,25 @@ def glutritter():
         p.quader(F, (fu[0] + s * .008, .018, fu[2] + .10), (.092, .018, .185), .014, SW, k=.004); heissdorn(w, F, (fu[0] + s * .024, .060, fu[2] + .310), (fu[0] + s * .030, .080, fu[2] + .420), .032, '#2a252c', '#ff8a2c', n=7, seg=3, stoff='eisen')
         # Nieten an Brust und Gürtel
         [w.zier(kugelteil((s * (.30 - .012 * i), 2.06 - .085 * i, .165 + .012 * i), .014, AUH, 6, 'metall'), 'Body') for i in range(4)]
-    # ---- Helm: Sehschlitz mit Glut, Nasensteg, Atemlöcher, Kamm, zwei Hörner, Flammenbusch
-    p.ei('Head', (0, 2.460, -.005), (.205, .235, .235), OB, None, .02); p.kette('Head', [(0, 2.40, .03, .190), (0, 2.27, .07, .150)], OB, sy=1.05, k=.03); p.kette('Head', [(0, 2.27, .185, .030), (0, 2.20, .185, .016)], OBH, k=.02)
-    p.kette('Head', [(-.185, 2.535, .095, .030), (-.095, 2.488, .212, .036), (0, 2.462, .246, .036), (.095, 2.488, .212, .036), (.185, 2.535, .095, .030)], OBH, k=.010); p.kette('Head', [(0, 2.56, .200, .024), (0, 2.70, .06, .036), (0, 2.70, -.10, .036), (0, 2.56, -.225, .022)], OBH, k=.02); p.kette('Head', [(0, 2.47, .250, .024), (0, 2.31, .268, .030)], OBH, k=.012)
+    # ---- Verkohltes Gesicht mit Glutrissen in einem offenen Helm: Stirnkamm, Wangenklappen, zwei Hörner, Flammenbusch
+    KR_ = lambda q: riss(q, 5.4, 44, .060, .55, (-.05, .40)) * maske(np.hypot(np.abs(q[:, 0]) - .094, (q[:, 1] - .004) * 1.5), .060, .095) * maske(np.hypot(q[:, 0] * 1.2, q[:, 1] + .055), .030, .060)
+    def kohle(q, C, N):
+        x, y, z = q.T; n = S3.nz(q, 9, 9, 4); C = C * (1 + .22 * n + .06 * S3.nz(q * [1, 5, 1], 8, 3, 2))[:, None]; C = misch(C, '#8a7a7c', .34 * maske(n + .5 * N[:, 1], .35, .9)); d = np.hypot((np.abs(x) - .094) / 1.30, y - .004); C = misch(C, '#0c0608', .80 * maske(d + .012 * n, .088, .058) * maske(z, .04, .09)); C = misch(C, '#0c0608', .5 * maske(y, -.15, -.24)); r_ = KR_(q); return misch(misch(C, '#5a1208', .8 * maske(r_, .05, .4)), '#ff9a34', maske(r_, .55, .95))
+    w.rumpf = 'Body'; ge = mimik.kopf(w, '#54464a', .90, mitte=tuple((V3(0, 2.425, .050) - w.P['Head']) / .90), breit=.94, kinn=1.06, nase='kraft', nr=.95, ohr=0, iris='#ff6a08', auge=1.0, mund=-.014, mb=1.12, voll=.55, braue='#1a1012', bd=1.25, bw=-16, bh=-.010, wange='#6a1c10', wk=.35, lippe='#2a1618', schatten='#0c0608', lidc='#3a2c30', offen=.64, hals=0, leucht=1.5, muster=kohle, aug=dict(weiss='#4a1004', pup=.30, schlitz=.45, rand='#120404')); ge.fest = 6200; ge.glut = lambda P, C, N, g: glow(KR_((P - w.C0) / w.kk), .85)
+    h_ = w.g('helm', 'metall', anteil=.42, amp=1.2, vox=.0125, k=.012, saum=.08); h_.kopfstueck = (4600, 1150); mit_riss(w, h_, lambda P: riss(P, 4.6, 5, .034, .50, (.10, .55)), .004)
+    h_.ei('Head', (0, 2.500, .006), (.238, .262, .272), OB, None, .02); h_.kette('Head', [(0, 2.40, -.03, .205), (0, 2.26, -.02, .185)], OB, sy=1.0, k=.03)
+    for s in (1, -1): h_.kette('Head', [(s * .185, 2.44, .075, .052), (s * .180, 2.33, .115, .058), (s * .155, 2.225, .155, .040), (s * .128, 2.170, .195, .016)], OB, sx=.75, k=.03)
+    h_.ei('Head', (0, 2.395, .235), (.162, .150, .230), SW, None, .014, 1); h_.kette('Head', [(0, 2.31, .26, .128), (0, 2.14, .28, .110)], SW, k=.014, op=1)
+    h_.kette('Head', [(-.215, 2.590, .095, .026), (-.110, 2.560, .222, .036), (0, 2.528, .272, .040), (.110, 2.560, .222, .036), (.215, 2.590, .095, .026)], OBH, k=.010); h_.kette('Head', [(0, 2.535, .272, .028), (0, 2.462, .292, .015)], OBH, k=.012); h_.kette('Head', [(0, 2.62, .225, .024), (0, 2.752, .07, .036), (0, 2.750, -.10, .036), (0, 2.58, -.250, .022)], OBH, k=.02)
     for s in (1, -1):
-        p.ei('Head', (s * .088, 2.418, .215), (.074, .026, .085), '#120a0c', (0, s * 22, s * 17), .008, 1); w.auge('Head', (s * .084, 2.417, .160), .046, (s * .20, .02, 1), '#ffb030', '#fff6c8', '#ff8a18', gross=2.6, pup=.42, schlitz=1.4, form=(1.35, .60), neig=17, platt=.7, glut='#ff9418', licht=False)
-        [p.kette('Head', [(s * (.035 + .024 * i), 2.352 - .010 * i, .30 - .016 * i, .0085), (s * (.030 + .018 * i), 2.262 + .006 * i, .30 - .018 * i, .0085)], '#ff7a1c', k=.004, op=1) for i in range(3)]
-        hornteil(w, 'Head', [(s * .165, 2.545, -.01), (s * .33, 2.60, -.04), (s * .46, 2.72, -.02), (s * .50, 2.90, .06), (s * .42, 3.08, .16), (s * .33, 3.16, .22)], .080, 11, 5); eisenreif(w, 'Head', V3(s * .200, 2.557, -.017), norm(V3(s * 1, .32, -.18)), .078, .036, .014, n=14)
-        p.kette('Head', [(s * .175, 2.42, .10, .030), (s * .165, 2.28, .13, .034), (s * .115, 2.18, .155, .018)], OBH, k=.014); heissdorn(w, 'Head', (s * .150, 2.215, .135), (s * .185, 2.120, .205), .024, '#2a252c', '#ff8a2c', n=6, seg=3, stoff='eisen')
+        hornteil(w, 'Head', [(s * .185, 2.560, -.01), (s * .33, 2.61, -.04), (s * .46, 2.72, -.02), (s * .50, 2.90, .06), (s * .42, 3.08, .16), (s * .33, 3.16, .22)], .080, 11, 5); eisenreif(w, 'Head', V3(s * .238, 2.576, -.020), norm(V3(s * 1, .32, -.18)), .086, .040, .016, n=14)
+        heissdorn(w, 'Head', (s * .168, 2.235, .125), (s * .235, 2.130, .175), .024, '#2a252c', '#ff8a2c', n=6, seg=3, stoff='eisen')
+    h_.fertig(); gh = lambda L, r_: w.teil(rohr((lambda Q, N: Q + N * .006)(*h_.drauf(spline(a3(L), 6), .005, 10)), r_, 6, 'metall', AU), 'Head')
+    for s in (1, -1): gh([(s * .170, 2.530, .150), (s * .170, 2.40, .155), (s * .160, 2.30, .175), (s * .126, 2.19, .205)], .0100)
     g_ = lambda L, r_, kn, q=.010: w.zier(rohr((lambda Q, N: Q + N * q)(*p.drauf(spline(a3(L), 5), .005, 10)), r_, 5, 'metall', AU), kn); p.fertig()
-    g_([(-.20, 2.56, .10), (-.10, 2.515, .24), (0, 2.485, .29), (.10, 2.515, .24), (.20, 2.56, .10)], .0095, 'Head'); g_([(0, 2.62, .20), (0, 2.76, .06), (0, 2.76, -.10), (0, 2.58, -.26)], .010, 'Head')
-    for s in (1, -1): g_([(s * .03, 2.10, .30), (s * .18, 2.13, .26), (s * .32, 2.08, .20)], .0095, 'Body'); g_([(s * .02, 1.755, .32), (s * .16, 1.775, .30), (s * .30, 1.83, .22), (s * .36, 1.93, .14)], .0095, 'Body'); g_([(s * .12, 1.13, .22), (s * .20, 1.02, .22), (s * .30, 1.10, .16)], .009, f'Leg{s}'); g_([(s * .20, 2.42, .13), (s * .185, 2.30, .19), (s * .13, 2.20, .21)], .008, 'Head')
-    glutstein(w, 'Head', (0, 2.600, .200), (0, .55, .83), (0, 1, 0), .036, .070, .030); w.fokus((0, 2.42, .20), .30, 1.6)
+    gh([(-.222, 2.616, .11), (-.115, 2.592, .255), (0, 2.562, .31), (.115, 2.592, .255), (.222, 2.616, .11)], .0105)
+    for s in (1, -1): g_([(s * .03, 2.10, .30), (s * .18, 2.13, .26), (s * .32, 2.08, .20)], .0095, 'Body'); g_([(s * .02, 1.755, .32), (s * .16, 1.775, .30), (s * .30, 1.83, .22), (s * .36, 1.93, .14)], .0095, 'Body'); g_([(s * .12, 1.13, .22), (s * .20, 1.02, .22), (s * .30, 1.10, .16)], .009, f'Leg{s}')
+    glutstein(w, 'Head', (0, 2.655, .240), (0, .55, .83), (0, 1, 0), .036, .070, .030); w.fokus((0, 2.42, .20), .30, 1.6)
     for i, (y, z, dy, dz, l, b, kn) in enumerate(((2.66, .06, 1, .10, .34, .16, 'Helm0'), (2.68, -.06, 1, -.35, .42, .18, 'Helm0'), (2.72, -.16, .8, -.7, .46, .18, 'Helm1'), (2.80, -.28, .62, -.9, .46, .17, 'Helm1'), (2.84, -.42, .40, -1, .42, .15, 'Helm2'), (2.80, -.54, .10, -1, .36, .13, 'Helm2'))):
         for x in (0, .035, -.035): [w.teil(m, kn, glut=flammglut((x, y, z), (x * 4, dy, dz), l), rund=False) for m in flamme((x, y, z), (x * 5, dy, dz), (1, .1 * i, 0), l * (1 if x == 0 else .72), b, i)[:3 if x == 0 else 1]]
     # ---- Umhang: drei Bahnen, Saum glüht und ist zerfetzt
@@ -121,7 +128,7 @@ def glutritter():
     w.teil(platte(np.array([(0, -.09), (.075, -.02), (.085, .06), (.035, .13), (-.035, .13), (-.085, .06), (-.075, -.02)]), .080, .012, 'metall', AUD).t(0, 0, -.040).mat(KB).t(*_kl(.205)), 'Weapon'); [w.teil(kugelteil(_kl(.225, x, z), (.018, .012, .010), '#ffd060', 7, 'weiss'), 'Weapon', glut='#ff9a20') for x in (-.034, .034) for z in (.044, -.044)]
     for i, y in enumerate((.62, 1.04, 1.46)):
         for s in (1, -1): q, d = _kl(y - .06, s * .085), KB @ V3(s * .48, 1, 0); [w.teil(m, f'Lohe{i}', glut=flammglut(q, d, .30), rund=False) for m in flamme(q, d, KB[:, 2], .34 - .05 * i, .13 - .015 * i, i)[:2]]
-    ritter_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#4c4854', auf=32))
+    ritter_bewegung(w); mimik.zahm(w, 'Kiefer', .7); return mimik.mimik(w, 62, 12)
 
 
 # ------------------------------------------------------------------ Bewegungen

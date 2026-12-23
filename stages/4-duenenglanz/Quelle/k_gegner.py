@@ -38,7 +38,7 @@ MAG, MAGH, SONNE = '#5af0dc', '#e8fffa', '#ffb52e'
 
 # ------------------------------------------------------------------ gemeinsame Bauteile
 def fest(w, kn, *L, **k): [w.teil(m, kn, **k) for m in L]
-def leuchtauge(w, kn, p, r, blick, form=(1.4, .75), neig=16, c=MAG, kern=MAGH, glut='#4ae8d4', platt=.6): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.4, form=form, neig=neig, platt=platt, glut=glut, licht=False)
+def leuchtauge(w, kn, p, r, blick, form=(1.4, .75), neig=16, c=MAG, kern=MAGH, glut='#4ae8d4', platt=.6): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.4, form=form, neig=neig, platt=platt, glut=glut, licht=False, spalt=(.13, .50, '#04222c'))
 def linie(x, c, b): return maske(np.abs(np.asarray(x) - c), b, b * .55)
 _GB = {}
 def glyphen(u, v, namen):
@@ -205,9 +205,9 @@ def golemzeichen(P):
 
 @wesen('SandGolem', 'Sandgolem', 'Mini-Boss')
 def golem():
-    w = Wesen('SandGolem', 'Sandgolem', f'{ALT}/SandGolem.json', 3.2, (19500, 5800), 2048, 2, .010); SA, SB, SC, DK = '#dca765', '#edc283', '#bd8248', '#7c4c2a'; P = w.P; r = np.random.default_rng(7)
+    w = Wesen('SandGolem', 'Sandgolem', f'{ALT}/SandGolem.json', 3.2, (24000, 6400), 2048, 2, .010); SA, SB, SC, DK = '#dca765', '#edc283', '#bd8248', '#7c4c2a'; P = w.P; r = np.random.default_rng(7)
     for s, L in LR: P['Arm' + L] = V3(s * .86, 3.02, 0); P['Fore' + L] = V3(s * 1.07, 2.30, .05); P['Leg' + L] = V3(s * .38, 1.78, 0); P['Shin' + L] = V3(s * .43, 1.02, .07); w.knochen('Foot' + L, 'Shin' + L, (s * .45, .30, .02)); w.knochen('Hand' + L, 'Fore' + L, (s * 1.11, 1.66, .09)); w.knochen('Finger' + L, 'Hand' + L, (s * 1.12, 1.34, .36)); beinchen(w, 'Leg' + L, 'Shin' + L, 'Foot' + L)
-    P['Head'] = V3(0, 3.14, .12); w.knochen('Kiefer', 'Head', (0, 3.20, .34)); w.knochen('Ring', 'Core', P['Core']); w.knochen('Schurz', 'Hips', (0, 1.78, .43), (60, 6, 1.2)); w.spitze = {'Schurz': V3(0, -.6, 0)}
+    P['Head'] = V3(0, 3.14, .12); w.knochen('Ring', 'Core', P['Core']); w.knochen('Schurz', 'Hips', (0, 1.78, .43), (60, 6, 1.2)); w.spitze = {'Schurz': V3(0, -.6, 0)}
     flug = [(-.62, 3.70, -.42, .115), (.70, 3.74, -.36, .095), (-1.18, 3.72, .06, .080), (1.20, 3.70, -.10, .100), (.05, 3.64, -.62, .085)]
     for i, (x, y, z, q) in enumerate(flug): w.knochen(f'Stein{i}', 'Chest', (x, y, z))
     g = w.g('stein', 'stein', k=.030, saum=.10); j = lambda a=3.0: tuple(r.uniform(-a, a, 3)); F = lambda: (SA, SB, SC, SA)[r.integers(0, 4)]
@@ -243,22 +243,23 @@ def golem():
         m = golemzeichen(P); d = np.linalg.norm(P - [0, 2.62, .55], axis=1); z = S3.zellen(P + .05 * np.repeat(S3.nz(P, 2.2, 3, 4)[:, None], 3, 1), 3.1, 9); ri = np.clip(1 - (z[:, 1] - z[:, 0]) * 9, 0, 1); hd = maske(d, .78, .28); return lin('#24c8b6') * (.62 * m)[:, None] + lin('#ff8a18') * np.clip(ri * hd * 1.1 + .55 * maske(d, .36, .24), 0, 1)[:, None]
     g.glut = stglut
     # Kopf: Pharaonengesicht aus Stein mit Nemes-Tuch
-    h = w.g('gesicht', 'stein', anteil=.30, amp=.35, k=.03, vox=.018); h.ei('Head', (0, 3.40, .24), (.235, .275, .235), SB); h.kette('Head', [(-.165, 3.475, .425, .040), (0, 3.462, .475, .038), (.165, 3.475, .425, .040)], SB, k=.02); h.kette('Head', [(0, 3.46, .46, .034), (0, 3.36, .520, .046), (0, 3.325, .505, .038)], SB, k=.018); h.kette('Head', [(-.075, 3.262, .455, .024), (0, 3.268, .484, .027), (.075, 3.262, .455, .024)], '#c98a58', k=.012)
-    for s in (1, -1): h.ei('Head', (s * .115, 3.415, .465), (.075, .040, .05), DK, (0, s * 22, s * 6), .015, 1); h.ei('Head', (s * .135, 3.33, .385), (.075, .06, .07), SB, k=.03); h.ei('Head', (s * .245, 3.39, .22), (.035, .085, .055), SB, (0, 0, -s * 10), .015)
-    h.quader('Kiefer', (0, 3.165, .365), (.150, .060, .115), .035, SB, (6, 0, 0), .015); h.kette('Kiefer', [(-.065, 3.222, .455, .021), (0, 3.218, .472, .023), (.065, 3.222, .455, .021)], '#c98a58', k=.01); h.kette('Kiefer', [(0, 3.125, .46, .066), (0, 2.96, .515, .058), (0, 2.845, .570, .050)], GOLD, k=.012)
-    def gsfein(P, g): x, y, z = P.T; n = S3.nz(P, 5, 3, 3); b = maske(y, 3.115, 3.10) * maske(z, .38, .42); po = np.clip(1 - S3.zellen(P, 17, 21)[:, 0] * 3.2, 0, 1) * (1 - b); return .0045 * n - .007 * po + .011 * b * np.sin((y - z * .4) * 110), (1 + .10 * n - .2 * po)[:, None]
+    SR = lambda q: (lambda z: np.clip(1 - (z[:, 1] - z[:, 0]) * 12, 0, 1))(S3.zellen(q + .03 * np.repeat(S3.nz(q, 9, 3, 2)[:, None], 3, 1), 5.2, 5)) * maske(S3.nz(q, 4, 9, 2), .0, .25)
+    def sandstein(q, C, N):
+        x, y, z = q.T; a = np.abs(x); n = S3.nz(q, 8, 9, 4); C = C * (1 + .16 * n + .05 * S3.nz(q * [1, 6, 1], 7, 3, 2))[:, None]; C = misch(C, '#a4602e', .40 * maske(n, .15, .6)); po = np.clip(1 - S3.zellen(q, 34, 21)[:, 0] * 3.0, 0, 1); C = misch(C, '#8a5230', .5 * po); d = np.hypot((a - .094) / 1.32, y - .004 - .10 * np.clip(a - .12, 0, 1)); C = misch(C, '#16204a', .92 * maske(d + .010 * n, .070, .058) * maske(z, .06, .11)); C = misch(C, '#16204a', .92 * maske(np.abs(y + .004 + .12 * (a - .16)), .012, .007) * maske(a, .150, .158) * maske(a, .235, .225) * maske(z, -.02, .02)); return misch(C, '#5a2c12', .85 * SR(q))
+    w.rumpf = 'Chest'; ge = mimik.kopf(w, SB, 1.04, mitte=tuple((V3(0, 3.440, .250) - P['Head']) / 1.04), breit=.98, kinn=1.12, nase='kraft', nr=1.05, ohr=0, iris='#ffb020', auge=1.04, mund=-.012, mb=1.05, voll=1.0, braue=LAPIS, bd=1.7, bw=-14, bh=-.002, braustoff='metall', wange='#c07038', wk=.30, lippe='#a8683a', schatten='#7a4020', lidc='#b8793f', offen=.74, hals=0, leucht=1.9, muster=sandstein, aug=dict(weiss='#4a2008', pup=.18, rand='#1a0a04')); ge.fest = 6200; ge.glut = lambda P, C, N, g: lin('#ff8a18') * (.75 * SR((P - w.C0) / w.kk))[:, None]
+    h = w.g('kinnbart', 'stein', anteil=.12, amp=.35, k=.03, vox=.018); h.kette('Kiefer', [(0, 3.205, .395, .052), (0, 3.125, .455, .060), (0, 2.96, .515, .058), (0, 2.845, .570, .050)], GOLD, k=.012); h.wfn = mimik.kinn(w, ge)[1]
+    def gsfein(P, g): x, y, z = P.T; n = S3.nz(P, 5, 3, 3); b = maske(y, 3.19, 3.17) * maske(z, .36, .40); po = np.clip(1 - S3.zellen(P, 17, 21)[:, 0] * 3.2, 0, 1) * (1 - b); return .0045 * n - .007 * po + .011 * b * np.sin((y - z * .4) * 110), (1 + .10 * n - .2 * po)[:, None]
     h.fein = gsfein
     def gsfarbe(P, C, N, g):
-        x, y, z = P.T; q = np.abs(x); n = S3.nz(P, 4, 9, 3); d = np.sqrt(((q - .118) / .098) ** 2 + ((y - 3.415) / .046) ** 2); C = misch(C, '#16204a', maske(d + .05 * n, 1.25, 1.05) * maske(z, .34, .40)); C = misch(C, '#16204a', maske(np.abs(y - 3.405 + .10 * (q - .2)), .016, .009) * maske(q, .19, .21) * maske(q, .30, .27) * maske(z, .2, .3)); C = misch(C, '#a4602e', .4 * maske(n, .2, .8)); b = maske(y, 3.115, 3.10) * maske(z, .38, .42); return misch(C, LAPIS, .9 * b * maske(np.sin((y - z * .4) * 110), .1, -.3))
+        x, y, z = P.T; q = np.abs(x); n = S3.nz(P, 4, 9, 3); d = np.sqrt(((q - .118) / .098) ** 2 + ((y - 3.415) / .046) ** 2); C = misch(C, '#16204a', maske(d + .05 * n, 1.25, 1.05) * maske(z, .34, .40)); C = misch(C, '#16204a', maske(np.abs(y - 3.405 + .10 * (q - .2)), .016, .009) * maske(q, .19, .21) * maske(q, .30, .27) * maske(z, .2, .3)); C = misch(C, '#a4602e', .4 * maske(n, .2, .8)); b = maske(y, 3.19, 3.17) * maske(z, .36, .40); return misch(C, LAPIS, .9 * b * maske(np.sin((y - z * .4) * 110), .1, -.3))
     h.malen.append(gsfarbe)
-    t = w.g('tuch', 'glatt', anteil=.26, k=.05, vox=.020); t.ei('Head', (0, 3.545, .12), (.345, .335, .335), LAPIS); t.ei('Head', (0, 3.36, -.02), (.40, .33, .25), LAPIS)
+    t = w.g('tuch', 'glatt', anteil=.26, k=.05, vox=.020); t.kopfstueck = (3600, 950); t.ei('Head', (0, 3.545, .12), (.345, .335, .335), LAPIS); t.ei('Head', (0, 3.36, -.02), (.40, .33, .25), LAPIS)
     for s in (1, -1): t.kette('Head', [(s * .285, 3.52, .12, .120), (s * .415, 3.28, .13, .135), (s * .335, 3.03, .36, .115), (s * .315, 2.90, .47, .075)], LAPIS, sy=.55, seite=(1, 0, s * .4), k=.06)
     t.ei('Head', (0, 3.40, .46), (.245, .262, .30), LAPIS, None, .02, 1); t.quader('Head', (0, 3.02, .40), (.20, .24, .4), .02, LAPIS, None, .02, 1); w.haut = 'stein'
     def tstr(P): x, y, z = P.T; q = np.abs(x); o = maske(y, 3.42, 3.36); w1 = np.arctan2(y - 3.30, q + .02) * 9.5; w2 = (y - .25 * z) * 38 / 1.55; return np.sin(np.where(o > .5, w2 * 1.55, np.hypot(z - .05, y - 3.35) * 40 + w1 * 0))
     t.fein = lambda P, g: (.010 * np.clip(tstr(P) * 1.6, -1, 1) + .003 * S3.nz(P, 9, 3, 2), (1 + .10 * S3.nz(P, 6, 3, 3))[:, None])
     t.malen.append(lambda P, C, N, g: misch(misch(C, GOLD, maske(tstr(P), -.05, .20)), '#6a4a30', .35 * maske(S3.nz(P, 3, 8, 3), .2, .7)))
     w.teil(richten(dreh([(.325, -.035), (.352, -.03), (.356, 0), (.352, .03), (.325, .035)][::-1], 34 / S.q, 'metall', GOLD, hart=40).s_(1, 1, 1.02), (0, 3.605, .125), (0, 1, -.22)), 'Head'); w.teil(WU.uraeus(.30).t(0, 3.60, .475), 'Head', rund=False)
-    for s in (1, -1): leuchtauge(w, 'Head', (s * .118, 3.415, .405), .062, (s * .26, 0, .96), (1.45, .62), 8, '#ffb52e', '#fff6d8', '#ffa020', .55)
     # Sonnenkern in goldener Fassung, umlaufender Strahlenring
     c = V3(0, 2.62, .60); w.teil(kugelteil(c + V3(0, 0, .02), .165, '#ffcf5a', 22), 'Core', glut='#ffae30'); w.teil(ringteil(c + V3(0, 0, .10), (0, 0, 1), .262, .038, GOLD, 36), 'Chest'); w.teil(ringteil(c + V3(0, 0, .13), (0, 0, 1), .205, .014, GOLDH, 30), 'Ring')
     for i in range(12): a = TAU * i / 12; d = V3(np.cos(a), np.sin(a), 0); w.teil(dorn(c + d * .200 + V3(0, 0, .13), c + d * .115 + V3(0, 0, .17), .022, GOLD, GOLDH, n=5, seg=2, stoff='metall'), 'Ring'); w.teil(kugelteil(c + d * .262 + V3(0, 0, .135), .017, (LAPIS, KARNEOL, TUERKIS)[i % 3], 7, 'email'), 'Chest')
@@ -269,7 +270,7 @@ def golem():
     for s, L in LR:
         for y in (1.835, 2.165): w.teil(richten(quaderring(.302, .302, .040, .022, GOLD), (s * 1.095, y, .065), (0, 1, 0)), f'Fore{L}')
         w.teil(richten(quaderring(.250, .250, .045, .022, GOLD), (s * .435, .90, .05), (0, 1, 0)), f'Shin{L}')
-    w.fokus((0, 3.38, .38), .34, 1.5); golem_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#c89a68', auf=32))
+    w.fokus((0, 3.40, .38), .34, 2.0); golem_bewegung(w); mimik.zahm(w, 'Kiefer', .7); return mimik.mimik(w, 62, 8)
 
 
 def quaderring(a, b, h, d, c, f=.05):
@@ -289,13 +290,22 @@ def streifen(P, breite, seite, c='#e6d8b4', c1=None, n=7, spitz=.35, stoff='samt
     A_ = spline(P, 4); A_ = np.asarray(A_); L = len(A_) - 1; s = norm(V3(*seite))
     def fn(u, v): x = u * L; i = np.clip(np.floor(x).astype(int), 0, L - 1); f = (x - i)[..., None]; p = A_[i] * (1 - f) + A_[i + 1] * f; b = breite * (1 - (1 - spitz) * u) * (1 + .12 * np.sin(u * 17)); return p + s * ((v - .5) * b)[..., None] + np.cross(s, [0, 1, 0]) * (np.sin(v * 3.1) * breite * .10)[..., None]
     return flaeche(fn, n / S.q, 2 / S.q, stoff, c, dick=dick, col=(lambda u, v: (lambda t: lin(c1) / lin(c) * t[..., None] + 1 - t[..., None])(u ** 1.6)) if c1 else None)
-def kragen(w, kn, p, r0, r1, fall, sz, ringe, n=30, neig=0.0, perlen=True):
+def kragen(w, kn, p, r0, r1, fall, sz, ringe, n=30, neig=0.0, perlen=True, auf=None, luft=.010):
     """Breiter Halskragen aus farbigen Perlenringen (Usech)."""
     k = len(ringe); pr = [(r0, .004)] + [(r0 + (r1 - r0) * t, -fall * t ** 1.5 + .010 * r1 / .3) for t in np.linspace(.08, 1, 6)] + [(r1, -fall - .016)]; m = richten(dreh(pr[::-1], n / S.q, 'metall', '#ffffff', hart=60).s_(1, 1, sz), p, (0, 1, neig))
     def mal(P, N, C):
         d = (P - V3(*p)); r = np.hypot(d[:, 0], d[:, 2] / sz); t = np.clip((r - r0) / (r1 - r0), 0, .999) * k; i = t.astype(int); f = t - i; a = np.arctan2(d[:, 0], d[:, 2] / sz); T_ = np.stack([lin(c) for c in ringe])[i]; pe = np.abs(np.sin(a * (16 + 5 * i))); T_ = T_ * (.62 + .5 * pe)[:, None]; return misch(T_, GOLD, np.maximum(maske(f, .20, .10), maske(f, .84, .93)))
-    w.teil(m, kn, mal)
-    if perlen: reihe_perlen(w, kn, [V3(*p) + V3(np.sin(a) * r1 * 1.0, -fall - .018 + neig * -np.cos(a) * r1, np.cos(a) * r1 * sz) for a in np.arange(18) * TAU / 18], .013 * r1 / .3, (GOLD, KARNEOL, GOLD, TUERKIS))
+    if auf is not None:   # legt sich auf Schultern und Brust: jeder Punkt sinkt, bis er aufliegt oder die Falltiefe erreicht ist
+        p_ = V3(*p); auf.Qa = np.asarray(auf.Q, np.float32)
+        def ort(a, t, h=luft):
+            a, t = np.broadcast_arrays(np.asarray(a, float), np.asarray(t, float)); R = r0 + (r1 - r0) * t; Q = np.stack([np.sin(a) * R, np.full_like(R, .16 * r1), np.cos(a) * R * sz], -1).reshape(-1, 3) + p_; tief = (p_[1] - fall * t ** 1.5 * (1 - .35 * np.abs(np.sin(a)) ** 3) + neig * -np.cos(a) * R).ravel()
+            for _ in range(30): Q[:, 1] = np.maximum(Q[:, 1] - np.clip(auf.f(Q) - h, 0, .03) * .8, tief)
+            return Q.reshape(a.shape + (3,))
+        def fn(u, v): A = u * TAU + np.pi; X = ort(A, v); return X + V3(0, .006, 0) * np.sin(v * np.pi)[..., None]
+        m = flaeche(fn, int(2.2 * n / S.q), 9, 'metall', '#ffffff', dick=.010)
+    w.teil(m, kn, mal); w.teile[-1]['eigen'] = 380
+    if perlen and auf is not None: reihe_perlen(w, kn, [ort(a, 1.0) + V3(np.sin(a) * .006, -.016, np.cos(a) * .006) for a in np.arange(22) * TAU / 22], .012 * r1 / .3, (GOLD, KARNEOL, GOLD, TUERKIS))
+    elif perlen: reihe_perlen(w, kn, [V3(*p) + V3(np.sin(a) * r1 * 1.0, -fall - .018 + neig * -np.cos(a) * r1, np.cos(a) * r1 * sz) for a in np.arange(18) * TAU / 18], .013 * r1 / .3, (GOLD, KARNEOL, GOLD, TUERKIS))
 def hand5(g, kn, h, s, r, c, vorn=(0, -1, .15), quer=None, l=.085, kn2=None, daumen=True, spitz=None):
     """Faustlose Hand: Handfläche und vier Finger mit Daumen."""
     v = norm(V3(*vorn)); q = norm(np.cross(v, [1, 0, 0])) if quer is None else norm(V3(*quer)); g.ei(kn, h, (r * .75, r * 1.05, r * 1.0), c, None, .012)
@@ -306,15 +316,12 @@ def hand5(g, kn, h, s, r, c, vorn=(0, -1, .15), quer=None, l=.085, kn2=None, dau
 # ------------------------------------------------------------------ Mumienwache
 @wesen('MummyGuard', 'Mumienwache')
 def mumie():
-    w = Wesen('MummyGuard', 'Mumienwache', f'{ALT}/MummyGuard.json', 1.75, (12500, 3600), 1024, 3, .016); L0, L1, L2, DU = '#e8d9b2', '#cdb888', '#a68a5c', '#5a3626'; P = w.P
+    w = Wesen('MummyGuard', 'Mumienwache', f'{ALT}/MummyGuard.json', 1.75, (17500, 4600), 1024, 3, .016); L0, L1, L2, DU = '#e8d9b2', '#cdb888', '#a68a5c', '#5a3626'; P = w.P
     for s, L in LR:
         w.knochen('Foot' + L, 'Shin' + L, (s * .150, .095, .0)); w.knochen('Hand' + L, 'Fore' + L, (s * .408, .930, .045)); w.knochen('Finger' + L, 'Hand' + L, (s * .414, .845, .058)); beinchen(w, 'Leg' + L, 'Shin' + L, 'Foot' + L)
         w.knochen(f'Band{L}', 'Fore' + L, (s * .425, 1.03, -.01), (80, 5, 1.6)); w.knochen(f'Band{L}2', f'Band{L}', (s * .470, .90, -.05), (65, 4.5, 1.6))
-    w.knochen('Kiefer', 'Head', (0, 1.735, .05)); w.knochen('Zopf', 'Head', (-.09, 1.84, -.13), (80, 5, 1.6)); w.knochen('Zopf2', 'Zopf', (-.13, 1.66, -.21), (65, 4.5, 1.6)); w.knochen('Ruecken', 'Chest', (.10, 1.30, -.17), (80, 5, 1.6)); w.knochen('Ruecken2', 'Ruecken', (.14, 1.05, -.24), (65, 4.5, 1.6)); w.knochen('Schurz', 'Hips', (0, .93, .165), (90, 6, 1.4)); w.spitze = {'BandL2': V3(.02, -.16, -.03), 'BandR2': V3(-.02, -.16, -.03), 'Zopf2': V3(-.02, -.18, -.03), 'Ruecken2': V3(0, -.24, -.02), 'Schurz': V3(0, -.3, 0)}
+    w.knochen('Zopf', 'Head', (-.09, 1.84, -.13), (80, 5, 1.6)); w.knochen('Zopf2', 'Zopf', (-.13, 1.66, -.21), (65, 4.5, 1.6)); w.knochen('Ruecken', 'Chest', (.10, 1.30, -.17), (80, 5, 1.6)); w.knochen('Ruecken2', 'Ruecken', (.14, 1.05, -.24), (65, 4.5, 1.6)); w.knochen('Schurz', 'Hips', (0, .93, .165), (90, 6, 1.4)); w.spitze = {'BandL2': V3(.02, -.16, -.03), 'BandR2': V3(-.02, -.16, -.03), 'Zopf2': V3(-.02, -.18, -.03), 'Ruecken2': V3(0, -.24, -.02), 'Schurz': V3(0, -.3, 0)}
     g = w.g('leinen', 'stoff', k=.035); g.kette(['Hips', 'Hips', 'Chest', 'Chest'], [(0, .945, .0, .150), (0, 1.08, .0, .128), (0, 1.22, .0, .140), (0, 1.38, .0, .175), (0, 1.49, -.005, .155)], L0, sx=1.12, sy=.80, k=.05); g.ei('Chest', (0, 1.505, -.01), (.285, .085, .125), L0, None, .05); g.kette(['Chest', 'Head'], [(0, 1.53, -.005, .072), (0, 1.62, .008, .062), (0, 1.68, .015, .062)], L1)
-    g.ei('Head', (0, 1.822, -.004), (.122, .150, .142), L0); g.ei('Head', (0, 1.760, .040), (.092, .085, .098), L0); g.ei('Kiefer', (0, 1.700, .060), (.074, .040, .078), L1, None, .010); g.kette('Head', [(-.09, 1.848, .105, .022), (0, 1.838, .138, .024), (.09, 1.848, .105, .022)], L1, k=.015)
-    for s in (1, -1): g.ei('Head', (s * .046, 1.808, .140), (.034, .022, .036), DU, (0, s * 12, s * 6), .012, 1); g.ei('Head', (s * .06, 1.765, .105), (.032, .026, .03), L0, k=.02)
-    g.ei('Head', (0, 1.775, .148), (.016, .030, .022), L1, k=.015)
     for s, L in LR:
         A_, E, Hd, l1, l2, Ft = f'Arm{L}', f'Fore{L}', f'Hand{L}', f'Leg{L}', f'Shin{L}', f'Foot{L}'; h = P[Hd]
         g.ei(A_, (s * .325, 1.500, 0), (.088, .082, .088), L0, (0, 0, -s * 20), .03); g.kette([A_, E], [(s * .335, 1.48, 0, .076), (s * .368, 1.33, .008, .064), (*P[E], .054), (s * .400, 1.08, .032, .056), (*h, .040)], L0, k=.02); hand5(g, Hd, h - V3(0, .035, 0), s, .040, L2 if s > 0 else DU, (0, -1, .10), (0, .1, 1), .085, f'Finger{L}')
@@ -327,13 +334,23 @@ def mumie():
     def bfarbe(P, C, N, g):
         f, i, phi, r = binden(P, g, .052, .55); z = np.sin(i * 127.1) * .5 + .5; C = C * (.86 + .22 * z)[:, None]; C = misch(C, '#b89a66', .55 * maske(z, .72, .78)); C = misch(C, '#8a6a44', .45 * maske(P[:, 1] + .08 * S3.nz(P, 5, 3, 2), .42, .02)); C = misch(C, DU, .95 * luecke(P)); C = misch(C, '#7a4c30', .35 * maske(S3.nz(P, 3, 14, 3), .3, .8)); q = np.abs(P[:, 0]); d = np.sqrt(((q - .046) / .040) ** 2 + ((P[:, 1] - 1.808) / .026) ** 2); C = misch(C, '#140c12', maske(d, 1.25, 1.0) * maske(P[:, 2], .06, .09)); return misch(C, '#1a0e10', .85 * maske(np.abs(P[:, 1] - 1.728), .013, .006) * maske(P[:, 2], .08, .11) * maske(q, .055, .045))
     g.malen.append(bfarbe)
-    # Zerbrochene Goldmaske auf der linken Gesichtshälfte
-    m = w.g('maske', 'glatt', anteil=.22, k=.008, vox=.0085); m.saum = .12; m.ei('Head', (0, 1.815, .012), (.140, .172, .160), GOLD); m.ei('Head', (0, 1.812, .000), (.127, .158, .149), GOLD, None, .004, 1); m.quader('Head', (-.215, 1.82, .1), (.20, .3, .4), .002, GOLD, (0, 0, -14), .003, 1); m.quader('Head', (0, 1.82, -.29), (.4, .4, .30), .002, GOLD, None, .003, 1); m.quader('Head', (.06, 1.56, .1), (.3, .10, .4), .002, GOLD, (0, 0, 24), .003, 1); m.ei('Head', (.047, 1.808, .160), (.036, .020, .06), GOLD, (0, 0, 6), .006, 1); m.quader('Head', (-.02, 1.99, .1), (.05, .05, .3), .002, GOLD, (0, 0, 40), .003, 1)
-    i0 = len(m.Q); m.kette('Head', [(.018, 1.838, .160, .007), (.052, 1.850, .150, .009), (.098, 1.836, .112, .006)], GOLD, k=.004); m.kette('Head', [(.082, 1.803, .130, .006), (.118, 1.796, .080, .005)], GOLD, k=.004); i1 = len(m.Q); m.kette('Head', [(.020, 1.735, .150, .008), (.055, 1.742, .138, .006)], '#c07a20', k=.004)
-    m.malen.append(lambda P, C, N, g: misch(misch(misch(C, LAPIS, nahe(g, P, list(range(i0, i1)), .004)), LAPIS, .95 * maske(np.sin((P[:, 1] * .8 + P[:, 2] * .5) * 170), .15, .35) * maske(P[:, 1], 1.885, 1.895)), '#7a4a14', .5 * maske(S3.nz(P, 9, 4, 3), .25, .8))); m.fein = lambda P, g: (.0012 * S3.nz(P, 14, 3, 3) + .0022 * maske(np.sin((P[:, 1] * .8 + P[:, 2] * .5) * 170), -.2, .4) * maske(P[:, 1], 1.885, 1.895), (1 + .12 * S3.nz(P, 8, 5, 3))[:, None]); w.haut = 'leinen'
-    for s in (1, -1): leuchtauge(w, 'Head', (s * .046, 1.808, .116), .025, (s * .16, 0, 1), (1.30, .80), 8)
+    # Gesicht: vertrocknete Haut mit glühenden Augen, darüber Binden und die zerbrochene goldene Totenmaske
+    def duerr(q, C, N):
+        x, y, z = q.T; a = np.abs(x); n = S3.nz(q, 22, 7, 3); C = misch(C, '#2a140e', .92 * maske(np.hypot((a - .092) / 1.25, y - .004), .094, .046) * maske(z, .06, .12)); C = misch(C, '#4a2818', .75 * maske(np.hypot((a - .150) / .75, (y + .080) / 1.4), .052, .014)); f = np.abs(S3.nz(q * [1, .55, 1], 30, 3, 2)); C = misch(C, '#3a1e12', .55 * maske(f, .10, .02)); C = misch(C, '#3a1e12', .65 * maske(np.abs(y + .118 + .004 * n), .030, .012) * maske(np.abs(np.sin(x * 210)), .45, .15) * maske(a, .085, .070)); C = misch(C, '#c89a68', .35 * maske(n + 3 * (y - .05), .3, .9)); li = np.maximum(maske(y, .075, .10), maske(z, .075, .045)); return misch(C, '#bfa878', li * (.80 + .2 * np.sin(y * 190 + 9 * x)))
+    w.rumpf = 'Chest'; ge = mimik.kopf(w, '#94663e', .575, mitte=(0, .296, .020), breit=.92, kinn=.86, kinnh=-.004, nase='spitz', nr=.90, ohr=0, iris='#ffb428', auge=1.0, mund=-.012, mb=.98, braue='#2e1a12', bd=.75, bw=-16, bh=-.004, wange='#6a4028', wk=.4, lippe='#54301e', schatten='#24100a', lidc='#6a4228', offen=.78, hals=0, leucht=1.8, muster=duerr, aug=dict(weiss='#2a120a', pup=.20, rand='#120604')); ge.fest = 6200
+    B_ = lambda *a, **k: mimik.binde(w, ge, *a, farbe=(L0, L1, '#dccaa0')[k.get('seed', 0) % 3], farbe2=L2, **k)
+    B_(.200, .062, (30, 8), seed=1, n=30); B_(.168, .066, (12, -10), seed=2); B_(.128, .062, (6, 7), seed=3, ab=.010); B_(.092, .050, (14, -4), 52, 308, seed=4, ab=.008, n=30); B_(.030, .066, (0, 5), 62, 298, seed=5, n=30); B_(-.030, .066, (6, -5), 66, 294, seed=6, ab=.010, n=30); B_(-.092, .064, (0, 4), 64, 296, seed=7, n=28); B_(-.150, .060, (-8, 0), 70, 290, seed=8, ab=.010, n=26)
+    B_(-.076, .052, (4, 10), -95, 16, seed=9, ab=.009, n=26)   # über die rechte Wange und den Nasenrücken, unter dem Auge
+    B_(.030, .056, (0, 0), senkrecht=True, seed=10, ab=.013, n=44)   # unter dem Kinn durch und über den Scheitel
+    KOHL = '#141a3a'; gravur = lambda P, N, C: misch(misch(misch(C, LAPIS, .92 * maske(np.sin(((P - w.C0) @ V3(-.25, .9, .35)) / w.kk * 128), .10, .35) * maske((P[:, 1] - w.C0[1]) / w.kk, .115, .125)), '#7a4a14', .55 * maske(S3.nz(P / w.kk, 9, 4, 3), .25, .8)), KOHL, .92 * maske(np.abs((P[:, 1] - w.C0[1]) / w.kk - .004 + .10 * np.clip((P[:, 0] - w.C0[0]) / w.kk - .15, 0, 1)), .010, .006) * maske((P[:, 0] - w.C0[0]) / w.kk, .148, .154) * maske(np.arctan2(P[:, 0], P[:, 2] - w.C0[2]), 1.32, 1.24))
+    RD = [(-5, 20), (2, 27), (-8, 34), (1, 42), (-6, 50), (12, 60), (34, 63), (54, 58), (70, 50), (84, 36), (91, 18), (88, 0), (90, -16), (78, -28), (66, -26), (60, -40), (50, -36), (45, -24), (36, -27), (30, -17), (21, -20), (17, -12), (9, -15), (4, -8), (-3, -7), (1, 2), (-6, 10)]
+    LO = [(33 + 17.5 * np.cos(a), 1.5 + 11.5 * np.sin(a) * (1 if np.sin(a) > 0 else .85) + 1.6 * np.cos(a)) for a in np.linspace(0, TAU, 25)[:-1]]
+    p_, linie = mimik.schale(w, ge, RD, LO, GOLD, ab=.013, dick=.011, mal=gravur, nu=110, nv=10, eigen=560)
+    for L_, r_, c_ in ((LO + LO[:1], .0055, LAPIS), ([(8, 17), (20, 23), (34, 24), (48, 20), (60, 12)], .0085, LAPIS), ([(-3, 48), (10, 57.5), (34, 60.5), (54, 55.5), (68, 48), (81, 35), (87, 18)], .0060, '#c07a20'), ([(50, -8), (58, -18), (66, -20), (70, -14), (65, -10), (61, -14)], .0045, LAPIS)): w.teil(rohr(linie(L_), r_ * .575 * 1.6, 6, 'email' if c_ == LAPIS else 'metall', c_), 'Head'); w.teile[-1]['eigen'] = 150
+    a_, b_ = stein(tuple(V3(*linie([(3, 45)], .026)[0])), (0, .55, .85), (0, 1, 0), .022, .034, .014, KARNEOL, GOLD, .3); w.teil(a_, 'Head', glut='#a02a10', rund=False); w.teil(b_, 'Head', rund=False)
+    w.haut = 'leinen'
     # Kragen, Skarabäus, Gürtel, Schurz, Reife
-    kragen(w, 'Chest', (0, 1.560, -.004), .088, .262, .115, .72, (LAPIS, TUERKIS, KARNEOL, LAPIS, TUERKIS), 28); m_ = WU.skarabaeus(.15, TUERKIS); w.teil(m_.r(-8, 0, 0).t(0, 1.375, .152), 'Chest', glut=lambda P, N, C: C * np.where((C[:, 1:2] > C[:, :1] * 1.4), .75, 0), rund=False)
+    kragen(w, 'Chest', (0, 1.590, -.004), .090, .255, .160, .76, (LAPIS, TUERKIS, KARNEOL, LAPIS, TUERKIS), 28, auf=g); m_ = WU.skarabaeus(.15, TUERKIS); w.teil(m_.r(-8, 0, 0).t(0, 1.375, .152), 'Chest', glut=lambda P, N, C: C * np.where((C[:, 1:2] > C[:, :1] * 1.4), .75, 0), rund=False)
     w.teil(richten(dreh([(.155, -.040), (.176, -.036), (.182, -.02), (.172, -.010), (.172, .010), (.182, .02), (.176, .036), (.155, .040)][::-1], 28 / S.q, 'metall', GOLD, hart=50).s_(1.05, 1, .84), (0, .985, .0), (0, 1, 0)), 'Hips', lambda P, N, C: misch(C, LAPIS, maske(np.abs(P[:, 1] - .985), .011, .009) * maske(np.sin(np.arctan2(P[:, 0], P[:, 2]) * 18), -.2, .1)))
     w.teil(platte(np.array([(-.062, 0), (.062, 0), (.080, -.30), (0, -.35), (-.080, -.30)]), .014, .004, 'email', LAPIS).t(0, .955, .172), 'Schurz'); [w.teil(quader(.136 + .006 * i, .012, .010, 'metall', .003, 1, GOLD if i % 2 == 0 else KARNEOL).t(0, .90 - .055 * i, .182), 'Schurz') for i in range(5)]; m0, m1 = stein((0, .985, .150), (0, 0, 1), (0, 1, 0), .034, .040, .018, KARNEOL, GOLD, .3); fest(w, 'Hips', m1); w.teil(m0, 'Hips', glut='#8a2410')
     for s, L in LR:
@@ -344,7 +361,7 @@ def mumie():
     w.teil(streifen([(-.07, 1.86, -.115), (-.12, 1.76, -.185), (-.125, 1.62, -.215), (-.150, 1.46, -.235)], .046, (1, .1, .1), L0, L2, 8), zb('Zopf', 'Zopf2', 1.70, 1.60)); w.teil(streifen([(-.03, 1.84, -.13), (-.07, 1.74, -.19), (-.06, 1.60, -.225)], .036, (1, .1, 0), L1, L2, 6), zb('Zopf', 'Zopf2', 1.70, 1.60))
     w.teil(streifen([(.08, 1.36, -.135), (.13, 1.20, -.195), (.13, 1.00, -.245), (.16, .78, -.265)], .055, (1, 0, .1), L0, L2, 8), zb('Ruecken', 'Ruecken2', 1.12, .98)); w.teil(streifen([(-.02, 1.30, -.140), (.05, 1.14, -.20), (.04, .94, -.25)], .042, (1, 0, .1), L1, L2, 6), zb('Ruecken', 'Ruecken2', 1.12, .98))
     w.teil(streifen([(-.23, 1.44, .06), (-.08, 1.30, .165), (.10, 1.14, .145), (.17, 1.02, .05)], .050, (.4, .9, .1), L1, L0, 9), 'Chest')
-    w.fokus((0, 1.80, .09), .20, 1.55); mumie_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#c8b890', auf=36))
+    w.fokus((0, 1.80, .09), .22, 2.2); mumie_bewegung(w); mimik.zahm(w, 'Kiefer', .7); return mimik.mimik(w, 64, 6)
 
 
 # ------------------------------------------------------------------ Grabwächter (Anubis)
@@ -386,7 +403,7 @@ def waechter():
         for z, x, l in ((.338, .016, .026), (.29, .026, .014)): w.teil(dorn((s * x, 2.010, z), (s * x, 2.010 + l, z), l * .22 + .002, '#f0e2c0', '#ffffff', n=5, seg=2, stoff='weiss'), 'Kiefer')
         w.teil(reif((s * .094, 2.30, -.028), (s * .12, 1, -.05), .050, .014, .006, GOLD, 12, .42), 'Ohr' + ('L' if s > 0 else 'R'))
     w.teil(richten(dreh([(.142, -.016), (.158, -.013), (.158, .013), (.142, .016)][::-1], 26 / S.q, 'metall', GOLD, hart=40).s_(1, 1, .98), (0, 2.178, -.030), (0, 1, -.30)), 'Head'); w.teil(WU.uraeus(.135).t(0, 2.185, .112), 'Head', rund=False)
-    kragen(w, 'Chest', (0, 1.842, -.015), .112, .335, .150, .66, (LAPIS, TUERKIS, KARNEOL, LAPIS, TUERKIS, LAPIS), 34, .04); m0, m1 = stein((0, 1.630, .188), (0, -.1, 1), (0, 1, 0), .050, .070, .030, MAG, GOLD, .34); w.teil(m0, 'Chest', glut='#48e8d4'); w.teil(m1, 'Chest'); fl = WU.fluegel(.20, .11, .012, 2, 7)
+    kragen(w, 'Chest', (0, 1.842, -.015), .112, .335, .150, .66, (LAPIS, TUERKIS, KARNEOL, LAPIS, TUERKIS, LAPIS), 34, .04, auf=g); m0, m1 = stein((0, 1.630, .188), (0, -.1, 1), (0, 1, 0), .050, .070, .030, MAG, GOLD, .34); w.teil(m0, 'Chest', glut='#48e8d4'); w.teil(m1, 'Chest'); fl = WU.fluegel(.20, .11, .012, 2, 7)
     for m in (fl.t(.052, 1.632, .186), fl.sx().t(-.052, 1.632, .186)): w.teil(m, 'Chest', rund=False)
     # Gürtel, Schurzbahn
     w.teil(richten(dreh([(.200, -.045), (.234, -.040), (.242, -.025), (.228, -.012), (.228, .012), (.242, .025), (.234, .040), (.200, .045)][::-1], 32 / S.q, 'metall', GOLD, hart=50).s_(1.06, 1, .84), (0, 1.115, 0), (0, 1, 0)), 'Hips', lambda P, N, C: misch(C, LAPIS, maske(np.abs(P[:, 1] - 1.115), .013, .011) * maske(np.sin(np.arctan2(P[:, 0], P[:, 2]) * 20), -.2, .1))); m0, m1 = stein((0, 1.115, .204), (0, 0, 1), (0, 1, 0), .046, .052, .022, KARNEOL, GOLD, .3); w.teil(m0, 'Hips', glut='#8a2410'); w.teil(m1, 'Hips')
@@ -417,7 +434,7 @@ def waechter():
 # ------------------------------------------------------------------ Grabgeist: schwebende Königsrobe mit Goldmaske
 @wesen('TombWraith', 'Grabgeist')
 def geist():
-    w = Wesen('TombWraith', 'Grabgeist', f'{ALT}/TombWraith.json', 1.9, (13000, 4000), 1024, 3, .020); R0, R1, RD, KN = '#3a4e98', '#5a78c6', '#1a2250', '#d8c69c'; P = w.P
+    w = Wesen('TombWraith', 'Grabgeist', f'{ALT}/TombWraith.json', 1.9, (17000, 4600), 1024, 3, .020); R0, R1, RD, KN = '#3a4e98', '#5a78c6', '#1a2250', '#d8c69c'; P = w.P
     for s, L in LR:
         P['Hand' + L] = V3(s * .485, 1.23, .20); w.knochen('Finger' + L, 'Hand' + L, (s * .500, 1.135, .255)); w.knochen('Aermel' + L, 'Arm' + L, (s * .45, 1.27, .10), (70, 5, 1.0)); w.knochen('Fetzen' + L, 'Tail1', (s * .20, .62, -.10), (55, 4, .6)); w.knochen('Bahn' + L, 'Head', (s * .115, 1.72, .15), (90, 7, 1.0))
     w.knochen('Fetzen', 'Tail1', (0, .60, -.20), (55, 4, .6)); w.knochen('Kreis', 'Body', (0, 1.36, 0)); w.spitze = {'AermelL': V3(.04, -.25, -.04), 'AermelR': V3(-.04, -.25, -.04), 'FetzenL': V3(.03, -.34, -.08), 'FetzenR': V3(-.03, -.34, -.08), 'Fetzen': V3(0, -.36, -.12), 'BahnL': V3(0, -.35, .03), 'BahnR': V3(0, -.35, .03)}
@@ -437,18 +454,18 @@ def geist():
         x, y, z = P.T; f = np.sin(fw(P)); n = S3.nz(P, 5, 9, 3); C = misch(C, R1, .55 * maske(f + .3 * n, .2, 1)); C = misch(C, RD, .60 * maske(-f + .3 * n, .3, 1.1)); C = misch(C, '#2a9c98', .80 * zipf(P)); C = misch(C, '#7ff0dc', .7 * maske(P[:, 1] + .04 * n, .46, .26)); C = misch(C, GOLD, .92 * np.maximum(linie(y, .955, .012), linie(y, .765, .012)) * (np.abs(x) < .40)); C = misch(C, GOLD, .9 * maske(np.abs(np.sqrt((x / .152) ** 2 + ((y - 1.99) / .212) ** 2) - 1.06), .10, .06) * maske(z, .04, .08) * maske(y, 1.78, 1.82)); r = np.hypot(y - 1.23 + .05, np.abs(x) - .49); C = misch(C, GOLD, .9 * maske(np.abs(x), .40, .43) * linie(y - (z - .16) * .5, 1.195, .016) * maske(z, .02, .05)); return misch(C, MAG, runen(P))
     g.malen += [rfarbe, hohlfarbe(.012)]; g.fein = lambda P, g: (.0125 * np.sin(fw(P)) * maske(np.abs(P[:, 1] - 2.0), .10, .30) + .0045 * np.sin(fw(P) * 2.3 + 2) + .0010 * np.sin(P[:, 1] * 700), (1 + .16 * np.sin(fw(P)))[:, None]); g.glut = lambda P, C, N, g: lin('#2fd8c4') * (.85 * runen(P) + .55 * maske(P[:, 1] + .05 * S3.nz(P, 8, 4, 2), .52, .22) + .10 * zipf(P))[:, None]; w.haut = 'robe'
     # Goldene Totenmaske
-    m = w.g('maske', 'glatt', anteil=.42, k=.012, vox=.0105); m.saum = .12; m.ei('Head', (0, 2.005, .095), (.118, .158, .100), GOLD); m.kette('Head', [(0, 1.94, .105, .088), (0, 1.880, .115, .062)], GOLD, sx=1.05, k=.03); m.kette('Head', [(0, 2.035, .186, .013), (0, 1.965, .208, .018)], GOLD, k=.012); m.kette('Head', [(-.034, 1.915, .180, .008), (0, 1.918, .190, .011), (.034, 1.915, .180, .008)], '#c07a28', k=.006); m.kette('Head', [(-.030, 1.900, .178, .008), (0, 1.896, .187, .010), (.030, 1.900, .178, .008)], '#c07a28', k=.006); m.ei('Head', (0, 1.862, .160), (.030, .022, .024), GOLD)
-    br = []
-    for s in (1, -1): br.extend(range(len(m.Q), len(m.Q) + 2)); m.kette('Head', [(s * .020, 2.058, .184, .008), (s * .056, 2.074, .174, .010), (s * .096, 2.054, .138, .006)], GOLD, k=.004); m.ei('Head', (s * .052, 2.022, .186), (.032, .019, .026), '#101430', (0, s * 12, 0), .006, 1); br.append(len(m.Q)); m.kette('Head', [(s * .082, 2.012, .150, .006), (s * .112, 1.998, .105, .005)], GOLD, k=.003); m.ei('Head', (s * .058, 1.955, .150), (.036, .030, .030), GOLD, k=.02); m.ei('Head', (s * .118, 2.010, .070), (.018, .036, .024), GOLD, k=.01)
-    str_ = lambda P: np.sin(np.arctan2(P[:, 0], P[:, 1] - 1.95) * 24) * maske(P[:, 1], 2.088, 2.100); m.fein = lambda P, g: (.0034 * np.clip(str_(P) * 2, -1, 1) + .0006 * S3.nz(P, 20, 3, 2), (1 + .10 * S3.nz(P, 9, 3, 3))[:, None]); m.malen.append(lambda P, C, N, g: misch(misch(misch(C, LAPIS, nahe(g, P, br, .004)), LAPIS, .95 * maske(str_(P), -.05, -.2)), '#8a5216', .35 * maske(-N[:, 1], .2, .8)))
-    for s in (1, -1): leuchtauge(w, 'Head', (s * .052, 2.022, .173), .025, (s * .18, -.05, 1), (1.45, .72), 12)
-    w.teil(rohr([(0, 1.872, .170), (0, 1.80, .190), (0, 1.745, .212), (0, 1.728, .236)], .017, 8, 'metall', LAPIS), 'Head'); [w.teil(reif((0, y, z), (0, 1, -.3), .017, .010, .006, GOLD, 9), 'Head') for y, z in ((1.848, .176), (1.810, .186), (1.775, .200))]; w.teil(WU.uraeus(.105).t(0, 2.150, .150), 'Head', rund=False)
-    w.teil(richten(dreh([(.120, -.012), (.132, -.010), (.132, .010), (.120, .012)][::-1], 22 / S.q, 'metall', GOLD, hart=40).s_(1, 1, .95), (0, 2.108, .070), (0, 1, .22)), 'Head')
-    kragen(w, 'Body', (0, 1.765, .0), .165, .325, .130, .70, (LAPIS, TUERKIS, KARNEOL, LAPIS, TUERKIS), 30); m0, m1 = stein((0, 1.555, .205), (0, .1, 1), (0, 1, 0), .046, .062, .028, MAG, GOLD, .34); w.teil(m0, 'Body', glut='#48e8d4'); w.teil(m1, 'Body'); fl = WU.fluegel(.17, .095, .011, 2, 6); [w.teil(q, 'Body', rund=False) for q in (fl.t(.048, 1.556, .200), fl.sx().t(-.048, 1.556, .200))]
+    MR = lambda q: (lambda z: np.clip(1 - (z[:, 1] - z[:, 0]) * 13, 0, 1))(S3.zellen(q * [1, .8, 1] + .02 * np.repeat(S3.nz(q, 12, 3, 2)[:, None], 3, 1), 6.2, 13)) * maske(S3.nz(q, 5, 21, 2), -.05, .25)
+    def antlitz_(q, C, N):
+        x, y, z = q.T; a = np.abs(x); C = C * (1 + .10 * S3.nz(q, 9, 3, 3))[:, None]; C = misch(C, LAPIS, .95 * maske(np.sin(np.arctan2(x, y + .10) * 22), -.05, -.25) * maske(y, .135, .145)); C = misch(C, GOLDH, maske(np.abs(y - .138), .008, .005) * maske(z, .0, .05))
+        d = np.hypot((a - .094) / 1.32, y - .004 - .10 * np.clip(a - .12, 0, 1)); C = misch(C, '#101a4a', .95 * maske(d, .064, .056) * maske(z, .06, .11)); C = misch(C, '#101a4a', .95 * maske(np.abs(y + .004 + .12 * (a - .16)), .010, .006) * maske(a, .150, .158) * maske(a, .225, .215) * maske(z, -.02, .02)); C = misch(C, '#101a4a', .9 * maske(np.abs(np.hypot(a - .152, y + .055) - .020), .0065, .004) * maske(z, .02, .06) * maske(y, -.030, -.045)); C = misch(C, '#8a5216', .35 * maske(-N[:, 1], .2, .8)); return misch(C, '#123c4c', .9 * MR(q))
+    ge = mimik.kopf(w, '#eab64a', .565, mitte=tuple((V3(0, 1.998, .070) - P['Head']) / .565), breit=.90, kinn=.80, kinnh=.004, nase='spitz', nr=.95, ohr=0, iris='#58ffe6', auge=1.06, mund=.004, mb=.90, voll=1.0, braue=LAPIS, bd=1.35, bw=-6, bh=.004, braustoff='metall', wange='#d88a30', wk=.25, lippe='#b0601c', schatten='#8a5216', lidc='#1f8f94', offen=.80, hals=0, leucht=2.0, muster=antlitz_, aug=dict(weiss='#0e1c44', pup=.18, rand='#060a20')); ge.fest = 6200; ge.glut = lambda P, C, N, g: C * [.10, .07, .02] + lin('#2fe8d0') * (1.1 * MR((P - w.C0) / w.kk))[:, None]
+    kb_, _ = mimik.kinn(w, ge); w.teil(rohr([(0, 1.900, .132), (0, 1.866, .160), (0, 1.80, .212), (0, 1.745, .246), (0, 1.726, .276)], .017, 8, 'metall', LAPIS), kb_); [w.teil(reif((0, y, z), (0, 1, -.3), .017, .010, .006, GOLD, 9), kb_) for y, z in ((1.854, .168), (1.812, .203), (1.775, .228))]; w.teil(WU.uraeus(.105).t(0, 2.150, .150), 'Head', rund=False)
+    w.teil(richten(dreh([(.108, -.012), (.121, -.010), (.121, .010), (.108, .012)][::-1], 22 / S.q, 'metall', GOLD, hart=40).s_(1, 1, .95), (0, 2.108, .070), (0, 1, .22)), 'Head')
+    kragen(w, 'Body', (0, 1.765, .0), .165, .325, .130, .70, (LAPIS, TUERKIS, KARNEOL, LAPIS, TUERKIS), 30, auf=g, luft=.026); m0, m1 = stein((0, 1.555, .205), (0, .1, 1), (0, 1, 0), .046, .062, .028, MAG, GOLD, .34); w.teil(m0, 'Body', glut='#48e8d4'); w.teil(m1, 'Body'); fl = WU.fluegel(.17, .095, .011, 2, 6); [w.teil(q, 'Body', rund=False) for q in (fl.t(.048, 1.556, .200), fl.sx().t(-.048, 1.556, .200))]
     w.teil(richten(dreh([(.180, -.026), (.206, -.022), (.212, 0), (.206, .022), (.180, .026)][::-1], 28 / S.q, 'metall', GOLD, hart=50).s_(1.10, 1, .90), (0, 1.300, .004), (0, 1, 0)), 'Body', lambda P, N, C: misch(C, LAPIS, linie(P[:, 1], 1.30, .011) * maske(np.sin(np.arctan2(P[:, 0], P[:, 2]) * 18), -.2, .1)))
     zb = lambda a, b, y0, y1: (lambda P: (lambda t: {a: 1 - t, b: t})(maske(P[:, 1], y0, y1)))
     for s, L in LR:
-        w.teil(streifen([(s * .115, 1.73, .165), (s * .135, 1.60, .205), (s * .130, 1.44, .222), (s * .125, 1.28, .235)], .058, (1, 0, -s * .3), LAPIS, TUERKIS, 7, .85), 'Bahn' + L, lambda P, N, C: misch(C, GOLD, linie((P[:, 1] / .055) % 1, .5, .17)))
+        w.teil(streifen([(s * .115, 1.735, .200), (s * .135, 1.60, .246), (s * .130, 1.44, .256), (s * .125, 1.28, .262)], .058, (1, 0, -s * .3), LAPIS, TUERKIS, 7, .85), 'Bahn' + L, lambda P, N, C: misch(C, GOLD, linie((P[:, 1] / .055) % 1, .5, .17)))
         for i, (dx, l, c) in enumerate(((0, .36, R0), (.07, .28, R1), (-.09, .31, R0))): w.teil(streifen([(s * (.20 + dx), .58, .05 - .10 * i), (s * (.225 + dx), .46, .02 - .12 * i), (s * (.225 + dx), .34, -.02 - .12 * i), (s * (.25 + dx), .58 - l, -.05 - .12 * i)], .075, (1, 0, -s * .8), c, MAG, 7, .25), zb('Tail1', 'Fetzen' + L, .58, .48), glut=lambda P, N, C: lin('#1fa898') * maske(P[:, 1], .48, .24)[:, None])
         # Knochenhand
         h = P['Hand' + L]; F = 'Finger' + L; v = norm(V3(s * .06, -.62, .72)); q = norm(np.cross(v, [s * .9, 0, .1])); q = norm(V3(s * .30, .45, .80) - v * (V3(s * .30, .45, .80) @ v)); aus = np.cross(v, q); w.teil(rohr([P['Arm' + L] * .13 + h * .87, h - v * .02], .017, 7, 'weiss', KN), 'Hand' + L)
@@ -457,7 +474,7 @@ def geist():
     w.teil(streifen([(0, .56, -.36), (.03, .42, -.40), (-.02, .30, -.40), (.02, .21, -.375)], .11, (1, 0, 0), R0, MAG, 7, .3), 'Fetzen', glut=lambda P, N, C: lin('#1fa898') * maske(P[:, 1], .46, .22)[:, None])
     # Kreisende Zauberzeichen
     for i in range(8): a = TAU * i / 8; d = V3(np.sin(a), 0, np.cos(a)); w.teil(WU.zeichen(('ankh', 'auge', 'djed', 'sonne')[i % 4], .115, .012, MAG, mitte=True).r(0, np.degrees(a), 0).t(*(V3(0, 1.36 + .03 * (-1) ** i, 0) + d * [.565, 0, .345])), 'Kreis', glut='#48e8d4', rund=False)
-    w.teil(ringteil((0, 1.36, 0), (0, 1, 0), .585, .007, MAG, 40, .62), 'Kreis', glut='#38d8c4'); w.fokus((0, 1.99, .13), .20, 1.55); geist_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#d8a43c', auf=38))
+    w.teil(ringteil((0, 1.36, 0), (0, 1, 0), .585, .007, MAG, 40, .62), 'Kreis', glut='#38d8c4'); w.fokus((0, 1.99, .13), .22, 2.2); geist_bewegung(w); mimik.zahm(w, 'Kiefer', .6); return mimik.mimik(w, 64, 12)
 
 
 # ------------------------------------------------------------------ Sandskorpion

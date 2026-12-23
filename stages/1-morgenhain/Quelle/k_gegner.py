@@ -10,7 +10,7 @@ ALT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alt')
 GR, GH, GOLD, KR = '#1f6a34', '#a6dc4c', '#eab04a', '#8ff4ff'
 
 
-def kristallauge(w, kn, p, r, blick, form=(1.5, .62), neig=22, c='#58ecff', kern='#effffe', glut='#48dff0', platt=.55): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.5, form=form, neig=neig, platt=platt, glut=glut, licht=False)
+def kristallauge(w, kn, p, r, blick, form=(1.5, .62), neig=22, c='#58ecff', kern='#effffe', glut='#48dff0', platt=.55): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.5, form=form, neig=neig, platt=platt, glut=glut, licht=False, spalt=(.13, .50, '#04222c'))
 def fest(w, kn, *L, **k): [w.teil(m, kn, **k) for m in L]
 
 

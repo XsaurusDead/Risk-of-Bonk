@@ -7,7 +7,7 @@ const fest = fs.existsSync(d + '/f') ? new Uint8Array(r('f')) : null;   // Punkt
 const weite = (I) => { let m = 0; for (let e = 0; e < 3; e++) { let a = 1e9, b = -1e9; for (const i of I) { const x = P[i * 3 + e]; if (x < a) a = x; if (x > b) b = x; } m = Math.max(m, b - a); } return m; };
 const formtreu = process.argv[5] ? +process.argv[5] : 0, ganz = formtreu ? weite([...Array(n).keys()]) : 1;   // größter Fehler eines Einzelstücks im Verhältnis zu seiner eigenen Größe (0 = frei)
 const mach = (I, z) => {
-  if (formtreu) { const e = formtreu * weite(I) / ganz; return M.simplifyWithAttributes(I, P, 3, A, 5, [0.25, 0.25, 0.25, 0.6, 0.6].map((w) => w * weite(I) / ganz), null, z * 3, e, ['Prune'])[0]; }
+  if (formtreu) { const e = Math.min(formtreu * weite(I), formtreu * .13) / ganz; return M.simplifyWithAttributes(I, P, 3, A, 5, [0.25, 0.25, 0.25, 0.6, 0.6].map((w) => w * weite(I) / ganz), null, z * 3, e, ['Prune'])[0]; }
   let o = I; for (const e of [0.02, 0.05, 0.12, 0.3]) { o = M.simplifyWithAttributes(I, P, 3, A, 5, [0.25, 0.25, 0.25, +process.env.UVG || 0.6, +process.env.UVG || 0.6], fest, z * 3, e, rand ? ['LockBorder'] : [])[0]; if (o.length <= z * 3.15) break; }
   if (o.length > z * (+process.env.UVG ? 5.4 : 3.5)) o = M.simplifySloppy ? (M.simplify(I, P, 3, z * 3, 0.3, ['Permissive'])?.[0] ?? o) : o;
   return o;

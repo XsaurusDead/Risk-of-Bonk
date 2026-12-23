@@ -39,8 +39,8 @@ NASEN = dict(   # Rücken [(y, z, r)…], Spitze (y, z, rx, ry, rz), Flügel (x,
     kraft=([(.062, .192, .0185), (.012, .2150, .0205), (-.028, .2320, .0230)], (-.0370, .2370, .0265, .0210, .0220), (.0275, -.0440, .2150, .0150, .0140, .0190), (.0145, -.0575, .2280, .0070), .018))
 
 
-def kopf(w, haut, k=1.0, mitte=(0, .262, .012), breit=1.0, kinn=1.0, kinnh=0.0, nase='rund', nr=1.0, ohr='rund', iris='#3a86d8', auge=1.0, ax=.093, ay=.004, lippe='#b8604e', mund=.0, braue='#ffffff', bd=1.0, bw=0.0, bh=0.0, wimpern=False, lidc=None, wange='#e07060', wk=.35, mb=1.0, hals=.082, offen=1.0, bruecke=.0, schatten='#7a3a30', leucht=.35, muster=None, voll=None, aug=None):
-    """mund: Lächeln in Ruhe (Meter); bw: Neigung der Brauen in Grad (+ = freundlich), bh Höhe; offen: Lidöffnung; wimpern: weiche Züge mit Wimpern; voll: Fülle der Lippen."""
+def kopf(w, haut, k=1.0, mitte=(0, .262, .012), breit=1.0, kinn=1.0, kinnh=0.0, nase='rund', nr=1.0, ohr='rund', iris='#3a86d8', auge=1.0, ax=.093, ay=.004, lippe='#b8604e', mund=.0, braue='#ffffff', bd=1.0, bw=0.0, bh=0.0, wimpern=False, lidc=None, wange='#e07060', wk=.35, mb=1.0, hals=.082, offen=1.0, bruecke=.0, schatten='#7a3a30', leucht=.35, muster=None, voll=None, aug=None, braustoff='halm'):
+    """mund: Lächeln in Ruhe (Meter); bw: Neigung der Brauen in Grad (+ = freundlich), bh Höhe; offen: Lidöffnung; wimpern: weiche Züge mit Wimpern; voll: Fülle der Lippen; braustoff 'metall': glatte aufgelegte Brauen (Masken)."""
     fein = bool(wimpern); kinnh = kinnh - (.012 if fein else 0); n0 = w.P['Head']; C0 = n0 + V3(*mitte) * k; H = lambda x, y, z, *r: (C0[0] + x * k, C0[1] + y * k, C0[2] + z * k, *[q * k for q in r]); w.H, w.kk, w.C0, w.hautf = H, k, C0, haut
     g = w.g('gesicht', 'haut', anteil=1.7, vox=.0040 * k, k=.03, mass=.55, amp=.12 if fein else .24, saum=.5); g.fest = 11000; g.fein_teil = True
     E = lambda p, r, c=haut, kn='Head', q=None, dreh=None, op=0: g.ei(kn, H(*p), tuple(x * k for x in r), c, dreh, None if q is None else q * k, op)
@@ -79,7 +79,7 @@ def kopf(w, haut, k=1.0, mitte=(0, .262, .012), breit=1.0, kinn=1.0, kinnh=0.0, 
     if hals: g.kette([getattr(w, 'rumpf', 'Body'), 'Head'], [(0, n0[1] - .11, -.01, hals), (0, n0[1] + .02, -.004, hals * .96), (0, n0[1] + .13, .0, hals)], haut, k=.03)
     g.fertig(); lidc = lidc or haut
     augen(w, H, k, ax, ay, az, r, iris, lidc, offen, haut, leucht, wimpern, **{**dict(dreh_=dr, haut_lider=True), **(aug or {})})
-    brauen(w, g, H, k, braue, bd, bw, bh, fein)
+    brauen(w, g, H, k, braue, bd, bw, bh, fein, braustoff)
     def malen(P, C, N, g):
         q = (P - C0) / k; x, y, z = q.T; ax_ = np.abs(x); n = S3.nz(P, 9, 9, 3); C = C * (1 + .045 * n)[:, None]; vorn = maske(z, .04, .12)
         C = misch(C, _farbe(wange, 1.25), wk * (.80 if fein else .85) * maske(np.hypot((ax_ - .118) / .062, (y + .052) / .044), 1.35, .0) * vorn); C = misch(C, wange, wk * .65 * maske(np.linalg.norm(q - [0, T[0], T[1]], axis=1), .046, .010)); C = misch(C, wange, wk * .7 * maske(ax_, .205, .245) * maske(z, .1, .02))
@@ -165,7 +165,7 @@ def brauen(w, g, H, k, c, bd, bw, bh, fein, stoff='halm'):
         def mal(P, N, C, Q=Q, O=O, s=s, a=a):
             D = ((P[:, None] - Q[None]) ** 2).sum(-1); i = D.argmin(1); u = i / (len(Q) - 1) + ((P - Q[i]) * (Q[min(len(Q) - 1, 1)] - Q[0])).sum(1) * 0; v = ((P - Q[i]) * O[i]).sum(1) / k; st = S3.nz(np.stack([v * 900 + u * 42, u * 26 + v * 160, 0 * u], 1), 1.0, 7, 2); C = lin(c) * np.ones((len(P), 1)); C = misch(C, hell, .55 * maske(st, .15, .75)); return misch(C, dunk, .60 * maske(-st, .1, .7))
         w.teil(netz_aus(P_, N_, F_, stoff=stoff), f'Braue{s}', (lambda P, N, C: lin(c) * np.ones((len(P), 1))) if stoff == 'metall' else mal); w.teile[-1]['gesicht'] = True
-        if bd > 1.0:
+        if bd > 1.0 and stoff != 'metall':
             from haar import haargruppe   # Büschel: spitze Locken, innen aufrecht, außen anliegend
             hg = haargruppe(w, 'braue'); hg.gesicht = True; nb = 17
             for j in range(nb):

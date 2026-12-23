@@ -65,7 +65,7 @@ def flocke_ab(x, y, R):
 
 
 def fassung(w, kn, p, n, o, b, h, d, c=KR, f=GOLD, glut=GLUT, fd=.35, tief=.3): a, g = stein(p, n, o, b, h, d, c, f, fd, tief); w.teil(a, kn, glut=glut); w.teil(g, kn)
-def eisauge(w, kn, p, r, blick, form=(1.5, .62), neig=22, c='#58ecff', kern='#f4ffff', glut='#48dff0', platt=.55): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.5, form=form, neig=neig, platt=platt, glut=glut, licht=False)
+def eisauge(w, kn, p, r, blick, form=(1.5, .62), neig=22, c='#58ecff', kern='#f4ffff', glut='#48dff0', platt=.55): w.auge(kn, p, r, blick, c, kern, c, gross=2.6, pup=.42, schlitz=1.5, form=form, neig=neig, platt=platt, glut=glut, licht=False, spalt=(.13, .50, '#04203c'))
 def perlauge(w, kn, p, r, blick, c='#ffd23a', pup='#5a1808'):
     """Kleines Nebenauge mit wenigen Dreiecken: Farbe, Pupille und Glanz gemalt."""
     p, b = a3(p), norm(a3(blick)); l = norm(b + V3(.1, .45, .1)); mal = lambda P, N, C: misch(misch(lin(c) * np.clip(.55 + .6 * (N @ b), .2, 1.1)[:, None], pup, maske(norm(P - p) @ b, .90, .95)), '#ffffff', maske(norm(P - p) @ l, .955, .98)); w.teil(kugelteil(p, r, '#ffffff', 9), kn, mal, lambda P, N, C: C * [1.0, .8, .3] * .8)
@@ -169,4 +169,4 @@ def polarfuchs():
         for s in (1, -1): d = np.linalg.norm((P - [s * .058, .500, .362]) * [1, 1.30, .8], axis=1); C = misch(C, '#1e2438', maske(d, .0360, .0310)); C = misch(C, '#e8b8bc', .75 * maske(np.linalg.norm((P - [s * .076, .612, .275]) * [1, .55, 1.4], axis=1), .040, .018) * maske(N[:, 2], .3, .6)); C = misch(C, D, .5 * maske(y, .650, .690) * maske(q, .06, .07))
         return C
     g.malen.append(malen); w.teil(kugelteil((0, .468, .518), (.0185, .0145, .0135), '#12141c', 12), 'Head'); w.teil(kugelteil((.004, .476, .528), (.0045, .0026, .0026), '#e4ecf6', 6), 'Head'); w.teil(blatt3((0, .438, .36), (0, .02, 1), (0, 1, 0), .135, .030, '#c8566c', '#f090a0', 'rund', 5, .14, -.02, .05, 'weiss'), 'Jaw')
-    w.fokus((0, .485, .36), .16, 1.75); fuchs_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#dfe8f4', auf=40))
+    w.fokus((0, .485, .36), .16, 1.75); fuchs_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#f4f2f0', auf=40))
