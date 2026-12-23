@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sdfn as S3
 import wesen as WE
 from wesen import V3
+import mimik
 from wteile import *
 from natur import streif
 from bewegung import bein as beinchen, gelenk
@@ -15,30 +16,12 @@ EIS = ('#1c74c4', '#6fd0ee', '#f2fdff')
 
 class Wesen(WE.Wesen):
     """Wie in der Werkstatt; für Quest bekommen Körper und harte Teile getrennte Dreiecksmengen. Passt es nicht, fallen die kleinsten Teile weg (Gesicht ausgenommen), sonst fressen die Zacken den Körper auf."""
-    qteil = .42
-    def qauswahl(s, P, N, UV, F, tn, zt):
-        """Teile, die in die Quest-Fassung kommen, auf etwa zt Dreiecke vereinfacht; tn = Nummer des Teils je Dreieck."""
-        E = getattr(s, 'qeinzeln', None)
-        if E is not None:   # jedes Teil für sich: Ringe bleiben offen, Texturnähte heil; was nicht genannt ist, fällt weg
-            s.qweg = [i for i in range(len(s.teile)) if i not in E]; return np.concatenate([F[tn == i] if not z or z >= (tn == i).sum() else streng(P, N, UV, F[tn == i], z) for i, z in E.items()])
-        gr = np.array([np.linalg.norm(np.ptp(p['m'].P, axis=0)) for p in s.teile]); mi = np.array([(p['m'].P.max(0) + p['m'].P.min(0)) / 2 for p in s.teile])
-        if s.fok is not None: gr[np.linalg.norm(mi - s.fok[0], axis=1) < 1.1 * s.fok[1]] += 9
-        gr[getattr(s, 'fest', [])] += 9; weg = list(getattr(s, 'klein', [])); rest = [i for i in np.argsort(gr) if i not in set(weg) and gr[i] < 9]
-        while True:
-            T = F[~np.isin(tn, weg)]; T = WE_EINFACH(P, N, UV, T, zt) if len(T) > 1.05 * zt else T
-            if len(T) <= 1.06 * zt or not rest: s.qweg = weg; return T
-            m = max(2, int(len(rest) * .06)); weg += rest[:m]; rest = rest[m:]
     def bauen(s, *a, **k):
-        def neu(P, N, UV, F, ziel):
-            if ziel != s.tri[1]: return WE_EINFACH(P, N, UV, F, ziel)
-            t = s.FG >= 1000; T = s.qauswahl(P, N, UV, F[t], s.FG[t] - 1000, int(s.qteil * ziel)); r = max(ziel - len(T), int(.45 * ziel)); K = WE_EINFACH(P, N, UV, F[~t], r)
-            if len(K) > 1.05 * r: K = min((K, WE_EINFACH(P, N, UV, F[~t], int(.75 * r))), key=len)
-            print(f'  {s.name} Quest: Teile {len(T)}, Körper {len(K)} (Ziel {r}), weggelassen {len(s.qweg)} von {len(s.teile)}', flush=True); return np.concatenate([T, K])
-        WE.vereinfachen = neu; WE.oberflaeche = stueckweise(WE_FLAECHE, 1)
+        WE.oberflaeche = stueckweise(WE_FLAECHE, 1)
         for g in s.gruppen.values(): g.grundfarbe = (lambda f: lambda P, *b, **c: (stueckweise(lambda Q, *d, **e: f(Q, *d, **e)[0], 0)(P, *b, **c), None))(g.grundfarbe)
         try: return super().bauen(*a, **k)
-        finally: WE.vereinfachen = WE_EINFACH; WE.oberflaeche = WE_FLAECHE
-WE_EINFACH = WE.vereinfachen; WE_FLAECHE = WE.oberflaeche
+        finally: WE.oberflaeche = WE_FLAECHE
+WE_FLAECHE = WE.oberflaeche
 def stueckweise(f, nr, n=150000):
     """Punktweise Rechnung in Blöcken; nr = Stelle der Punkte. Sonst braucht das Backen mit 2048er Textur über 6 GB."""
     def g(*a, **k):
@@ -46,14 +29,6 @@ def stueckweise(f, nr, n=150000):
         if len(P) <= n: return f(*a, **k)
         R = [f(*a[:nr], P[i:i + n], *a[nr + 1:], **k) for i in range(0, len(P), n)]; return tuple(np.concatenate(x) for x in zip(*R)) if isinstance(R[0], tuple) else np.concatenate(R)
     return g
-STRENG = """import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; const { MeshoptSimplifier: M } = await import(pathToFileURL(path.resolve(process.env.MESHOPT, 'meshopt_simplifier.module.js')).href); await M.ready; M.useExperimentalFeatures = true;
-const d = process.env.ORDNER, z = +process.env.ZIEL, r = (n) => { const b = fs.readFileSync(d + '/' + n); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }, P = new Float32Array(r('p')), A = new Float32Array(r('a')), I = new Uint32Array(r('i')); let o = I;
-for (const e of [0.02, 0.05, 0.12, 0.3, 0.6]) { o = M.simplifyWithAttributes(I, P, 3, A, 5, [0.1, 0.1, 0.1, 0.3, 0.3], null, z * 3, e, [])[0]; if (o.length <= z * 3.1) break; } fs.writeFileSync(d + '/o', new Uint8Array(o.buffer, o.byteOffset, o.byteLength));"""
-def streng(P, N, UV, F, ziel):
-    """Ein einzelnes Teil vereinfachen, ohne Nähte zu öffnen oder Löcher zu schließen."""
-    import tempfile, subprocess
-    u, i = np.unique(F, return_inverse=True)
-    with tempfile.TemporaryDirectory() as d: P[u].astype(np.float32).tofile(f'{d}/p'); np.c_[N[u], UV[u]].astype(np.float32).tofile(f'{d}/a'); i.astype(np.uint32).tofile(f'{d}/i'); subprocess.run(['node', '--input-type=module', '-e', STRENG], check=True, env={**os.environ, 'MESHOPT': WE.MESHOPT, 'ORDNER': d, 'ZIEL': str(ziel)}); return u[np.fromfile(f'{d}/o', np.uint32).astype(np.int64)].reshape(-1, 3)
 
 
 def bunt(stops, t): x = [a for a, _ in stops]; c = np.array([lin(b) for _, b in stops]); return np.stack([np.interp(t, x, c[:, k]) for k in range(3)], 1)
@@ -160,7 +135,7 @@ def frostwolf():
     w.teil(reif((0, .604, .528), (1, 0, 0), .018, .010, .006, GOLD, 12), 'Neck'); fassung(w, 'Amulett', (0, .535, .540), (0, .10, 1), (0, 1, 0), .046, .072, .028, fd=.42); w.teil(kugelteil((0, .454, .543), .012, GOLD, 8, 'metall'), 'Amulett'); zacke(w, 'Amulett', (0, .450, .543), (0, .395, .546), .010, n=5)
     for i, x in enumerate((-.045, 0, .045)): zacke(w, 'Jaw', (x * .8, .815, .79 + .02 * (i == 1)), (x * .9, .735 - .035 * (i == 1), .795), .012, n=5)   # Eisbart
     w.teil(blatt3((0, .888, .70), (0, .02, 1), (0, 1, 0), .30, .080, '#3c78c0', '#8fd0f0', 'rund', 6, .14, -.02, .05, 'weiss'), 'Jaw'); w.teil(kugelteil((0, .962, 1.115), (.050, .038, .036), '#0c1322', 12), 'Head'); w.teil(kugelteil((.012, .982, 1.141), (.012, .007, .007), '#c8dcec', 6), 'Head'); fassung(w, 'Head', (0, 1.092, .688), (0, .55, .83), (0, 1, 0), .026, .048, .020); w.fokus((0, 1.0, .78), .30, 1.6)
-    wolf_bewegung(w); return w
+    wolf_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#6f96cc', auf=36))
 
 
 @wesen('PolarFox', 'Polarfuchs', 'Tier')
@@ -194,4 +169,4 @@ def polarfuchs():
         for s in (1, -1): d = np.linalg.norm((P - [s * .058, .500, .362]) * [1, 1.30, .8], axis=1); C = misch(C, '#1e2438', maske(d, .0360, .0310)); C = misch(C, '#e8b8bc', .75 * maske(np.linalg.norm((P - [s * .076, .612, .275]) * [1, .55, 1.4], axis=1), .040, .018) * maske(N[:, 2], .3, .6)); C = misch(C, D, .5 * maske(y, .650, .690) * maske(q, .06, .07))
         return C
     g.malen.append(malen); w.teil(kugelteil((0, .468, .518), (.0185, .0145, .0135), '#12141c', 12), 'Head'); w.teil(kugelteil((.004, .476, .528), (.0045, .0026, .0026), '#e4ecf6', 6), 'Head'); w.teil(blatt3((0, .438, .36), (0, .02, 1), (0, 1, 0), .135, .030, '#c8566c', '#f090a0', 'rund', 5, .14, -.02, .05, 'weiss'), 'Jaw')
-    w.fokus((0, .485, .36), .16, 1.75); fuchs_bewegung(w); return w
+    w.fokus((0, .485, .36), .16, 1.75); fuchs_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#dfe8f4', auf=40))

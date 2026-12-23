@@ -1,4 +1,5 @@
 """Vierbeiner der versunkenen Wüste: Wüstenschakal (Gegner) und Fennek (Tier). Beide teilen sich Gerüst und Bewegungen (k_bewegung.vier_bewegung)."""
+import mimik
 from k_gegner import *
 
 
@@ -46,7 +47,7 @@ def schakal():
         for z, x, l in ((1.110, .024, .036), (1.06, .031, .016), (1.01, .035, .015), (.95, .039, .015), (.90, .043, .014)): w.teil(dorn((s * x, 1.002, z), (s * x, 1.002 - l, z + .003), l * .22 + .0018, '#f0e2c0', '#ffffff', n=5, seg=2, stoff='weiss'), 'Head')
         for z, x, l in ((1.075, .016, .028), (1.02, .024, .013), (.96, .029, .013)): w.teil(dorn((s * x, .974, z), (s * x, .976 + l, z), l * .22 + .0018, '#f0e2c0', '#ffffff', n=5, seg=2, stoff='weiss'), 'Jaw')
     w.teil(kugelteil((0, 1.026, 1.172), (.027, .021, .020), '#100c16', 12), 'Head', matt=1.0); w.teil(blatt3((0, .982, .80), (0, -.02, 1), (0, 1, 0), .245, .040, '#a02a40', '#f07a88', 'rund', 5, .12, -.02, .05, 'weiss'), 'Jaw')
-    w.fokus((0, 1.07, .80), .20, 1.6); vier_bewegung(w, 1.0, True, .7); return w
+    w.fokus((0, 1.07, .80), .20, 1.6); vier_bewegung(w, 1.0, True, .7); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#a8743c', auf=40))
 
 
 # ------------------------------------------------------------------ Fennek
@@ -76,4 +77,4 @@ def fennek():
     w.teil(kugelteil(v(0, 1.018, 1.012), tuple(v(.027, .022, .020)), '#1c1416', 12), 'Head', matt=1.0); w.teil(kugelteil(v(.008, 1.030, 1.024), tuple(v(.007, .005, .005)), '#e8dcd8', 6), 'Head')
     # Goldreif mit kleinem Skarabäus: das Tier des Königs
     ax = norm(V3(0, .62, .78)); w.teil(richten(dreh([(.150, -.012), (.162, -.009), (.162, .009), (.150, .012)][::-1], 24 / S.q, 'metall', GOLD, hart=40).s_(k, k, k), v(0, .905, .435), ax, (0, 1, 0)), 'Body'); w.teil(kugelteil(v(0, .800, .545), tuple(v(.030, .036, .020)), TUERKIS, 10, 'email'), 'Body')
-    w.fokus(tuple(v(0, 1.07, .72)), .24 * k, 1.7); vier_bewegung(w, k, False, 1.0); return w
+    w.fokus(tuple(v(0, 1.07, .72)), .24 * k, 1.7); vier_bewegung(w, k, False, 1.0); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#e0b47c', auf=44))

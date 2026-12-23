@@ -2,6 +2,7 @@
 import numpy as np
 import sdfn as S3
 from wesen import Wesen, V3
+import mimik
 from wteile import *
 from bewegung import bein as beinchen, gang, posen, leer, ik, sin, cos
 from k_bewegung import glocke
@@ -99,7 +100,7 @@ def keiler():
         zotteln(w, g, [(s * (.42 + .10 * np.cos(t)), .74 - .05 * j, HZ + .14 * np.sin(t)) for j in range(2) for t in (np.arange(5) * 1.25 + .6 * j)], (0, -1, -.2), .20, .085, '#4a2e2c', FL, f'Leg{s}_1', .45); zotteln(w, g, [(s * (.36 + .12 * np.cos(t)), .80, -.80 + .16 * np.sin(t)) for t in np.arange(5) * 1.25], (0, -1, -.2), .20, .085, '#4a2e2c', FL, f'Leg{s}_-1', .45)
         w.teil(reif((s * .575, 1.665, .845), norm(V3(s * .2, .2, 1)), .040, .016, .008, GOLD, 12), f'Ohr{s}')
     for i in range(11): a = i * 2.4; d = V3(np.cos(a), 0, np.sin(a)); w.teil(blatt3(V3(0, .86 - .012 * i, -1.63) + d * .055, d * .42 + V3(0, -1, 0), d, r.uniform(.28, .38), .085, '#3a2426', FM[i % 3], 'lanze', 4, .3, -.12, .05, 'halm'), 'Tail2')
-    g.fertig(); G_, N_ = g.drauf(V3(0, 1.50, 1.36)[None], .006, 14); a_, b_ = stein(G_[0] + N_[0] * .004, N_[0], (0, 1, 0), .062, .105, .046, KR, GOLD); w.teil(a_, 'Head', glut='#48dff0'); w.teil(b_, 'Head'); w.fokus((0, 1.10, 1.35), .50, 1.5); keiler_bewegung(w); return w
+    g.fertig(); G_, N_ = g.drauf(V3(0, 1.50, 1.36)[None], .006, 14); a_, b_ = stein(G_[0] + N_[0] * .004, N_[0], (0, 1, 0), .062, .105, .046, KR, GOLD); w.teil(a_, 'Head', glut='#48dff0'); w.teil(b_, 'Head'); w.fokus((0, 1.10, 1.35), .50, 1.5); keiler_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#5a3224', auf=36))
 
 
 # ------------------------------------------------------------------ Bewegungen

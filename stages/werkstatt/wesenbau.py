@@ -8,8 +8,9 @@ for f in sorted(glob.glob(os.path.join(ST, 'Quelle', 'k_*.py'))): importlib.impo
 BAU = os.environ.get('BAU', os.path.join(ST, 'Bau'))
 
 
+MEHR = tuple(float(x) for x in os.environ.get('MEHR', '1.6,1.25').split(','))   # Gegner-Feinschliff: mehr Dreiecke für die PC- und Quest-Fassung
 def eins(n):
-    try: t = time.time(); w = wteile.REG[n]['fn'](); z = w.bauen(f'{ST}/Modelle/Kreaturen', f'{BAU}/kreaturen', tex_voll=1024 if '--schnell' in sys.argv else min(3072, w.tex * 2)); return n, z, w.kasten, {k: round(v, 1) for k, v in w.zeit.items()}, time.time() - t, sorted(w.clips), w.alt['box']
+    try: t = time.time(); w = wteile.REG[n]['fn'](); w.tri = tuple(int(a * b) for a, b in zip(w.tri, MEHR)); z = w.bauen(os.environ.get('VOLL') or f'{ST}/Modelle/Kreaturen', f'{BAU}/kreaturen', tex_voll=1024 if '--schnell' in sys.argv else min(3072, w.tex * 2)); return n, z, w.kasten, {k: round(v, 1) if not isinstance(v, list) else v for k, v in w.zeit.items()}, time.time() - t, sorted(w.clips), w.alt['box']
     except Exception as e: import traceback; return n, None, ' < '.join(f'{os.path.basename(q.filename)}:{q.lineno}' for q in traceback.extract_tb(e.__traceback__)[::-1][:5]) + ' ' + repr(e)[:200]
 
 

@@ -1,6 +1,7 @@
 """Gegner Paket A: Glutkobold (CinderImp). Dazu die gemeinsamen Helfer für Höllenhund (k_imp_hund.py) und Magmagolem (k_imp_golem.py):
 Glutrisse als Relief, Farbe und Leuchten, Flughaut mit Gewichten, Rüstungsteile in schwarzem Eisen mit Goldrand, Schritte und Stürze.
 Die Treffer liegen fest: Ausholen der Simulation × 1,2 (das Spiel spielt Angriffe 1,2-fach): Kobold 0,50 s, Hund 0,46 s, Golem 0,84 s."""
+import mimik
 import os, numpy as np
 import sdfn as S3
 import wesen as WE
@@ -18,18 +19,6 @@ class Glutwesen(Wesen):
     basis = 15400
     def __init__(s, *a, q=.95, **k): super().__init__(*a, **k); S.q = q; s.klein, s.fest = [], []
     def zier(s, *a, **k): s.klein.append(len(s.teile)); s.teil(*a, **k)   # Nieten, schmale Goldkanten, kleine Zähne: fallen in der Quest-Fassung weg
-    def bauen(s, *a, **k):
-        alt = WE.vereinfachen; WE.vereinfachen = lambda P, N, UV, F, ziel: s._schlank(alt, P, N, UV, F, ziel)
-        try: return super().bauen(*a, **k)
-        finally: WE.vereinfachen = alt
-    def _schlank(s, alt, P, N, UV, F, ziel):
-        """Vor dem Vereinfachen Punkte verschmelzen, die sich nur in der Normale unterscheiden (harte Kanten sperren sonst); danach bekommt jede Ecke die Normale zurück, die zu ihrer Fläche passt."""
-        quest = ziel == s.tri[1]; koerper = s.FG < 1000; fest = np.isin(s.FG, 1000 + np.array(s.fest, int)); weg = np.isin(s.FG, 1000 + np.array(s.klein, int)) & quest; teile = ~koerper & ~fest & ~weg; frei = ziel - fest.sum(); lb = int(frei * (s.leibanteil if quest else .5)); a = s._weniger(alt, P, N, UV, F[koerper], lb); b = s._weniger(alt, P, N, UV, F[teile], max(300, frei - len(a))); return np.concatenate([a, b, F[fest]])
-    leibanteil = .58
-    def _weniger(s, alt, P, N, UV, F, ziel):
-        if len(F) <= ziel: return F
-        _, inv = np.unique(np.c_[np.round(P * 2e5), np.round(UV * 5e4)].astype(np.int64), axis=0, return_inverse=True); inv = inv.reshape(-1); n = inv.max() + 1; er = np.zeros(n, int); er[inv[::-1]] = np.arange(len(P))[::-1]; M_ = np.zeros((n, 3)); np.add.at(M_, inv, N); f = inv[F]; f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]; o = alt(P[er], norm(M_ + 1e-9), UV[er], f, ziel)
-        od = np.argsort(inv, kind='stable'); st = np.searchsorted(inv[od], np.arange(n)); an = np.bincount(inv, minlength=n); k = min(12, an.max()); T = np.stack([od[st + np.minimum(i, an - 1)] for i in range(k)], 1); X = P[er][o]; fn = norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]) + 1e-12); c = T[o]; return np.take_along_axis(c, np.einsum('fckd,fd->fck', N[c], fn).argmax(2)[..., None], 2)[..., 0]
     def netz(s): t = s.tri; s.tri = (max(s.basis, t[0]), t[1]); super().netz(); s.tri = t
     def feiner(s, n):
         """Winzige Zierteile (Nieten, Goldkanten) sind schon rund genug und werden für die volle Fassung nicht weiter geteilt."""
@@ -225,7 +214,7 @@ def kobold():
     for x, y, f_ in ((-.098, .570, .82), (.098, .570, .82), (0, .555, 1.18)): w.teil(klingenplatte(zk * f_ + [x, y], .019 * f_, .008, '#3a2a2c', '#ffc060', Q, h0, y + .01, y + .12 * f_), 'Weapon', glut=lambda P, N, C, y=y, f_=f_: glow(.25 + .9 * maske(dz_(P), y, y + .11 * f_))); w.teil(m(kugelteil((x, y + .004, 0), .0140, AU, 8, 'metall')), 'Weapon')
     w.teil(m(rohr([(0, .43, 0), (0, .57, 0)], .0115, 6, 'eisen', '#4a444c')), 'Weapon')
     for z in (1, -1): a, b = stein((0, .470, .012 * z), (0, 0, z), (0, 1, 0), .017, .024, .013, '#ffa030', AU); w.teil(m(a), 'Weapon', glut='#ff8a20', rund=False); w.teil(m(b), 'Weapon', rund=False)
-    w.fokus((0, .90, .13), .20, 1.7); kobold_bewegung(w); return w
+    w.fokus((0, .90, .13), .20, 1.7); kobold_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#a82420', auf=34))
 
 
 def kobold_bewegung(w):

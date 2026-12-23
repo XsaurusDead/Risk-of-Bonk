@@ -1,4 +1,5 @@
 """Kreaturen der Reifkrone, Teil 3: Schneegeist und Frostlaterne (beide schweben)."""
+import mimik
 from k_wesen import *
 from bau import rohr, spline, dreh, kugel, platte
 def tuchfein(P, g):
@@ -9,8 +10,8 @@ RING = [(np.sin(a), np.cos(a)) for a in np.arange(8) * TAU / 8 + np.pi / 2]   # 
 
 @wesen('SnowWraith', 'Schneegeist')
 def schneegeist():
-    w = Wesen('SnowWraith', 'Schneegeist', f'{ALT}/SnowWraith.json', 2.1, (12000, 4000), 1024, 3, .018); w.qteil = .46; wurzel(w); N_, D, H, R_, G = '#1c3f78', '#0c1c3c', '#4d8ac4', '#dff2fd', '#9fdcf2'
-    w.knochen('Haube', 'Head', (0, 2.080, -.130), (120, 7, .8)); w.knochen('Kranz', 'Hip', (0, 1.330, 0)); w.knochen('Kiefer', 'Head', (0, 1.770, .070)); w.spitze = {'Haube': V3(0, .16, -.20)}
+    w = Wesen('SnowWraith', 'Schneegeist', f'{ALT}/SnowWraith.json', 2.1, (15000, 4800), 1024, 3, .018); wurzel(w); w.rumpf = 'Hip'; N_, D, H, R_, G = '#1c3f78', '#0c1c3c', '#4d8ac4', '#dff2fd', '#9fdcf2'
+    w.knochen('Haube', 'Head', (0, 2.080, -.130), (120, 7, .8)); w.knochen('Kranz', 'Hip', (0, 1.330, 0)); w.spitze = {'Haube': V3(0, .16, -.20)}
     for s in (1, -1):
         gelenk_ = w.knochen(f'Elle{s}', f'Arm{s}', (s * .430, 1.330, .060)); w.knochen(f'Hand{s}', f'Elle{s}', (s * .520, 1.245, .300)); w.knochen(f'Finger{s}', f'Hand{s}', (s * .545, 1.225, .385)); w.knochen(f'Aermel{s}', f'Elle{s}', (s * .500, 1.200, .200), (75, 6, 1.4)); w.spitze[f'Aermel{s}'] = V3(s * .02, -.24, -.02); w.knochen(f'Schal{s}', 'Hip', (s * .060, 1.610, -.200), (70, 5, 1.0)); w.knochen(f'Schal{s}b', f'Schal{s}', (s * .110, 1.330, -.290), (60, 5, 1.0)); w.spitze[f'Schal{s}b'] = V3(s * .03, -.28, -.08)
     for i, (x, z) in enumerate(RING): w.feder.append((f'Veil{i}', (85, 6, .8))); w.knochen(f'VeilB{i}', f'Veil{i}', (x * .345, .620, z * .345), (60, 5, 1.0)); w.spitze[f'VeilB{i}'] = V3(x * .02, -.40, z * .02)
@@ -30,15 +31,16 @@ def schneegeist():
     # Kragen aus Frostpelz
     for i in range(20): a = TAU * i / 20; x, z = np.sin(a), np.cos(a); p = V3(x * .175, 1.690 - .035 * z, z * .150 - .015); f.ei('Hip', p, (.055, .050, .055), R_, None, .03); zottel(f, 'Hip', p, V3(x, -.35 + .5 * (i % 2), z), .125 + .03 * (i % 3), .040, R_, .02, .5)
     # Kapuze mit offener Front
-    g2 = w.g('haube', 'stoff', amp=1.7, anteil=1.05); g2.fein = tuchfein; g2.ei('Head', (0, 1.870, -.020), (.230, .255, .245), N_, None, .04); g2.kette('Head', [(0, 1.960, -.03, .200), (0, 2.080, -.120, .135)], N_, k=.05); g2.kette(['Haube', 'Haube'], [(0, 2.080, -.130, .125), (0, 2.190, -.260, .070), (0, 2.170, -.390, .006)], [N_, H], k=.04); g2.kette('Head', [(0, 2.050, .03, .100), (0, 2.185, .015, .075), (0, 2.310, -.06, .006)], N_, k=.05)
+    g2 = w.g('haube', 'stoff', amp=1.7, anteil=1.05); g2.kopfstueck = (3000, 700); g2.fein = tuchfein; g2.ei('Head', (0, 1.870, -.020), (.230, .255, .245), N_, None, .04); g2.kette('Head', [(0, 1.960, -.03, .200), (0, 2.080, -.120, .135)], N_, k=.05); g2.kette(['Haube', 'Haube'], [(0, 2.080, -.130, .125), (0, 2.190, -.260, .070), (0, 2.170, -.390, .006)], [N_, H], k=.04); g2.kette('Head', [(0, 2.050, .03, .100), (0, 2.185, .015, .075), (0, 2.310, -.06, .006)], N_, k=.05)
     g2.kette('Head', [(0, 2.040, .200, .080), (0, 1.900, .245, .128), (0, 1.740, .235, .110), (0, 1.640, .220, .06)], D, sx=1.12, k=.02, op=1); g2.ei('Head', (0, 1.850, .090), (.165, .200, .180), D, None, .02, 1)
-    # Gesicht: Eisschädel im Dunkel der Kapuze
-    e.ei('Head', (0, 1.905, .030), (.122, .118, .125), G, None, .03); e.kette('Head', [(0, 1.90, .10, .060), (0, 1.820, .125, .050), (0, 1.775, .120, .042)], G, sx=1.3, k=.03)
-    for s in (1, -1): e.kette('Head', [(s * .025, 1.915, .152, .018), (s * .070, 1.945, .132, .024), (s * .118, 1.955, .075, .012)], R_, k=.012); e.ei('Head', (s * .078, 1.850, .110), (.040, .030, .042), G, k=.018); e.ei('Head', (s * .052, 1.898, .165), (.036, .022, .040), D, (0, s * 20, s * 24), .010, 1); e.ei('Head', (s * .014, 1.852, .178), (.009, .016, .022), D, (0, 0, s * 12), .004, 1)
-    e.kette('Kiefer', [(-.070, 1.775, .060, .026), (0, 1.722, .125, .030), (.070, 1.775, .060, .026)], G, k=.016)
-    for x, l in ((0, .20), (.030, .15), (-.030, .16), (.056, .10), (-.056, .095)): zacke(w, 'Kiefer', (x, 1.722 + abs(x) * .5, .128 - abs(x) * .5), (x * 1.15, 1.712 - l, .150 - abs(x) * .5), .016, n=5, c=('#7fd0ee', '#c8f2fc', '#ffffff'))
-    for i, x in enumerate((-.052, -.031, -.010, .010, .031, .052)): zacke(w, 'Head', (x, 1.782, .152 - x * x * 9), (x, 1.750 - .012 * (i % 2), .156 - x * x * 9), .0085, n=4, c=('#bfe6f6', '#eefaff', '#ffffff'), glow=.2); zacke(w, 'Kiefer', (x * .92, 1.742 + abs(x) * .35, .148 - x * x * 9), (x * .92, 1.772 + abs(x) * .35, .150 - x * x * 9), .0075, n=4, c=('#bfe6f6', '#eefaff', '#ffffff'), glow=.2)
-    for s in (1, -1): eisauge(w, 'Head', (s * .054, 1.897, .130), .027, (s * .28, 0, .96), (1.35, .72), 24, '#6af0ff', '#ffffff', '#5cf0ff', .7)
+    # Gesicht: blasse Frostkönigin im Dunkel der Kapuze, mit Raureif auf den Wangen und langen Eissträhnen
+    def reif_(q, C, N):
+        x, y, z = q.T; a = np.abs(x); n = S3.nz(q, 26, 9, 3); C = misch(C, '#2f6fb0', .60 * maske(np.hypot((a - .095) / 1.25, y - .010), .098, .050) * maske(z, .06, .12)); f = flocke_ab(a - .128, y + .062, .044); C = misch(C, '#f4fdff', .95 * maske(f, .0062, .0026) * maske(z, .04, .08)); d = np.abs(a - .032 - .10 * np.clip(y - .09, 0, 1) - .004 * n) ; C = misch(C, '#3f86c4', .75 * maske(d, .0075, .0030) * maske(y, .085, .100) * maske(y, .190, .160)); C = misch(C, '#3f86c4', .70 * maske(np.hypot(x / .010, (y - .118) / .020), 1.1, .75) * maske(z, .1, .14)); return misch(C, '#ffffff', .55 * maske(n + 3 * (y - .16), .1, .7))
+    ge = mimik.kopf(w, '#a9d6f0', .60, mitte=(0, .398, .062), breit=.92, kinn=.70, kinnh=.010, nase='stups', nr=.92, ohr=0, iris='#22c8ff', auge=1.04, mund=-.006, mb=.80, voll=.95, braue='#e6f8ff', bd=.95, bw=-24, bh=-.004, wimpern=True, wk=.30, wange='#5c9ed8', lippe='#3a78b8', schatten='#1c3f78', lidc='#3f7fc0', offen=.70, hals=0, leucht=1.3, muster=reif_, aug=dict(weiss='#b4dcfa', pup=.24, rand='#0c2450')); ge.fest = 6200; ge.glut = lambda P, C, N, g: C * [.03, .14, .20] * .8; g_ = w.H(0, -.20, .02)
+    ge.kette('Head', [(*w.H(0, -.12, -.02)[:3], .060), (*(w.P['Head'] + V3(0, .02, -.01)), .058)], '#8fc4e6', k=.02)
+    L_ = [(k_, [(*(w.H(s * x0, .150 - .02 * j, .060 - .05 * j)[:3]), .020), (*(w.H(s * (x0 + .075), .02, .085 - .05 * j)[:3]), .024), (*(w.H(s * (.245 + .02 * j), -.17, .115 - .05 * j)[:3]), .021), (s * (.150 + .020 * j), 1.640, .185 - .02 * j, .020), (s * (.128 + .034 * j), 1.520 - .03 * j, .262 - .02 * j, .015), (s * (.120 + .038 * j), 1.400 - .05 * j, .290 - .02 * j, .002)]) for s in (1, -1) for j, x0, k_ in ((0, .10, ['Head', 'Head', 'Head', 'Head', 'Hip', 'Hip']), (1, .145, ['Head', 'Head', 'Head', 'Head', 'Hip', 'Hip']), (2, .175, ['Head', 'Head', 'Head', 'Head', 'Hip', 'Hip']))]; mimik.straehnen(w, L_, ('#d8f0ff', '#b4dcf6', '#f2fbff'), n=22, m=8)
+    for s in (1, -1): [zacke(w, 'Head', w.H(s * x, y, .125 - x * .35)[:3], w.H(s * (x + .03), y + l, .135 - x * .35)[:3], .0125, n=5, c=('#8fd4f0', '#d8f6ff', '#ffffff'), glow=.3) for x, y, l in ((.035, .182, .120), (.085, .172, .090), (.130, .150, .070))]
+    zacke(w, 'Head', w.H(0, .178, .150)[:3], w.H(0, .345, .165)[:3], .0165, n=5, c=('#8fd4f0', '#d8f6ff', '#ffffff'), glow=.4)
     # Goldsaum der Kapuze, auf die Kante gelegt
     g2.fertig(); an = np.radians(np.linspace(-148, 148, 37)); K = np.stack([np.sin(an) * (.185 - .02 * np.abs(an) / np.pi), 1.870 + np.cos(an) * .215 + .03 * np.exp(-(an / .35) ** 2), .165 + .035 * np.cos(an * .5)], 1); K, KN = g2.drauf(K, .004, 6); K = K + KN * .004
     for _ in range(3): K[1:-1] = K[1:-1] * .5 + (K[:-2] + K[2:]) * .25
@@ -74,9 +76,8 @@ def schneegeist():
     m.malen.append(rand)
     def haubenton(P, C, N, g): x, y, z = P.T; n = S3.nz(P, 8, 9, 3); C = misch(C, '#e9f8ff', .55 * maske(N[:, 1] + .5 * n, .75, 1.1)); C = misch(C, D, .5 * maske(n, .1, .6)); inn = maske(np.sqrt((x / .185) ** 2 + ((y - 1.86) / .22) ** 2), 1.04, .90) * maske(z, -.10, -.02); return misch(C, '#050b18', .9 * inn)
     g2.malen.append(haubenton)
-    def schaedel(P, C, N, g): x, y, z = P.T; n = S3.nz(P, 14, 9, 3); C = C * (1 + .20 * n)[:, None]; d = np.linalg.norm((np.c_[np.abs(x), y, z] - [.053, 1.897, .15]) * [1, 1.4, .7], axis=1); C = misch(C, '#0a2038', .9 * maske(d, .046, .030)); C = misch(C, '#0a1c34', .85 * maske(np.abs(y - 1.762 - abs(x) * .3), .014, .005) * maske(z, .05, .09) * maske(y, 1.70, 1.73)); return misch(C, '#4fa0cc', .4 * maske(-N[:, 1], .1, .8))
-    e.malen.append(schaedel); e.glut = lambda P, C, N, g: C * [.05, .30, .45] * .5
-    w.fokus((0, 1.87, .13), .24, 2.0); geist_bewegung(w); return w
+    e.glut = lambda P, C, N, g: C * [.05, .30, .45] * .5
+    w.fokus((0, 1.87, .13), .24, 2.2); geist_bewegung(w); mimik.zahm(w, 'Kiefer', .55); return mimik.mimik(w, 64, 5)
 
 
 @wesen('FrostLantern', 'Frostlaterne')

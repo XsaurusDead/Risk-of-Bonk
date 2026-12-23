@@ -1,4 +1,5 @@
 """Kreaturen der Reifkrone, Teil 2: Eisskorpion."""
+import mimik
 from k_wesen import *
 
 
@@ -61,4 +62,4 @@ def skorpion():
     g.malen.append(malen); g.glut = glueht
     def glieder(P, C, N, g):
         x, y, z = P.T; n = S3.nz(P, 8, 9, 3); C = misch(C, '#eef9ff', .40 * maske(N[:, 1] + .30 * n + .40 * S3.nz(P, 24, 4, 2) + .2 * S3.nz(P, 60, 8, 2), .55, 1.25)); return C * (1 + .16 * S3.nz(P, 26, 5, 2))[:, None]
-    b_.malen.append(glieder); w.fokus((0, .50, .46), .26, 1.45); skorpion_bewegung(w); return w
+    b_.malen.append(glieder); w.fokus((0, .50, .46), .26, 1.45); skorpion_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#2c58a8', auf=38, welche=lambda p, r: r > .03))

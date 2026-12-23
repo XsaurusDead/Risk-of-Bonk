@@ -1,5 +1,6 @@
 """Gegner des Höllenschlunds, Paket B: Glutkobra (EmberCobra) und Sonnenauge (SolarWatcher).
 Trefferzeiten im Clip: Kobra 0,84 s (Ausholen 0,70 × 1,2), Sonnenauge 0,96 s (0,80 × 1,2). Die Glutkugel wartet im Inneren und kommt erst beim Angriff zum Vorschein."""
+import mimik
 import os, numpy as np
 from numba import njit, prange
 from scipy.interpolate import PchipInterpolator as Pc
@@ -117,7 +118,7 @@ def kobra():
     e = A[0, :3]; t0 = norm(A[0, :3] - A[1, :3])
     for i in range(5): a_ = TAU * i / 5; q = norm(np.cross(t0, [.3, .2, .9])); u = np.cross(t0, q); d = q * np.cos(a_) + u * np.sin(a_); w.teil(blatt3(A[1, :3] + d * .012, norm(t0 + d * .45), d, .20 - .02 * (i % 2), .060, '#c8240c', '#ffd860', 'lanze', 4, .2, -.15, .05), 'Schwanz1', glut=heiss(1.0))
     w.teil(kugelteil(e + t0 * .02, (.028, .040, .028), '#ffd060', 9), 'Schwanz1', glut='#ffa030')
-    w.fokus((0, 1.56, .33), .30, 1.7); kobra_bewegung(w); fo.zaehme(w, ('Kette1', 'Kette2')); return w
+    w.fokus((0, 1.56, .33), .30, 1.7); kobra_bewegung(w); fo.zaehme(w, ('Kette1', 'Kette2')); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#4a1c26', auf=40))
 
 
 # ------------------------------------------------------------------ Bewegung der Kobra

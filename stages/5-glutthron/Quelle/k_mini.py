@@ -1,4 +1,5 @@
 """Vharok, der Glutritter: Minibosse-Gegner der Ebene 5. Trefferzeit im Clip = Ausholzeit im Spiel × 1,2 (v2/js/minibosse.js)."""
+import mimik
 from k_imp import *
 from bau import M, normalen
 from natur import rampe
@@ -120,7 +121,7 @@ def glutritter():
     w.teil(platte(np.array([(0, -.09), (.075, -.02), (.085, .06), (.035, .13), (-.035, .13), (-.085, .06), (-.075, -.02)]), .080, .012, 'metall', AUD).t(0, 0, -.040).mat(KB).t(*_kl(.205)), 'Weapon'); [w.teil(kugelteil(_kl(.225, x, z), (.018, .012, .010), '#ffd060', 7, 'weiss'), 'Weapon', glut='#ff9a20') for x in (-.034, .034) for z in (.044, -.044)]
     for i, y in enumerate((.62, 1.04, 1.46)):
         for s in (1, -1): q, d = _kl(y - .06, s * .085), KB @ V3(s * .48, 1, 0); [w.teil(m, f'Lohe{i}', glut=flammglut(q, d, .30), rund=False) for m in flamme(q, d, KB[:, 2], .34 - .05 * i, .13 - .015 * i, i)[:2]]
-    ritter_bewegung(w); return w
+    ritter_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#4c4854', auf=32))
 
 
 # ------------------------------------------------------------------ Bewegungen

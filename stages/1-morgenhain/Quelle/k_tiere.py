@@ -2,6 +2,7 @@
 import os, numpy as np
 import sdfn as S3
 from wesen import Wesen, V3
+import mimik
 from wteile import *
 ALT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alt')
 LR = ((1, 'L'), (-1, 'R'))
@@ -37,7 +38,7 @@ def fuchs():
         for x0, z0, b in ((.264, -.775, 'FootHind'), (.264, .98, 'FootFore')):
             for dx in (-.052, 0, .052): p = V3(s * x0 + dx, .052, z0 + (.022 if dx == 0 else .01)); w.teil(dorn(p, p + V3(0, -.032, .072), .017, '#5a463e', '#d8c4a8', (0, .12, 0), 5, 2, 'weiss'), b + ('L' if s > 0 else 'R'))
     w.teil(kugelteil((0, 1.752, 2.245), (.064, .052, .046), '#1c1416', 12), 'Head', matt=1.0); w.teil(kugelteil((.018, 1.782, 2.272), (.016, .010, .010), '#e8dcd8', 6), 'Head')
-    w.fokus((0, 1.85, 1.6), .65, 1.75); tier_leben(w); return w
+    w.fokus((0, 1.85, 1.6), .65, 1.75); tier_leben(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#d8641e', auf=38))
 
 
 def tier_leben(w):
@@ -81,7 +82,7 @@ def hirsch(name, de, stag):
         for i in range(3): p = V3(s * (.262 + .006 * i), 3.752 - .004 * i, 1.79 - .055 * i); w.teil(dorn(p, p + V3(s * .085, .040, .02 - .02 * i), .012, '#1c1210', '#1c1210', (0, .15, 0), 3, 2, 'weiss'), f'Eye{s}')   # Wimpern
     if stag:
         geweih(w)
-    w.fokus((0, 3.6, 1.95), .85, 1.75); tier_leben(w); return w
+    w.fokus((0, 3.6, 1.95), .85, 1.75); tier_leben(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, D, auf=44))
 
 
 def geweih(w):
@@ -128,4 +129,4 @@ def frosch():
         z = S3.zellen(P, 7.5, 9); n = S3.nz(P, 11, 3, 3); v = np.clip(1 - z[:, 0] * 3.2, 0, 1) * (z[:, 2] > .1); return .010 * v * np.clip((P[:, 1] - .5) * 3, 0, 1) + .0035 * n, (.95 + .10 * v + .07 * n)[:, None]
     g.fein = glanz
     for s in (1, -1): b = (s * .50, .12, .86); w.lid(g, f'Eye{s}', (s * .515, 1.215, 1.135), .235, b, G, .80, 0, k=.008); w.auge(f'Eye{s}', (s * .515, 1.215, 1.135), .235, b, '#ffb42e', '#0c0808', gross=1.18, pup=.50, schlitz=1.75, platt=.92)
-    w.dehn('Idle', 'Throat', lambda p: (1 + .05 * np.sin(p * TAU * 9), 1 + .16 * np.sin(p * TAU * 9), 1 + .04 * np.sin(p * TAU * 9))); w.fokus((0, 1.0, 1.0), .75, 1.35); tier_leben(w); return w
+    w.dehn('Idle', 'Throat', lambda p: (1 + .05 * np.sin(p * TAU * 9), 1 + .16 * np.sin(p * TAU * 9), 1 + .04 * np.sin(p * TAU * 9))); w.fokus((0, 1.0, 1.0), .75, 1.35); tier_leben(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#4a9a34', auf=46))

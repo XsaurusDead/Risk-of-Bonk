@@ -74,7 +74,7 @@ class Boss(Wesen):
         N = norm(s.N); a = np.where(np.abs(N[:, :1]) > .9, [0, 1., 0], [1., 0, 0]); X = norm(np.cross(a, N)); Y = np.cross(N, X); O = (s.V + N * .0006 * s.gr).astype(np.float32); zu = starr >= 0
         for d in [N] + [N + .8 * (X * np.cos(w) + Y * np.sin(w)) for w in np.arange(6) * TAU / 6]:
             D = norm(d).astype(np.float32); r = sc.run(O, D, query='INTERSECT', output=True); i, t = r['primID'], r['tfar']; tr = (i >= 0) & (t < .055 * s.gr); g = np.where(tr, s.FG[np.maximum(i, 0)], 0); h = tr & (g >= 1000) & (g != G); zu &= h & (tk[np.where(h, g - 1000, -1)] == starr) & fl[np.where(h, g - 1000, -1)]
-        weg = zu[s.F].all(1); s.F, s.FG = s.F[~weg], s.FG[~weg]; s.zeit['verdeckt'] = int(weg.sum())
+        weg = zu[s.F].all(1); s.F, s.FG, s.insel = s.F[~weg], s.FG[~weg], s.insel[~weg]; s.zeit['verdeckt'] = int(weg.sum())
     def trennen(s, von='leib', nach='arme', kn=('Arm', 'Elbow'), anteil=.42):
         """Glieder als eigenen Leib führen: sonst verschmilzt der Arm mit der Flanke und zieht beim Heben Haut wie eine Flughaut mit."""
         g = s.gruppen[von]; z = s.g(nach, g.art, mass=g.mass, anteil=g.anteil * anteil, vox=g.vox, k=g.k0, amp=g.amp, saum=g.saum); g.anteil *= 1 - anteil; z.grob, z.fein, z.glut, z.frei, z.malen = g.grob, g.fein, g.glut, g.frei, g.malen; ab = [k.rstrip('-1') in kn for k in g.knochen]
@@ -90,7 +90,7 @@ class Boss(Wesen):
         for g in w.gruppen.values(): g.vox = (g.vox or .0085 * w.gr) * 1.35
         w.netz(); w.abwickeln(); w.clips = s.clips; w.fein = w.feiner(2); P, N, UV, F, PG = w.fein; w.aov = w.ao(P, N, F, PG); n = s.tex // 2; w.backen(n); im = lambda A, k: Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)).resize((k, k), Image.LANCZOS)
         def jp(A, k, q): b = io.BytesIO(); im(A, k).save(b, 'WEBP', quality=q, method=5); return b.getvalue()
-        G1 = np.zeros(len(w.V), int); G1[w.F.ravel()] = np.repeat(w.FG, 3); J, W = w.haut_gewichte(w.V, G1); Fq = vereinfachen(w._warp(w.V) / w.gr, w.N, w.UV, w.F, s.tri[1]) if len(w.F) > 1.05 * s.tri[1] else w.F; us, iv = np.unique(Fq, return_inverse=True); z['q'] = w.export(f'{ok}/{s.name}Quest.glb', w.V[us], w.N[us], w.UV[us], iv.reshape(-1, 3), J[us], W[us], [jp(w.farbe, n, 82), None, jp(w.glut, n // 2, 80) if w.glut is not None else None], 'image/webp'); s.tab = z; return z
+        G1 = np.zeros(len(w.V), int); G1[w.F.ravel()] = np.repeat(w.FG, 3); J, W = w.haut_gewichte(w.V, G1); w.tri = s.tri; Fq = w.fuers_spiel(1); us, iv = np.unique(Fq, return_inverse=True); z['q'] = w.export(f'{ok}/{s.name}Quest.glb', w.V[us], w.N[us], w.UV[us], iv.reshape(-1, 3), J[us], W[us], [jp(w.farbe, n, 82), None, jp(w.glut, n // 2, 80) if w.glut is not None else None], 'image/webp'); s.tab = z; return z
 
 
 # ------------------------------------------------------------------ schlanke Fassungen der Grundteile (Quest-Fassung noch gröber)

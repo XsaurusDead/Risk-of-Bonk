@@ -113,7 +113,8 @@ class Wesen:
             if licht: q = k(np.arccos(np.clip(d @ l_, -1, 1)), 0.20); C = C * (1 - q) + q; q = k(np.arccos(np.clip(d @ norm(b - 0.35 * u - 0.3 * o), -1, 1)), 0.09); C = C * (1 - 0.8 * q) + 0.8 * q
             return C
         def gl(P, N, C): return C * 0 + lin(glut) * np.clip(mal(P, N, C).mean(1, keepdims=True) * 1.6, 0, 1)
-        s.teil(m, kn, mal, gl if glut else None)
+        n_ = len(s.teile); s.teil(m, kn, mal, gl if glut else None)
+        if len(s.teile) > n_: s.teile[-1]['auge'] = (c0, r, b); s.teile[-1]['augform'] = (form, platt, o, u)
     def lid(s, g, kn, p, r, blick, c, auf=0.42, neig=0.0, form=(1.0, 1.0), k=0.012, unten=None, dick=1.10):
         """Oberlid (und Unterlid) als Teil des Körpers; auf = wie weit es über der Augenmitte sitzt, neig = Neigung nach außen oben."""
         b, o, u = achsen(blick, neig if p[0] >= 0 else -neig); R = np.stack([o, u, b], 1)
@@ -305,8 +306,45 @@ class Wesen:
         s.netz(); s.abwickeln(); s.federn(); [s.am_boden(*a) for a in getattr(s, 'boden', [])]; s.fein = s.feiner(s.unter); P, N, UV, F, PG = s.fein; t0 = time.time(); s.aov = s.ao(P, N, F, PG); s.zeit['ao'] = time.time() - t0; s.zeit['ecken'] = len(P) / 1000; nv = tex_voll or s.tex * 2; s.backen(nv); from PIL import Image; im = lambda A: Image.fromarray((np.clip(A, 0, 1) * 255 + 0.5).astype(np.uint8)); fa, re, gl = im(s.farbe), im(s.relief), im(s.glut) if s.glut is not None else None
         G1 = np.zeros(len(s.V), int); G1[s.F.ravel()] = np.repeat(s.FG, 3); jp = lambda i, n, q, art='JPEG': _bild(i.resize((n, n), Image.LANCZOS) if i.width != n else i, art, q); J, W = s.haut_gewichte(P, PG); os.makedirs(ordner_voll, exist_ok=True); os.makedirs(ordner_kit, exist_ok=True); z = {}
         z['voll'] = s.export(f'{ordner_voll}/{s.name}.glb', P, N, UV, F, J, W, [jp(fa, nv, 90), jp(re, nv, 88), jp(gl, nv // 2, 88) if gl else None], 'image/jpeg')
-        J1, W1 = s.haut_gewichte(s.V, G1); n = s.tex; Fp = vereinfachen(s._warp(s.V) / s.gr, s.N, s.UV, s.F, s.tri[0]) if len(s.F) > 1.08 * s.tri[0] else s.F; us, inv = np.unique(Fp, return_inverse=True); z['pc'] = s.export(f'{ordner_kit}/{s.name}.glb', s.V[us], s.N[us], s.UV[us], inv.reshape(-1, 3), J1[us], W1[us], [jp(fa, n, 84, 'WEBP'), jp(re, n, 80, 'WEBP'), jp(gl, n // 2, 84, 'WEBP') if gl else None], 'image/webp')
-        Fq = vereinfachen(s._warp(s.V) / s.gr, s.N, s.UV, s.F, s.tri[1]); us, inv = np.unique(Fq, return_inverse=True); n = s.tex // 2; z['q'] = s.export(f'{ordner_kit}/{s.name}Quest.glb', s.V[us], s.N[us], s.UV[us], inv.reshape(-1, 3), J1[us], W1[us], [jp(fa, n, 82, 'WEBP'), None, jp(gl, n // 2, 80, 'WEBP') if gl else None], 'image/webp'); s.tab = z; lo, hi = P.min(0), P.max(0); s.kasten = [(lo / s.mal).round(4).tolist(), (hi / s.mal).round(4).tolist()]; return z
+        J1, W1 = s.haut_gewichte(s.V, G1); n = s.tex; Fp = s.fuers_spiel(0); us, inv = np.unique(Fp, return_inverse=True); z['pc'] = s.export(f'{ordner_kit}/{s.name}.glb', s.V[us], s.N[us], s.UV[us], inv.reshape(-1, 3), J1[us], W1[us], [jp(fa, n, 84, 'WEBP'), jp(re, n, 80, 'WEBP'), jp(gl, n // 2, 84, 'WEBP') if gl else None], 'image/webp')
+        Fq = s.fuers_spiel(1); Vq = einzug(s); us, inv = np.unique(Fq, return_inverse=True); n = s.tex // 2; z['q'] = s.export(f'{ordner_kit}/{s.name}Quest.glb', Vq[us], s.N[us], s.UV[us], inv.reshape(-1, 3), J1[us], W1[us], [jp(fa, n, 82, 'WEBP'), None, jp(gl, n // 2, 80, 'WEBP') if gl else None], 'image/webp'); s.tab = z; lo, hi = P.min(0), P.max(0); s.kasten = [(lo / s.mal).round(4).tolist(), (hi / s.mal).round(4).tolist()]; return z
+
+    def fuers_spiel(s, k):
+        """Dreiecke der PC- (0) und Quest-Fassung (1). Augäpfel, Lider, Gesicht, Kopfbedeckung und jedes Schmuckstück werden für sich vereinfacht: so bleiben Augen rund, Ringe ganz und kleine Stücke erhalten."""
+        V = s._warp(s.V) / s.gr; F, FG = s.F, s.FG; H = []; A = (s.N, s.UV); z = s.tri[k]; E = getattr(s, 'qeinzeln', None) if k else None; wichtig = lambda p: p.get('auge') or p.get('gesicht')
+        if k:   # Kleinteile, die in der Quest-Fassung wegfallen, und Stücke mit festem Budget
+            kl = set(getattr(s, 'klein', [])) if isinstance(getattr(s, 'klein', []), (list, set, tuple)) else set(); weg = [1000 + i for i, p in enumerate(s.teile) if not wichtig(p) and (i in kl or p.get('klein') is True or (E is not None and i not in E))]; m = np.isin(FG, weg); F, FG = F[~m], FG[~m]
+        for i, p in enumerate(s.teile):
+            m = FG == 1000 + i
+            if not p.get('auge') or not m.any(): continue
+            c, r, b = p['auge']; X = F[m]; X = X[((s.V[X].mean(1) - c) @ b) > -.34 * r]; F, FG = F[~m], FG[~m]; n = int(np.clip((9000, 3000)[k] * r / s.gr, (60, 26)[k], (340, 120)[k])) if not p.get('gesicht') else (420, 150)[k]; H.append(vereinfachen(V, *A, X, n) if len(X) > 1.05 * n else X)
+        if k and any(p.get('haar') for p in s.teile):   # Haar mit weniger Ringen je Locke neu verbinden statt vereinfachen
+            neu_ = np.full(int(s.vm.max()) + 1 + sum(len(p['m'].P) for p in s.teile), -1); neu_[s.vm] = np.arange(len(s.vm)); o = s.nsdf
+            for i, p in enumerate(s.teile):
+                m = FG == 1000 + i
+                if p.get('haar') and m.any(): H.append(p['haar'].leicht(neu_[o:o + len(p['m'].P)])); F, FG = F[~m], FG[~m]
+                o += len(p['m'].P)
+        for i, p in enumerate(s.teile):   # Lider und Lidsäume je für sich, sonst laufen sie beim Blinzeln auseinander
+            m = FG == 1000 + i
+            if p.get('gesicht') and isinstance(p['kn'], str) and p['kn'].startswith('Lid') and m.any(): X = F[m]; F, FG = F[~m], FG[~m]; n = max(24, int(len(X) * (.80, .32)[k])); H.append(vereinfachen(V, *A, X, n) if len(X) > 1.05 * n else X); z -= len(H[-1])
+        fein = np.array([g.fein_teil for g in s.gl] + [False] * 1000 + [bool(p.get('gesicht')) for p in s.teile])[np.where(FG >= 1000, FG - 1000 + len(s.gl) + 1000, FG)]
+        if fein.any():   # Gesicht aus antlitz.py: eigenes Budget, Mundnaht festhalten
+            X = F[fein]; n = int(s.tri[k] * (.42, .40)[k]); H.append(vereinfachen(V, *A, X, n, rand=True, fest=_naht(V, X, FG[fein], s)) if len(X) > 1.05 * n else X); z -= len(H[-1]); F, FG = F[~fein], FG[~fein]
+        for i, g in enumerate(s.gl):   # Haube, Helm, Kapuze: Kante am Gesicht nicht ausfransen lassen
+            m = FG == i; X = F[m]
+            if getattr(g, 'kopfstueck', 0) and len(X): n = int(g.kopfstueck[k]); H.append(vereinfachen(V, *A, X, n) if len(X) > 1.05 * n else X); z -= len(H[-1]); F, FG = F[~m], FG[~m]
+        fl = lambda X: np.linalg.norm(np.cross(V[X[:, 1]] - V[X[:, 0]], V[X[:, 2]] - V[X[:, 0]]), axis=1).sum() / 2
+        S_ = []; frei_ = 0; ganz = {1000 + i for i in getattr(s, 'fest', [])} if E is None else set()   # Schmuck, Waffen, Blätter: jedes Stück bekommt seinen Anteil, sonst fallen die kleinen zuerst weg
+        for i in np.unique(FG[FG >= 1000]):
+            X = F[FG == i]; p = s.teile[i - 1000]; e = (E[i - 1000] or len(X)) if E is not None and i - 1000 in E else p.get('eigen', 0)
+            S_.append((X, np.sqrt(fl(X)) * len(X) ** .4 * (1.6 if i in ganz else 1), min(e, len(X)) if k and e else 0))
+        if S_:
+            G_ = F[FG < 1000]; soll = max(z, int(.35 * s.tri[k])); sg = np.sqrt(fl(G_)) if len(G_) else 0; sf = sum(q / len(x) ** .4 for x, q, _ in S_); L_ = np.array([len(x) for x, _, _ in S_]); fx = np.array([e for _, _, e in S_]); Q_ = np.array([q for _, q, _ in S_])
+            a = max(min(.62 if len(G_) else 1, sf / (sf + 2.6 * sg + 1e-9)) * soll, fx.sum() + (28, 20)[k] * (fx == 0).sum()); mi = min((28, 20)[k], .7 * a / len(S_)); B_ = np.where(fx > 0, fx, np.maximum(mi, a * Q_ / Q_.sum())); zu = fx > 0
+            for _ in range(6): zu = zu | (B_ >= L_); B_ = np.where(B_ >= L_, L_, B_); frei = a - B_[zu].sum(); B_ = np.where(zu, B_, np.maximum(mi, B_ * max(frei, 1) / max(B_[~zu].sum(), 1)))
+            H.append(vereinfachen(V, *A, np.concatenate([x for x, _, _ in S_]), 0, [(l, int(min(l, b))) for l, b in zip(L_, B_)], treu=(.03, .085)[k])); z = soll - len(H[-1]); F, FG = G_, FG[FG < 1000]
+            if not len(F): return np.concatenate(H)
+        z = max(z, int((.30, .36)[k] * s.tri[k])); H.insert(0, vereinfachen(V, *A, F, z, uvg=(0, 1.8)[k]) if len(F) > (1.08 if k == 0 else 1) * z else F); s.zeit['anteile' + 'pq'[k]] = [len(h) for h in H]; return np.concatenate(H)
 
     def export(s, pfad, P, N, UV, F, J, W, bilder, mime):
         f_ = 1.0 / s.mal; P = P * f_
@@ -424,9 +462,9 @@ NAHT = .0030
 
 
 KOPFTEILE = 3400
-def vereinfachen(P, N, UV, F, ziel, liste=None, rand=False, fest=None):
+def vereinfachen(P, N, UV, F, ziel, liste=None, rand=False, fest=None, treu=0, uvg=0):
     """rand: offene Ränder festhalten (Naht zwischen Haut und Mund), sonst klaffen sie auseinander."""
-    d = tempfile.mkdtemp(); liste is not None and np.array(liste, np.uint32).tofile(f'{d}/l'); fest is not None and fest.tofile(f'{d}/f'); np.c_[P, N, UV].astype(np.float32).tofile(f'{d}/v'); F.astype(np.uint32).tofile(f'{d}/i'); subprocess.run(['node', f'{HIER}/verein.mjs', d, str(ziel)] + ['rand'] * rand, check=True, env={**os.environ, 'MESHOPT': MESHOPT}); o = np.fromfile(f'{d}/o', np.uint32).reshape(-1, 3).astype(np.int64)
+    d = tempfile.mkdtemp(); liste is not None and np.array(liste, np.uint32).tofile(f'{d}/l'); fest is not None and fest.tofile(f'{d}/f'); np.c_[P, N, UV].astype(np.float32).tofile(f'{d}/v'); F.astype(np.uint32).tofile(f'{d}/i'); subprocess.run(['node', f'{HIER}/verein.mjs', d, str(ziel)] + (['rand'] if rand else [''] if treu else []) + ([str(treu)] if treu else []), check=True, env={**os.environ, 'MESHOPT': MESHOPT, 'UVG': str(uvg or '')}); o = np.fromfile(f'{d}/o', np.uint32).reshape(-1, 3).astype(np.int64)
     import shutil; shutil.rmtree(d); return o
 
 

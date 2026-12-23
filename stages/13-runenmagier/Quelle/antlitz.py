@@ -34,11 +34,12 @@ NASEN = dict(   # Rücken [(y, z, r)…], Spitze (y, z, rx, ry, rz), Flügel (x,
     stups=([(.046, .186, .0105), (.004, .2005, .0115), (-.030, .2180, .0145)], (-.0385, .2235, .0178, .0150, .0165), (.0168, -.0455, .2095, .0098, .0092, .0128), (.0088, -.0528, .2185, .0046), .015),
     rund=([(.054, .190, .0150), (.006, .2100, .0165), (-.030, .2300, .0195)], (-.0385, .2340, .0225, .0190, .0200), (.0225, -.0455, .2140, .0128, .0120, .0165), (.0118, -.0560, .2260, .0060), .018),
     knolle=([(.054, .190, .0180), (.004, .2120, .0215), (-.026, .2330, .0260)], (-.0345, .2390, .0350, .0300, .0300), (.0320, -.0420, .2160, .0185, .0170, .0205), (.0165, -.0610, .2290, .0076), .020),
+    kobold=([(.056, .186, .0190), (.012, .2100, .0250), (-.020, .2440, .0275)], (-.0460, .2830, .0235, .0215, .0300), (.0270, -.0370, .2230, .0190, .0170, .0230), (.0140, -.0545, .2360, .0066), .022),   # lang und hängend
     spitz=([(.054, .188, .0130), (.006, .2080, .0135), (-.026, .2320, .0140)], (-.0345, .2400, .0145, .0130, .0180), (.0172, -.0440, .2140, .0098, .0100, .0150), (.0092, -.0520, .2260, .0050), .015),
     kraft=([(.062, .192, .0185), (.012, .2150, .0205), (-.028, .2320, .0230)], (-.0370, .2370, .0265, .0210, .0220), (.0275, -.0440, .2150, .0150, .0140, .0190), (.0145, -.0575, .2280, .0070), .018))
 
 
-def kopf(w, haut, k=1.0, mitte=(0, .262, .012), breit=1.0, kinn=1.0, kinnh=0.0, nase='rund', nr=1.0, ohr='rund', iris='#3a86d8', auge=1.0, ax=.093, ay=.004, lippe='#b8604e', mund=.0, braue='#ffffff', bd=1.0, bw=0.0, bh=0.0, wimpern=False, lidc=None, wange='#e07060', wk=.35, mb=1.0, hals=.082, offen=1.0, bruecke=.0, schatten='#7a3a30', leucht=.35, muster=None, voll=None):
+def kopf(w, haut, k=1.0, mitte=(0, .262, .012), breit=1.0, kinn=1.0, kinnh=0.0, nase='rund', nr=1.0, ohr='rund', iris='#3a86d8', auge=1.0, ax=.093, ay=.004, lippe='#b8604e', mund=.0, braue='#ffffff', bd=1.0, bw=0.0, bh=0.0, wimpern=False, lidc=None, wange='#e07060', wk=.35, mb=1.0, hals=.082, offen=1.0, bruecke=.0, schatten='#7a3a30', leucht=.35, muster=None, voll=None, aug=None):
     """mund: Lächeln in Ruhe (Meter); bw: Neigung der Brauen in Grad (+ = freundlich), bh Höhe; offen: Lidöffnung; wimpern: weiche Züge mit Wimpern; voll: Fülle der Lippen."""
     fein = bool(wimpern); kinnh = kinnh - (.012 if fein else 0); n0 = w.P['Head']; C0 = n0 + V3(*mitte) * k; H = lambda x, y, z, *r: (C0[0] + x * k, C0[1] + y * k, C0[2] + z * k, *[q * k for q in r]); w.H, w.kk, w.C0, w.hautf = H, k, C0, haut
     g = w.g('gesicht', 'haut', anteil=1.7, vox=.0040 * k, k=.03, mass=.55, amp=.12 if fein else .24, saum=.5); g.fest = 11000; g.fein_teil = True
@@ -75,9 +76,9 @@ def kopf(w, haut, k=1.0, mitte=(0, .262, .012), breit=1.0, kinn=1.0, kinnh=0.0, 
             q = ohr; g.kette('Head', [H(s * .205 * b, -.030, .000, .034), H(s * .275 * b, .010, -.022, .036), H(s * (.275 * b + .115 * q), .075 * q + .01, -.055, .006)], haut, sx=1.0, sy=.42, seite=(0, 1, 0), k=.016 * k)
             g.kette('Head', [H(s * .235 * b, -.022, .030, .018), H(s * .285 * b, .012, .008, .020), H(s * (.275 * b + .070 * q), .055 * q, -.022, .005)], '#c87a60', sy=.5, seite=(0, 1, 0), k=.008 * k, op=1)
     w.ohren = [(V3(s * (.262 * b), -.006 if ohr == 'rund' else .012, -.010) * k, V3(.085, .060, .046) * k * (1 if ohr == 'rund' else .86), (.222 * b if ohr == 'rund' else .254) * k) for s in (1, -1)] if ohr else []
-    if hals: g.kette(['Body', 'Head'], [(0, n0[1] - .11, -.01, hals), (0, n0[1] + .02, -.004, hals * .96), (0, n0[1] + .13, .0, hals)], haut, k=.03)
+    if hals: g.kette([getattr(w, 'rumpf', 'Body'), 'Head'], [(0, n0[1] - .11, -.01, hals), (0, n0[1] + .02, -.004, hals * .96), (0, n0[1] + .13, .0, hals)], haut, k=.03)
     g.fertig(); lidc = lidc or haut
-    augen(w, H, k, ax, ay, az, r, iris, lidc, offen, haut, leucht, wimpern, dreh_=dr, haut_lider=True)
+    augen(w, H, k, ax, ay, az, r, iris, lidc, offen, haut, leucht, wimpern, **{**dict(dreh_=dr, haut_lider=True), **(aug or {})})
     brauen(w, g, H, k, braue, bd, bw, bh, fein)
     def malen(P, C, N, g):
         q = (P - C0) / k; x, y, z = q.T; ax_ = np.abs(x); n = S3.nz(P, 9, 9, 3); C = C * (1 + .045 * n)[:, None]; vorn = maske(z, .04, .12)
@@ -119,7 +120,7 @@ def augen(w, H, k, ax, ay, az, r0, iris, lidc, offen=1.0, unterlid=None, leucht=
     for s in (1, -1):
         w.knochen(f'Auge{s}', 'Head', H(s * ax, ay, az)); w.knochen(f'Lid{s}', 'Head', H(s * ax, ay, az)); g_ = np.radians(s * dreh_)
         c0 = V3(*H(s * ax, ay, az)); w.auge(f'Auge{s}', c0, r, (0, 0, 1), iris, '#0c0810', weiss, gross=.66, pup=pup * .92, schlitz=schlitz, glut=None); d = w.teile[-1]; mal = d['mal']; n0_ = len(w.teile) - 1
-        d['mal'] = lambda P, N, C, mal=mal, c0=c0: _aug(mal(P, N, C), P, c0, r, lin(iris)); d['glut'] = (lambda P, N, C, c0=c0: lin(w.p['G']) * _iris(P, c0, r) * leucht * (.4 + 1.2 * C.mean(1, keepdims=True))) if leucht else None; d['rund'] = True
+        d['mal'] = lambda P, N, C, mal=mal, c0=c0: _aug(mal(P, N, C), P, c0, r, lin(iris)); d['glut'] = (lambda P, N, C, c0=c0: lin(w.p['G'] if hasattr(w, 'p') else iris) * _iris(P, c0, r) * leucht * (.4 + 1.2 * C.mean(1, keepdims=True))) if leucht else None; d['rund'] = True
         R = r * 1.072 if haut_lider else r * 1.085
         def schale(u, v, oben=True, s=s, c0=c0, R=R, g_=g_):   # u quer über das Auge, v vom Rand nach hinten oben
             z = (u * 2 - 1) * np.radians(80); ab = np.clip(np.cos(z * 90 / 80), 0, 1) ** .85; aus = s * (u * 2 - 1); e0 = (np.radians(30 * offen + 8) * ab + np.radians(schraeg) * aus * ab + np.radians(5) * np.clip(aus, 0, 1) - np.radians(2)) if oben else (-np.radians(30) * ab + np.radians(5) * np.clip(aus, 0, 1) - np.radians(2)); e1 = np.radians(118 if oben else -100); e = e0 + (e1 - e0) * v; x = np.sin(z) * R; hh = np.cos(z) * R; zz = np.cos(e) * hh; return np.stack([c0[0] + x * cos(g_) + zz * sin(g_), c0[1] + np.sin(e) * hh, c0[2] - x * sin(g_) + zz * cos(g_)], -1)
@@ -239,8 +240,8 @@ def mund_bauen(w, g, H, k, haut, m_, lippe, mb, voll, fein, y0=-.110):
         q = (v - C0) / k; o = ort(q) / [RL, 1]; o = o / np.maximum(np.linalg.norm(o, axis=1, keepdims=True), 1e-6); x = o[:, 0] * RL * RX * B; return tiefe(x, ym(np.clip(x / B, -RX, RX)) + o[:, 1] * RY)
     g.schnapp = schnapp
     def wfn(P, W, kn):
-        i = [j for j, b in enumerate(kn) if b == 'Body']; q = (P - C0) / k; hals = np.clip(W[:, i].sum(1) / W.sum(1), 0, 1) * weich((-q[:, 1] - .12) / .10) * weich((.10 - q[:, 2]) / .08) if i else 0 * q[:, 0]
-        D = gew(P, 0, None); return np.stack([hals] + [D[b] * (1 - hals) for b in D], 1), ['Body'] + list(D)
+        i = [j for j, b in enumerate(kn) if b == getattr(w, 'rumpf', 'Body')]; q = (P - C0) / k; hals = np.clip(W[:, i].sum(1) / W.sum(1), 0, 1) * weich((-q[:, 1] - .12) / .10) * weich((.10 - q[:, 2]) / .08) if i else 0 * q[:, 0]
+        D = gew(P, 0, None); return np.stack([hals] + [D[b] * (1 - hals) for b in D], 1), [getattr(w, 'rumpf', 'Body')] + list(D)
     g.wfn = wfn
     def aofix(P, PG, A):
         """Unter dem Rand des Mundnetzes liegt Haut: beide bekommen den Schatten der freien Haut ringsum."""

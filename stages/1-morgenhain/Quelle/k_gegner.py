@@ -5,6 +5,7 @@ from wesen import Wesen, V3
 from wteile import *
 from bewegung import bein as beinchen, gelenk, ik, gang, posen, stehen, leer, sin, cos
 from k_bewegung import *
+import mimik
 ALT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alt')
 GR, GH, GOLD, KR = '#1f6a34', '#a6dc4c', '#eab04a', '#8ff4ff'
 
@@ -53,7 +54,7 @@ def wolf():
         for z, x, l in ((.850, .052, .085), (.80, .068, .034), (.76, .076, .030), (.72, .082, .026)): w.teil(dorn((s * x, .722, z), (s * x * .96, .722 - l, z + .006), l * .20 + .004, '#efe2c4', '#fffdf4', (s * .04, 0, .08), 6, 3, 'weiss'), 'Head')
         for z, x, l in ((.830, .034, .060), (.79, .048, .028), (.75, .056, .026)): w.teil(dorn((s * x, .672, z), (s * x * 1.05, .672 + l, z + .004), l * .20 + .004, '#efe2c4', '#fffdf4', (0, 0, .05), 6, 3, 'weiss'), 'Jaw')
     w.teil(blatt3((0, .688, .60), (0, .04, 1), (0, 1, 0), .235, .085, '#a02038', '#f05a68', 'rund', 6, .14, -.02, .05, 'weiss'), 'Jaw'); w.teil(kugelteil((0, .785, .938), (.050, .036, .034), '#101416', 12), 'Head'); a, b = stein((0, .925, .672), (0, .52, .86), (0, 1, 0), .030, .056, .024, KR, GOLD); w.teil(a, 'Head', glut='#48dff0'); w.teil(b, 'Head'); w.fokus((0, .82, .70), .26, 1.6)
-    wolf_bewegung(w); return w
+    wolf_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#24544c', auf=36))
 
 
 @wesen('BrambleSpider', 'Dornenspinne')
@@ -86,7 +87,7 @@ def spinne():
     w.teil(kugelteil(c + V3(0, .055, 0), (.052, .042, .052), '#ffd24a', 12, 'bluete'), 'Blume', glut='#7a5410')
     for i in range(9): a = i * 2.4; w.teil(kugelteil(c + V3(np.cos(a) * .032, .090, np.sin(a) * .032), .012, '#fff0a0', 6), 'Blume')
     for i in range(6): a = TAU * i / 6 + .3; d = V3(np.cos(a), .12, np.sin(a)); w.teil(blatt3(c + d * [.05, 0, .05] - V3(0, .015, 0), d, (0, 1, 0), .23, .10, GR, GH, 'spitz', 4, .2, .25), 'Blume')
-    w.fokus((0, .40, .36), .20, 1.7); spinne_bewegung(w); return w
+    w.fokus((0, .40, .36), .20, 1.7); spinne_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#2f6a4c', auf=40, welche=lambda p, r: r > .03))
 
 
 def bein(w, leib, stiefel, s, b, hose, schuh, x, hk, r=(.062, .050), mitte=0.0):
@@ -131,7 +132,7 @@ def pilz():
     n = norm(V3(.40, .02, .92)); c = V3(.292, .500, .170); Q2 = basis(n, (0, 1, 0)); m2 = lambda x: x.mat(Q2).t(*c); w.teil(m2(dreh([(.150, -.010), (.158, .0), (.150, .012), (.10, .026), (.05, .034), (0, .036)][::-1], 30, 'eiche', '#c8764a', laengs=False).f('#c89070')), 'Elbow1'); w.teil(m2(dreh([(0, -.012), (.152, -.012)], 24, 'eiche', '#8a5a40')), 'Elbow1'); w.teil(m2(dreh([(.142, .010), (.150, .024), (.164, .024), (.170, .008), (.168, -.012), (.150, -.018)], 30, 'metall', GOLD)), 'Elbow1'); w.teil(m2(dreh([(.044, .030), (.052, .044), (.064, .042), (.070, .026)], 22, 'metall', GOLD)), 'Elbow1')
     for i in range(8): a = TAU * i / 8; w.teil(m2(kugelteil((np.cos(a) * .110, .024, np.sin(a) * .110), (.010, .007, .010), GOLD, 6, 'metall')), 'Elbow1')
     a, b = stein(c + n * .036, n, (0, 1, 0), .024, .036, .016, KR, None); w.teil(a, 'Elbow1', glut='#48dff0'); w.fokus((0, .73, .13), .20, 1.55)
-    pilz_bewegung(w); return w
+    pilz_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#4a2436', auf=44))
 
 
 @wesen('GroveSpirit', 'Waldgeist')
@@ -165,27 +166,31 @@ def geist():
     def bemalt(P, C, N, g):
         x, y, z = P.T; q = np.abs(x); n = S3.nz(P, 8, 9, 3); C = misch(C, '#b8864c', .55 * maske(-N[:, 2] + .2 * n, -.45, .1)); d = np.sqrt(((q - .165) / .150) ** 2 + ((y - 1.0 - (q - .165) * .47) / .062) ** 2); C = misch(C, '#2a1218', maske(d + .04 * n, 1.12, .98) * maske(z, .10, .14)); C = misch(C, '#c8542c', .85 * maske(np.abs(d - 1.42 + .03 * n), .13, .06) * maske(z, .10, .14) * maske(q, .30, .27)); C = misch(C, '#4a9a54', .75 * maske(np.abs(y - .86 + q * .9 + .008 * n), .013, .006) * maske(q, .14, .12) * maske(z, .1, .14)); return misch(C, '#4a9a54', .75 * maske(np.abs(y - .81 + q * .9 + .008 * n), .013, .006) * maske(q, .11, .09) * maske(z, .1, .14))
     m.malen.append(bemalt); w.fokus((0, 1.03, .2), .30, 1.4)
-    geist_bewegung(w); return w
+    geist_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#2a1a12', auf=40))
 
 
 @wesen('ThornScout', 'Dornenschütze')
 def goblin():
-    w = Wesen('ThornScout', 'Dornenschütze', f'{ALT}/ThornScout.json', 1.35, (11500, 3400), 1024, 3, 0.022); HA, HL, GN, KA, BR, DB = '#5aae3a', '#8ed04e', '#2c8250', '#1c5c40', '#7a3e28', '#3e1c24'
+    w = Wesen('ThornScout', 'Dornenschütze', f'{ALT}/ThornScout.json', 1.35, (17000, 4600), 1024, 3, 0.022); HA, HL, GN, KA, BR, DB = '#5aae3a', '#8ed04e', '#2c8250', '#1c5c40', '#7a3e28', '#3e1c24'
     [w.knochen(f'Ohr{s}', 'Head', (s * .215, 1.13, -.02)) for s in (1, -1)]; w.knochen('Feder', 'Head', (.02, 1.33, -.04), (110, 7, 0)); w.knochen('Schal', 'Body', (.05, .845, -.165), (85, 6, 1.5)); w.knochen('Schal2', 'Schal', (.09, .70, -.245), (75, 5, 1.5)); w.spitze = {'Feder': V3(.05, .16, -.10), 'Schal2': V3(.03, -.15, -.05)}
-    g = w.g('leib', 'haut', amp=1.4); k = w.g('kleid', 'stoff', anteil=.9); st = w.g('stiefel', 'leder', anteil=.7); ka = w.g('kapuze', 'stoff', anteil=.9)
-    g.ei('Head', (0, 1.095, 0), (.232, .205, .205), HA); g.ei('Head', (0, 1.005, .045), (.175, .110, .165), HA); g.kette('Head', [(0, 1.085, .185, .042), (0, 1.050, .265, .040), (0, 1.010, .325, .016)], HL, k=.02); g.kette('Head', [(-.135, 1.168, .150, .026), (0, 1.142, .200, .026), (.135, 1.168, .150, .026)], HA, k=.02); g.kette('Head', [(-.10, .962, .165, .020), (0, .948, .198, .020), (.10, .962, .165, .020)], HL, k=.02)
+    g = w.g('leib', 'haut', amp=1.4); k = w.g('kleid', 'stoff', anteil=.9); st = w.g('stiefel', 'leder', anteil=.7); ka = w.g('kapuze', 'stoff', anteil=.9); ka.kopfstueck = (2600, 760)
+    def muster(q, C, N):   # dunkle Augenhöhlen, Sommersprossen, helle Nasenspitze
+        x, y, z = q.T; a = np.abs(x); d = np.hypot((a - .098) / 1.15, (y - .010) / .92); C = misch(C, '#1e5426', .62 * maske(d, .098, .060) * maske(z, .06, .12)); f = S3.zellen(q, 62, 11); C = misch(C, '#3a8230', .55 * maske(f[:, 0], .30, .12) * maske(np.hypot(a - .120, y + .050), .070, .035) * maske(z, .06, .11)); return misch(C, '#d89a5a', .34 * maske(z, .235, .310) * maske(y, .02, -.02))
+    ge = mimik.kopf(w, HA, 1.0, mitte=(0, .222, .004), breit=1.12, kinn=.82, nase='kobold', nr=1.0, ohr=0, iris='#ffc21c', auge=1.12, mund=.022, mb=1.55, voll=.35, braue='#1c4a24', bd=1.35, bw=-10, bh=.004, wk=.42, wange='#d8783a', lippe='#2c6a34', schatten='#1c4a22', lidc='#3f8f34', offen=.92, hals=.080, leucht=0, muster=muster, aug=dict(schlitz=.34, pup=.44, weiss='#fff4c0')); ge.fest = 7200
+    for s in (1, -1): w.teil(dorn(w.H(s * .044, -.128, .182)[:3], w.H(s * .058, -.052, .214)[:3], .0150, '#e8d8b0', '#fffdf0', (s * .16, 0, .10), 8, 5, 'weiss', .7), 'Kiefer'); ge.ei('Head', w.H(s * .030, .012, .222)[:3], (.008, .007, .006), '#7ab848', None, .006)
+    ge.ei('Head', w.H(.021, -.030, .272)[:3], (.0085, .0080, .0075), '#7ab848', None, .005); ge.ei('Kiefer', w.H(-.046, -.150, .150)[:3], (.0095, .0085, .0080), '#6aa83e', None, .005)
     for s in (1, -1):
-        g.ei('Head', (s * .120, 1.030, .135), (.062, .050, .055), HA, k=.02); O = f'Ohr{s}'; g.kette(O, [(s * .195, 1.115, .0, .060), (s * .310, 1.165, -.010, .075), (s * .505, 1.255, -.040, .004)], HA, sy=.36, seite=(0, 1, 0), k=.025); g.kette(O, [(s * .235, 1.130, .045, .034), (s * .325, 1.170, .028, .040), (s * .455, 1.232, -.010, .004)], '#c8784a', sy=.45, seite=(0, 1, 0), k=.010, op=1)
-        A, E = f'Arm{s}', f'Elbow{s}'; a, e = w.P[A], w.P[E]; ha = V3(s * .372, .748, .135); g.kette([A, A, E], [(s * .15, .790, 0, .070), (*a, .066), (*e, .052), (*(e * .3 + ha * .7), .046)], HA, k=.02); st.kette(E, [(*(e * .72 + ha * .28), .060), (*(e * .15 + ha * .85), .062)], BR, k=.01); g.ei(E, ha + V3(0, .015, .01), (.056, .056, .058), HA, k=.015)
-        for i, (dy, dz) in enumerate(((.045, .030), (.020, .055), (-.008, .058))): g.kette(E, [(*(ha + V3(s * .020, dy, dz * .6)), .021), (*(ha + V3(-s * .012, dy + .004, dz + .012)), .018)], HA, k=.008)
+        O = f'Ohr{s}'; ge.kette(O, [(s * .195, 1.115, .0, .060), (s * .310, 1.165, -.010, .075), (s * .505, 1.255, -.040, .004)], HA, sy=.36, seite=(0, 1, 0), k=.025); ge.kette(O, [(s * .235, 1.130, .045, .034), (s * .325, 1.170, .028, .040), (s * .455, 1.232, -.010, .004)], '#c8784a', sy=.45, seite=(0, 1, 0), k=.010, op=1)
+        A, E = f'Arm{s}', f'Elbow{s}'; a, e = w.P[A], w.P[E]; ha = V3(s * .372, .748, .135); g.kette([A, A, E], [(s * .15, .790, 0, .070), (*a, .066), (*e, .052), (*(e * .3 + ha * .7), .046)], HA, k=.02); st.kette(E, [(*(e * .72 + ha * .28), .060), (*(e * .15 + ha * .85), .062)], BR, k=.01); hm = w.g('haende', 'haut', anteil=1.1, vox=.0056, k=.01, amp=.5) if s == 1 else hm
+        mimik.faust(w, hm, E, *(((.372, .752, .172), (-.36, .92, .10)) if s == 1 else ((-.375, .752, .165), (.20, .97, -.02))), e - ha, .056, .010 if s == 1 else .029, HA, s, kralle=('#4a5a24', '#c8c878')); hm.kette(E, [(*(ha * .8 + e * .2), .040), (*(ha + V3(0, .004, .008)), .036)], HA, k=.012)
         p = bein(w, st, st, s, (f'Leg{s}', f'Knee{s}', f'Foot{s}'), DB, BR, s * .13, 1.32, (.080, .066)); w.teil(reif(p + V3(0, .02, 0), (0, 1, .12), .080, .036, .017, GOLD, 16), f'Knee{s}'); w.teil(reif(e * .70 + ha * .30, norm(e - ha), .056, .022, .012, GOLD, 12), E); w.teil(blatt3(e * .5 + ha * .5 + V3(s * .055, 0, 0), norm(e - ha), V3(s, .1, 0), .13, .07, GR, GH, 'spitz', 4, .2, .05), E)
         q = V3(s * .285, 1.085, .02); w.teil(reif(q, (s * .2, .1, 1), .030, .010, .008, GOLD, 12), O); w.teil(dorn(q + V3(0, -.030, 0), q + V3(0, -.085, 0), .012, GOLD, '#ffe090', n=6, seg=2, stoff='metall'), O)
-        w.teil(dorn((s * .070, .962, .185), (s * .082, 1.055, .208), .021, '#e8d8b0', '#fffdf0', (s * .16, 0, .10), 8, 5, 'weiss', .7), 'Head'); w.auge('Head', (s * .098, 1.098, .158), .056, (s * .04, 0, 1), '#ffd23a', '#3a1408', '#fff2a0', gross=1.7, pup=.36, schlitz=.42, form=(1.12, .90), neig=12, platt=.75, glut='#a87818'); w.lid(g, 'Head', (s * .098, 1.098, .158), .056, (s * .04, 0, 1), HA, .92, 14, (1.12, .90), .010, 1.12)
-    def haut(P, C, N, g):
-        x, y, z = P.T; q = np.abs(x); n = S3.nz(P, 7, 9, 3); C = misch(C, '#3a8a34', .5 * maske(n, .0, .6)); d = np.linalg.norm((np.c_[q, y, z] - [.100, 1.100, .20]) * [1, 1.15, .8], axis=1); C = misch(C, '#1c3a24', maske(d, .092, .070)); C = misch(C, '#3a1420', maske(np.abs(y - .986 - q * .22), .013, .006) * maske(z, .10, .14) * maske(q, .125, .105)); C = misch(C, '#e0805a', .4 * maske(np.linalg.norm(np.c_[q, y, z] - [.145, 1.02, .17], axis=1), .06, .02)); return misch(C, '#d86a48', .35 * maske(np.linalg.norm(P - [0, 1.01, .32], axis=1), .07, .02))
+    def haut(P, C, N, g): return misch(C, '#3a8a34', .5 * maske(S3.nz(P, 7, 9, 3), .0, .6))
     g.malen.append(haut)
     k.kette('Body', [(0, .800, 0, .165), (0, .640, 0, .178), (0, .470, .004, .212)], GN, sy=.86, seite=(1, 0, 0)); k.quader('Body', (0, .20, 0), (.40, .215, .40), .01, GN, None, .015, 1); [k.ei(f'Arm{s}', (s * .205, .795, 0), (.092, .080, .088), GN, (0, 0, -s * 28), .02) for s in (1, -1)]
-    k.ei('Body', (0, .862, .015), (.205, .052, .185), '#c0283c', (6, 0, 0), .010); k.ei('Body', (0, .900, .005), (.175, .040, .160), '#d8384a', (-4, 0, 0), .010); k.kette(['Schal', 'Schal2'], [(.03, .855, -.160, .050), (.08, .70, -.235, .066), (.12, .54, -.290, .058)], '#c0283c', sy=.28, k=.015)
+    sc = w.g('schal', 'stoff', anteil=.9, vox=.0075, k=.012, amp=.6)
+    for y0, R, r_, c, n_, f0 in ((.836, .160, .040, '#b8243a', 5, 0), (.876, .142, .034, '#d8384a', 4, 1.3), (.902, .118, .024, '#c42c40', 6, 2.4)): A_ = np.linspace(0, TAU, 25); sc.kette('Body', [(np.sin(a) * R * 1.02, y0 + .012 * np.sin(n_ * a + f0) + .010 * np.cos(a), np.cos(a) * R * .92 + .008, r_ * (1 + .16 * np.sin(n_ * 2 * a + f0))) for a in A_], c, k=.006)
+    sc.kette(['Schal', 'Schal2'], [(.03, .855, -.160, .046), (.08, .70, -.235, .066), (.12, .54, -.290, .058)], '#c0283c', sy=.26, k=.010); sc.malen.append(lambda P, C, N, g: C * (1 - .22 * maske(np.sin(P[:, 1] * 330 + 5 * np.arctan2(P[:, 0], P[:, 2])), .2, .9))[:, None])
     ka.ei('Head', (0, 1.145, -.025), (.262, .232, .232), KA); ka.kette('Head', [(0, 1.30, -.06, .11), (0, 1.36, -.17, .070), (.01, 1.33, -.27, .018)], KA, k=.05); ka.ei('Head', (0, 1.055, .165), (.205, .190, .215), KA, None, .02, 1); ka.ei('Head', (0, .91, 0), (.36, .110, .36), KA, None, .02, 1); [ka.ei('Head', (s * .275, 1.130, .0), (.110, .066, .085), KA, (0, 0, s * 20), .015, 1) for s in (1, -1)]
     ka.malen.append(lambda P, C, N, g: misch(C, '#44a866', .5 * maske(N[:, 1] + .3 * S3.nz(P, 6, 4, 3), .4, 1.0)))
     for i, a in enumerate(np.linspace(-78, 78, 7)): t = np.radians(a); d = V3(np.sin(t), np.cos(t), 0); w.teil(blatt3(V3(0, 1.075, .125) + d * [.205, .185, 0] + V3(0, 0, -.05 * abs(np.sin(t))), norm(d * .55 + V3(0, 0, .85) * (1 - .5 * abs(np.sin(t)))), d + V3(0, 0, -.2), .125, .082, KA, '#5ab85a', 'spitz', 4, -.2, .35), 'Head')
@@ -204,7 +209,7 @@ def goblin():
     for y, s in ((.33, 1), (-.33, -1)): p = h0 + t * y - v * .05; [w.teil(blatt3(p, t * s * .8 + v * q + V3(0, 0, .1), v + t * .2, .12, .055, GR, GH, 'spitz', 4, .2, .15), 'Elbow-1') for q in (.75, -.35)]
     h1 = V3(.372, .752, .172); t = norm(V3(-.36, .92, .10)); a0, a1 = h1 - t * .20, h1 + t * .47; w.teil(rohr([a0, a1], .0085, 6, 'eiche', '#c89060'), 'Elbow1'); Q = basis(t, (0, 0, 1)); w.teil(platte(np.array([(0, .125), (.036, .020), (.012, .030), (.010, 0), (-.010, 0), (-.012, .030), (-.036, .020)]), .016, .006, 'metall', '#d8e2e6').mat(Q).t(*(a1 - t * .01)), 'Elbow1')
     for b in np.arange(3) * TAU / 3 + .3: d = Q @ V3(np.cos(b), 0, np.sin(b)); w.teil(blatt3(a0 + t * .115, -t + d * .32, np.cross(t, d), .135, .062, '#d8302c', '#ff8a5a', 'oval', 4, .05, 0, .02, 'papier'), 'Elbow1')
-    w.fokus((0, 1.07, .17), .25, 1.55); goblin_bewegung(w); return w
+    w.fokus((0, 1.06, .17), .27, 1.7); goblin_bewegung(w); return mimik.mimik(w, 62, 17)
 
 
 @wesen('ForestGiant', 'Waldriese', 'Boss')
@@ -266,4 +271,4 @@ def riese():
     for i in range(14): a = TAU * i / 14; d = V3(np.sin(a), 0, np.cos(a) * .80); w.teil(kugelteil(V3(0, 1.545, 0) + d * .615, (.05, .045, .05), '#c8503a' if i % 2 else GOLD, 7, 'metall'), 'Body')
     a, b = stein((0, 3.565, .490), (0, .30, .95), (0, 1, 0), .075, .135, .06, KR, GOLD, .35); w.teil(a, 'Head', glut='#48dff0'); w.teil(b, 'Head'); a, b = stein((0, 2.18, .640), (0, .04, 1), (0, 1, 0), .200, .300, .15, KR, GOLD, .32); w.teil(a, 'Body', glut='#48dff0'); w.teil(b, 'Body')
     for a_ in (0, 90, 180, 270): t = np.radians(a_ + 45); w.teil(kugelteil((np.cos(t) * .165, 2.18 + np.sin(t) * .245, .665), .032, GOLD, 8, 'metall'), 'Body')
-    w.fokus((0, 3.30, .50), .65, 1.5); riese_bewegung(w); return w
+    w.fokus((0, 3.30, .50), .65, 1.5); riese_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#7a4426', auf=34))

@@ -1,4 +1,5 @@
 """Hrimgar, der Frostkoloss: Gletscherleib mit glühenden Rissen, blauer Panzer in Goldfassung, Eisbart, Kronenreif, Schneeflocken-Halo, schwebende Splitter."""
+import mimik
 from k_boss_teile import *
 from k_boss_bewegung import koloss_bewegung
 PL, PD, NA, ICE = '#3b7ac4', '#2a5696', '#2c4a94', '#57b4e4'
@@ -134,4 +135,4 @@ def koloss():
         a = TAU * i / 12 + np.pi / 2; d = V3(np.cos(a), np.sin(a), 0); g_ = i % 2 == 0; S.rng = np.random.default_rng(9 + i % 2); w.teil(Hq(zapfen(d * 1.60, d * (1.755 if g_ else 1.75), .10 if g_ else .06, 6, ('#5fc4ec', '#a8f0ff', '#ffffff'), .7, doppelt=False)), 'Halo', rund=False, glut=leucht(.45)); w.teil(Hq(zapfen(d * 1.62, d * (1.28 if g_ else 1.42), .065, 5, ('#5fc4ec', '#a8f0ff', '#ffffff'), .7)), 'Halo', rund=False, glut=leucht(.45)); w.teil(Hq(kugelteil(d * 1.655, (.10, .10, .075), '#ffdf90', 6, 'metall') if LOD['q'] else richten(dreh([(.0, -.07), (.10, -.07), (.115, 0), (.10, .07), (0, .07)], 8 / S.q, 'metall', '#ffdf90'), d * 1.655, (0, 0, 1))), 'Halo')
     S.rng = r
     for i, p in enumerate(SP): l_ = (.42, .34, .38)[i // 2]; d = norm(V3(r_(-.2, .2), 1, r_(-.2, .2))); w.teil(zapfen(p - d * l_, p + d * l_, l_ * .36, 6, ('#3fa4dc', '#a8ecfc', '#ffffff'), .42, .18, doppelt=True), f'Splitter{i}', rund=False, glut=leucht(.42))
-    w.fokus((0, 5.55, .70), .80, 1.55); koloss_bewegung(w); return w
+    w.fokus((0, 5.55, .70), .80, 1.55); koloss_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#3f7fc8', auf=32))

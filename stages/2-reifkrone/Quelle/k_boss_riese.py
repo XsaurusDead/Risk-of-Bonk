@@ -1,4 +1,5 @@
 """Frostriese (Mini-Boss am dritten Siegel) und Frostritter: gleiches Skelett wie der Koloss in anderem Maßstab, eigene Rüstungen, Köpfe und Waffen."""
+import mimik
 from k_boss_teile import *
 from k_boss_metall import helm as blech
 from k_boss_bewegung import riese_bewegung2, ritter_bewegung
@@ -111,7 +112,7 @@ def frostriese():
     for i in range(6):
         a_ = np.radians(60 * i + 30); o = Q @ V3(np.sin(a_), 0, np.cos(a_))
         for t, l_, R in ((-.20, .42, .105), (.22, .52, .115)): p = ko + d * t * m + o * .36 * m; w.teil(zapfen(p, p + (o + d * .25) * l_ * m, R * m, 6, ('#3f97d0', '#a0e4f8', '#ffffff'), .55, .16), 'Keule', rund=False, glut=leucht(.22))
-    w.teil(strauss(ko + d * .40 * m, d, .16 * m, .62 * m, 5, .7, .17, .15, c=('#3f97d0', '#a0e4f8', '#ffffff')), 'Keule', rund=False, glut=leucht(.22)); w.fokus(X(0, 5.52, .72), .58, 1.5); riese_bewegung2(w); return w
+    w.teil(strauss(ko + d * .40 * m, d, .16 * m, .62 * m, 5, .7, .17, .15, c=('#3f97d0', '#a0e4f8', '#ffffff')), 'Keule', rund=False, glut=leucht(.22)); w.fokus(X(0, 5.52, .72), .58, 1.5); riese_bewegung2(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#9fb4e0', auf=32))
 
 
 # ------------------------------------------------------------------ Frostritter

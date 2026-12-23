@@ -1,4 +1,5 @@
 """Kreaturen der versunkenen Wüste: Kheret der Skarabäuskönig (Boss), Sandgolem (Mini-Boss), Schwarmkäfer, Mumie, Grabwächter, Grabgeist, Sandskorpion, Wüstenkobra."""
+import mimik
 import os, numpy as np
 import sdfn as S3
 import glyphen as GZ
@@ -268,7 +269,7 @@ def golem():
     for s, L in LR:
         for y in (1.835, 2.165): w.teil(richten(quaderring(.302, .302, .040, .022, GOLD), (s * 1.095, y, .065), (0, 1, 0)), f'Fore{L}')
         w.teil(richten(quaderring(.250, .250, .045, .022, GOLD), (s * .435, .90, .05), (0, 1, 0)), f'Shin{L}')
-    w.fokus((0, 3.38, .38), .34, 1.5); golem_bewegung(w); return w
+    w.fokus((0, 3.38, .38), .34, 1.5); golem_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#c89a68', auf=32))
 
 
 def quaderring(a, b, h, d, c, f=.05):
@@ -343,7 +344,7 @@ def mumie():
     w.teil(streifen([(-.07, 1.86, -.115), (-.12, 1.76, -.185), (-.125, 1.62, -.215), (-.150, 1.46, -.235)], .046, (1, .1, .1), L0, L2, 8), zb('Zopf', 'Zopf2', 1.70, 1.60)); w.teil(streifen([(-.03, 1.84, -.13), (-.07, 1.74, -.19), (-.06, 1.60, -.225)], .036, (1, .1, 0), L1, L2, 6), zb('Zopf', 'Zopf2', 1.70, 1.60))
     w.teil(streifen([(.08, 1.36, -.135), (.13, 1.20, -.195), (.13, 1.00, -.245), (.16, .78, -.265)], .055, (1, 0, .1), L0, L2, 8), zb('Ruecken', 'Ruecken2', 1.12, .98)); w.teil(streifen([(-.02, 1.30, -.140), (.05, 1.14, -.20), (.04, .94, -.25)], .042, (1, 0, .1), L1, L2, 6), zb('Ruecken', 'Ruecken2', 1.12, .98))
     w.teil(streifen([(-.23, 1.44, .06), (-.08, 1.30, .165), (.10, 1.14, .145), (.17, 1.02, .05)], .050, (.4, .9, .1), L1, L0, 9), 'Chest')
-    w.fokus((0, 1.80, .09), .20, 1.55); mumie_bewegung(w); return w
+    w.fokus((0, 1.80, .09), .20, 1.55); mumie_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#c8b890', auf=36))
 
 
 # ------------------------------------------------------------------ Grabwächter (Anubis)
@@ -410,7 +411,7 @@ def waechter():
     w.teil(ob(platte(um * .97, .040, .010, 'email', LAPIS, woelb=.0)), 'Schild', lambda P, N, C: misch(C, TUERKIS, .9 * linie((np.hypot(P[:, 1] - 1.13, P[:, 2] - .085) * 16) % 1, .5, .16) * maske(N[:, 0], .4, .7))); w.teil(ob(rohr(np.c_[um, np.full(len(um), .012)], .021, 8, 'metall', GOLD, geschlossen=True)), 'Schild'); w.teil(ob(ringteil((0, .01, .040), (0, 0, 1), .185, .012, GOLD, 34)), 'Schild'); w.teil(ob(WU.zeichen('auge', .27, .016, GOLDH, mitte=True).t(0, .005, .042)), 'Schild', rund=False); w.teil(ob(kugelteil((-.006, .015, .052), .025, MAG, 12)), 'Schild', glut='#40e0cc')
     for a in range(10): t = np.radians(36 * a + 18); w.teil(ob(kugelteil((np.cos(t) * .226, .0 + np.sin(t) * .245, .040), .012, GOLD, 7, 'metall')), 'Schild')
     w.teil(ob(rohr([(0, -.10, -.02), (0, -.06, -.06), (0, .06, -.06), (0, .10, -.02)], .014, 7, 'leder', '#5a2c1e')), 'Schild')
-    w.fokus((0, 2.10, .16), .24, 1.5); waechter_bewegung(w); return w
+    w.fokus((0, 2.10, .16), .24, 1.5); waechter_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#3a2f86', auf=38))
 
 
 # ------------------------------------------------------------------ Grabgeist: schwebende Königsrobe mit Goldmaske
@@ -456,7 +457,7 @@ def geist():
     w.teil(streifen([(0, .56, -.36), (.03, .42, -.40), (-.02, .30, -.40), (.02, .21, -.375)], .11, (1, 0, 0), R0, MAG, 7, .3), 'Fetzen', glut=lambda P, N, C: lin('#1fa898') * maske(P[:, 1], .46, .22)[:, None])
     # Kreisende Zauberzeichen
     for i in range(8): a = TAU * i / 8; d = V3(np.sin(a), 0, np.cos(a)); w.teil(WU.zeichen(('ankh', 'auge', 'djed', 'sonne')[i % 4], .115, .012, MAG, mitte=True).r(0, np.degrees(a), 0).t(*(V3(0, 1.36 + .03 * (-1) ** i, 0) + d * [.565, 0, .345])), 'Kreis', glut='#48e8d4', rund=False)
-    w.teil(ringteil((0, 1.36, 0), (0, 1, 0), .585, .007, MAG, 40, .62), 'Kreis', glut='#38d8c4'); w.fokus((0, 1.99, .13), .20, 1.55); geist_bewegung(w); return w
+    w.teil(ringteil((0, 1.36, 0), (0, 1, 0), .585, .007, MAG, 40, .62), 'Kreis', glut='#38d8c4'); w.fokus((0, 1.99, .13), .20, 1.55); geist_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#d8a43c', auf=38))
 
 
 # ------------------------------------------------------------------ Sandskorpion
@@ -546,4 +547,4 @@ def kobra():
     j = int(np.argmin(np.abs(A_[:, 1] - 1.078) + 9 * (u < 18))); m0, m1 = stein(A_[j] + V3(0, 0, R_[j] * 1.05), (0, .1, 1), (0, 1, 0), .036, .050, .022, MAG, GOLD); w.teil(m0, 'Neck1', glut='#48e8d4'); w.teil(m1, 'Neck1')
     for uu, kn_ in ((1.6, 'Tail4'), (1.15, 'Tail4'), (3.0, 'Tail3'), (5.6, 'Tail1')): j = int(np.argmin(np.abs(u - uu))); w.teil(reif(A_[j], T_[j], R_[j] * 1.03, .034, .011, GOLD, 16), kn_)
     p = A_[0]; w.teil(dorn(p + V3(-.02, .004, .03), p + V3(.05, .02, -.06), .022, GOLD, GOLDH, (0, .05, 0), 8, 4, 'metall'), 'Tail4')
-    w.fokus((0, 2.05, .46), .22, 1.5); kobra_bewegung(w); return w
+    w.fokus((0, 2.05, .46), .22, 1.5); kobra_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#c89a50', auf=42))

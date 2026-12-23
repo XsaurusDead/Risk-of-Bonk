@@ -1,5 +1,6 @@
 """Gegner der Kohlemine: Gruftritter, Laternengeist, Amethystskorpion, Höhlenfledermaus, Truhenschnapper.
 Schlagmomente: Ausholzeit der Simulation × 1,2 (das Spiel spielt Angriffe 1,2-fach). Neue Clips: Attack2, Hit, Death, dazu Aufstehen (Ritter, Geist: steigt aus dem Boden, 1,6 s) und Lauern (Truhe)."""
+import mimik
 import os, numpy as np
 import bau
 import sdfn as S3
@@ -31,14 +32,6 @@ class Wesen(WE.Wesen):
         WE.SDF.polygonize = rein; tri = s.tri; s.tri = (max(tri[0], sum(p['m'].tris for p in s.teile) + s.haut_min), tri[1])   # die Haut behält ihr Netz, auch wenn viele harte Teile daraufsitzen; vereinfacht wird danach auf das Budget
         try: return super().netz()
         finally: WE.SDF.polygonize = alt; s.tri = tri
-    def bauen(s, *a, **k):
-        alt = WE.vereinfachen
-        def nur(P, N, UV, F, ziel):
-            if ziel != s.tri[1] or len(F) != len(s.FG): return alt(P, N, UV, F, ziel)
-            art = np.array([0 if t < 1000 else -1 if s.teile[t - 1000]['klein'] else s.teile[t - 1000]['eigen'] for t in range(int(s.FG.max()) + 1)]); E = [alt(P, N, UV, f, art[t]) if len(f) > art[t] else f for t in np.unique(s.FG) if art[t] > 0 for f in [F[s.FG == t]]]; return np.concatenate(E + [alt(P, N, UV, F[art[s.FG] == 0], ziel - sum(len(e) for e in E))])
-        WE.vereinfachen = nur
-        try: return super().bauen(*a, **k)
-        finally: WE.vereinfachen = alt
 
 
 # ------------------------------------------------------------------ Bauteile
@@ -343,7 +336,7 @@ def skorpion():
     def panzer(P, C, N, g):
         x, y, z = P.T; n = S3.nz(P, 9, 9, 3); q = S3.zellen(P, 9, 3); C = misch(C, '#5c5c8c', .45 * maske(N[:, 1] + .25 * n, .55, 1.0)); r = np.clip((q[:, 1] - q[:, 0]) * 6, 0, 1); C = misch(C, V, .75 * (1 - r) * maske(n, -.25, .25)); return misch(C, '#0c0a18', .6 * maske(-N[:, 1] + .2 * n, .3, .9))
     def adern(P, C, N, g): q = S3.zellen(P, 9, 3); n = S3.nz(P, 9, 9, 3); r = np.clip((q[:, 1] - q[:, 0]) * 7, 0, 1); return lin('#8a30e0') * (.55 * (1 - r) ** 2 * maske(n, -.1, .35))[:, None]
-    g.malen.append(panzer); b.malen.append(panzer); g.glut = adern; b.glut = adern; w.fokus((0, .37, .32), .22, 1.5); skorpion_bewegung(w); return w
+    g.malen.append(panzer); b.malen.append(panzer); g.glut = adern; b.glut = adern; w.fokus((0, .37, .32), .22, 1.5); skorpion_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#2a2440', auf=42, welche=lambda p, r: r > .025))
 
 
 # ------------------------------------------------------------------ Höhlenfledermaus (Biss: Ausholen 0,3 s → Treffer bei 0,36 s)
@@ -402,7 +395,7 @@ def fledermaus():
     a, b = stein((0, .640, .132), (0, .55, .85), (0, 1, 0), .024, .042, .020, LI2, GOLD); w.teil(a, 'Head', glut=LIG, rund=False); w.teil(b, 'Head', rund=False); buschel(w, 'Body', (0, .400, -.120), (0, .7, -1), .135, .026, .55, 9, anzahl=5)
     w.teil(blatt3((0, .462, .085), (0, -.02, 1), (0, 1, 0), .085, .040, '#a02850', '#f06a90', 'rund', 5, .14, .02, .06, 'weiss'), 'Kiefer')
     def fell(P, C, N, g): x, y, z = P.T; n = S3.nz(P, 9, 9, 3); C = misch(C, '#8a7cb8', .45 * maske(N[:, 1] + .3 * n, .5, 1.0) * maske(y, .45, .55)); C = misch(C, '#160f26', maske(np.linalg.norm((np.c_[np.abs(x), y, z] - [.082, .558, .150]) * [1, 1.1, .7], axis=1), .080, .060)); return misch(C, '#12081c', .85 * maske(np.abs(y - .470 - .2 * x * x), .010, .004) * maske(z, .10, .14) * maske(np.abs(x), .08, .06))
-    g.malen.append(fell); w.fokus((0, .53, .10), .20, 1.5); fledermaus_bewegung(w); return w
+    g.malen.append(fell); w.fokus((0, .53, .10), .20, 1.5); fledermaus_bewegung(w); return mimik.mimik(w, kiefer=0, lider=mimik.lider(w, '#4a3470', auf=44))
 
 
 # ------------------------------------------------------------------ Truhenschnapper (Biss: Ausholen 0,4 s → Treffer bei 0,48 s)
