@@ -4,7 +4,7 @@ import pickle, importlib, time, json, traceback
 from schmiede import *
 BAU = os.environ.get('BAU', '/tmp/sw'); os.makedirs(BAU, exist_ok=True)
 # Name: (Modul, PC, Quest, fern) – Dreiecke je Fassung, fern 0: keine
-LISTE = {'Rahmen': ('tafel', 64000, 9000, 1500), 'Knopf': ('knopf', 0, 0, 0), 'Siegel': ('knopf', 0, 0, 0), 'Edelstein': ('knopf', 0, 0, 0), 'Roehre': ('knopf', 0, 0, 0), 'Schiene': ('schiene', 28000, 3400, 0), 'Schwingen': ('ansage', 22000, 3400, 0), 'Bossbalken': ('balken', 14000, 2400, 0), 'Minibalken': ('balken', 7000, 1300, 0), 'Kleinbalken': ('balken', 700, 150, 0), 'Zeiger': ('balken', 0, 0, 0)}
+LISTE = {'Rahmen': ('tafel', 64000, 9000, 1500), 'Knopf': ('knopf', 0, 0, 0), 'Siegel': ('knopf', 0, 0, 0), 'Edelstein': ('knopf', 0, 0, 0), 'Roehre': ('knopf', 0, 0, 0), 'Schiene': ('schiene', 28000, 3400, 0), 'Schwingen': ('ansage', 22000, 3400, 0), 'Bossbalken': ('balken', 14000, 2400, 0), 'Minibalken': ('balken', 7000, 1300, 0), 'Kleinbalken': ('balken', 700, 150, 0), 'Zeiger': ('balken', 0, 0, 0), 'Kartenring': ('karte', 88000, 9000, 0), 'Kartenschild': ('karte', 7000, 900, 0), 'Kartentruhe': ('karte', 1500, 260, 0), 'Kartenfreund': ('karte', 1100, 240, 0), 'Kartenich': ('karte', 2200, 420, 0), 'Kartenstern': ('karte', 1800, 380, 0), 'Kartenboss': ('karte', 5200, 800, 0)}
 
 
 def stueck(name, stufe):

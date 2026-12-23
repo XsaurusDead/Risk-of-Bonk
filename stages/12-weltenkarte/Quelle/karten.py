@@ -2,7 +2,7 @@
 Ein Netz je Kit; extras.stuecke = {Name: [erste Ecke, Ecken, erster Index, Indizes, Maßstab, Laub]}. Lage als 16 Bit je Baustein, Farbe a = Leuchten."""
 import sys, os, json, pickle, hashlib, re; from multiprocessing import Pool
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), '/home/user/Risk-of-Bonk/stages/0-zauberbilder/Quelle']
-import numpy as np, miniatur as mi
+import numpy as np, miniatur as mi, sockel
 SC = '/tmp/claude-0/s/770833075347/scratchpad'; D = SC + '/mini'; ZW = D + '/zw'; os.makedirs(ZW, exist_ok=True)
 STAND = hashlib.md5(open(mi.__file__, 'rb').read()).hexdigest()[:8]
 NIE5 = re.compile(r'Falllippe|Kettenzug|Zapfen|Hallenwand|Decke|Ringstueck'); NIE4 = re.compile(r'Sternenhimmel|Sonnenkristall|Hallensaeule|Glutader|Sandfall')
@@ -34,4 +34,5 @@ if __name__ == '__main__':
     for e in map(int, sys.argv[2] if len(sys.argv) > 2 else '12345'):
         J = sorted(liste(e), key=lambda a: -max(a[1]['gr']))
         with Pool(3) as p: R = sorted(p.imap_unordered(eins, J, chunksize=1), key=lambda r: r[0])
+        R = R + sockel.extra(e)
         for st, ex in (('pc', ''), ('q', '_mobil')): print(e, st, len(R), 'Stück', *schreibe(f'{ziel}/karte_{e}{ex}.glb', R, st, e), flush=True)
