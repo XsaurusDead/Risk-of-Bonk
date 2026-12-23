@@ -24,7 +24,10 @@ def schreibe(pfad, teile, st, e):
     from kern import Glb
     P, N, C, I, T = [], [], [], [], {}; v = i = 0
     for n, r in teile:
-        q = r[st]; s = float(np.abs(q['P']).max()); p = np.zeros((len(q['P']), 4), np.int16); p[:, :3] = np.round(q['P'] / s * 32767); k = np.zeros((len(p), 4), np.int8); k[:, :3] = np.round(q['N'] / np.maximum(np.linalg.norm(q['N'], axis=1, keepdims=True), 1e-9) * 127); c = np.round(np.concatenate([np.sqrt(np.clip(q['C'], 0, 1)), q['G'][:, None]], 1) * 255).astype(np.uint8)
+        q = r[st]; C0 = q['C']
+        if e == 5:   # leuchtende Risse kommen aus eigenen Shadern des Spiels, hier wären sie weiß
+            w = (q['G'] > .35) & (q['C'].min(1) > .45); C0 = q['C'].copy(); C0[w] = (1.0, .30, .035)
+        s = float(np.abs(q['P']).max()); p = np.zeros((len(q['P']), 4), np.int16); p[:, :3] = np.round(q['P'] / s * 32767); k = np.zeros((len(p), 4), np.int8); k[:, :3] = np.round(q['N'] / np.maximum(np.linalg.norm(q['N'], axis=1, keepdims=True), 1e-9) * 127); c = np.round(np.concatenate([np.sqrt(np.clip(C0, 0, 1)), q['G'][:, None]], 1) * 255).astype(np.uint8)
         T[n] = [v, len(p), i, q['F'].size, round(s, 5), int(bool(mi.LAUB.search(n)))]; P.append(p); N.append(k); C.append(c); I.append(q['F'].ravel()); v += len(p); i += q['F'].size
     assert max(len(p) for p in P) < 65536; g = Glb(); g.j['asset']['generator'] = 'Weltenkarte'; g.j['extensionsUsed'] = g.j['extensionsRequired'] = ['KHR_mesh_quantization']; g.j['materials'] = [dict(name='Miniatur', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=1))]
     P, N, C, I = np.concatenate(P), np.concatenate(N), np.concatenate(C), np.concatenate(I).astype(np.uint16); a = dict(POSITION=g.acc(P, 'VEC3', 34962, True, True, 3), NORMAL=g.acc(N, 'VEC3', 34962, True, False, 3), _MKF=g.acc(C, 'VEC4', 34962, True))

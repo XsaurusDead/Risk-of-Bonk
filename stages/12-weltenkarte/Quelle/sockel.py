@@ -83,10 +83,10 @@ def sockel(e):
         a = ao(m['P'], m['N'], m['F'], .05, n=48, eps=5e-4); m['C'] = mi.saettig(m['C'], 1.1, 1.05) * (.25 + .75 * a * (1 - m['G']) + .75 * m['G'])[:, None]; aus[st] = m
     return aus
 def wolke(i):
-    r = np.random.default_rng(40 + i); T = Ton(.010); L_ = r.uniform(.05, .07)
-    for k in range(9 + i * 2): x = r.uniform(-1, 1); q = (1 - abs(x) ** 1.6) * .024 + .008; T.ei((x * L_, q * .55 + r.uniform(0, .006), r.uniform(-.018, .018)), (q * r.uniform(.8, 1.2), q * .8, q * r.uniform(.8, 1.1)))
+    r = np.random.default_rng(40 + i); T = Ton(.0035); L_ = r.uniform(.045, .062)
+    for k in range(13 + i * 3): x = r.uniform(-1, 1); q = (1 - abs(x) ** 1.7) * .017 + .0075; T.ei((x * L_, q * r.uniform(.5, 1.1), r.uniform(-.016, .016) * (1 - .5 * abs(x))), (q * r.uniform(.85, 1.1),) * 3)
     aus = {}
-    for st, z in (('voll', 6000), ('pc', 1500), ('q', 260)): P, F = T._roh(.0030, None, None, None); P, F = mi.kuerzer(P, F, z); N = mi.nk(P, F); y = (P[:, 1] - P[:, 1].min()) / np.ptp(P[:, 1]); aus[st] = dict(P=P, N=N, C=mix('#b8cbe6', '#ffffff', sm(0, .55, y)), G=np.full(len(P), .10), F=F)
+    for st, z in (('voll', 9000), ('pc', 2200), ('q', 340)): P, F = T._roh(.0030, None, None, None); P, F = mi.kuerzer(P, F, z); N = mi.nk(P, F); y = (P[:, 1] - P[:, 1].min()) / np.ptp(P[:, 1]); aus[st] = dict(P=P, N=N, C=mix('#b8cbe6', '#ffffff', sm(0, .55, y)), G=np.full(len(P), .10), F=F)
     return aus
 def vogel():
     """Leib und zwei Flügel; die Flügel schlagen im Shader nach |x|."""

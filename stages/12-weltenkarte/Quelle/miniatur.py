@@ -83,4 +83,4 @@ def einer(name, daten, z, stufen=None):
     return aus
 def zahlen(flaeche, laub):
     """Dreiecke nach der Fläche des Bausteins auf der Karte (in Rasterpunkten der Brille: 12 cm in der Welt)."""
-    f = flaeche / 0.0144; pc = float(np.clip(f / (17 if laub else 9), 170, 14000)); q = float(np.clip(f / (125 if laub else 60), 64 if laub else 76, 2200)); return dict(voll=int(min(26000, pc * 5)), pc=int(pc), q=int(q))
+    f = flaeche / 0.0144; pc = float(np.clip(f / (27 if laub else 9), 170, 14000)); q = float(np.clip(f / (125 if laub else 60), 64 if laub else 76, 2200)); return dict(voll=int(min(26000, pc * 5)), pc=int(pc), q=int(q))
