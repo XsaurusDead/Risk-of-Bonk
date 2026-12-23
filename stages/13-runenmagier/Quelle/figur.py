@@ -92,80 +92,9 @@ def tragehand(w, g, kn, h, oben, vorn, s, c, gr=1.0, auf=.55):
     g.kette(kn, [(*P(-.034, .004, -.014), .0190 * k), (*P(-.062, .022, .010), .0172 * k), (*P(-.066, .050, .026), .0130 * k)], c, k=.008)
 
 
-# ------------------------------------------------------------------ Kopf eines Menschen, Elfen oder Zwergs
-def kopf(w, haut, k=1.0, mitte=(0, .262, .012), breit=1.0, kinn=1.0, kinnh=0.0, nase='rund', nr=1.0, ohr='rund', iris='#3a86d8', auge=1.0, ax=.093, ay=.004, lippe='#b8604e', mund=.0, braue='#ffffff', bd=1.0, bw=0.0, bh=0.0, wimpern=False, lidc=None, wange='#e07060', wk=.35, mb=1.0, hals=.082, offen=1.0, bruecke=.0, schatten='#7a3a30', leucht=.35, muster=None):
-    """mund: Lächeln (Meter, wie weit die Winkel oben stehen); bw: Neigung der Brauen in Grad (+ = freundlich), bh Höhe; offen: wie weit die Lider offen sind."""
-    n0 = w.P['Head']; C0 = n0 + V3(*mitte) * k; H = lambda x, y, z, *r: (C0[0] + x * k, C0[1] + y * k, C0[2] + z * k, *[q * k for q in r]); E = lambda p, r, c=haut, kn='Head', **q: g.ei(kn, H(*p), tuple(x * k for x in r), c, **q); w.H, w.kk, w.C0 = H, k, C0; w.hautf = haut
-    g = w.g('gesicht', 'haut', anteil=1.7, vox=.0072 * k, k=.03, mass=.55, amp=.55, saum=.5)
-    for s in (1, -1):
-        w.knochen(f'Braue{s}', 'Head', H(s * .085, .085 + bh, .175))
-    w.knochen('Kiefer', 'Head', H(0, -.060, .02))
-    E((0, .048, -.022), (.232, .222, .226), k=.05); E((0, -.050, .036), (.190 * breit, .165, .183), k=.05); [E((s * .106 * breit, -.055, .112), (.074, .062, .066), k=.03) for s in (1, -1)]
-    g.kette(['Head', 'Kiefer', 'Kiefer', 'Head'], [H(-.158 * breit, -.075, .010, .056), H(-.100 * breit * kinn, -.150, .072, .050), H(.100 * breit * kinn, -.150, .072, .050), H(.158 * breit, -.075, .010, .056)], haut, k=.04 * k); g.ei('Kiefer', H(0, -.166 - kinnh, .118), (.060 * kinn * k, .046 * k, .052 * k), haut, k=.035 * k)
-    g.kette('Head', [H(-.150, .066, .150, .028), H(-.070, .078, .186, .029), H(0, .066, .196, .026), H(.070, .078, .186, .029), H(.150, .066, .150, .028)], haut, k=.03 * k); E((0, .125, .120), (.150, .080, .090), k=.05)
-    for s in (1, -1): g.ei('Head', H(s * ax, ay, .222), (.066 * auge * k, .050 * auge * k, .050 * k), haut, (0, s * 14, 0), .018 * k, 1)
-    # Nase
-    N = dict(rund=([(0, .052 + bruecke, .190, .018), (0, .004, .222, .020), (0, -.034, .238, .027)], .026, .018), knolle=([(0, .052, .190, .022), (0, .000, .226, .026), (0, -.036, .244, .040)], .036, .026), spitz=([(0, .055, .190, .016), (0, .004, .222, .016), (0, -.030, .246, .017)], .021, .013), stups=([(0, .044, .192, .015), (0, .000, .218, .0165), (0, -.027, .240, .0225)], .0195, .0150), kraft=([(0, .060, .194, .022), (0, .010, .226, .025), (0, -.036, .238, .031)], .031, .020))[nase]
-    g.kette('Head', [H(x, y, z, r * nr) for x, y, z, r in N[0]], haut, k=(.013 if nase == 'stups' else .020) * k); [g.ei('Head', H(s * N[1] * nr, -.040, .212), (N[2] * nr * k, N[2] * .85 * nr * k, .024 * k), haut, None, .010 * k) for s in (1, -1)]
-    # Ohren
-    for s in (1, -1):
-        if ohr == 'rund': E((s * .222 * breit, -.012, -.014), (.026, .054, .036), dreh=(0, s * -18, s * -6), k=.014); g.ei('Head', H(s * .245 * breit, -.008, .000), (.016 * k, .036 * k, .022 * k), haut, (0, s * -18, 0), .008 * k, 1)
-        elif ohr: q = ohr; g.kette('Head', [H(s * .205 * breit, -.030, .000, .034), H(s * .275 * breit, .010, -.022, .036), H(s * (.275 * breit + .115 * q), .075 * q + .01, -.055, .006)], haut, sx=1.0, sy=.42, seite=(0, 1, 0), k=.016 * k); g.kette('Head', [H(s * .235 * breit, -.022, .030, .018), H(s * .285 * breit, .012, .008, .020), H(s * (.275 * breit + .070 * q), .055 * q, -.022, .005)], '#c87a60', sy=.5, seite=(0, 1, 0), k=.008 * k, op=1)
-    if hals: g.kette(['Body', 'Head'], [(0, n0[1] - .11, -.01, hals), (0, n0[1] + .02, -.004, hals * .96), (0, n0[1] + .13, .0, hals)], haut, k=.03)
-    augen(w, H, k, ax, ay, .147, .062 * auge, iris, lidc or haut, offen, haut, leucht, wimpern)
-    for s in (1, -1):
-        # Braue: überlappende Strähnen
-        def bogen(t): X = .026 + .118 * t; Y = .082 + bh + .021 * np.sin(np.pi * np.minimum(1, t * 1.12)) - .016 * t ** 2 + (X - .085) * np.tan(-np.radians(bw)); return np.stack([s * X, Y, np.sqrt(np.maximum(0, .226 ** 2 - (X * .82) ** 2)) - .003 + .005 * np.sin(np.pi * t)], -1)
-        Q = np.array([H(*q)[:3] for q in bogen(np.linspace(0, 1, 15))]); w.teil(rohr(Q, lambda x: .0112 * bd * k * (np.clip(x * 5 + .35, 0, 1) ** .6 * (1 - x) ** .62 + .06), 9 / S.q, 'halm', braue, quer=[(cos(a) * .62, sin(a)) for a in np.linspace(0, TAU, 11)[:-1]], up=(0, 0, 1), streu=.05), f'Braue{s}')
-        if bd > 1.0:
-            for j in range(12): x = j / 11 * .92; q = V3(*H(*bogen(np.array([x]))[0])[:3]) + V3(0, .0036 * ((j * 5) % 3 - 1), .0026) * k * bd; e = V3(s * .046, .013 - .036 * x, .003) * k * (.7 + .3 * bd) * (1 - .3 * x); w.teil(rohr(spline(a3([q - e * .25, q + e * .4 + V3(0, .003, .004) * k, q + e]), 4), lambda y: .0062 * bd * k * np.sin(np.pi * np.clip(y * .84 + .16, 0, 1)) ** .8 + .0006, 6 / S.q, 'halm', braue if j % 2 else farbe(braue, .86), streu=.06), f'Braue{s}')
-    def malen(P, C, N, g):
-        q = (P - C0) / k; x, y, z = q.T; ax_ = np.abs(x); n = S3.nz(P, 9, 9, 3); C = C * (1 + .05 * n)[:, None]; vorn = maske(z, .04, .12)
-        C = misch(C, wange, wk * maske(np.hypot((ax_ - .118) / .062, (y + .052) / .046), 1.15, .1) * vorn); C = misch(C, wange, wk * .8 * maske(np.linalg.norm(q - [0, -.036, .250], axis=1), .055, .012)); C = misch(C, wange, wk * .7 * maske(ax_, .205, .245) * maske(z, .1, .02))
-        C = misch(C, schatten, .11 * maske(np.hypot((ax_ - ax) / .080, (y - ay - .012) / .056), 1.10, .75) * vorn)   # Augenhöhle
-        for s in (1, -1): C = misch(C, farbe(schatten, .5), .8 * maske(np.linalg.norm((q - [s * .013 * nr, -.052, .238]) * [1, 1.2, .7], axis=1), .0095, .005))
-        C = misch(C, farbe(haut, .72), .20 * maske(-y, .16, .24)); return muster(q, C, N) if muster else C
-    g.malen.append(malen); w.fokus(H(0, .0, .16)[:3], .26 * k, 1.75)
-    if mund is not None: lippen(w, g, H, k, mund, lippe, mb)
-    return g
-
-
-def lippen(w, g, H, k, m_, lippe, mb=1.0, y0=-.110):
-    """Lippen auf der Haut, dazwischen der Mund: Knochen Mund (Höhe 1 = zu, 7 = weit offen)."""
-    g.fertig(); c = V3(*H(0, y0, .19)[:3]); auf = lambda L, e: (lambda Q, N: Q + N * e)(*g.drauf(a3(L), .004, 10)); u = np.linspace(-1, 1, 17); kurve = lambda x: m_ * np.abs(x) ** 2.2 - .0045 * np.exp(-(x / .16) ** 2) + .0030 * np.exp(-((np.abs(x) - .30) / .22) ** 2); L = lambda dy, b: [H(.060 * mb * b * x, y0 + kurve(x * b) + dy, .205 - .035 * x * x)[:3] for x in u]
-    mi = auf([H(0, y0 - .004, .2)[:3]], 0)[0]; w.knochen('Mund', 'Head', mi); f = lambda b, h: (lambda s_: h * k * np.clip(1 - np.abs(2 * s_ - 1) ** 2.4, .02, 1) ** .8)
-    w.teil(rohr(auf(L(.0048, .98), .0012 * k), f(1, .0072), 8 / S.q, 'weiss', lippe, streu=0), 'Head', lambda P, N, C: C * (1 + .06 * S3.nz(P, 60, 3, 2))[:, None]); w.teil(rohr(auf(L(-.0085, .84), .0020 * k), f(1, .0098), 8 / S.q, 'weiss', farbe(lippe, 1.18), streu=0), 'Kiefer', lambda P, N, C: C * (1 + .06 * S3.nz(P, 60, 3, 2))[:, None])
-    for s in (1, -1): q = auf([H(s * .0615 * mb, y0 + kurve(1.02), .17)[:3]], .0004)[0]; w.teil(kugelteil(q, (.0030 * k, .0026 * k, .0026 * k), farbe(lippe, .55), 8), 'Head')
-    Q = auf(L(-.0010, .95), .0030 * k); X = Q[:, None] * np.ones((1, 7, 1)); v = np.linspace(-1, 1, 7); hh = .0030 * k * np.sqrt(np.clip(1 - u ** 2, 0, 1)); X[..., 1] += hh[:, None] * v[None]; X[..., 2] += .0012 * k * (1 - v[None] ** 2)
-    P = X.reshape(-1, 3); n = 17; F = []; [F.extend([(a, a + 7, a + 8), (a, a + 8, a + 1)]) for z_ in range(n - 1) for a in range(z_ * 7, z_ * 7 + 6)]; F = np.array(F); N = np.tile([0., 0, 1], (len(P), 1)); fn = np.cross(P[F[0, 1]] - P[F[0, 0]], P[F[0, 2]] - P[F[0, 0]]); F = F if fn[2] > 0 else F[:, ::-1]; vv = np.tile(v, n); uu = np.repeat(u, 7)
-    C = lin('#3a0c12') * np.ones((len(P), 1)); C = misch(C, '#fff8ee', maske(vv, .30, .55) * maske(np.abs(uu), .92, .75)); C = misch(C, '#d85a62', .9 * maske(vv, -.25, -.55) * maske(np.abs(uu), .70, .45)); w.teil(M(P, N, np.tile(streif('weiss', .1, .5), (len(P), 1)), C, np.zeros(len(P)), F), 'Mund', rund=False)
-
-
-def augen(w, H, k, ax, ay, az, r0, iris, lidc, offen=1.0, unterlid=None, leucht=.35, wimpern=False, schraeg=3.0, dreh_=0.0, rand='#2a1418', weiss='#fbf7f2', pup=.30, schlitz=1.0):
-    """Zwei runde Augäpfel auf eigenen Knochen (drehbar), Ober- und Unterlid als Kugelschalen."""
-    r = r0 * k
-    for s in (1, -1):
-        w.knochen(f'Auge{s}', 'Head', H(s * ax, ay, az)); w.knochen(f'Lid{s}', 'Head', H(s * ax, ay, az))
-        c0 = V3(*H(s * ax, ay, az)); w.auge(f'Auge{s}', c0, r, (0, 0, 1), iris, '#0c0810', weiss, gross=.72, pup=pup, schlitz=schlitz, glut=None); d = w.teile[-1]; mal = d['mal']; ir = lin(iris)
-        d['mal'] = lambda P, N, C, mal=mal, c0=c0: _aug(mal(P, N, C), P, c0, r); d['glut'] = (lambda P, N, C, c0=c0: lin(w.p['G']) * _iris(P, c0, r) * leucht * (.4 + 1.2 * C.mean(1, keepdims=True))) if leucht else None; w.teile[-1]['rund'] = True; n0_ = len(w.teile) - 1
-        lc = lidc; R = r * 1.085
-        def schale(u, v, oben=True, s=s, c0=c0):   # u quer über das Auge, v vom Rand nach hinten oben
-            z = (u * 2 - 1) * np.radians(80); ab = np.clip(np.cos(z * 90 / 80), 0, 1) ** .85; aus = s * (u * 2 - 1); e0 = (np.radians(30 * offen + 4) * ab + np.radians(schraeg) * aus * ab + np.radians(5) * np.clip(aus, 0, 1) - np.radians(2)) if oben else (-np.radians(30) * ab + np.radians(5) * np.clip(aus, 0, 1) - np.radians(2)); e1 = np.radians(118 if oben else -100); e = e0 + (e1 - e0) * v; x = np.sin(z) * R; hh = np.cos(z) * R; g_ = np.radians(s * dreh_); zz = np.cos(e) * hh; return np.stack([c0[0] + x * cos(g_) + zz * sin(g_), c0[1] + np.sin(e) * hh, c0[2] - x * sin(g_) + zz * cos(g_)], -1)
-        for oben in (True, False):
-            lc = lidc if oben else unterlid or lidc; kn = f'Lid{s}' if oben else 'Head'; f = lambda u, v, oben=oben: schale(u, v, oben); m = flaeche(f, 22, 12, 'weiss', '#ffffff', dick=.0045 * k, minu=12, minv=6, streu=0)
-            def lm(P, N, C, oben=oben, c0=c0, s=s, lc=lc):
-                q = P - c0; g_ = np.radians(s * dreh_); q = np.stack([q[:, 0] * cos(g_) - q[:, 2] * sin(g_), q[:, 1], q[:, 0] * sin(g_) + q[:, 2] * cos(g_)], 1); e = np.arctan2(q[:, 1], q[:, 2]); z = np.arcsin(np.clip(q[:, 0] / R, -1, 1)); ab = np.clip(np.cos(z * 90 / 80), 0, 1) ** .85; C = C * lin(lc); e0 = np.radians(30 * offen + 4) * ab if oben else -np.radians(30) * ab; dd = np.abs(e - e0); C = misch(C, farbe(lc, .62), (.55 if oben else .22) * maske(dd, .55, .15)); return C * (1 + .05 * S3.nz(P, 40, 5, 2))[:, None]
-            w.teil(m, kn, lm); u = np.linspace(.015, .985, 25); L = f(u, 0 * u); w.teil(rohr(L, (.0058 if oben else .0032) * k * (1.25 if wimpern else 1), 6 / S.q, 'weiss', rand if oben else farbe(lc, .60), streu=0), kn)
-            if wimpern and oben:
-                for j in range(6): uu = .5 + s * (.16 + .066 * j); p = f(np.array([uu]), np.array([0.]))[0]; d_ = norm(p - c0); w.teil(dorn(p, p + (norm(d_ * .55 + V3(s * (.35 + .09 * j), .42 - .02 * j, .25)) * (.020 + .0035 * j)) * k, .0036 * k, '#1c0c12', '#1c0c12', (0, -.10, 0), 5, 3, 'weiss', .8), kn)
-        for d_ in w.teile[n0_:]: d_['lupe'] = (c0, 1.9)   # Augen beim Vereinfachen schonen
-
-
-def _winkel(P, c0): d = norm(P - c0); return np.arccos(np.clip(d[:, 2], -1, 1))
-def _iris(P, c0, r): a = _winkel(P, c0); return (maske(a, .74, .62) * maske(a, .27, .36))[:, None]
-def _aug(C, P, c0, r):
-    """Ringe der Iris schärfen, Schatten unter dem Oberlid, feine Äderchen am Rand."""
-    a = _winkel(P, c0); q = (P - c0) / r; C = misch(C, C * .30, .75 * maske(np.abs(a - .700), .060, .015)); C = C * (1 - .34 * maske(q[:, 1], .28, .72))[:, None]; return misch(C, '#e8a8a0', .30 * maske(np.abs(q[:, 0]), .55, .95) * maske(a, .75, .9))
+# ------------------------------------------------------------------ Köpfe: siehe antlitz.py
+from antlitz import kopf, augen, brauen, mund_bauen, gitter, netz_aus
+from haar import haargruppe, feine, zopf as zopf_, Haar
 
 
 # ------------------------------------------------------------------ Körper
@@ -295,26 +224,29 @@ def _umhang(w, u, v, C, l, b):
 
 
 # ------------------------------------------------------------------ Haarsträhnen, Bart
-def straehne(g, kn, L, c, k=.012, sx=1.0, sy=.62, seite=(1, 0, 0)): g.kette(kn, L, c, k=k, sx=sx, sy=sy, seite=seite)
+def straehne(g, kn, L, c, k=.012, sx=1.0, sy=.62, seite=(1, 0, 0)):
+    """Strähne: in Haargruppen eine geschwungene Locke, in weichen Körpern (Flammenhaar) eine Kette."""
+    if isinstance(g, Haar): return g.locke(kn, L, c, flach=sy, sx=sx, seite=seite, welle=.18)
+    g.kette(kn, L, c, k=k, sx=sx, sy=sy, seite=seite)
 
 
 def bart(w, c, laenge=.42, breit=1.0, spitz=.35, schnurr=True, n=19, c2=None, k=1.0, y0=-.052, flecht=False):
-    """Voller Bart aus vielen Strähnen, zwei federnde Knochen; Schnurrbart mit geschwungenen Enden."""
-    H = w.H; g = w.g('bart', 'fell', anteil=1.0, vox=.0075, k=.010, amp=1.1, mass=.8, saum=.15); c2 = c2 or farbe(c, .80); w.knochen('Bart', 'Kiefer', H(0, -.17, .10)[:3], (170, 10, .7)); w.knochen('Bart2', 'Bart', H(0, -.17 - laenge * .45, .135)[:3], (120, 8, .7)); w.spitze['Bart2'] = V3(0, -laenge * .5, -.01) * w.kk
-    zc = w.P['Body'][2] + .205 * w.breit
-    for lage in range(2):
-        m = n - lage * 4
+    """Voller Bart aus vielen Locken, zwei federnde Knochen; Schnurrbart mit geschwungenen Enden."""
+    H = w.H; g = haargruppe(w, 'bart'); c2 = c2 or farbe(c, .80); w.knochen('Bart', 'Kiefer', H(0, -.17, .10)[:3], (170, 10, .7)); w.knochen('Bart2', 'Bart', H(0, -.17 - laenge * .45, .135)[:3], (120, 8, .7)); w.spitze['Bart2'] = V3(0, -laenge * .5, -.01) * w.kk
+    kn = ['Kiefer', 'Kiefer', 'Bart', 'Bart2', 'Bart2']; mund_frei = lambda x: .5 + .5 * maske(abs(x), .030, .060)
+    g.locke(kn, [H(0, -.150, .115, .075), H(0, -.190, .130, .105), H(0, -.19 - laenge * .35, .135, .095), H(0, -.19 - laenge * .62, .130, .050), H(0, -.17 - laenge * .80, .125, .006)], farbe(c2, .75), flach=.55, m=14, n=12)   # Füllung
+    for lage in range(3):
+        m = n + 3 - lage * 5
         for i in range(m):
-            u = 2 * (i + .5) / m - 1; a = u * 1.62; R = .183 - .010 * lage; p0 = V3(np.sin(a) * R * breit, y0 - .050 * np.cos(a) ** 2 - .062 * (1 - abs(u)) + .030 * abs(u) ** 2, .018 + np.cos(a) * (.150 + .012 * lage)); l = laenge * (1 - .62 * abs(u) ** 1.5) * (1 - .10 * (i % 3) + .06 * (i % 2)) * (1 - .22 * lage)
-            p1 = p0 + V3(p0[0] * .10, -l * .30, .034 + .014 * lage); p2 = V3(p0[0] * (.78 - .2 * spitz), p0[1] - l * .66, p0[2] + .030 + .030 * (1 - abs(u))); p3 = V3(p0[0] * (.55 - spitz) + .008 * np.sin(i * 2.1), p0[1] - l, p0[2] + .012 + .010 * np.sin(i * 1.3))
-            straehne(g, ['Kiefer', 'Bart', 'Bart2'], [H(*p0, .026), H(*p1, .031), H(*p2, .025), H(*p3, .005)], c if (i + lage) % 3 else c2, .009 * w.kk, 1.0, .72)
+            u = 2 * (i + .5) / m - 1; a = u * 1.62; R = .183 - .008 * lage; p0 = V3(np.sin(a) * R * breit, y0 - .050 * np.cos(a) ** 2 - .062 * (1 - abs(u)) + .030 * abs(u) ** 2 - .012 * lage, .018 + np.cos(a) * (.150 + .010 * lage)); l = laenge * (1 - .62 * abs(u) ** 1.5) * (1 - .10 * (i % 3) + .06 * (i % 2)) * (1 - .20 * lage); wo = .010 * np.sin(i * 2.7 + lage)
+            p1 = p0 + V3(p0[0] * .10 + wo * .5, -l * .30, .034 + .014 * lage); p2 = V3(p0[0] * (.80 - .2 * spitz) - wo, p0[1] - l * .66, p0[2] + .030 + .030 * (1 - abs(u)) + .010 * lage); p3 = V3(p0[0] * (.55 - spitz) + .012 * np.sin(i * 2.1), p0[1] - l, p0[2] + .012 + .014 * np.sin(i * 1.3)); d = (.0235, .0215, .0185)[lage]
+            L = [H(*(p0 - V3(0, -.012, .012)), d * .55), H(*(p0 * .6 + p1 * .4), d), H(*p1, d * 1.08), H(*p2, d * .80), H(*p3, .0012)]; t = (np.cos(a), 0, -np.sin(a)); g.locke(kn, L, c if (i + lage) % 3 else c2, flach=.70, seite=t, welle=.35, dreh=25 * np.sin(i * 1.7)); lage and feine(g, kn, L, farbe(c, 1.08), 1, .16, .5, t)
     if schnurr:
         for s in (1, -1):
-            for j in range(4): q = j * .008; straehne(g, 'Kiefer', [H(s * .006, -.066 - q * .8, .226 - q * .4, .013), H(s * .042, -.080 - q, .216 - q * .3, .0165), H(s * .096, -.098 - q * 1.4, .176, .0135), H(s * (.142 + q), -.084 - q * 2.4, .136, .0040)], c if j % 2 else farbe(c, 1.05), .006 * w.kk, 1, .8, (0, 1, 0))
+            for j in range(5): q = j * .0075; L = [H(s * .004, -.064 - q * .7, .222 - q * .3, .0075), H(s * .036, -.074 - q * .9, .226 - q * .5, .0145), H(s * .082, -.094 - q * 1.2, .196 - q * .4, .0135), H(s * (.126 + q * .5), -.098 - q * 1.6, .158, .0090), H(s * (.160 + q), -.066 - q * 2.2, .138, .0010)]; g.locke('Head', L, (c, farbe(c, 1.06), c2)[j % 3], flach=.85, seite=(0, 1, 0), welle=.12, dreh=30, m=8, n=13); feine(g, 'Head', L, farbe(c, 1.1), 1, .16, .6, (0, 1, 0))
     return g
 
 
-# ------------------------------------------------------------------ Hut mit Krempe und geknickter Spitze
 def spitzhut(w, y=.108, krempe=.200, hoch=.46, knick=(.10, .10, -.16), kipp=-6, band=None, welle=.030, c=None, innen=None, breite=1.0, spitz_anh=True):
     p = w.p; H = w.H; k = w.kk; c = c or p['A']; h = w.g('hut', 'stoff', anteil=.9, amp=1.5, k=.02, vox=.0095); kx, ky, kz = knick; R0 = .238 * breite; X = lambda x, yy, z: H(*(rotm_(kipp) @ V3(x, yy, z) + V3(0, y, -.012)))[:3]
     P_ = [(0, .0, 0), (0, hoch * .28, -.004), (kx * .18, hoch * .56, kz * .22), (kx * .62, hoch * .82, kz * .62), (kx * 1.35, hoch * .86 + ky * .3, kz * 1.15), (kx * 2.0, hoch * .66 + ky, kz * 1.55)]; rr = [R0, .190 * breite, .128 * breite, .080, .047, .012]
@@ -408,7 +340,6 @@ def _stern3(r, d, n, c):
 
 def zopf(g, kn, L, r, c, c2=None, n=None, k=.006):
     """Geflochtener Zopf entlang L (Punkte), kn = Knochen je Punktabschnitt."""
-    A = spline(a3(L), 8); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]; n = n or int(s[-1] / (r * .92)); c2 = c2 or farbe(c, .78)
-    for i in range(n):
-        t = (i + .5) / n; p = np.array([np.interp(t * s[-1], s, A[:, j]) for j in range(3)]); q = np.array([np.interp(min(1, t + .02) * s[-1], s, A[:, j]) for j in range(3)]); d = norm(q - p); o = norm(np.cross(d, V3(0, 0, 1) if abs(d[2]) < .9 else V3(1, 0, 0))); z = np.cross(o, d); sg = 1 if i % 2 else -1; rr = r * (1 - .45 * max(0, t - .55) / .45); K_ = kn if isinstance(kn, str) else kn[min(len(kn) - 1, int(t * len(kn)))]
-        a = p - o * sg * rr * .72 - d * rr * .55 + z * rr * .30; e = p + o * sg * rr * .50 + d * rr * .95 + z * rr * .10; g.kette(K_, [(*a, rr * .50), (*((a + e) / 2 + z * rr * .30), rr * .68), (*e, rr * .42)], c if i % 3 else c2, k=k, sy=.82)
+    return zopf_(g, kn, L, r, c, c2 or farbe(c, .78))
+
+

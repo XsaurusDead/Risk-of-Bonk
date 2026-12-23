@@ -23,7 +23,7 @@ def grund_kael(w, HA='#a8543a', HR='#2a1618', iris='#ffb020', risse=True, bart_=
     p = w.p; kopf(w, HA, 1.0, breit=breit, kinn=1.1, nase='kraft', ohr=.62, iris=iris, mund=.014, braue=HR, bd=1.5, bw=-9, bh=.006, wk=.22, wange='#d8502a', lippe=farbe(HA, .5), schatten=farbe(HA, .35), leucht=.8, muster=lambda q, C, N: misch(C, p['L'], .85 * risse * maske(np.abs(np.abs(q[:, 0]) - .118 - .25 * (q[:, 1] + .07)), .0065, .004) * maske(q[:, 1], -.13, -.11) * maske(q[:, 1], -.02, -.04) * maske(q[:, 2], .02, .06))); H = w.H
     if haar: haarkappe(w, HR, vorn=.08, dick=.028); haarkranz(w, HR, y=.0, l=.15, n=15, r=.226, dick=.032, von=78, bis=282, hoch=.14)
     if bart_:
-        b = w.g('bart', 'fell', anteil=1.0, vox=.0075, k=.008, amp=1.0, mass=.8, saum=.15); w.knochen('Bart', 'Kiefer', H(0, -.18, .14)[:3], (190, 11, .6)); w.spitze['Bart'] = V3(0, -.12, 0)
+        b = haargruppe(w, 'bart'); w.knochen('Bart', 'Kiefer', H(0, -.18, .14)[:3], (190, 11, .6)); w.spitze['Bart'] = V3(0, -.12, 0)
         for i in range(7): u = (i - 3) / 3; straehne(b, ['Kiefer', 'Bart'], [H(u * .060, -.158 + .012 * u * u, .165 - .02 * abs(u), .017), H(u * .046, -.215, .182 - .02 * abs(u), .018), H(u * .008, -.315 + .05 * abs(u), .165, .003)], HR if i % 2 else farbe(HR, 1.8), .006)
 def _dame(w, HA, **k):
     e = dict(breit=.90, kinn=.70, nase='stups', auge=1.06, offen=.86, mb=.80, mund=.021, bd=.70, bw=7, bh=.011, wimpern=True, wk=.40, hals=.070); e.update(k); return kopf(w, HA, .98, **e)
@@ -37,13 +37,13 @@ def grund_sylva(w, HA='#b4734a', HR='#7a3420', iris='#58c070', zopf_=True, lang=
     if lang: langhaar(w, HR, lang, c2=c2)
     else: haarkranz(w, HR, y=.0, l=.22, n=15, r=.230, von=80, bis=280, dick=.034, hoch=.14, c2=c2)
     if zopf_:
-        g = w.g('haar'); a, b = ('Haar3', 'Haar4') if lang else ('Haar1', 'Haar2'); w.knochen(a, 'Head', H(.20, -.12, .10)[:3], (170, 10, .8)); w.knochen(b, a, H(.215, -.34, .155)[:3], (130, 8, .8)); w.spitze[b] = V3(0, -.22, 0); zopf(g, ['Head', a, a, b, b], [H(.185, .06, .080)[:3], H(.222, -.08, .115)[:3], H(.225, -.24, .175)[:3], H(.205, -.42, .200)[:3], H(.190, -.56, .195)[:3]], .038, HR, c2); q = V3(*H(.190, -.57, .195)[:3]); w.teil(reif(q, (0, 1, 0), .022, .030, .008, p['M'], 14), b); g.kette(b, [(*(q - V3(0, .01, 0)), .020), (*(q - V3(0, .09, 0)), .004)], HR, k=.006)
+        g = haargruppe(w, 'haar'); a, b = ('Haar3', 'Haar4') if lang else ('Haar1', 'Haar2'); w.knochen(a, 'Head', H(.20, -.12, .10)[:3], (170, 10, .8)); w.knochen(b, a, H(.215, -.34, .155)[:3], (130, 8, .8)); w.spitze[b] = V3(0, -.22, 0); zopf(g, ['Head', a, a, b, b], [H(.185, .06, .080)[:3], H(.222, -.08, .115)[:3], H(.225, -.24, .175)[:3], H(.205, -.42, .200)[:3], H(.190, -.56, .195)[:3]], .038, HR, c2); q = V3(*H(.190, -.57, .195)[:3]); w.teil(reif(q, (0, 1, 0), .022, .030, .008, p['M'], 14), b); g.kette(b, [(*(q - V3(0, .01, 0)), .020), (*(q - V3(0, .09, 0)), .004)], HR, k=.006)
 def grund_vesper(w, HA='#9a5c3e', HR='#2e1c2e', c2='#442a48', iris='#c868e8', zopf_=True, lang=0, **k):
     p = w.p; _dame(w, HA, **{**dict(nr=1.05, ohr=.95, iris=iris, braue=farbe(HR, .7), bd=.75, bw=4, wk=.30, wange='#d85a5a', lippe='#a83a5a', lidc=farbe(p['A'], .75), schatten='#5a2a24'), **k}); H = w.H; haarkappe(w, HR, vorn=.24, c2=c2, scheitel=-.05)
     if lang: langhaar(w, HR, lang, c2=c2)
     else: haarkranz(w, HR, y=-.0, l=.26, n=15, r=.230, von=76, bis=284, dick=.034, hoch=.14, c2=c2)
     if zopf_:
-        g = w.g('haar'); a, b = ('Haar3', 'Haar4') if lang else ('Haar1', 'Haar2'); w.knochen(a, 'Head', H(-.20, -.12, .10)[:3], (170, 10, .8)); w.knochen(b, a, H(-.215, -.36, .150)[:3], (130, 8, .8)); w.spitze[b] = V3(0, -.24, 0); zopf(g, ['Head', a, a, b, b], [H(-.185, .06, .080)[:3], H(-.222, -.08, .115)[:3], H(-.225, -.26, .170)[:3], H(-.205, -.46, .190)[:3], H(-.190, -.62, .180)[:3]], .038, HR, c2); q = V3(*H(-.190, -.63, .180)[:3]); w.teil(reif(q, (0, 1, 0), .022, .030, .008, p['M'], 14), b); g.kette(b, [(*(q - V3(0, .01, 0)), .020), (*(q - V3(0, .09, 0)), .004)], HR, k=.006)
+        g = haargruppe(w, 'haar'); a, b = ('Haar3', 'Haar4') if lang else ('Haar1', 'Haar2'); w.knochen(a, 'Head', H(-.20, -.12, .10)[:3], (170, 10, .8)); w.knochen(b, a, H(-.215, -.36, .150)[:3], (130, 8, .8)); w.spitze[b] = V3(0, -.24, 0); zopf(g, ['Head', a, a, b, b], [H(-.185, .06, .080)[:3], H(-.222, -.08, .115)[:3], H(-.225, -.26, .170)[:3], H(-.205, -.46, .190)[:3], H(-.190, -.62, .180)[:3]], .038, HR, c2); q = V3(*H(-.190, -.63, .180)[:3]); w.teil(reif(q, (0, 1, 0), .022, .030, .008, p['M'], 14), b); g.kette(b, [(*(q - V3(0, .01, 0)), .020), (*(q - V3(0, .09, 0)), .004)], HR, k=.006)
     ohrring(w, .258, -.045, -.004)
 def grund_naia(w, HA='#4fb4ac', HR='#12465e', c2='#1c7480', iris='#38d8c8', kamm=True, ohrflossen=True, lang=.66, f0=None, f1=None, schuppe='#a4f0d8'):
     p = w.p; f0, f1 = f0 or p['A'], f1 or p['L']

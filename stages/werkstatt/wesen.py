@@ -22,6 +22,7 @@ def rotm(rx=0, ry=0, rz=0): return SDF.rot(rx, ry, rz)
 class Gruppe:
     def __init__(g, name, art='haut', mass=1.0, anteil=1.0, vox=None, k=0.05, amp=1.0, saum=0.35):
         g.name, g.art, g.mass, g.anteil, g.vox, g.k0 = name, art, mass, anteil, vox, k; g.Q, g.knochen, g.farbe, g.zieh = [], [], [], []; g.malen = []; g.grob = None; g.fein = None; g.glut = None; g.frei = None; g.amp = amp; g.saum = saum
+        g.fest = None; g.wfn = None; g.schnapp = None; g.fein_teil = False   # feste Dreieckszahl, eigene Gewichte wfn(P, W, Knochen), gehört zum Gesicht (wird getrennt vereinfacht)
 
     def _add(g, kn, q, c, k, op, zieh): q[29] = max(k if k is not None else g.k0, 1e-6); q[30] = op; g.Q.append(q); g.knochen.append(kn); g.farbe.append(lin(c) if isinstance(c, str) else V3(*c) if c is not None else V3(1, 1, 1)); g.zieh.append(zieh); return g
 
@@ -119,7 +120,8 @@ class Wesen:
         for q, h in ((auf, 1), (unten, -1)):
             if q is not None: g.ei(kn, V3(*p) + u * r * q * form[1] * h - b * r * .10, (r * dick * form[0], r * .82 * form[1], r * dick), c, None, k * s.gr); g.Q[-1][17:26] = R.ravel()
     def fokus(s, p, radius, f=1.6): s.fok = (V3(*p), radius, f); return s
-    fok = None
+    koerper_min = 1500   # so viele Dreiecke bekommen die weichen Körper mindestens
+    fok = None; aofix = None   # aofix(P, PG, A): Umgebungsschatten dort richten, wo Flächen absichtlich dicht übereinander liegen
     def _warp(s, P, zurueck=False):
         """Gesicht beim Vereinfachen und Abwickeln vergrößern: dort liegen dann mehr Dreiecke und Bildpunkte."""
         if s.fok is None: return P
@@ -191,24 +193,31 @@ class Wesen:
     spitze = {}
 
     # ---- Netz
+    def haare_fertig(s): [h.fertig() for h in getattr(s, 'haare', {}).values()]
     def netz(s):
-        t0 = time.time(); V, F, FG, U, C, VN = [], [], [], [], [], []; off = 0; s.gl = list(s.gruppen.values()); summe = sum(g.anteil for g in s.gl); tt = sum(p['m'].tris for p in s.teile); frei = max(s.tri[0] - tt, 1500)
+        s.haare_fertig(); t0 = time.time(); V, F, FG, U, C, VN = [], [], [], [], [], []; off = 0; s.gl = list(s.gruppen.values()); summe = sum(g.anteil for g in s.gl); tt = sum(p['m'].tris for p in s.teile); fest = sum(g.fest or 0 for g in s.gl); summe = sum(g.anteil for g in s.gl if not g.fest); zart = sum(p['m'].tris for p in s.teile if p.get('gesicht') or p.get('haar')); frei = max(s.tri[0] - tt + zart, s.koerper_min)
         for gi, g in enumerate(s.gl):
             g.fertig(); A = g.Qa[g.add]; r = np.where(A[:, 0] < 0.5, np.maximum(A[:, 7], A[:, 8]) * np.maximum(1, np.maximum(A[:, 9], A[:, 10])), np.linalg.norm(A[:, 26:29], axis=1) * np.where(A[:, 0] > 1.5, 1, 0.9)); lo = np.minimum(A[:, 1:4], np.where(A[:, :1] < 0.5, A[:, 4:7], A[:, 1:4])) - r[:, None]; hi = np.maximum(A[:, 1:4], np.where(A[:, :1] < 0.5, A[:, 4:7], A[:, 1:4])) + r[:, None]; e = 0.04 * s.gr; vox = g.vox or 0.0085 * s.gr
-            v, f = SDF.polygonize(g.f, lo.min(0) - e, hi.max(0) + e, vox, workers=1); ziel = int(frei * g.anteil / summe); import fast_simplification as fs
+            v, f = SDF.polygonize(g.f, lo.min(0) - e, hi.max(0) + e, vox, workers=1); ziel = g.fest or int(frei * g.anteil / summe); import fast_simplification as fs
             if len(f) > ziel: v, f = fs.simplify(s._warp(v).astype(np.float32), f.astype(np.int32), target_reduction=1 - ziel / len(f), agg=3); v = s._warp(v.astype(float), True); f = f.astype(np.int64)
             v, n = g.drauf(v, 0.004 * s.gr, 2)
-            if g.frei is not None: k = g.frei(v); f = f[~k[f].all(1)]; us = np.unique(f); m_ = np.full(len(v), -1); m_[us] = np.arange(len(us)); v, n, f = v[us], n[us], m_[f]
+            if g.frei is not None: k = g.frei(v); f = f[~k[f].all(1)]; us = np.unique(f); m_ = np.full(len(v), -1); m_[us] = np.arange(len(us)); v, n, f, kk_ = v[us], n[us], m_[f], k[us]
+            if g.frei is not None and g.schnapp and kk_.any(): v[kk_] = g.schnapp(v[kk_]); n[kk_] = g.grad(v[kk_], 0.004 * s.gr)   # Lochrand genau auf die Naht ziehen
             fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); um = (fn * (n[f[:, 0]] + n[f[:, 1]] + n[f[:, 2]])).sum(1) < 0; f[um] = f[um][:, ::-1]
             V.append(v); F.append(f + off); FG.append(np.full(len(f), gi)); U.append(np.zeros((len(v), 2))); C.append(np.ones((len(v), 3))); VN.append(n); off += len(v)
-        s.nsdf = off
+        s.nsdf = off; UV0 = [np.zeros((off, 2))]
         for ti, p in enumerate(s.teile):
-            m = p['m']; V.append(m.P); F.append(m.F + off); FG.append(np.full(len(m.F), 1000 + ti)); U.append(m.U); C.append(m.C); VN.append(norm(m.N)); off += len(m.P)
-        s.V, s.F, s.FG, s.U, s.C, s.N = map(np.concatenate, (V, F, FG, U, C, VN)); a = np.linalg.norm(np.cross(s.V[s.F[:, 1]] - s.V[s.F[:, 0]], s.V[s.F[:, 2]] - s.V[s.F[:, 0]]), axis=1); k = a > 1e-7 * s.gr ** 2; s.F, s.FG = s.F[k], s.FG[k]; s.zeit = {'netz': time.time() - t0}
+            m = p['m']; V.append(m.P); F.append(m.F + off); FG.append(np.full(len(m.F), 1000 + ti)); U.append(m.U); UV0.append(p['uv'] if p.get('uv') is not None else np.zeros((len(m.P), 2))); C.append(m.C); VN.append(norm(m.N)); off += len(m.P)
+        s.V, s.F, s.FG, s.U, s.C, s.N = map(np.concatenate, (V, F, FG, U, C, VN)); a = np.linalg.norm(np.cross(s.V[s.F[:, 1]] - s.V[s.F[:, 0]], s.V[s.F[:, 2]] - s.V[s.F[:, 0]]), axis=1); zart = np.array([False] * 1000 + [bool(p.get('gesicht')) for p in s.teile])[np.where(s.FG >= 1000, s.FG, 0)]; k = a > np.where(zart, 1e-9, 1e-7) * s.gr ** 2; s.F, s.FG = s.F[k], s.FG[k]; s.UV0 = np.concatenate(UV0); s.insel = np.array([False] * 1000 + [p.get('uv') is not None for p in s.teile])[np.where(s.FG >= 1000, s.FG, 0)]; s.zeit = {'netz': time.time() - t0}
 
     def abwickeln(s):
-        import xatlas; t0 = time.time(); at = xatlas.Atlas(); at.add_mesh((s._warp(s.V) / s.gr).astype(np.float32), s.F.astype(np.uint32), s.N.astype(np.float32)); co = xatlas.ChartOptions(); co.max_iterations = 2; co.normal_seam_weight = 1.0; co.max_cost = 3.0; po = xatlas.PackOptions(); po.resolution = 1024; po.padding = 3; po.bilinear = True; po.create_image = False; po.bruteForce = False; at.generate(co, po); vm, idx, uv = at[0]; assert len(idx) == len(s.F)
-        if at.atlas_count > 1: po.resolution = 0; po.texels_per_unit = 0; at.generate(co, po); vm, idx, uv = at[0]
+        import xatlas; t0 = time.time(); at = xatlas.Atlas(); co = xatlas.ChartOptions(); co.max_iterations = 2; co.normal_seam_weight = 1.0; co.max_cost = 3.0; Vw = (s._warp(s.V) / s.gr).astype(np.float32); ix = np.arange(len(s.F)); stuecke = [ix[~s.insel], ix[s.insel]]; stuecke = [i for i in stuecke if len(i)]; vs = []; co.use_input_mesh_uvs = True
+        for i in stuecke: v, f = np.unique(s.F[i], return_inverse=True); vs.append(v); f = f.reshape(-1, 3).astype(np.uint32); at.add_mesh(Vw[v], f, s.N[v].astype(np.float32), *([s.UV0[v].astype(np.float32)] if s.insel[i[0]] else []))
+        po = xatlas.PackOptions(); po.resolution = 1024; po.padding = 3; po.bilinear = True; po.create_image = False; po.bruteForce = False; at.generate(co, po)
+        if at.atlas_count > 1: po.resolution = 0; po.texels_per_unit = 0; at.generate(co, po)
+        vm, idx, uv, o = [], np.zeros((len(s.F), 3), np.int64), [], 0
+        for j, i in enumerate(stuecke): a, b, c = at[j]; assert len(b) == len(i); idx[i] = b.astype(np.int64) + o; vm.append(vs[j][a]); uv.append(c); o += len(a)
+        vm, uv = np.concatenate(vm), np.concatenate(uv); s.inseln = at.chart_count
         s.vm = vm.astype(np.int64); s.UV = np.clip(uv.astype(float), 0, 1); s.F = idx.astype(np.int64); s.V, s.N, s.U, s.C = s.V[s.vm], s.N[s.vm], s.U[s.vm], s.C[s.vm]; s.istsdf = s.vm < s.nsdf; s.zeit['uv'] = time.time() - t0
 
     def feiner(s, n):
@@ -235,6 +244,7 @@ class Wesen:
             m = np.where(PG == gi)[0]
             if not len(m): continue
             w, kn = g.gewichte(P[m], s.weich)
+            if g.wfn: w, kn = g.wfn(P[m], w, kn)
             for j, b in enumerate(kn): W[m, ki[b]] += w[:, j]
         H = s.gruppen[s.haut] if s.haut else None
         for ti, p in enumerate(s.teile):
@@ -250,7 +260,7 @@ class Wesen:
 
     def ao(s, P, N, F, PG, strahlen=56):
         import strahlen as TL
-        return TL.ao(P, N, F, weit=0.30 * s.gr, n=strahlen, eps=0.004 * s.gr)
+        A = TL.ao(P, N, F, weit=0.30 * s.gr, n=strahlen, eps=0.004 * s.gr); return s.aofix(P, PG, A) if s.aofix else A
 
     def backen(s, n):
         """Farbe, Relief und Glut als Bilder n × n."""
@@ -269,11 +279,15 @@ class Wesen:
             for ti, p in enumerate(s.teile):
                 k = np.where(G == 1000 + ti)[0]
                 if not len(k): continue
+                if p.get('haar'):
+                    i = np.searchsorted(m, k); C[k], ND[k], e_ = p['haar'].backen(P[k], N[k], uv[i], vc[i], TT[i], BB[i])
+                    if e_ is not None: E[k] = e_
+                    continue
                 if p['mal']: C[k] = p['mal'](P[k], N[k], C[k]); 
                 if p['matt'] != 1: C[k] = C[k] * p['matt']
                 if p['glut'] is not None: E[k] = p['glut'](P[k], N[k], C[k]) if callable(p['glut']) else lin(p['glut']) * np.clip(0.4 + 0.6 * C[k].mean(1, keepdims=True) / max(C[k].mean(), 1e-6), 0, 1.3)
         # Umgebungsschatten aus der feinen Fassung, im selben Texturraum
-        VP, VN_, VUV, VF, VG = s.fein; ha = min(n, 1024); td = np.full((ha, ha), -1, np.int64); BB2 = np.zeros((ha, ha, 3), np.float32); S3.raster(VUV, VF, ha, td, BB2); aim = np.ones((ha, ha)); yy, xx = np.where(td >= 0); aim[yy, xx] = np.clip((np.clip(BB2[yy, xx], 0, 1) * s.aov[VF[td[yy, xx]]]).sum(1), 0, 1); aim = dehnen(aim[..., None], td >= 0, 6)[..., 0]; AO = aim[(y * ha // n), (x * ha // n)]
+        VP, VN_, VUV, VF, VG = s.fein; ha = min(n, 2048); td = np.full((ha, ha), -1, np.int64); BB2 = np.zeros((ha, ha, 3), np.float32); S3.raster(VUV, VF, ha, td, BB2); aim = np.ones((ha, ha)); yy, xx = np.where(td >= 0); aim[yy, xx] = np.clip((np.clip(BB2[yy, xx], 0, 1) * s.aov[VF[td[yy, xx]]]).sum(1), 0, 1); aim = dehnen(aim[..., None], td >= 0, 6)[..., 0]; AO = aim[(y * ha // n), (x * ha // n)]
         C = np.clip(C, 0.002, 1.0) * (0.30 + 0.70 * AO[:, None] ** 1.1) * (0.93 + 0.09 * N[:, 1:2]); T1 = norm(T_ - N * (T_ * N).sum(1, keepdims=True)); hand = np.sign((np.cross(N, T1) * B_).sum(1, keepdims=True)); B1 = np.cross(N, T1) * np.where(hand == 0, 1, hand); tn = np.stack([(ND * T1).sum(1), -(ND * B1).sum(1), np.maximum((ND * N).sum(1), 0.15)], 1); tn = norm(tn); voll = tid >= 0
         # glTF: v läuft im Bild nach unten; T, B stammen aus derselben Bildachse, darum Grün gedreht
         bild = lambda W, hg: dehnen(np.where(voll[..., None], einsetzen(n, y, x, W), hg), voll, 10); s.farbe = bild(np.clip(C, 0, 1) ** (1 / 2.2), 0.3); s.relief = bild(tn * 0.5 + 0.5, np.array([0.5, 0.5, 1.0])); s.glut = bild(np.clip(E, 0, 1) ** (1 / 2.2), 0.0) if E.max() > 0.01 else None; s.zeit['bild'] = time.time() - t0
@@ -330,6 +344,14 @@ def stage_atlas():
         import stage; from PIL import Image; p = f'{os.path.dirname(os.path.dirname(os.path.abspath(stage.__file__)))}/Texturen/{stage.PFX}_'; _AT['f'], _AT['r'] = (np.asarray(Image.open(p + n + '.png').convert('RGB'), np.float32) / 255 for n in ('Farbe', 'Relief'))
     return _AT['f'], _AT['r'], 1.0
 def probe(T, uv): h, w = T.shape[:2]; x = (uv[:, 0] % 1) * w - 0.5; y = np.clip(uv[:, 1], 0, 1) * h - 0.5; x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = (x - x0)[:, None], (y - y0)[:, None]; g = lambda i, j: T[np.clip(j, 0, h - 1), i % w]; return (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy
+
+
+def geteilt(w, V, F, FG, ziel, gesicht):
+    """Gesicht (Gruppen und Teile mit Kennzeichen) und Rest getrennt vereinfachen, damit feine Züge ihre Dreiecke behalten."""
+    ist = np.array([g.fein_teil for g in w.gl] + [False] * 1000 + [bool(p.get('gesicht')) for p in w.teile]); ix = np.where(FG >= 1000, FG - 1000 + len(w.gl) + 1000, FG); m = ist[ix]
+    if not m.any(): return vereinfachen(V, w.N, w.UV, F, ziel) if len(F) > 1.05 * ziel else F
+    A, B = F[m], F[~m]; za = min(gesicht, len(A)); zb = ziel - za
+    return np.concatenate([vereinfachen(V, w.N, w.UV, X, z) if len(X) > 1.05 * z else X for X, z in ((A, za), (B, zb))])
 
 
 def vereinfachen(P, N, UV, F, ziel):

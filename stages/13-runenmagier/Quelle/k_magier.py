@@ -5,35 +5,44 @@ from figur import glas
 
 
 def hand(w, dl=(-.075, -.205, -.075), ax=(-.16, 1, -.03)): w.handR = w.P['Staff'].copy(); w.handL = w.P['Spell'] + V3(*dl) * [w.breit, 1, 1]; w.stabax = norm(V3(*ax)); w.handauf = (.10, 1, .16)
+def haarmitte(a, b): A = lin(a) * .6 + lin(b) * .4; return A
 def haarkranz(w, c, y=.02, l=.20, n=17, von=62, bis=298, r=.236, aus=.03, c2=None, dick=.034, kn='Head', lagen=2, kk=.012, name='haar', hoch=.10, gl=None):
-    """Haar rund um den Hinterkopf, Strähnen in Lagen."""
-    H = w.H; g = w.g(name, 'fell', anteil=.8, vox=.009, k=kk, amp=1.0, mass=.8, saum=.15); c2 = c2 or farbe(c, .8); kn = [kn] * 3 if isinstance(kn, str) else kn
-    for L_ in range(lagen):
+    """Haar rund um den Hinterkopf, Locken in Lagen, dazu lose Einzelsträhnen."""
+    H = w.H; g = haargruppe(w, name); c2 = c2 or farbe(c, .8); kn = [kn] * 4 if isinstance(kn, str) else list(kn); n = int(n * 1.25)
+    for L_ in range(lagen + 1):
         for i in range(n):
-            a = np.radians(von + (bis - von) * (i + .5 * (L_ % 2)) / (n - .5)); e = V3(np.sin(a), 0, np.cos(a)); l_ = l * (1 - .22 * L_) * (1 + .10 * np.sin(i * 2.4)); o = e * (r + .012 * L_)
-            straehne(g, kn, [H(*(o * .90 + V3(0, y + hoch - .03 * L_, 0)), dick * .7), H(*(o + V3(0, y, 0)), dick), H(*(o * (1 + aus * 2) + V3(0, y - l_ * .55, 0)), dick * .88), H(*(o * (1 + aus * 5) + V3(0, y - l_, 0)), .006)], c if i % 3 else c2, kk * w.kk, 1, .62, tuple(np.cross(e, (0, 1, 0))))
+            a = np.radians(von + (bis - von) * (i + .5 * (L_ % 2)) / (n - .5)); e = V3(np.sin(a), 0, np.cos(a)); l_ = l * (1.06 - .24 * L_) * (1 + .12 * np.sin(i * 2.4 + L_)); o = e * (r - .006 + .010 * L_); d = dick * (.86 - .10 * L_); t = tuple(np.cross(e, (0, 1, 0))); q = V3(*t) * .016 * np.sin(i * 1.9 + L_ * 2)
+            L = [H(*(o * .88 + V3(0, y + hoch - .03 * L_, 0)), d * .45), H(*(o * .985 + V3(0, y + hoch * .45 - .02 * L_, 0)), d * .92), H(*(o * 1.01 + V3(0, y - l_ * .15, 0)), d), H(*(o * (1 + aus * 2) + q + V3(0, y - l_ * .58, 0)), d * .82), H(*(o * (1 + aus * (5 if i % 2 else 3)) - q + V3(0, y - l_, 0)), .0014)]
+            g.locke(kn, L, c if (i + L_) % 3 else c2, flach=.62, seite=t, welle=.30, dreh=22 * np.sin(i * 1.3)); L_ == lagen and feine(g, kn, L, farbe(c, 1.10), 1, .15, .6, t)
     return g
 
 
 def haarkappe(w, c, vorn=.10, n=15, scheitel=.0, r=.236, c2=None, name='haar', dick=.030, tief=.055):
-    """Deckhaar: Strähnen vom Scheitel über den Kopf bis zum Haaransatz, Stirn bleibt frei."""
-    H = w.H; g = w.g(name, 'fell', anteil=.8, vox=.009, k=.012, amp=1.0, mass=.8, saum=.15); c2 = c2 or farbe(c, .8); M_ = V3(0, .045, -.022); R = V3(.232, .222, .226) + .008; g.ei('Head', H(0, .055, -.050), (.222 * w.kk, .216 * w.kk, .205 * w.kk), c2, None, .02)
-    for i in range(n):
-        a = np.radians(-118 + 236 * i / (n - 1)); e = V3(np.sin(a), 0, np.cos(a)); ende = np.radians(np.interp(abs(np.degrees(a)), [0, 45, 80, 118], [40 + vorn * 100, 52, 82, 100])); P_ = []
-        for t in np.linspace(.0, 1, 5): th = ende * t; q = M_ + (V3(scheitel, 0, 0) * (1 - t)) + R * V3(np.sin(th) * e[0], np.cos(th), np.sin(th) * e[2]); P_.append(H(*q, dick * (.62 + .55 * np.sin(np.pi * min(1, t * .8 + .15))) * (1 if t < 1 else .45)))
-        straehne(g, 'Head', P_, c if i % 3 else c2, .010 * w.kk, 1, .60, tuple(np.cross(e, (0, 1, 0))))
+    """Deckhaar: Locken vom Haaransatz über den Kopf zum Scheitel, Stirn bleibt frei."""
+    H = w.H; g = haargruppe(w, name); c2 = c2 or farbe(c, .8); M_ = V3(0, .045, -.022); R = V3(.232, .222, .226) + .004; g.kappe(H(0, .055, -.050)[:3], (.222 * w.kk, .216 * w.kk, .205 * w.kk), c2); n = int(n * 1.5)
+    c2 = haarmitte(c, c2)
+    for i in range(0 if getattr(w, 'langes_haar', False) else 15):   # Hinterkopf: vom Scheitel über das lange Haar nach unten
+        b_ = np.radians(118 + 124 * i / 14); e = V3(np.sin(b_), 0, np.cos(b_)); P_ = [H(*(M_ + (R + h) * V3(np.sin(th) * np.sin(b_ + .06 * np.sin(th * 3 + i)), np.cos(th), np.sin(th) * np.cos(b_ + .06 * np.sin(th * 3 + i)))), dick * f) for th, f, h in ((.12, .35, -.004), (.55, .95, .006), (1.05, 1.15, .012), (1.55, 1.05, .018), (1.98 + .10 * np.sin(i * 2.6), .06, .030))]; t_ = tuple(np.cross(e, (0, 1, 0))); g.locke('Head', P_, c if i % 3 else c2, flach=.48, seite=t_, welle=.14, dreh=12 * np.sin(i), wurzel=.84); i % 2 or feine(g, 'Head', P_, farbe(c, 1.1), 1, .15, .6, t_)
+    for L_ in range(2):
+        for i in range(n):
+            a = np.radians(-122 + 244 * (i + .5 * L_) / (n - 1 + .5 * L_)); e = V3(np.sin(a), 0, np.cos(a)); ende = np.radians(np.interp(abs(np.degrees(a)), [0, 45, 80, 122], [40 + vorn * 100, 54, 84, 102]) + 2.5 * np.sin(i * 2.3) - 9 * L_); d = dick * (.92 - .14 * L_); P_ = []
+            for t, f, h in ((1, .30, -.012), (.90, .72, -.001), (.68, 1.0, .006), (.42, 1.0, .010), (.18, .80, .010), (-.10, .28, -.006)): th = ende * t; b_ = a + .10 * np.sin(t * 5 + i * 1.1); P_.append(H(*(M_ + V3(scheitel, 0, 0) * (1 - t) + (R + h + .006 * L_) * V3(np.sin(th) * np.sin(b_), np.cos(th), np.sin(th) * np.cos(b_))), d * f))
+            t_ = tuple(np.cross(e, (0, 1, 0))); g.locke('Head', P_, c if (i + L_) % 3 else c2, flach=.52, seite=t_, welle=.10, dreh=14 * np.sin(i * 2.1), wurzel=.80, spitze=1.0); (L_ and i % 2) or feine(g, 'Head', P_, farbe(c, 1.10), 1, .16, .6, t_)
     return g
 
 
 def langhaar(w, c, l=.62, n=13, r=.226, breit=1.0, c2=None, kn=('Head', 'Haar1', 'Haar2'), y=.05, spitz=.25, von=78, bis=282):
-    """Langes Haar über den Rücken, federnd an zwei Knochen."""
-    H = w.H; g = w.g('haar', 'fell', anteil=.8, vox=.009, k=.012, amp=1.0, mass=.8, saum=.15); c2 = c2 or farbe(c, .8)
+    """Langes, leicht gewelltes Haar über den Rücken, federnd an zwei Knochen."""
+    H = w.H; g = haargruppe(w, 'haar'); c2 = c2 or farbe(c, .8); n = int(n * 1.3); w.langes_haar = True; M_ = V3(0, .045, -.022); R = V3(.232, .222, .226) + .006; oben = lambda th, b, h: M_ + (R + h) * V3(np.sin(th) * np.sin(b), np.cos(th), np.sin(th) * np.cos(b))
     if 'Haar1' not in w.P: w.knochen('Haar1', 'Head', H(0, -.14, -.215)[:3], (150, 9, .8)); w.knochen('Haar2', 'Haar1', H(0, -.14 - l * .42, -.27)[:3], (110, 7, .8)); w.spitze['Haar2'] = V3(0, -l * .45, -.02) * w.kk
-    for L_ in range(2):
+    K = [kn[0], kn[0], kn[1], kn[1], kn[2], kn[2]]
+    for L_ in range(3):
         for i in range(n):
-            a = np.radians(von + (bis - von) * (i + .5 * L_) / (n - .5)); e = V3(np.sin(a), 0, np.cos(a)); o = e * (r + .014 * L_); l_ = l * (1 - .16 * L_) * (1 + .07 * np.sin(i * 2.7)) * (1 - .22 * abs(np.sin(a)) ** 3); hin = maske(np.array([-e[2]]), -.2, .6)[0]
-            P_ = [H(*(o * .86 + V3(0, y + .12, -.01)), .026), H(*(o + V3(0, y, 0)), .034), H(o[0] * 1.02, y - l_ * .30, o[2] - .02 * hin, .036), H(o[0] * (.98 - .1 * spitz) * breit, y - l_ * .66, o[2] - .055 * hin, .032), H(o[0] * (.92 - spitz) * breit, y - l_, o[2] - .070 * hin, .007)]
-            straehne(g, [kn[0], kn[0], kn[1], kn[2]], P_, c if i % 3 else c2, .010 * w.kk, 1, .62, tuple(np.cross(e, (0, 1, 0))))
+            a = np.radians(von + (bis - von) * (i + .5 * (L_ % 2)) / (n - .5)); e = V3(np.sin(a), 0, np.cos(a)); o = e * (r - .004 + .010 * L_); l_ = l * (1.03 - .15 * L_) * (1 + .08 * np.sin(i * 2.7 + L_)) * (1 - .22 * abs(np.sin(a)) ** 3); hin = maske(np.array([-e[2]]), -.2, .6)[0]; d = (.0400, .0300, .0245)[L_]; t = tuple(np.cross(e, (0, 1, 0))); q = V3(*t) * .012 * np.sin(i * 1.7 + 2 * L_)
+            P_ = [H(*(o * .86 + V3(0, y + .12, -.01)), d * .45), H(*(o + V3(0, y, 0)), d), H(*(V3(o[0] * 1.02, y - l_ * .22, o[2] - .014 * hin) + q * .5), d * 1.10), H(*(V3(o[0] * 1.01 * breit, y - l_ * .46, o[2] - .040 * hin) - q), d * 1.05), H(*(V3(o[0] * (.98 - .1 * spitz) * breit, y - l_ * .70, o[2] - .058 * hin) + q), d * .85), H(*(V3(o[0] * (.92 - spitz) * breit, y - l_, o[2] - .066 * hin) - q * 1.4), .0014)]
+            K_ = K
+            if L_: P_ = [H(*oben(.16, a, .004), d * .40), H(*oben(.58, a + .05 * np.sin(i), .007 * L_), d * .85), H(*oben(1.05, a, .010 * L_), d)] + P_[1:]; K_ = ['Head'] * 3 + K
+            g.locke(K_, P_, c if (i + L_) % 3 else c2, flach=(.40, .56, .62)[L_], n=(None, 18, 18)[L_], seite=t, welle=(.12, .24, .28)[L_], dreh=(8, 24, 30)[L_] * np.sin(i * 1.3 + L_), spitze=1.14); L_ and feine(g, K_, P_, farbe(c, 1.10), 1, .13, .7, t)
     return g
 
 
@@ -146,9 +155,9 @@ def kael(p=PAL['Glut']):
         L = [w.H(s * .185, .115, .020), w.H(s * .285, .160, .030), w.H(s * .355, .255, .030), w.H(s * .345, .365, .055), w.H(s * .285, .430, .085)]; h = w.g('horn', 'knochen', anteil=.8, vox=.009, k=.012, amp=1.0, mass=.7); h.kette('Head', [(*q, r_) for q, r_ in zip(L, (.062, .056, .044, .028, .005))], '#3a2020'); w.teil(reif(a3(L[1]), a3(L[2]) - a3(L[0]), .056, .030, .010, p['M'], 20), 'Head'); w.teil(reif(a3(L[2]) * .55 + a3(L[3]) * .45, a3(L[3]) - a3(L[2]), .040, .018, .008, p['M'], 18), 'Head')
     h.malen.append(lambda P, C, N, g: C * rampe(('#6a4038', '#a87a5a', '#f0d8a8', '#fff4d8'), np.clip((P[:, 1] - w.C0[1] - .12) / .30, 0, 1)) * 2.2); h.fein = lambda P, g: (.0045 * np.sin(np.linalg.norm(P - w.C0, axis=1) * 190), (1 + .16 * np.sin(np.linalg.norm(P - w.C0, axis=1) * 190))[:, None])
     # Kinnbart
-    b = w.g('bart', 'fell', anteil=1.0, vox=.0075, k=.008, amp=1.0, mass=.8, saum=.15); w.knochen('Bart', 'Kiefer', H(0, -.18, .14)[:3], (190, 11, .6)); w.spitze['Bart'] = V3(0, -.12, 0)
+    b = haargruppe(w, 'bart'); w.knochen('Bart', 'Kiefer', H(0, -.18, .14)[:3], (190, 11, .6)); w.spitze['Bart'] = V3(0, -.12, 0)
     for i in range(7): u = (i - 3) / 3; straehne(b, ['Kiefer', 'Bart'], [H(u * .060, -.158 + .012 * u * u, .165 - .02 * abs(u), .017), H(u * .046, -.215, .182 - .02 * abs(u), .018), H(u * .008, -.315 + .05 * abs(u), .165, .003)], '#2a1618' if i % 2 else '#3a1e1c', .006)
-    for s in (1, -1): straehne(b, 'Kiefer', [H(s * .010, -.076, .214, .010), H(s * .052, -.092, .198, .012), H(s * .088, -.132, .160, .004)], '#2a1618', .005)
+    for s in (1, -1): straehne(b, 'Head', [H(s * .010, -.076, .214, .010), H(s * .052, -.092, .198, .012), H(s * .088, -.132, .160, .004)], '#2a1618', .005)
     # Dorniger Schulterkranz
     for s in (1, -1):
         for j, (a, l) in enumerate(((20, .13), (48, .17), (78, .20), (108, .18), (138, .14))): t = np.radians(a); q = V3(s * (.16 + .125 * np.sin(t)) * w.breit, w.P['Arm1'][1] + .055, .13 * np.cos(t)); w.teil(dorn(q, q + V3(s * np.sin(t), .55, np.cos(t) * .8) * l, .036, '#3a1a1c', p['L'], (0, .05, 0), 6, 5, 'metall'), lambda P: _schulter(w, P), glut=lambda P, N, C: lin(p['G']) * maske(C[:, 0], .35, .9)[:, None] * .5)
@@ -183,7 +192,7 @@ def sylva(p=PAL['Jade']):
     koerper(w, taille=.90, brust=.70, rocklang=.34, rockweit=1.0, umhang=.26, muster='blatt', hand=HA, stiefel='#6a4028')
     kopf(w, HA, .98, breit=.90, kinn=.70, nase='stups', nr=1.1, ohr=1.15, iris='#58c070', auge=1.05, offen=.86, mb=.80, mund=.022, braue='#5a2616', bd=.85, bw=7, bh=.010, wimpern=True, wk=.35, wange='#e06a4a', lippe='#a84a3a', hals=.072, schatten='#6a3422', muster=lambda q, C, N: misch(C, p['L'], .75 * maske(np.abs(np.linalg.norm(np.stack([np.abs(q[:, 0]) - .125, (q[:, 1] + .052) * 1.6], 1), axis=1) - .020), .0045, .002) * maske(q[:, 2], .06, .1)))
     haarkappe(w, HR, vorn=.13, scheitel=.04); haarkranz(w, HR, y=.0, l=.22, n=15, r=.230, von=80, bis=280, dick=.034, hoch=.14)
-    g = w.g('haar'); w.knochen('Haar1', 'Head', H(.20, -.12, .10)[:3], (170, 10, .8)); w.knochen('Haar2', 'Haar1', H(.215, -.34, .155)[:3], (130, 8, .8)); w.spitze['Haar2'] = V3(0, -.22, 0)
+    g = haargruppe(w, 'haar'); w.knochen('Haar1', 'Head', H(.20, -.12, .10)[:3], (170, 10, .8)); w.knochen('Haar2', 'Haar1', H(.215, -.34, .155)[:3], (130, 8, .8)); w.spitze['Haar2'] = V3(0, -.22, 0)
     zopf(g, ['Head', 'Haar1', 'Haar1', 'Haar2', 'Haar2'], [H(.185, .06, .080)[:3], H(.222, -.08, .115)[:3], H(.225, -.24, .175)[:3], H(.205, -.42, .200)[:3], H(.190, -.56, .195)[:3]], .038, HR); q = V3(*H(.190, -.57, .195)[:3]); w.teil(reif(q, (0, 1, 0), .022, .030, .008, p['M'], 14), 'Haar2'); [g.kette('Haar2', [(*(q + V3(x * .3, -.01, z * .3)), .014), (*(q + V3(x, -.10, z)), .004)], HR, k=.006) for x, z in ((-.02, 0), (.02, .01), (0, .02), (0, -.02))]
     # Geweih mit Blättern
     h = w.g('horn', 'rinde', anteil=.7, vox=.009, k=.012, amp=.8, mass=.5)
@@ -211,7 +220,7 @@ def vesper(p=PAL['Amethyst']):
     koerper(w, taille=.88, brust=.74, rocklang=.24, rockweit=1.05, umhang=.22, muster='mond', hand=HA, stiefel='#4a2c4a')
     kopf(w, HA, .98, breit=.90, kinn=.70, nase='stups', nr=1.05, ohr=.95, iris='#c868e8', auge=1.06, offen=.86, mb=.80, mund=.021, braue='#22121e', bd=.75, bw=4, bh=.010, wimpern=True, wk=.30, wange='#d85a5a', lippe='#a83a5a', hals=.070, lidc=farbe(p['A'], .75), schatten='#5a2a24')
     haarkappe(w, HR, vorn=.24, c2='#442a48', scheitel=-.05); haarkranz(w, HR, y=-.0, l=.26, n=15, r=.230, von=76, bis=284, dick=.034, hoch=.14, c2='#442a48')
-    g = w.g('haar'); w.knochen('Haar1', 'Head', H(-.20, -.12, .10)[:3], (170, 10, .8)); w.knochen('Haar2', 'Haar1', H(-.215, -.36, .150)[:3], (130, 8, .8)); w.spitze['Haar2'] = V3(0, -.24, 0)
+    g = haargruppe(w, 'haar'); w.knochen('Haar1', 'Head', H(-.20, -.12, .10)[:3], (170, 10, .8)); w.knochen('Haar2', 'Haar1', H(-.215, -.36, .150)[:3], (130, 8, .8)); w.spitze['Haar2'] = V3(0, -.24, 0)
     zopf(g, ['Head', 'Haar1', 'Haar1', 'Haar2', 'Haar2'], [H(-.185, .06, .080)[:3], H(-.222, -.08, .115)[:3], H(-.225, -.26, .170)[:3], H(-.205, -.46, .190)[:3], H(-.190, -.62, .180)[:3]], .038, HR, '#442a48'); q = V3(*H(-.190, -.63, .180)[:3]); w.teil(reif(q, (0, 1, 0), .022, .030, .008, p['M'], 14), 'Haar2'); [g.kette('Haar2', [(*(q + V3(x * .3, -.01, z * .3)), .014), (*(q + V3(x, -.10, z)), .004)], HR, k=.006) for x, z in ((-.02, 0), (.02, .01), (0, .02), (0, -.02))]
     ohrring(w, .258, -.045, -.004); spitzhut(w, y=.130, krempe=.205, hoch=.50, knick=(-.15, .02, -.15), kipp=-11, band=p['B'], spitz_anh=False)
     e = w.hutspitze - V3(0, .062, 0); [w.teil(platte(mond2d(.046, .45, 18), .012, .004, 'metall', p['MH']).r(0, 0, 20).t(*(e + V3(0, 0, z))), 'Hut2', rund=False) for z in (0,)]; [w.teil(_stern3(.024, .010, 4, p['GH']).mat(np.diag([1, 1, k])).t(*(e + V3(.012, .0, 0))), 'Hut2', glut=leucht(w), rund=False) for k in (1, -1)]
@@ -289,7 +298,7 @@ def brann(p=PAL['Bernstein']):
     haarkranz(w, HR, y=-.01, l=.15, n=17, r=.232, dick=.038, hoch=.15); b = bart(w, HR, .46, 1.10, .22, n=21, c2='#a83c10')
     for s in (1, -1):   # Bartzöpfe
         zopf(b, ['Bart', 'Bart2', 'Bart2'], [H(s * .085, -.24, .190)[:3], H(s * .092, -.38, .225)[:3], H(s * .088, -.52, .222)[:3]], .030, HR, '#f08a3c'); q = V3(*H(s * .088, -.53, .222)[:3]); w.teil(reif(q, (0, 1, 0), .022, .040, .009, p['M'], 14), 'Bart2'); b.kette('Bart2', [(*(q - V3(0, .01, 0)), .018), (*(q - V3(0, .08, 0)), .005)], HR, k=.006)
-        zopf(w.g('haar'), 'Head', [H(s * .13, -.10, -.225)[:3], H(s * .15, -.26, -.262)[:3], H(s * .15, -.42, -.275)[:3]], .040, HR, '#a83c10')
+        zopf(haargruppe(w, 'haar'), 'Head', [H(s * .13, -.10, -.225)[:3], H(s * .15, -.26, -.262)[:3], H(s * .15, -.42, -.275)[:3]], .040, HR, '#a83c10')
     # Helm mit Hörnern und Schutzbrille
     M_ = w.C0 + V3(0, .055, -.012); w.teil(dreh(spline([(.256, .055), (.262, .080), (.252, .120), (.215, .185), (.140, .232), (.045, .252), (0, .254)], 3), 44, 'eisen', '#a8aec4').t(*M_), 'Head', lambda P, N, C: C * (1 + .10 * np.sign(np.sin(np.arctan2(P[:, 0], P[:, 2]) * 6)))[:, None]); w.teil(reif(M_ + V3(0, .078, 0), (0, 1, 0), .264, .050, .016, p['M'], 48), 'Head'); [w.zier([M_ + V3(np.sin(a) * R, y, np.cos(a) * R) for R, y in ((.262, .10), (.226, .182), (.150, .236), (.02, .262))], .0125, 'Head', p['M']) for a in np.radians((0, 60, 120, 180, 240, 300))]; [w.teil(kugelteil(M_ + V3(np.sin(a) * .280, .078, np.cos(a) * .280), .0115, p['MH'], 8, 'metall'), 'Head') for a in np.radians(np.arange(0, 360, 20) + 10)]
     w.teil(kugelteil(M_ + V3(0, .262, 0), (.034, .026, .034), p['MH'], 14, 'metall'), 'Head')
@@ -443,7 +452,7 @@ def haendler(p=dict(PAL['Amethyst'], A='#5e3a94', D='#2a1c4a', L='#e8a43c', B='#
     w = Magier('Haendler', 'Mirko, der fahrende Händler', p, alt=f'{ALT}/Aldren.json'); w.handR = w.P['Elbow-1'] + V3(-.045, -.195, .150); w.handL = w.P['Elbow1'] + V3(.050, .060, .240); w.stabax = norm(V3(.95, .25, .10)); w.handauf = (.10, 1, .16); HA, HR = '#e8a880', '#8a4a24'; H = lambda *a: w.H(*a)
     koerper(w, taille=1.10, bauch=.86, rocklang=.22, rockweit=1.0, umhang=None, muster='stern', hand=HA, zipfel=2, greif=False)
     g = kopf(w, HA, 1.0, breit=1.05, kinn=1.08, nase='knolle', nr=1.05, iris='#5a9a48', mund=.028, braue=HR, bd=1.30, bw=4, bh=.013, wk=.60, offen=1.0); g.malen.append(lambda P, C, N, g: _falten(w, P, C))
-    haarkranz(w, HR, y=-.01, l=.15, n=19, r=.226, dick=.036, hoch=.17); b = w.g('bart', 'fell', anteil=1.0, vox=.0072, k=.008, amp=1.0, mass=.8, saum=.15); w.knochen('Bart', 'Kiefer', H(0, -.18, .12)[:3], (190, 11, .6)); w.spitze['Bart'] = V3(0, -.10, 0)
+    haarkranz(w, HR, y=-.01, l=.15, n=19, r=.226, dick=.036, hoch=.17); b = haargruppe(w, 'bart'); w.knochen('Bart', 'Kiefer', H(0, -.18, .12)[:3], (190, 11, .6)); w.spitze['Bart'] = V3(0, -.10, 0)
     for s in (1, -1):   # gezwirbelter Schnurrbart
         for j in range(4): q = j * .008; straehne(b, 'Head', [H(s * .006, -.064 - q * .7, .228 - q * .4, .014), H(s * .048, -.080 - q, .216 - q * .3, .0190), H(s * .110, -.088 - q, .176, .0155), H(s * .168, -.055 - q * .6, .150, .0100), H(s * (.190 - q), -.008 - q, .150, .0035)], HR if j % 2 else '#a8602c', .006, 1, .85, (0, 1, 0))
     for i in range(9): u = (i - 4) / 4; straehne(b, ['Kiefer', 'Bart'], [H(u * .085, -.152 + .02 * u * u, .165 - .035 * abs(u), .020), H(u * .070, -.215, .180 - .03 * abs(u), .021), H(u * .020, -.300 + .06 * abs(u), .172, .004)], HR if i % 2 else '#a8602c', .007)
