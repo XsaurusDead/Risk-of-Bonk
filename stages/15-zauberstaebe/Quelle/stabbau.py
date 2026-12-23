@@ -10,6 +10,9 @@ HIER = stage.HIER; TEX = getattr(stage, 'TEX', stage.PFX)   # Paket 16 baut mit 
 from bau import M, S, MATS, lin, TAU
 from gltf import GLB, qfix
 from wesen import quats, qm
+from deckel import deckel
+OFFEN = {('A_kelch', .07), ('A_kelch', .06), ('A_kelch', .05)}   # Kelch bleibt offen
+KLEID = {'Robe', 'Guertel', 'Hand_L', 'Hand_R', 'Oberarm'}   # Kleidung: Halsausschnitt und Ärmel bleiben offen
 PFX = stage.PFX; MASS = stage.MASS; REG = {}; BAU = os.environ.get('BAU', os.path.join(HIER, '..', 'Bau'))
 ZEIT = {'Idle': 8.0, 'Zeichnen': 2.0, 'Ladung': 2.0, 'Wirken': 0.9}
 
@@ -86,6 +89,7 @@ class Stab:
         return out
     # ---------------------------------------------------------------- Aufbereiten: heilen, Schatten backen, Unsichtbares weglassen
     def fertig(s, strahlen=36, ao=.34):
+        s.deckel = [(w, *q) for m, w in s.netze for q in [deckel(m, offen=lambda c, n, r, w=w: any(str(w if isinstance(w, str) else w[0][0]).startswith(a) for a in ('Glocke', 'Schelle', 'Ast', 'Dach', 'Fluegel')) or (s.name, round(float(r), 2)) in OFFEN)] if s.name not in KLEID]; s.netze += [[d, w] for w, d, li in s.deckel if len(li)]   # offene Rohrenden schließen
         licht = MATS.index('licht'); leu = MATS.index('leucht'); L = [q for q in s.netze if len(q[0].F)]; d = ding.Ding(s.name, s.de, s.art, None, '', boden=False, ao=ao); fest = [i for i, q in enumerate(L) if q[1] == 'Stab' and not (q[0].K == licht).any()]; rest = [i for i, q in enumerate(L) if i not in fest]
         d.fest = sum((L[i][0] for i in fest), M()); T = [i for i in rest if not (L[i][0].K == licht).all()]
         for i in T: d.teil(L[i][0], (0, 0, 0), None)

@@ -1,5 +1,5 @@
 """Runenmagier bauen: python3 magierbau.py [Name,Name] [--schnell] [--nurform]
-Ergebnis: Modelle/<Name>.glb (volle Fassung), $BAU/figuren/<Name>.glb, <Name>_mobil.glb (ohne Farbbild) und je Skin <Name>_<Skin>.webp, <Name>_<Skin>_mobil.webp"""
+Ergebnis: Modelle/Kreaturen/<Name>.glb (volle Fassung; anderer Ordner mit VOLL=…), $BAU/figuren/<Name>.glb, <Name>_mobil.glb (ohne Farbbild) und je Skin <Name>_<Skin>.webp, <Name>_<Skin>_mobil.webp"""
 import sys, os, json, time
 os.environ.setdefault('NUMBA_NUM_THREADS', '2')
 HIER = os.path.dirname(os.path.abspath(__file__)); ST = os.path.abspath(os.path.join(HIER, '..')); sys.path[:0] = [HIER, os.path.join(ST, '..', 'werkstatt')]
@@ -7,7 +7,7 @@ import stage, wteile, wesen as W, figur
 import numpy as np
 from PIL import Image
 import k_magier
-BAU = os.environ['BAU']; Z = f'{BAU}/figuren'; SCHNELL = '--schnell' in sys.argv; FORM = '--nurform' in sys.argv
+BAU = os.environ['BAU']; Z = f'{BAU}/figuren'; VOLL = os.environ.get('VOLL') or f'{ST}/Modelle/Kreaturen'; SCHNELL = '--schnell' in sys.argv; FORM = '--nurform' in sys.argv; GES = (17000, 5200)   # Dreiecke für das Gesicht (PC, Quest)
 
 
 def im(A): return Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype(np.uint8))
@@ -44,21 +44,21 @@ def export(w, pfad, P, N, UV, Fs, J, W_, bilder, mime, namen):
 def eins(n):
     t0 = time.time(); fn = wteile.REG[n]['fn']; skins = figur.SKINS.get(n, ['Grund']); pal = [figur.PAL.get(s) for s in skins]; w = fn(pal[0]) if pal[0] else fn(); w.netz(); w.abwickeln(); w.federn(); [w.am_boden(*a) for a in getattr(w, 'boden', [])]
     slot = np.array([p.get('slot', 1) for p in w.teile]); sl = lambda FG: np.where(FG >= 1000, slot[np.clip(FG - 1000, 0, len(slot) - 1)], 1); w.fein = w.feiner(1 if SCHNELL else w.unter); P, N, UV, F, PG = w.fein; w.aov = w.ao(P, N, F, PG) if not FORM else np.ones(len(P)); T = dict(tri={})
-    nv = 1024 if SCHNELL else w.tex; w.backen(nv); jp = lambda i, n_, q, art='WEBP': W._bild(i.resize((n_, n_), Image.LANCZOS) if i.width != n_ else i, art, q); fa, re = im(w.farbe), im(w.relief); os.makedirs(Z, exist_ok=True); os.makedirs(f'{ST}/Modelle', exist_ok=True)
+    nv = 1024 if SCHNELL else w.tex; w.backen(nv); jp = lambda i, n_, q, art='WEBP': W._bild(i.resize((n_, n_), Image.LANCZOS) if i.width != n_ else i, art, q); fa, re = im(w.farbe), im(w.relief); os.makedirs(Z, exist_ok=True); os.makedirs(VOLL, exist_ok=True)
     def mit(p):   # gleiche Form, andere Farben
-        v = fn(p); v.gl = [g.fertig() for g in v.gruppen.values()]; v.V, v.F, v.FG, v.U, v.N, v.UV, v.fein, v.aov, v.zeit, v.vm, v.nsdf = w.V, w.F, w.FG, w.U, w.N, w.UV, w.fein, w.aov, {}, w.vm, w.nsdf; v.C = np.concatenate([np.ones((w.nsdf, 3))] + [q['m'].C for q in v.teile])[w.vm]; return v
+        v = fn(p); v.haare_fertig(); v.gl = [g.fertig() for g in v.gruppen.values()]; v.V, v.F, v.FG, v.U, v.N, v.UV, v.fein, v.aov, v.zeit, v.vm, v.nsdf = w.V, w.F, w.FG, w.U, w.N, w.UV, w.fein, w.aov, {}, w.vm, w.nsdf; v.C = np.concatenate([np.ones((w.nsdf, 3))] + [q['m'].C for q in v.teile])[w.vm]; return v
     gl = im(w.glut) if w.glut is not None else None
     if pal[0] and not SCHNELL: v = mit(figur.WEISSGLUT); v.backen(nv // 2); gm = im(v.glut).convert('L').convert('RGB')
     else: gm = gl.resize((nv // 2, nv // 2)) if gl else None
     SF = sl(PG[F[:, 0]]); st = sorted(set(SF)); J, W_ = w.haut_gewichte(P, PG); jj = lambda i, q: W._bild(i, 'JPEG', q)
-    T['voll'] = export(w, f'{ST}/Modelle/{n}.glb', P, N, UV, [F[SF == 1]], J, W_, [jj(fa, 90), jj(re, 88), jj(gl.resize((nv // 2, nv // 2)), 88) if gl else None], 'image/jpeg', [n])
+    T['voll'] = export(w, f'{VOLL}/{n}.glb', P, N, UV, [F[SF == 1]], J, W_, [jj(fa, 90), jj(re, 88), jj(gl.resize((nv // 2, nv // 2)), 88) if gl else None], 'image/jpeg', [n])
     G1 = np.zeros(len(w.V), int); G1[w.F.ravel()] = np.repeat(w.FG, 3); J1, W1 = w.haut_gewichte(w.V, G1); S1 = sl(G1); Vw = w._warp(w.V) / w.gr
     for i, q in enumerate(w.teile):
         if 'lupe' in q: c0, f = q['lupe']; m = G1 == 1000 + i; c = w._warp(np.asarray(c0)[None])[0] / w.gr; Vw[m] = c + (Vw[m] - c) * f
     for k, (ziel, datei, nt) in enumerate(((w.tri[0], n, nv), (w.tri[1], n + '_mobil', nv // 2))):
         Fs = []
         for s in st:
-            f = w.F[S1[w.F[:, 0]] == s]; z = ziel if s == 1 else int(len(f) * (1 if k == 0 else .38)); Fs.append(W.vereinfachen(Vw, w.N, w.UV, f, z) if len(f) > 1.05 * z else f)
+            m = S1[w.F[:, 0]] == s; f = w.F[m]; z = ziel if s == 1 else int(len(f) * (1 if k == 0 else .38)); Fs.append(W.geteilt(w, Vw, f, w.FG[m], z, GES[k], k == 1) if s == 1 else W.vereinfachen(Vw, w.N, w.UV, f, z) if len(f) > 1.05 * z else f)
         T[('pc', 'q')[k]] = export(w, f'{Z}/{datei}.glb', w.V, w.N, w.UV, Fs, J1, W1, [None, jp(re, nt, 80) if k == 0 else None, jp(gm, nt // 2, 84) if gm else None], 'image/webp', ['Figur' if s == 1 else f'Schmuck{s}' for s in st])
     for i, s in enumerate(skins):
         if SCHNELL and i: break

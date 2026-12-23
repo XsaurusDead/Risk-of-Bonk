@@ -71,7 +71,7 @@ def facetten(R, n, c0, c1, stoff='kristall', mat='leucht', seed=1, streu=.16, g=
             else: T += [(A[j], B[j], B[k], 1), (A[j], B[k], A[k], 1)] if dv == 0 else [(B[j], A[k - 1 if False else j], B[k], -1), (A[j], A[k], B[k], -1)]
     for e, A in ((0, L[0]), (-1, L[-1])):
         if R[e][0] > 1e-5: m = A.mean(0); T += [(A[j], A[(j + 1) % n], m, 1) for j in range(n)]
-    P = np.array([t[:3] for t in T], float); fn = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); l = np.linalg.norm(fn, axis=1); ok = l > 1e-10; P, fn = P[ok], fn[ok] / l[ok][:, None]; mi = P.mean(1); o = np.array([0, np.mean([q[1] for q in R]), 0]); um_ = np.einsum('ij,ij->i', fn, mi - o) < 0; P[um_] = P[um_][:, ::-1]; fn[um_] *= -1
+    P = np.array([t[:3] for t in T], float); fn = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); l = np.linalg.norm(fn, axis=1); ok = l > 1e-10; P, fn = P[ok], fn[ok] / l[ok][:, None]; mi = P.mean(1); ym = np.mean([q[1] for q in R]); o = np.zeros_like(mi); o[:, 1] = ym + (mi[:, 1] - ym) * .97; um_ = np.einsum('ij,ij->i', fn, mi - o) < 0; P[um_] = P[um_][:, ::-1]; fn[um_] *= -1
     y = P[..., 1].ravel(); w = (y - y.min()) / max(1e-9, np.ptp(y)); ton = np.repeat(z.uniform(1 - streu, 1 + streu, len(P)) * (.78 + .30 * np.clip(fn @ norm(np.array([.35, .75, .55])), -.4, 1)), 3); C = misch(c0, c1, w) * ton[:, None]; Q = P.reshape(-1, 3)
     m = M(Q, np.repeat(fn, 3, 0), uv(stoff, Q[:, 1] * .8 + np.repeat(z.uniform(0, 2, len(P)), 3), Q[:, 0] * .7 + Q[:, 2] * .7 + .5), None, None, np.arange(len(Q)).reshape(-1, 3)).stoff(mat); m.C = np.clip(C, 0, 1.5); m.G = np.full(len(Q), g); return m
 def tropfenstein(r, h, n=8, c=('#7a3ae0', '#f0d8ff'), seed=1, **k):

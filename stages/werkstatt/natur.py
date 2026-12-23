@@ -102,7 +102,11 @@ def stamm(pfad, radien, n=16, stoff='rinde', c='#a07a5a', wurzel=0.0, wh=0.6, la
         P = m.P[:L * k].reshape(L, k, 3); d = P - A[:, None]; w = np.linspace(0, TAU, k)[None]; q = (s / s[-1])[:, None]; g = np.random.default_rng(seed); ph = g.uniform(0, TAU, 6); f = np.ones((L, k))
         if wurzel: f = f + wurzel * np.exp(-s[:, None] / wh) * (0.42 + 0.58 * np.clip(np.cos(lappen * w + ph[0] + 0.8 * np.sin(w + ph[1])), -0.25, 1)) ** 1.0
         if rille and nah(): f = f + rille * (np.sin(7 * w + ph[2] + 5 * q * (1 + dreh_ * 3)) * 0.6 + np.sin(13 * w + ph[3] - 7 * q) * 0.4 + 0.5 * np.sin(3 * w + ph[4] + 9 * q))
-        P = A[:, None] + d * f[..., None]; P[:, -1] = P[:, 0]; m.P[:L * k] = P.reshape(-1, 3); Fs = m.F[(m.F < L * k).all(1)]; N = normalen(m.P[:L * k], Fs); m.N[:L * k] = N
+        P = A[:, None] + d * f[..., None]; P[:, -1] = P[:, 0]; alt = m.P[:L * k].copy(); m.P[:L * k] = P.reshape(-1, 3)
+        for i in range(L * k, len(m.P)):   # Deckelränder mit der Rinde mitnehmen, sonst klafft am Ende ein Spalt
+            e = np.abs(alt - m.P[i]).sum(1); j = e.argmin()
+            if e[j] < 1e-6: m.P[i] = m.P[j]
+        Fs = m.F[(m.F < L * k).all(1)]; N = normalen(m.P[:L * k], Fs); m.N[:L * k] = N
     y = np.clip(np.interp(m.P[:, 1], [m.P[:, 1].min(), m.P[:, 1].min() + 1.4], [0, 1]), 0, 1)[:, None]; g = np.random.default_rng(seed + 5); z = 1 + 0.10 * np.sin(m.P @ g.normal(0, 3.2, 3))[:, None]; m.C = m.C * (dunkel + (1 - dunkel) * y) * z * lin(c)
     if moos: u = np.clip((m.N @ np.array([0.5, 0.35, -0.6]) - 0.05) * 2.0, 0, 1) * np.clip(1 - m.P[:, 1] / 2.6, 0, 1); m.C = m.C * (1 - u[:, None]) + lin(moos) * m.C.mean(1, keepdims=True) * 4.2 * u[:, None]
     m.C = np.clip(m.C, 0, 1); return m.stoff(mat)

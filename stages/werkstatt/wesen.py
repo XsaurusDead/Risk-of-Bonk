@@ -346,12 +346,23 @@ def stage_atlas():
 def probe(T, uv): h, w = T.shape[:2]; x = (uv[:, 0] % 1) * w - 0.5; y = np.clip(uv[:, 1], 0, 1) * h - 0.5; x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = (x - x0)[:, None], (y - y0)[:, None]; g = lambda i, j: T[np.clip(j, 0, h - 1), i % w]; return (g(x0, y0) * (1 - fx) + g(x0 + 1, y0) * fx) * (1 - fy) + (g(x0, y0 + 1) * (1 - fx) + g(x0 + 1, y0 + 1) * fx) * fy
 
 
-def geteilt(w, V, F, FG, ziel, gesicht):
-    """Gesicht (Gruppen und Teile mit Kennzeichen) und Rest getrennt vereinfachen, damit feine Züge ihre Dreiecke behalten."""
-    ist = np.array([g.fein_teil for g in w.gl] + [False] * 1000 + [bool(p.get('gesicht')) for p in w.teile]); ix = np.where(FG >= 1000, FG - 1000 + len(w.gl) + 1000, FG); m = ist[ix]
-    if not m.any(): return vereinfachen(V, w.N, w.UV, F, ziel) if len(F) > 1.05 * ziel else F
-    A, B = F[m], F[~m]; za = min(gesicht, len(A)); zb = ziel - za
-    return np.concatenate([vereinfachen(V, w.N, w.UV, X, z) if len(X) > 1.05 * z else X for X, z in ((A, za), (B, zb))])
+def geteilt(w, V, F, FG, ziel, gesicht, leicht=False):
+    """Gesicht (Gruppen und Teile mit Kennzeichen) und Rest getrennt vereinfachen, damit feine Züge ihre Dreiecke behalten.
+    leicht: Haare nicht vereinfachen (dabei fielen ganze Strähnen weg), sondern mit weniger Ringen je Locke neu verbinden."""
+    H = []
+    if leicht and any(p.get('haar') for p in w.teile):
+        neu = np.full(int(w.vm.max()) + 1 + sum(len(p['m'].P) for p in w.teile), -1); neu[w.vm] = np.arange(len(w.vm)); o = w.nsdf; weg = np.zeros(len(F), bool)
+        for i, p in enumerate(w.teile):
+            m = FG == 1000 + i
+            if p.get('haar') and m.any(): H.append(p['haar'].leicht(neu[o:o + len(p['m'].P)])); weg |= m
+            o += len(p['m'].P)
+        F, FG = F[~weg], FG[~weg]; ziel = max(ziel - sum(map(len, H)), gesicht + 6500)
+    if leicht:   # kleine runde Teile (Brillen) für sich vereinfachen, sonst werden sie eckig
+        for i, p in enumerate(w.teile):
+            m = FG == 1000 + i
+            if p.get('eigen') and m.sum() > p['eigen']: H.append(vereinfachen(V, w.N, w.UV, F[m], p['eigen'])); F, FG = F[~m], FG[~m]
+    ist = np.array([g.fein_teil for g in w.gl] + [False] * 1000 + [bool(p.get('gesicht')) for p in w.teile]); ix = np.where(FG >= 1000, FG - 1000 + len(w.gl) + 1000, FG); m = ist[ix]; A, B = F[m], F[~m]; za = min(gesicht, len(A)); zb = ziel - za
+    return np.concatenate([vereinfachen(V, w.N, w.UV, X, z) if len(X) > 1.05 * z else X for X, z in ((A, za), (B, zb)) if len(X)] + H)
 
 
 def vereinfachen(P, N, UV, F, ziel):

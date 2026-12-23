@@ -30,7 +30,7 @@ SKINS = {k: v.split() for k, v in SKINS.items()}
 class Magier(Wesen):
     """Wesen mit Farbwelt p und Schmuckstufen (slot 2…6 nur bei diesem Skin sichtbar)."""
     slot = 1
-    def __init__(w, name, de, p, tri=(46000, 12500), tex=2048, alt=None, **k):
+    def __init__(w, name, de, p, tri=(66000, 14500), tex=2048, alt=None, **k):
         super().__init__(name, de, alt or f'{ALT}/{name}.json', 1.9, tri, tex, 2, .016, **k); w.name = name; w.p = p; w.clips = {}; w.spitze = {}; w.hs = w.P.get('Staff'); w.hz = w.P.get('Spell'); w.breit = abs(w.P['Arm1'][0]) / .29
     def teil(w, m, kn=None, *a, **k):
         n = len(w.teile); super().teil(m, kn, *a, **k)
@@ -94,7 +94,7 @@ def tragehand(w, g, kn, h, oben, vorn, s, c, gr=1.0, auf=.55):
 
 # ------------------------------------------------------------------ Köpfe: siehe antlitz.py
 from antlitz import kopf, augen, brauen, mund_bauen, gitter, netz_aus
-from haar import haargruppe, feine, zopf as zopf_, Haar
+from haar import haargruppe, feine, zopf as zopf_, Haar, pelzkragen, schnurkante, glattbahn
 
 
 # ------------------------------------------------------------------ Körper

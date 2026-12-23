@@ -1,0 +1,132 @@
+// Dünenglanz: hochaufgelöste Modelle für Die versunkene Wüste (Kits duenenglanz.glb und duenenglanz_mobil.glb, dazu assets/duenenglanz/ mit den
+// Kreaturen, dem Sandboden und dem Höhlenfels). Jeder Baustein DG_<Name> hat Ursprung, Maße und Blickrichtung des bisherigen (SG_… oder SZ_…) und
+// tritt in lib an dessen Stelle: Layout, Kollision und alle Aufrufe bleiben, wie sie sind. Fehlt das Kit, bleibt alles beim alten Bausatz.
+//   <Name>  nah · <Name>_mittel  ab der ersten Grenze · <Name>_fern  ab der zweiten; Bausteine ohne eigene Fernfassung bringen gröbere Dreieckslisten
+//   auf denselben Ecken mit (duenenglanz_fern.bin). Angriffseffekte liegen unter denselben Namen wie bisher in assets/spells/.
+import * as THREE from 'three';
+import { lib } from './assets.js';
+import { makeRng } from './rng.js';
+import { kitHD, hatHD, ladeHD, tauscheHD, fuerEbene, bild } from './hd.js';
+import { RFT } from './rfmove.js';
+
+// an: Kit geladen und eingesetzt · leicht: Quest-Fassung · sand, fels: Feinstruktur · sandR, felsR: Relief dazu (nur PC)
+export const DG = { sand: null, fels: null, sandR: null, felsR: null, get an() { return kitHD('DG').an; }, get da() { return kitHD('DG').geladen; }, get leicht() { return kitHD('DG').leicht; } };
+export const hatDG = (name) => hatHD('DG', name);
+// Umschaltgrenzen in Metern: Bauten und feste Dinge, Kleinkram, Innenräume, Schmuck der Höhlendecke
+export const GRENZEN = () => DG.leicht ? { fest: [24, 60], klein: [14, 30], raum: [16, 38], decke: [30, 60] } : { fest: [28, 70], klein: [18, 40], raum: [18, 38], decke: [42, 85] };
+
+export async function ladeDuenenglanz(loadKit, leicht) {
+  if (!await ladeHD(loadKit, 'duenenglanz', 'DG', leicht) || DG.sand) return;
+  const b = (n) => bild('assets/duenenglanz/DG_' + n + '.jpg');
+  [DG.sand, DG.fels, DG.sandR, DG.felsR] = await Promise.all([b('Boden'), b('Fels'), leicht ? null : b('Boden_Relief'), leicht ? null : b('Fels_Relief')]);
+}
+// Welcher bisherige Baustein ersetzt wird: gleicher Name mit SZ_ (Teile aus „Sonnenfeuer“) oder SG_, Beute ohne Vorsatz. Der alte Bausatz muss dafür nicht geladen sein
+export const SZ = ['Zwischenwand', 'Oasensee', 'Deckenzapfen', 'Wurzelhang', 'Sternenhimmel', 'Sonnenkristall', 'Glutader', 'Sonnenzeichen', 'Wuestenrose', 'Sonnenuhr', 'Schreiberpult', 'Lotuslaterne', 'Schlangenfackel', 'Glutbecken'];
+const NEU = /^(Uferstein|Schilfguertel|Warnkreis|Pfeil$)/;   // hat kein Vorbild
+fuerEbene(4, () => {
+  if (!tauscheHD('DG', (kurz) => NEU.test(kurz) ? null : [(SZ.includes(kurz) || kurz === 'Sonnentor' ? 'SZ_' : 'SG_') + kurz, lib[BEUTE[kurz]] ? BEUTE[kurz] : null].filter(Boolean))) return;
+  const M = new Set(); for (const n in lib) if (n.startsWith('DG_')) for (const p of lib[n].parts) { M.add(p.mat); if (p.still) M.add(p.still); }
+  // Lichtschacht: die flache Sandscheibe am Boden weglassen, ihr Rand schnitt hart in den gerippelten Sand (den Schein malt world4.js auf den Boden)
+  for (const p of lib.DG_Lichtschacht?.parts || []) { const I = p.geo.index, y = p.geo.attributes.position; if (p.mat.name !== 'DG_Atlas' || !I) continue; const B = []; for (let i = 0; i < I.count; i += 3) if (Math.max(y.getY(I.getX(i)), y.getY(I.getX(i + 1)), y.getY(I.getX(i + 2))) > 0.5) B.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); if (B.length < I.count) p.geo.setIndex(B); }
+  // Decken der Eingangsgänge: im Modell zeigt ihre Sichtseite nach oben, von innen sah man durch sie in die Höhle
+  wende('DG_PyramideKlein', (x, y, z) => Math.abs(x) < 1.6 && y > 2.3 && y < 2.65 && z > 9.2 && z < 13.8); wende('DG_Pyramide', (x, y, z) => Math.abs(x) < 2.6 && y > 3.2 && y < 3.45 && z > 25.8 && z < 34.4);
+  sandstreifen(); for (const m of M) if (/^DG_(Atlas|Farbstoff|Inhalt)$/.test(m.name)) sandstoff(m);
+  if (!lib.WH_Halme1) { const g = [...M].find(m => m.name === 'DG_Grass'); if (g) { lib.WH_Halme1 = halme(g, 15, 0.98, 0.36, 71); lib.WH_Halme2 = halme(g, 15, 0.52, 0.46, 72); } }
+  for (const m of M) if (/^DG_(Flamme|Sonne|Glut)$/.test(m.name)) glutstoff(m); else if (m.name === 'DG_Himmel') eckenlicht(m, 0.30, 0.27, 0.30); else if (m.name === 'DG_Stern') eckenlicht(m, 1.25, 1.0, 0.62, true);
+});
+// Nach oben zeigende Dreiecke, deren drei Ecken im angegebenen Bereich liegen, nach unten drehen
+function wende(name, drin) {
+  for (const p of lib[name]?.parts || []) { const P = p.geo.attributes.position, N = p.geo.attributes.normal, I = p.geo.index; if (!I || p.mat.name !== 'DG_Atlas') continue;
+    for (let i = 0; i < I.count; i += 3) { const T = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (!T.every(k => drin(P.getX(k), P.getY(k), P.getZ(k)))) continue; const [a, b, c] = T, ny = (P.getZ(b) - P.getZ(a)) * (P.getX(c) - P.getX(a)) - (P.getX(b) - P.getX(a)) * (P.getZ(c) - P.getZ(a)); if (ny <= 0 || Math.max(...T.map(k => P.getY(k))) - Math.min(...T.map(k => P.getY(k))) > 0.05) continue; I.setX(i + 1, c); I.setX(i + 2, b); for (const k of T) N.setXYZ(k, 0, -1, 0); } }
+}
+// Trockenes Dünengras: Büschel aus gebogenen Halmen (je 5 Dreiecke), Stoff und Blattstreifen des Atlas wie beim Papyrus, strohfarben über die Eckfarben
+function halme(mat, zahl, hoch, weit, seed) {
+  const r = makeRng(seed), P = [], N = [], U = [], C = [], I = [];
+  for (let k = 0; k < zahl; k++) {
+    const a = r() * 6.283, d = weit * 0.32 * Math.sqrt(r()), x0 = Math.cos(a) * d, z0 = Math.sin(a) * d, w = a + (r() - 0.5) * 1.6, dx = Math.cos(w), dz = Math.sin(w), h = hoch * (0.6 + 0.4 * r()), neig = weit * (0.5 + 0.9 * r()), b = 0.013 + 0.008 * r(), u0 = 0.125 * Math.floor(r() * 8) + 0.008, v0 = 0.81 + 0.05 * r(), hell = 0.8 + 0.35 * r(), o = P.length / 3;
+    for (let i = 0; i < 3; i++) { const t = [0, 0.5, 1][i], y = h * (t - 0.18 * t * t * t), q = neig * t * t, br = b * (1 - 0.35 * t), f = [0.3, 0.66, 1][i] * hell; for (const s of i < 2 ? [-1, 1] : [0]) { P.push(x0 + dx * q - dz * br * s, y - (i ? 0 : 0.05), z0 + dz * q + dx * br * s); N.push(dx * 0.35, 0.94, dz * 0.35); U.push(u0 + 0.108 * t, v0 + 0.012 * s); C.push(Math.min(1, 0.95 * f), 0.55 * f, 0.19 * f); } }
+    I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4);
+  }
+  const g = new THREE.BufferGeometry(); for (const [n, v, k] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(v), k));
+  g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.shared = true; return { parts: [{ geo: g, mat }], box: g.boundingBox.clone() };
+}
+// Sand an den Modellen (Verwehungen, Haufen, Sockel) hat die Farbe des Bodens der jeweiligen Stimmung: sonst lägen in der blauen Sternenhöhle beige Flecken.
+// Im Atlas gehört ihm der Streifen v 0,342 … 0,392; ein Teil liegt auf dem grauen Streifen und ist nur über die Eckfarben sandig, der zieht einmalig um.
+export const SANDTON = { value: new THREE.Color(0.7, 0.5, 0.25) };   // Bodenfarbe (linear), setzt world4.js
+const HELL = [0.918, 0.771, 0.529], GRAU = [0.661, 0.649, 0.638], SANDIG = /^DG_(Duene|Sandhaufen|Sandfall|Sandwirbel|Riesengerippe|Uferstein\d|Oase|Fels\w+|Geroell|Stalagmit|Bernstein|Hoehlenwand|Tunnel|SaeuleBruch)(_mittel|_fern)?$/;
+let umgezogen = false;
+function sandstreifen() {
+  if (umgezogen) return; umgezogen = true; const fertig = new Set();
+  for (const n in lib) if (SANDIG.test(n) || /^DG_Treibsand/.test(n)) for (const p of lib[n].parts) {
+    const U = p.geo.attributes.uv, C = p.geo.attributes.color, I = p.geo.index; if (!U || !C || !I || fertig.has(U) || p.mat.name !== 'DG_Atlas') continue; fertig.add(U);
+    if (/Treibsand/.test(n)) { const P = p.geo.attributes.position; let innen = 9; for (let i = 0; i < P.count; i++) innen = Math.min(innen, Math.hypot(P.getX(i), P.getZ(i))); if (innen > 2) { for (let i = 0; i < P.count; i++) { const v = U.getY(i), k = v < 0.3425 || v > 0.3925 ? 1 : 0.9 - 0.18 * Math.min(1, Math.abs(Math.hypot(P.getX(i), P.getZ(i)) - 2.3) / 0.3); C.setXYZ(i, C.getX(i) * k, C.getY(i) * k, C.getZ(i) * k); } C.needsUpdate = true; continue; }   // der aufgeworfene Rand nimmt die Farbe des Sandes ringsum an
+      for (let i = 0; i < U.count; i++) { const v = U.getY(i); if (v < 0.3425 || v > 0.3925) continue; const q = [C.getX(i) * HELL[0] / GRAU[0], C.getY(i) * HELL[1] / GRAU[1], C.getZ(i) * HELL[2] / GRAU[2]], k = 1 / Math.max(1, ...q); U.setY(i, v + 0.21875); C.setXYZ(i, q[0] * k, q[1] * k, q[2] * k); } U.needsUpdate = C.needsUpdate = true; continue; }   // Gefahr: hebt sich vom Boden ab
+    // Das Riesengerippe steckt im echten Boden: sein eigener Sandsockel stünde als hellerer Fladen mit eckigem Rand darauf, die Rippen reichen 0,2 m unter die Oberfläche
+    if (/Riesengerippe/.test(n)) { const P = p.geo.attributes.position, flach = (i) => { const v = U.getY(i); return v > 0.3425 && v < 0.3925 && P.getY(i) < 0.5; }, rest = []; for (let t = 0; t < I.count; t += 3) { const q = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!q.every(flach)) rest.push(...q); } if (rest.length && rest.length < I.count) p.geo.setIndex(rest); continue; }
+    const N = U.count, w = new Int32Array(N).map((_, i) => i), find = (i) => { while (w[i] !== i) i = w[i] = w[w[i]]; return i; }, S = new Float32Array(N * 3);
+    for (let t = 0; t < I.count; t += 3) { const a = find(I.getX(t)), b = find(I.getX(t + 1)); w[b] = a; w[find(I.getX(t + 2))] = find(a); }
+    const grau = (i) => { const v = U.getY(i); return v > 0.5615 && v < 0.6105; };
+    for (let i = 0; i < N; i++) { const o = find(i) * 3; S[o] += C.getX(i); S[o + 1] += C.getY(i); S[o + 2] += grau(i) ? C.getZ(i) : 1e6; }   // Stücke, die nur zum Teil grau sind, bleiben
+    for (let i = 0; i < N; i++) { const o = find(i) * 3, r = S[o], g = S[o + 1] / r, b = S[o + 2] / r; if (g < 0.58 || g > 0.82 || b < 0.26 || b > 0.5) continue;
+      U.setY(i, U.getY(i) - 0.21875); C.setXYZ(i, Math.min(1, C.getX(i) * GRAU[0] / HELL[0]), Math.min(1, C.getY(i) * GRAU[1] / HELL[1]), Math.min(1, C.getZ(i) * GRAU[2] / HELL[2])); }
+    U.needsUpdate = C.needsUpdate = true;
+  }
+}
+function sandstoff(m) {
+  if (m.userData.sippe || m.userData.dgSand) return; const vor = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? m.onBeforeCompile : null, key = vor ? m.customProgramCacheKey.call(m) : '';   // bewegte Teile behalten ihren Shader
+  m.userData[vor ? 'dgSand' : 'sippe'] = 'dgsand';
+  m.onBeforeCompile = (sh, r) => { if (vor) vor.call(m, sh, r); sh.uniforms.uSandTon = SANDTON; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSandTon;').replace('#include <color_fragment>', `#include <color_fragment>
+#ifdef USE_MAP
+  { float hell = step(0.3425, vMapUv.y) * step(vMapUv.y, 0.3925); diffuseColor.rgb = mix(diffuseColor.rgb, uSandTon * (0.35 + 0.65 * dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) / 0.40), hell); }
+#endif`); };
+  m.customProgramCacheKey = () => 'dgsand' + key; m.needsUpdate = true;
+}
+const BEUTE = { Schriftrolle: 'Zauberrolle', Muenze: 'Muenze', Trank: 'Trank', Trank_Korken: 'Trank_Korken', KeyGold: 'KeyGold' };
+// Flammen, Glut und Sonnen leuchten in ihren Eckfarben (roter Saum, gelber Kern) und nehmen kaum fremdes Licht an: mit einer einzigen Leuchtfarbe und den
+// Lichtern der Feuer dicht daneben liefen sie in der Tonkurve zu Creme aus.
+function glutstoff(m) {
+  if (m.userData.dgGlut) return; m.userData.dgGlut = true; m.color.setRGB(0.10, 0.07, 0.04); m.emissive.setRGB(1.3, 0.46, 0.06); const vor = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { vor.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+  totalEmissiveRadiance *= vColor.rgb;
+#endif`); };
+  m.customProgramCacheKey = () => 'dgglut'; m.needsUpdate = true;
+}
+// Gemalte Sternendecke der Grabhallen: leuchtet schwach in ihren Eckfarben, damit sie auch ohne Fackel daneben nachtblau bleibt; die Sterne funkeln einzeln
+function eckenlicht(m, r, g, b, funkeln = false) {
+  if (m.userData.dgGlut) return; m.userData.dgGlut = true; m.emissive.setRGB(r, g, b); const vor = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, re) => { vor.call(m, sh, re); if (funkeln) { sh.uniforms.uFunkel = RFT; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFunkel;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFunkel = position;'); }
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + (funkeln ? '\nvarying vec3 vFunkel; uniform float uFunkel;' : '')).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+  totalEmissiveRadiance *= vColor.rgb;
+#endif
+  ${funkeln ? 'totalEmissiveRadiance *= 0.62 + 0.38 * sin(uFunkel * 1.6 + dot(vFunkel, vec3(1.9, 2.7, 1.3))) + 0.35 * pow(max(0.0, sin(uFunkel * 0.7 + dot(vFunkel, vec3(0.8, 1.1, 2.1)))), 12.0);' : ''}`); };
+  m.customProgramCacheKey = () => 'dgecken' + funkeln; m.needsUpdate = true;
+}
+// Kreaturen: Fassung dieses Pakets, sonst die bisherige
+export const kreaturDG = (loadCreature, leicht) => (k, url) => loadCreature(k, url.replace('assets/creatures/', 'assets/duenenglanz/').replace('.glb', leicht ? '_mobil.glb' : '.glb')).catch(() => loadCreature(k, url));
+
+// ---- Feinstruktur: Lage aus der Weltposition. Flacher Boden bekommt Windrippeln, Körner und Kiesel, Steilhänge und Decke geklüfteten Fels (von den
+// Seiten her aufgetragen, damit nichts verzerrt). Auf dem PC dazu Relief in der Nähe.
+export function feinstruktur(mat, { decke = false } = {}) {
+  if (!DG.sand || !DG.fels) return mat; const rel = !!(DG.sandR && DG.felsR);
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uSand: { value: DG.sand }, uFels: { value: DG.fels } }, rel ? { uSandR: { value: DG.sandR }, uFelsR: { value: DG.felsR } } : {});
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWo; varying vec3 vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWo = position; vWn = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vWo; varying vec3 vWn; uniform sampler2D uSand; uniform sampler2D uFels; ${rel ? 'uniform sampler2D uSandR; uniform sampler2D uFelsR;' : ''}
+vec2 dgFels() { vec3 a = abs(vWn); return (a.y > 0.72 ? vWo.xz : a.x > a.z ? vWo.zy : vWo.xy) / 9.0; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  float dgSteil = ${decke ? '1.0' : 'smoothstep(0.42, 0.72, 1.0 - normalize(vWn).y + (texture2D(uFels, vWo.xz / 31.0).g - 0.52) * 0.5)'};
+  { vec3 dgF = texture2D(uFels, dgFels()).rgb * 1.9; dgF *= 0.55 + 0.45 * texture2D(uFels, dgFels() * 0.23 + 0.37).g * 1.9;
+    ${decke ? '' : 'vec3 dgS = texture2D(uSand, vWo.xz / 4.0).rgb * 1.9; dgS *= 0.70 + 0.30 * texture2D(uSand, vWo.zx / 23.0).g * 1.9; dgF = mix(dgS, dgF, dgSteil);'} diffuseColor.rgb *= dgF; }`);
+    if (rel) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { float nah = 1.0 - smoothstep(${decke ? '40.0, 90.0' : '8.0, 34.0'}, length(vViewPosition)); if (nah > 0.0) { vec2 q = dgFels(), rn = mix(${decke ? 'vec2(0.0)' : 'texture2D(uSandR, vWo.xz / 4.0).xy * 2.0 - 1.0'}, texture2D(uFelsR, q).xy * 2.0 - 1.0, dgSteil);
+    vec3 a = abs(vWn), d = (a.y > 0.72 || dgSteil < 0.5) ? vec3(rn.x, 0.0, rn.y) : a.x > a.z ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0); normal = normalize(normal + (viewMatrix * vec4(d, 0.0)).xyz * ${decke ? '0.8' : '0.62'} * nah); } }`);
+  };
+  mat.customProgramCacheKey = () => 'duenenglanz' + decke + rel; return mat;
+}
+// Buckel der Höhlendecke (m, nach unten): grobe Wülste und kleine Nasen, damit die Decke nicht wie ein glattes Tuch hängt
+export const deckenbuckel = (x, z) => { const s = Math.sin, a = s(x * 0.23 + 1.7 * s(z * 0.11)) * s(z * 0.19 + 1.3 * s(x * 0.13)), b = s(x * 0.61 + z * 0.27 + 2 * s(z * 0.31)) * s(z * 0.53 - x * 0.21); return 0.5 + 0.34 * a + 0.16 * b; };
+// Weg des Sonnentors beim Öffnen: k 0…1 -> Meter nach unten, erst ein Ruck, dann schneller (derselbe Lauf wie der Clip „Open“)
+export const torweg = (k) => { const q = Math.min(1, Math.max(0, (k * 2.86 - 0.30) / 2.44)); return 5.6 * (0.35 * q + 0.65 * q * q * (3 - 2 * q)); };

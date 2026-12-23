@@ -1,6 +1,7 @@
 """Die zehn Runenmagier und der Händler. Jede Funktion nimmt eine Farbwelt und baut die ganze Figur."""
 from figur import *
 import figbew as FB
+import tiergesicht as TG
 from figur import glas
 
 
@@ -179,8 +180,7 @@ def niva(p=PAL['Eisblau']):
     for i in range(15): a = np.radians(-112 + 224 * i / 14); l = .20 * (1 - .52 * abs(i - 7) / 7) * (1 if i % 2 else .74); e = V3(np.sin(a), 0, np.cos(a)); q = V3(*H(*(e * .222 + V3(0, .158, -.02)))[:3]); w.teil(kris(q, q + (e * .26 + V3(0, 1, 0)) * l, .030 if i % 2 else .023, 6, p['G'], '#ffffff', .45, .8), 'Head', glut=leucht(w, .45), rund=False)
     w.edel('Head', H(0, .162, .222)[:3], (0, .1, 1), (0, 1, 0), .024, .034, .016); ohrring(w, .262, -.045, -.004)
     # Pelzkragen
-    f = w.g('pelz', 'fell', anteil=.8, vox=.010, k=.012, amp=2.2, mass=.7, saum=.15); yk = w.P['Head'][1]
-    for i in range(20): a = i * TAU / 20; e = V3(np.sin(a), 0, np.cos(a)); f.kette('Body', [(*(e * .115 + V3(0, yk + .012, 0)), .034), (*(e * [.185, 1, .165] + V3(0, yk - .015, 0)), .042), (*(e * [.225, 1, .205] + V3(0, yk - .055, 0)), .010)], '#f4f4fc' if i % 2 else '#d8dcf0', k=.012)
+    pelzkragen(w)
     s, ax, q = schaft(w, oben=.80, unten=.84, c='#4a4c8c'); kristallstab(w, s, ax); schwebkristall(w, w.P['Spell'])
     kopfschmuck(w, .232, .03, -.09); FB.bewegungen(w); return w
 
@@ -346,18 +346,7 @@ def tierohr(w, g, s, fuss, spitze, r, c, innen, vorn, fed=(330, 15, 0)):
 def tiko(p=PAL['Granat']):
     w = Magier('Tiko', 'Tiko, der Glücksfuchs', p); hand(w, (-.065, -.185, -.06)); F, FH, FD = '#ec6a1c', '#fff2dc', '#4a2018'
     koerper(w, taille=.92, rocklang=.17, rockweit=1.08, umhang=None, muster='fuchs', hand=FD, schulter=None, kragen=False, zipfel=2)
-    g = tierkopf(w, (0, .235, .010), 1.0); H = w.H; E = lambda q, r, c, kn='Head', **o: g.ei(kn, H(*q), r, c, **o)
-    E((0, .035, -.020), (.248, .218, .222), F, k=.05); E((0, -.040, .050), (.215, .150, .175), F, k=.05); [g.kette('Head', [H(s * .120, -.055, .080, .085), H(s * .225, -.075, .010, .055), H(s * .315, -.115, -.030, .006)], FH, k=.03) for s in (1, -1)]; [g.kette('Head', [H(s * .13, -.10, .070, .06), H(s * .20, -.140, .010, .042), H(s * .262, -.190, -.02, .005)], FH, k=.025) for s in (1, -1)]
-    g.kette('Head', [H(0, .000, .150, .092), H(0, -.030, .225, .062), H(0, -.036, .285, .034)], F, k=.04, sy=.86); g.kette('Head', [H(s_ * .042, -.052, .185, .046) if 0 else H(0, -.060, .190, .060), H(0, -.056, .262, .036)], FH, k=.02, sx=1.25); g.kette('Kiefer', [H(0, -.112, .140, .055), H(0, -.098, .235, .026)], FH, k=.012, sx=1.2); g.kette('Head', [H(-.052, -.072, .215, .006), H(-.020, -.084, .262, .006), H(0, -.080, .280, .006), H(.020, -.084, .262, .006), H(.052, -.072, .215, .006)], FD, k=.008, op=1)
-    [g.ei('Head', H(s * .098, .022, .198), (.056, .044, .045), F, (0, s * 20, 0), .018, 1) for s in (1, -1)]; [tierohr(w, g, s, (s * .150, .165, -.020), (s * .225, .470, -.035), .092, F, '#7a2a24', (s * .12, 0, 1)) for s in (1, -1)]
-    w.teil(kugelteil(H(0, -.020, .315)[:3], (.030, .023, .022), '#241418', 16, 'leder'), 'Head', lambda P, N, C: misch(C, '#ffffff', .5 * maske(np.linalg.norm(P - a3(H(-.008, -.008, .334)[:3]), axis=1), .010, .004)))
-    tieraugen(w, .098, .018, .152, .062, '#f0a81c', '#5a2414', dreh_=14, schraeg=9, wimpern=False, rand='#2a1010', offen=1.0, leucht=.5)
-    for s in (1, -1): [w.teil(rohr(spline(a3([H(s * (.055 + .030 * j), .092 + .006 * np.sin(j * 1.2), .202 - .013 * j)[:3], H(s * (.075 + .031 * j), .112 - .002 * j * j, .196 - .016 * j)[:3], H(s * (.098 + .028 * j), .108 - .009 * j, .184 - .020 * j)[:3]]), 4), lambda t: .011 * np.sin(np.pi * min(1, t * .85 + .15)) + .001, 6 / S.q, 'halm', FH), f'Braue{s}') for j in range(4)]; [w.teil(rohr([H(s * .035, -.045 - .010 * j, .265)[:3], H(s * .13, -.040 - .026 * j, .250)[:3], H(s * .21, -.045 - .045 * j, .215)[:3]], lambda t: .0022 * (1 - .8 * t), 4, 'halm', '#fff8ec'), 'Head') for j in range(3)]
-    def fuchs(P, C, N, g):
-        q = (P - w.C0) / w.kk; x, y, z = q.T; a = np.abs(x); n = S3.nz(P, 9, 4, 3); C = misch(C, FH, .95 * maske(y + .02 * n, -.052, -.085) * maske(z, .02, .10)); C = misch(C, FD, .85 * maske(np.hypot((a - .108) / .078, (y - .020) / .058), 1.05, .85) * maske(z, .06, .12)); C = misch(C, FH, .9 * maske(np.abs(x) + .005 * n, .026 - .0, .016) * maske(y, .06, .10) * maske(y, .22, .16) * maske(z, .02, .08))
-        for s in (1, -1): b, o = w.P[f'Ohr{s}'], w.spitze[f'Ohr{s}']; t = (P - b) @ o / (o @ o); C = misch(C, FD, .95 * maske(t + .06 * n, .62, .78) * maske(np.linalg.norm(P - b - np.outer(t, o), axis=1), .16, .12))
-        return C
-    g.malen.append(fuchs); w.fokus(H(0, 0, .18)[:3], .26, 1.6)
+    g = TG.fuchs(w, F, FH, FD); H = w.H
     # Halstuch mit Knoten und Glöckchen
     ha = w.g('schal', 'stoff', anteil=.8, k=.010, amp=1.2, saum=.03); ha.malen.append(lambda P, C, N, g: misch(C, p['MH'], .9 * maske(np.abs(np.sin(np.arctan2(P[:, 0], P[:, 2]) * 13 + P[:, 1] * 30)), .16, .06))); yk = w.P['Head'][1]; [ha.kette('Body', [(np.sin(a) * R * 1.12, y + .02 * np.cos(a), np.cos(a) * R, r_) for a in np.linspace(0, TAU, 17)], c, k=.012) for R, y, r_, c in ((.150, yk + .010, .050, p['B']), (.185, yk - .045, .046, p['A']))]; w.knochen('Schal1', 'Body', (.10, yk - .06, -.16), (120, 8, .8)); w.knochen('Schal2', 'Schal1', (.15, yk - .24, -.24), (95, 7, .8)); w.spitze['Schal2'] = V3(.03, -.18, -.05)
     for x, l in ((.0, 1.0), (.10, .85)): bahn(w, lambda u, v, x=x, l=l: np.stack([.07 + x + (v - .5) * (.10 + .05 * u) + .02 * np.sin(u * 5), yk - .05 - u * .42 * l, -.165 - .13 * u - .022 * np.sin(u * 7 + x * 20)], -1), lambda u, v: {'Body': np.clip(1 - u / .12, 0, 1), 'Schal1': np.clip(u / .12, 0, 1) * np.clip(1 - (u - .42) / .2, 0, 1), 'Schal2': np.clip((u - .42) / .2, 0, 1)}, p['B'], .10, 16, 8, .010, r=.0055, innen=p['A'], muster=lambda u, v, C, P: misch(C, p['MH'], maske(np.abs(u - .80), .030, .018)))
@@ -382,26 +371,19 @@ def glocke(w, kn, p, r):
 def corvin(p=PAL['Onyx']):
     w = Magier('Corvin', 'Corvin, der Rabengelehrte', p); hand(w); F, F2 = '#2c2838', '#4c3a6a'
     koerper(w, taille=.92, rocklang=.24, rockweit=1.04, umhang=.20, muster='feder', hand='#2a2430', schulter='mantel', stiefel='#3a2c3a')
-    g = tierkopf(w, (0, .250, .005), 1.0, art='federn', amp=.6); H = w.H; g.ei('Head', H(0, .030, -.010), (.212, .212, .212), F, None, .05); g.ei('Head', H(0, -.060, .040), (.165, .140, .160), F, None, .05); g.kette(['Body', 'Head'], [(0, w.P['Head'][1] - .08, 0, .10), (0, w.P['Head'][1] + .06, 0, .115), (0, w.P['Head'][1] + .16, .0, .13)], F, k=.03)
-    [g.ei('Head', H(s * .098, .020, .186), (.064, .054, .045), F, (0, s * 18, 0), .016, 1) for s in (1, -1)]
-    # Schnabel
-    b = w.g('schnabel', 'knochen', anteil=1.4, vox=.0065, k=.010, amp=.6, mass=.6, saum=.2); b.kette('Head', [H(0, -.005, .165, .058), H(0, -.020, .270, .045), H(0, -.058, .360, .027), H(0, -.112, .405, .006)], '#e8c890', sx=.92, k=.012); b.kette('Kiefer', [H(0, -.072, .165, .040), H(0, -.080, .270, .026), H(0, -.092, .345, .006)], '#c88a4c', sx=1.0, k=.006); [b.ei('Head', H(s * .034, .006, .250), (.010, .007, .016), '#5a3a24', (0, s * -10, 0), .004, 1) for s in (1, -1)]
-    b.malen.append(lambda P, C, N, g: misch(misch(C, '#a8582c', .75 * maske((P[:, 2] - w.C0[2]), .33, .41)), '#5a3020', .7 * maske(np.abs(P[:, 1] - w.C0[1] + .064 + .07 * np.clip(P[:, 2] - w.C0[2] - .24, 0, 1)), .006, .002) * maske(P[:, 2] - w.C0[2], .2, .24)))
-    tieraugen(w, .096, .022, .142, .064, '#b478f0', '#463a5c', dreh_=12, schraeg=5, rand='#14101c', leucht=.7, weiss='#f0ecf8')
+    g = TG.rabe(w, F, F2); H = w.H
     for s in (1, -1):   # Brille
-        c = a3(H(s * .100, .022, .222)[:3]); d = norm(V3(s * .22, .02, 1)); w.teil(reif(c, d, .068, .014, .008, p['M'], 30, vorn=(0, 1, 0)), 'Head'); w.zier([c + V3(s * .066, .010, -.015), H(s * .205, .040, .130)[:3], H(s * .222, .045, .02)[:3]], .0050, 'Head', p['M'])
-        for j in range(5): t = j / 4; w.teil(blatt3(a3(H(s * (.045 + .035 * j), .098 + .016 * np.sin(t * 3), .200 - .022 * j)[:3]), (s * 1, .55 + .15 * j, -.25), (0, .3, 1), .085, .040, F, p['L'], 'lanze', 5, .2, .1, .06, 'halm'), f'Braue{s}', rund=False)
-    w.zier([a3(H(x, .030 + .014 * (1 - (x / .036) ** 2), .240)[:3]) for x in (-.036, -.018, 0, .018, .036)], .0060, 'Head', p['MH'])
+        c = a3(H(s * .115, .022, .220)[:3]); d = norm(V3(s * .30, .02, 1)); w.teil(reif(c, d, .069, .0095, .0065, p['M'], 64, vorn=(0, 1, 0)), 'Head'); w.teile[-1].update(lupe=(c, 2.2), eigen=340); w.zier([c + V3(s * .066, .010, -.015), H(s * .205, .040, .130)[:3], H(s * .222, .045, .02)[:3]], .0050, 'Head', p['M'])
+    w.zier([a3(H(x, .040 + .024 * (1 - (x / .046) ** 2), .232)[:3]) for x in (-.046, -.023, 0, .023, .046)], .0060, 'Head', p['MH'])
     # Kapuze
     k = w.g('kapuze', 'stoff', anteil=.9, vox=.010, k=.02, amp=1.3); w.knochen('Hut1', 'Head', H(0, .24, -.10)[:3]); w.knochen('Hut2', 'Hut1', H(0, .30, -.24)[:3], (140, 7, .6)); w.spitze['Hut2'] = V3(0, -.05, -.14)
     k.ei('Head', H(0, .045, -.035), (.262, .262, .250), p['A'], None, .04); k.kette(['Head', 'Hut1', 'Hut2'], [H(0, .16, -.08, .19), H(0, .255, -.13, .125), H(0, .300, -.24, .065), H(0, .235, -.40, .008)], p['A'], k=.05); k.kette('Head', [H(0, -.08, -.10, .215), H(0, -.20, -.10, .175)], p['A'], k=.05); k.ei('Head', H(0, -.010, .145), (.208, .222, .235), p['D'], None, .012, 1); k.ei('Head', H(0, .020, -.02), (.222, .226, .222), p['D'], None, .008, 1); k.quader('Head', H(0, -.42, .05)[:3], (.4, .17, .4), .01, p['D'], None, .01, 1)
-    L = [H(np.sin(a) * .222, -.005 + np.cos(a) * .238, .128 - .035 * np.cos(a) - .055 * abs(np.sin(a)))[:3] for a in np.radians(np.linspace(-128, 128, 41))]; w.teil(rohr((lambda Q, N: Q + N * .009)(*k.fertig().drauf(a3(L), .005, 8)), .0125, 7 / S.q, 'seil', p['M']), 'Head'); w.edel('Head', H(0, .262, .110)[:3], (0, .6, .8), (0, 1, 0), .022, .036, .016)
+    L = schnurkante(k, H(0, .010, 0)[:3], .222, *np.radians((-140, 140)), w.C0[2] - .04, hub=.004); w.teil(rohr(L, .0105, 8 / S.q, 'seil', p['M']), 'Head'); w.edel('Head', H(0, .262, .110)[:3], (0, .6, .8), (0, 1, 0), .022, .036, .016)
     r = np.random.default_rng(3)
     for s in (1, -1):   # Federn an Kapuze und Schultern
         for j in range(5): a = np.radians(20 + 26 * j); w.teil(blatt3(a3(H(s * .235, .060 - .045 * j, -.02 - .02 * j)[:3]), (s * np.cos(a * .5), .85 - .35 * j, -.45), (s * .4, .2, 1), .165 - .012 * j, .060, F, p['L'] if j % 2 else F2, 'lanze', 7, .2, .15, .05, 'halm', zick=.08), 'Head', rund=False)
         for L_ in range(3):
             for j in range(8): a = np.radians(6 + 24 * j + 10 * L_); q = V3(s * (.150 + (.105 + .020 * L_) * np.sin(a)) * w.breit, w.P['Arm1'][1] + .095 - .034 * L_, (.120 + .012 * L_) * np.cos(a)); w.teil(blatt3(q, (s * np.sin(a) * 1.0, -.30 + .22 * (2 - L_), np.cos(a) * .85), (s * .4, 1, .3), .17 + .02 * L_, .068, F, (p['L'], F2, '#5c5478')[(j + L_) % 3], 'lanze', 7, .22, .55, .05, 'halm', zick=.08), lambda P: _schulter(w, P), rund=False)
-    g.malen.append(lambda P, C, N, g: misch(C, p['L'], .22 * maske(S3.nz(P, 5, 3, 3), .1, .8))); w.fokus(H(0, 0, .20)[:3], .26, 1.6)
     s, ax, q = schaft(w, oben=.72, unten=.84, c='#2e2636'); laterne(w, s, ax); schwebkristall(w, w.P['Spell']); kopfschmuck(w, .262, .075, -.05); FB.bewegungen(w); return w
 
 
@@ -419,21 +401,14 @@ def laterne(w, s, ax, h=.21, r=.070):
 def orin(p=PAL['Elfenbein']):
     w = Magier('Orin', 'Orin, der Sonnenpriester', p); hand(w); F, F2 = '#3c3450', '#6a5a74'
     koerper(w, taille=1.0, rocklang=.30, rockweit=1.0, umhang=.26, muster='sonne', hand='#2e2838', schulter='mantel', stiefel='#5a3a2a')
-    g = tierkopf(w, (0, .245, .000), 1.0, amp=.55); H = w.H; g.ei('Head', H(0, .035, -.015), (.200, .205, .205), F, None, .05); g.ei('Head', H(0, -.045, .045), (.165, .130, .160), F, None, .05); g.kette(['Body', 'Head'], [(0, w.P['Head'][1] - .08, 0, .10), (0, w.P['Head'][1] + .06, 0, .11), (0, w.P['Head'][1] + .15, .0, .13)], F, k=.03)
-    g.kette('Head', [H(0, .000, .150, .080), H(0, -.032, .260, .056), H(0, -.050, .390, .040)], [F, F2], k=.030, sy=.92); g.kette('Kiefer', [H(0, -.110, .130, .052), H(0, -.106, .250, .036), H(0, -.092, .355, .022)], [F, F2], k=.008); g.kette('Head', [H(-.050, -.072, .220, .0060), H(-.030, -.084, .340, .0060), H(0, -.082, .400, .0060), H(.030, -.084, .340, .0060), H(.050, -.072, .220, .0060)], '#140e14', k=.006, op=1)
-    [g.ei('Head', H(s * .092, .022, .180), (.054, .042, .045), F, (0, s * 20, 0), .018, 1) for s in (1, -1)]; [tierohr(w, g, s, (s * .105, .185, -.010), (s * .165, .520, -.030), .070, F, '#c88a5a', (s * .15, 0, 1)) for s in (1, -1)]
-    w.teil(kugelteil(H(0, -.032, .426)[:3], (.030, .023, .019), '#0e0a10', 16, 'leder'), 'Head', lambda P, N, C: misch(C, '#ffffff', .5 * maske(np.linalg.norm(P - a3(H(-.009, -.018, .441)[:3]), axis=1), .010, .004)))
-    tieraugen(w, .092, .018, .138, .058, '#40d8c8', '#3a3042', dreh_=14, schraeg=9, rand=p['M'], leucht=.7, weiss='#fff6e4')
-    def gold(P, C, N, g):
-        q = (P - w.C0) / w.kk; a = np.abs(q[:, 0]); y = q[:, 1]; z = q[:, 2]; vo = maske(z, .02, .08); d = np.hypot((a - .098) / .072, (y - .018) / .052); C = misch(C, p['M'], maske(np.abs(d - 1.0), .15, .09) * vo); C = misch(C, p['M'], maske(np.abs(y - .010 + .28 * (a - .165)), .0085, .005) * maske(a, .155, .165) * vo); C = misch(C, p['M'], maske(np.abs(a - .098 - .10 * (y + .035)), .0065, .0035) * maske(y, -.030, -.040) * maske(y, -.105, -.095) * vo); return misch(C, p['M'], .9 * maske(np.abs(q[:, 0]), .009, .005) * maske(y, .02, .04) * vo * maske(z, .37, .34))
-    g.malen.append(gold); w.fokus(H(0, 0, .18)[:3], .26, 1.6)
-    for s in (1, -1): b0 = w.P[f'Ohr{s}']; o = w.spitze[f'Ohr{s}']; w.teil(reif(b0 + o * .52, o, .052, .022, .009, p['M'], 20, .62), f'Ohr{s}'); w.zier([H(s * .035, .088, .196)[:3], H(s * .085, .104, .182)[:3], H(s * .140, .090, .145)[:3], H(s * .178, .060, .10)[:3]], .0085, f'Braue{s}', p['M'])
+    g = TG.schakal(w, F, F2); H = w.H
+    for s in (1, -1): b0 = w.P[f'Ohr{s}']; o = w.spitze[f'Ohr{s}']; w.teil(reif(b0 + o * .52, o, .052, .022, .009, p['M'], 20, .62), f'Ohr{s}')
     # Kopftuch (Nemes) mit Streifen
     n = w.g('nemes', 'stoff', anteil=1.0, vox=.010, k=.016, amp=.8); n.ei('Head', H(0, .060, -.040), (.236, .226, .222), p['A'], None, .03); n.ei('Head', H(0, -.020, .150), (.182, .175, .235), p['A'], None, .012, 1); w.knochen('Haar1', 'Head', H(.21, -.10, .06)[:3], (240, 14, .5)); w.knochen('Haar2', 'Head', H(-.21, -.10, .06)[:3], (240, 14, .5)); [w.spitze.__setitem__(k_, V3(0, -.30, .03)) for k_ in ('Haar1', 'Haar2')]
     for s in (1, -1): K_ = 'Haar1' if s > 0 else 'Haar2'; n.kette(['Head', K_, K_], [H(s * .175, .120, .020, .060), H(s * .238, -.060, .040, .066), H(s * .215, -.260, .110, .060), H(s * .175, -.420, .160, .046)], p['A'], sx=1.0, sy=.50, seite=(1, 0, .55), k=.03); n.quader(K_, H(s * .175, -.50, .160)[:3], (.12, .065, .09), .004, p['A'], None, .006, 1); q = a3(H(s * .178, -.415, .155)[:3]); w.teil(reif(q, (s * -.12, 1, -.14), .056, .030, .010, p['M'], 24, .60, vorn=(.55 * -s, 0, 1)), K_)
-    n.kette('Head', [H(0, -.05, -.20, .13), H(0, -.24, -.225, .075)], p['A'], sy=.6, k=.03)
+    w.knochen('Haar3', 'Head', H(0, -.20, -.215)[:3], (220, 14, .5)); w.spitze['Haar3'] = V3(0, -.24, -.05); n.kette(['Head', 'Haar3', 'Haar3'], [H(0, -.02, -.170, .170), H(0, -.200, -.215, .142), H(0, -.330, -.245, .092), H(0, -.440, -.270, .040)], p['A'], sy=.46, k=.03)
     n.malen.append(lambda P, C, N, g: misch(C, p['B'], .95 * maske(np.abs((((P[:, 1] - w.C0[1]) * 15 + 2.6 * np.abs(P[:, 0] - w.C0[0])) % 1) - .5), .30, .22) * (1 - maske(P[:, 1] - w.C0[1], .20, .24)))); n.fein = lambda P, g: (.0040 * np.cos(((P[:, 1] - w.C0[1]) * 15 + 2.6 * np.abs(P[:, 0])) * TAU), np.ones((len(P), 1)))
-    T = np.radians(np.linspace(-82, 82, 25)); L = a3([H(np.sin(a) * .212, .118 + .030 * np.cos(a), np.cos(a) * .200 - .012)[:3] for a in T]); w.teil(rohr((lambda Q, N: Q + N * .006)(*n.fertig().drauf(L, .005, 8)), .0150, 8 / S.q, 'metall', p['M']), 'Head')
+    T = np.radians(np.arange(0, 360, 6)); L = a3([H(np.sin(a) * .236, .108 + .040 * np.cos(a), np.cos(a) * .222 - .026)[:3] for a in T]); w.teil(rohr(glattbahn((lambda Q, N: Q + N * .006)(*n.fertig().drauf(L, .005, 8)), 1.8, True), .0140, 10 / S.q, 'metall', p['M'], geschlossen=True), 'Head')
     c = a3(H(0, .240, .175)[:3]); d = norm(V3(0, .28, 1)); A = np.stack(achsen(d)[1:] + achsen(d)[:1], 1); w.teil(dreh([(0, -.014), (.076, -.014), (.090, -.004), (.090, .008), (.076, .016), (0, .016)][::-1], 32, 'metall', p['M'], hart=40).r(90, 0, 0).mat(A).t(*c), 'Head'); w.teil(kugelteil((0, 0, 0), (.066, .066, .026), '#ffffff', 20).mat(A).t(*(c + d * .010)), 'Head', glas(w, c + d * .010, .066), leucht(w, .7)); [w.teil(blatt3(c + A @ V3(s * .06, -.05, 0), (s * 1, .85, -.05), d, .17, .050, p['M'], p['MH'], 'lanze', 7, .2, -.35, .08, 'metall'), 'Head', rund=False) for s in (1, -1)]
     s, ax, q = schaft(w, oben=.78, unten=.84, c='#2a3052'); sonnenstab(w, s, ax); linse(w, w.P['Spell']); kopfschmuck(w, .245, .02, -.13); FB.bewegungen(w); return w
 
