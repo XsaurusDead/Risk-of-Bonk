@@ -203,7 +203,7 @@ class Wesen:
             v, n = g.drauf(v, 0.004 * s.gr, 2)
             if g.frei is not None: k = g.frei(v); f = f[~k[f].all(1)]; us = np.unique(f); m_ = np.full(len(v), -1); m_[us] = np.arange(len(us)); v, n, f, kk_ = v[us], n[us], m_[f], k[us]
             if g.frei is not None and g.schnapp and kk_.any(): v[kk_] = g.schnapp(v[kk_]); n[kk_] = g.grad(v[kk_], 0.004 * s.gr)   # Lochrand genau auf die Naht ziehen
-            fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); um = (fn * (n[f[:, 0]] + n[f[:, 1]] + n[f[:, 2]])).sum(1) < 0; f[um] = f[um][:, ::-1]
+            fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); um = (fn * (n[f[:, 0]] + n[f[:, 1]] + n[f[:, 2]])).sum(1) < 0; f = f[:, ::-1] if um.mean() > .5 else f   # nur das ganze Netz drehen: einzelne Dreiecke an scharfen Kanten umzudrehen, risse Lücken
             V.append(v); F.append(f + off); FG.append(np.full(len(f), gi)); U.append(np.zeros((len(v), 2))); C.append(np.ones((len(v), 3))); VN.append(n); off += len(v)
         s.nsdf = off; UV0 = [np.zeros((off, 2))]
         for ti, p in enumerate(s.teile):
@@ -264,7 +264,7 @@ class Wesen:
 
     def backen(s, n):
         """Farbe, Relief und Glut als Bilder n × n."""
-        t0 = time.time(); tid = np.full((n, n), -1, np.int64); B = np.zeros((n, n, 3), np.float32); S3.raster(s.UV, s.F, n, tid, B); y, x = np.where(tid >= 0); t = tid[y, x]; b = B[y, x].astype(float); b = np.clip(b, -0.6, 1.6); f = s.F[t]; ip = lambda A: np.einsum('nc,ncd->nd', b, A[f]); P = ip(s.V); N = norm(ip(s.N)); G = s.FG[t]; C = np.ones((len(t), 3)); E = np.zeros((len(t), 3)); ND = N.copy(); AO = np.zeros(len(t))
+        t0 = time.time(); tid = np.full((n, n), -1, np.int64); B = np.zeros((n, n, 3), np.float32); S3.raster(s.UV, s.F, n, tid, B); y, x = np.where(tid >= 0); t = tid[y, x]; b = B[y, x].astype(float); b = np.maximum(b, 0); b /= b.sum(1, keepdims=True); f = s.F[t]; ip = lambda A: np.einsum('nc,ncd->nd', b, A[f]); P = ip(s.V); N = norm(ip(s.N)); G = s.FG[t]; C = np.ones((len(t), 3)); E = np.zeros((len(t), 3)); ND = N.copy(); AO = np.zeros(len(t))
         e1, e2 = s.V[s.F[:, 1]] - s.V[s.F[:, 0]], s.V[s.F[:, 2]] - s.V[s.F[:, 0]]; d1, d2 = s.UV[s.F[:, 1]] - s.UV[s.F[:, 0]], s.UV[s.F[:, 2]] - s.UV[s.F[:, 0]]; det = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]; det = np.where(np.abs(det) < 1e-14, 1e-14, det); T_ = (e1 * d2[:, 1:2] - e2 * d1[:, 1:2]) / det[:, None]; B_ = (e2 * d1[:, :1] - e1 * d2[:, :1]) / det[:, None]; T_, B_ = T_[t], B_[t]
         for gi, g in enumerate(s.gl):
             m = np.where(G == gi)[0]

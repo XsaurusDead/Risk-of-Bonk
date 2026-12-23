@@ -74,6 +74,7 @@ def kopf(w, haut, k=1.0, mitte=(0, .262, .012), breit=1.0, kinn=1.0, kinnh=0.0, 
         elif ohr:
             q = ohr; g.kette('Head', [H(s * .205 * b, -.030, .000, .034), H(s * .275 * b, .010, -.022, .036), H(s * (.275 * b + .115 * q), .075 * q + .01, -.055, .006)], haut, sx=1.0, sy=.42, seite=(0, 1, 0), k=.016 * k)
             g.kette('Head', [H(s * .235 * b, -.022, .030, .018), H(s * .285 * b, .012, .008, .020), H(s * (.275 * b + .070 * q), .055 * q, -.022, .005)], '#c87a60', sy=.5, seite=(0, 1, 0), k=.008 * k, op=1)
+    w.ohren = [(V3(s * (.262 * b), -.006 if ohr == 'rund' else .012, -.010) * k, V3(.085, .060, .046) * k * (1 if ohr == 'rund' else .86), (.222 * b if ohr == 'rund' else .254) * k) for s in (1, -1)] if ohr else []
     if hals: g.kette(['Body', 'Head'], [(0, n0[1] - .11, -.01, hals), (0, n0[1] + .02, -.004, hals * .96), (0, n0[1] + .13, .0, hals)], haut, k=.03)
     g.fertig(); lidc = lidc or haut
     augen(w, H, k, ax, ay, az, r, iris, lidc, offen, haut, leucht, wimpern, dreh_=dr, haut_lider=True)
@@ -194,6 +195,7 @@ def mund_bauen(w, g, H, k, haut, m_, lippe, mb, voll, fein, y0=-.110):
         kante = .0011 * (.5 + .5 * voll) * np.exp(-((au - L[:, None]) / .0022) ** 2) * nm[:, None]; tal = -.0042 * np.exp(-(au / .0021) ** 2) * weich((1.12 - np.abs(X)) / .16)[:, None]; grube = -.0026 * np.exp(-((np.abs(X)[:, None] - 1.04) / .11) ** 2 - (au / .0075) ** 2); aus = .0009 * weich((np.hypot(X[:, None] / RX, au / RY) - .55) / .35) - .0034 * weich((np.abs(X)[:, None] - 1.545) / .045)   # am Rand einen Hauch über der Haut, sonst flimmert die Naht
         kinnf = -.0022 * np.exp(-((au - L[:, None] - .0085) / .0060) ** 2) * nm[:, None] if seite < 0 else 0
         P = P + Nh * ((h + kante + tal + grube + aus + kinnf) * k)[..., None]
+        if seite < 0: P[:, 0] += np.stack([0 * X, .0015 + 0 * X, -.0016 + 0 * X], 1) * (weich((1.0 - np.abs(X)) / .10) * k)[:, None]   # Unterlippe schiebt sich hinter die Oberlippe: geschlossen heißt dicht
         # Mundraum: hinter der Lippe hoch und nach hinten, Ober- und Unterhälfte treffen sich hinten
         pfad = ((.0008, -.0050), (.0060, -.0085), (.0150, -.0125), (.0240, -.0200), (.0250, -.0330), (.0170, -.0460), (.0000, -.0520)); I = np.zeros((nx, len(pfad), 3)); eng = np.clip(np.abs(X), 0, 1.0)
         for j, (dy, dz) in enumerate(pfad): f_ = np.clip(1 - eng ** 3, .0, 1); I[:, j] = P[:, 0] + np.stack([-np.sign(X) * np.abs(X) * B * (.04 * j), seite * dy * f_ + 0 * X, dz * (.62 + .38 * f_)], -1) * k
@@ -221,7 +223,8 @@ def mund_bauen(w, g, H, k, haut, m_, lippe, mb, voll, fein, y0=-.110):
         w.teil(netz_aus(G.reshape(-1, 3), N.reshape(-1, 3), F[~innen]), gw, farbe_mund(seite)); w.teile[-1].update(gesicht=True, mundnetz=True, uv=Gu.reshape(-1, 2) + [2.0, seite * .5])
         lw = gw(G[:, ni]); rf = 1 - weich((np.arange(mm) - .0) / (ni - 1.0)); R_ = {b: (np.outer(v, 1 - rf) + rf[None] * {'Head': .62, 'Kiefer': .38}.get(b, 0) * np.ones((nx, 1))).ravel() for b, v in lw.items()}
         def rgew(P, baum=cKDTree(G.reshape(-1, 3)), R_=R_): d, i = baum.query(P, k=2); g_ = 1 / (d + 1e-6); g_ /= g_.sum(1, keepdims=True); return {b: (v[i] * g_).sum(1) for b, v in R_.items()}
-        w.teil(netz_aus(G.reshape(-1, 3), N.reshape(-1, 3), F[innen & (np.abs(X[F // mm]).max(1) < 1.12)]), rgew, raum); w.teile[-1].update(gesicht=True, raumnetz=True, uv=Gi.reshape(-1, 2) + [3.0, seite * .5])
+        Gr = G.copy(); Gr[:, ni + 1] = G[:, ni + 1] - N[:, ni + 1] * .0007 * k   # der Mundraum reicht eine Reihe unter die Lippe, damit an der Lippenkante nichts durchblitzt
+        w.teil(netz_aus(Gr.reshape(-1, 3), N.reshape(-1, 3), F[(sp.min(1) < ni + 1) & (np.abs(X[F // mm]).max(1) < 1.12)]), rgew, raum); w.teile[-1].update(gesicht=True, raumnetz=True, uv=Gi.reshape(-1, 2) + [3.0, seite * .5])
     # Zähne und Zunge
     for seite, kn, c in ((1, 'Head', '#fff9ee'), (-1, 'Kiefer', '#f2e8da')):
         n = 41; x = np.linspace(-1, 1, n) * (.74 if seite > 0 else .62); xs = np.linspace(-1, 1, n); z = zm_an(x * B) - .0095 - .016 * np.abs(x) ** 2.2; za = np.abs(np.sin(x / (.74 if seite > 0 else .62) * np.pi * 4)) ** .35; y1 = ym(x) + (.0085 if seite > 0 else -.0150); y2 = ym(x) * .55 + y0 * .45 + (-.0030 - .0012 * za if seite > 0 else -.0050 + .0008 * za); y2 = y1 + (y2 - y1) * (1 - .80 * np.abs(xs) ** 5); V = np.zeros((n, 5, 3))
