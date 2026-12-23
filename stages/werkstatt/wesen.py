@@ -350,23 +350,83 @@ def geteilt(w, V, F, FG, ziel, gesicht, leicht=False):
     """Gesicht (Gruppen und Teile mit Kennzeichen) und Rest getrennt vereinfachen, damit feine Züge ihre Dreiecke behalten.
     leicht: Haare nicht vereinfachen (dabei fielen ganze Strähnen weg), sondern mit weniger Ringen je Locke neu verbinden."""
     H = []
+    if leicht and hasattr(w, 'C0'): m = verdeckt(w, F, FG); F, FG = F[~m], FG[~m]
     if leicht and any(p.get('haar') for p in w.teile):
         neu = np.full(int(w.vm.max()) + 1 + sum(len(p['m'].P) for p in w.teile), -1); neu[w.vm] = np.arange(len(w.vm)); o = w.nsdf; weg = np.zeros(len(F), bool)
         for i, p in enumerate(w.teile):
             m = FG == 1000 + i
             if p.get('haar') and m.any(): H.append(p['haar'].leicht(neu[o:o + len(p['m'].P)])); weg |= m
             o += len(p['m'].P)
-        F, FG = F[~weg], FG[~weg]; ziel = max(ziel - sum(map(len, H)), gesicht + 6500)
+        F, FG = F[~weg], FG[~weg]; ziel = max(ziel - sum(map(len, H)), gesicht + 8500)
     if leicht:   # kleine runde Teile (Brillen) für sich vereinfachen, sonst werden sie eckig
         for i, p in enumerate(w.teile):
             m = FG == 1000 + i
             if p.get('eigen') and m.sum() > p['eigen']: H.append(vereinfachen(V, w.N, w.UV, F[m], p['eigen'])); F, FG = F[~m], FG[~m]
+    if leicht:   # Kopfschmuck (Kronen, Helme, Blätter) Stück für Stück, sonst schrumpft er zu Stäbchen: große Stücke bekommen mehr, zusammen höchstens KOPFTEILE
+        S_ = []
+        for i, p in enumerate(w.teile):
+            if p.get('gesicht') or p.get('haar') or p.get('eigen') or p['kn'] not in ('Head', 'Body'): continue
+            m = FG == 1000 + i; X = F[m]
+            if p['kn'] == 'Body' and (not hasattr(w, 'C0') or not len(X) or np.linalg.norm((V[X].mean((0, 1)) - w.C0 / w.gr) * [1, 0, 1]) * w.gr > .12 or V[X].mean((0, 1))[1] * w.gr < w.C0[1] - .42 * getattr(w, 'kk', 1)): continue   # Kragen und Halsreif gehören dazu
+            if len(X): e = V[X] * w.gr; q = np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1).sum() / 2; S_.append((X, min(len(X), max(8, 700 * np.sqrt(q) - 12)))); F, FG = F[~m], FG[~m]
+        for i, p in enumerate(w.teile):   # Lider und ihre Säume bleiben ganz: sie bewegen sich gegeneinander, vereinfacht klaffen sie beim Blinzeln
+            m = FG == 1000 + i
+            if p.get('gesicht') and isinstance(p['kn'], str) and p['kn'].startswith('Lid') and 0 < m.sum() <= 520: H.append(F[m]); ziel -= int(m.sum()); F, FG = F[~m], FG[~m]
+        if hasattr(w, 'C0'):   # geformter Kopfschmuck (Kopftuch, Hörner, Helm, Kobra): eigenes Budget je Stück
+            k_ = getattr(w, 'kk', 1) / w.gr
+            for i, g in enumerate(w.gl):
+                m = FG == i; X = F[m]
+                if g.fein_teil or not len(X) or np.mean((np.linalg.norm(V[X].mean(1) - w.C0 / w.gr, axis=1) < .56 * k_) & (V[X].mean(1)[:, 1] > w.C0[1] / w.gr - .22 * k_)) < .6: continue
+                e = V[X] * w.gr; q = np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1).sum() / 2; z_ = int(min(1300, 950 * np.sqrt(q))); H.append(vereinfachen(V, w.N, w.UV, X, z_) if len(X) > 1.05 * z_ else X); ziel = max(ziel - len(H[-1]), gesicht + 8000); F, FG = F[~m], FG[~m]
+        if S_: k_ = min(1, KOPFTEILE / sum(b for _, b in S_)); H.append(vereinfachen(V, w.N, w.UV, np.concatenate([x for x, _ in S_]), 0, [(len(x), max(8, int(b * k_))) for x, b in S_])); ziel = max(ziel - len(H[-1]), gesicht + 8000)
     ist = np.array([g.fein_teil for g in w.gl] + [False] * 1000 + [bool(p.get('gesicht')) for p in w.teile]); ix = np.where(FG >= 1000, FG - 1000 + len(w.gl) + 1000, FG); m = ist[ix]; A, B = F[m], F[~m]; za = min(gesicht, len(A)); zb = ziel - za
-    return np.concatenate([vereinfachen(V, w.N, w.UV, X, z) if len(X) > 1.05 * z else X for X, z in ((A, za), (B, zb)) if len(X)] + H)
+    fest = _naht(V, A, FG[m], w) if leicht and len(A) else None
+    return np.concatenate([vereinfachen(V, w.N, w.UV, X, z, rand=r, fest=f) if len(X) > 1.05 * z else X for X, z, r, f in ((A, za, leicht, fest), (B, zb, False, None)) if len(X)] + H)
 
 
-def vereinfachen(P, N, UV, F, ziel):
-    d = tempfile.mkdtemp(); np.c_[P, N, UV].astype(np.float32).tofile(f'{d}/v'); F.astype(np.uint32).tofile(f'{d}/i'); subprocess.run(['node', f'{HIER}/verein.mjs', d, str(ziel)], check=True, env={**os.environ, 'MESHOPT': MESHOPT}); o = np.fromfile(f'{d}/o', np.uint32).reshape(-1, 3).astype(np.int64)
+def verdeckt(w, F, FG):
+    """Dreiecke, die nie zu sehen sind, weil dicht darüber ein Stück desselben Knochens liegt (Panzer unter dem Schulterkragen, Futter des Kragens). Sie kosten sonst Dreiecke
+    und stechen nach dem Vereinfachen durch. Gesicht und Haar bleiben unberührt."""
+    if not hasattr(w, '_verd'):
+        from embreex import rtcore_scene as rtcs; from embreex.mesh_construction import TriangleMesh
+        G1 = np.zeros(len(w.V), int); G1[w.F.ravel()] = np.repeat(w.FG, 3); J, W_ = w.haut_gewichte(w.V, G1); A = w.V[w.F]; m = A.mean(1); N = norm(np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]) + 1e-12); K_ = np.zeros((len(w.V), len(w.K)), np.float32); [np.add.at(K_, (np.arange(len(J)), J[:, c]), W_[:, c]) for c in range(J.shape[1])]; K_ = K_[w.F].mean(1)
+        fein = np.array([g.fein_teil for g in w.gl] + [False] * 1000 + [bool(p.get('gesicht') or p.get('haar')) for p in w.teile]); ix = np.where(w.FG >= 1000, w.FG - 1000 + len(w.gl) + 1000, w.FG); weg = ~fein[ix]
+        sc = rtcs.EmbreeScene(); TriangleMesh(sc, A.astype(np.float32)); n = 48; k = np.arange(n) + .5; ph = TAU * k * .61803398875; z = np.sqrt(1 - k / n * .985); q = np.sqrt(1 - z * z); X = norm(np.cross(np.where(np.abs(N[:, :1]) > .9, [0, 1.0, 0], [1.0, 0, 0]), N)); Y = np.cross(N, X); O = (m + N * .0012 * w.gr).astype(np.float32); g = np.nonzero(weg)[0]
+        for i in range(n):
+            if not len(g): break
+            D = (X[g] * np.cos(ph[i]) * q[i] + Y[g] * np.sin(ph[i]) * q[i] + N[g] * z[i]).astype(np.float32); h = sc.run(O[g], D, query='INTERSECT'); ok = h >= 0; d = np.full(len(g), 9.0); hm = h[ok]; nn = N[hm]; s = (nn * D[ok]).sum(1); d[ok] = np.abs(((A[hm, 0] - O[g][ok]) * nn).sum(1) / np.where(np.abs(s) < 1e-6, 1e-6, s)); ok[ok] = np.minimum(K_[hm], K_[g[ok]]).sum(1) > .86; g = g[ok & (d < .085 * w.gr)]
+        weg = np.zeros(len(w.F), bool); weg[g] = True; _, i = np.unique(np.round(w.V * 1e6).astype(np.int64), axis=0, return_inverse=True); i = i.reshape(-1)[w.F]; off = np.zeros(i.max() + 1, bool); off[i[~weg].ravel()] = True; w._verd = {tuple(f) for f in w.F[weg & ~off[i].any(1)].tolist()}
+    return np.fromiter((tuple(f) in w._verd for f in F.tolist()), bool, len(F))
+
+
+def einzug(w):
+    """Quest-Fassung: Körperflächen, die dicht unter einem Kragen, Gurt oder Panzer liegen, etwas nach innen nehmen; die gröbere Decke darüber ließe sie sonst durchstechen."""
+    from embreex import rtcore_scene as rtcs; from embreex.mesh_construction import TriangleMesh
+    G1 = np.zeros(len(w.V), int); G1[w.F.ravel()] = np.repeat(w.FG, 3); g = np.nonzero(w.istsdf & np.isin(G1, [i for i, g_ in enumerate(w.gl) if not g_.fein_teil]))[0]
+    if not len(g): return w.V
+    J, W_ = w.haut_gewichte(w.V, G1); K = np.zeros((len(w.V), len(w.K)), np.float32); [np.add.at(K, (np.arange(len(J)), J[:, c]), W_[:, c]) for c in range(J.shape[1])]
+    sc = rtcs.EmbreeScene(); A = w.V[w.F]; TriangleMesh(sc, A.astype(np.float32)); N = norm(w.N[g]).astype(np.float32); O = (w.V[g] + N * .0004 * w.gr).astype(np.float32); h = sc.run(O, N, query='INTERSECT'); ok = h >= 0; d = np.full(len(g), 9.0); f = w.F[h[ok]]; n = np.cross(A[h[ok], 1] - A[h[ok], 0], A[h[ok], 2] - A[h[ok], 0]); s = (n * N[ok]).sum(1)
+    d[ok] = np.abs(((A[h[ok], 0] - O[ok]) * n).sum(1) / np.where(np.abs(s) < 1e-12, 1e-12, s)); gut = (w.FG[h[ok]] != G1[g[ok]]) & (np.minimum(K[f].mean(1), K[g[ok]]).sum(1) > .7); d[ok] = np.where(gut, d[ok], 9.0); o = np.clip(.0115 * w.gr - d, 0, .0080 * w.gr)
+    V = w.V.copy(); V[g] -= N * o[:, None]; return V
+
+
+def _naht(V, F, FG, w):
+    """Punkte der Gesichtsteile, die am offenen Rand der Haut anliegen (Mund im Ausschnitt): festhalten, sonst wird die Naht beim Vereinfachen zur Sehne und klafft."""
+    h = F[FG < 1000]; t = F[FG >= 1000]
+    if not len(h) or not len(t): return None
+    q = np.unique(h); _, i = np.unique(np.round(V[q] * 1e6).astype(np.int64), axis=0, return_inverse=True); K = np.zeros(q.max() + 1, int); K[q] = i.reshape(-1); G = K[h]; G = G[(G[:, 0] != G[:, 1]) & (G[:, 1] != G[:, 2]) & (G[:, 0] != G[:, 2])]; r = np.zeros(G.max() + 1, int); r[K[q]] = q
+    E, n = np.unique(np.sort(np.concatenate([G[:, [0, 1]], G[:, [1, 2]], G[:, [2, 0]]]), 1), axis=0, return_counts=True); E = E[n == 1]
+    if not len(E): return None
+    from scipy.spatial import cKDTree; a, b = V[r[E[:, 0]]], V[r[E[:, 1]]]; x = np.linspace(0, 1, 5)[:, None, None]; L = (a * (1 - x) + b * x).reshape(-1, 3); t = np.unique(t); d, _ = cKDTree(L).query(V[t]); f = np.zeros(len(V), np.uint8); f[t[d < NAHT]] = 1; return f
+
+
+NAHT = .0030
+
+
+KOPFTEILE = 3400
+def vereinfachen(P, N, UV, F, ziel, liste=None, rand=False, fest=None):
+    """rand: offene Ränder festhalten (Naht zwischen Haut und Mund), sonst klaffen sie auseinander."""
+    d = tempfile.mkdtemp(); liste is not None and np.array(liste, np.uint32).tofile(f'{d}/l'); fest is not None and fest.tofile(f'{d}/f'); np.c_[P, N, UV].astype(np.float32).tofile(f'{d}/v'); F.astype(np.uint32).tofile(f'{d}/i'); subprocess.run(['node', f'{HIER}/verein.mjs', d, str(ziel)] + ['rand'] * rand, check=True, env={**os.environ, 'MESHOPT': MESHOPT}); o = np.fromfile(f'{d}/o', np.uint32).reshape(-1, 3).astype(np.int64)
     import shutil; shutil.rmtree(d); return o
 
 

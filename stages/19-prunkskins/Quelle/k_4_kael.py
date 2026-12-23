@@ -20,7 +20,7 @@ def _(w):
 
 @prunk('Kael', 'Jade', 'Nagafürst', 'Die Schlange auf seinen Schultern flüstert. Er hört zu.', ('finster', 'gleiten', 'schwung', 'tanz', 'wirbel', 'finster'), dict(boden='gift', teil='gift', spur='gift', stoss='gift'), dict(A='#1c6a48', D='#0c2c24', B='#8a6a14', L='#c0f05a', G='#a0ff4a', GH='#f0ffd0', M='#d0a030'))
 def _(w):
-    p = w.p; rumpf(w, muster='welle', umhang=.20, rocklang=.24); grund_kael(w, HA='#b8744a', HR='#142820', iris='#c8ff3a', risse=False, haar=False); nemes(w, '#1c6a48', '#d0a030', 'kobra'); schuppenmantel(w, '#0e4030', p['A'], 3, .16, .12); platten(w, 2, .15, c='#1c6a48'); armschienen(w, '#1c6a48'); beinschienen(w, '#1c6a48'); schlange(w, r=.078, c0='#2a8a50', c1='#d8f07a', kopf_=schlangenkopf, mähne=False, beine=False, gr=.24)
+    p = w.p; rumpf(w, muster='welle', umhang=.20, rocklang=.24); grund_kael(w, HA='#b8744a', HR='#142820', iris='#c8ff3a', risse=False, haar=False); nemes(w, '#1c6a48', '#d0a030', 'kobra', True); schuppenmantel(w, '#0e4030', p['A'], 3, .16, .12); platten(w, 2, .15, c='#1c6a48'); armschienen(w, '#1c6a48'); beinschienen(w, '#1c6a48'); schlange(w, r=.078, c0='#2a8a50', c1='#d8f07a', kopf_=schlangenkopf, mähne=False, beine=False, gr=.24)
     stab_kopf(w, lambda w, g, kn, o, a, b: schlangenkopf(w, g, kn, o, a, b), .17, c0='#d0a030', c1='#fff0a8'); zauber_kugel(w, .092); gaeste(w, 5, lambda kn, o: w.teil(kugelteil(o.c, .032, '#ffffff', 12), kn, glas(w, o.c, .032), leucht(w, .8)), R=.72, gr=.1, je=.16, yy=(.5, 1.4, .9, 1.7, .7))
 
 

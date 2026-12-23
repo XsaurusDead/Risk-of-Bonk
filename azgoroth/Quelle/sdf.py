@@ -104,6 +104,13 @@ def polygonize(f, lo, hi, h=0.02, block=32, margin=1.6, workers=4):
     key = np.round(V / (h * 1e-3)).astype(np.int64)
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     V = V[first]; F = inv.ravel()[F]
+    # Rest der Nähte: Punkte, die genau auf einer Rundungsgrenze lagen, blieben doppelt und rissen haarfeine Lücken
+    E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); _, i1, nz = np.unique(E[:, 0] * len(V) + E[:, 1], return_index=True, return_counts=True); rand = np.unique(E[i1[nz == 1]])
+    if len(rand):
+        from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        q = cKDTree(V[rand]).query_pairs(h * 4e-3, output_type='ndarray'); _, gr = connected_components(coo_matrix((np.ones(len(q)), (q[:, 0], q[:, 1])), (len(rand),) * 2), False)
+        _, erst = np.unique(gr, return_index=True); zu = np.arange(len(V)); zu[rand] = rand[erst[gr]]
+        F = zu[F]
     F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
     # Ausrichtung: Normalen nach außen
     vol = np.einsum('ij,ij->i', V[F[:, 0]], np.cross(V[F[:, 1]], V[F[:, 2]])).sum()

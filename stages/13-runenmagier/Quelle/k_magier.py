@@ -254,7 +254,7 @@ def naia(p=PAL['Smaragd']):
     w = Magier('Naia', 'Naia, die Flutsängerin', p); hand(w); HA, HR = '#4fb4ac', '#12465e'; H = lambda *a: w.H(*a)
     def schuppen(q, C, N): z = S3.zellen(q, 42, 5); a = np.abs(q[:, 0]); m = maske(a, .13, .19) * .55 + .35 * maske(q[:, 1], .10, .16); C = misch(C, '#a4f0d8', m * maske(z[:, 0], .30, .12)); return misch(C, '#e8fff4', .95 * sum(maske(np.linalg.norm(np.stack([a - x, q[:, 1] - y], 1), axis=1), .0085, .005) for x, y in ((.110, -.055), (.138, -.045), (.126, -.075), (.155, -.062))) * maske(q[:, 2], .04, .08))
     koerper(w, taille=.88, brust=.72, rocklang=.30, rockweit=1.02, umhang=.24, muster='welle', hand=HA, stiefel='#1e4a5a')
-    kopf(w, HA, .98, breit=.90, kinn=.70, nase='stups', ohr=0, iris='#38d8c8', auge=1.08, offen=.86, mb=.80, mund=.021, braue='#0e3648', bd=.72, bw=6, bh=.010, wimpern=True, wk=.40, wange='#e87a9a', lippe='#c8587a', hals=.070, schatten='#1e5a68', muster=schuppen)
+    kopf(w, HA, .98, breit=.90, kinn=.70, nase='stups', ohr=0, iris='#38d8c8', auge=1.08, offen=.86, mb=.80, mund=.021, braue='#0e3648', bd=.72, bw=6, bh=.010, wimpern=True, wk=.42, wange='#6a80d8', lippe='#c8587a', hals=.070, schatten='#1e5a68', muster=schuppen)
     langhaar(w, HR, .66, c2='#1c7480'); g = haarkappe(w, HR, vorn=.05, c2='#1c7480')
     for s in (1, -1):
         for j in range(3): x = .198 + .014 * j; straehne(g, 'Head', [H(s * .13, .20, .105 - .03 * j, .026), H(s * x, .05, .110 - .045 * j, .032), H(s * (x + .018), -.15, .120 - .045 * j, .030), H(s * (x + .004), -.34 + .04 * j, .150 - .05 * j, .005)], HR if j % 2 else '#1c7480', .010, 1, .62)

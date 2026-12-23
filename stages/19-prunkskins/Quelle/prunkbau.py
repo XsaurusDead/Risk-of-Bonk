@@ -6,7 +6,7 @@ HIER = os.path.dirname(os.path.abspath(__file__)); ST = os.path.abspath(os.path.
 import stage, wesen as W, figur, prunkbew as PB, tracht as T_
 import numpy as np
 from PIL import Image
-BAU = os.environ['BAU']; Z = f'{BAU}/prunk'; SCHNELL = '--schnell' in sys.argv; FORM = '--nurform' in sys.argv; VOLL = '--voll' in sys.argv; TRI = (80000, 17500); GES = (17000, 5200); PACK = f'{HIER}/prunk_pack.mjs'
+BAU = os.environ['BAU']; Z = f'{BAU}/prunk'; SCHNELL = '--schnell' in sys.argv; FORM = '--nurform' in sys.argv; VOLL = '--voll' in sys.argv; TRI = (80000, 21500); GES = (17000, 5200); PACK = f'{HIER}/prunk_pack.mjs'
 import importlib, glob
 for f in sorted(glob.glob(f'{HIER}/k_*.py')): importlib.import_module(os.path.basename(f)[:-3])
 from rezept import REZ
@@ -54,7 +54,7 @@ def eins(n):
     w.fein = w.feiner(1 if SCHNELL else 2); P, N, UV, F, PG = w.fein; t1 = time.time(); w.aov = w.ao(P, N, F, PG, 24 if SCHNELL else 48) if not FORM else np.ones(len(P)); w.zeit['ao'] = time.time() - t1; nv = 1024 if SCHNELL else 2048; w.backen(nv); jp = lambda i, n_, q: W._bild(i.resize((n_, n_), Image.LANCZOS) if i.width != n_ else i, 'WEBP', q); fa, re = im(w.farbe), im(w.relief); gl = im(w.glut) if w.glut is not None else None; os.makedirs(Z, exist_ok=True); T = dict(knochen=len(w.K), clips={k: round(float(c['t'][-1]), 2) for k, c in w.clips.items()})
     G1 = np.zeros(len(w.V), int); G1[w.F.ravel()] = np.repeat(w.FG, 3); J, W_ = w.haut_gewichte(w.V, G1); Vw = w._warp(w.V) / w.gr; T['dreiecke'] = [len(w.F)]
     for k, (e, ziel, nt, ng) in enumerate((('', TRI[0], nv, nv // 2), ('_mobil', TRI[1], nv // 2, nv // 4))):
-        f = W.geteilt(w, Vw, w.F, w.FG, ziel, GES[k], k == 1) if len(w.F) > 1.05 * ziel else w.F; T['dreiecke'].append(len(f)); d = f'{Z}/{n}{e}.glb'; export(w, d, w.V, w.N, w.UV, f, J, W_, [jp(fa, nt, 80 if k == 0 else 78), jp(re, nt // 2, 76) if k == 0 else None, jp(gl, ng, 78) if gl else None], .006 if k == 0 else .012); subprocess.run(['node', PACK, d], check=True, capture_output=True); T['kb' + e] = round(os.path.getsize(d) / 1024)
+        f = W.geteilt(w, Vw, w.F, w.FG, ziel, GES[k], k == 1) if len(w.F) > 1.05 * ziel else w.F; T['dreiecke'].append(len(f)); d = f'{Z}/{n}{e}.glb'; export(w, d, w.V if k == 0 else W.einzug(w), w.N, w.UV, f, J, W_, [jp(fa, nt, 80 if k == 0 else 78), jp(re, nt // 2, 76) if k == 0 else None, jp(gl, ng, 78) if gl else None], .006 if k == 0 else .012); subprocess.run(['node', PACK, d], check=True, capture_output=True); T['kb' + e] = round(os.path.getsize(d) / 1024)
     c = w.clips['Idle']; J2 = None; T['kasten'] = [w.V.min(0).round(2).tolist(), w.V.max(0).round(2).tolist()]; return n, T, w.zeit, time.time() - t0
 
 

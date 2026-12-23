@@ -59,7 +59,7 @@ def eins(n):
         Fs = []
         for s in st:
             m = S1[w.F[:, 0]] == s; f = w.F[m]; z = ziel if s == 1 else int(len(f) * (1 if k == 0 else .38)); Fs.append(W.geteilt(w, Vw, f, w.FG[m], z, GES[k], k == 1) if s == 1 else W.vereinfachen(Vw, w.N, w.UV, f, z) if len(f) > 1.05 * z else f)
-        T[('pc', 'q')[k]] = export(w, f'{Z}/{datei}.glb', w.V, w.N, w.UV, Fs, J1, W1, [None, jp(re, nt, 80) if k == 0 else None, jp(gm, nt // 2, 84) if gm else None], 'image/webp', ['Figur' if s == 1 else f'Schmuck{s}' for s in st])
+        T[('pc', 'q')[k]] = export(w, f'{Z}/{datei}.glb', w.V if k == 0 else W.einzug(w), w.N, w.UV, Fs, J1, W1, [None, jp(re, nt, 80) if k == 0 else None, jp(gm, nt // 2, 84) if gm else None], 'image/webp', ['Figur' if s == 1 else f'Schmuck{s}' for s in st])
     for i, s in enumerate(skins):
         if SCHNELL and i: break
         f = fa if not i else None
