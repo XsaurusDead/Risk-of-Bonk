@@ -65,3 +65,13 @@ def misch_(m, c, w): w = np.clip(np.asarray(w, float), 0, 1)[:, None]; m.C = m.C
 def flamme_(a, p, h, r, c='#ffb040', mat='flamme', takt=18):
     if nah(): a.teil(dreh(spline([(0, h), (r * .45, h * .62), (r, h * .24), (r * .7, 0), (0, 0)], 2), n_(12, 9, 6), 'weiss', c, hart=170).stoff(mat).t(*p), p, flackert(.16, takt))
     else: a += dreh([(0, h), (r, h * .24), (0, 0)], 4, 'weiss', c).stoff(mat).t(*p)
+
+
+def vogel_(c='#5a7ac0', b='#ff9a50'):
+    m = kugel(1, n_(16, 10, 6), 'weiss', c).s_(.050, .052, .070).t(0, .055, 0); misch_(m, b, np.clip((m.P[:, 2] + m.P[:, 1] * .4 - .045) * 60, 0, 1)); k = kugel(1, n_(14, 9, 6), 'weiss', c).s_(.040, .038, .040).t(0, .118, .034); misch_(k, b, np.clip((k.P[:, 2] - .050) * 90, 0, 1)); m = m + k + dreh([(0, .035), (.010, 0), (0, 0)], n_(7, 6, 4), 'weiss', '#4a3428').r(92, 0, 0).t(0, .112, .070)
+    for s in (-1, 1): m = m + kugel(.0085, n_(7, 5, 4), 'weiss', '#140c0a').t(s * .028, .128, .056) + kugel(1, n_(10, 7, 5), 'weiss', c).s_(.012, .030, .058).r(-14, 0, 0).t(s * .048, .062, -.012)
+    return m + quader(.040, .010, .090, 'weiss', 0, 2, c).r(8, 0, 0).t(0, .058, -.092)
+
+
+def kuppel_ring(P, d, c, stoff='metall', g=0.0, z=6): return rohr(P, d, z / (S.q if S.art == 'q' else 1), stoff, c, g)
+def spirale(r0, r1, w, n, z=0.0): t = np.linspace(0, 1, n); a = t * w * TAU; r = r0 * (r1 / r0) ** t; return np.stack([np.cos(a) * r, np.sin(a) * r, z + 0 * t], 1)

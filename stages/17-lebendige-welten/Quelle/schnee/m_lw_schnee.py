@@ -75,12 +75,6 @@ def schneemann(a):
     b = rohr([(-1.10, -.02, .30), (-1.06, 1.95, .16)], .026, n_(8, 6, 4), 'eiche', HOLZ_H); a += b + sum((rohr([(-1.10 + .05 * np.cos(w), .55, .30 + .05 * np.sin(w)), (-1.11 + .13 * np.cos(w), .02, .31 + .13 * np.sin(w))], .010, 4 if S.art != 'voll' else 6, 'halm', '#e8c070') for w in np.arange(int(je(voll=16, pc=10, q=6, pcf=4, qf=3))) * 2.4), M()) + ring(.06, .52, .012, ROT, 'seil', n=(17, 11, 7)).t(-1.10, 0, .30)
 
 
-def vogel_(c='#5a7ac0', b='#ff9a50'):
-    m = kugel(1, n_(16, 10, 6), 'weiss', c).s_(.050, .052, .070).t(0, .055, 0); misch_(m, b, np.clip((m.P[:, 2] + m.P[:, 1] * .4 - .045) * 60, 0, 1)); k = kugel(1, n_(14, 9, 6), 'weiss', c).s_(.040, .038, .040).t(0, .118, .034); misch_(k, b, np.clip((k.P[:, 2] - .050) * 90, 0, 1)); m = m + k + dreh([(0, .035), (.010, 0), (0, 0)], n_(7, 6, 4), 'weiss', '#4a3428').r(92, 0, 0).t(0, .112, .070)
-    for s in (-1, 1): m = m + kugel(.0085, n_(7, 5, 4), 'weiss', '#140c0a').t(s * .028, .128, .056) + kugel(1, n_(10, 7, 5), 'weiss', c).s_(.012, .030, .058).r(-14, 0, 0).t(s * .048, .062, -.012)
-    return m + quader(.040, .010, .090, 'weiss', 0, 2, c).r(8, 0, 0).t(0, .058, -.092)
-
-
 @modell('Blockhuette', 'Verschneite Blockhütte', 'Bauten', stufen=2, ao=.9, note='Rauch aus dem Schornstein, warme Fenster, Laterne schaukelt, Holzstoß und Schlitten vor der Tür')
 def huette(a):
     B, T, H = 2.35, 1.85, 2.35; r = .15; n = int(je(voll=9, pc=9, q=6, pcf=4, qf=3)); r = H / n / 2 * 1.04; g = np.random.default_rng(3); C = ['#c89a78', '#b88a6a', '#d8ac88', '#a87c60']; st = lambda p, q, i: LG.stamm_(p, q, r, C[i % 4], 40 + i, 14) if S.art in ('voll', 'pc') else rohr([p, q], r, n_(8, 8, 6), 'rinde', C[i % 4])
