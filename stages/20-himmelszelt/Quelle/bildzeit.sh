@@ -1,0 +1,4 @@
+# zeit2.sh <Ebene> <Abfrage>: Bildzeit alt und neu nacheinander
+cd /tmp/claude-0/s/770833075347/scratchpad/tools; export MAX=75 W=700 HH=700
+Z='const gl=g.renderer.getContext(), px=new Uint8Array(4); const K=[]; for(const p of [0.05,0.6]) for(const y of [0.4,2,3.6,5.2]){ const h=g.rig.headPos(); K.push(kam(h.x,h.y,h.z,h.x+Math.sin(y)*9,h.y+p*9,h.z+Math.cos(y)*9,95)); } const L=K.map(()=>[]); for(let i=0;i<6;i++) K.forEach((c,j)=>{ const t=Date.now(); zeichne(g.scene,c); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); L[j].push(Date.now()-t); }); const r=L.map(l=>l.sort((a,b)=>a-b)[1]); return r.join(" ")+"  Mittel "+(r.reduce((a,b)=>a+b)/8).toFixed(0);'
+for k in ${3:-rw_alt rw_w}; do echo "$k E$1 $2: $(node szene.cjs $k zeit_$k "$2&leicht=1" $1 "a@4=" "z@1=$Z" 2>&1 | grep -E -A12 'Mittel|Fehler' | cut -c1-900)"; done
