@@ -36,7 +36,9 @@ Davor, gilt weiter: allein arbeiten, ohne Helfer („Ja weniger helfer, mach all
 | 6 | Holo-Karte als Blickfang; Buch in der linken Hand mit UI | fertig, verschickt (`stages/12-weltenkarte`), Galerie 6PcSPUxPoaWSGKMTfevfHp |
 | 7 | Gesichter und Blick der NPCs (kein Schielen) | fertig, verschickt (`stages/13-runenmagier`), Galerie 6XWRMgGMu2pAwo9r5G9PGu |
 | 8a | Alle 50 Zauber neu, mit Effekten | fertig, verschickt (`stages/14-zauberwerk`), Galerie 5cp9Jmr5fiB4wHMfwwzvJd |
-| 8b | Alle Zauberstäbe neu, mit bewegten Teilen | in Arbeit (`stages/15-zauberstaebe`) |
-| 9 | Alle noch nicht ersetzten Assets plus neue Ideen | offen |
+| 8b | Alle Zauberstäbe, Anhänger und Leuchtspuren neu | fertig, verschickt (`stages/15-zauberstaebe`), Galerie LEKn3AU61n3Ay55UfQNgf3 |
+| 9a | Schatzkammer: Beute, Tränke, Hände, Robe, Gürtel, Schutzhüllen | fertig, verschickt (`stages/16-schatzkammer`), Galerie VmrW8aRVn8WnYnD4jqzYqx |
+| 9b | Lebendige Welten: neue Tiere, Pflanzen, Bäume, Steine, Pilze, Häuser und Möbel für alle Ebenen und das Schloss | in Arbeit (`stages/17-lebendige-welten`) |
+| 9c | Nachbesserungen: leichtere Quest-Fassung für Ebene 1, Kits der Ebenen 1, 3, 4 und 5 mit den neuesten Verbesserungen, Blick der Gegner | offen |
 
 Regel: Jedes fertige Paket sofort committen, pushen und dem anderen Agenten schicken. Er baut ein.

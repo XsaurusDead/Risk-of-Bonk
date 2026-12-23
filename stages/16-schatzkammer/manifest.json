@@ -1,0 +1,629 @@
+{
+ "paket": "Schatzkammer",
+ "fuer": "Runenwächter 2, alles, was der Spieler aufhebt, trägt und in der Hand hat",
+ "einheiten": "Meter; gespeichert mit -Z nach oben (das Spiel und die Galerie drehen um 90 Grad um X, dann ist +Y oben)",
+ "modelle": [
+  {
+   "name": "SK_Schluessel",
+   "titel": "Goldener Schlüssel",
+   "gruppe": "Beute",
+   "ersetzt": "Schluessel",
+   "beschreibung": "Torschlüssel mit Schwingen: Das Schmuckrad im Griff dreht sich, der Bart trägt glühende Runen, die Flügel halten ihn in der Luft.",
+   "bewegung": "Schwingen schlagen, Steine drehen sich",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 46074,
+    "pc": 29900,
+    "quest": 7876
+   },
+   "datei": "Modelle/SK_Schluessel.glb",
+   "kb": 1466,
+   "min": [
+    -0.131,
+    -0.012,
+    -0.144
+   ],
+   "max": [
+    0.131,
+    0.012,
+    0.134
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Rolle_0",
+   "titel": "Schriftrolle",
+   "gruppe": "Beute",
+   "ersetzt": "Rolle_0",
+   "beschreibung": "Einfache Pergamentrolle mit Holzgriffen und Lederband. Sie entrollt sich ein Stück und zeigt ihre Rune.",
+   "bewegung": "Pergament rollt sich ein und aus",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 30376,
+    "pc": 18324,
+    "quest": 4296
+   },
+   "datei": "Modelle/SK_Rolle_0.glb",
+   "kb": 840,
+   "min": [
+    -0.097,
+    -0.013,
+    -0.097
+   ],
+   "max": [
+    0.097,
+    0.02,
+    0.097
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Rolle_1",
+   "titel": "Seltene Schriftrolle",
+   "gruppe": "Beute",
+   "ersetzt": "Rolle_1",
+   "beschreibung": "Silberne Griffe mit Saphiren, blaues Seidenband.",
+   "bewegung": "Pergament und Bänder wehen, Zeichen leuchten",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 68360,
+    "pc": 39560,
+    "quest": 9680
+   },
+   "datei": "Modelle/SK_Rolle_1.glb",
+   "kb": 2055,
+   "min": [
+    -0.097,
+    -0.013,
+    -0.097
+   ],
+   "max": [
+    0.097,
+    0.02,
+    0.097
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Rolle_2",
+   "titel": "Epische Schriftrolle",
+   "gruppe": "Beute",
+   "ersetzt": "Rolle_2",
+   "beschreibung": "Griffe aus Schwarzstahl mit Amethystkrallen, violette Splitter kreisen um das Pergament.",
+   "bewegung": "Amethyste kreisen, Krallen und Bänder bewegen sich",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 86586,
+    "pc": 44664,
+    "quest": 10392
+   },
+   "datei": "Modelle/SK_Rolle_2.glb",
+   "kb": 2576,
+   "min": [
+    -0.097,
+    -0.078,
+    -0.097
+   ],
+   "max": [
+    0.097,
+    0.075,
+    0.097
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Rolle_3",
+   "titel": "Legendäre Schriftrolle",
+   "gruppe": "Beute",
+   "ersetzt": "Rolle_3",
+   "beschreibung": "Ganz in Gold: Sonnenstrahlen, Rubine und schlagende Schwingen. Das Pergament leuchtet von innen.",
+   "bewegung": "Vier Schwingen schlagen, Bänder wehen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 81046,
+    "pc": 48000,
+    "quest": 11840
+   },
+   "datei": "Modelle/SK_Rolle_3.glb",
+   "kb": 2518,
+   "min": [
+    -0.125,
+    -0.023,
+    -0.097
+   ],
+   "max": [
+    0.125,
+    0.02,
+    0.097
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Muenzen",
+   "titel": "Münzen",
+   "gruppe": "Beute",
+   "ersetzt": "Muenzen",
+   "beschreibung": "Eine große Königsmünze, um die drei kleinere tanzen. Alle beidseitig geprägt, mit Rändel und Perlrand.",
+   "bewegung": "Drei Münzen kreisen und drehen sich, Glanz blitzt",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 77352,
+    "pc": 10944,
+    "quest": 4044
+   },
+   "datei": "Modelle/SK_Muenzen.glb",
+   "kb": 2673,
+   "min": [
+    -0.077,
+    -0.056,
+    -0.077
+   ],
+   "max": [
+    0.09,
+    0.06,
+    0.077
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Seele",
+   "titel": "Seele",
+   "gruppe": "Beute",
+   "ersetzt": "Seele",
+   "beschreibung": "Kleiner Geist mit großen Augen, der blinzelt und sich umsieht. Sein Schweif flackert wie eine Flamme.",
+   "bewegung": "Schwebt, blinzelt und flackert",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 27050,
+    "pc": 8994,
+    "quest": 1155
+   },
+   "datei": "Modelle/SK_Seele.glb",
+   "kb": 744,
+   "min": [
+    -0.072,
+    -0.054,
+    -0.079
+   ],
+   "max": [
+    0.072,
+    0.047,
+    0.091
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Strahl",
+   "titel": "Lichtsäule",
+   "gruppe": "Beute",
+   "ersetzt": "Strahl",
+   "beschreibung": "Lichtsäule über wertvoller Beute: gewundene Bänder, ein Runenkreis am Boden und aufsteigende Sterne. Die Farbe kommt aus der Seltenheit.",
+   "bewegung": "Bänder winden sich, Sterne steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7088,
+    "pc": 2756,
+    "quest": 726
+   },
+   "datei": "Modelle/SK_Strahl.glb",
+   "kb": 268,
+   "min": [
+    -0.137,
+    -0.137,
+    -1.0
+   ],
+   "max": [
+    0.137,
+    0.137,
+    0.013
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Heiltrank",
+   "titel": "Heiltrank",
+   "gruppe": "Tränke und Gürtel",
+   "ersetzt": "Heiltrank",
+   "beschreibung": "Bauchige Flasche mit goldenem Herz, das im Takt pocht. Der Saft wirbelt, Bläschen steigen auf, der Korken lässt sich ziehen.",
+   "bewegung": "Saft schwappt und wirbelt, Bläschen steigen, der Korken lässt sich ziehen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 45796,
+    "pc": 24326,
+    "quest": 5849
+   },
+   "datei": "Modelle/SK_Heiltrank.glb",
+   "kb": 1356,
+   "min": [
+    -0.065,
+    -0.049,
+    -0.149
+   ],
+   "max": [
+    0.065,
+    0.049,
+    0.022
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Manatrank",
+   "titel": "Manatrank",
+   "gruppe": "Tränke und Gürtel",
+   "ersetzt": "Manatrank",
+   "beschreibung": "Geschliffene Phiole in Silber, der Stöpsel trägt einen Mond. Zwei Sternenringe kreisen um den tiefblauen Trank.",
+   "bewegung": "Saft wirbelt, zwei Ringe kreisen, Bläschen steigen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23600,
+    "pc": 14121,
+    "quest": 4681
+   },
+   "datei": "Modelle/SK_Manatrank.glb",
+   "kb": 815,
+   "min": [
+    -0.062,
+    -0.052,
+    -0.159
+   ],
+   "max": [
+    0.062,
+    0.051,
+    0.019
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Guertel",
+   "titel": "Magiergürtel",
+   "gruppe": "Tränke und Gürtel",
+   "ersetzt": "Guertel",
+   "beschreibung": "Breiter Ledergürtel mit Sonnenschnalle, sechs Haltern für Tränke, Münzbeutel, Runenbuch am Riemen und zwei wehenden Schärpen in den Farben der Verkleidung.",
+   "bewegung": "Sonnenschnalle dreht sich, Beutel, Buch und Schärpen schwingen mit dem Schritt",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 112684,
+    "pc": 33894,
+    "quest": 9659
+   },
+   "datei": "Modelle/SK_Guertel.glb",
+   "kb": 4387,
+   "min": [
+    -0.239,
+    -0.203,
+    -0.066
+   ],
+   "max": [
+    0.26,
+    0.202,
+    0.276
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Hand_R",
+   "titel": "Rechter Handschuh",
+   "gruppe": "Hände und Robe",
+   "ersetzt": "Hand_R",
+   "beschreibung": "Lederhandschuh mit Handrückenplatte, Knöchelkappen und Runenadern, dazu ein weiter Robenärmel. Acht Haltungen, die ineinander übergehen.",
+   "bewegung": "15 Fingergelenke, acht Haltungen, schwingender Ärmel",
+   "clips": [
+    "Ruhe",
+    "Offen",
+    "Stab",
+    "Flasche",
+    "Faust",
+    "Zeigen",
+    "Buch",
+    "Zwicken"
+   ],
+   "dauer": {
+    "Ruhe": 4.0,
+    "Offen": 4.0,
+    "Stab": 4.0,
+    "Flasche": 4.0,
+    "Faust": 4.0,
+    "Zeigen": 4.0,
+    "Buch": 4.0,
+    "Zwicken": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 146418,
+    "pc": 52996,
+    "quest": 10554
+   },
+   "datei": "Modelle/SK_Hand_R.glb",
+   "kb": 4880,
+   "min": [
+    -0.057,
+    -0.05,
+    -0.203
+   ],
+   "max": [
+    0.081,
+    0.05,
+    0.3
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Hand_L",
+   "titel": "Linker Handschuh",
+   "gruppe": "Hände und Robe",
+   "ersetzt": "Hand_L",
+   "beschreibung": "Lederhandschuh mit Handrückenplatte, Knöchelkappen und Runenadern, dazu ein weiter Robenärmel. Acht Haltungen, die ineinander übergehen.",
+   "bewegung": "15 Fingergelenke, acht Haltungen, schwingender Ärmel",
+   "clips": [
+    "Ruhe",
+    "Offen",
+    "Stab",
+    "Flasche",
+    "Faust",
+    "Zeigen",
+    "Buch",
+    "Zwicken"
+   ],
+   "dauer": {
+    "Ruhe": 4.0,
+    "Offen": 4.0,
+    "Stab": 4.0,
+    "Flasche": 4.0,
+    "Faust": 4.0,
+    "Zeigen": 4.0,
+    "Buch": 4.0,
+    "Zwicken": 4.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 146418,
+    "pc": 52996,
+    "quest": 10554
+   },
+   "datei": "Modelle/SK_Hand_L.glb",
+   "kb": 4880,
+   "min": [
+    -0.081,
+    -0.05,
+    -0.203
+   ],
+   "max": [
+    0.057,
+    0.05,
+    0.3
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Robe",
+   "titel": "Magierrobe",
+   "gruppe": "Hände und Robe",
+   "ersetzt": "Robe",
+   "beschreibung": "Robe des Spielers in den Farben der Verkleidung: Schultercape mit Brosche, Leib, faltiger Rock mit Goldborten und Stiefel, die beim Gehen mitlaufen.",
+   "bewegung": "Rock schwingt mit, Stiefel laufen mit",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 270052,
+    "pc": 39199,
+    "quest": 7189
+   },
+   "datei": "Modelle/SK_Robe.glb",
+   "kb": 8411,
+   "min": [
+    -0.398,
+    -0.406,
+    -0.343
+   ],
+   "max": [
+    0.408,
+    0.376,
+    1.061
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Oberarm",
+   "titel": "Puffärmel",
+   "gruppe": "Hände und Robe",
+   "ersetzt": "Oberarm",
+   "beschreibung": "Oberärmel der Robe: gerüschte Schulter, Borte mit Knöpfen und ein weiter Glockensaum über dem Ärmel des Handschuhs. Verbindet Schulter und Hand und streckt sich mit dem Arm.",
+   "bewegung": "Streckt sich mit dem Arm",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 37328,
+    "pc": 11904,
+    "quest": 2467
+   },
+   "datei": "Modelle/SK_Oberarm.glb",
+   "kb": 927,
+   "min": [
+    -0.118,
+    -0.113,
+    -0.058
+   ],
+   "max": [
+    0.117,
+    0.118,
+    0.336
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Huelle_Schild",
+   "titel": "Schutzhülle",
+   "gruppe": "Schutzhüllen",
+   "ersetzt": "Huelle_Schild",
+   "beschreibung": "Schild aus leuchtenden Waben mit Runen und zwei kreisenden Bannringen.",
+   "bewegung": "Waben drehen sich, zwei Bannringe kreisen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10904,
+    "pc": 6340,
+    "quest": 2128
+   },
+   "datei": "Modelle/SK_Huelle_Schild.glb",
+   "kb": 476,
+   "min": [
+    -0.945,
+    -0.986,
+    -0.95
+   ],
+   "max": [
+    0.939,
+    0.991,
+    0.95
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Huelle_Schleier",
+   "titel": "Nachtschleier",
+   "gruppe": "Schutzhüllen",
+   "ersetzt": "Huelle_Schleier",
+   "beschreibung": "Violette Nebelbänder winden sich um den Träger, dazwischen treiben Mondsicheln und schwarze Federn.",
+   "bewegung": "Nebelbänder winden sich, Monde und Federn treiben",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 7464,
+    "pc": 3752,
+    "quest": 715
+   },
+   "datei": "Modelle/SK_Huelle_Schleier.glb",
+   "kb": 304,
+   "min": [
+    -0.821,
+    -0.92,
+    -1.057
+   ],
+   "max": [
+    0.885,
+    0.888,
+    0.96
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "SK_Huelle_Stein",
+   "titel": "Steinhaut",
+   "gruppe": "Schutzhüllen",
+   "ersetzt": "Huelle_Stein",
+   "beschreibung": "Schwebende Felsplatten mit glühenden Runen kreisen um den Träger, dazwischen kleine Brocken und Staub.",
+   "bewegung": "Runenplatten und Brocken kreisen",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9076,
+    "pc": 8082,
+    "quest": 4511
+   },
+   "datei": "Modelle/SK_Huelle_Stein.glb",
+   "kb": 529,
+   "min": [
+    -0.888,
+    -1.005,
+    -0.769
+   ],
+   "max": [
+    0.983,
+    0.975,
+    0.781
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

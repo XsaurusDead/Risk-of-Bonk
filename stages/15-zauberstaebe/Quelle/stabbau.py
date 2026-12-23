@@ -6,6 +6,7 @@ import multiprocessing as mp
 import numpy as np
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HIER, os.path.join(HIER, '..', '..', 'werkstatt')]
 import stage, bau, asset, ding
+HIER = stage.HIER; TEX = getattr(stage, 'TEX', stage.PFX)   # Paket 16 baut mit denselben Bildern in seinen eigenen Ordner
 from bau import M, S, MATS, lin, TAU
 from gltf import GLB, qfix
 from wesen import quats, qm
@@ -93,7 +94,7 @@ class Stab:
             if not len(m.F): continue
             if k: m.C = m.C * .72 + c[:len(m.C)] * .28 * 1.0
             i = np.zeros(len(m.P), bool); i[m.F[m.K == leu].ravel()] = True; m.C[i] = c[i] * .72 + m.C[i] * .28
-        if S.art != 'voll': t = d.teile; d.teile = []; d.ausmisten(20); d.teile = t
+        if S.art != 'voll' and len(d.fest.F): t = d.teile; d.teile = []; d.ausmisten(20); d.teile = t
         s.netze = [[d.fest, 'Stab']] + [[d.teile[k]['m'], L[i][1]] for k, i in enumerate(T)] + [L[i] for i in rest if i not in T]; return s
     def tris(s): return int(sum(len(q[0].F) for q in s.netze))
     def box(s): P = np.concatenate([q[0].P for q in s.netze if len(q[0].F)]) * MASS; P = np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1); return P.min(0), P.max(0)
@@ -101,7 +102,7 @@ class Stab:
     def schreiben(s, pfad, bild=None):
         voll = S.art == 'voll'; g = ding.SchlankGLB('Zauberstäbe / Runenwaechter') if voll else GLB('Zauberstäbe / Runenwaechter'); ix = {k: i for i, k in enumerate(s.K)}; tx = {}; leu = MATS.index('leucht')   # im Spiel liegen Fläche und Leuchtendes in einem Netz: Deckung 1 … 0.5 = matt … Metall, 0.25 = leuchtet
         def tex(n):
-            if n not in tx: tx[n] = g.textur(uri=f'{PFX}_{n}.jpg', name=f'{PFX}_{n}')
+            if n not in tx: tx[n] = g.textur(uri=f'{TEX}_{n}.jpg', name=f'{TEX}_{n}')
             return tx[n]
         prims = []; mats = {}
         for k in range(len(MATS)):
@@ -151,19 +152,19 @@ class Stab:
 def eins(job):
     n, art = job; t = time.time()
     try:
-        e = REG[n]; S.art = art; S.q = {'voll': 1.0, 'pc': .86, 'q': .36}[art]; S.spar = False; S.rng = np.random.default_rng(zlib.crc32(n.encode())); a = Stab(n, e['de'], e['farbe'], e['art'], e['note']); e['fn'](a); a.fertig({'voll': 40, 'pc': 28}.get(art, 20))
+        e = REG[n]; S.art = art; S.q = {'voll': 1.0, 'pc': .86, 'q': .36 * getattr(stage, 'QF', 1)}[art]; S.spar = False; S.rng = np.random.default_rng(zlib.crc32(n.encode())); a = Stab(n, e['de'], e['farbe'], e['art'], e['note']); e['fn'](a); a.fertig({'voll': 40, 'pc': 28}.get(art, 20))
         pf = f"{HIER}/../Modelle/{PFX}_{n}.glb" if art == 'voll' else f"{BAU}/kit/{n}{'_mobil' if art == 'q' else ''}.glb"; kb = a.schreiben(pf) / 1024; lo, hi = a.box()
         return n, art, dict(tri=a.tris(), kb=round(kb), min=[round(float(x), 3) for x in lo], max=[round(float(x), 3) for x in hi], knochen=len(a.K), stoffe=len({MATS[k] for q in a.netze for k in np.unique(q[0].K)})), time.time() - t
     except Exception as x: import traceback; z = traceback.extract_tb(x.__traceback__); return n, art, None, ' < '.join(f'{os.path.basename(q.filename)}:{q.lineno}' for q in z[::-1][:5]) + ' ' + repr(x)[:200]
 
 
-if __name__ == '__main__':
+def main():
     import stabbau   # damit die Modellmodule dieselbe Tabelle füllen
     for f in sorted(glob.glob(HIER + '/s_*.py')): importlib.import_module(os.path.basename(f)[:-3])
-    REG.update(stabbau.REG); arg = [a for a in sys.argv[1:] if not a.startswith('--')]; namen = [n for n in REG if not arg or n in arg[0].split(',')]; nur = next((a[6:].split(',') for a in sys.argv if a.startswith('--nur=')), ['voll', 'pc', 'q']); t0 = time.time()
+    REG.update({n: e for n, e in stabbau.REG.items() if os.path.dirname(os.path.abspath(sys.modules[e['fn'].__module__].__file__)) == HIER}); [REG.pop(n) for n in list(REG) if os.path.dirname(os.path.abspath(sys.modules[REG[n]['fn'].__module__].__file__)) != HIER]; arg = [a for a in sys.argv[1:] if not a.startswith('--')]; namen = [n for n in REG if not arg or n in arg[0].split(',')]; nur = next((a[6:].split(',') for a in sys.argv if a.startswith('--nur=')), ['voll', 'pc', 'q']); t0 = time.time()
     for d in (f'{HIER}/../Modelle', f'{BAU}/kit'): os.makedirs(d, exist_ok=True)
     for n in ('Farbe', 'Relief'):
-        q = open(f'{HIER}/../Texturen/{PFX}_{n}.jpg', 'rb').read(); p = f'{HIER}/../Modelle/{PFX}_{n}.jpg'
+        q = open(f'{HIER}/../Texturen/{TEX}_{n}.jpg', 'rb').read(); p = f'{HIER}/../Modelle/{TEX}_{n}.jpg'
         if not os.path.exists(p) or open(p, 'rb').read() != q: open(p, 'wb').write(q)
     pf = f'{BAU}/bau.json'; tab = json.load(open(pf)) if os.path.exists(pf) else {}
     with mp.get_context('fork').Pool(int(os.environ.get('PROZ', 3))) as p:
@@ -171,3 +172,6 @@ if __name__ == '__main__':
             if a is None: print('FEHLER', n, art, dt); continue
             e = REG[n]; t = tab.setdefault(n, {}); t.update(de=e['de'], art=e['art'], farbe=e['farbe'], note=e['note']); t[art] = a; print(n.ljust(14), art.ljust(5), str(a['tri']).rjust(7), str(a['kb']).rjust(6), 'KB', a['min'], a['max'], a['knochen'], 'Knochen', round(dt, 1), 's', flush=True)
     json.dump(tab, open(pf, 'w'), ensure_ascii=False); print('fertig', round(time.time() - t0, 1), 's')
+
+
+if __name__ == '__main__': main()

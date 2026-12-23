@@ -1,0 +1,1142 @@
+diff --git a/v2/js/beute.js b/v2/js/beute.js
+new file mode 100644
+index 0000000..8fe51c9
+--- /dev/null
++++ b/v2/js/beute.js
+@@ -0,0 +1,63 @@
++// Fundstücke (assets/schatzkammer): Heil- und Manatrank, vier Schriftrollen nach Seltenheit, Münzen, Schlüssel und Seele.
++// Lichtsäule für Rollen und Schlüssel. Gleiche Technik, gleiche Farbbilder und gleicher Leuchtstoff wie bei den Zauberstäben (staebe.js). Jedes Modell wird einmal geladen;
++// alle Stücke einer Art teilen sich Netz und Stoffe, nur Skelett und Bewegung sind eigen.
++import * as THREE from 'three';
++import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
++import { flaeche, licht, ladeStoffe, satt, ZEIT } from './staebe.js';
++import { lader } from './lader.js';
++
++let LEICHT = false; export const beuteLeicht = (l) => { LEICHT = l; };
++const ORT = 'assets/schatzkammer/', arten = new Map(), Q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
++export const FUND = { Heiltrank: 0xff3a50, Manatrank: 0x3a8aff, Rolle_0: 0xc8d0dc, Rolle_1: 0x4a9aff, Rolle_2: 0xb060ff, Rolle_3: 0xffc030, Muenzen: 0xffc83a, Schluessel: 0xffd040, Seele: 0x8affc0, Huelle_Schild: 0x8fe4ff, Huelle_Schleier: 0x8a4ae0, Huelle_Stein: 0xffb050 };
++const farbig = (n) => n === 'Strahl';   // eigener Stoffsatz je Farbe
++export const werte = (farbe) => ({ zeit: ZEIT, uLade: { value: 0 }, uStoss: { value: 0 }, uMisch: { value: 0 }, uWelle: { value: 9 }, uFarbe: { value: satt(new THREE.Color(), farbe) }, uGrund: { value: satt(new THREE.Color(), farbe) } });
++// Modell und Stoffe einer Art; ein Fehlschlag darf später erneut versucht werden
++const datei = new Map(), hole = (n) => { if (!datei.has(n)) datei.set(n, lader.loadAsync(`${ORT}${n}${LEICHT ? '_mobil' : ''}.glb`).then(g => { g.scene.traverse(o => { if (o.isMesh) o.geometry.userData.shared = true; }); return g; }).catch(e => { datei.delete(n); throw e; })); return datei.get(n); };
++export function art(name, farbe) {
++  const key = farbig(name) ? name + farbe : name;
++  if (!arten.has(key)) arten.set(key, Promise.all([hole(name), ladeStoffe()]).then(([g, [map, rel]]) => { const u = werte(farbe), a = { g, u, map, rel, fest: flaeche(map, rel, u), licht: licht(u) }; if (farbig(name)) { u.uMisch.value = 1; u.uLade.value = 0.3; u.uFarbe.value.multiplyScalar(0.5); u.uGrund.value.multiplyScalar(0.5); } a.fest.userData.shared = a.licht.userData.shared = true; return a; }).catch(e => { arten.delete(key); throw e; }));
++  return arten.get(key);
++}
++export const ladeBeute = () => Promise.all([...Object.entries(FUND), ['Strahl', 0xffd040]].map(([n, f]) => art(n, f).catch(e => console.warn('Fundstück fehlt, es bleibt beim bisherigen Modell:', n, e?.message || e))));
++
++export class Fundstueck extends THREE.Group {
++  // alt: bisheriges Modell, das bis zum Laden (oder statt des fehlenden) zu sehen ist
++  constructor(name, { alt = null, farbe = FUND[name] ?? 0xffffff } = {}) {
++    super(); this.name_ = name; if (alt) this.add(this.alt = alt); this.knochen = {}; this.dreher = [];
++    this.bereit = art(name, farbe).then(a => { if (this.weg) return false; this.setze(a); return true; }).catch(() => false);
++  }
++  setze(a) {
++    const s = this.modell = SkeletonUtils.clone(a.g.scene); this.netze = [];
++    s.traverse(o => { if (o.isMesh) { const li = /Licht/.test(o.material.name); o.material = li ? a.licht : a.fest; o.frustumCulled = false; if (li) o.renderOrder = 6; this.netze.push(o); } if (o.isBone) { this.knochen[o.name] = o; const d = o.userData.dreh; if (d) this.dreher.push({ o, ax: new THREE.Vector3(d[0], d[1], d[2]), v: d[3], w: Math.random(), q: o.quaternion.clone() }); } });
++    s.rotation.x = Math.PI / 2; this.mixer = new THREE.AnimationMixer(s); for (const c of a.g.animations) { const k = this.mixer.clipAction(c); k.play(); k.time = Math.random() * c.duration; }
++    if (this.alt) { this.remove(this.alt); this.alt = null; } this.add(s); this.fertig = true; this.beiFertig?.();
++  }
++  update(dt) {
++    if (!this.fertig) return; for (const d of this.dreher) d.o.quaternion.copy(d.q); this.mixer.update(dt);
++    for (const d of this.dreher) { d.q.copy(d.o.quaternion); d.w = (d.w + d.v * dt) % 1; d.o.quaternion.multiply(Q.setFromAxisAngle(d.ax, d.w * Math.PI * 2)); }
++  }
++  dispose() { this.weg = true; this.removeFromParent(); this.mixer?.stopAllAction(); for (const n of this.netze || []) if (n.isSkinnedMesh) n.skeleton.dispose(); }
++}
++
++// ================================================================ Beute in der Welt: springt heraus, schwebt, fliegt beim Einsammeln zum Spieler
++export const PICK_ART = { trank: ['Heiltrank', 1.75], mana: ['Manatrank', 1.75], rolle: ['Rolle_', 1.7], schluessel: ['Schluessel', 2.7], muenzen: ['Muenzen', 1.45], seele: ['Seele', 1.45] }, V = new THREE.Vector3();
++export class Beutestueck extends THREE.Group {
++  constructor(kind, q, farbe, alt) {
++    super(); const [n, s] = PICK_ART[kind]; this.kind = kind; this.gr = s; this.t = 0; this.ph = Math.random() * 6.28; this.dreh = new THREE.Group(); this.add(this.dreh);
++    this.stueck = new Fundstueck(kind === 'rolle' ? n + q : n, { alt }); this.dreh.add(this.stueck); this.stueck.beiFertig = () => { this.stueck.scale.setScalar(s); this.stueck.position.y = kind === 'trank' || kind === 'mana' ? -0.07 * s : 0; this.children.forEach(o => { if (o.isSprite) o.visible = false; }); };
++    if (kind === 'rolle' && q > 0 || kind === 'schluessel') { this.strahl = new Fundstueck('Strahl', { farbe }); this.strahl.position.y = kind === 'rolle' ? -0.55 : -0.8; const h = kind === 'schluessel' ? 9 : 1.6 + q * 0.7; this.strahl.scale.set(kind === 'schluessel' ? 4.5 : 2.6 + q * 0.5, h, kind === 'schluessel' ? 4.5 : 2.6 + q * 0.5); this.add(this.strahl); }
++  }
++  // auge: Kopf des Spielers. Weit entfernte Stücke bewegen nur noch ihre Lage, nicht mehr jeden Knochen.
++  update(dt, auge) {
++    this.t += dt; const t = this.t, auf = Math.min(1, t / 0.55), f = auf < 1 ? 1 + 2.7 * (auf - 1) ** 3 + 1.7 * (auf - 1) ** 2 : 1, nah = !auge || this.position.distanceToSquared(auge) < 500; this.dreh.scale.setScalar(Math.max(0.01, f)); this.dreh.position.y = Math.sin(Math.min(1, t / 0.55) * Math.PI) * 0.35;
++    if (this.kind === 'rolle' || this.kind === 'schluessel' || this.kind === 'seele') { if (auge) { const w = Math.atan2(auge.x - this.position.x, auge.z - this.position.z) + 0.35 * Math.sin(t * 0.9 + this.ph); let d = w - this.dreh.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); this.dreh.rotation.y += d * Math.min(1, dt * 2.5) + (1 - auf) * dt * 14; } } else this.dreh.rotation.y += dt * (1.1 + (1 - auf) * 12);
++    if (nah) { this.stueck.update(dt); this.strahl?.update(dt); }
++  }
++  // Einsammeln: in einem Bogen zur Brust des Spielers, dabei schneller, kleiner und wirbelnd. Gibt true zurück, solange es fliegt.
++  fliege(dt, ziel, fx, farbe) {
++    this.ft = (this.ft || 0) + dt; this.von ||= this.position.clone(); const q = Math.min(1, this.ft / 0.42), e = q * q * (3 - 2 * q); if (this.strahl) this.strahl.scale.y *= Math.max(0, 1 - dt * 9);
++    if (ziel) { V.copy(ziel); this.position.lerpVectors(this.von, V, e * e); this.position.y += Math.sin(q * Math.PI) * 0.35; } else this.position.y += dt * 1.2;
++    this.dreh.rotation.y += dt * (6 + 22 * q); this.dreh.scale.setScalar(Math.max(0.01, 1 + 0.25 * Math.sin(q * Math.PI) - 0.85 * e)); this.stueck.update(dt * 2); fx?.emit(this.position, 1, farbe, { speed: 0.35, life: 0.45, spread: 0.06, gravity: 0 }); return q < 1;
++  }
++  dispose() { this.removeFromParent(); this.stueck.dispose(); this.strahl?.dispose(); }
++}
+diff --git a/v2/js/casting.js b/v2/js/casting.js
+index eef2ac2..fce9e88 100644
+--- a/v2/js/casting.js
++++ b/v2/js/casting.js
+@@ -55,7 +55,7 @@ export class Casting {
+     this.reset();
+   }
+   // Der Zauber verlässt den Stab: Siegel fliegt voraus, der Stab entlädt sich
+-  wirkt(m) { if (this.g.blocked(m.entry)) return; const f = SPELLS[m.entry.id].color; this.spur.wirke(f); this.rig.stab?.wirken(f); }
++  wirkt(m) { if (this.g.blocked(m.entry)) return; const f = SPELLS[m.entry.id].color; this.spur.wirke(f); this.rig.stab?.wirken(f); this.rig.handR?.stoss(1); }
+   cancel() { if (this.state !== 'idle') { this.reset(); sfx('fizzle'); } }
+   reset() { this.state = 'idle'; this.locked = null; this.spur.verpuffe(); this.beam.visible = false; this.dot.visible = false; this.rig.glimmen(0.1); this.rig.wandGlow.material.color.set(this.rig.wandBase ?? 0xb48cff); this.drawMouse(null); }
+ 
+diff --git a/v2/js/haende.js b/v2/js/haende.js
+new file mode 100644
+index 0000000..61e4692
+--- /dev/null
++++ b/v2/js/haende.js
+@@ -0,0 +1,62 @@
++// Hände des Spielers (assets/schatzkammer/Hand_R, Hand_L): Lederhandschuh mit Ärmel in den Farben der Verkleidung. 15 Fingergelenke, acht Haltungen,
++// zwischen denen weich übergeblendet wird. Die rechte hält den Zauberstab, die linke Trank, Buch oder nichts. Die Runenadern folgen dem Zauber.
++import * as THREE from 'three';
++import { flaeche, licht, ladeStoffe, satt } from './staebe.js';
++import { werte } from './beute.js';
++import { lader } from './lader.js';
++
++let LEICHT = false; export const haendeLeicht = (l) => { LEICHT = l; };
++const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), c52 = Math.cos(52 * Math.PI / 180), s52 = Math.sin(52 * Math.PI / 180), M = new THREE.Matrix4(), E = new THREE.Euler(), q1 = new THREE.Quaternion(), qz = new THREE.Quaternion(), v1 = V(), v2 = V(), v3 = V(), UNTEN = V(0, -1, 0);
++const lage = (x, y, z, hand, ort) => { const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); return { q, p: ort.clone().sub(hand.clone().divideScalar(8).applyQuaternion(q)) }; };
++// Lage der Hand am Gegenstand: Achsen des Modells (rechts: Daumen, Finger, Handfläche; links zeigt x vom Daumen weg) und der Punkt der Hand (1/8 m), der auf dem Ort liegt
++export const SITZ = {
++  Stab: lage(V(0, s52, -c52), V(0, -c52, -s52), V(-1, 0, 0), V(-0.02, 0.50, 0.262), V(0, 0, 0.010)),             // rechte Hand im Raum des Zauberstabs
++  Griff: lage(V(0, 0, 1), V(0, -1, 0), V(1, 0, 0), V(0.02, 0.56, 0.262), V(0, 0, 0)),                               // linke Hand im Raum des Griffs
++};
++// Flasche in der linken Hand: Neigung um x und Versatz zur Handfläche
++export const FLASCHE = { neig: -1.204, weg: (0.470 - 0.262) / 8 };
++
++// Buch in der linken Hand: Finger hinter dem Einband, Daumen vorn auf dem unteren Rand. root: Gruppe des Buchs im Raum des Griffs
++const BQ = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -1.03), BUCH = { p: V(), q: BQ };
++export function buchSitz(root) { const s = root.scale.x; BUCH.p.set(0, -0.092 * s, -0.026 * s).applyQuaternion(BQ).add(root.position).sub(v3.set(0, 0.50, 0.145).divideScalar(8).applyQuaternion(BQ)); return BUCH; }
++
++// Stoff mit Kleiderfarben: Schlüsselfarben im Modell (Grün = 0) werden durch Stoff, Borte und Futter der Verkleidung ersetzt
++export function kleidstoff(map, rel, u) {
++  const m = flaeche(map, rel, u), alt = m.onBeforeCompile;
++  m.onBeforeCompile = (s, r) => {
++    alt(s, r); s.uniforms.uTuch = u.uTuch; s.uniforms.uZier = u.uZier;
++    s.fragmentShader = s.fragmentShader.replace('uniform vec3 uFarbe, uGrund;', 'uniform vec3 uFarbe, uGrund, uTuch, uZier;').replace('#include <color_fragment>', `{ vec3 c = vColor.rgb; float k = max(c.r, c.b); if (c.g < 0.03 * k && k > 0.02 && vColor.a > 0.4) { float rot = step(0.5 * k, c.r), blau = step(0.5 * k, c.b); c = k * (rot * blau > 0.5 ? uTuch : rot > 0.5 ? uZier : uTuch * 0.30); } diffuseColor.rgb *= c; }`);
++  };
++  m.customProgramCacheKey = () => 'stab-hand'; m.name = 'Handschuh'; return m;
++}
++
++export class Hand extends THREE.Group {
++  constructor(seite) {
++    super(); this.seite = seite; this.u = { ...werte(0x6ab0ff), uTuch: { value: new THREE.Color(0x3a4a8a) }, uZier: { value: new THREE.Color(0xc8a050) } }; this.knochen = {}; this.akt = {}; this.name_ = 'Ruhe'; this.traeg = V(); this.alt = null;
++    this.bereit = Promise.all([lader.loadAsync(`assets/schatzkammer/Hand_${seite}${LEICHT ? '_mobil' : ''}.glb`), ladeStoffe()]).then(([g, [map, rel]]) => {
++      const s = this.modell = g.scene, a = kleidstoff(map, rel, this.u), b = licht(this.u); s.traverse(o => { if (o.isMesh) { const li = /Licht/.test(o.material.name); o.material = li ? b : a; o.frustumCulled = false; if (li) o.renderOrder = 6; } if (o.isBone) this.knochen[o.name] = o; });
++      s.rotation.x = Math.PI / 2; this.mixer = new THREE.AnimationMixer(s); this.gew = {}; for (const c of g.animations) { const k = this.akt[c.name] = this.mixer.clipAction(c), an = c.name === this.name_ ? 1 : 0; k.play(); k.setEffectiveWeight(an); this.gew[c.name] = an; }
++      this.add(s); this.fertig = true; return true;
++    }).catch(e => { console.warn('Hand fehlt, es geht ohne weiter:', e?.message || e); return false; });
++  }
++  haltung(n) { this.name_ = n; }
++  kleid(stoff, zier) { this.u.uTuch.value.set(stoff); this.u.uZier.value.set(zier); }
++  // stufe: 0 Ruhe, 1 Zeichnen, 2 eingerastet; farbe: Farbe des Zaubers oder null (dann Grundfarbe des Stabs)
++  zauber(dt, stufe, farbe, grund) { const u = this.u, k = Math.min(1, dt * 7); u.uLade.value += (stufe * 0.5 - u.uLade.value) * k; u.uStoss.value *= Math.exp(-dt * 6); u.uMisch.value += (1 - u.uMisch.value) * k; const f = farbe ?? grund; if (f != null) satt(u.uFarbe.value, f); }
++  // Ende des Ärmels am Ellbogen (Welt)
++  ellbogen(out) { return this.fertig && this.knochen.Arm ? this.knochen.Arm.localToWorld(out.set(0, -2.32, 0)) : null; }
++  stoss(k = 1) { this.u.uStoss.value = Math.max(this.u.uStoss.value, k); }
++  // ellbogen: Weltpunkt, zu dem der Unterarm zeigt (oder null)
++  update(dt, ellbogen = null) {
++    if (!this.fertig || !this.visible) { this.alt = null; return; } dt = Math.min(dt, 0.05); const k = 1 - Math.exp(-dt * 13), K = this.knochen;
++    for (const n in this.akt) { const g = this.gew[n] += ((n === this.name_ ? 1 : 0) - this.gew[n]) * k; this.akt[n].setEffectiveWeight(g < 0.004 ? 0 : g); }
++    this.mixer.update(dt); if (K.Stein) K.Stein.rotation.z += dt * (0.5 + 6 * this.u.uLade.value + 9 * this.u.uStoss.value);
++    this.updateWorldMatrix(true, false); this.matrixWorld.decompose(v1, q1, v3); q1.invert();
++    // Unterarm: zeigt zum Ellbogen, höchstens 55 Grad aus der Verlängerung der Hand
++    if (ellbogen && K.Arm) { v2.copy(ellbogen).sub(v1).applyQuaternion(q1).normalize(); const w = Math.acos(THREE.MathUtils.clamp(-v2.y, -1, 1)), m = 0.96; if (w > m) { v2.y = 0; v2.normalize().multiplyScalar(Math.sin(m)); v2.y = -Math.cos(m); } K.Arm.quaternion.slerp(qz.setFromUnitVectors(UNTEN, v2), Math.min(1, dt * 16)); }
++    // Der Saum schwingt der Bewegung nach
++    if (this.alt) { v2.copy(v1).sub(this.alt).divideScalar(Math.max(dt, 0.004)).clampLength(0, 5); this.traeg.lerp(v2, Math.min(1, dt * 9)); } else this.alt = V(); this.alt.copy(v1); v2.copy(this.traeg).applyQuaternion(q1);
++    if (K.Saum1) { this.saum ||= K.Saum1.position.clone(); v3.copy(UNTEN).applyQuaternion(q1).applyQuaternion(qz.copy(K.Arm.quaternion).invert()); v3.y = 0; K.Saum1.position.copy(this.saum).addScaledVector(v3, 0.05); }
++    for (const [n, f] of [['Saum1', 0.10], ['Saum2', 0.07]]) if (K[n]) K[n].quaternion.multiply(qz.setFromEuler(E.set(THREE.MathUtils.clamp(v2.z * f, -0.3, 0.3), 0, THREE.MathUtils.clamp(-v2.x * f, -0.3, 0.3))));
++  }
++}
+diff --git a/v2/js/layout4.js b/v2/js/layout4.js
+index 209370f..3e3912e 100644
+--- a/v2/js/layout4.js
++++ b/v2/js/layout4.js
+@@ -405,7 +405,7 @@ export function makeLayout4(seed = 9101) {
+   L.small = [];
+   scatter(70, -0.4, 0, WALK4 - 2, (x, z) => !!put(0.1, 'SG_Wuestenbusch', x, z, rot(), 0.7 + r() * 0.6, -0.02, 0, 'ding', { deko: 1 }));
+   scatter(22, -0.2, 0, WALK4 - 2, (x, z) => !!put(0.1, 'SG_Knochen', x, z, rot(), 0.6 + r() * 0.5, -0.02, 0, 'ding', { deko: 1 }));
+-  scatter(30, -0.4, 0, WALK4 - 2, (x, z) => { if (F.at(x, z, 0.3)) return false; L.small.push({ n: 'Pebble_Round_2', x, z, rot: r() * 6.283, s: 0.6 + r() * 0.6 }); });
++  scatter(30, -0.4, 0, WALK4 - 2, (x, z) => { if (F.at(x, z, 0.3)) return false; L.small.push({ n: 'DG_Kiesel', x, z, rot: r() * 6.283, s: 0.6 + r() * 0.6 }); });
+ 
+   // ---------------------------------------------------------------- Gegner, Tiere, Truhen am Weg
+   for (const q of L.relics) { const p = pyrs.find(y => y.id === q.pyr); q.rot = p.rot; }
+diff --git a/v2/js/leib.js b/v2/js/leib.js
+new file mode 100644
+index 0000000..bbbf947
+--- /dev/null
++++ b/v2/js/leib.js
+@@ -0,0 +1,64 @@
++// Leib des Spielers (assets/schatzkammer/Robe, Guertel): zu sehen, wenn man an sich herunterschaut. Robe in den Farben der Verkleidung,
++// deren Stoff der Bewegung nachschwingt, Stiefel, die mitlaufen, und ein Gürtel, an dem die Tränke hängen.
++import * as THREE from 'three';
++import { Fundstueck, werte } from './beute.js';
++import { kleidstoff } from './haende.js';
++
++const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), SEK = 8, HOEHE = 0.62, KOPF = 1.66, E = new THREE.Euler(), Q = new THREE.Quaternion(), d = V(), o = V(), l = V();
++const UNTEN = V(0, -1, 0), dreh = (w) => Math.atan2(Math.sin(w), Math.cos(w)), klemm = THREE.MathUtils.clamp;
++// Halter am Gürtel: Winkel von vorn und Ringmitte, Maße wie im Modell (1/8 m)
++const HALTER = [22, 48, 74].map(w => { const r = w * Math.PI / 180; return { w: r, x: Math.sin(r) * (1.64 + 0.195), y: 0.02, z: Math.cos(r) * (1.40 + 0.195) }; });
++
++export class Leib {
++  constructor(scene) {
++    this.g = new THREE.Group(); this.g.visible = false; scene.add(this.g); this.u = { ...werte(0xffc040), uTuch: { value: new THREE.Color(0x3a4a8a) }, uZier: { value: new THREE.Color(0xc8a050) } };
++    this.yaw = null; this.weg = 0; this.lauf = 0; this.tempo = V(); this.wv = 0; this.hoch = 1; this.pos = V(); this.alt = null;
++  }
++  // Erst laden, wenn das Spiel beginnt
++  lade() {
++    if (this.teile) return; this.teile = ['Robe', 'Guertel', 'Oberarm', 'Oberarm'].map((n, i) => { const s = new Fundstueck(n, { farbe: 0xffc040 });
++      s.beiFertig = () => { let m = null; for (const o of s.netze) if (!/Licht/.test(o.material.name)) o.material = m ||= kleidstoff(o.material.map, o.material.normalMap, this.u); }; (i < 2 ? this.g : this.g.parent).add(s); return s; });
++  }
++  kleid(stoff, zier) { this.u.uTuch.value.set(stoff); this.u.uZier.value.set(zier); }
++  // Blickrichtung des Leibs; auch beim Blick auf die Füße oder in den Himmel eindeutig
++  static blick(cam) { cam.getWorldDirection(d); const y = d.y; o.setFromMatrixColumn(cam.matrixWorld, 1).multiplyScalar(-y); return { w: Math.atan2(d.x + o.x, d.z + o.z), y }; }
++  // an: soll er überhaupt zu sehen sein; boden: Höhe des Bodens
++  update(dt, cam, boden, an) {
++    const h = cam.getWorldPosition(l), b = Leib.blick(cam), hx = h.x, hy = h.y, hz = h.z; dt = Math.max(0.001, Math.min(dt, 0.05));
++    if (this.yaw === null) this.yaw = b.w; const ab = dreh(b.w - this.yaw), vor = this.yaw; this.yaw = dreh(this.yaw + ab * Math.min(1, dt * (this.lauf > 0.25 ? 6 : Math.abs(ab) > 0.5 ? 4 : 1.2)));   // der Kopf darf sich etwas drehen, ohne dass der Leib sofort folgt
++    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), k = klemm((hy - boden) / KOPF, 0.5, 1.2); this.hoch += (k - this.hoch) * Math.min(1, dt * 10);
++    const rueck = 0.04 + 0.17 * THREE.MathUtils.smoothstep(-b.y, 0.25, 0.85);   // beim Blick nach unten geht der Kopf vor den Leib
++    this.pos.set(hx - s * rueck, hy - HOEHE * this.hoch, hz - c * rueck); this.g.position.copy(this.pos); this.g.rotation.y = this.yaw; this.g.scale.set(1, this.hoch, 1);
++    // Tempo im Raum des Leibs; Sprünge (Teleport, Ebenenwechsel) zählen nicht
++    if (!this.alt) this.alt = V(hx, hy, hz); d.set(hx, hy, hz).sub(this.alt); this.alt.set(hx, hy, hz); if (d.length() > 1) d.set(0, 0, 0); d.divideScalar(dt); o.set(c * d.x - s * d.z, d.y, s * d.x + c * d.z); this.tempo.lerp(o, Math.min(1, dt * 7)); this.wv += (dreh(this.yaw - vor) / dt - this.wv) * Math.min(1, dt * 7);
++    const v = Math.hypot(this.tempo.x, this.tempo.z); this.lauf += (Math.min(1, v / 2.4) - this.lauf) * Math.min(1, dt * 8); this.weg += v * dt * 3.6;
++    this.sicht = b.y < (cam.isPerspectiveCamera && cam.fov < 80 ? -0.42 : -0.24); this.g.visible = an && this.sicht && !!this.teile; if (!this.g.visible) { if (this.teile) this.teile[2].visible = this.teile[3].visible = false; return; }
++    for (const t of this.teile) t.update(dt); this.stoff(); this.schritt();
++  }
++  // Oberarme: von der Schulter zum Ende des Ärmels; erst nach dem Umsetzen der Hände aufrufen
++  arme(...haende) {
++    if (!this.g.visible) return; const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
++    haende.forEach((H, i) => { const A = this.teile[2 + i], e = H?.visible ? H.ellbogen(d) : null; A.visible = !!e && !!A.fertig; if (!A.visible) return; const x = (i ? 1 : -1) * 1.50 / 8, y = 1.88 / 8 * this.hoch;
++      o.set(this.pos.x + c * x, this.pos.y + y, this.pos.z - s * x); A.position.copy(o); d.sub(o); const w = Math.max(0.05, d.length()); A.quaternion.setFromUnitVectors(UNTEN, d.divideScalar(w)); A.scale.set(1, klemm(w / (2.3 / 8), 0.35, 2.2), 1); });
++  }
++  neige(K, x, z, y = 0) { if (K) K.quaternion.multiply(Q.setFromEuler(E.set(x, y, z))); }
++  stoff() {
++    const K = this.teile[0].knochen, T = this.tempo, vx = klemm(T.x, -4, 4), vz = klemm(T.z, -4, 4), t = this.weg;
++    for (let i = 0; i < SEK; i++) {
++      const w = i / SEK * Math.PI * 2, ox = Math.sin(w), oz = Math.cos(w); let a = -vx * 0.075 * ox - vz * 0.075 * oz, q = -vx * 0.05 * oz + vz * 0.05 * ox;   // nach außen und seitlich
++      if (a < 0) a *= 0.22; a += Math.min(0.16, Math.abs(this.wv) * 0.035); q -= klemm(this.wv, -4, 4) * 0.045;                                                       // nach innen halten die Beine dagegen
++      const bein = Math.sin(t) * (ox > 0 ? 1 : -1) * (Math.abs(ox) > 0.1 ? 1 : 0); a += this.lauf * (0.13 * Math.max(0, bein * oz) + 0.05 * Math.sin(t * 2 + i * 1.7)); q += this.lauf * 0.05 * Math.sin(t * 2 - i);
++      // Ausschlag nach außen: Drehung um die Achse quer dazu
++      const dx = ox * a + oz * q, dz = oz * a - ox * q; this.neige(K['RockA' + i], -dz * 0.55, dx * 0.55); this.neige(K['RockB' + i], -dz * 0.75, dx * 0.75);
++    }
++    const G = this.teile[1].knochen, n = klemm(this.tempo.z, -4, 4) * 0.09, m = klemm(this.tempo.x, -4, 4) * 0.09, f = this.lauf; for (const j of 'ab') for (let i = 0; i < 3; i++) this.neige(G[`Schaerpe${j}${i}`], n * (0.5 + 0.3 * i) + f * 0.08 * Math.sin(t * 2 - i), -m * (0.5 + 0.3 * i) + f * 0.10 * Math.sin(t - i * 0.8));
++    this.neige(G.Beutel, n + f * 0.12 * Math.sin(t * 2), -m + f * 0.16 * Math.sin(t)); this.neige(G.Buechlein, n + f * 0.10 * Math.sin(t * 2 + 1), -m + f * 0.12 * Math.sin(t + 1));
++  }
++  schritt() {
++    const K = this.teile[0].knochen, v = Math.max(0.3, Math.hypot(this.tempo.x, this.tempo.z)), rx = this.tempo.x / v, rz = this.tempo.z / v; this.sohle ||= { l: K.Stiefell?.position.clone(), r: K.Stiefelr?.position.clone() };
++    for (const [n, ph] of [['l', 0], ['r', Math.PI]]) { const S = K['Stiefel' + n]; if (!S) continue; const s = Math.sin(this.weg + ph) * this.lauf, hb = Math.max(0, Math.cos(this.weg + ph)) * this.lauf; S.position.copy(this.sohle[n]); S.position.x += rx * s * 1.7; S.position.z += rz * s * 2.5; S.position.y += hb * 0.9; this.neige(S, -rz * s * 0.35 + hb * 0.25, 0); }
++  }
++  // Ringmitte eines Halters in der Welt: seite +1 links, -1 rechts
++  halter(seite, i, out) { const H = HALTER[i % 3], x = H.x / 8 * seite, z = H.z / 8, s = Math.sin(this.yaw ?? 0), c = Math.cos(this.yaw ?? 0); return out.set(this.pos.x + c * x + s * z, this.pos.y + H.y / 8 * this.hoch, this.pos.z - s * x + c * z); }
++  halterWinkel(seite, i) { return (this.yaw ?? 0) + HALTER[i % 3].w * seite; }
++}
+diff --git a/v2/js/main.js b/v2/js/main.js
+index f6a6c36..55e6773 100644
+--- a/v2/js/main.js
++++ b/v2/js/main.js
+@@ -28,6 +28,9 @@ import { Net, MAX_PLAYERS } from './net.js';
+ import { MageFigure, magierLeicht } from './mages.js';
+ import { ladeHaendler } from './haendler.js';
+ import { Anhaenger, stabLeicht } from './staebe.js';
++import { Fundstueck, beuteLeicht, ladeBeute } from './beute.js';
++import { haendeLeicht, buchSitz, FLASCHE } from './haende.js';
++import { Leib } from './leib.js';
+ import { spurLeicht } from './spur.js';
+ import { profile, saveProfile, resetProfile, SLOTS, activeSlot, slotInfo, useSlot, renameSlot, deleteSlot, playerName, setPlayerName, DIFFS, LEVELS, LOOKS, addStat, maxStat, collectAchievements, recordRun, startSlots, upOf, lootPool, currentCostume, currentWand, currentCharm, currentTrail, charUnlocked, levelUnlocked, tierLabel, tierOf, ACHIEVEMENTS } from './progress.js';
+ import { initAudio, sfx, setAmbient, stumm } from './audio.js';
+@@ -78,7 +81,7 @@ if (!(quality in QUALITY)) quality = 'hoch';
+ let Q = QUALITY[quality];
+ // light: leichtere Bausätze (z. B. Frost-Kit „Nordlicht“ in der Mobil-Fassung) auf der Quest und bei mittlerer oder niedriger Qualität
+ const lightKits = () => quality !== 'hoch' || /OculusBrowser|Quest/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('leicht');
+-magierLeicht(lightKits()); stabLeicht(lightKits()); spurLeicht(lightKits());
++magierLeicht(lightKits()); stabLeicht(lightKits()); beuteLeicht(lightKits()); haendeLeicht(lightKits()); spurLeicht(lightKits());
+ let loaded = 0; const total = 6; const tick = () => setLoad(`Lade Welt und Kreaturen … ${Math.round(++loaded / total * 100)} %`);
+ await Promise.all([loadKit('assets/stage1_schloss.glb').then(tick), loadKit('assets/custom.glb').then(tick), loadKit('assets/items.glb').then(tick), loadKit('assets/hub.glb').then(tick), loadKit('assets/sternhof.glb').then(tick), ladeMondschloss(loadKit, lightKits()).then(tick), ladeZauberbilder(lightKits()), ladeHaendler(), ladeSternenwerk(lightKits()), ...['700 30px Cinzel', '500 24px "Alegreya Sans"', '700 24px "Alegreya Sans"'].map(f => document.fonts?.load(f).catch(() => null))]);   // nur, was Schloss, Stab und Beute brauchen; die Ebenen laden ihr eigenes nach
+ setLoad('Baue die Welt …');
+@@ -104,7 +107,7 @@ function buildLevel(id, seed) {
+ // levelMobs merkt sich die Gegnerarten je Ebene (zum Vorwärmen). Schlägt das Laden fehl, darf es später erneut versucht werden.
+ let rest = null;   // Bausteine, die das Schloss nicht braucht (Grasland-Kit): laden mit der ersten Ebene im Hintergrund
+ const loadRest = () => rest ||= loadKit('assets/stage1.glb').catch(e => { rest = null; throw e; });
+-const loadLevel = (id) => levelLoads[id] ||= Promise.all([ladeKarte(id, lightKits()), ladeBosswerk(loadKit, lightKits()), ladeZauberwerk(loadKit, lightKits()), LEVEL_MODS[id].load({ loadKit, loadCreature: (k, url) => { (levelMobs[id] ||= new Set()).add(k); return loadCreature(k, url); }, light: lightKits() }), loadRest()]).catch(e => { levelLoads[id] = null; throw e; });
++const loadLevel = (id) => levelLoads[id] ||= Promise.all([void ladeBeute(), ladeKarte(id, lightKits()), ladeBosswerk(loadKit, lightKits()), ladeZauberwerk(loadKit, lightKits()), LEVEL_MODS[id].load({ loadKit, loadCreature: (k, url) => { (levelMobs[id] ||= new Set()).add(k); return loadCreature(k, url); }, light: lightKits() }), loadRest()]).catch(e => { levelLoads[id] = null; throw e; });
+ for (const l of LEVELS) l.built = LEVEL_MODS[l.id].ready !== false;
+ // Zum Testen: ?nebel=30 lässt den Nebel schon nach 30 Sekunden aufziehen
+ const FOG_START = +new URLSearchParams(location.search).get('nebel') || 900;
+@@ -115,7 +118,7 @@ const fx = new Particles(scene, 2200), texts = new FloatingTexts(scene), beams =
+ fx.big = new Particles(scene, 600, 0.5); fx.big.points.material.opacity = 0.55; fx.fine = new Particles(scene, 1600, 0.065);
+ const flashLight = new THREE.PointLight(0xffffff, 0, 14, 1.2); scene.add(flashLight);
+ let flashT = 0, shakeT = 0;
+-const rig = new Rig(renderer, scene, camera);
++const rig = new Rig(renderer, scene, camera), leib = rig.leib = new Leib(scene);
+ const herzblatt = mountHerzblatt(rig, () => G.equipped(), SPELLS, RUNES, { leicht: lightKits(), klang: (n) => sfx(n), info: () => buchInfo(), cd: (e) => G.cds[e.key] || 0, stats: () => ({ coins: G.state === 'hub' ? profile.coins : G.coins }),
+   werte: (e) => { const up = upOf(e.id), w = wirkung(e.id, up, e.rarity || 0); return { element: ELEMENT[SPELLS[e.id].el]?.name, selten: RARITY[e.rarity || 0].name, cd: spellStats(e.id, e.rarity || 0, up).cd.toFixed(1).replace('.', ','), wirkung: w[1] && w[1] !== '0' ? `${w[0]}: ${w[1]}` : '' }; } });
+ 
+@@ -304,9 +307,16 @@ const overlay = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), overlayMat
+ const belt = [];
+ for (const type of ['trank', 'mana']) for (let i = 0; i < 3; i++) { const g = new THREE.Group(); const flask = instantiate('Trank'), cork = instantiate('Trank_Korken');
+   if (type === 'mana') flask.traverse(o => { if (o.isMesh && /Inhalt/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set(0x3a7cff); o.material.emissive?.set(0x10224a); } });
+-  g.add(flask, cork); g.visible = false; scene.add(g); belt.push({ g, cork, i, type }); }
++  const alt = new THREE.Group(); alt.add(flask, cork); const neu = new Fundstueck(type === 'mana' ? 'Manatrank' : 'Heiltrank', { alt }); g.add(neu); g.visible = false; scene.add(g); belt.push({ g, cork, i, type, neu, fall: 0, voll: 1 }); }
++// Modell der Flasche führen: Lage des Korkens, Füllstand, Wirbel
++const HALS = 0.126, FLASCHENTEIL = new THREE.Vector3();
++function flasche(b, dt) {
++  const n = b.neu, K = n.knochen; if (!n.fertig) return; n.update(dt); const k = K.Korken; if (k) { k.userData.ruhe ||= k.position.clone(); k.position.copy(k.userData.ruhe).addScaledVector(FLASCHENTEIL.copy(b.cork.position), 8); k.scale.setScalar(b.zu ? 1 : 0.001); }
++  if (b.voll < 0.995) { if (K.Saft) K.Saft.scale.y *= b.voll; if (K.Wirbel) K.Wirbel.scale.y *= b.voll; for (const m in K) if (m.startsWith('Blase')) K[m].scale.multiplyScalar(b.voll > 0.8 ? 1 : 0.01); }
++}
+ let held = null; // { p, opened, corkHeld, drink }
+-let beltYaw = 0;
++// Leib unter dem Kopf mitführen (Schloss und Ebenen, nicht im Hauptmenü)
++function bewegeLeib(dt) { const an = G.state === 'play' || G.state === 'hub'; if (an) leib.lade(); leib.update(dt, camera, rig.baseY, an && rig.wand.visible); }
+ function drink(type = 'trank') {
+   held = null; sfx('potion');
+   if (type === 'mana') { LP.manaPotions--; manaLeft += 60; announce([{ t: 'Manatrank getrunken', c: '#7ab0ff' }], 1.6); }
+@@ -329,35 +339,39 @@ function updatePotions(dt) {
+   LP.hpPause -= dt; if (LP.hpPause <= 0 && LP.alive && LP.hp < LP.maxHp) LP.hp = Math.min(LP.maxHp, LP.hp + 1.2 * dt);
+   if (healLeft > 0) { const a = Math.min(healLeft, healRate * dt); healLeft -= a; LP.hp = Math.min(LP.maxHp, LP.hp + a); if (Math.random() < dt * 20) fx.emit(rig.headForward(0.4).setY(rig.headPos().y - 0.5 + Math.random() * 0.5), 1, 0x7dff9a, { speed: 0.5, life: 0.8, gravity: -1 }); }
+   const vr = rig.mode === 'vr', h = rig.headPos();
+-  let dy = rig.headYaw() - beltYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (Math.abs(dy) > 0.6) beltYaw += dy * Math.min(1, dt * 4);
+   belt.forEach((b, i) => {
+-    b.g.visible = vr && G.state === 'play' && b.i < (b.type === 'mana' ? LP.manaPotions : LP.potions);
+-    if (!b.g.visible || held?.p === b) return;
+-    const side = b.type === 'mana' ? -0.09 - b.i * 0.12 : 0.09 + b.i * 0.12, fwd = 0.2;   // Heiltränke rechts am Gürtel, Manatränke links (side zeigt nach links)
+-    b.g.position.set(h.x + Math.sin(beltYaw) * fwd + Math.cos(beltYaw) * side, h.y - 0.62, h.z + Math.cos(beltYaw) * fwd - Math.sin(beltYaw) * side);
+-    b.g.quaternion.identity(); b.cork.position.set(0, 0, 0); b.cork.visible = true;
++    b.da = vr && G.state === 'play' && b.i < (b.type === 'mana' ? LP.manaPotions : LP.potions); b.g.visible = b.da && (leib.sicht || held?.p === b);
++    if (!b.da || held?.p === b) return;
++    const seite = b.type === 'mana' ? -1 : 1; leib.halter(seite, b.i, b.g.position).y -= 0.104;   // Heiltränke links am Gürtel, Manatränke rechts, Hals im Ring des Halters
++    // hängen am Gürtel und pendeln, wenn man sich bewegt
++    b.pend ||= { x: 0, z: 0, vx: 0, vz: 0, alt: b.g.position.clone() }; const pe = b.pend, ax = (b.g.position.x - pe.alt.x) / Math.max(dt, 0.004), az = (b.g.position.z - pe.alt.z) / Math.max(dt, 0.004); pe.alt.copy(b.g.position); const d1 = Math.min(dt, 0.04);
++    pe.vx += (-pe.x * 70 - pe.vx * 5 - THREE.MathUtils.clamp(ax, -4, 4) * 2.4) * d1; pe.vz += (-pe.z * 70 - pe.vz * 5 - THREE.MathUtils.clamp(az, -4, 4) * 2.4) * d1; pe.x += pe.vx * d1; pe.z += pe.vz * d1;
++    b.g.rotation.set(THREE.MathUtils.clamp(pe.z, -0.5, 0.5), leib.halterWinkel(seite, b.i), THREE.MathUtils.clamp(-pe.x, -0.5, 0.5), 'XYZ'); b.cork.position.set(0, 0, 0); b.cork.visible = true; b.zu = true; b.voll = 1; flasche(b, dt);
+   });
+   if (!held) return;
+   const b = held.p;
+-  // Flasche folgt der linken Hand
+-  rig.left.grip.getWorldPosition(b.g.position); rig.left.grip.getWorldQuaternion(b.g.quaternion); b.g.rotateX(-0.6); b.g.translateY(-0.03);
+-  const neck = b.g.localToWorld(V(0, 0.13, 0));
++  // Flasche sitzt in der linken Hand; der Korken folgt der rechten, sobald sie ihn greift, und fällt danach herunter
++  rig.left.grip.getWorldPosition(b.g.position); rig.left.grip.getWorldQuaternion(b.g.quaternion); b.g.translateX(FLASCHE.weg); b.g.rotateX(FLASCHE.neig); b.g.translateY(-0.034);
++  const neck = b.g.localToWorld(V(0, HALS, 0));
+   if (held.corkHeld) {
+-    const local = b.g.worldToLocal(rig.rightPos.clone()); b.cork.position.copy(local).sub(V(0, 0.134, 0));
++    const local = b.g.worldToLocal(rig.rightPos.clone()); b.cork.position.copy(local).sub(V(0, HALS + 0.01, 0)); b.fallV = null;
+     if (!held.opened && rig.rightPos.distanceTo(neck) > 0.09) { held.opened = true; sfx('cork'); rig.pulse('right', 0.8, 60); rig.pulse('left', 0.5, 60); fx.emit(neck, 14, 0xff8a9a, { speed: 1, life: 0.5 }); }
+-  } else if (held.opened) b.cork.visible = false;
++  } else if (held.opened) { b.fallV ??= 0.6; b.fallV -= dt * 6; b.cork.position.y += b.fallV * dt; b.cork.visible = b.zu = b.fallV > -4; }
++  b.voll += ((held.drink ? Math.max(0.06, 1 - held.drink / 0.9) : 1) - b.voll) * Math.min(1, dt * 12); flasche(b, dt);
+   if (held.opened) {
+     const mouth = V(h.x, h.y - 0.09, h.z).addScaledVector(camera.getWorldDirection(V()), 0.06);
+     const upDot = V(0, 1, 0).applyQuaternion(b.g.quaternion).y;
+-    if (neck.distanceTo(mouth) < 0.24 && upDot < 0.45) { held.drink = (held.drink || 0) + dt; rig.pulse('left', 0.25, 30); if (Math.random() < dt * 10) sfx('gulp'); if (held.drink > 0.9) drink(b.type); }
++    if (neck.distanceTo(mouth) < 0.24 && upDot < 0.62) { held.drink = (held.drink || 0) + dt; rig.pulse('left', 0.25, 30); if (Math.random() < dt * 10) sfx('gulp'); if (held.drink > 0.9) drink(b.type); }
+     else held.drink = 0;
+   }
+ }
++let greifL = false;
+ rig.on.gripL = (down) => {
++  greifL = down;
+   if (G.state !== 'play' || rig.mode !== 'vr') return;
+   if (down && !held && LP.alive) {
+     let best = null, bd = 0.2;
+-    belt.forEach(b => { if (!b.g.visible) return; const d = b.g.position.distanceTo(rig.leftPos); if (d < bd) { bd = d; best = b; } });
++    belt.forEach(b => { if (!b.da) return; const d = Math.hypot(b.g.position.x - rig.leftPos.x, b.g.position.y + 0.06 - rig.leftPos.y, b.g.position.z - rig.leftPos.z); if (d < bd) { bd = d; best = b; } });
+     if (best) { held = { p: best, opened: false, corkHeld: false, drink: 0 }; casting.cancel(); rig.pulse('left', 0.5, 40); sfx('draw'); }
+   } else if (!down && held) {
+     // mit ausgestrecktem Arm losgelassen: Trank fällt zu Boden und gehört dem, der ihn aufhebt
+@@ -369,7 +383,7 @@ rig.on.gripL = (down) => {
+ rig.on.gripR = (down) => {
+   if (down && casting.state === 'locked') { casting.cancel(); return; }
+   if (!held) return;
+-  if (down) { const neck = held.p.g.localToWorld(V(0, 0.14, 0)); if (rig.rightPos.distanceTo(neck) < 0.2) { held.corkHeld = true; rig.pulse('right', 0.4, 30); } }
++  if (down) { const neck = held.p.g.localToWorld(V(0, HALS + 0.01, 0)); if (rig.rightPos.distanceTo(neck) < 0.2) { held.corkHeld = true; rig.pulse('right', 0.4, 30); } }
+   else held.corkHeld = false;
+ };
+ 
+@@ -480,7 +494,7 @@ function applyEquip() {
+   const figur = () => ch ? new Anhaenger(ch, { alt: makeCharm(ch) }) : null;
+   rig.setWand(w.model, w.glow, figur(), w.kit);
+   hub.setWand(w.model, figur, w.glow, w.kit, currentTrail().id, ch?.id);
+-  hub.setFigure(currentCostume(G.char.id).file);
++  const kleid = currentCostume(G.char.id); hub.setFigure(kleid.file); rig.kleid(kleid.color, kleid.accent);
+   sendLook();
+   if (G.state !== 'play' && G.state !== 'end') G.slots = [...startSlots(), null, null];
+   listT = 0;
+@@ -750,7 +764,7 @@ function update(dt) {
+     rig.dolly.position.set(Math.sin(a) * rr, 1.0 + Math.sin(time * 0.09) * 0.25, Math.cos(a) * rr); camera.rotation.x = 0.02 + Math.sin(time * 0.07) * 0.04;
+     rig.dolly.updateMatrixWorld(true);
+   } else if (G.state === 'hub') {
+-    rig.update(dt, rig.mode === 'vr' ? 2.9 : 4.2, 1.7, true, hubLayout, (G.paused && !online()) || fadeDir > 0);
++    rig.update(dt, rig.mode === 'vr' ? 2.9 : 4.2, 1.7, true, hubLayout, (G.paused && !online()) || fadeDir > 0); bewegeLeib(dt);
+     FOLIAGE.value = 0; FROST.value = 0;   // Herbstlaub nur in der Herbst-Wiese, Schnee nur in der Eisebene
+     for (const k of ['hp', 'mana', 'stamina']) LP[k] = Math.min(100, LP[k] + 40 * dt);
+     const o = rig.mode === 'vr' ? rig.tip : rig.mouseRay().origin, d = rig.mode === 'vr' ? rig.aimDir : rig.mouseRay().direction;
+@@ -764,7 +778,7 @@ function update(dt) {
+   } else {
+     const frozen = (G.paused && !online()) || G.state === 'end' || fadeDir > 0, simOn = !(G.paused && !online()) && fadeDir <= 0;
+     const speed = (rig.mode === 'vr' ? 2.9 : 4.2) * (LP.slowT > 0 ? 0.55 : 1) * (LP.alive ? 1 : 0.6);
+-    const sprinting = rig.update(dt, speed, 1.7, LP.stamina > 1 && LP.alive, G.layout, frozen);
++    const sprinting = rig.update(dt, speed, 1.7, LP.stamina > 1 && LP.alive, G.layout, frozen); bewegeLeib(dt);
+     if (simOn && G.sim) {
+       // Ausdauer und Mana
+       if (sprinting) { LP.stamina = Math.max(0, LP.stamina - 20 * dt); LP.stamPause = 1.0; }
+@@ -784,7 +798,7 @@ function update(dt) {
+     birdT -= dt; if (birdT <= 0) { birdT = 5 + Math.random() * 9; sfx('bird'); }
+   }
+   // Stab, Anhänger und Leuchtspur (nach dem Umsetzen der Hände, damit nichts nachzieht)
+-  rig.belebe(dt, time, casting.stufe, casting.farbe); casting.spur.update(dt, time, rig.tip, rig.aimDir);
++  rig.belebe(dt, time, casting.stufe, casting.farbe); rig.belebeHaende(dt, casting.stufe, casting.farbe, held ? 'Flasche' : bookVR ? 'Buch' : greifL ? 'Faust' : 'Ruhe', bookVR && !held && herzblatt.buch ? buchSitz(herzblatt.buch.root) : null); leib.arme(rig.handR, rig.handL); casting.spur.update(dt, time, rig.tip, rig.aimDir);
+   if (holoVorn !== holoMap.group.visible) { nachVorn(rig.wand, holoVorn = holoMap.group.visible); if (herzblatt.buch) nachVorn(herzblatt.buch.root, holoVorn); }   // Zauberstab verdeckt die Karte, solange sie offen ist
+   if (holoMap.group.visible) {
+     if (G.state !== 'play' || !G.view || holoFor !== G.layout) holoMap.hide(true);
+@@ -820,7 +834,7 @@ function update(dt) {
+ // ================================================================ Schloss betreten, Run starten und beenden
+ function resetPlayer() { Object.assign(LP, { hp: 100, mana: 100, stamina: 100, potions: 1, manaPotions: 0, hpPause: 0, alive: true, invuln: 0, hurt: 0, slowT: 0, manaPause: 0, stamPause: 0 }); hudSig = ''; held = null; }
+ const resumeMusic = () => setMusic(G.state === 'hub' ? 'hub' : G.state === 'end' ? 'ende' : G.sim?.bossState === 'fight' ? 'boss' + G.level.id : 'stage' + G.level.id);
+-function clearRun() { if (settings.open) settings.close(); G.view?.clear(); G.view = null; G.sim = null; me.inGame = false; G.key = false; G.coins = 0; G.paused = false; G.listOpen = false; listPanel.mesh.visible = false; menu.hide(); for (const b of belt) b.g.visible = false; caster.reset(); }
++function clearRun() { if (settings.open) settings.close(); G.view?.clear(); G.view = null; G.sim = null; me.inGame = false; G.key = false; G.coins = 0; G.paused = false; G.listOpen = false; listPanel.mesh.visible = false; menu.hide(); for (const b of belt) b.g.visible = b.da = false; caster.reset(); }
+ 
+ function enterHub(mode) {
+   initAudio(); setAmbient('kristall'); unlockMusic(); setMusic('hub');
+@@ -1004,4 +1018,4 @@ $('loading').hidden = true; $('menu').hidden = false; showPage(playerName() ? 'p
+ setTimeout(() => loadLevel(1).then(warmRuneFX).catch(() => { /* beim Betreten wird es erneut versucht */ }), 1200);
+ 
+ // Für automatische Tests
+-window.__g = { buchInfo, schiene, schwingen, zeiger, ptrDot, texts, announce, announcer, listPanel, toggleList, openMenu, get layout() { return (WORLDS[1] || G).layout; }, warmer, enterHub, dropWorlds, herzblatt, holoMap, toggleMap, bracerPanel, settings, STATS, toggleSettings, applySettings, SET, post, get seed() { return TEST.seed; }, set seed(v) { TEST.seed = v; }, scene, setMusic, MP, net, avatars, G, LP, me, rig, WORLDS, buildLevel, beginLevel, loadLevel, DIFFS, LEVELS, hubLayout, hub, stations, renderer, profile, casting, menu, V, SPELLS, handleEvent, startRun, backToMenu, quality, saveProfile, checkAchievements, get RUN() { return RUN; } };
++window.__g = { leib, belt, buchInfo, schiene, schwingen, zeiger, ptrDot, texts, announce, announcer, listPanel, toggleList, openMenu, get layout() { return (WORLDS[1] || G).layout; }, warmer, enterHub, dropWorlds, herzblatt, holoMap, toggleMap, bracerPanel, settings, STATS, toggleSettings, applySettings, SET, post, get seed() { return TEST.seed; }, set seed(v) { TEST.seed = v; }, scene, setMusic, MP, net, avatars, G, LP, me, rig, WORLDS, buildLevel, beginLevel, loadLevel, DIFFS, LEVELS, hubLayout, hub, stations, renderer, profile, casting, menu, V, SPELLS, handleEvent, startRun, backToMenu, quality, saveProfile, checkAchievements, get RUN() { return RUN; } };
+diff --git a/v2/js/rig.js b/v2/js/rig.js
+index 5abc063..e62b5f1 100644
+--- a/v2/js/rig.js
++++ b/v2/js/rig.js
+@@ -3,12 +3,15 @@ import * as THREE from 'three';
+ import { instantiate } from './assets.js';
+ import { GLOW } from './fx.js';
+ import { Zauberstab } from './staebe.js';
++import { Hand, SITZ } from './haende.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ const UP = V(0, 1, 0);
+ // Lage der Armschiene relativ zum Griff der linken Hand (auf dem Gerät nachzujustieren)
+ export const BRACER_POSE = { pos: [0.0, 0.0, 0.085], rot: [0, 0, Math.PI / 2] };
+ 
++const LINKS = { vr: SITZ.Griff, desk: { p: V(-0.25, -0.27, -0.44), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.0, 0.25, -0.35)) } };   // Ruhelage der linken Hand
++
+ export class Rig {
+   constructor(renderer, scene, camera) {
+     this.renderer = renderer; this.scene = scene; this.camera = camera;
+@@ -31,6 +34,9 @@ export class Rig {
+     this.wandTipLocal = V(0, 0, -0.318);
+     // Armschiene mit Anzeige
+     this.bracer = new THREE.Group(); this.bracer.add(this.bracerModel = instantiate('Armschiene'));
++    // Hände im Handschuh: die rechte sitzt fest am Stab, die linke am Griff (VR) oder unter der Armschiene (Browser)
++    this.handR = new Hand('R'); this.handR.haltung('Stab'); this.handR.position.copy(SITZ.Stab.p); this.handR.quaternion.copy(SITZ.Stab.q); this.wand.add(this.handR);
++    this.handL = new Hand('L'); this.linksZiel = { p: V(), q: new THREE.Quaternion() }; this.elle = V();
+     this.setDesktop();
+ 
+     for (let i = 0; i < 2; i++) {
+@@ -77,6 +83,16 @@ export class Rig {
+   // Stab und Anhänger bewegen (nach dem Umsetzen der Hände). stufe: 0 Ruhe, 1 Zeichnen, 2 eingerastet
+   belebe(dt, t, stufe, farbe) { const s = this.stab; if (!s) return; s.update(dt, t, stufe, farbe); this.charm?.update?.(dt, s.l, s.misch, s.stoss); }
+ 
++  kleid(stoff, zier) { this.handR.kleid(stoff, zier); this.handL.kleid(stoff, zier); this.leib?.kleid(stoff, zier); }
++  // Hände bewegen. links: Haltung der linken Hand, dazu wahlweise ihre Lage { p, q } im Raum ihres Trägers (sonst am Griff)
++  belebeHaende(dt, stufe, farbe, links = 'Ruhe', lage = null) {
++    const h = this.headPos(), y = this.headYaw(), s = Math.sin(y), c = Math.cos(y), ell = (seite, hoch, vor) => this.elle.set(h.x + c * -seite + s * vor, h.y - hoch, h.z + s * seite + c * vor);
++    this.handR.zauber(dt, stufe, farbe, this.wandBase); this.handR.update(dt, ell(0.27, 0.50, -0.04));
++    const L = this.handL, vr = this.mode === 'vr', ort = vr ? this.left.grip : this.camera; if (!ort || vr && !this.left.active) { L.visible = false; return; }
++    if (L.parent !== ort) { ort.add(L); L.position.copy((lage || LINKS[this.mode]).p); L.quaternion.copy((lage || LINKS[this.mode]).q); } L.visible = this.wand.visible;
++    const z = lage || LINKS[this.mode], k = 1 - Math.exp(-dt * 12); L.position.lerp(z.p, k); L.quaternion.slerp(z.q, k); L.haltung(links); L.zauber(dt, stufe * 0.4, farbe, this.wandBase); L.update(dt, ell(-0.27, 0.50, -0.04));
++  }
++
+   pulse(hand, v, ms) { if (!this.opt.vib) return; try { this[hand].source?.gamepad?.hapticActuators?.[0]?.pulse?.(v, ms); } catch (e) { /* kein Rumble */ } }
+ 
+   bindDesktop() {
+diff --git a/v2/js/staebe.js b/v2/js/staebe.js
+index bcfcd76..c9d9d7f 100644
+--- a/v2/js/staebe.js
++++ b/v2/js/staebe.js
+@@ -7,10 +7,11 @@ import { instantiate, lib, loadKit } from './assets.js';
+ import { lader } from './lader.js';
+ 
+ let LEICHT = false; export const stabLeicht = (l) => { LEICHT = l; };
+-const ORT = 'assets/zauberstaebe/', bilder = new THREE.TextureLoader(), modelle = new Map(), ZEIT = { value: 0 }, HELL = { value: 1 };
++const ORT = 'assets/zauberstaebe/', bilder = new THREE.TextureLoader(), modelle = new Map();
++export const ZEIT = { value: 0 };   // Uhr aller Leuchtstoffe (auch für beute.js und haende.js)
+ let stoffe = null, funkenbild = null;
+ const bild = (n, farbe) => bilder.loadAsync(ORT + n + (LEICHT ? '_mobil' : '') + '.webp').then(t => { t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.colorSpace = farbe ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = LEICHT ? 4 : 8; t.userData.shared = true; return t; });
+-const ladeStoffe = () => stoffe ||= Promise.all([bild('Farbe', true), LEICHT ? null : bild('Relief', false)]).catch(e => { stoffe = null; throw e; });
++export const ladeStoffe = () => stoffe ||= Promise.all([bild('Farbe', true), LEICHT ? null : bild('Relief', false)]).catch(e => { stoffe = null; throw e; });
+ export const ladeFunken = () => funkenbild ||= bilder.loadAsync('assets/zauberwerk_funken.webp').then(t => { t.colorSpace = THREE.NoColorSpace; t.userData.shared = true; return t; }).catch(() => null);
+ const ladeModell = (n) => { if (!modelle.has(n)) modelle.set(n, lader.loadAsync(`${ORT}${n}${LEICHT ? '_mobil' : ''}.glb`).catch(e => { modelle.delete(n); throw e; })); return modelle.get(n); };
+ 
+@@ -27,7 +28,7 @@ export function rauschen() {
+ const UMWELT = `float umwelt(vec3 r){ float h = 0.10 + smoothstep(-0.30, 0.06, r.y) * 0.30 + smoothstep(0.30, 0.95, r.y) * 0.30; h += smoothstep(0.10, 0.20, r.y) * smoothstep(0.58, 0.34, r.y) * 0.95; h -= smoothstep(0.03, -0.05, r.y) * smoothstep(-0.34, -0.12, r.y) * 0.22; h += 0.22 * smoothstep(0.55, 0.75, sin(atan(r.z, r.x) * 3.0)) * smoothstep(-0.1, 0.2, r.y) * smoothstep(0.8, 0.4, r.y);
+   return max(0.03, h) + 2.6 * pow(max(0.0, dot(r, vec3(0.50, 0.62, 0.604))), 54.0) + 1.4 * pow(max(0.0, dot(r, vec3(-0.75, 0.35, -0.561))), 26.0); }\n`;
+ // Fläche und Leuchtendes in einem Netz. Deckung der Eckfarbe: 1 … 0.5 = matt … Metall, 0.25 = leuchtet
+-function flaeche(map, normalMap, u) {
++export function flaeche(map, normalMap, u) {
+   const m = new THREE.MeshLambertMaterial({ map, normalMap, vertexColors: true, name: 'Stab' }); if (normalMap) m.normalScale.set(0.9, 0.9);
+   m.onBeforeCompile = (s) => {
+     Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHoch;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHoch = position.y;');
+@@ -47,7 +48,7 @@ function flaeche(map, normalMap, u) {
+   m.customProgramCacheKey = () => 'stab'; return m;
+ }
+ // Durchsichtiges Licht: uv.x = 2 * Art + Laufweg, uv.y = quer; Arten: 0 Flamme, 1 Band, 2 Blitz, 3 Scheibe, 4 Faden
+-function licht(u) {
++export function licht(u) {
+   const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, name: 'Stablicht' });
+   m.onBeforeCompile = (s) => {
+     Object.assign(s.uniforms, u, { rausch: { value: rauschen() } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLU; varying float vHoch, vNr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLU = uv; vHoch = position.y; vNr = fract(normal.x * 7.31 + normal.y * 3.17 + 11.0);').replace('#include <common>', '#include <common>\n#ifndef USE_UV\n#endif');
+@@ -92,7 +93,7 @@ class Funkenflug {
+ const CLIPS = ['Idle', 'Zeichnen', 'Ladung', 'Wirken'], P1 = new THREE.Vector3(), V1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), C1 = new THREE.Color(), C2 = new THREE.Color(), WEISS = new THREE.Color(1, 1, 1);
+ export const SPITZE = new THREE.Vector3(0, 0, -0.318);
+ // Leuchtfarben sind fürs Auge gedacht; auf Kristall und Gold wirken sie kräftiger, wenn sie etwas satter und dunkler sind
+-const satt = (c, f) => { c.set(f); const h = c.getHSL({}); return c.setHSL(h.h, Math.min(1, h.s * 1.1 + (h.s > 0.08 ? 0.08 : 0)), h.l * 0.80); };
++export const satt = (c, f) => { c.set(f); const h = c.getHSL({}); return c.setHSL(h.h, Math.min(1, h.s * 1.1 + (h.s > 0.08 ? 0.08 : 0)), h.l * 0.80); };
+ export class Zauberstab extends THREE.Group {
+   // name: „Stab_Rosenhain“; funken: Szene, in der die Funken fliegen (ohne: keine, z. B. in der Auslage)
+   constructor(name, farbe, { funken = null, kit = null } = {}) {
+diff --git a/v2/js/view.js b/v2/js/view.js
+index 92ce71d..72ad6b8 100644
+--- a/v2/js/view.js
++++ b/v2/js/view.js
+@@ -13,6 +13,7 @@ import { sfx } from './audio.js';
+ import { bosswerk } from './bosswerk.js';
+ import { werkDa } from './sternenwerk.js';
+ import { Balken } from './anzeigen.js';
++import { Beutestueck, PICK_ART, Fundstueck, FUND } from './beute.js';
+ import { hinten, takt, knochenVon } from './scenegraph.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+@@ -99,6 +100,7 @@ export function registerFx(kind, fn) { FX_EXT[kind] = fn; } // fn(view, ev) für
+ // Weicher Schatten unter den Gegnern (eine Textur für alle, bleibt über alle Runs bestehen)
+ const shadowTexture = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
+ // Lichtsäulen und Seelen der Beute (eine Form für alle)
++const _ziel = new THREE.Vector3();
+ const PICK_GEO = { rolle: new THREE.CylinderGeometry(0.05, 0.16, 3.2, 6, 1, true).translate(0, 1.6, 0), schluessel: new THREE.CylinderGeometry(0.1, 0.3, 14, 6, 1, true).translate(0, 7, 0), seele: new THREE.IcosahedronGeometry(0.09, 1) };
+ const SHADOW = { mat: new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }), geo: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) };
+ // Strich im Lebensbalken der Bosse: goldene Raute mit Edelstein, im Shader gezeichnet (scharf in jeder Entfernung)
+@@ -110,10 +112,11 @@ const STRICH = { geo: new THREE.PlaneGeometry(0.42, 0.62), mat: () => new THREE.
+   }` }) };
+ const BAR = new THREE.PlaneGeometry(1, 0.09).translate(0.5, 0, 0), RAY = new THREE.CylinderGeometry(0.035, 0.035, 1, 6, 1, true).translate(0, 0.5, 0);
+ 
++const HUELLE = { schild: 'Huelle_Schild', schleier: 'Huelle_Schleier', stein: 'Huelle_Stein' };   // Schutzzauber
+ export class View {
+   constructor(ctx, layout, world) {
+     this.ctx = ctx; this.scene = ctx.scene; this.L = layout; this.world = world;
+-    this.enemies = new Map(); this.projs = new Map(); this.predicted = new Map(); this.picks = new Map(); this.zones = [];
++    this.enemies = new Map(); this.projs = new Map(); this.predicted = new Map(); this.picks = new Map(); this.fliegend = []; this.zones = [];
+     this.time = 0; this.bossId = null; this.buffs = [];
+     this.runeFX = new RuneBridge(this);
+     this.bw = bosswerk(this);   // Angriffe des Kampfsystems (bosskampf.js)
+@@ -173,7 +176,7 @@ export class View {
+       if (!v) { v = this.createPick(PICK_KEYS[ki], q, sp); v.mesh.position.set(x, y, z); this.picks.set(id, v); }
+       v.tx = x; v.ty = y; v.tz = z;
+     }
+-    for (const [id, v] of this.picks) if (!kseen.has(id)) { this.scene.remove(v.mesh); this.picks.delete(id); }
++    for (const [id, v] of this.picks) if (!kseen.has(id)) { this.fliegend.push(v); this.picks.delete(id); }
+   }
+ 
+   createEnemy(id, key, x, y, z, rot) {
+@@ -330,14 +333,15 @@ export class View {
+   samples() { return [...PICK_KEYS.map(k => { const m = this.createPick(k, 0, 'feuerball').mesh; this.scene.remove(m); return m; }), this.makeBar(1).bar, this.makeBossBar(1, 'Boss', 2).bar]; }
+ 
+   createPick(kind, q, spell) {
+-    const mesh = new THREE.Group();
+     let col = 0xffffff;
+-    if (kind === 'mana') { const p = instantiate('Trank'), k = instantiate('Trank_Korken'); p.traverse(o => { if (o.isMesh && /Inhalt/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set(0x3a7cff); o.material.emissive?.set(0x10224a); } }); p.add(k); p.scale.setScalar(1.5); mesh.add(p); col = 0x4a8cff; mesh.add(glow(col, 0.7, 0.8)); }
+-    else if (kind === 'trank') { const p = instantiate('Trank'), k = instantiate('Trank_Korken'); p.add(k); p.scale.setScalar(1.5); mesh.add(p); col = 0xff4a5a; mesh.add(glow(col, 0.7, 0.8)); }
+-    else if (kind === 'rolle') { const r = instantiate('Zauberrolle'); r.scale.setScalar(1.3); mesh.add(r); col = RARITY[q].color; const g = glow(col, 1.3, 0.9); mesh.add(g); const beam = new THREE.Mesh(PICK_GEO.rolle, basic(col, { transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); mesh.add(beam); }
+-    else if (kind === 'schluessel') { const k = instantiate('KeyGold'); k.scale.setScalar(7); k.rotation.x = Math.PI / 2; mesh.add(k); col = 0xffd040; mesh.add(glow(col, 1.8)); const beam = new THREE.Mesh(PICK_GEO.schluessel, basic(col, { transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); mesh.add(beam); }
+-    else if (kind === 'seele') { col = 0xb8ffd8; mesh.add(new THREE.Mesh(PICK_GEO.seele, basic(0xffffff))); mesh.add(glow(col, 0.9, 0.9)); }
+-    else { const c = instantiate('Muenze'); c.scale.setScalar(0.3); mesh.add(c); col = 0xffc83a; mesh.add(glow(col, 0.6, 0.8)); }
++    const alt = new THREE.Group();   // bisheriges Modell aus dem Kit, bis das neue Fundstück geladen ist
++    if (kind === 'mana') { const p = instantiate('Trank'), k = instantiate('Trank_Korken'); p.traverse(o => { if (o.isMesh && /Inhalt/.test(o.material.name)) { o.material = o.material.clone(); o.material.color.set(0x3a7cff); o.material.emissive?.set(0x10224a); } }); p.add(k); p.scale.setScalar(1.5); alt.add(p); col = 0x4a8cff; }
++    else if (kind === 'trank') { const p = instantiate('Trank'), k = instantiate('Trank_Korken'); p.add(k); p.scale.setScalar(1.5); alt.add(p); col = 0xff4a5a; }
++    else if (kind === 'rolle') { const r = instantiate('Zauberrolle'); r.scale.setScalar(1.3); alt.add(r); col = RARITY[q].color; }
++    else if (kind === 'schluessel') { const k = instantiate('KeyGold'); k.scale.setScalar(7); k.rotation.x = Math.PI / 2; alt.add(k); col = 0xffd040; }
++    else if (kind === 'seele') { col = 0xb8ffd8; alt.add(new THREE.Mesh(PICK_GEO.seele, basic(0xffffff))); }
++    else { const c = instantiate('Muenze'); c.scale.setScalar(0.3); alt.add(c); col = 0xffc83a; }
++    const mesh = new Beutestueck(PICK_ART[kind] ? kind : 'muenzen', Math.max(0, Math.min(3, q | 0)), col, alt); mesh.add(glow(col, 0.8, 0.8));
+     this.scene.add(mesh);
+     return { mesh, kind, col };
+   }
+@@ -540,16 +544,21 @@ export class View {
+       else if (v.trail) fx.emit(v.mesh.position, v.trail, v.kind === 'feuerball' || v.kind === 'glut' ? (Math.random() < 0.5 ? v.col : 0xffc040) : v.col, { speed: 0.4, life: 0.35, spread: 0.5, gravity: v.kind === 'feuerball' ? -1 : 0 });
+     }
+     for (const [cid, v] of this.predicted) { v.predT -= dt; if (v.predT <= 0) { this.scene.remove(v.mesh); this.predicted.delete(cid); } }
+-    for (const [id, p] of this.picks) { const m = p.mesh; m.position.x += (p.tx - m.position.x) * k; m.position.z += (p.tz - m.position.z) * k; m.position.y += (p.ty + Math.sin(this.time * 2.5 + id) * 0.06 - m.position.y) * k; m.children[0].rotation.y += dt * 1.8; }
++    for (const [id, p] of this.picks) { const m = p.mesh; m.position.x += (p.tx - m.position.x) * k; m.position.z += (p.tz - m.position.z) * k; m.position.y += (p.ty + Math.sin(this.time * 2.5 + id) * 0.06 - m.position.y) * k; m.update(dt, players[0]?.head); }
++    // Eingesammeltes fliegt zum nächsten Spieler, Verfallenes löst sich nach oben auf
++    for (let i = this.fliegend.length - 1; i >= 0; i--) { const v = this.fliegend[i], m = v.mesh; if (v.pl === undefined) { let b = 3.4; v.pl = null; for (const p of players) { const d = p.head ? Math.hypot(p.head.x - m.position.x, p.head.z - m.position.z) : 99; if (d < b) { b = d; v.pl = p; } } } if (!m.fliege(dt, v.pl ? _ziel.set(v.pl.head.x, v.pl.head.y - 0.45, v.pl.head.z) : null, fx, v.col)) { m.dispose(); this.fliegend.splice(i, 1); } }
+     this.updateZones(dt, fx);
+     // Schutzzauber als Hülle um den Spieler
+     for (const b of this.buffs) {
+       b.t -= dt;
+       const pl = players.find(p => p.id === b.pid);
+-      if (!b.mesh) { b.mesh = new THREE.Mesh(new THREE.SphereGeometry(b.pid === this.ctx.myId() ? 1.1 : 0.9, 18, 12), basic(b.b === 'schild' ? 0x8fe4ff : b.b === 'schleier' ? 0x7a4ad0 : 0xb09a70, { transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); this.scene.add(b.mesh); }
+-      if (pl) b.mesh.position.set(pl.head.x, pl.head.y - 0.5, pl.head.z);
+-      b.mesh.material.opacity = Math.max(0, (b.b === 'stein' ? 0.09 : 0.16) * Math.min(1, b.t / 0.5) + Math.sin(this.time * 6) * 0.03);
+-      if (b.t <= 0) this.scene.remove(b.mesh);
++      const ich = b.pid === this.ctx.myId(); b.alter = (b.alter || 0) + dt;
++      if (!b.mesh) { const n = HUELLE[b.b] || 'Huelle_Schild', alt = new THREE.Mesh(new THREE.SphereGeometry(0.9, 18, 12), basic(FUND[n], { transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); b.mesh = new Fundstueck(n, { alt }); this.scene.add(b.mesh); }
++      if (pl) b.mesh.position.set(pl.head.x, pl.head.y - (b.b === 'stein' && ich ? 0.86 : 0.6), pl.head.z);
++      // geht mit Schwung auf, atmet leicht und fällt am Ende in sich zusammen; um den eigenen Kopf weiter, damit die Sicht frei bleibt
++      const auf = Math.min(1, b.alter / 0.45), zu = Math.min(1, Math.max(0, b.t) / 0.35), g = (1 + 2.7 * (auf - 1) ** 3 + 1.7 * (auf - 1) ** 2) * zu * zu * (3 - 2 * zu) * (ich ? 1.22 : 1.02) * (1 + 0.012 * Math.sin(this.time * 3));
++      b.mesh.scale.setScalar(Math.max(0.01, g)); b.mesh.rotation.y += dt * (1 - auf + 1 - zu) * 9; b.mesh.update(dt);
++      if (b.t <= 0) { b.mesh.alt?.material.dispose(); b.mesh.dispose(); }
+     }
+     this.buffs = this.buffs.filter(b => b.t > 0);
+     for (const c of Object.values(this.chests)) {
+@@ -608,9 +617,9 @@ export class View {
+     for (const v of this.enemies.values()) this.dropEnemy(v);
+     for (const v of this.projs.values()) this.scene.remove(v.mesh);
+     for (const v of this.predicted.values()) this.scene.remove(v.mesh);
+-    for (const v of this.picks.values()) this.scene.remove(v.mesh);
++    for (const v of [...this.picks.values(), ...this.fliegend]) v.mesh.dispose(); this.fliegend = [];
+     for (const z of this.zones) this.dropZone(z);
+-    for (const b of this.buffs) if (b.mesh) this.scene.remove(b.mesh);
++    for (const b of this.buffs) b.mesh?.dispose();
+     for (const c of Object.values(this.chests)) this.scene.remove(c.g);
+     this.enemies.clear(); this.projs.clear(); this.predicted.clear(); this.picks.clear(); this.zones = []; this.buffs = [];
+   }
+diff --git a/v2/js/vorrat.js b/v2/js/vorrat.js
+index 38fb8f9..9bc6927 100644
+--- a/v2/js/vorrat.js
++++ b/v2/js/vorrat.js
+@@ -8,7 +8,6 @@ export const VORRAT = {
+    'assets/bosswerk_mobil.glb',
+    'assets/windhain.glb',
+    'assets/wasser/wellen.jpg',
+-   'assets/magier/Aldren_mobil.glb',
+    'assets/morgenhain_mobil_fern.bin',
+    'assets/morgenhain/ForestGiant_mobil.glb',
+    'assets/wasser_mobil.glb',
+@@ -18,11 +17,14 @@ export const VORRAT = {
+    'assets/karte_1_mobil.glb',
+    'assets/wasser/eis.jpg',
+    'assets/bosswerk_mobil_fern.bin',
++   'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
++   'assets/schatzkammer/Rolle_2_mobil.glb',
++   'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/wasser/grund.jpg',
+    'assets/morgenhain_mobil_plus.glb',
+    'assets/morgenhain/BrambleSpider_mobil.glb',
+-   'assets/zauberstaebe/Lehrling_mobil.glb',
++   'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/morgenhain/BriarWolf_mobil.glb',
+    'assets/morgenhain/SporeDuelist_mobil.glb',
+    'assets/morgenhain/ThornScout_mobil.glb',
+@@ -30,15 +32,22 @@ export const VORRAT = {
+    'assets/morgenhain/deer_mobil.glb',
+    'assets/morgenhain/GroveSpirit_mobil.glb',
+    'assets/morgenhain/fox_mobil.glb',
++   'assets/schatzkammer/Muenzen_mobil.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/morgenhain/figuren_mobil_fern.bin',
+    'assets/morgenhain/frog_mobil.glb',
+    'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/morgenhain_mobil_plus_fern.bin',
+    'assets/wasser_mobil_fern.bin',
+    'assets/morgenhain/blue_wing_mobil.glb',
+    'assets/morgenhain/sky_swallow_mobil.glb',
+    'assets/morgenhain/glowfly_mobil.glb',
+-   'assets/morgenhain/ladybug_mobil.glb'
++   'assets/morgenhain/ladybug_mobil.glb',
++   'assets/schatzkammer/Huelle_Schild_mobil.glb',
++   'assets/schatzkammer/Seele_mobil.glb',
++   'assets/schatzkammer/Strahl_mobil.glb',
++   'assets/schatzkammer/Huelle_Schleier_mobil.glb'
+   ],
+   2: [
+    'assets/reifkrone_mobil.glb',
+@@ -58,10 +67,14 @@ export const VORRAT = {
+    'assets/reifkrone/FrostWolf_mobil.glb',
+    'assets/reifkrone/FrostKnight_mobil.glb',
+    'assets/bosswerk_mobil_fern.bin',
++   'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
++   'assets/schatzkammer/Rolle_2_mobil.glb',
++   'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/reifkrone/PolarFox_mobil.glb',
+    'assets/wasser/grund.jpg',
+    'assets/reifkrone/RK_Boden.jpg',
++   'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/morgenhain/stag_mobil.glb',
+    'assets/spells/eisbrocken/eisbrocken_mobil.glb',
+    'assets/spells/geisterhauch/geisterhauch_mobil.glb',
+@@ -70,19 +83,26 @@ export const VORRAT = {
+    'assets/reifkrone/figuren_mobil_fern.bin',
+    'assets/spells/eisklinge/eisklinge_mobil.glb',
+    'assets/spells/frostfunke/frostfunke_mobil.glb',
++   'assets/schatzkammer/Muenzen_mobil.glb',
+    'assets/spells/kristallsalve/kristallsalve_mobil.glb',
+    'assets/spells/eisdornen/eisdornen_mobil.glb',
+    'assets/spells/frostatem/frostatem_mobil.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/spells/kolosshieb/kolosshieb_mobil.glb',
+    'assets/spells/phasensturm/phasensturm_mobil.glb',
+    'assets/spells/sprungschlag/sprungschlag_mobil.glb',
+    'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/spells/frostgeheul/frostgeheul_mobil.glb',
+    'assets/reifkrone/Eissperre_mobil.glb',
+    'assets/spells/eissturm/eissturm_mobil.glb',
+    'assets/reifkrone/Minentor_mobil.glb',
+    'assets/spells/eisstachel/eisstachel_mobil.glb',
++   'assets/schatzkammer/Huelle_Schild_mobil.glb',
++   'assets/schatzkammer/Seele_mobil.glb',
+    'assets/spells/wolfsbiss/wolfsbiss_mobil.glb',
++   'assets/schatzkammer/Strahl_mobil.glb',
++   'assets/schatzkammer/Huelle_Schleier_mobil.glb',
+    'assets/spells/bannkreis/bannkreis_mobil.glb',
+    'assets/reifkrone/Grubenlampe_mobil.glb'
+   ],
+@@ -93,27 +113,29 @@ export const VORRAT = {
+    'assets/bosswerk_mobil.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/erzherz/SkeletonCoalMiner_mobil.glb',
+-   'assets/magier/Aldren_mobil.glb',
+    'assets/erzherz/CrystalWidow_mobil.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/erzherz/EH_Fels_Relief_mobil.jpg',
+    'assets/wasser/eis.jpg',
+    'assets/erzherz/AmethystScorpion_mobil.glb',
+    'assets/bosswerk_mobil_fern.bin',
++   'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
+    'assets/erzherz/CryptKnight_mobil.glb',
+    'assets/erzherz/EH_Boden_mobil.jpg',
+    'assets/erzherz/EH_Boden_Relief_mobil.jpg',
+    'assets/karte_3_mobil.glb',
++   'assets/schatzkammer/Rolle_2_mobil.glb',
+    'assets/spells/ehwirbelq/ehwirbelq.glb',
+    'assets/spells/ehtotenrufq/ehtotenrufq.glb',
++   'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/erzherz/EH_Fels_mobil.jpg',
+    'assets/wasser/grund.jpg',
+    'assets/spells/ehsteinschlagq/ehsteinschlagq.glb',
+    'assets/spells/ehsprungq/ehsprungq.glb',
++   'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/erzherz/LanternWraith_mobil.glb',
+    'assets/spells/ehrasereiq/ehrasereiq.glb',
+-   'assets/zauberstaebe/Lehrling_mobil.glb',
+    'assets/erzherz/VaultMimic_mobil.glb',
+    'assets/erzherz_mobil_fern.bin',
+    'assets/spells/ehbruchq/ehbruchq.glb',
+@@ -123,17 +145,22 @@ export const VORRAT = {
+    'assets/spells/ehschreiq/ehschreiq.glb',
+    'assets/erzherz/figuren_mobil_fern.bin',
+    'assets/erzherz/pit_rat_mobil.glb',
++   'assets/schatzkammer/Muenzen_mobil.glb',
+    'assets/erzherz/mine_mouse_mobil.glb',
+    'assets/erzherz/lamp_louse_mobil.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/spells/ehschnappq/ehschnappq.glb',
+    'assets/spells/ehdampfq/ehdampfq.glb',
+    'assets/erzherz/geode_snail_mobil.glb',
+-   'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/spells/ehstichq/ehstichq.glb',
+    'assets/spells/ehgruftschlagq/ehgruftschlagq.glb',
+    'assets/spells/ehbissq/ehbissq.glb',
++   'assets/schatzkammer/Huelle_Schild_mobil.glb',
++   'assets/schatzkammer/Seele_mobil.glb',
+    'assets/spells/ehbannq/ehbannq.glb',
+-   'assets/schrift/alegreya-sans-latin-400-normal.woff2'
++   'assets/schatzkammer/Strahl_mobil.glb',
++   'assets/schatzkammer/Huelle_Schleier_mobil.glb'
+   ],
+   4: [
+    'assets/duenenglanz_mobil.glb',
+@@ -149,6 +176,7 @@ export const VORRAT = {
+    'assets/wasser/eis.jpg',
+    'assets/duenenglanz/SandScorpion_mobil.glb',
+    'assets/bosswerk_mobil_fern.bin',
++   'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/duenenglanz/TombGuardian_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
+    'assets/duenenglanz/DesertJackal_mobil.glb',
+@@ -157,7 +185,10 @@ export const VORRAT = {
+    'assets/spells/eingraben/eingraben.glb',
+    'assets/duenenglanz/DG_Boden.jpg',
+    'assets/spells/sandregen/sandregen.glb',
++   'assets/schatzkammer/Rolle_2_mobil.glb',
++   'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/wasser/grund.jpg',
++   'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/duenenglanz/SandCobra_mobil.glb',
+    'assets/duenenglanz/DG_Fels.jpg',
+    'assets/duenenglanz/SwarmScarab_mobil.glb',
+@@ -174,15 +205,21 @@ export const VORRAT = {
+    'assets/spells/sandwirbel/sandwirbel.glb',
+    'assets/spells/grabfluch/grabfluch.glb',
+    'assets/spells/reliktstrahl/reliktstrahl.glb',
++   'assets/schatzkammer/Muenzen_mobil.glb',
+    'assets/spells/golemfaust/golemfaust.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/duenenglanz/figuren_mobil_fern.bin',
+-   'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/spells/pfeilfalle/pfeilfalle.glb',
+    'assets/spells/mumienhieb/mumienhieb.glb',
+    'assets/wasser_mobil_fern.bin',
+    'assets/spells/sandbann/sandbann.glb',
++   'assets/schatzkammer/Huelle_Schild_mobil.glb',
++   'assets/schatzkammer/Seele_mobil.glb',
+    'assets/spells/skorpionstich/skorpionstich.glb',
+    'assets/spells/schakalbiss/schakalbiss.glb',
++   'assets/schatzkammer/Strahl_mobil.glb',
++   'assets/schatzkammer/Huelle_Schleier_mobil.glb',
+    'assets/spells/kaeferbiss/kaeferbiss.glb'
+   ],
+   5: [
+@@ -193,7 +230,6 @@ export const VORRAT = {
+    'assets/spells/wiedergeburt/wiedergeburt.glb',
+    'assets/bosswerk_mobil.glb',
+    'assets/creatures/AzgorothQuest.glb',
+-   'assets/magier/Aldren_mobil.glb',
+    'assets/spells/sonnennova/sonnennova.glb',
+    'assets/spells/gt_mal/gt_mal.glb',
+    'assets/spells/hoellenatem/hoellenatem.glb',
+@@ -221,6 +257,7 @@ export const VORRAT = {
+    'assets/glutthron/SolarWatcher_mobil.glb',
+    'assets/glutthron/CinderImp_mobil.glb',
+    'assets/bosswerk_mobil_fern.bin',
++   'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
+    'assets/spells/glutfeder/glutfeder.glb',
+    'assets/spells/feuerrad/feuerrad.glb',
+@@ -228,21 +265,30 @@ export const VORRAT = {
+    'assets/glutthron/EmberCobra_mobil.glb',
+    'assets/spells/schwanzfeger/schwanzfeger.glb',
+    'assets/glutthron/GT_Lavafeld.jpg',
++   'assets/schatzkammer/Rolle_2_mobil.glb',
++   'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/spells/drachenhieb/drachenhieb.glb',
+    'assets/spells/phoenixaura/phoenixaura.glb',
++   'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/glutthron/GT_Fels.jpg',
+-   'assets/zauberstaebe/Lehrling_mobil.glb',
+    'assets/spells/glutspur/glutspur.glb',
+    'assets/glutthron_mobil_fern.bin',
+    'assets/glutthron/GT_Boden.jpg',
+    'assets/glutthron/cinder_crab_mobil.glb',
+    'assets/glutthron/ember_newt_mobil.glb',
++   'assets/schatzkammer/Muenzen_mobil.glb',
++   'assets/schatzkammer/Huelle_Stein_mobil.glb',
+    'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/glutthron/figuren_mobil_fern.bin',
+    'assets/glutthron/ash_kite_mobil.glb',
+    'assets/glutthron/fire_wing_mobil.glb',
+    'assets/spells/phoenixglut/phoenixglut.glb',
+-   'assets/spells/atembann/atembann.glb'
++   'assets/schatzkammer/Huelle_Schild_mobil.glb',
++   'assets/schatzkammer/Seele_mobil.glb',
++   'assets/spells/atembann/atembann.glb',
++   'assets/schatzkammer/Strahl_mobil.glb',
++   'assets/schatzkammer/Huelle_Schleier_mobil.glb'
+   ]
+  },
+  voll: {
+@@ -252,15 +298,21 @@ export const VORRAT = {
+    'assets/bosswerk.glb',
+    'assets/zauberwerk.glb',
+    'assets/wasser.glb',
++   'assets/magier/Aldren.glb',
+    'assets/morgenhain/ForestGiant.glb',
+    'assets/morgenhain_fern.bin',
+    'assets/windhain.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/karte_1.glb',
+    'assets/morgenhain/ThornBoar.glb',
++   'assets/schatzkammer/Hand_R.glb',
++   'assets/schatzkammer/Rolle_3.glb',
++   'assets/schatzkammer/Rolle_2.glb',
++   'assets/schatzkammer/Rolle_1.glb',
+    'assets/bosswerk_fern.bin',
+    'assets/zauberwerk_fern.bin',
+    'assets/morgenhain/BriarWolf.glb',
++   'assets/schatzkammer/Schluessel.glb',
+    'assets/morgenhain/MH_Boden.jpg',
+    'assets/morgenhain/BrambleSpider.glb',
+    'assets/morgenhain/ThornScout.glb',
+@@ -269,17 +321,28 @@ export const VORRAT = {
+    'assets/morgenhain/GroveSpirit.glb',
+    'assets/morgenhain/stag.glb',
+    'assets/morgenhain/fox.glb',
++   'assets/schatzkammer/Heiltrank.glb',
+    'assets/morgenhain/deer.glb',
++   'assets/zauberstaebe/Lehrling.glb',
+    'assets/wasser/eis.jpg',
++   'assets/schatzkammer/Muenzen.glb',
+    'assets/wasser_fern.bin',
++   'assets/schatzkammer/Manatrank.glb',
+    'assets/morgenhain/frog.glb',
++   'assets/schatzkammer/Rolle_0.glb',
+    'assets/morgenhain/figuren_fern.bin',
+    'assets/wasser/grund.jpg',
+    'assets/morgenhain/MH_Boden_Relief.jpg',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/morgenhain/sky_swallow.glb',
++   'assets/schatzkammer/Seele.glb',
+    'assets/morgenhain/blue_wing.glb',
+    'assets/morgenhain/glowfly.glb',
+-   'assets/morgenhain/ladybug.glb'
++   'assets/schatzkammer/Huelle_Schild.glb',
++   'assets/morgenhain/ladybug.glb',
++   'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Huelle_Schleier.glb',
++   'assets/schatzkammer/Strahl.glb'
+   ],
+   2: [
+    'assets/reifkrone.glb',
+@@ -287,18 +350,22 @@ export const VORRAT = {
+    'assets/bosswerk.glb',
+    'assets/zauberwerk.glb',
+    'assets/reifkrone/FrostColossus.glb',
++   'assets/magier/Aldren.glb',
+    'assets/karte_2.glb',
+    'assets/reifkrone/FrostGiant.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/spells/sprungschlag/sprungschlag.glb',
+    'assets/spells/riesenstampf/riesenstampf.glb',
++   'assets/schatzkammer/Rolle_3.glb',
+    'assets/reifkrone_fern.bin',
+    'assets/reifkrone/FrostKnight.glb',
+    'assets/reifkrone/FrostLantern.glb',
+    'assets/reifkrone/SnowWraith.glb',
+    'assets/reifkrone/FrostWolf.glb',
++   'assets/schatzkammer/Rolle_2.glb',
+    'assets/reifkrone/IceScorpion.glb',
+    'assets/spells/eisdornen/eisdornen.glb',
++   'assets/schatzkammer/Rolle_1.glb',
+    'assets/bosswerk_fern.bin',
+    'assets/spells/eisbrocken/eisbrocken.glb',
+    'assets/spells/zapfenregen/zapfenregen.glb',
+@@ -307,6 +374,7 @@ export const VORRAT = {
+    'assets/spells/phasensturm/phasensturm.glb',
+    'assets/zauberwerk_fern.bin',
+    'assets/spells/geisterhauch/geisterhauch.glb',
++   'assets/schatzkammer/Schluessel.glb',
+    'assets/spells/eissturm/eissturm.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/spells/kolosshieb/kolosshieb.glb',
+@@ -317,34 +385,48 @@ export const VORRAT = {
+    'assets/spells/frostgeheul/frostgeheul.glb',
+    'assets/spells/kristallsalve/kristallsalve.glb',
+    'assets/wasser/eis.jpg',
++   'assets/schatzkammer/Muenzen.glb',
++   'assets/schatzkammer/Rolle_0.glb',
+    'assets/spells/wolfsbiss/wolfsbiss.glb',
+    'assets/wasser/grund.jpg',
+    'assets/reifkrone/RK_Boden.jpg',
+    'assets/spells/eisstachel/eisstachel.glb',
++   'assets/schatzkammer/Huelle_Stein.glb',
++   'assets/schatzkammer/Seele.glb',
+    'assets/spells/bannkreis/bannkreis.glb',
+    'assets/reifkrone/Minentor.glb',
+    'assets/reifkrone/Eissperre.glb',
+    'assets/reifkrone/RK_Boden_Relief.jpg',
+-   'assets/reifkrone/Grubenlampe.glb'
++   'assets/schatzkammer/Huelle_Schild.glb',
++   'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Huelle_Schleier.glb',
++   'assets/reifkrone/Grubenlampe.glb',
++   'assets/schatzkammer/Strahl.glb'
+   ],
+   3: [
+    'assets/erzherz.glb',
+    'assets/stage1.glb',
+    'assets/bosswerk.glb',
+    'assets/zauberwerk.glb',
++   'assets/magier/Aldren.glb',
+    'assets/erzherz/SkeletonCoalMiner.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/erzherz/CrystalWidow.glb',
+    'assets/erzherz/EH_Fels_Relief.jpg',
+    'assets/spells/ehwirbel/ehwirbel.glb',
+    'assets/spells/ehsprung/ehsprung.glb',
++   'assets/schatzkammer/Hand_R.glb',
++   'assets/schatzkammer/Hand_L.glb',
++   'assets/schatzkammer/Rolle_3.glb',
+    'assets/erzherz/EH_Boden.jpg',
+    'assets/spells/ehsteinschlag/ehsteinschlag.glb',
+    'assets/spells/ehtotenruf/ehtotenruf.glb',
+    'assets/karte_3.glb',
+    'assets/spells/ehbruch/ehbruch.glb',
+    'assets/spells/ehraserei/ehraserei.glb',
++   'assets/schatzkammer/Rolle_2.glb',
+    'assets/erzherz/EH_Boden_Relief.jpg',
++   'assets/schatzkammer/Rolle_1.glb',
+    'assets/erzherz/AmethystScorpion.glb',
+    'assets/bosswerk_fern.bin',
+    'assets/erzherz/CryptKnight.glb',
+@@ -352,25 +434,37 @@ export const VORRAT = {
+    'assets/zauberwerk_fern.bin',
+    'assets/erzherz/VaultMimic.glb',
+    'assets/spells/ehhieb/ehhieb.glb',
++   'assets/schatzkammer/Schluessel.glb',
+    'assets/erzherz/LanternWraith.glb',
+    'assets/erzherz/CaveBat.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/spells/ehschnapp/ehschnapp.glb',
+    'assets/spells/ehschrei/ehschrei.glb',
++   'assets/schatzkammer/Heiltrank.glb',
+    'assets/spells/ehirrlicht/ehirrlicht.glb',
+    'assets/erzherz_fern.bin',
++   'assets/zauberstaebe/Lehrling.glb',
+    'assets/spells/ehdampf/ehdampf.glb',
+    'assets/wasser/eis.jpg',
+    'assets/erzherz/figuren_fern.bin',
++   'assets/schatzkammer/Muenzen.glb',
++   'assets/schatzkammer/Manatrank.glb',
+    'assets/erzherz/pit_rat.glb',
++   'assets/schatzkammer/Rolle_0.glb',
+    'assets/erzherz/mine_mouse.glb',
+    'assets/erzherz/lamp_louse.glb',
+    'assets/spells/ehbiss/ehbiss.glb',
+    'assets/erzherz/geode_snail.glb',
+    'assets/wasser/grund.jpg',
+    'assets/spells/ehstich/ehstich.glb',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/spells/ehgruftschlag/ehgruftschlag.glb',
+-   'assets/spells/ehbann/ehbann.glb'
++   'assets/schatzkammer/Seele.glb',
++   'assets/schatzkammer/Huelle_Schild.glb',
++   'assets/spells/ehbann/ehbann.glb',
++   'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Huelle_Schleier.glb',
++   'assets/schatzkammer/Strahl.glb'
+   ],
+   4: [
+    'assets/duenenglanz.glb',
+@@ -383,6 +477,11 @@ export const VORRAT = {
+    'assets/duenenglanz/ScarabKing.glb',
+    'assets/duenenglanz/SandGolem.glb',
+    'assets/wasser/wellen.jpg',
++   'assets/schatzkammer/Hand_R.glb',
++   'assets/schatzkammer/Hand_L.glb',
++   'assets/schatzkammer/Rolle_3.glb',
++   'assets/schatzkammer/Rolle_2.glb',
++   'assets/schatzkammer/Rolle_1.glb',
+    'assets/bosswerk_fern.bin',
+    'assets/duenenglanz/SandScorpion.glb',
+    'assets/duenenglanz/TombWraith.glb',
+@@ -391,13 +490,18 @@ export const VORRAT = {
+    'assets/duenenglanz/SandCobra.glb',
+    'assets/zauberwerk_fern.bin',
+    'assets/duenenglanz/DesertJackal.glb',
++   'assets/schatzkammer/Schluessel.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/duenenglanz/SwarmScarab.glb',
+    'assets/duenenglanz/Fennec.glb',
++   'assets/schatzkammer/Heiltrank.glb',
+    'assets/zauberstaebe/Lehrling.glb',
+    'assets/wasser/eis.jpg',
++   'assets/schatzkammer/Muenzen.glb',
+    'assets/wasser_fern.bin',
++   'assets/schatzkammer/Manatrank.glb',
+    'assets/spells/eingraben/eingraben.glb',
++   'assets/schatzkammer/Rolle_0.glb',
+    'assets/duenenglanz_fern.bin',
+    'assets/duenenglanz/DG_Boden.jpg',
+    'assets/spells/sandregen/sandregen.glb',
+@@ -406,6 +510,7 @@ export const VORRAT = {
+    'assets/duenenglanz/DG_Fels.jpg',
+    'assets/spells/giftsalve/giftsalve.glb',
+    'assets/spells/golemstampf/golemstampf.glb',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/spells/kaeferschwarm/kaeferschwarm.glb',
+    'assets/spells/totenruf/totenruf.glb',
+    'assets/spells/einsturz/einsturz.glb',
+@@ -413,17 +518,22 @@ export const VORRAT = {
+    'assets/spells/kobragift/kobragift.glb',
+    'assets/spells/chepesch/chepesch.glb',
+    'assets/spells/sandwirbel/sandwirbel.glb',
++   'assets/schatzkammer/Seele.glb',
+    'assets/spells/grabfluch/grabfluch.glb',
+    'assets/spells/reliktstrahl/reliktstrahl.glb',
+    'assets/spells/golemfaust/golemfaust.glb',
++   'assets/schatzkammer/Huelle_Schild.glb',
+    'assets/duenenglanz/DG_Fels_Relief.jpg',
+    'assets/zauberwerk_funken.webp',
+    'assets/spells/pfeilfalle/pfeilfalle.glb',
+    'assets/spells/mumienhieb/mumienhieb.glb',
+    'assets/duenenglanz/DG_Boden_Relief.jpg',
++   'assets/schatzkammer/Huelle_Schleier.glb',
++   'assets/schatzkammer/Strahl.glb',
+    'assets/spells/sandbann/sandbann.glb',
+    'assets/spells/skorpionstich/skorpionstich.glb',
+    'assets/spells/schakalbiss/schakalbiss.glb',
++   'assets/schrift/alegreya-sans-latin-400-normal.woff2',
+    'assets/spells/kaeferbiss/kaeferbiss.glb'
+   ],
+   5: [
+@@ -439,18 +549,24 @@ export const VORRAT = {
+    'assets/glutthron/MagmaBrute.glb',
+    'assets/glutthron/EmberKnight.glb',
+    'assets/spells/sonnennova/sonnennova.glb',
++   'assets/schatzkammer/Hand_R.glb',
++   'assets/schatzkammer/Hand_L.glb',
++   'assets/schatzkammer/Rolle_3.glb',
+    'assets/spells/gt_mal/gt_mal.glb',
+    'assets/glutthron/EmberCobra.glb',
+    'assets/glutthron/CinderImp.glb',
+    'assets/spells/hoellenatem/hoellenatem.glb',
+    'assets/glutthron/HellHound.glb',
+    'assets/spells/gt_natter/gt_natter.glb',
++   'assets/schatzkammer/Rolle_2.glb',
+    'assets/spells/hoellenmeteor/hoellenmeteor.glb',
+    'assets/glutthron/SolarWatcher.glb',
++   'assets/schatzkammer/Rolle_1.glb',
+    'assets/bosswerk_fern.bin',
+    'assets/zauberwerk_fern.bin',
+    'assets/spells/gt_sonne/gt_sonne.glb',
+    'assets/spells/sturzfeuer/sturzfeuer.glb',
++   'assets/schatzkammer/Schluessel.glb',
+    'assets/spells/gt_faust/gt_faust.glb',
+    'assets/spells/lavaeruption/lavaeruption.glb',
+    'assets/spells/hoellenglut/hoellenglut.glb',
+@@ -461,14 +577,18 @@ export const VORRAT = {
+    'assets/spells/aschetod/aschetod.glb',
+    'assets/spells/erdriss/erdriss.glb',
+    'assets/spells/drachensturz/drachensturz.glb',
++   'assets/schatzkammer/Heiltrank.glb',
+    'assets/spells/gt_biss/gt_biss.glb',
+    'assets/glutthron/GT_Boden_Relief.jpg',
+    'assets/zauberstaebe/Lehrling.glb',
+    'assets/spells/gt_dreizack/gt_dreizack.glb',
+    'assets/spells/fluegelsturm/fluegelsturm.glb',
++   'assets/schatzkammer/Muenzen.glb',
+    'assets/glutthron/cinder_crab.glb',
++   'assets/schatzkammer/Manatrank.glb',
+    'assets/spells/glutfeder/glutfeder.glb',
+    'assets/spells/feuerrad/feuerrad.glb',
++   'assets/schatzkammer/Rolle_0.glb',
+    'assets/spells/schwanzfeger/schwanzfeger.glb',
+    'assets/glutthron/GT_Lavafeld.jpg',
+    'assets/glutthron/ember_newt.glb',
+@@ -478,13 +598,17 @@ export const VORRAT = {
+    'assets/glutthron/ash_kite.glb',
+    'assets/glutthron/figuren_fern.bin',
+    'assets/spells/glutspur/glutspur.glb',
++   'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/glutthron_fern.bin',
+    'assets/glutthron/fire_wing.glb',
+    'assets/glutthron/GT_Boden.jpg',
++   'assets/schatzkammer/Seele.glb',
++   'assets/schatzkammer/Huelle_Schild.glb',
+    'assets/zauberwerk_funken.webp',
++   'assets/schatzkammer/Huelle_Schleier.glb',
++   'assets/schatzkammer/Strahl.glb',
+    'assets/spells/phoenixglut/phoenixglut.glb',
+-   'assets/spells/atembann/atembann.glb',
+-   'assets/schrift/alegreya-sans-latin-400-normal.woff2'
++   'assets/spells/atembann/atembann.glb'
+   ]
+  }
+ };
