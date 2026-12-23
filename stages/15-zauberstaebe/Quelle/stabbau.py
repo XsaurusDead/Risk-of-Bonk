@@ -112,7 +112,7 @@ class Stab:
                 i, inv = np.unique(F, return_inverse=True); W = np.zeros((len(i), max(4, len(s.K))))
                 if isinstance(w, str): W[:, ix[w]] = 1
                 else: W[:, [ix[q] for q in w[0]]] = w[1](m.P[i])
-                T.append((m.P[i], m.N[i], m.U[i], np.c_[np.clip(m.C[i], 0, 1), (1 - np.clip(m.G[i], 0, 1)) if voll else np.full(len(i), .25) if k == leu else 1 - .5 * np.clip(m.G[i], 0, 1)], W, inv.ravel()))
+                T.append((m.P[i], m.N[i], m.U[i], np.c_[np.clip(m.C[i], 0, 1), np.full(len(i), .25) if k == leu else 1 - .5 * np.clip(m.G[i], 0, 1)], W, inv.ravel()))
             if not T: continue
             o = np.cumsum([0] + [len(t[0]) for t in T]); P, N, U, C, W = [np.concatenate([t[j] for t in T]) for j in range(5)]; I = np.concatenate([t[5] + o[j] for j, t in enumerate(T)]); J = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, J, 1); w /= w.sum(1, keepdims=True); J[w <= 0] = 0; w8 = np.round(w * 255); w8[:, 0] += 255 - w8.sum(1)
             f = asset.STOFFE['atlas' if MATS[k] == 'leucht' and not voll else MATS[k]]; t = f.get('tex'); lt = MATS[k] == 'licht'

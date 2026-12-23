@@ -1,0 +1,1507 @@
+{
+ "paket": "Zauberstäbe",
+ "fuer": "Runenwächter 2, alle Zauberstäbe, Anhänger und Leuchtspuren der Spieler",
+ "einheiten": "Meter; Spitze zeigt nach -Z, +Y ist oben in der Hand; Ursprung in der Faust. Anhänger: Ursprung in der Öse, hängen nach +Z",
+ "modelle": [
+  {
+   "name": "ZS_Lehrling",
+   "titel": "Lehrlingsstab",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Lehrling",
+   "beschreibung": "Handgeschnitzte Eiche mit Messingfassung; fünf Krallen öffnen sich um einen schwebenden Amethyst, drei Splitter umkreisen ihn.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 38906,
+    "pc": 16055,
+    "quest": 6423
+   },
+   "datei": "Modelle/ZS_Lehrling.glb",
+   "kb": 1233,
+   "min": [
+    -0.026,
+    -0.026,
+    -0.317
+   ],
+   "max": [
+    0.026,
+    0.026,
+    0.085
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Wurzelholz",
+   "titel": "Wurzelholz",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Wurzelholz",
+   "beschreibung": "Drei Wurzeln winden sich um eine grüne Lichtader. Beim Zeichnen lösen sich die Wurzelfinger vom Kristall, Leuchtpilze und Blätter treiben aus.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 44586,
+    "pc": 18008,
+    "quest": 4306
+   },
+   "datei": "Modelle/ZS_Wurzelholz.glb",
+   "kb": 1343,
+   "min": [
+    -0.025,
+    -0.033,
+    -0.318
+   ],
+   "max": [
+    0.032,
+    0.025,
+    0.088
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Elfenbein",
+   "titel": "Elfenbein",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Elfenbein",
+   "beschreibung": "Gedrechseltes Elfenbein mit offener Spirale um einen Lichtkern. Sechs Lilienblätter öffnen sich, darüber schwebt ein goldener Reif mit Lichtstrahlen.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 39426,
+    "pc": 20726,
+    "quest": 6928
+   },
+   "datei": "Modelle/ZS_Elfenbein.glb",
+   "kb": 1181,
+   "min": [
+    -0.034,
+    -0.031,
+    -0.31
+   ],
+   "max": [
+    0.034,
+    0.031,
+    0.085
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Knochen",
+   "titel": "Knochenstab",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Knochen",
+   "beschreibung": "Wirbelsäule eines Drakenjungen, gekrönt von seinem Schädel. Die Augenhöhlen glimmen, beim Einrasten reißt er das Maul auf und die Rippen spreizen sich.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 79726,
+    "pc": 33938,
+    "quest": 7281
+   },
+   "datei": "Modelle/ZS_Knochen.glb",
+   "kb": 2229,
+   "min": [
+    -0.022,
+    -0.022,
+    -0.31
+   ],
+   "max": [
+    0.022,
+    0.019,
+    0.093
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Drachenhorn",
+   "titel": "Drachenhorn",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Drachenhorn",
+   "beschreibung": "Gewundenes Horn mit Glutrissen, gehalten von einer Drachenklaue. Die fünf Finger lassen den Feuerstein los, sobald ein Zauber einrastet, und Flammen schlagen heraus.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 50144,
+    "pc": 19812,
+    "quest": 3177
+   },
+   "datei": "Modelle/ZS_Drachenhorn.glb",
+   "kb": 1604,
+   "min": [
+    -0.027,
+    -0.027,
+    -0.314
+   ],
+   "max": [
+    0.027,
+    0.027,
+    0.091
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Gold",
+   "titel": "Goldener Zauberstab",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Gold",
+   "beschreibung": "Massives Gold mit gravierten Ranken und Edelsteinen. In der Krone laufen drei ineinander liegende Reife wie eine Himmelskugel um ein weißes Licht.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 54354,
+    "pc": 31727,
+    "quest": 11302
+   },
+   "datei": "Modelle/ZS_Gold.glb",
+   "kb": 1883,
+   "min": [
+    -0.03,
+    -0.03,
+    -0.319
+   ],
+   "max": [
+    0.03,
+    0.03,
+    0.086
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Urholz",
+   "titel": "Urholz",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Urholz",
+   "beschreibung": "Junger Weltenbaum: Moosiger Stamm mit leuchtenden Jahresringen, dessen Krone einen Samenkristall birgt. Die Äste breiten sich beim Zaubern aus und die Blüten gehen auf.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 50248,
+    "pc": 19939,
+    "quest": 4457
+   },
+   "datei": "Modelle/ZS_Urholz.glb",
+   "kb": 1577,
+   "min": [
+    -0.034,
+    -0.034,
+    -0.315
+   ],
+   "max": [
+    0.036,
+    0.034,
+    0.091
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Sternenholz",
+   "titel": "Sternenholz",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Sternenholz",
+   "beschreibung": "Nachtblaues Holz mit Sternbildern aus Silberdraht. Um den achtstrahligen Stern kreisen Planeten auf zwei Bahnen und ein Komet; geladen entfaltet sich der Stern.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 34516,
+    "pc": 16915,
+    "quest": 6550
+   },
+   "datei": "Modelle/ZS_Sternenholz.glb",
+   "kb": 1166,
+   "min": [
+    -0.034,
+    -0.035,
+    -0.318
+   ],
+   "max": [
+    0.033,
+    0.035,
+    0.085
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Falkenfeder",
+   "titel": "Falkenfeder",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Falkenfeder",
+   "beschreibung": "Goldener Falke mit echten Federschwingen, die Krallen um den Schaft. Beim Zeichnen lupft er die Flügel, geladen spannt er sie weit und beim Wirken schlägt er zu.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 77184,
+    "pc": 38889,
+    "quest": 9289
+   },
+   "datei": "Modelle/ZS_Falkenfeder.glb",
+   "kb": 2468,
+   "min": [
+    -0.022,
+    -0.021,
+    -0.326
+   ],
+   "max": [
+    0.021,
+    0.02,
+    0.085
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Eisbruch",
+   "titel": "Eisbruch",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Eisbruch",
+   "beschreibung": "Klares Eis, aus dem Silber herausgewachsen. Der große Kristall zerspringt beim Laden in schwebende Splitter, dazwischen dreht sich eine Schneeflocke.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 33096,
+    "pc": 15405,
+    "quest": 6326
+   },
+   "datei": "Modelle/ZS_Eisbruch.glb",
+   "kb": 1339,
+   "min": [
+    -0.038,
+    -0.032,
+    -0.317
+   ],
+   "max": [
+    0.038,
+    0.032,
+    0.092
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Feuerschwinge",
+   "titel": "Feuerschwinge",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Feuerschwinge",
+   "beschreibung": "Zwei Phönixschwingen aus Glutfedern bergen das ewige Feuer. Geladen reißen sie auf, Flammen schlagen hoch und die Schweiffedern wehen am Schaft entlang.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 59206,
+    "pc": 30054,
+    "quest": 8016
+   },
+   "datei": "Modelle/ZS_Feuerschwinge.glb",
+   "kb": 2049,
+   "min": [
+    -0.052,
+    -0.038,
+    -0.314
+   ],
+   "max": [
+    0.052,
+    0.038,
+    0.092
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Donnerkeil",
+   "titel": "Donnerkeil",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Donnerkeil",
+   "beschreibung": "Sturmgerät der Zwerge: Kupferspule, Isolatoren und drei Elektroden. In ihrer Mitte schwebt ein goldener Blitz, geladen springen Lichtbögen über.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 55956,
+    "pc": 29978,
+    "quest": 10526
+   },
+   "datei": "Modelle/ZS_Donnerkeil.glb",
+   "kb": 1696,
+   "min": [
+    -0.026,
+    -0.026,
+    -0.318
+   ],
+   "max": [
+    0.028,
+    0.026,
+    0.085
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Jadekobra",
+   "titel": "Jadekobra",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Jadekobra",
+   "beschreibung": "Eine Kobra aus Jade kriecht um den Schaft. Beim Zeichnen züngelt sie, geladen spreizt sie die Haube und beim Wirken stößt sie zu.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 43930,
+    "pc": 22017,
+    "quest": 6891
+   },
+   "datei": "Modelle/ZS_Jadekobra.glb",
+   "kb": 1295,
+   "min": [
+    -0.025,
+    -0.019,
+    -0.329
+   ],
+   "max": [
+    0.025,
+    0.039,
+    0.089
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Nachtwache",
+   "titel": "Nachtwache",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Nachtwache",
+   "beschreibung": "Gotische Laterne mit einer Geisterflamme, die ein Gesicht hat. Geladen klappen die sechs Glastüren auf, und Fledermäuse kreisen um die Türme.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 54326,
+    "pc": 27705,
+    "quest": 10887
+   },
+   "datei": "Modelle/ZS_Nachtwache.glb",
+   "kb": 1831,
+   "min": [
+    -0.04,
+    -0.031,
+    -0.319
+   ],
+   "max": [
+    0.04,
+    0.031,
+    0.088
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Mondweber",
+   "titel": "Mondweber",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Mondweber",
+   "beschreibung": "Zwischen den Hörnern des Mondes spannt sich ein Netz aus Licht. Beim Laden fächert die Sichel zu einer ganzen Kugel aus Monden auf, in deren Mitte ein Stern hängt.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 48348,
+    "pc": 21970,
+    "quest": 7344
+   },
+   "datei": "Modelle/ZS_Mondweber.glb",
+   "kb": 1532,
+   "min": [
+    -0.027,
+    -0.028,
+    -0.317
+   ],
+   "max": [
+    0.027,
+    0.033,
+    0.085
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Kirschklang",
+   "titel": "Kirschklang",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Kirschklang",
+   "beschreibung": "Rot lackiertes Tempeldach mit Glöckchen an jeder Ecke. Beim Zeichnen klingen sie, geladen gehen die Kirschblüten auf und die Papierlaterne glüht.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 90242,
+    "pc": 44204,
+    "quest": 14991
+   },
+   "datei": "Modelle/ZS_Kirschklang.glb",
+   "kb": 2895,
+   "min": [
+    -0.033,
+    -0.033,
+    -0.318
+   ],
+   "max": [
+    0.033,
+    0.033,
+    0.085
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Rosenhain",
+   "titel": "Rosenhain",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Rosenhain",
+   "beschreibung": "Lebende Rose auf dornigem Stiel. Sie atmet im Schlaf, öffnet beim Zeichnen die äußeren Blätter und blüht beim Einrasten ganz auf; Knospen und Laub gehen mit.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 60062,
+    "pc": 34331,
+    "quest": 9715
+   },
+   "datei": "Modelle/ZS_Rosenhain.glb",
+   "kb": 1927,
+   "min": [
+    -0.051,
+    -0.047,
+    -0.314
+   ],
+   "max": [
+    0.045,
+    0.044,
+    0.079
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Flutkrone",
+   "titel": "Flutkrone",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Flutkrone",
+   "beschreibung": "Dreizack aus Meeresglas und Silber. Eine Muschel öffnet sich um die schwebende Perle, Wasserbänder kreisen, Korallen wiegen sich in der Strömung.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 69866,
+    "pc": 35454,
+    "quest": 9475
+   },
+   "datei": "Modelle/ZS_Flutkrone.glb",
+   "kb": 2142,
+   "min": [
+    -0.027,
+    -0.027,
+    -0.318
+   ],
+   "max": [
+    0.027,
+    0.027,
+    0.092
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_Sonnenwerk",
+   "titel": "Sonnenwerk",
+   "gruppe": "Zauberstäbe",
+   "ersetzt": "Sonnenwerk",
+   "beschreibung": "Mechanische Sonne: Zahnräder greifen ineinander, Zeiger wandern, und beim Laden klappen zwölf Strahlen auf wie ein Sonnenaufgang.",
+   "bewegung": "Ruht, zeichnet, lädt auf und entlädt sich",
+   "clips": [
+    "Idle",
+    "Zeichnen",
+    "Ladung",
+    "Wirken"
+   ],
+   "dauer": {
+    "Idle": 8.0,
+    "Zeichnen": 2.0,
+    "Ladung": 2.0,
+    "Wirken": 0.9
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 100530,
+    "pc": 34675,
+    "quest": 12841
+   },
+   "datei": "Modelle/ZS_Sonnenwerk.glb",
+   "kb": 3880,
+   "min": [
+    -0.031,
+    -0.031,
+    -0.319
+   ],
+   "max": [
+    0.031,
+    0.031,
+    0.091
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_zahn",
+   "titel": "Wolfszahn",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_zahn",
+   "beschreibung": "Schwerer Reißzahn in graviertem Silber, daneben ein Büschel Wolfshaar.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 21442,
+    "pc": 10906,
+    "quest": 2673
+   },
+   "datei": "Modelle/ZS_A_zahn.glb",
+   "kb": 598,
+   "min": [
+    -0.01,
+    -0.008,
+    -0.005
+   ],
+   "max": [
+    0.012,
+    0.008,
+    0.069
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_seide",
+   "titel": "Spinnenseide",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_seide",
+   "beschreibung": "Knäuel aus gesponnenem Mondlicht. Eine winzige Spinne läuft unermüdlich darum herum.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 22408,
+    "pc": 10746,
+    "quest": 2951
+   },
+   "datei": "Modelle/ZS_A_seide.glb",
+   "kb": 651,
+   "min": [
+    -0.013,
+    -0.013,
+    -0.005
+   ],
+   "max": [
+    0.013,
+    0.016,
+    0.067
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_stachel",
+   "titel": "Wespenstachel",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_stachel",
+   "beschreibung": "Goldschwarz geringelt und spitz. Die Flügel surren, an der Spitze hängt ein Gifttropfen.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10882,
+    "pc": 4405,
+    "quest": 1415
+   },
+   "datei": "Modelle/ZS_A_stachel.glb",
+   "kb": 325,
+   "min": [
+    -0.017,
+    -0.008,
+    -0.005
+   ],
+   "max": [
+    0.017,
+    0.008,
+    0.074
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_schuppe",
+   "titel": "Natternschuppe",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_schuppe",
+   "beschreibung": "Drei schillernde Schuppen mit Goldrand, die leise aneinander klappern.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13206,
+    "pc": 7300,
+    "quest": 2231
+   },
+   "datei": "Modelle/ZS_A_schuppe.glb",
+   "kb": 426,
+   "min": [
+    -0.011,
+    -0.005,
+    -0.005
+   ],
+   "max": [
+    0.011,
+    0.005,
+    0.059
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_klaue",
+   "titel": "Drachenklaue",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_klaue",
+   "beschreibung": "Schwarze Drachenkralle mit glühenden Rissen, gefasst in Gold.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 19666,
+    "pc": 9433,
+    "quest": 2388
+   },
+   "datei": "Modelle/ZS_A_klaue.glb",
+   "kb": 544,
+   "min": [
+    -0.018,
+    -0.008,
+    -0.005
+   ],
+   "max": [
+    0.016,
+    0.008,
+    0.07
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_sanduhr",
+   "titel": "Sanduhr",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_sanduhr",
+   "beschreibung": "Feiner Goldsand rinnt durch das Glas. Ist er durchgelaufen, dreht sich die Uhr von selbst um.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 20892,
+    "pc": 14418,
+    "quest": 4403
+   },
+   "datei": "Modelle/ZS_A_sanduhr.glb",
+   "kb": 640,
+   "min": [
+    -0.013,
+    -0.008,
+    -0.005
+   ],
+   "max": [
+    0.013,
+    0.008,
+    0.059
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_korken",
+   "titel": "Unberührter Korken",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_korken",
+   "beschreibung": "Nie gezogen: Korken mit Drahtkörbchen und Wachssiegel. Aus dem Flaschenhals perlt es trotzdem.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 13930,
+    "pc": 8081,
+    "quest": 2388
+   },
+   "datei": "Modelle/ZS_A_korken.glb",
+   "kb": 425,
+   "min": [
+    -0.008,
+    -0.008,
+    -0.005
+   ],
+   "max": [
+    0.008,
+    0.008,
+    0.06
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_laeufer",
+   "titel": "Läuferband",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_laeufer",
+   "beschreibung": "Rotes Laufband mit zwei goldenen Schwingen, die ungeduldig schlagen.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11864,
+    "pc": 7255,
+    "quest": 2766
+   },
+   "datei": "Modelle/ZS_A_laeufer.glb",
+   "kb": 387,
+   "min": [
+    -0.024,
+    -0.005,
+    -0.005
+   ],
+   "max": [
+    0.024,
+    0.005,
+    0.053
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_herz",
+   "titel": "Lebensfunke",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_herz",
+   "beschreibung": "Ein Herz aus Rubin in goldenem Filigran. Es schlägt.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 8120,
+    "pc": 4940,
+    "quest": 2138
+   },
+   "datei": "Modelle/ZS_A_herz.glb",
+   "kb": 300,
+   "min": [
+    -0.019,
+    -0.005,
+    -0.005
+   ],
+   "max": [
+    0.019,
+    0.006,
+    0.058
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_engel",
+   "titel": "Schutzfeder",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_engel",
+   "beschreibung": "Ein Paar weißer Schwingen unter einem Heiligenschein, sanft schlagend.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 19000,
+    "pc": 11606,
+    "quest": 3278
+   },
+   "datei": "Modelle/ZS_A_engel.glb",
+   "kb": 617,
+   "min": [
+    -0.031,
+    -0.008,
+    -0.005
+   ],
+   "max": [
+    0.031,
+    0.008,
+    0.054
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_muenze",
+   "titel": "Glücksmünze",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_muenze",
+   "beschreibung": "Alte Königsmünze mit Krone und Rune, geriffelter Rand. Sie dreht sich, sobald man nicht hinschaut.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 23010,
+    "pc": 6132,
+    "quest": 2685
+   },
+   "datei": "Modelle/ZS_A_muenze.glb",
+   "kb": 768,
+   "min": [
+    -0.012,
+    -0.002,
+    -0.005
+   ],
+   "max": [
+    0.012,
+    0.002,
+    0.051
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_schluessel",
+   "titel": "Dietrich",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_schluessel",
+   "beschreibung": "Bund aus drei Schlüsseln: silberner Meisterschlüssel, Messing und ein krummer Dietrich.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 14822,
+    "pc": 8451,
+    "quest": 3742
+   },
+   "datei": "Modelle/ZS_A_schluessel.glb",
+   "kb": 468,
+   "min": [
+    -0.009,
+    -0.003,
+    -0.005
+   ],
+   "max": [
+    0.01,
+    0.004,
+    0.065
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_kelch",
+   "titel": "Kleiner Kelch",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_kelch",
+   "beschreibung": "Prunkkelch mit Edelsteinen. Der glühende Trank darin schwappt, verschüttet aber nie etwas.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 22154,
+    "pc": 13096,
+    "quest": 4113
+   },
+   "datei": "Modelle/ZS_A_kelch.glb",
+   "kb": 680,
+   "min": [
+    -0.014,
+    -0.011,
+    -0.005
+   ],
+   "max": [
+    0.014,
+    0.011,
+    0.057
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_feder",
+   "titel": "Schreibfeder",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_feder",
+   "beschreibung": "Pfauenblaue Schreibfeder mit Goldspitze. An der Feder hängt immer noch ein Tropfen leuchtender Tinte.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11948,
+    "pc": 7154,
+    "quest": 2537
+   },
+   "datei": "Modelle/ZS_A_feder.glb",
+   "kb": 376,
+   "min": [
+    -0.006,
+    -0.009,
+    -0.005
+   ],
+   "max": [
+    0.007,
+    0.003,
+    0.078
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_tinte",
+   "titel": "Tintenfass",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_tinte",
+   "beschreibung": "Geschliffenes Fass mit Sternentinte. Im Glas kreist eine Rune.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 16612,
+    "pc": 9585,
+    "quest": 3028
+   },
+   "datei": "Modelle/ZS_A_tinte.glb",
+   "kb": 496,
+   "min": [
+    -0.018,
+    -0.01,
+    -0.005
+   ],
+   "max": [
+    0.018,
+    0.011,
+    0.063
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_runenstein",
+   "titel": "Runenstein",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_runenstein",
+   "beschreibung": "Bruchstück eines Runentors. Die Rune glüht, drei Splitter kreisen darum.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 12834,
+    "pc": 7660,
+    "quest": 2674
+   },
+   "datei": "Modelle/ZS_A_runenstein.glb",
+   "kb": 395,
+   "min": [
+    -0.02,
+    -0.014,
+    -0.005
+   ],
+   "max": [
+    0.02,
+    0.014,
+    0.061
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_grubenlampe",
+   "titel": "Grubenlampe",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_grubenlampe",
+   "beschreibung": "Messinglaterne aus der Grube mit echter kleiner Flamme.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 17178,
+    "pc": 11139,
+    "quest": 3808
+   },
+   "datei": "Modelle/ZS_A_grubenlampe.glb",
+   "kb": 521,
+   "min": [
+    -0.021,
+    -0.02,
+    -0.005
+   ],
+   "max": [
+    0.021,
+    0.02,
+    0.064
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_kr_feuer",
+   "titel": "Feuerkristall",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_kr_feuer",
+   "beschreibung": "Glutkristall in Drachenkrallen, umzüngelt von Flammen.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 15240,
+    "pc": 6484,
+    "quest": 1935
+   },
+   "datei": "Modelle/ZS_A_kr_feuer.glb",
+   "kb": 440,
+   "min": [
+    -0.019,
+    -0.019,
+    -0.005
+   ],
+   "max": [
+    0.019,
+    0.019,
+    0.062
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_kr_eis",
+   "titel": "Eiskristall",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_kr_eis",
+   "beschreibung": "Nie schmelzendes Eis, umringt von einer drehenden Schneeflocke.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9736,
+    "pc": 5812,
+    "quest": 2609
+   },
+   "datei": "Modelle/ZS_A_kr_eis.glb",
+   "kb": 375,
+   "min": [
+    -0.019,
+    -0.019,
+    -0.005
+   ],
+   "max": [
+    0.019,
+    0.019,
+    0.062
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_kr_sturm",
+   "titel": "Sturmkristall",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_kr_sturm",
+   "beschreibung": "Eingefangener Blitz zwischen zwei Elektroden.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11448,
+    "pc": 6824,
+    "quest": 2457
+   },
+   "datei": "Modelle/ZS_A_kr_sturm.glb",
+   "kb": 344,
+   "min": [
+    -0.019,
+    -0.019,
+    -0.005
+   ],
+   "max": [
+    0.019,
+    0.019,
+    0.062
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_kr_natur",
+   "titel": "Naturkristall",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_kr_natur",
+   "beschreibung": "Ein Samenkristall, umschlungen von einer Ranke mit frischen Blättern.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 9856,
+    "pc": 5416,
+    "quest": 1905
+   },
+   "datei": "Modelle/ZS_A_kr_natur.glb",
+   "kb": 313,
+   "min": [
+    -0.019,
+    -0.019,
+    -0.005
+   ],
+   "max": [
+    0.019,
+    0.019,
+    0.062
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_kr_schatten",
+   "titel": "Schattenkristall",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_kr_schatten",
+   "beschreibung": "Dunkler Kristall unter zwei Mondsicheln, umflattert von Rauch.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 10456,
+    "pc": 5724,
+    "quest": 1997
+   },
+   "datei": "Modelle/ZS_A_kr_schatten.glb",
+   "kb": 319,
+   "min": [
+    -0.019,
+    -0.019,
+    -0.005
+   ],
+   "max": [
+    0.019,
+    0.019,
+    0.062
+   ],
+   "einfaerbbar": false
+  },
+  {
+   "name": "ZS_A_kr_arkan",
+   "titel": "Arkankristall",
+   "gruppe": "Anhänger",
+   "ersetzt": "A_kr_arkan",
+   "beschreibung": "Reine Magie in einem Sternenkranz, in dem Runen aufleuchten.",
+   "bewegung": "Pendelt mit der Hand und bewegt sich selbst",
+   "clips": [
+    "Idle"
+   ],
+   "dauer": {
+    "Idle": 8.0
+   },
+   "imSpiel": 0,
+   "dreiecke": {
+    "einzeln": 11192,
+    "pc": 6624,
+    "quest": 2805
+   },
+   "datei": "Modelle/ZS_A_kr_arkan.glb",
+   "kb": 393,
+   "min": [
+    -0.019,
+    -0.019,
+    -0.005
+   ],
+   "max": [
+    0.019,
+    0.019,
+    0.062
+   ],
+   "einfaerbbar": false
+  }
+ ]
+}

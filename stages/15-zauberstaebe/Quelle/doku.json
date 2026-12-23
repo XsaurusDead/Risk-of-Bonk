@@ -1,0 +1,11 @@
+{"datei":"Zauberstaebe","fuer":"Runenwächter 2, alle Zauberstäbe, Anhänger und Leuchtspuren der Spieler","raeume":{},"sicht":[],
+"bewegung":{"Stab":"Ruht, zeichnet, lädt auf und entlädt sich","Anhänger":"Pendelt mit der Hand und bewegt sich selbst"},
+"farben":{"bg":"#0e1c30","tief":"#081224","feld":"#173250","line":"#33587c","ink":"#fff3d8","mute":"#b9cde0","kristall":"#7fe0ff","samt":"#2c4f9c","licht":"#ffc95e","dunkel":"#060d1a"},
+"start":"ZS_Donnerkeil","boden":"#24405e","blick":[0.55,0.22,1],"weit":1.12,"clips":{"Idle":"Ruhe","Zeichnen":"Zeichnen","Ladung":"Aufgeladen","Wirken":"Wirken"},
+"zahlen":"<div><b>19</b>Zauberstäbe</div><div><b>23</b>Anhänger</div><div><b>9</b>Leuchtspuren</div>",
+"gruppenlos":{"Zauberstäbe":"in der rechten Hand","Anhänger":"am Griff"},
+"suche":"Interaktive 3D-Galerie der Zauberstäbe eines Fantasy-VR-Spiels: 19 bewegliche Stäbe wie Rosenhain, Donnerkeil und Jadekobra, 23 schwingende Anhänger und 9 Leuchtspuren im Film.",
+"unter":"Jeder Stab hat eigene Mechanik, eigenes Licht und eigene Funken. Wähle unter dem Modell „Aufgeladen“ oder „Wirken“, um ihn in Aktion zu sehen.",
+"suchbeispiel":"Suchen, z. B. Rose, Sanduhr, Eis",
+"text":"<h2>Alle 51 Teile</h2><p>Neun Leuchtspuren gibt es nur im Spiel, deshalb siehst du sie im Film und auf dieser Tafel.</p><p><img src=\"Bilder/katalog.jpg\" alt=\"Übersicht aller Zauberstäbe, Anhänger und Leuchtspuren\" style=\"width:100%;height:auto;border-radius:10px\"></p>",
+"filme":[["film_staebe","Zeichnen, einrasten, wirken","Donnerkeil, Rosenhain, Eisbruch und Feuerschwinge in der VR-Hand"]],"filmtitel":"Aus dem laufenden Spiel","filme_zuerst":true}

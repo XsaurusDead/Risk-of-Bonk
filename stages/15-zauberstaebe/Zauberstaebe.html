@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zauberstäbe</title>
+<meta name="claude:search" content="Interaktive 3D-Galerie der Zauberstäbe eines Fantasy-VR-Spiels: 19 bewegliche Stäbe wie Rosenhain, Donnerkeil und Jadekobra, 23 schwingende Anhänger und 9 Leuchtspuren im Film.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1c30;--tief:#081224;--feld:#173250;--line:#33587c;--ink:#fff3d8;--mute:#b9cde0;--kristall:#7fe0ff;--samt:#2c4f9c;--licht:#ffc95e;--dunkel:#060d1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,5vw,52px)}
+h2{font-size:32px}
+header{background:var(--samt);padding:20px max(16px,3vw) 18px;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;max-width:62ch}
+.zahl{display:flex;flex-wrap:wrap;gap:26px}
+.zahl b{display:block;font:600 34px/1 "Grenze Gotisch",serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);grid-template-rows:minmax(0,1fr);height:calc(100vh - 150px);min-height:600px;max-height:860px}
+#schau{display:flex;flex-direction:column;background:var(--tief)}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,var(--licht),var(--tief) 72%)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#load{position:absolute;left:16px;top:14px;z-index:1}
+#info{padding:16px max(16px,3vw) 18px;background:var(--tief)}
+.kopf{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.kopf .nav{display:flex;gap:8px;margin-left:auto}
+#info p{margin:4px 0 0;max-width:75ch}
+#meta{color:var(--mute);font-size:15px}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.reihe:empty{display:none}
+button{font:500 16px "Alegreya Sans",sans-serif;color:var(--ink);background:var(--feld);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;flex:none}
+button:hover{border-color:var(--kristall)}
+button[aria-pressed=true]{background:var(--kristall);border-color:var(--kristall);color:var(--dunkel)}
+button.farbe{width:44px;padding:0;border-radius:50%;border:3px solid var(--tief);box-shadow:0 0 0 1px var(--line)}
+button.farbe[aria-pressed=true]{box-shadow:0 0 0 3px var(--kristall)}
+:focus-visible{outline:3px solid var(--kristall);outline-offset:2px}
+aside{display:flex;flex-direction:column;background:var(--bg)}
+.filter{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 10px;scrollbar-width:thin}
+.such{padding:0 16px 10px}
+input[type=search]{width:100%;font:16px "Alegreya Sans",sans-serif;color:var(--ink);background:var(--tief);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 12px}
+input::placeholder{color:var(--mute)}
+#list{flex:1;overflow-y:auto;padding:0 8px 16px}
+#list h3{font-size:24px;margin:16px 8px 6px}
+#list a{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:12px;align-items:center;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.25}
+#list a:hover{background:var(--feld)}
+#list a[aria-current=true]{background:var(--samt)}
+#list i{width:80px;height:64px;border-radius:4px;background-image:url(Bilder/kacheln.jpg);background-size:calc(100%*12) calc(100%*4)}
+#list small{display:block;font-size:14px;color:var(--mute)}
+#list a[aria-current=true] small{color:var(--ink)}
+#list em{font-style:normal;font-size:14px;color:var(--mute);text-align:right;white-space:nowrap}
+.band{padding:36px max(16px,3vw)}
+[hidden]{display:none!important}
+.filme{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px;margin-top:16px}
+.filme figure{margin:0}
+.filme video{width:100%;aspect-ratio:8/5;border-radius:6px;background:var(--tief);display:block}
+.filme figcaption{margin-top:8px;color:var(--mute)}
+.filme b{display:block;color:var(--ink)}
+.band>*{max-width:1240px;margin-inline:auto}
+#raum{background:var(--samt)}
+.bild{position:relative;margin-top:16px;aspect-ratio:1100/680;overflow:hidden;border-radius:6px;background:var(--tief)}
+.bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bild span{position:absolute;bottom:12px;background:var(--tief);padding:3px 12px;border-radius:4px}
+.bild i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--kristall)}
+.bild input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.bild input:focus-visible~i{width:7px;margin-left:-3px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.zwei{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px 48px;align-items:start}
+.zwei p{margin:10px 0 0}
+@media(max-width:900px){main{display:block;height:auto;min-height:0;max-height:none}#schau{position:sticky;top:0;z-index:2}#stage{flex:none;height:38vh}#info{padding-block:10px 12px}#info .lang{display:none}aside{padding-top:4px}#list{overflow:visible}.zwei{grid-template-columns:minmax(0,1fr)}h2{font-size:28px}.reihe{flex-wrap:nowrap;overflow-x:auto;margin-top:8px;padding:3px}}
+@media(max-width:600px){table{font-size:15px}.nav button{padding:0 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Zauberstäbe</h1><p>Jeder Stab hat eigene Mechanik, eigenes Licht und eigene Funken. Wähle unter dem Modell „Aufgeladen“ oder „Wirken“, um ihn in Aktion zu sehen.</p></div>
+  <div class="zahl"><div><b>42</b>Modelle</div><div><b>19</b>Zauberstäbe</div><div><b>23</b>Anhänger</div><div><b>9</b>Leuchtspuren</div><div><b>1,4 Mio.</b>Dreiecke</div></div>
+</header>
+<section class="band"><h2>Aus dem laufenden Spiel</h2><div class="filme"><figure><video src="Bilder/film_staebe.mp4" poster="Bilder/film_staebe.jpg" controls muted loop playsinline preload="none"></video><figcaption><b>Zeichnen, einrasten, wirken</b>Donnerkeil, Rosenhain, Eisbruch und Feuerschwinge in der VR-Hand</figcaption></figure></div></section>
+<main>
+  <section id="schau" aria-label="3D-Ansicht">
+    <div id="stage"><div id="load">Lade 3D-Ansicht …</div></div>
+    <div id="info">
+      <div class="kopf"><h2 id="name">Modell</h2><div class="nav"><button id="prev" aria-label="Vorheriges Modell">Zurück</button><button id="next" aria-label="Nächstes Modell">Weiter</button></div></div>
+      <p id="desc" class="lang"></p><p id="meta" class="lang"></p>
+      <div class="reihe" id="clips"></div><div class="reihe" id="farben"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="filter" id="filter" role="group" aria-label="Liste filtern"></div>
+    <div class="such"><input type="search" id="q" placeholder="Suchen, z. B. Rose, Sanduhr, Eis" aria-label="Modelle suchen"></div>
+    <nav id="list" aria-label="Modelle"></nav>
+  </aside>
+</main>
+<section class="band" id="raum">
+  <h2>Vorher und nachher im Spiel</h2>
+  <div class="reihe" id="raeume"></div>
+  <div class="bild"><img id="vor" alt="Bisheriger Stand"><img id="nach" alt="Mit den neuen Modellen"><input type="range" id="regler" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen"><i id="strich"></i><span style="left:12px">Vorher</span><span style="right:12px">Nachher</span></div>
+</section>
+<section class="band">
+  <div class="zwei">
+    <div><h2>Dreiecke je Ansicht</h2>
+      <table><thead><tr><th>Ansicht</th><th>vorher</th><th>PC neu</th><th>Quest neu</th></tr></thead><tbody id="tab"></tbody></table></div>
+    <div><h2>Alle 51 Teile</h2><p>Neun Leuchtspuren gibt es nur im Spiel, deshalb siehst du sie im Film und auf dieser Tafel.</p><p><img src="Bilder/katalog.jpg" alt="Übersicht aller Zauberstäbe, Anhänger und Leuchtspuren" style="width:100%;height:auto;border-radius:10px"></p></div>
+  </div>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (n) => n.toLocaleString('de-DE');
+// Räume: Regler für vorher/nachher
+const D = {"vorsatz": "ZS", "raeume": {}, "sicht": [], "start": "ZS_Donnerkeil", "boden": "#24405e", "clips": {"Idle": "Ruhe", "Zeichnen": "Zeichnen", "Ladung": "Aufgeladen", "Wirken": "Wirken"}, "farbstart": {}, "gruppenlos": {"Zauberstäbe": "in der rechten Hand", "Anhänger": "am Griff"}, "blick": [0.55, 0.22, 1], "kurz": true}, RAUM = D.raeume, VOR = D.vorsatz + '_';
+if (!Object.keys(RAUM).length) $('raum').hidden = true;
+$('raeume').innerHTML = Object.entries(RAUM).map(([k, t], i) => `<button data-raum="${k}" aria-pressed="${!i}">${t}</button>`).join('');
+$('raeume').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; $('vor').src = `Bilder/${b.dataset.raum}_vorher.jpg`; $('nach').src = `Bilder/${b.dataset.raum}_nachher.jpg`; for (const x of $('raeume').children) x.setAttribute('aria-pressed', x === b); };
+const teile = () => { const v = $('regler').value; $('nach').style.clipPath = `inset(0 0 0 ${v}%)`; $('strich').style.left = v + '%'; };
+$('regler').oninput = teile; teile(); $('raeume').firstElementChild?.click();
+const SICHT = D.sicht;
+if (!SICHT.length) $('tab').closest('div').hidden = true;
+$('tab').innerHTML = SICHT.map(r => `<tr>${r.map((c, i) => `<td>${i ? nf(c) : c}</td>`).join('')}</tr>`).join('');
+
+// Aus v2/js/staebe.js übernommen (doku15.py), damit Stab und Anhänger hier so leuchten wie im Spiel
+const ansicht = (() => {
+// Kachelbares Rauschen für Flammen, Wasser- und Lichtbänder
+let RAUSCH = null;
+function rauschen() {
+  if (RAUSCH) return RAUSCH; const N = 64, d = new Uint8Array(N * N * 4), g = (s, f) => { const r = []; let q = s; for (let i = 0; i < f * f; i++) { q = (q * 16807) % 2147483647; r.push(q / 2147483647); } return (x, y) => { x *= f; y *= f; const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), k = (m, n) => r[(m % f) + (n % f) * f]; return (k(i, j) * (1 - a) + k(i + 1, j) * a) * (1 - b) + (k(i, j + 1) * (1 - a) + k(i + 1, j + 1) * a) * b; }; };
+  const L = [[4, 8, 16], [8, 16, 32]].map((q, c) => q.map((f, i) => g(17 + c * 91 + i * 7, f)));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const w = L.map(q => q.reduce((s, f, i) => s + f(x / N, y / N) * [.55, .3, .15][i], 0)); d.set([w[0] * 255, w[1] * 255, 0, 255], (y * N + x) * 4); }
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; t.userData.shared = true; return RAUSCH = t;
+}
+
+// Umgebung für den Glanz: Himmel, Horizontstreifen und zwei Lichter, damit Gold und Steine blitzen, wenn sich der Stab bewegt
+const UMWELT = `float umwelt(vec3 r){ float h = 0.10 + smoothstep(-0.30, 0.06, r.y) * 0.30 + smoothstep(0.30, 0.95, r.y) * 0.30; h += smoothstep(0.10, 0.20, r.y) * smoothstep(0.58, 0.34, r.y) * 0.95; h -= smoothstep(0.03, -0.05, r.y) * smoothstep(-0.34, -0.12, r.y) * 0.22; h += 0.22 * smoothstep(0.55, 0.75, sin(atan(r.z, r.x) * 3.0)) * smoothstep(-0.1, 0.2, r.y) * smoothstep(0.8, 0.4, r.y);
+  return max(0.03, h) + 2.6 * pow(max(0.0, dot(r, vec3(0.50, 0.62, 0.604))), 54.0) + 1.4 * pow(max(0.0, dot(r, vec3(-0.75, 0.35, -0.561))), 26.0); }\n`;
+// Fläche und Leuchtendes in einem Netz. Deckung der Eckfarbe: 1 … 0.5 = matt … Metall, 0.25 = leuchtet
+function flaeche(map, normalMap, u) {
+  const m = new THREE.MeshLambertMaterial({ map, normalMap, vertexColors: true, name: 'Stab' }); if (normalMap) m.normalScale.set(0.9, 0.9);
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHoch;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHoch = position.y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vHoch; uniform float zeit, uLade, uStoss, uMisch, uWelle; uniform vec3 uFarbe, uGrund;\n${UMWELT}`).replace('#include <opaque_fragment>', `
+      { float a = vColor.a, leu = step(a, 0.36), gla = (1.0 - leu) * clamp((1.0 - a) * 2.0, 0.0, 1.0); vec3 V = normalize(vViewPosition), alb = diffuseColor.rgb, R = inverseTransformDirection(reflect(-V, normal), viewMatrix); float nv = clamp(dot(normal, V), 0.0, 1.0), fr = pow(1.0 - nv, 3.0), env = umwelt(R);
+        float licht = clamp(dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3(0.30, 0.45, 0.25)) / max(0.04, dot(alb, vec3(0.30, 0.45, 0.25))), 0.10, 1.5);
+        vec3 zf = mix(uGrund, uFarbe, uMisch); float nah = smoothstep(0.5, 2.35, vHoch), glut = nah * nah * (0.06 + 0.40 * uLade + 1.2 * uStoss);
+        float met = smoothstep(0.55, 0.95, gla); vec3 spi = mix(vec3(env * (0.05 + 0.5 * fr)) * gla * 1.6, alb * env * 1.45 + vec3(0.42, 0.40, 0.36) * max(0.0, env - 1.05) * 0.55, met) * (0.16 + 0.84 * licht);
+        vec3 fl = outgoingLight * (1.0 - 0.45 * met) + alb * 0.10 + spi + (alb + 0.12 * gla) * zf * glut * (0.5 + 0.8 * fr);
+        // Energie läuft vom Griff zur Spitze
+        float w1 = pow(0.5 + 0.5 * sin(vHoch * 4.6 - zeit * (2.4 + 9.0 * uLade)), 5.0), front = smoothstep(uWelle - 0.75, uWelle, vHoch) * smoothstep(uWelle + 0.18, uWelle, vHoch);
+        float e = 0.62 + 0.12 * sin(zeit * 1.7 + vHoch * 2.0) + w1 * (0.16 + 0.70 * uLade) + front * 1.3 + 0.34 * uLade + 1.4 * uStoss; float lu = dot(alb, vec3(0.30, 0.45, 0.25));
+        alb = max(vec3(0.0), mix(vec3(lu), alb, 1.0 + 0.45 * leu)); vec3 kern = mix(alb, zf * (0.10 + 1.15 * lu) + lu * lu * 0.22, uMisch * 0.72); float nah4 = nah * nah * nah * nah; vec3 le = kern * (e + env * env * 0.30) + vec3(0.17) * max(0.0, env - 1.5) * (1.0 - 0.5 * uLade) + zf * (0.10 * nah4 + fr * (0.34 + 0.4 * uLade) + (uLade * 0.42 + uStoss * 0.8) * nah4 * (0.35 + 0.65 * nv));
+        outgoingLight = mix(fl, le, leu); }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'stab'; return m;
+}
+// Durchsichtiges Licht: uv.x = 2 * Art + Laufweg, uv.y = quer; Arten: 0 Flamme, 1 Band, 2 Blitz, 3 Scheibe, 4 Faden
+function licht(u) {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, name: 'Stablicht' });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u, { rausch: { value: rauschen() } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLU; varying float vHoch, vNr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLU = uv; vHoch = position.y; vNr = fract(normal.x * 7.31 + normal.y * 3.17 + 11.0);').replace('#include <common>', '#include <common>\n#ifndef USE_UV\n#endif');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLU; varying float vHoch, vNr; uniform float zeit, uLade, uStoss, uMisch; uniform vec3 uFarbe, uGrund; uniform sampler2D rausch;').replace('#include <opaque_fragment>', `
+      float art = floor(vLU.x * 0.5 + 0.0001), l = vLU.x - art * 2.0, q = vLU.y, mi = 1.0 - abs(q * 2.0 - 1.0), t = zeit, A = 0.0, H = 0.0; float kr = 0.42 + 0.75 * uLade + 1.3 * uStoss;
+      if (art < 0.5) { vec4 a = texture2D(rausch, vec2(q * 0.6 + vNr, l * 0.55 - t * 0.85)), b = texture2D(rausch, vec2(q * 1.3 - vNr, l * 1.1 - t * 1.5)); float n = a.r * 0.65 + b.g * 0.5, k = smoothstep(l * 0.80 - 0.02, l * 0.80 + 0.22, n * 1.1 - 0.10 + mi * 0.12); A = k * smoothstep(0.0, 0.55, mi) * smoothstep(0.0, 0.08, l); H = A * smoothstep(0.70, 0.05, l) * mi * 0.55; A *= 0.72; }
+      else if (art < 1.5) { vec4 a = texture2D(rausch, vec2(l * 1.6 - t * 0.55, q * 0.5 + vNr)), b = texture2D(rausch, vec2(l * 3.1 - t * 1.1, q * 1.0 - vNr)); float n = a.r * 0.6 + b.g * 0.5; A = (0.20 + 1.1 * smoothstep(0.42, 0.80, n)) * smoothstep(0.0, 0.45, mi) * smoothstep(0.0, 0.12, l) * smoothstep(1.0, 0.88, l); H = A * smoothstep(0.62, 0.9, n); }
+      else if (art < 2.5) { float z = floor(t * 14.0 + vNr * 13.0), an = step(0.62 - 0.45 * uLade - 0.4 * uStoss, fract(sin(z * 12.9898 + vNr * 78.233) * 43758.5453)); A = an * (pow(mi, 1.6) * 0.45 + pow(mi, 9.0) * 1.6) * (0.7 + 0.3 * sin(t * 90.0 + l * 20.0)); H = an * pow(mi, 7.0); }
+      else if (art < 3.5) { float s = pow(max(0.0, 1.0 - q), 2.0), a = texture2D(rausch, vec2(l * 2.0 + t * 0.03, 0.3)).r; A = s * (0.55 + 0.9 * smoothstep(0.35, 0.8, a)); H = pow(max(0.0, 1.0 - q), 6.0); }
+      else { float p = fract(l * 1.0 - t * 0.35 - vNr); A = pow(mi, 1.4) * (0.35 + 1.4 * smoothstep(0.80, 1.0, p)); H = pow(mi, 3.0) * smoothstep(0.88, 1.0, p); }
+      vec3 zf = mix(uGrund, uFarbe, uMisch), gf = mix(diffuseColor.rgb, zf, uMisch * 0.75); outgoingLight = (gf * A + (gf * 0.65 + 0.35) * H * 0.8) * kr; diffuseColor.a = 1.0;
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'stablicht'; return m;
+}
+
+const satt = (c, f) => { c.set(f); const h = c.getHSL({}); return c.setHSL(h.h, Math.min(1, h.s * 1.1 + (h.s > 0.08 ? 0.08 : 0)), h.l * 0.80); };
+const u = { zeit: { value: 0 }, uLade: { value: 0 }, uStoss: { value: 0 }, uMisch: { value: 0 }, uWelle: { value: 9 }, uFarbe: { value: new THREE.Color() }, uGrund: { value: new THREE.Color() } }; let stoffe = []; const FARBE = {"ZS_Lehrling": "#b48cff", "ZS_Wurzelholz": "#6aff9a", "ZS_Elfenbein": "#7ad8ff", "ZS_Knochen": "#ff4a3a", "ZS_Drachenhorn": "#ff8a20", "ZS_Gold": "#fff2c0", "ZS_Urholz": "#9aff5a", "ZS_Sternenholz": "#d8e8ff", "ZS_Falkenfeder": "#ffc04a", "ZS_Eisbruch": "#9cefff", "ZS_Feuerschwinge": "#ff4b11", "ZS_Donnerkeil": "#ffeb38", "ZS_Jadekobra": "#95ff36", "ZS_Nachtwache": "#c454ff", "ZS_Mondweber": "#57ceff", "ZS_Kirschklang": "#ff8da9", "ZS_Rosenhain": "#ff487b", "ZS_Flutkrone": "#36fce6", "ZS_Sonnenwerk": "#ff9e14", "ZS_A_zahn": "#ff5a4a", "ZS_A_seide": "#c8d8ff", "ZS_A_stachel": "#ffc020", "ZS_A_schuppe": "#3aff8a", "ZS_A_klaue": "#ff5a10", "ZS_A_sanduhr": "#ffcf60", "ZS_A_korken": "#ffb090", "ZS_A_laeufer": "#ff6a5a", "ZS_A_herz": "#ff5a7a", "ZS_A_engel": "#fff0c0", "ZS_A_muenze": "#ffd850", "ZS_A_schluessel": "#a0c8ff", "ZS_A_kelch": "#ffb040", "ZS_A_feder": "#6a8aff", "ZS_A_tinte": "#5a6aff", "ZS_A_runenstein": "#b48cff", "ZS_A_grubenlampe": "#ffc04a", "ZS_A_kr_feuer": "#ff6a20", "ZS_A_kr_eis": "#8fe4ff", "ZS_A_kr_sturm": "#7ab8ff", "ZS_A_kr_natur": "#7aff5a", "ZS_A_kr_schatten": "#b050ff", "ZS_A_kr_arkan": "#d09aff"};
+return { schwebt: (m) => m.gruppe === 'Anhänger',
+  an(o, m) { if (!scene.background) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 256; const f = g.createRadialGradient(128, 110, 6, 128, 128, 170); f.addColorStop(0, '#2f6a86'); f.addColorStop(.5, '#17395a'); f.addColorStop(1, '#081226'); g.fillStyle = f; g.fillRect(0, 0, 256, 256); scene.background = new THREE.CanvasTexture(c); scene.background.colorSpace = THREE.SRGBColorSpace; }   // deckender Grund, sonst stehen um leuchtende Teile dunkle Ränder
+    satt(u.uGrund.value, FARBE[m.name]); u.uFarbe.value.copy(u.uGrund.value); u.uLade.value = 0; for (const s of stoffe) s.dispose(); let map = null, rel = null; o.traverse(q => { if (q.isMesh && q.material.map) { map = q.material.map; rel = q.material.normalMap; } }); if (map) { o.userData.b = [map, rel]; } else if (o.userData.b) [map, rel] = o.userData.b; const F = flaeche(map, rel, u), L = licht(u); stoffe = [F, L]; o.traverse(q => { if (q.isMesh) { const li = /Licht/.test(q.userData.stoff ??= q.material.name); q.material = li ? L : F; if (li) q.renderOrder = 6; } }); o.rotation.x = Math.PI / 2; o.updateMatrixWorld(true); },
+  takt(dt, clip) { u.zeit.value += dt; const z = clip === 'Ladung' ? 1 : clip === 'Zeichnen' ? .5 : clip === 'Wirken' ? .8 : 0; u.uLade.value += (z - u.uLade.value) * Math.min(1, dt * 5); } }; })();
+
+// 3D-Ansicht
+const stage = $('stage'), loadEl = $('load');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setClearColor(0x000000, 0);
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.shadowMap.enabled = true;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.05, 400), ctl = new OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffe6c4, 0x5a5478, 1.7));
+const sun = new THREE.DirectionalLight(0xffe0b4, 2.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.01; scene.add(sun, sun.target);
+const rim = new THREE.DirectionalLight(0x9ab6ff, 1.1); rim.position.set(-5, 5, -8); scene.add(rim);
+const boden = new THREE.Mesh(new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: D.boden, roughness: 1 })); boden.receiveShadow = true; scene.add(boden);
+
+const MAP = (() => { try { return JSON.parse($('assetmap')?.textContent || '{}'); } catch (e) { return {}; } })();
+// Alle Modelle teilen sich zwei Texturen: nur einmal laden
+const bilder = {}, tl = new THREE.TextureLoader();
+const textur = (uri) => bilder[uri] ??= tl.loadAsync(MAP['Modelle/' + uri] || 'Modelle/' + uri).then(t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; });
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+loader.register(p => ({ name: 'GeteilteTexturen', loadTexture: (i) => { const im = p.json.images[p.json.textures[i].source]; return im.uri && !im.uri.startsWith('data:') ? textur(im.uri) : null; } }));
+const cache = new Map();
+// Online liegen mehrere Modelle zusammen in einer Paketdatei: [Datei, Anfang, Länge, Dateigröße]
+const pakete = new Map(), fl = new THREE.FileLoader().setResponseType('arraybuffer');
+const paket = (d, pct) => { if (!pakete.has(d)) { pakete.set(d, fl.loadAsync(d, pct)); for (const [k, v] of pakete) { if (pakete.size <= 6) break; pakete.delete(k); } pakete.get(d)?.catch(() => pakete.delete(d)); } return pakete.get(d); };
+function lade(m) {
+  if (!cache.has(m.datei)) {
+const pct = e => { if (items[cur] === m) loadEl.textContent = `Lade ${m.titel} … ${Math.min(99, Math.round(e.loaded / (m.pack ? m.pack[3] : m.kb * 1024) * 100))} %`; };
+    cache.set(m.datei, m.pack ? paket(m.pack[0], pct).then(d => loader.parseAsync(d.slice(m.pack[1], m.pack[1] + m.pack[2]), '')) : loader.loadAsync(MAP[m.datei] || m.datei, pct));
+    for (const [k, v] of cache) { if (cache.size <= 10) break; if (k === items[cur]?.datei) continue; cache.delete(k); v.then(g => g.scene.traverse(o => { if (o.isMesh) o.geometry.dispose(); }), () => {}); }
+  }
+  return cache.get(m.datei);
+}
+let fuss = null; let man = null, items = [], cur = -1, obj = null, mixer = null, active = null, clips = {}, token = 0, gruppe = 'Alle', ton = null;
+const TOENE = ['#a02c40', '#2f55a8', '#3c8a58', '#7446a8', '#c98a2e', '#b9c0d8'];
+const START = D.farbstart || {};
+const key = (m) => m.name.replace(VOR, '').toLowerCase().replace(/_/g, '-');
+
+function filter() {
+  const n = {}; man.modelle.forEach(m => { n[m.gruppe] = (n[m.gruppe] || 0) + 1; });
+  const F = [['Alle', man.modelle.length], ['Animiert', man.modelle.filter(m => m.clips.length).length], ...Object.entries(n)].filter(f => f[1]);
+  $('filter').innerHTML = F.map(([g, k]) => `<button data-g="${esc(g)}" aria-pressed="${g === gruppe}">${esc(g)} ${k}</button>`).join('');
+}
+function liste() {
+  const q = $('q').value.trim().toLowerCase(), alt = items[cur]; let h = '', g = null;
+  items = man.modelle.filter(m => (gruppe === 'Alle' || (gruppe === 'Animiert' ? m.clips.length : m.gruppe === gruppe)) && (!q || [m.titel, m.gruppe, m.name, m.beschreibung, m.bewegung].join(' ').toLowerCase().includes(q)));
+  cur = items.indexOf(alt);
+  items.forEach((m, i) => {
+    if (m.gruppe !== g) { g = m.gruppe; h += `<h3>${esc(g)}</h3>`; }
+    const n = man.modelle.indexOf(m);
+    h += `<a href="#${key(m)}" data-i="${i}" aria-current="${i === cur}"><i style="background-position:${(n % 12) / (12 - 1) * 100}% ${Math.floor(n / 12) / Math.max(1, 4 - 1) * 100}%"></i><span>${esc(m.titel)}<small>${esc(m.bewegung || m.beschreibung || 'steht still')}</small></span><em>${nf(m.dreiecke.einzeln)}<br>Dreiecke</em></a>`;
+  });
+  $('list').innerHTML = h || '<p style="padding:0 8px">Nichts gefunden. Versuch ein kürzeres Wort.</p>';
+}
+function rahmen(o) {
+  const box = new THREE.Box3().setFromObject(o), s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), r = Math.max(0.05, s.length() / 2);
+  const d = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * 0.95 * (D.weit || 1) * Math.max(1, 1.1 / cam.aspect), hoch = s.y < 0.15 * r ? 1.1 : 0.36;
+  const v = new THREE.Vector3(...(D.blick || [0.5, hoch, 1])).normalize(); cam.position.copy(c).addScaledVector(v, d); ctl.target.copy(c); cam.near = d / 100; cam.far = d * 30; cam.updateProjectionMatrix(); ctl.minDistance = r * 0.4; ctl.maxDistance = d * 3; ctl.update();
+  boden.visible = box.min.y > -0.35 && box.min.y < 1; boden.position.y = box.min.y - 0.001 * r; boden.scale.setScalar(r * 2.6);
+  sun.position.set(c.x + r * 2.4, c.y + r * 4.5, c.z + r * 3.4); sun.target.position.copy(c); const k = sun.shadow.camera; k.left = k.bottom = -r * 1.3; k.right = k.top = r * 1.3; k.near = r; k.far = r * 12; k.updateProjectionMatrix();
+}
+function faerben(c) {
+  ton = c; obj?.traverse(o => { if (o.isMesh && /_Farbstoff$/.test(o.material.name)) o.material.color.set(c).multiplyScalar(1.5); });
+  for (const b of $('farben').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.c === c);
+}
+async function zeige(i, scroll = true) {
+  const m = items[i]; if (!m) return; cur = i; const my = ++token;
+  document.querySelectorAll('#list a').forEach(a => a.setAttribute('aria-current', +a.dataset.i === i));
+  if (scroll && innerWidth > 900) { const a = $('list').querySelector(`a[data-i="${i}"]`); if (a) $('list').scrollTop += a.getBoundingClientRect().top - $('list').getBoundingClientRect().top - $('list').clientHeight / 2; }
+  if (location.hash.slice(1) !== key(m)) history.replaceState(null, '', '#' + key(m));
+  $('name').textContent = m.titel; $('desc').textContent = [m.beschreibung, m.kreatur || D.kurz ? '' : m.bewegung].filter(Boolean).map(t => t.replace(/\.$/, '') + '.').join(' ');
+  const maß = m.max.map((v, k) => (v - m.min[k]).toLocaleString('de-DE', { maximumFractionDigits: 2 })).join(' × ');
+  $('meta').textContent = `${nf(m.dreiecke.einzeln)} Dreiecke` + (m.dreiecke.pc ? ` (PC ${nf(m.dreiecke.pc)}, Quest ${nf(m.dreiecke.quest)})` : '') + ` · ${maß} m · ` + (m.imSpiel ? `${m.imSpiel}-mal in der Ebene` : (D.gruppenlos?.[m.gruppe] || 'erscheint je nach Karte')) + ` · ${m.name}`;
+  $('clips').innerHTML = $('farben').innerHTML = ''; loadEl.hidden = false; loadEl.textContent = `Lade ${m.titel} …`;
+  let g; try { g = await lade(m); } catch (e) { cache.delete(m.datei); if (my === token) loadEl.textContent = `${m.titel} konnte nicht geladen werden. Wähle das Modell noch einmal.`; return; }
+  if (my !== token) return;
+  if (obj) scene.remove(obj);
+  mixer?.stopAllAction(); obj = g.scene; active = null; clips = Object.fromEntries(g.animations.map(c => [c.name, c]));
+  obj.traverse(o => { if (o.isMesh) { const glut = /Flamme|Aqua|Lila|Gruen|Glut/.test(o.material.name); o.castShadow = !glut; o.receiveShadow = !glut; o.frustumCulled = false; } });
+  const mehr = typeof ansicht === 'object' ? ansicht : null; mehr?.an(obj, m);
+  scene.add(obj); mixer = new THREE.AnimationMixer(obj); rahmen(obj); if (mehr?.schwebt?.(m)) boden.visible = false;
+  const N = Object.keys(clips), T = { Idle: m.kreatur ? 'Stehen' : 'Bewegung', ...D.clips };
+  $('clips').innerHTML = N.length ? N.map(n => `<button data-clip="${esc(n)}" aria-pressed="false">${esc(T[n] || n)}</button>`).join('') + '<button data-clip="" aria-pressed="false">Anhalten</button>' : '';
+  if (N.length) spiele(N.includes('Idle') ? 'Idle' : N[0]);
+  fuss = m.kreatur ? obj : null;
+  if (m.einfaerbbar) { $('farben').innerHTML = 'Stofffarbe ' + TOENE.map((c, k) => `<button class="farbe" data-c="${c}" style="background:${c}" aria-label="Farbe ${k + 1}"></button>`).join(''); faerben(TOENE[START[m.name.replace(VOR, '')] ?? 0]); }
+  loadEl.hidden = true;
+}
+function spiele(n) {
+  if (!mixer) return;
+  if (!n) { if (active) active.paused = true; } else { const a = mixer.clipAction(clips[n]); if (active !== a) { active?.stop(); a.reset(); } a.setLoop(/^(Death|Oeffnen|Open|Break)/.test(n) ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = true; a.paused = false; if (!a.isRunning()) a.reset(); a.play(); active = a; }
+  for (const b of $('clips').children) b.setAttribute('aria-pressed', b.dataset.clip === n);
+}
+$('clips').onclick = (e) => { const b = e.target.closest('button'); if (b) spiele(b.dataset.clip); };
+$('farben').onclick = (e) => { const b = e.target.closest('button'); if (b) faerben(b.dataset.c); };
+$('list').onclick = (e) => { const a = e.target.closest('a'); if (a) { e.preventDefault(); zeige(+a.dataset.i, false); } };
+$('filter').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; gruppe = b.dataset.g; for (const x of $('filter').children) x.setAttribute('aria-pressed', x === b); liste(); $('list').scrollTop = 0; };
+$('q').oninput = liste;
+const schritt = (d) => { if (items.length) zeige((cur + d + items.length) % items.length); };
+$('prev').onclick = () => schritt(-1); $('next').onclick = () => schritt(1);
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') schritt(1); if (e.key === 'ArrowLeft') schritt(-1); });
+function ausHash() { const k = location.hash.slice(1); if (!man.modelle.some(m => key(m) === k)) return false; if (!items.some(m => key(m) === k)) { gruppe = 'Alle'; $('q').value = ''; filter(); liste(); } zeige(items.findIndex(m => key(m) === k)); return true; }
+addEventListener('hashchange', () => { if (man && (!items[cur] || key(items[cur]) !== location.hash.slice(1))) ausHash(); });
+addEventListener('claude:export', (e) => { if (man) e.detail.setRows('#list', man.modelle.map(m => ({ Name: m.titel, Gruppe: m.gruppe, Beschreibung: m.beschreibung, Bewegung: m.bewegung, Dreiecke: nf(m.dreiecke.einzeln), 'In der Ebene': String(m.imSpiel || ''), Datei: m.name }))); });
+const groesse = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+const ro = new ResizeObserver(groesse); ro.observe(stage); groesse();
+const uhr = new THREE.Clock();
+renderer.setAnimationLoop(() => { { const dt = Math.min(0.05, uhr.getDelta()); mixer?.update(dt); if (typeof ansicht === 'object') ansicht.takt(dt, active?.getClip().name); } ctl.update(); renderer.render(scene, cam); });
+fetch('manifest.json').then(r => r.json()).then(m => { man = m; filter(); liste(); if (!ausHash()) zeige(Math.max(0, man.modelle.findIndex(x => x.name === D.start))); })
+  .catch(() => { loadEl.textContent = 'Die Liste (manifest.json) fehlt. Starte im Paketordner: python3 -m http.server'; });
+}
+</script>
+</body>
+</html>
