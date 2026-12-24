@@ -1,10 +1,10 @@
 [
  {
-  "nr": 10,
-  "titel": "Four guardians. One dragon. One wand.",
+  "nr": 17,
+  "titel": "You can walk this road alone",
   "art": "Reel",
   "wann": "2026-12-24T17:00",
-  "tags": "#gaming #virtualreality #metaquest #vrgaming #fantasy",
+  "tags": "#gaming #virtualreality #metaquest #indiegame #fantasy",
   "punkte": 98,
   "teile": {
    "zeit": 94,
@@ -18,13 +18,13 @@
    "h": 1920,
    "codec": "h264",
    "fps": 30.0,
-   "dauer": 24.4,
-   "mb": 16.8,
+   "dauer": 25.0,
+   "mb": 16.5,
    "ton": true,
    "lufs": -14.3,
-   "spitze": -1.7,
-   "ende_db": -72.2,
-   "bewegung": 3.36
+   "spitze": -1.6,
+   "ende_db": -81.9,
+   "bewegung": 2.51
   }
  },
  {
@@ -300,11 +300,11 @@
   }
  },
  {
-  "nr": 17,
-  "titel": "You can walk this road alone",
+  "nr": 10,
+  "titel": "Four guardians. One dragon. One wand.",
   "art": "Reel",
   "wann": "2027-01-06T18:00",
-  "tags": "#gaming #virtualreality #metaquest #indiegame #fantasy",
+  "tags": "#gaming #virtualreality #metaquest #vrgaming #fantasy",
   "punkte": 100,
   "teile": {
    "zeit": 100,
@@ -318,13 +318,13 @@
    "h": 1920,
    "codec": "h264",
    "fps": 30.0,
-   "dauer": 25.0,
-   "mb": 16.5,
+   "dauer": 24.4,
+   "mb": 16.8,
    "ton": true,
    "lufs": -14.3,
-   "spitze": -1.6,
-   "ende_db": -81.9,
-   "bewegung": 2.51
+   "spitze": -1.7,
+   "ende_db": -72.2,
+   "bewegung": 3.36
   }
  },
  {

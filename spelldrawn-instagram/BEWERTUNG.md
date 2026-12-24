@@ -4,7 +4,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 
 | Termin (deutsche Zeit) | Post | Punkte | Zeit | Text | Medien | Hashtags |
 |---|---|--:|--:|--:|--:|--:|
-| Do 24.12. 17:00 | Four guardians. One dragon. One wand. (Reel) | **98** | 94 | 100 | 100 | 100 |
+| Do 24.12. 17:00 | You can walk this road alone (Reel) | **98** | 94 | 100 | 100 | 100 |
 | Fr 25.12. 19:00 | Can you guess the spell? (Reel) | **99** | 98 | 100 | 100 | 100 |
 | Sa 26.12. 19:00 | The plan vs. what actually happened (Reel) | **99** | 98 | 100 | 100 | 100 |
 | So 27.12. 19:00 | Animals I met while playing as a wizard (Reel) | **96** | 98 | 85 | 100 | 100 |
@@ -16,7 +16,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Sa 02.01. 19:00 | The 4 friends in every co-op game (Reel) | **99** | 97 | 100 | 100 | 100 |
 | So 03.01. 19:00 | Which rune first? (Bild) | **99** | 98 | 100 | 100 | 100 |
 | Di 05.01. 18:00 | Who are your three? (Bild) | **100** | 100 | 100 | 100 | 100 |
-| Mi 06.01. 18:00 | You can walk this road alone (Reel) | **100** | 100 | 100 | 100 | 100 |
+| Mi 06.01. 18:00 | Four guardians. One dragon. One wand. (Reel) | **100** | 100 | 100 | 100 | 100 |
 | Do 07.01. 19:00 | Pick your mage (Karussell) | **99** | 96 | 100 | 100 | 100 |
 | So 10.01. 19:00 | Five worlds (Karussell) | **99** | 98 | 100 | 100 | 100 |
 | Di 12.01. 18:00 | Not everything here bites (Bild) | **100** | 100 | 100 | 100 | 100 |

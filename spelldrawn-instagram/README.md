@@ -32,25 +32,23 @@ Bald verfügbar
 
 Alle 17 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit und auf das europäische Publikum gelegt. Start an Heiligabend um 17 Uhr, dann bis Neujahr jeden Abend ein Post, meistens ein Reel. Danach geht es etwas ruhiger weiter. Prüfergebnis: `BEWERTUNG.md`.
 
-### 10. Four guardians. One dragon. One wand. (Reel, 2026-12-24, 17:00 Uhr)
+### 17. You can walk this road alone (Reel, 2026-12-24, 17:00 Uhr)
 
-Dateien: `posts/10_reel-guardians.mp4`, `posts/10_reel-guardians-cover.jpg`
+Dateien: `posts/17_reel-legend.mp4`, `posts/17_reel-legend-cover.jpg`
 
 ```
-Four guardians. One dragon. And all you have is a wand. 🔥
+You can walk this road alone. But not through this gate. 🔥
 
-In Spelldrawn you cast with your own hand: raise the wand, draw the rune, let go. And hope you drew it right, because something very big is already looking at you.
+Across the meadows, through the snow, under strange stars. And then something at the end of the road opens its eyes.
 
-A co-op VR magic adventure for Meta Quest. Coming soon.
+Spelldrawn is an online co-op magic adventure in VR for up to four. You draw every spell with your own hand. Coming soon to Meta Quest.
 
-Follow @spelldrawn so you're there on day one.
+Who are you taking with you? Tag them 👇 and follow @spelldrawn so you're ready on day one.
 
-Which guardian are you NOT fighting alone: I, II, III or IV? 👇
-
-#gaming #virtualreality #metaquest #vrgaming #fantasy
+#gaming #virtualreality #metaquest #indiegame #fantasy
 ```
 
-Alternativtext: Epic teaser reel from the VR game Spelldrawn: four dark guardians appear one after another, a dragon spreads its wings, then a wand draws a glowing rune and spells explode. Text: Coming soon.
+Alternativtext: Calm cinematic reel from the VR game Spelldrawn: a lone wizard walks through a forest gate, a snowy castle path, a desert oasis at night and a fiery gate, then four mages stand together and a red dragon steps out of the dark.
 
 ### 11. Can you guess the spell? (Reel, 2026-12-25, 19:00 Uhr)
 
@@ -263,23 +261,25 @@ Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
 
 Alternativtext: Four mages cheer in the snow in front of the lit stairs of a frost castle at night. Text: Who are your three?
 
-### 17. You can walk this road alone (Reel, 2027-01-06, 18:00 Uhr)
+### 10. Four guardians. One dragon. One wand. (Reel, 2027-01-06, 18:00 Uhr)
 
-Dateien: `posts/17_reel-legend.mp4`, `posts/17_reel-legend-cover.jpg`
+Dateien: `posts/10_reel-guardians.mp4`, `posts/10_reel-guardians-cover.jpg`
 
 ```
-You can walk this road alone. But not through this gate. 🔥
+Four guardians. One dragon. And all you have is a wand. 🔥
 
-Across the meadows, through the snow, under strange stars. And then something at the end of the road opens its eyes.
+In Spelldrawn you cast with your own hand: raise the wand, draw the rune, let go. And hope you drew it right, because something very big is already looking at you.
 
-Spelldrawn is an online co-op magic adventure in VR for up to four. You draw every spell with your own hand. Coming soon to Meta Quest.
+A co-op VR magic adventure for Meta Quest. Coming soon.
 
-Who are you taking with you? Tag them 👇 and follow @spelldrawn so you're ready on day one.
+Follow @spelldrawn so you're there on day one.
 
-#gaming #virtualreality #metaquest #indiegame #fantasy
+Which guardian are you NOT fighting alone: I, II, III or IV? 👇
+
+#gaming #virtualreality #metaquest #vrgaming #fantasy
 ```
 
-Alternativtext: Calm cinematic reel from the VR game Spelldrawn: a lone wizard walks through a forest gate, a snowy castle path, a desert oasis at night and a fiery gate, then four mages stand together and a red dragon steps out of the dark.
+Alternativtext: Epic teaser reel from the VR game Spelldrawn: four dark guardians appear one after another, a dragon spreads its wings, then a wand draws a glowing rune and spells explode. Text: Coming soon.
 
 ### 6. Pick your mage (Karussell, 2027-01-07, 19:00 Uhr)
 
