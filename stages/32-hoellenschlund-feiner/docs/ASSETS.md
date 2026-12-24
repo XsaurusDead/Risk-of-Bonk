@@ -1,0 +1,526 @@
+# Assets: Quellen und Lizenzen
+
+Alle fremden Assets sind **CC0 (Public Domain)** und dürfen frei verwendet werden. Die Rohpakete liegen nicht im
+Repository; `tools/assets/fetch_assets.sh` lädt sie, `tools/assets/kit.py` baut daraus mit Blender die Spieldateien.
+
+| Paket | Urheber | Bezug über | Verwendung |
+|---|---|---|---|
+| Medieval Village MegaKit | Quaternius | github.com/chibifire-stages/quaternius-stage (OpenUSD-Kopie) | Fachwerkhäuser, Türen, Fenster, Dächer, Zäune, Wagen |
+| Fantasy Props MegaKit | Quaternius | wie oben | Laternen, Tränke, Bücher, Regale, Kronleuchter, Truhen, Schlüssel, Münzen |
+| Stylized Nature MegaKit | Quaternius | github.com/tilakpatell/tilakverse-assets (Original-glTF) | Bäume, Büsche, Gras, Blumen, Felsen, Wegsteine, Pilze |
+| Ultimate Modular Ruins | Quaternius | quaternius-stage | Bögen, Säulen, Mauern für Turm, Schloss und Mine |
+| Modular Dungeon, Medieval Dungeon | Quaternius | quaternius-stage | Schlossböden, Wände, Fackeln, Teppiche |
+| Ultimate Monsters, Animated Monster, Cute Monsters | Quaternius | quaternius-stage (ohne Animation), github.com/511action/descent-3d-assets (Dämon, Ork mit Animation) | Gegner und Bosse |
+| Easy Enemies, Ultimate Animated Animals | Quaternius | github.com/trebeljahr/quaternius-showcase (GLB mit Animation) | Spinne, Ratte, Schlange, Wespe, Frosch, Wolf, Hirsch, Fuchs, Reh |
+| Modular Character Outfits Fantasy, Universal Base Characters, Universal Animation Library 1+2 | Quaternius | quaternius-stage, tilakverse-assets | Spielerfiguren und ihre Animationen |
+| Character Pack Skeletons | Kay Lousberg (KayKit) | github.com/KayKit-Game-Assets | Skelett-Kumpel, Grubengeist und Wächter der Mine (mit Animationen, eingefärbt) |
+| Dungeon Remastered, Furniture Bits | Kay Lousberg (KayKit) | github.com/KayKit-Game-Assets | Ergänzende Möbel und Requisiten |
+| Ultimate House Interior Pack | Quaternius | github.com/trebeljahr/quaternius-showcase (GLB) | Kamin, Sessel, runder Tisch, Vorhänge und Zimmerpflanzen im Schloss |
+
+Quaternius: https://quaternius.com · KayKit: https://www.kaylousberg.com
+
+## Vom Projektinhaber bereitgestellt
+
+Zwei Pakete im facettierten Low-Poly-Stil, als fertige GLB-Dateien mit Skelett und den Bewegungen Idle, Move und
+Attack geliefert und unverändert übernommen:
+
+| Paket | Inhalt | Ort im Spiel |
+|---|---|---|
+| WizardVR_Mages („Zauberkammer“) | 10 Magier mit je 6 Skins (60 Dateien) | `v2/assets/mages/<Figur>/<Figur>_<Skin>.glb` |
+| WizardVRAssets („Bestiarium“) | 3 Bosse und 15 Gegner (18 Dateien) | `v2/assets/creatures/` |
+
+Die Rechte an diesen Dateien liegen beim Projektinhaber. Sie ersetzen die bisherigen Gegner aus den
+Quaternius- und KayKit-Paketen (Wolf, Spinne, Wespe, Natter, Ratte, Ork, Skelette, Dämon) und die per Code
+erzeugten Magier-Figuren. Magier und Händler sind inzwischen durch die „Runenmagier“ (unten) ersetzt. Das Wild der Ebene 1 (Hirsch, Reh, Fuchs,
+Frosch) stammt weiter von Quaternius.
+
+## Musik
+
+**Vom Projektinhaber bereitgestellt** (als MP3 geliefert, für das Spiel auf einheitliche Lautheit gebracht und als
+OGG gespeichert). Der Projektinhaber gibt an, dass die Stücke frei verwendbar sind. Titel und Urheber laut den
+Angaben in den Dateien:
+
+| Datei | Einsatz | Titel | Urheber |
+|---|---|---|---|
+| `menu_1`, `menu_2` | Hauptmenü | Spiral of Time · glass house | Guillermo Guareschi · numbthefeelings |
+| `hub_1`, `hub_2` | Schloss | Face The Future · Lounge | Aylex · Chill Pulse |
+| `stage1_1` bis `_3` | Ebene 1 | Medieval Village · Breton · Ballad | Walen · Pufino · Pufino |
+| `stage2_1` bis `_3` | Ebene 2 | Area 16 · Arbiters Trial · Arrival | Project Ex · Pufino · Aylex |
+| `boss_1` bis `_3` | Bosse der Ebenen 1 und 2 | Roar · Back To Life · Adrenaline Drive | Zambolino · Aylex · Aylex |
+| `endboss_1` bis `_3` | Endboss | Metal Is Trash · Iron Pulse · Machine Head | Pufino · Nebulite · Zambolino |
+
+Hinweis: Mehrere dieser Urheber veröffentlichen über „Free To Use“ (https://freetouse.com/music). Dort ist die
+kostenlose Nutzung an eine Namensnennung (Urheber, Titel, Link) gebunden und für nicht-kommerzielle Inhalte gedacht.
+Die Nennung steht in dieser Tabelle und im Einstellungsmenü des Spiels (Reiter „Ton“). Vor einer kommerziellen
+Veröffentlichung sollten die Lizenzen je Stück geprüft werden.
+
+**Selbst erzeugt:** `stage3` (Höllenschlund, Ebene 5), `frost_1` „Gletschertal“ und `frost_2` „Polarlicht“ (Frostschloss, Ebene 2), `frostboss` „Hrimgar“ (Boss Ebene 2), `wueste_1`, `wueste_2`, `wuestenboss` (versunkene Wüste, Ebene 4), `pause` und `ende` sind per Skript komponiert und gerendert (`tools/music/synth.py`
+mit den Klangerzeugern, `tools/music/compose.py` mit den Stücken; keine fremden Aufnahmen). Das Skript kann auch
+Stücke für Menü, Schloss, Ebene 1 und 2 und die Bosse erzeugen; sie werden derzeit nicht verwendet.
+
+## Selbst gebaut (Blender)
+
+Fertig (`tools/assets/custom.py` → `v2/assets/custom.glb`): neun Zauberstäbe (Lehrling, Wurzelholz, Elfenbein,
+Knochen, Drachenhorn, Gold, Urholz, Sternenholz, Falkenfeder), Trankflasche mit Korken, Armschiene, Zauberrolle,
+Laternenpfahl, Schatztruhe (Korpus und Deckel getrennt, damit der Deckel aufklappen kann).
+
+Im Spiel per Code erzeugt (kein Blender): die Magier-Figuren mit Roben, Hüten, Kapuzen, Kronen und Geweih
+(`v2/js/wizard.js`), die Stabanhänger, die Architektur des Schlosses mit Kuppel, Empore, Teppichen und Buntglas
+sowie der Globus mit seiner Weltkarte (`v2/js/hub.js`). Die Wände und Böden nutzen die Stein-, Putz- und
+Holztexturen der Quaternius-Pakete.
+
+**Frostschloss (Ebene 2) – Frost-Paket „Nordlicht“, vom Projektinhaber bereitgestellt** (ersetzt „Raureif“ mit denselben
+Namen; eigene Modelle, prozedural erzeugt): `v2/assets/raureif.glb` (volle Fassung, 100 Bausteine) und
+`v2/assets/raureif_mobil.glb` (vereinfachte Geometrie, gleiche Namen; lädt auf der Quest und bei Qualität „mittel“ oder
+„niedrig“), die acht Kreaturen in `v2/assets/creatures/` und die 17 Angriffseffekte in `v2/assets/spells/` (gleiche Dateinamen
+wie unten). Dazu 14 Zusatzmodelle in `v2/assets/nordlicht/` (NZ_Tunnel, NZ_Ruine, NZ_See, NZ_Spalte, NZ_Gipfel, NZ_Hof,
+NZ_Eissperre mit Clip „Open“, NZ_Minentor mit Clip „Break“, sowie Frostfassungen von Portalbogen, Gleis, Lore,
+Holzstapel, Geröll und Grubenlampe für den Mineneingang). Sie ersetzen im Weltaufbau (`v2/js/world2.js`) die bisher gebauten
+Eishöhlen-Tunnel, Ruinenmauern, Seefläche, Spaltwände, den Hofboden, die Eissperre im Torbau, die Bretter am Mineneingang;
+die Gipfel stehen neu rund um die Bergkette. Das Polarlicht der Polarnacht ist kein Modell, sondern ein eigener
+Shader im Spielcode (`v2/js/mood2.js`; das Nordlicht-Modell des Pakets wird nicht mehr verwendet).
+
+Vorgänger (gleiche Dateien, inzwischen ersetzt): **Frost-Paket „Raureif“, vom Projektinhaber bereitgestellt** (eigene Modelle, prozedural erzeugt;
+Generatoren im Paket unter `raureif/Quelle`): `v2/assets/raureif.glb` (100 Bausteine in fünf Gruppen: Frostschloss –
+Ringmauer, Mauer- und Spitztürme, Torbau, Bergfried, Prunktreppe, Geländer, Pfeiler, Kandelaber, Thron, Säulen, Banner,
+Rosette, Wappen, Statue, Brunnen, Bodenmosaik, Siegel, Portal, Eisbrücke; Eis und Gletscher; Frostwald; Lager und Spuren;
+Magie und Schätze), acht Kreaturen mit eigenen Animationen in `v2/assets/creatures/` (FrostWolf, FrostKnight, SnowWraith,
+FrostLantern, IceScorpion, FrostGiant, FrostColossus = Boss Hrimgar, PolarFox) und 17 Angriffseffekte im RuneFX-Format in
+`v2/assets/spells/` (wolfsbiss, frostgeheul, eisklinge, geisterhauch, frostfunke, eisstachel, riesenstampf, eisbrocken,
+kolosshieb, eisdornen, kristallsalve, frostatem, eissturm, zapfenregen, bannkreis, phasensturm, sprungschlag); dazu
+`v2/js/raureif.js` (Zuordnung Gegner → Datei, Looks, Effekte). Die Bewegungen der Bausteine (Fahnen, Flammen, Ringe,
+Dampf, Wind …) stammen aus den Idle-Clips der Einzelmodelle des Pakets und laufen als Shader (`v2/js/rfmove.js`).
+Im Code ergänzt (`v2/js/ice2.js`, `world2.js`): Tunnel der Eishöhle, Mauerreste der Ruine (Stein-Textur des Dorf-Pakets),
+die Eissperre im Torbau, gefrorener See, Gletscherspalte, Polarlicht, Sonnenfinsternis-Himmel und Schneefall.
+
+**Zauberstäbe der Stabwerkstatt – vom Projektinhaber bereitgestellt** (eigene Modelle): `v2/assets/staebe/Stab_*.glb`
+mit zehn Stäben (Eisbruch, Feuerschwinge, Donnerkeil, Jadekobra, Nachtwache, Mondweber, Kirschklang, Rosenhain, Flutkrone,
+Sonnenwerk), je drei Materialien (Grund, Metall, Licht) mit Farben je Ecke; Spitze und Anhängerpunkt im Spielformat.
+
+**Waldpfoten – vom Projektinhaber bereitgestellt** (eigene Modelle, prozedural erzeugt; 16 Tiere, 54 Skelettanimationen):
+neue Modelle für Reh, Hirsch, Fuchs und Frosch (`v2/assets/creatures/deer|stag|fox|frog.glb`, ersetzen die alten) und zwölf
+Kulissentiere – Grasland: Marienkäfer, Wiesenbläuling, Hofschwalbe, Glühwürmchen; Mine: Grubenmaus, Kupferratte,
+Geodenschnecke, Laternenassel; Höllenschlund: Feuerfalter, Glutmolch, Basaltkrabbe, Aschensegler (`v2/assets/creatures/`).
+Verhalten im Spiel: `v2/js/fauna.js`.
+
+**Versunkene Wüste (Ebene 4) – Wüsten-Paket „Sonnengrab“, vom Projektinhaber bereitgestellt** (eigene Modelle,
+prozedural erzeugt; Generatoren im Paket unter `sonnengrab/Quelle`): `v2/assets/sonnengrab.glb` (100 Bausteine `SG_…` in
+fünf Gruppen: Pyramide und Tempel – große begehbare Pyramide mit Portal, Gang, Halle und Schacht, kleine begehbare
+Pyramide, Stufenpyramide, Pylon, Obelisk, Sphinx, Kolosse, Säulen, Thron, Sonnenstein, Reliefs, Statuen, Einsturzboden,
+rotes Portal, glühender Durchgang, Pfeilwand; Grabkammer; Höhle und Wüste; Oase und Lager; Schatz und Magie), zehn
+Kreaturen mit eigenen Animationen in `v2/assets/creatures/` (MummyGuard, SandScorpion, SandCobra, DesertJackal,
+TombWraith, TombGuardian, SwarmScarab, SandGolem, ScarabKing = Boss Kheret, Fennec) und 20 Angriffseffekte im
+RuneFX-Format in `v2/assets/spells/` (mumienhieb, skorpionstich, kobragift, schakalbiss, grabfluch, chepesch,
+golemfaust, golemstampf, kaeferbiss, scherenhieb, eingraben, giftsalve, sandwirbel, kaeferschwarm, sandregen, totenruf,
+sandbann, pfeilfalle, reliktstrahl, einsturz); dazu `v2/js/sonnengrab.js` (Zuordnung Gegner → Datei, Looks, Effekte,
+Bewegungsdaten). Jeder der 100 Bausteine steht in jeder Zufallskarte mindestens einmal (`v2/js/layout4.js` prüft das).
+Die Bewegungen der Bausteine bringt das Kit selbst mit (`extras.mov`) und sie laufen wie bei Raureif als Shader.
+Im Code ergänzt (`v2/js/world4.js`): Sandboden und Höhlendecke; Kegel-Tropfsteine, Deckenleuchten, Oasenwasser,
+Tor-Block und Zwischenwand sind seit „Sonnenfeuer“ nur noch Ersatz, falls ein Zusatzmodell fehlt. Musik: `wueste_1` „Sandmeer“, `wueste_2` „Grabkammer“,
+`wuestenboss` „Der Skarabäuskönig“ (selbst erzeugt, `tools/music/compose.py`).
+
+**Überarbeitung „Sonnenfeuer“ (vom Projektinhaber bereitgestellt)** ersetzt Kit, Figuren und Effekte der Wüste mit denselben
+Namen: `v2/assets/sonnengrab.glb` (volle Fassung, 100 Bausteine, neue Stoffe Stein/Sonne/Flamme/Lapis/Licht/Wasser/Glut) und
+`v2/assets/sonnengrab_mobil.glb` (vereinfachte Geometrie, gleiche Namen; lädt auf der Quest und bei Qualität „mittel“ oder
+„niedrig“), die zehn Kreaturen in `v2/assets/creatures/` und die 20 Angriffseffekte in `v2/assets/spells/`. Dazu 15
+Zusatzmodelle in `v2/assets/sonnenfeuer/`: SZ_Sonnentor (Clip „Open“, ersetzt den Tor-Block), SZ_Sonnenzeichen (drei Sonnen
+über dem Tor, ersetzt die gezeichneten Scheiben), SZ_Zwischenwand (Gruft), SZ_Oasensee (ersetzt das Oasenwasser),
+SZ_Deckenzapfen (ersetzt die Kegel-Tropfsteine), SZ_Wurzelhang (Decke am Höhlenrand), SZ_Sonnenkristall (Sonnengrotte und
+Sandsturm), SZ_Sternenhimmel (Sternenflecken der Sternenhöhle), SZ_Glutader (Glutsand) sowie neu SZ_Glutbecken,
+SZ_Schlangenfackel, SZ_Lotuslaterne, SZ_Sonnenuhr, SZ_Schreiberpult und SZ_Wuestenrose (Halle, Pyramideneingänge,
+Tempel, Sphinx, Grabtunnel, Oase, Karawane, Obelisken, Gruft, Bernsteingrotte und verstreut im Sand). Die frühere
+Darstellung im Code springt nur noch ein, wenn ein Zusatzmodell fehlt.
+
+**Endboss (Ebene 5) – Paket „Azgoroth“, vom Projektinhaber bereitgestellt** (eigener Entwurf, prozedural in Python erzeugt):
+`v2/assets/creatures/Azgoroth.glb` (Lavadrache, 144.430 Dreiecke, 24 Bewegungen) und `AzgorothPhoenix.glb` (Phönixdrache mit
+Federschwingen, 226.784 Dreiecke, 33 Bewegungen), dazu `AzgorothQuest.glb` und `AzgorothPhoenixQuest.glb` (57 und 65 Tsd. Dreiecke,
+gleiche Knochen und Bewegungen; laden auf der Quest und bei Qualität „mittel“ oder „niedrig“, die Quest-Fassung des Drachen steht
+auch im Bestiarium). 22 Effekte im RuneFX-Format in `v2/assets/spells/` (drachenhieb, drachensturz, hoellenglut, hoellenatem,
+lavaeruption, hoellenmeteor, drachengebruell, atembann, schwanzfeger, fluegelsturm, erdriss, glutspur, wiedergeburt, phoenixaura,
+glutfeder, sturzfeuer, feuerkranz, feuerrad, feuertornado, sonnennova, aschetod, phoenixglut) und `v2/js/azgoroth.js` (Looks und
+Effekte; beim Einbau um Klänge, breite Atemkeile und die sparsame Darstellung für die Brille ergänzt). Ersetzt `LavaDragon.glb`.
+**Paket „Endboss“, vom Projektinhaber bereitgestellt:** acht neue Bewegungen für beide Formen und sieben Modelle im Bausatz
+`bosswerk*.glb` (Obsidianspeer, zwei Panzerschuppen, Feuergeist mit linker und rechter Schwinge, Finstersonne).
+
+**Statusbuch „Herzblatt“ (vom Projektinhaber bereitgestellt):** `v2/assets/Herzblatt.glb` (Buch mit Clips Closed, Open, Opened,
+Close) und `v2/js/herzblatt.js` (Anbindung; ergänzt um Umschalten und die Bücher der Mitspieler). Seit dem Paket
+„Weltenkarte und Runenkodex“ nur noch Ersatz, falls der Bausatz `sternenwerk*.glb` fehlt.
+
+Minen-Bausatz (`tools/assets/mine_kit.py` → `v2/assets/stage2.glb`): Gleis, Drehplatte, Lore mit Ladung,
+Kohlehaufen, Geröll, Felsbrocken, Grubenlampen, Kristalle, Portalbogen, dazu abgerissenes Gleis, Druckplatte,
+Dampfrohr, Tropfsteine, Leuchtpilze, Schubkarre, Werkzeug, Leiter, Seilrolle, Knochen, Holzstapel, Kette, Erzader
+und Balkenschutt. Türstöcke, Verzug, Wegweiser und Spinnweben
+der Mine entstehen im Spiel (`v2/js/world3.js`) mit den Holztexturen des Dorf-Pakets.
+
+Lavahalle (`v2/js/world5.js`): Fels, Lavasee, Lavafälle, Tropfsteine und Basaltsäulen entstehen im Code und im
+Shader; ein eigenes Kit gibt es nicht.
+
+## Werkzeuge
+
+| Skript | Zweck |
+|---|---|
+| `fetch_assets.sh` | lädt die Rohpakete |
+| `stage1_manifest.py` + `kit.py` | baut `v2/assets/stage1.glb` (Auswahl, Vereinfachung, WebP-Texturen bis 1024, Normal-Maps für Mauerwerk, Holz, Rinde, Fels; dazu Fernstufen `<Name>_fern` der Bäume und Gräser) |
+| `creature.py` | vereinfacht animierte Kreaturen |
+| `custom.py` | baut die eigenen Modelle |
+| `hub_manifest.py` + `kit.py` | baut `v2/assets/hub.glb` (Möbel des Schlosses, zum Teil vereinfacht) |
+| `mine_kit.py` | baut den Minen-Bausatz der Ebene 2 |
+| `kit_schonend.mjs` | verkleinert einzelne Bausteine eines GLB schonend und speichert sie als eigenes Kit ohne Bilder |
+| `fernstufen.mjs` | berechnet die Fernstufen des Schlosses (nach jeder Änderung an den `mondschloss`-Kits neu ausführen) |
+| `stufen.mjs` | berechnet die Fernstufen der Ebenen-Pakete (Morgenhain): zwei kürzere Dreieckslisten je Baustein ohne eigene Fernfassung |
+| `weitstufe.mjs` | ergänzt die `_fern.bin` um die dritte Stufe für die weite Ferne (nach `stufen.mjs` ausführen) |
+| `weitdeckel.mjs` | begrenzt die dritte Stufe von Kleinteilen auf das, was ihre Bildgröße hergibt (nach `weitstufe.mjs`; danach `rueckseiten.mjs`). `mondschloss_mobil` hat seine dritte Stufe nur daraus: Schloss-Möbel stehen auch in den Häusern der Ebene 1 |
+| `figurfern.mjs` | hängt an die GLB-Dateien der Magier und des Händlers kürzere Dreieckslisten für die Ferne (`primitive.extras.fern`), nach jeder Änderung an einer Figur neu ausführen: `node figurfern.mjs .011 …_mobil.glb` (Quest), `node figurfern.mjs .005,.011 ….glb` (PC) |
+| `pflanzenstufen.mjs` | schreibt die Fernlisten nur für die genannten Pflanzen eines Kits neu und lässt alle übrigen stehen: `node pflanzenstufen.mjs <kit>_fern.bin <kit>.glb .35 <Namen>` (PC), `.08` statt `.35` für die Quest; danach `rueckseiten.mjs` |
+| `einzelstufen.mjs` | schreibt die Fernlisten nur für die genannten Bausteine eines Kits neu, mit fester Zielzahl an Dreiecken: `node einzelstufen.mjs <kit>_fern.bin <kit>.glb Name=Stufe1 …` (mit eigener `_fern`-Fassung) oder `Name=Stufe1,Stufe2,Weit`; danach `rueckseiten.mjs` |
+| `rueckseiten.mjs` | sucht für ein Kit alle Dreiecke, deren Rückseite ein Spieler im Spiel sehen kann (`<kit>_rueck.bin`). `v2/js/rueckseiten.js` legt dafür beim Laden Gegenstücke an, sonst sähe man durch Kessel, Dächer und Säulenringe hindurch. Nach jeder Änderung an einem Kit und seiner `_fern.bin` neu ausführen, sonst gelten die alten Listen nicht mehr und das Kit bleibt einseitig |
+| `figurstufe.mjs` | kürzere Dreieckslisten für Figuren mit Skelett, mehrere Figuren in einer Datei |
+| `tools/music/compose.py` | komponiert und rendert die Musik |
+
+## Bekannte Lücken
+
+- Die OpenUSD-Kopie enthält keine Animationen. Der Drache hat ein Skelett, aber keine Bewegungen; sie werden im
+  Spiel über die Knochen erzeugt oder in Blender nachgebaut.
+- Die freien Figurenpakete enthalten kein einheitliches Magier-Set mit Animationen (geprüft: Quaternius RPG
+  Characters, Modular Men/Women, KayKit Adventurers). Die Magier sind deshalb schlichte, selbst erzeugte Figuren.
+
+## RuneFX-Zauberpaket
+
+`v2/assets/spells/` (50 GLB-Modelle mit 126 Animationsclips, je eine JSON-Beschreibung, `manifest.json`) sowie
+`v2/js/rune-player.js` und `v2/js/rune-bridge.js`: vom Projektinhaber bereitgestellt. Die 50 Zauber der Spieler zeichnet
+inzwischen das „Zauberwerk“ (unten); die alten Modelle bleiben als Ersatz liegen und werden sonst nicht mehr geladen.
+
+## Windhain und Erzlicht
+
+`v2/assets/windhain.glb`, `v2/js/windhain.js`, `v2/assets/erzlicht.glb` und `v2/assets/erzlicht/EL_*.glb`
+(Modellpakete für Ebene 1 und 2 samt Einbau-Patches): vom Projektinhaber bereitgestellt.
+
+## Sternhof
+
+`v2/assets/sternhof.glb` (Modellpaket für das Magierschloss samt Einbau-Patch): vom Projektinhaber bereitgestellt.
+
+`v2/assets/weltkarte.jpg` (Weltkarte des Globus): die Karte aus diesem Paket (Material `SH_Weltkarte`), im Projekt
+ergänzt um ein Wappen mit Schneeflocke auf dem Eis-Kontinent (Ebene 2) und einen größeren Wüsten-Kontinent im Südosten
+(Küste, Dünen, Pyramiden, Oase, Höhleneingänge, Wappen mit Pyramide; Ebene 4). Erzeugt mit `tools/globus/weltkarte.py`
+aus `sternhof.glb`; das Skript gibt auch Breite und Länge der Wappen für die Marker aus.
+
+## Glutkrone
+
+`v2/assets/glutkrone.glb` (Modellpaket für Ebene 3 samt Einbau-Patch): vom Projektinhaber bereitgestellt.
+
+## Sternensiegel
+
+`sternensiegel/` (Oberflächen-Paket mit Titelmotiv `Nacht.webp`, Zeichen und Zeichencode samt Einbau-Patch für V1 und V2):
+vom Projektinhaber bereitgestellt.
+
+## Mondschloss
+
+Einrichtung des Magierschlosses, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 98 Modelle in einem gemalten
+Stil, davon 54 mit eingebauter Bewegung (`rfmove.js`). Sie ersetzen die Möbel und Bauteile des alten Schloss-Bausatzes: Regale, Tische,
+Bett, Kamine, Leuchter, Treppen, Kuppel, Fenster, Banner, Teppiche, Pflanzen, Fernrohr, Globusgestell mit Luftschiffen, Händler. Die
+Weltkarte auf dem Globus, Bosse, Magier, Zauberstäbe, Trophäen, Gemälde und Wandtexturen gehören nicht dazu und bleiben.
+
+| Datei in `v2/assets/` | Inhalt |
+|---|---|
+| `mondschloss.glb` | PC-Fassung (97 Bausteine), unverändert übernommen |
+| `mondschloss_mobil.glb` | leichte Fassung für Quest und niedrigere Grafikstufen, unverändert übernommen |
+| `mondschloss/Kassetten.webp`, `Kassetten_mobil.webp` | vier Bilder der bemalten Decke unter der Empore (`kassetten.js`) |
+| `mondschloss_fern.bin`, `mondschloss_mobil_fern.bin` | Fernstufen: zwei kürzere Dreieckslisten je Teil |
+
+Die letzten vier entstehen mit `kit_schonend.mjs` und `fernstufen.mjs` (Aufrufe stehen in den Dateien). Der fertige Gemälderahmen des
+Pakets ist im Spiel aus Leiste und Ecke zusammengesetzt, damit er zu jedem Bild passt. Fehlt das Kit, baut das Spiel das alte Schloss.
+
+## Feuer (alle Ebenen und das Schloss)
+
+`v2/assets/feuer/flammen.jpg` (PC) und `flammen_mobil.jpg` (Quest) sind Bildfolgen aus einer eigenen Strömungssimulation: Fackel, Lagerfeuer und
+Feuerwand, je 64 Bilder als nahtlose Schleife, eine Sorte je Farbkanal. `v2/js/feuer.js` ersetzt nach dem Laden der Kits alle
+Flammen aus festen Kegeln (Material `*_Flamme`) durch diese Feuer, an derselben Stelle und in derselben Größe. Fehlt eine Datei, bleiben die alten
+Flammen. Erstellt für dieses Spiel; Simulation und Packer liegen im Paket (`23-feuer/Quelle`).
+
+## Morgenhain (Ebene 1)
+
+Alle Modelle des Offenen Graslands in High Poly, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 193 Modelle:
+Bäume, Gräser, Blumen, Häuser, Ruinen, Felsen, Fallen, Truhe und Beute, zehn Tiere, fünf Gegner und der Waldriese. Sie ersetzen in Ebene 1
+die Bausteine aus `stage1.glb` und `windhain.glb` und die Kreaturen aus `v2/assets/creatures/`.
+
+| Datei in `v2/assets/` | Inhalt |
+|---|---|
+| `morgenhain.glb`, `morgenhain_mobil.glb` | feste Bausteine, PC- und leichte Fassung (22 und 9 MB); Bäume und Büsche bringen `<Name>_mittel` und `<Name>_fern` mit |
+| `morgenhain_fern.bin`, `morgenhain_mobil_fern.bin` | Fernstufen auf denselben Ecken, siehe unten |
+| `morgenhain_mobil_plus.glb`, `morgenhain_mobil_plus_fern.bin` | Bausteine der leichten Fassung in besserer Qualität, neu aus der PC-Fassung (`kit_schonend.mjs`): Schädel, Töpfe, Trittplatte, Marktstände, Falter |
+| `morgenhain/<Kreatur>.glb`, `morgenhain/<Kreatur>_mobil.glb` | Gegner, Tiere und Waldriese mit Skelett (Idle, Move, Attack, Hit, Death; der Waldriese dazu Sprung, Wurf, Schrei) |
+| `morgenhain/figuren_fern.bin`, `morgenhain/figuren_mobil_fern.bin` | Fernstufe dieser Figuren (eine kürzere Dreiecksliste je Netz) |
+| `morgenhain/MH_Boden.jpg`, `morgenhain/MH_Boden_Relief.jpg` | Bodenstruktur der Wiese, das Relief nur am PC |
+
+Eingesetzt wird das Paket von `v2/js/morgenhain.js` und `v2/js/hd.js`, nur während Ebene 1 läuft (siehe `docs/DESIGN.md`, „Technik:
+High-Poly-Pakete je Ebene“). Fehlt das Kit, eine Fernstufe oder eine einzelne Kreatur, spielt die Ebene mit den bisherigen Modellen
+weiter. Die alten Bausätze `stage1.glb` und `windhain.glb` (zusammen 7,7 MB) bleiben dafür im Projekt, werden aber nur noch geladen,
+wenn das hochaufgelöste Kit einer Ebene ausfällt (`loadLevel` in `main.js`, `load` in `level1.js`).
+
+Gegner, Tiere und Minibosse aller fünf Ebenen haben ausgearbeitete Gesichter: Augäpfel mit Iris und Pupille in Höhlen mit Lidern, Brauen, Nase,
+Mund und Zähne aus einem gemeinsamen Baukasten (Quelle beim Projektinhaber). Kopf und Gesicht bekommen beim Vereinfachen einen festen Anteil der
+Dreiecke, damit sie auch in der leichten Fassung lesbar bleiben.
+
+Nach jeder Änderung an einem Kit die Fernstufen neu rechnen (`MESHOPT` wie bei `glb_pack.mjs`); passen Ecken- und Dreieckszahl nicht mehr,
+übergeht das Spiel den Eintrag. Die Listen aller fünf Ebenen sind ausgewählt: Jeder Baustein wurde in sechs Einstellungen gerechnet, abgebildet und
+mit der nahen Fassung verglichen, je Stufe liegt die beste in der Datei. Wer nur einzelne Bausteine ändert, rechnet mit diesen Gewichten neu; ohne sie
+verlaufen Ziegel und Muster, und dünne Flächen verschwinden. Dieselben Umgebungswerte gelten für `zwischenstufe.mjs` und `weitstufe.mjs` und für alle Ebenen.
+
+```bash
+export GU=0.3 GF=0.1 SCHUTZ=0.08,0.14 OHNEKLUMPEN=1   # Texturlage und Eckfarben zählen mit; Flächen ab 8 bzw. 14 cm Kantenlänge bleiben stehen
+node tools/assets/stufen.mjs v2/assets/morgenhain_mobil_fern.bin v2/assets/morgenhain_mobil.glb
+export SCHUTZ=0.14
+node tools/assets/weitstufe.mjs v2/assets/morgenhain_mobil_fern.bin v2/assets/morgenhain_mobil.glb
+node tools/assets/weitstufe.mjs v2/assets/morgenhain_mobil_plus_fern.bin v2/assets/morgenhain_mobil_plus.glb
+SCHUTZ=0.08,0.14 node tools/assets/stufen.mjs v2/assets/morgenhain_fern.bin v2/assets/morgenhain.glb
+node tools/assets/weitstufe.mjs v2/assets/morgenhain_fern.bin v2/assets/morgenhain.glb 0.3 0.12
+cd v2/assets/morgenhain
+node ../../../tools/assets/figurstufe.mjs figuren_mobil_fern.bin 0.28 0.05 *_mobil.glb
+node ../../../tools/assets/figurstufe.mjs figuren_fern.bin 0.18 0.02 $(ls *.glb | grep -v _mobil)
+```
+
+## Reifkrone (Ebene 2)
+
+Die Modelle des Frostschlosses in High Poly, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 132 Modelle:
+Schloss und Türme, Frostwald, Eis und Kristalle, Gletscherspalte, Höhle, Lager, Ruine, Mineneingang, Siegel, Beute, Polarfuchs, sechs Gegner und
+der Koloss Hrimgar. `raureif` und `nordlicht/` lädt die Ebene nur noch, wenn das Kit fehlt.
+
+| Datei in `v2/assets/` | Inhalt |
+|---|---|
+| `reifkrone.glb`, `reifkrone_mobil.glb` | feste Bausteine, PC- und leichte Fassung (15 und 7 MB) |
+| `reifkrone_fern.bin`, `reifkrone_mobil_fern.bin` | Fernstufen auf denselben Ecken |
+| `reifkrone/<Kreatur>.glb`, `reifkrone/<Kreatur>_mobil.glb` | acht Figuren mit Skelett |
+| `reifkrone/Minentor*.glb`, `Eissperre*.glb`, `Grubenlampe*.glb` | Teile mit eigenem Clip oder Licht |
+| `reifkrone/figuren_fern.bin`, `reifkrone/figuren_mobil_fern.bin` | Fernstufe der Figuren |
+| `reifkrone/RK_Boden*.jpg` | Schneeboden, Relief nur am PC |
+
+## Erzherz (Ebene 3)
+
+Die Modelle der Kohlemine in High Poly, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 116 Modelle: Fels, Kohle
+und Kristalle, Holzausbau, Gleise, Maschinen, Brücken, Lampen, Fallen, Truhe und Beute, vier Tiere, fünf Gegner und der Grubenwächter Morl.
+`stage2.glb` und `erzlicht.glb` lädt die Ebene nur noch, wenn das Kit fehlt.
+
+| Datei in `v2/assets/` | Inhalt |
+|---|---|
+| `erzherz.glb`, `erzherz_mobil.glb` | feste Bausteine, PC- und leichte Fassung (7 und 3 MB) |
+| `erzherz_fern.bin`, `erzherz_mobil_fern.bin` | Fernstufen auf denselben Ecken |
+| `erzherz/<Kreatur>.glb`, `erzherz/<Kreatur>_mobil.glb` | Gegner und Tiere mit Skelett |
+| `erzherz/figuren_fern.bin`, `erzherz/figuren_mobil_fern.bin` | Fernstufe dieser Figuren |
+| `erzherz/EH_Boden*.jpg`, `erzherz/EH_Fels*.jpg` | Boden und Fels mit Relief |
+
+Im Spiel: Gegner und Tiere lesen das Lampenlicht der Grube mit. Dafür trägt `level3.js` bei den Figuren `creatures[key].stoff` ein, und
+`spawnCreature` in `assets.js` ruft das für jedes neue Material auf.
+
+## Dünenglanz (Ebene 4)
+
+Alle Modelle der Versunkenen Wüste in High Poly, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 134 Modelle:
+Pyramiden mit Gruft und Thronhalle, Tempel, Standbilder, Grabbeigaben, Leuchten, Fallen, Truhe und Beute, Oasenufer, Höhlenschmuck, Tiere,
+Gegner und Kheret, der Skarabäuskönig, dazu 20 Angriffseffekte. Sie ersetzen in Ebene 4 die Bausteine aus `sonnengrab` und `sonnenfeuer`;
+diese Dateien und `glutkrone.glb` lädt die Ebene nur noch, wenn das Kit fehlt.
+
+| Datei in `v2/assets/` | Inhalt |
+|---|---|
+| `duenenglanz.glb`, `duenenglanz_mobil.glb` | feste Bausteine, PC- und leichte Fassung (20 und 7 MB) |
+| `duenenglanz_fern.bin`, `duenenglanz_mobil_fern.bin` | Fernstufen auf denselben Ecken |
+| `duenenglanz/<Kreatur>.glb`, `duenenglanz/<Kreatur>_mobil.glb` | zehn Kreaturen mit Skelett |
+| `duenenglanz/figuren_fern.bin`, `duenenglanz/figuren_mobil_fern.bin` | Fernstufe dieser Figuren |
+| `spells/…` | Angriffseffekte der Gegner und des Königs (gleiche Namen wie bisher) |
+
+Im Spiel: `duenenglanz.js` meldet das Paket über `hd.js` an, die Entfernungen stehen dort in `GRENZEN`. Die Wasserfläche der Oase kommt aus
+`wasser.js`, Ufersteine, Kies und Schilf setzt `world4.js` einzeln an die Wasserlinie.
+
+## Glutthron (Ebene 5)
+
+Alle Modelle des Höllenschlunds in High Poly, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 80 Modelle:
+Drachenthron, Tore, Säulengänge, Dämme, Schmiede, Lavafälle, Truhe und Beute, vier Tiere und fünf Gegner. Azgoroth und der Phönix sind
+eigene Dateien. `glutkrone.glb` lädt die Ebene nur noch, wenn das Kit fehlt.
+
+| Datei in `v2/assets/` | Inhalt |
+|---|---|
+| `glutthron.glb`, `glutthron_mobil.glb` | feste Bausteine, PC- und leichte Fassung |
+| `glutthron_fern.bin`, `glutthron_mobil_fern.bin` | Fernstufen auf denselben Ecken |
+| `glutthron/<Kreatur>.glb`, `glutthron/<Kreatur>_mobil.glb` | Gegner und Tiere mit Skelett |
+| `glutthron/figuren_fern.bin`, `glutthron/figuren_mobil_fern.bin` | Fernstufe dieser Figuren |
+| `glutthron/GT_*.jpg` | Boden, Relief und Lavafeld |
+| `spells/gt_…` | sechs Angriffseffekte der Gegner |
+
+Im Spiel: `glutthron.js` baut Halle, Lava, Licht und Funken; Fackeln, Becken, Lavafälle und Portale stehen in einer Lichtkarte, die alle
+Bausteine lesen. `glutgegner.js` meldet Gegner und Effekte an.
+
+## Bosskampf (Ebenen 1 bis 4)
+
+**Paket „Bosskampf“, vom Projektinhaber bereitgestellt** (eigener Entwurf, prozedural in Python erzeugt): die Teile der neuen
+Angriffe und neue Bewegungen für die vier Bosse.
+
+- `v2/assets/bosswerk.glb` (PC) und `bosswerk_mobil.glb` (Quest) mit Fernstufen in `…_fern.bin`: 29 Bausteine `BW_…` – Wurzeln,
+  Eicheln, Ranken und Pilze (Wald), Spieße, Zapfen und Frostkralle (Eis), Erzspitzen, Totenhand, Wurfhacke, Sprengfass und
+  Geisterlore (Mine), Sandsteinspitzen, Sonnenobelisk und Sonnenscheibe (Wüste), Obsidianspitzen und Meteor (Glut).
+- `ForestGiant`, `FrostColossus`, `SkeletonCoalMiner` und `ScarabKing` in den Ordnern ihrer Ebenen: 25 neue Clips, neue Fernstufen.
+- Code: `v2/js/bosskampf.js` (Angriffssystem, rechnet beim Gastgeber), `v2/js/bosse.js` (die vier Kampfpläne), `v2/js/bosswerk.js`
+  (alle Effekte). Fehlt `bosswerk.glb`, laufen die Kämpfe ohne Stacheln und Brocken weiter.
+
+## Minibosse (alle Ebenen)
+
+**Paket „Minibosse“, vom Projektinhaber bereitgestellt** (eigener Entwurf, prozedural in Python erzeugt); die Rechte liegen
+beim Projektinhaber. 20 Modelle:
+
+- **Figuren:** `morgenhain/ThornBoar` (Grimmhauer), `reifkrone/FrostGiant` (Hrodgrim), `erzherz/CrystalWidow` (Veshra und ihre Brut),
+  `duenenglanz/SandGolem` (Khaz-Ur), `glutthron/EmberKnight` (Vharok), jeweils mit `_mobil` für die Quest. Die Fernstufen
+  aller Figuren in `figuren*_fern.bin` sind dafür neu gebildet.
+- **Geschosse und Lagerteile** liegen mit im Bausatz `bosswerk*.glb`: Dornpfeil, Erdbrocken, Netzballen, Kristallsplitter, Steinfaust,
+  Glutkugel, Flammensichel, Furche, Suhle, Wurzelstock, Kokon, Ei, Netze, Duellstele und Glutschwert.
+
+## Gepackte Modelle
+
+Alle GLB-Dateien unter `v2/assets/` sind mit der freien Erweiterung `EXT_meshopt_compression` gepackt (201 → 61 MB, Bilder
+unverändert). `v2/js/lader.js` ist der gemeinsame Lader mit dem passenden Decoder. Neue Modelle werden so eingebaut:
+
+- `node tools/assets/glb_pack.mjs datei.glb …` (braucht `npm i meshoptimizer@0.22`, Ordner in der Umgebungsvariable `MESHOPT`).
+  `--flach` lässt bei flach schattierten Modellen die Normalen weg (Kreaturen, Magier, Raureif, Sonnengrab, Nordlicht,
+  Sonnenfeuer), `--ordnung` erhält die Reihenfolge der Ecken (nötig, wo der Code Teile nach ihr einfärbt, etwa Buchrücken).
+  Ungepackte Dateien lädt das Spiel genauso.
+- `stage1.glb` ist in zwei Dateien geteilt (`tools/assets/glb_teilen.mjs`): `stage1_schloss.glb` mit den 20 Bausteinen, die das
+  Schloss braucht (auch die Wände holen dort ihr Material: `MI_Brick`, `MI_UnevenBrick`, `MI_Plaster`), lädt vor dem Hauptmenü.
+  Der Rest wird nur noch gebraucht, wenn ein hochaufgelöstes Kit fehlt. Nutzt das Spiel sonst irgendwo einen weiteren Baustein des
+  Grasland-Kits, gehört er in `stage1_schloss.glb`; ohne ihn meldet die Konsole „Baustein fehlt“.
+- Blender kann die gepackten Dateien nicht öffnen. Die ungepackten Fassungen liegen in der Git-Geschichte (Stand `97ce436`).
+
+## Wasser (Ebene 1 bis 4)
+
+Neues Wasser samt 20 Modellen rund ums Ufer (Vorsatz `WA_`), vom Projektinhaber bereitgestellt.
+
+- `v2/assets/wasser.glb` und `wasser_mobil.glb` (Quest), dazu `wasser_fern.bin` und `wasser_mobil_fern.bin`: Seerosen, Lotus, Kois, Fischschwarm, Enten, Libellen, Ufersteine, Rohrkolben, Treibholz, Steg mit Laterne, Ruderboot.
+  Eisfische springen in Ebene 2 aus aufgebrochenem Eis (`Springfisch` in `wasser.js`), blinde Höhlenfische ziehen durch die Oase in Ebene 4.
+- `v2/assets/wasser/wellen.jpg` (32 Bilder Wellenneigung und Lichtnetz), `grund.jpg` (Kiesgrund), `eis.jpg` (Risse, Blasen, Reif).
+- Fehlt eine Datei, zeichnet die Welt ihr früheres Wasser bzw. Eis.
+
+## Zauberbilder (Schloss)
+
+Zehn bewegte Gemälde mit echter Tiefe, vom Projektinhaber bereitgestellt.
+
+- `v2/assets/zauberbilder.glb` und `zauberbilder_mobil.glb` (Quest). Jedes Bild ist ein Netz und ein Zeichenaufruf samt Rahmen und enthält eine Dreiecksliste für nah und eine für fern (ab 13 m, Quest ab 6,5 m).
+- `v2/js/zauberbilder.js` lädt und bewegt sie. Bilder, die vom Standort aus hinter einer Mauer liegen, werden nicht gezeichnet (`verdeckt()` in `hub.js`).
+- Fehlt die Datei, hängen die früheren Gemälde an der Wand.
+
+## Sternenwerk (alle Tafeln und Anzeigen)
+
+Plastische Oberfläche mit zwölf Bauteilen, vom Projektinhaber bereitgestellt.
+
+- `v2/assets/sternenwerk.glb` und `sternenwerk_mobil.glb` (Quest): Rahmen, Knopf, Siegel, Edelstein, Glasröhre, Armschiene, Schwingen, Zeigerstern und drei Lebensbalken. **Nicht mit Meshopt oder gltf-transform bearbeiten**, die Reihenfolge der Dreiecke wird gebraucht.
+- `sternensiegel/werk/`: 13 Bilder für Startmenü, Fenster und Ladeanzeige.
+- `v2/assets/schrift/`: Cinzel und Alegreya Sans (SIL Open Font License, Lizenztexte liegen dabei). Das Spiel lädt keine Schrift mehr von Google.
+- Fehlt der Bausatz, zeichnet das Spiel die flachen Tafeln.
+
+## Weltenkarte und Runenkodex
+
+Neue Holo-Karte und neues Zauberbuch für die linke Hand, vom Projektinhaber bereitgestellt.
+
+- `v2/assets/karte_1.glb` bis `karte_5.glb`, je auch `_mobil` (Quest): die Bausteine der Ebenen als Miniaturen. Ein Baustein, den es dort noch nicht gibt, fehlt nur auf der Karte.
+- `v2/assets/sternenwerk*.glb`: enthält jetzt auch Buch, Kartenring, Schild und Zeichen der Karte (21 Stücke, ersetzt die Fassung aus „Sternenwerk“).
+- `v2/assets/buchseite.webp`: Pergament mit Blattgold.
+- **`sternenwerk*.glb` und `karte_*.glb` nicht mit Meshopt oder gltf-transform bearbeiten**, Shader und Karte lesen feste Stellen darin.
+- Fehlt eine Kartendatei, erscheint die alte Karte (`holomap_alt.js`). Fehlt der Bausatz, erscheint das alte Buch.
+
+## Runenmagier (Figuren, Gesichter, Blick)
+
+Die zehn Magier und der Händler, neu modelliert, vom Projektinhaber bereitgestellt.
+
+- `v2/assets/magier/<Figur>.glb`: Modell mit acht Bewegungen und dem Schmuck der Skins (`Schmuck2` bis `Schmuck6`), je auch `_mobil` (Quest). `<Figur>_<Skin>.webp` ist das Farbbild des Grundskins.
+- `v2/assets/magier/Haendler*`: Händler Mirko.
+- **Gesichtsknochen** (`Kiefer`, `Mund`, `Winkel±1`, `Braue±1`, neben `Auge±1` und `Lid±1`): `blick.js` hebt darüber die Brauen, lächelt Umstehende an und bewegt die Lippen zur
+  Stimme des Mitspielers (`voice.js`, `stimme(slot)`). Ohne diese Knochen fällt nur die Mimik weg. Die Glanzpunkte in den Augen setzt ebenfalls `blick.js`, sie gehören nicht zum Modell.
+- `v2/assets/mages/` bleibt als Ersatz: Spielstände speichern diese Pfade, und fehlt eine neue Datei, erscheint das alte Modell.
+- **Nicht mit gltf-transform bearbeiten**: Blick und Skins suchen Knochen und Stoffe über ihre Namen.
+
+## Prunk-Skins
+
+`v2/assets/magier/prunk/` (50 Figuren in je zwei Fassungen, dazu `Teile.webp`, `Kreise.webp`, `Karten.webp`; 102 MB): vom Projektinhaber
+bereitgestellt; die Rechte liegen beim Projektinhaber. PC 61.000–65.000 Dreiecke, Quest 15.000–19.000. Geladen wird nur der Skin, der zu sehen ist.
+Die Farbbilder der 50 abgelösten Skins sind gelöscht (in der Git-Geschichte bis `2cfbd36`); fehlt ein Prunk-Modell, erscheint das alte aus `v2/assets/mages/`.
+
+## Himmel und Wetter
+
+`v2/assets/himmel/` (38 Bilder, 16 MB): vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. Gerechnete Karten für Wolken,
+Decken, Milchstraße, Mond, Planeten, Ringe, Korona, Schneekristalle, Dunst und das Tal vor den Schlossfenstern. Fassungen mit `_m` sind für die
+Quest (zusammen 3,9 MB); jede Ebene lädt nur, was ihre Stimmungen brauchen.
+
+## Zauberwerk (alle 50 Zauber der Spieler)
+
+Neue Modelle, Effekte und Bewegungen für alle Zauber, vom Projektinhaber bereitgestellt. Werte, Reichweiten und Netzwerk sind unverändert.
+
+- `v2/js/zauberwerk.js`: Effektmodul (Modelle, Hüllen, Bänder, Wogen, Siegel, Funken), sammelt alles eines Bilds in wenigen Zeichenaufrufen. `v2/js/zauberkunst.js`: die 50 Zauber.
+- `v2/assets/zauberwerk*`: Modelle für PC und Quest (`_mobil`), Fernstufen (`_fern.bin`) und zwei Bildtafeln.
+- **`zauberwerk_siegel.webp` nicht neu komprimieren**: Jeder Farbkanal trägt ein eigenes Muster.
+- **Neuer Zauber:** in `zauberkunst.js` `kunst('id', { cast, flight, impact, area, beam })` ergänzen. Fehlt ein Eintrag oder das Kit, zeigt das Spiel den alten Effekt aus `v2/assets/spells/`.
+- Eigene Ergänzung: Beim Wirken entfallen die alten Funken an der Stabspitze, Flächenzauber zeigen dort ihren Zauberkreis (`RuneBridge.stab`), und am eigenen Stab leuchtet der Kern schwächer, damit das Ziel zu sehen bleibt.
+
+## Zauberstäbe, Anhänger und Leuchtspuren
+
+Vom Projektinhaber bereitgestellt (eigene Modelle, Paket „Zauberstäbe“): 19 Stäbe, 23 Anhänger, 9 Leuchtspuren und das Siegel beim Einrasten.
+
+- `v2/assets/zauberstaebe/`: je Stab (`Rosenhain.glb`) und Anhänger (`A_zahn.glb`) eine Fassung für PC und eine für die Quest (`_mobil`), gemeinsames Farb- und Reliefbild,
+  `Bilder.webp` (Tafel am Stabständer: Reihenfolge `WANDS`, `CHARMS`, `TRAILS`, 8 je Zeile, 160 px; bei neuen Einträgen neu erzeugen).
+- `v2/js/staebe.js` (Stab, Anhänger, Funken) und `v2/js/spur.js` (Leuchtspur, Siegel). Geladen wird nur, was angelegt ist, schon im Schloss (daher nicht in `vorrat.js`).
+- `v2/assets/staebe/` und die alten Stäbe in `custom.glb` bleiben als Ersatz, falls eine Datei fehlt. Funken brauchen `zauberwerk_funken.webp`.
+
+## Schatzkammer: Beute, Hände, Robe und Schutzhüllen
+
+Vom Projektinhaber bereitgestellt (eigene Modelle, Paket „Schatzkammer“): zwei Tränke, vier Schriftrollen, Münzen, Schlüssel, Seele, Lichtsäule, zwei Handschuhe, Robe, Gürtel, Oberarm und drei Schutzhüllen.
+
+- `v2/assets/schatzkammer/`: je Modell eine Fassung für PC und eine für die Quest (`_mobil`). Farbbild und Relief kommen aus `v2/assets/zauberstaebe/`.
+- `v2/js/beute.js` (Fundstücke, Lichtsäulen, Hüllen), `v2/js/haende.js` (Hände), `v2/js/leib.js` (Robe, Gürtel, Oberarme).
+- **Neues Fundstück:** Eintrag in `FUND` und `PICK_ART` (`beute.js`) und eine Datei gleichen Namens. Fehlt eine Datei, erscheint das alte Modell aus dem Kit.
+
+## Lebendige Welten: Bauten, Pflanzen, Möbel und Tiere
+
+Vom Projektinhaber bereitgestellt (eigene Modelle, Paket „Lebendige Welten“): 68 Modelle und 21 Tiere für das Schloss und alle fünf Ebenen.
+
+- `v2/assets/lebenswelt/w0…w5`: je Welt ein Baukasten (0 Schloss, 1 Grasland, 2 Frosttal, 3 Mine, 4 Wüste, 5 Höllenschlund), für PC und Quest (`_mobil`), dazu Fernstufen (`_fern.bin`).
+- Tiere als eigene Dateien (`hase`, `huhn`, `igel`, `schaf`, `waldkauz`, `pinguin`, `robbe`, `mammut`, `kamel`, `maulwurf`, `schlosskatze` …), Fernstufen gesammelt in `figuren_fern.bin`.
+- `v2/assets/creatures/azgoroth_mobil_fern.bin`: Fernstufe des Drachen für die Quest.
+
+## Nachbesserungen (vom Projektinhaber bereitgestellt)
+
+Neu gebaute Bausätze `morgenhain`, `erzherz`, `duenenglanz` und `glutthron` (PC und `_mobil`, dazu die Fernstufen), Pilzfechter und Dornenschütze mit geradem Blick. Namen und Maße sind gleich geblieben. Modell und `_fern.bin` gehören immer zusammen. Die Rückseite aller Tafeln mit Rahmen zeichnet `js/sternenwerk.js` als Sternkarte.
+
+Zauberstäbe, Anhänger und Beute sind seit Paket 21 rundum geschlossen, dünne Teile (Federn, Blätter, Flügel) beidseitig. Relief aus GLB-Dateien: Eigene Materialien übernehmen `normalScale` vom geladenen Material (`m.normalScale.copy(s.normalScale)`), sonst liegt das Relief kopfüber im Licht.
+
+## Feinschliff der Bausteine (Paket 25, vom Projektinhaber bereitgestellt)
+
+Runde Formen, Gesichter, Bemalung und Ornamente der Bausteine aller fünf Ebenen sind neu aus den vollen Modellen verkleinert.
+
+- `v2/assets/<ebene>_plus.glb` (PC) und `<ebene>_mobil_plus.glb` (Quest) ersetzen beim Laden gleichnamige Bausteine des Hauptkits (`zusatzHD` in `hd.js`). Bilder und Stoffe kommen vom Hauptkit. Kit und `_fern.bin` gehören immer zusammen.
+- **Baustein ändern:** Hauptkit und Zusatzkit prüfen. Steht der Name in einem `_plus`, gilt diese Fassung.
+- Pflanzen mit einzeln bewegten Zweigen bleiben im Hauptkit: Jeder Zweig wäre ein eigener Zeichenaufruf.
+- Werkzeuge: `tools/assets/voll_kit.mjs` (volle Modelle sammeln), `kit_schonend.mjs` (verkleinern, mit Gewichten für Lichtrichtung und Eckfarben), `kit_dazu.mjs` (Kits vereinen), `stufen.mjs`, `zwischenstufe.mjs` und `weitstufe.mjs` (Fernstufen).
+
+## Bosswerk und Mine (Paket 28, vom Projektinhaber bereitgestellt)
+
+- `v2/assets/bosswerk.glb` und `bosswerk_mobil.glb` haben 51 Bausteine `BW_…`. Netze, Eier, Kokon, Trümmer (`*_Brocken`), `S_Block` und `G_Kugel` sind neu gebaut, der Rest ist neu aus den vollen Modellen verkleinert.
+- Wegfliegende Splitter (`STUECKE` in `bosswerk.js`) nehmen die Weitstufe aus `bosswerk*_fern.bin`. Diese Stufe klein halten: Quest bis 34, PC bis 110 Stück gleichzeitig.
+- `lagerDeko` in `minibosse.js` nimmt für die Ferne die zweite Fernstufe, nicht die Weitstufe, sonst verlieren Eier und Netze ihre Form.
+
+## Bäume und Pflanzen (Paket 29, vom Projektinhaber bereitgestellt)
+
+- Bäume und Büsche der Ebenen 1 und 2, Weide, Apfelbaum und Schmucktanne (`lebenswelt/w1`, `w2`) sowie Agave, Papyrus, Rohrkolben und Palmen der Ebene 4 haben neue mittlere und ferne Fassungen (`…_mittel`, `…_fern`). Stämme, Höhen und Kronenmaße sind gleich geblieben.
+- Jede `…_fern`-Fassung hat in der `_fern.bin` des Kits eine Weitstufe: Der Kern der Krone bleibt ganz, die meisten Einzelblätter fallen weg. Fehlt sie oder passt sie nicht zum Netz, wird der Wald am Horizont voll gezeichnet (Ebene 1, Quest: über 100.000 Dreiecke mehr). Nach jedem Tausch einer Pflanze `pflanzenstufen.mjs` ausführen.
+
+## Wüste auf der Quest (Paket 30, vom Projektinhaber bereitgestellt)
+
+- 43 Bausteine der Ebene 4 haben in `duenenglanz_mobil` und `duenenglanz_mobil_plus` eine feinere nahe Fassung. Ab der ersten Fernstufe zeichnen sie ungefähr so viele Dreiecke wie vorher (`einzelstufen.mjs`), die `…_fern`-Fassungen sind unverändert. Der Grundriss liegt jetzt näher am PC-Modell, die Hindernisse in `umriss.js` gelten weiter.
+- `DG_Uferstein1` bis `3` haben im Quest-Kit eine mittlere Fassung (`…_mittel`). Ufersteine und Schilf liegen in Zellen von 8 m statt alle in einer, sonst wird das ganze Ufer fein gezeichnet, sobald man an einer Stelle davorsteht (`steht` in `world4.js`).
+
+## Frosttal auf der Quest (Paket 31, vom Projektinhaber bereitgestellt)
+
+- 23 Bausteine der Ebene 2 haben in `reifkrone_mobil` und `reifkrone_mobil_plus` eine feinere nahe Fassung. 17 davon sind schonend verkleinerte PC-Modelle (`kit_schonend.mjs` aus `reifkrone_plus.glb` oder `reifkrone.glb`), sechs kommen aus dem Baukasten. Die `…_fern`-Fassungen sind unverändert.
+- `RK_Eisklippe` hat dadurch auf der Quest denselben Grundriss wie am PC: Eine eigene PC-Form in `umriss.js` braucht sie nicht mehr.
+- `RK_Tunnel` (Eishöhle) ist in `reifkrone` und `reifkrone_mobil` neu: Die Eisblöcke haben gefaste, helle Kanten. Beide Fassungen stammen aus demselben Netz.
+
+## Höllenschlund auf der Quest (Paket 32, vom Projektinhaber bereitgestellt)
+
+- 17 Bausteine der Ebene 5 haben in `glutthron_mobil` und `glutthron_mobil_plus` eine feinere nahe Fassung, schonend verkleinert aus den PC-Kits (`kit_schonend.mjs`, `PFX=GT`). Ihr Grundriss liegt höchstens 4 cm neben dem PC-Modell. Die `…_fern`-Fassungen sind unverändert.
+- `GT_Rippen` (Gerippe in der Lava) bleibt auf allen Entfernungen fein: Es ist 2,6-fach vergrößert, gröbere Stufen zeigen Knicke.
+
+## Kampfarenen (`v2/assets/arena/`)
+
+Eigene Modelle und Bodenbilder, mit `tools/arena/` erzeugt (Blender als Python-Modul, nur eigene Formen und Muster, keine fremden Vorlagen).
