@@ -1,0 +1,7 @@
+#!/bin/bash
+# bwfertig.sh – beide Bosswerk-Kits: neue Bausteine und neu abgeleitete einsetzen (Bezug: gesicherte Kits in treu/sich28)
+S=/tmp/claude-0/s/770833075347/scratchpad; export MESHOPT=$S/mopt/node_modules/meshoptimizer PFX=BW; cd $S/rw_w
+for a in "p " "q _mobil"; do set -- $a; ( D=$S/bau28/bosswerk$2.glb; cp $S/treu/sich28/bosswerk$2.glb $D; node --max-old-space-size=5000 tools/assets/kit_schonend.mjs $S/pcp/V_BW.glb $S/pcp/F_$1BW.glb $(cat $S/treu/BW.${1}auf) > $S/treu/F_$1BW.log || exit 1; node tools/assets/glb_pack.mjs $S/pcp/F_$1BW.glb | tail -1 | cut -c1-140; node tools/assets/kit_dazu.mjs $D $S/pcp/F_$1BW.glb $(python3 $S/tools/glbn.py $S/pcp/F_$1BW.glb)
+ cp $S/bau28/kit/bosswerk$2.glb $S/pcp/G_$1BW.glb; node tools/assets/glb_pack.mjs $S/pcp/G_$1BW.glb | tail -1 | cut -c1-140; node tools/assets/kit_dazu.mjs $D $S/pcp/G_$1BW.glb $(python3 $S/tools/glbn.py $S/pcp/G_$1BW.glb); cp $D v2/assets/bosswerk$2.glb; ls -la v2/assets/bosswerk$2.glb ) & done; wait
+cd $S; for m in "" _mobil; do node tools/teilkit.mjs rw_w/v2/assets/bosswerk$m.glb bau28/tk$m.glb $(python3 tools/glbn.py rw_w/v2/assets/bosswerk$m.glb); cp bau28/tk$m.glb rw_w/v2/assets/bosswerk$m.glb; done
+export GU=.04 GF=.06 SCHUTZ=.12,.25; KLUMPEN=1 bash tools/fernbau.sh bosswerk .35 .015 .07 .05 .45 .014 .025 .12 .3 | cut -c1-200 & bash tools/fernbau.sh bosswerk_mobil .40 .016 .12 .06 .5 .014 .035 .12 .3 | cut -c1-200 & wait
