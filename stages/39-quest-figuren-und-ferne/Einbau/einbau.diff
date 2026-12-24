@@ -1,11 +1,11 @@
 diff --git a/docs/ASSETS.md b/docs/ASSETS.md
-index 89c4e17..8baa822 100644
+index 8bd6281..58cbdc8 100644
 --- a/docs/ASSETS.md
 +++ b/docs/ASSETS.md
-@@ -166,15 +166,18 @@ Shader; ein eigenes Kit gibt es nicht.
- | `hub_manifest.py` + `kit.py` | baut `v2/assets/hub.glb` (Möbel des Schlosses, zum Teil vereinfacht) |
+@@ -167,15 +167,18 @@ Shader; ein eigenes Kit gibt es nicht.
  | `mine_kit.py` | baut den Minen-Bausatz der Ebene 2 |
  | `kit_schonend.mjs` | verkleinert einzelne Bausteine eines GLB schonend und speichert sie als eigenes Kit ohne Bilder |
+ | `kit_teilen.py` | teilt die `mondschloss`-Kits in den Teil fürs Schloss und den für die Häuser der Ebene 1 |
 -| `fernstufen.mjs` | berechnet die Fernstufen des Schlosses (nach jeder Änderung an den `mondschloss`-Kits neu ausführen) |
 +| `fernstufen.mjs` | berechnet die Fernstufen des Schlosses nach festen Regeln (Vorstufe; ausgeliefert ist die Auswahl von `bildstufen.mjs`) |
  | `stufen.mjs` | berechnet die Fernstufen der Ebenen-Pakete (Morgenhain): zwei kürzere Dreieckslisten je Baustein ohne eigene Fernfassung |
@@ -494,10 +494,10 @@ index 5e48944..ba5560c 100644
    const da = new Set();
    for (const p of e.parts) { if (da.has(p.mat)) { p.stufen = [mittel ? null : p.geo, null]; continue; } da.add(p.mat); p.stufen = [mittel ? einNetz(mittel, p.mat) : p.geo, einNetz(fern || mittel, p.mat)]; }
 diff --git a/v2/js/mondschloss.js b/v2/js/mondschloss.js
-index ce51109..d9ef086 100644
+index c858d96..ac31e28 100644
 --- a/v2/js/mondschloss.js
 +++ b/v2/js/mondschloss.js
-@@ -16,6 +16,11 @@ export async function fernstufen(url) {
+@@ -15,6 +15,11 @@ export async function fernstufen(url) {
    for (const [name, i, ecken, zahl, a1, l1, a2, l2, a3, l3] of JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))) { const U = lib[name]?.luecken, g = U?.includes(i) ? null : lib[name]?.parts[U ? i - U.filter(q => q < i).length : i]?.geo; if (!g || g.attributes.position.count !== ecken || g.index?.count !== zahl) continue;
      if (a1 >= 0) g.userData.fern = [I.subarray(a1, a1 + l1), I.subarray(a2, a2 + l2)]; if (l3) g.userData.weit = I.subarray(a3, a3 + l3); }   // weit: dritte Stufe (tools/assets/weitstufe.mjs)
  }
@@ -523,12 +523,12 @@ index fd4a491..1bf6719 100644
  // Trankinhalt: Farbton gehört ins Material (der Manatrank färbt es um), die Ecken behalten nur hell und dunkel
  function inhalt(p) {
 diff --git a/v2/js/vorrat.js b/v2/js/vorrat.js
-index 7c87411..b046db1 100644
+index de6cf93..ae851b8 100644
 --- a/v2/js/vorrat.js
 +++ b/v2/js/vorrat.js
-@@ -58,7 +58,13 @@ export const VORRAT = {
-    'assets/schatzkammer/Strahl_mobil.glb',
+@@ -63,7 +63,13 @@ export const VORRAT = {
     'assets/schatzkammer/Huelle_Schleier_mobil.glb',
+    'assets/mondschloss_haus_mobil_rueck.bin',
     'assets/arena/boden1_glut_mobil.webp',
 -   'assets/lebenswelt/w1_mobil_rueck.bin'
 +   'assets/lebenswelt/w1_mobil_rueck.bin',
@@ -541,7 +541,7 @@ index 7c87411..b046db1 100644
    ],
    2: [
     'assets/reifkrone_mobil.glb',
-@@ -98,6 +104,7 @@ export const VORRAT = {
+@@ -105,6 +111,7 @@ export const VORRAT = {
     'assets/wasser/grund.jpg',
     'assets/schatzkammer/Schluessel_mobil.glb',
     'assets/arena/a2_fern.bin',

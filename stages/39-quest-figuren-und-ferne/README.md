@@ -13,13 +13,13 @@
 
 ## Einbauen
 
-1. `Einbau/einbau.diff` anwenden (gegen main `8d13314`). Er ändert acht Dateien in `v2/js`, dazu `tools/assets` und `docs/ASSETS.md`.
+1. `Einbau/einbau.diff` anwenden (gegen main `d133efb`). Er ändert acht Dateien in `v2/js`, dazu `tools/assets` und `docs/ASSETS.md`.
 2. Den Inhalt von `v2/assets/` kopieren.
 3. `node tools/fassung.mjs`.
 
 **Patch und Dateien gehören zusammen.** Die vier neuen Dateien `…_horizont.bin` lädt das Spiel nur mit dem Patch.
 
-**Dein neues Schloss ist berücksichtigt:** Die Liste der sichtbaren Rückseiten (`mondschloss_mobil_rueck.bin`) ist für die neuen Standorte der Möbel gerechnet. Zwei kleine Änderungen am alten Schloss aus diesem Paket sind entfallen, weil es sie dort nicht mehr braucht.
+**Dein neues Schloss und das geteilte Möbel-Kit sind berücksichtigt:** Fernstufen und Rückseiten gibt es passend für beide Teile (`mondschloss_mobil…` und `mondschloss_haus_mobil…`), geteilt mit deinem `kit_teilen.py`. Die Rückseiten sind für die neuen Standorte der Möbel gerechnet. Die Kits selbst (`.glb`) bleiben, wie sie sind. **Wird das volle Kit neu geteilt,** die beiden Quest-Listen aus `Quelle/` nehmen. Im Stand `8d13314` liegen noch die alten. Zwei kleine Änderungen am alten Schloss aus diesem Paket sind entfallen, weil es sie dort nicht mehr braucht.
 
 **Nach einem Neubau:**
 
@@ -30,7 +30,7 @@
 
 | 256 Blicke je Ebene, Quest | schwerster Blick vorher | neu |
 |---|---|---|
-| Ebene 1 | 497k | 425k |
+| Ebene 1 | 497k | 419k |
 | Ebene 2 | 451k | 453k |
 | Ebene 3 | – | 442k |
 | Ebene 4 | – | 400k |
