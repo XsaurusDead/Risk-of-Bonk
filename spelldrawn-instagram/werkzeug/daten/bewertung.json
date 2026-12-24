@@ -142,6 +142,34 @@
   }
  },
  {
+  "nr": 14,
+  "titel": "Weather forecast for wizards",
+  "art": "Reel",
+  "wann": "2026-12-29T18:00",
+  "tags": "#gaming #vr #metaquest #vrgaming #wizard",
+  "punkte": 100,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 24.0,
+   "mb": 16.3,
+   "ton": true,
+   "lufs": -14.3,
+   "spitze": -1.6,
+   "ende_db": -49.6,
+   "bewegung": 5.65
+  }
+ },
+ {
   "nr": 3,
   "titel": "How to throw a fireball",
   "art": "Karussell",
@@ -157,6 +185,34 @@
   "hinweise": [],
   "technik": {
    "bilder": 4
+  }
+ },
+ {
+  "nr": 15,
+  "titel": "New Year's resolutions, wizard edition",
+  "art": "Reel",
+  "wann": "2026-12-31T18:00",
+  "tags": "#gaming #virtualreality #metaquest #indiegame #newyear",
+  "punkte": 100,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 20.0,
+   "mb": 11.3,
+   "ton": true,
+   "lufs": -14.5,
+   "spitze": -0.8,
+   "ende_db": -72.1,
+   "bewegung": 5.4
   }
  },
  {
@@ -177,6 +233,34 @@
   ],
   "technik": {
    "bilder": 1
+  }
+ },
+ {
+  "nr": 16,
+  "titel": "The 4 friends in every co-op game",
+  "art": "Reel",
+  "wann": "2027-01-02T19:00",
+  "tags": "#gaming #vr #metaquest #indiegame #coopgames",
+  "punkte": 99,
+  "teile": {
+   "zeit": 97,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 22.0,
+   "mb": 16.0,
+   "ton": true,
+   "lufs": -14.3,
+   "spitze": -1.4,
+   "ende_db": -56.0,
+   "bewegung": 4.08
   }
  },
  {
@@ -213,6 +297,34 @@
   "hinweise": [],
   "technik": {
    "bilder": 1
+  }
+ },
+ {
+  "nr": 17,
+  "titel": "You can walk this road alone",
+  "art": "Reel",
+  "wann": "2027-01-06T18:00",
+  "tags": "#gaming #virtualreality #metaquest #indiegame #fantasy",
+  "punkte": 100,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 25.0,
+   "mb": 16.5,
+   "ton": true,
+   "lufs": -14.3,
+   "spitze": -1.6,
+   "ende_db": -81.9,
+   "bewegung": 2.51
   }
  },
  {

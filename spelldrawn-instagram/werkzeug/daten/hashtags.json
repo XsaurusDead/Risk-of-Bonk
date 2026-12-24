@@ -123,6 +123,7 @@
     "quiz"
    ]
   },
+  "newyear": {"beitraege": null, "stufe": "gross", "art": "thema", "passt": ["new year", "resolution"]},
   "cuteanimals": {
    "beitraege": null,
    "stufe": "gross",

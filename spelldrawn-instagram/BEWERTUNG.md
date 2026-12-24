@@ -9,10 +9,14 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Sa 26.12. 19:00 | The plan vs. what actually happened (Reel) | **99** | 98 | 100 | 100 | 100 |
 | So 27.12. 19:00 | Animals I met while playing as a wizard (Reel) | **96** | 98 | 85 | 100 | 100 |
 | Mo 28.12. 19:00 | You draw your spells (Reel) | **99** | 95 | 100 | 100 | 100 |
+| Di 29.12. 18:00 | Weather forecast for wizards (Reel) | **100** | 100 | 100 | 100 | 100 |
 | Mi 30.12. 18:00 | How to throw a fireball (Karussell) | **100** | 100 | 100 | 100 | 100 |
+| Do 31.12. 18:00 | New Year's resolutions, wizard edition (Reel) | **100** | 100 | 100 | 100 | 100 |
 | Fr 01.01. 19:00 | Key Art (Bild) | **96** | 98 | 85 | 100 | 100 |
+| Sa 02.01. 19:00 | The 4 friends in every co-op game (Reel) | **99** | 97 | 100 | 100 | 100 |
 | So 03.01. 19:00 | Which rune first? (Bild) | **99** | 98 | 100 | 100 | 100 |
 | Di 05.01. 18:00 | Who are your three? (Bild) | **100** | 100 | 100 | 100 | 100 |
+| Mi 06.01. 18:00 | You can walk this road alone (Reel) | **100** | 100 | 100 | 100 | 100 |
 | Do 07.01. 19:00 | Pick your mage (Karussell) | **99** | 96 | 100 | 100 | 100 |
 | So 10.01. 19:00 | Five worlds (Karussell) | **99** | 98 | 100 | 100 | 100 |
 | Di 12.01. 18:00 | Not everything here bites (Bild) | **100** | 100 | 100 | 100 | 100 |

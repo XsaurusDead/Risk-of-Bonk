@@ -30,7 +30,7 @@ Bald verfügbar
 
 ## Posts
 
-Alle 13 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit und auf das europäische Publikum gelegt. Start an Heiligabend um 17 Uhr, dann bis zum 28.12. jeden Abend ein Reel, danach alles andere. Prüfergebnis: `BEWERTUNG.md`.
+Alle 17 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit und auf das europäische Publikum gelegt. Start an Heiligabend um 17 Uhr, dann bis Neujahr jeden Abend ein Post, meistens ein Reel. Danach geht es etwas ruhiger weiter. Prüfergebnis: `BEWERTUNG.md`.
 
 ### 10. Four guardians. One dragon. One wand. (Reel, 2026-12-24, 17:00 Uhr)
 
@@ -126,6 +126,24 @@ Which rune would you learn first?
 
 Alternativtext: Gameplay from Spelldrawn: a hand with a wand draws glowing runes in the air that turn into a fireball, meteors, lightning and an ice spear.
 
+### 14. Weather forecast for wizards (Reel, 2026-12-29, 18:00 Uhr)
+
+Dateien: `posts/14_reel-weather.mp4`, `posts/14_reel-weather-cover.jpg`
+
+```
+This week's weather forecast for wizards: 100% chance of wolves. ⛈️
+
+Thunder on Monday, snow on Wednesday, a sandstorm on Thursday. And on Sunday? Nothing will fall from the sky. Promise.
+
+Spelldrawn is a co-op VR magic game for Meta Quest where you draw every spell with your own hand. Coming soon.
+
+Which day would you survive? Tell us in the comments 👇 and follow @spelldrawn for the next forecast.
+
+#gaming #vr #metaquest #vrgaming #wizard
+```
+
+Alternativtext: Funny weather forecast reel from the VR game Spelldrawn: wolves in a thunderstorm, an ice giant in the snow, jackals in a sandstorm, a quiet night at an oasis, then a dragon falls from the sky and the broadcast stops with the words Please stand by.
+
 ### 3. How to throw a fireball (Karussell, 2026-12-30, 18:00 Uhr)
 
 Dateien: `posts/03_fireball_1.jpg`, `posts/03_fireball_2.jpg`, `posts/03_fireball_3.jpg`, `posts/03_fireball_4.jpg`
@@ -148,6 +166,24 @@ Spelldrawn is a co-op magic game for Meta Quest, coming soon.
 
 Alternativtext: Four slides showing how to cast a fireball: draw a circle in the air, hold still so the rune locks in, then let go and watch it explode.
 
+### 15. New Year's resolutions, wizard edition (Reel, 2026-12-31, 18:00 Uhr)
+
+Dateien: `posts/15_reel-resolutions.mp4`, `posts/15_reel-resolutions-cover.jpg`
+
+```
+New Year's resolutions, wizard edition: 5 made, 2 kept. ✅
+
+Draw neater circles? Done. Adopt fewer animals? They followed me, what was I supposed to do? Start small? We need to talk about that one.
+
+Spelldrawn is a co-op VR magic game for Meta Quest where every spell is a rune you draw yourself. Coming soon.
+
+What's the first thing on your list? 👇 Follow @spelldrawn so you don't miss the launch. Happy New Year! 🎆
+
+#gaming #virtualreality #metaquest #indiegame #newyear
+```
+
+Alternativtext: Reel from the VR game Spelldrawn that looks like a notes app: a wizard's list of five New Year's resolutions is ticked off one by one with game scenes of a drawn circle, marching penguins, a castle under northern lights, a fire fight and a giant scarab.
+
 ### 1. Key Art (Bild, 2027-01-01, 19:00 Uhr)
 
 Dateien: `posts/01_coming-soon.jpg`
@@ -165,6 +201,24 @@ Who are you bringing? Follow @spelldrawn so you don't miss the release.
 ```
 
 Alternativtext: Four mages seen from behind face a huge red dragon with spread wings between two lava falls. Text: Spelldrawn, coming soon.
+
+### 16. The 4 friends in every co-op game (Reel, 2027-01-02, 19:00 Uhr)
+
+Dateien: `posts/16_reel-friends.mp4`, `posts/16_reel-friends-cover.jpg`
+
+```
+The 4 friends in every co-op game. Tag yours. 🐔
+
+The animal parent. The “it was an accident”. The photo person. The one who runs. And somehow you still win.
+
+Spelldrawn is online co-op magic in VR for up to four players. Coming soon to Meta Quest.
+
+Which one are you? 👇 Follow @spelldrawn and get your squad together before launch.
+
+#gaming #vr #metaquest #indiegame #coopgames
+```
+
+Alternativtext: Colourful trading card reel from the VR game Spelldrawn: four cards show a fox mage followed by chickens, a snowball fight between friends, a group selfie with a boss in the background and four mages running away.
 
 ### 4. Which rune first? (Bild, 2027-01-03, 19:00 Uhr)
 
@@ -208,6 +262,24 @@ Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
 ```
 
 Alternativtext: Four mages cheer in the snow in front of the lit stairs of a frost castle at night. Text: Who are your three?
+
+### 17. You can walk this road alone (Reel, 2027-01-06, 18:00 Uhr)
+
+Dateien: `posts/17_reel-legend.mp4`, `posts/17_reel-legend-cover.jpg`
+
+```
+You can walk this road alone. But not through this gate. 🔥
+
+Across the meadows, through the snow, under strange stars. And then something at the end of the road opens its eyes.
+
+Spelldrawn is an online co-op magic adventure in VR for up to four. You draw every spell with your own hand. Coming soon to Meta Quest.
+
+Who are you taking with you? Tag them 👇 and follow @spelldrawn so you're ready on day one.
+
+#gaming #virtualreality #metaquest #indiegame #fantasy
+```
+
+Alternativtext: Calm cinematic reel from the VR game Spelldrawn: a lone wizard walks through a forest gate, a snowy castle path, a desert oasis at night and a fiery gate, then four mages stand together and a red dragon steps out of the dark.
 
 ### 6. Pick your mage (Karussell, 2027-01-07, 19:00 Uhr)
 
