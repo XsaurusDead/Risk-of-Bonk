@@ -1,0 +1,97 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index 26e1bc1..8a58739 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -172,7 +172,7 @@ Shader; ein eigenes Kit gibt es nicht.
+ | `weitstufe.mjs` | ergänzt die `_fern.bin` um die dritte Stufe für die weite Ferne (nach `stufen.mjs` ausführen) |
+ | `weitdeckel.mjs` | begrenzt die dritte Stufe von Kleinteilen auf das, was ihre Bildgröße hergibt (nach `weitstufe.mjs`; danach `rueckseiten.mjs`). `mondschloss_mobil` hat seine dritte Stufe nur daraus: Schloss-Möbel stehen auch in den Häusern der Ebene 1 |
+ | `horizont.mjs` | rechnet aus Weitstufe und Rückseiten die vierte Stufe „Horizont“ (`<kit>_horizont.bin`, ab 60 m, nur Quest, Ebene 1). Nach jeder Änderung an Kit, `_fern.bin` oder `_rueck.bin` als Letztes neu ausführen |
+-| `bildstufen.mjs` | wählt die Fernstufen nach dem Bild: rechnet je Teil viele Fassungen, vergleicht sie aus zwölf Richtungen in der Bildgröße der jeweiligen Entfernung mit dem vollen Modell und nimmt die sparsamste ohne sichtbare Lücken. Die Schloss-Listen stammen daraus; danach `rueckseiten.mjs` |
++| `bildstufen.mjs` | wählt die Fernstufen nach dem Bild: rechnet je Teil viele Fassungen, vergleicht sie aus zwölf Richtungen in der Bildgröße der jeweiligen Entfernung mit dem vollen Modell und nimmt die sparsamste ohne sichtbare Lücken. Die Listen des Schlosses und aller Ebenen-Kits der Quest stammen daraus; `MEHR=a.bin,b.bin` lässt weitere Listen mit antreten (etwa aus `tools/arena/stufen.mjs` mit eigenen `STUFEN`); danach `rueckseiten.mjs` |
+ | `figurfern.mjs` | hängt an die GLB-Dateien der Magier und des Händlers kürzere Dreieckslisten für die Ferne (`primitive.extras.fern`), nach jeder Änderung an einer Figur neu ausführen: `node figurfern.mjs .011 …_mobil.glb` (Quest), `node figurfern.mjs .005,.011 ….glb` (PC) |
+ | `pflanzenstufen.mjs` | schreibt die Fernlisten nur für die genannten Pflanzen eines Kits neu und lässt alle übrigen stehen: `node pflanzenstufen.mjs <kit>_fern.bin <kit>.glb .35 <Namen>` (PC), `.08` statt `.35` für die Quest; danach `rueckseiten.mjs` |
+ | `einzelstufen.mjs` | schreibt die Fernlisten nur für die genannten Bausteine eines Kits neu, mit fester Zielzahl an Dreiecken: `node einzelstufen.mjs <kit>_fern.bin <kit>.glb Name=Stufe1 …` (mit eigener `_fern`-Fassung) oder `Name=Stufe1,Stufe2,Weit`; danach `rueckseiten.mjs` |
+@@ -223,7 +223,7 @@ vom Projektinhaber bereitgestellt.
+ Eigene Modelle für das Magierschloss, mit Blender-Skripten in `tools/schloss/` erzeugt (`stoffe.py` Stoffe, `bau.py` Räume, `halle.py` Bibliothek,
+ `moebel.py` Einrichtung, `sammlung.py` Museum und Schlafzimmer, `packe.sh` packt und legt sie ab): `hb` (Halle), `sb` (Räume und Türen),
+ `sm` (Möbel), `sd` (Drachenskelett, Fundstücke, Rundbank, Lampen, Mobiles, Stofftiere), je als PC- und `_mobil`-Fassung mit
+-Fernstufen (`_fern.bin`). `buehne_1` bis `buehne_5` sind Rundbilder der Ebenen für das Museum, aus dem Spiel selbst aufgenommen. Möbel und Tiere
++Fernstufen (`_fern.bin`; auch die Türflügel nutzen sie, siehe `mitStufen` in `schlosstueren.js`). `buehne_1` bis `buehne_5` sind Rundbilder der Ebenen für das Museum, aus dem Spiel selbst aufgenommen. Möbel und Tiere
+ aus „Mondschloss“ und „Lebenswelt“ (vom Projektinhaber bereitgestellt) stehen weiter in den Räumen, die Zauberbilder hängen in anderer Verteilung.
+ 
+ ## Mondschloss
+diff --git a/tools/arena/stufen.mjs b/tools/arena/stufen.mjs
+index aed9594..45abca8 100644
+--- a/tools/arena/stufen.mjs
++++ b/tools/arena/stufen.mjs
+@@ -4,7 +4,7 @@
+ //   MESHOPT=… (0.22, zum Lesen) MESHNEU=… (ab 1.0) node stufen.mjs a1.glb a1_fern.bin
+ import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; import { lies, netzteil } from '../assets/glb_lesen.mjs';
+ const { MeshoptSimplifier: M } = await import(pathToFileURL(path.resolve(process.env.MESHNEU || 'node_modules/meshoptimizer', 'meshopt_simplifier.js')).href); await M.ready;
+-const STUFEN = [[0.42, 0.018, 0.55], [0.14, 0.06, 0.2], [0.05, 0.14, 0.08]];   // Anteil, erlaubter Fehler in Metern, Anteil der Blätter
++const STUFEN = process.env.STUFEN ? JSON.parse(process.env.STUFEN) : [[0.42, 0.018, 0.55], [0.14, 0.06, 0.2], [0.05, 0.14, 0.08]];   // Anteil, erlaubter Fehler in Metern, Anteil der Blätter
+ const TREU = /Regal/;   // Bücherregale: die losen Bücher bleiben alle stehen, aus der Ferne nur ihre Rücken (vorn = +z)
+ const [kit, ziel] = process.argv.slice(2), G = lies(kit), { J } = G, kopf = [], daten = [], S = [0, 0, 0, 0]; let ab = 0;
+ // zusammenhängende Stücke; Ecken an derselben Stelle gelten als eine (Kanten und Bildnähte trennen sonst jede Fase ab)
+diff --git a/tools/assets/bildstufen.mjs b/tools/assets/bildstufen.mjs
+index 3a1c0d6..021f75f 100644
+--- a/tools/assets/bildstufen.mjs
++++ b/tools/assets/bildstufen.mjs
+@@ -6,12 +6,13 @@
+ //   2. wählen    MESHOPT=… [ALT=…] [LAUT=1] node bildstufen.mjs waehle ziel_fern.bin LAMBDA1,LAMBDA2[,LAMBDA3] arbeit_0 arbeit_1 …     (Sekunden; mit anderem LAMBDA wiederholbar)
+ //   LAMBDA: so viele fehlerhafte Bildpunkte ist ein gespartes Dreieck wert (Quest 13,13,18, PC 2 bis 5)
+ //   ALT=<bisherige _fern.bin>   beim Rechnen treten die bisherigen Listen mit an, beim Wählen bleiben ihre Einträge und Stufen erhalten, die hier nicht gerechnet wurden
++//   MEHR=a.bin,b.bin           (beim Rechnen) weitere Listen in derselben Bauart treten mit an, z. B. aus tools/arena/stufen.mjs mit anderen STUFEN
+ //   NICHT=<Regex> (beim Wählen, mit ALT) diese Bausteine behalten ihre bisherigen Listen: alles, vor oder in dem das Spiel eigene Flächen zeigt (Schilder, Spiegel, Fenster)
+ //   NUR=<Regex> nur diese Bausteine · PXR=1260 Bildpunkte je Radiant
+ // Braucht python3 mit Pillow (liest die Farbbilder des Kits). Danach weitdeckel.mjs (falls keine dritte Entfernung) und rueckseiten.mjs neu ausführen.
+ import fs from 'fs'; import { execFileSync } from 'child_process'; import { lies, netzteil, vereinfache, schuetze, klumpen, S as MS } from './glb_lesen.mjs';
+ const altlesen = (f) => { const B = fs.readFileSync(f), kl = B.readUInt32LE(0), I = new Uint16Array(new Uint8Array(B.subarray(4 + kl)).buffer); return new Map(JSON.parse(B.subarray(4, 4 + kl)).map(e => [e[0] + '|' + e[1], { e, L: [0, 1, 2].map(k => e[5 + 2 * k] && e[4 + 2 * k] >= 0 ? I.subarray(e[4 + 2 * k], e[4 + 2 * k] + e[5 + 2 * k]) : null) }])); };
+-const ALT = process.env.ALT ? altlesen(process.env.ALT) : new Map(), schreib = (ziel, kopf, daten) => { const K = Buffer.from(JSON.stringify(kopf)), pad = (4 - K.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(K.length + pad); fs.writeFileSync(ziel, Buffer.concat([H, K, Buffer.alloc(pad, 32), ...daten])); };
++const ALT = process.env.ALT ? altlesen(process.env.ALT) : new Map(), MEHR = (process.env.MEHR || '').split(',').filter(Boolean).map(altlesen), schreib = (ziel, kopf, daten) => { const K = Buffer.from(JSON.stringify(kopf)), pad = (4 - K.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(K.length + pad); fs.writeFileSync(ziel, Buffer.concat([H, K, Buffer.alloc(pad, 32), ...daten])); };
+ const [was, ziel, kit, ent] = process.argv.slice(2); if (was === 'waehle') { waehle(); process.exit(0); }
+ const D = ent.split(',').map(Number), LMAX = 40, NUR = new RegExp(process.env.NUR || '.'), PXR = +(process.env.PXR || 1260), [TK, TN] = (process.env.TEIL || '0/1').split('/').map(Number);
+ const G = lies(kit), { J } = G, TB = 512, namen = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
+@@ -62,7 +63,7 @@ for (const top of J.scenes[0].nodes) {
+     // Bildausschnitte und Zeichnung des vollen Bausteins je Richtung; je Teil dazu das Bild aller anderen Teile
+     const V = BL.map(b => { let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const T of L) for (const i of T.I) { const x = T.X[i * 3], y = T.X[i * 3 + 1], q = T.X[i * 3 + 2], u = x * b[0][0] + y * b[0][1] + q * b[0][2], v = x * b[1][0] + y * b[1][1] + q * b[1][2]; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+       const s = Math.min(PXR / d, 460 / Math.max(u1 - u0, v1 - v0, 0.01)), r = 2 / s, w = Math.ceil((u1 - u0 + 2 * r) * s), h = Math.ceil((v1 - v0 + 2 * r) * s), B = { w, h, s, u0: u0 - r, v0: v0 - r }, z = new Float32Array(w * h).fill(-1e9), f = new Float32Array(w * h * 3); for (const T of L) zeichne(T, T.I, b, B, z, f); return { b, B, z, f, z2: new Float32Array(w * h), f2: new Float32Array(w * h * 3), zr: new Float32Array(w * h), fr: new Float32Array(w * h * 3), mal: (PXR / d / s) ** 2 }; });
+-    L.forEach((T, i) => { const K = kandidaten(T, d, k), alt = ALT.get(name + '|' + i)?.L[k]; if (alt) K.push(alt); const E = K.map(() => 0);
++    L.forEach((T, i) => { const K = kandidaten(T, d, k), alt = ALT.get(name + '|' + i)?.L[k]; if (alt) K.push(alt); for (const M of MEHR) for (const N of M.get(name + '|' + i)?.L || []) if (N && N.length < T.I.length) K.push(N); const E = K.map(() => 0);
+       if (K.length > 1) for (const q of V) { q.zr.fill(-1e9); L.forEach((U, j) => { if (j !== i) zeichne(U, U.I, q.b, q.B, q.zr, q.fr); }); K.forEach((N, j) => { if (N === T.I || E[j] === Infinity) return; q.z2.set(q.zr); q.f2.set(q.fr); zeichne(T, N, q.b, q.B, q.z2, q.f2); E[j] = Math.max(E[j], anders(q.f, q.f2, q.z, q.z2, q.B.w, q.B.h) * q.mal); if (N !== alt && E[j] > LMAX * (T.I.length - N.length) / 3) E[j] = Infinity; }); }
+       // nur was bei weniger Dreiecken nicht schon besser ist, die bisherige Liste immer
+       let e = Infinity; const R = K.map((N, j) => [N, E[j], N === alt]).sort((a, b) => a[0].length - b[0].length || a[1] - b[1]); for (const r of R) { if (r[1] < e || r[2]) front[i][k].push(r); e = Math.min(e, r[1]); } }); });
+diff --git a/v2/js/schlosstueren.js b/v2/js/schlosstueren.js
+index 24ed26d..9b974fe 100644
+--- a/v2/js/schlosstueren.js
++++ b/v2/js/schlosstueren.js
+@@ -4,19 +4,28 @@ import * as THREE from 'three';
+ import { lib } from './assets.js';
+ import { raumstoff, belichte, istRaumstoff } from './schlossraum.js';
+ import { GLOW } from './fx.js';
++import { MO } from './mondschloss.js';
+ 
+ const AUF = 0.95, ZU = 1.25;   // Sekunden zum Öffnen und Schließen
+ const weich = (t) => t * t * (3 - 2 * t);
+ // Kurve beim Öffnen: kurzes Zögern, Schwung, leichtes Überschwingen
+ const schwung = (t) => t <= 0 ? 0 : t >= 1 ? 1 : (() => { const k = Math.max(0, (t - 0.10) / 0.90), e = 1 - (1 - k) ** 3; return e + Math.sin(k * Math.PI) * 0.055 * k; })();
+ 
++// Fernstufen: alle Listen hintereinander in einem Index, vor dem Zeichnen wird je nach Abstand der passende Abschnitt gewählt
++const auge = new THREE.Vector3(), ort = new THREE.Vector3();
++function mitStufen(m, fern) {
++  const g = m.geometry; if (!fern?.length || !g.index) return; const L = [g.index.array, ...fern.filter(l => l?.length)], von = []; let n = 0; for (const l of L) { von.push([n, l.length]); n += l.length; }
++  const I = new Uint16Array(n); L.forEach((l, i) => I.set(l, von[i][0])); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(...von[0]); const D = MO.leicht ? [6, 10] : [9, 15];
++  m.onBeforeRender = (r, s, cam) => { const d = auge.setFromMatrixPosition(cam.matrixWorld).distanceTo(ort.setFromMatrixPosition(m.matrixWorld)), k = Math.min(von.length - 1, d > D[1] ? 2 : d > D[0] ? 1 : 0); g.setDrawRange(...von[k]); };
++}
++
+ export function macheTueren(liste, lichtFuer, group) {
+   const T = liste.map((d) => {
+     const root = new THREE.Group(); root.position.set(d.x, d.y, d.z); root.rotation.y = d.ry; root.name = 'tuer_' + d.id; group.add(root);
+     const e = lib['SB_' + d.art], fluegel = [];
+     for (const s of d.art === 'Fluegel' ? [-1, 1] : [-1]) {
+       const g = new THREE.Group(); g.position.x = s * d.halb * (d.art === 'Blatt' ? 0.992 : 0.995); if (s > 0) g.scale.x = -1; root.add(g); g.updateWorldMatrix(true, false);
+-      for (const p of e?.parts || []) { const geo = p.geo.clone(), mat = raumstoff(p.mat); if (istRaumstoff(mat)) { const [lampen, raum] = lichtFuer(d); belichte(geo, lampen, raum, null, g.matrixWorld); } geo.userData = {}; const m = new THREE.Mesh(geo, mat); g.add(m); }
++      for (const p of e?.parts || []) { const geo = p.geo.clone(), mat = raumstoff(p.mat); if (istRaumstoff(mat)) { const [lampen, raum] = lichtFuer(d); belichte(geo, lampen, raum, null, g.matrixWorld); } geo.userData = {}; const m = new THREE.Mesh(geo, mat); mitStufen(m, p.geo.userData.fern); g.add(m); }
+       fluegel.push({ g, s });
+     }
+     const rune = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: d.farbe || 0x8ad0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 })); rune.position.set(0, d.art === 'Fluegel' ? 1.55 : 1.6, 0.09); rune.scale.setScalar(0.9); root.add(rune);
