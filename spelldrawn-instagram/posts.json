@@ -40,6 +40,70 @@
  },
  "posts": [
   {
+   "nr": 10,
+   "art": "Reel",
+   "titel": "Looks like a cute little VR game",
+   "dateien": [
+    "10_reel-cute.mp4"
+   ],
+   "cover": "10_reel-cute-cover.jpg",
+   "de": "",
+   "en": "Looks like a cute little VR game. Give it ten seconds. ⚡\n\nThen the sky turns, something wakes up, and the only thing between you and it is a wand and whatever you can draw.\n\nSpelldrawn is a co-op VR magic game for Meta Quest. No button for every spell: you draw the rune, you aim, you let go. Coming soon.\n\nFollow @spelldrawn so you're there on day one.\n\nBe honest: team hedgehog or team dragon? 👇",
+   "tags": "#gaming #gamer #virtualreality #metaquest #fantasy",
+   "alt": "Reel from the VR game Spelldrawn: cute animals and waving mages, then the sky turns dark, a dragon appears and a wand draws glowing runes that become spells.",
+   "wann": "2026-12-25T10:00",
+   "status": "eingeplant",
+   "caption": "Looks like a cute little VR game. Give it ten seconds. ⚡\n\nThen the sky turns, something wakes up, and the only thing between you and it is a wand and whatever you can draw.\n\nSpelldrawn is a co-op VR magic game for Meta Quest. No button for every spell: you draw the rune, you aim, you let go. Coming soon.\n\nFollow @spelldrawn so you're there on day one.\n\nBe honest: team hedgehog or team dragon? 👇\n\n#gaming #gamer #virtualreality #metaquest #fantasy"
+  },
+  {
+   "nr": 11,
+   "art": "Reel",
+   "titel": "POV: you draw your spells in VR",
+   "dateien": [
+    "11_reel-pov.mp4"
+   ],
+   "cover": "11_reel-pov-cover.jpg",
+   "de": "",
+   "en": "POV: you got a Quest for Christmas and nobody warned you about the wolves. 🐺\n\nStar for homing arcane bolts. Triangle for an ice spear. Spiral for dragon breath. In Spelldrawn you draw every spell with your own hand.\n\nA co-op VR magic game for Meta Quest, coming soon. Send this to someone who unwrapped a headset today and follow @spelldrawn for the release.\n\nWhich rune are you learning first?",
+   "tags": "#gaming #videogames #vr #metaquest #magic",
+   "alt": "First-person reel from the VR game Spelldrawn: a hand with a wand draws a circle, a star, a triangle and a spiral that turn into fire, arcane bolts, ice and dragon breath.",
+   "wann": "2026-12-25T18:00",
+   "status": "eingeplant",
+   "caption": "POV: you got a Quest for Christmas and nobody warned you about the wolves. 🐺\n\nStar for homing arcane bolts. Triangle for an ice spear. Spiral for dragon breath. In Spelldrawn you draw every spell with your own hand.\n\nA co-op VR magic game for Meta Quest, coming soon. Send this to someone who unwrapped a headset today and follow @spelldrawn for the release.\n\nWhich rune are you learning first?\n\n#gaming #videogames #vr #metaquest #magic"
+  },
+  {
+   "nr": 12,
+   "art": "Reel",
+   "titel": "Tag 3 friends. Give them wands.",
+   "dateien": [
+    "12_reel-squad.mp4"
+   ],
+   "cover": "12_reel-squad-cover.jpg",
+   "de": "",
+   "en": "Tag 3 friends. Give them wands. What could go wrong? 🔥\n\nSpelldrawn is online co-op magic in VR for up to four players. Everyone draws their own runes, everyone swears they were aiming at the monster.\n\nComing soon to Meta Quest. Get your squad together now and follow @spelldrawn for the release.\n\nWho's the one that sets everything on fire? Tag them.",
+   "tags": "#gaming #gamer #vr #metaquest #coopgames",
+   "alt": "Co-op reel from the VR game Spelldrawn: mages wave in a sunny meadow, then fight side by side with lightning, fire and ice.",
+   "wann": "2026-12-26T18:00",
+   "status": "eingeplant",
+   "caption": "Tag 3 friends. Give them wands. What could go wrong? 🔥\n\nSpelldrawn is online co-op magic in VR for up to four players. Everyone draws their own runes, everyone swears they were aiming at the monster.\n\nComing soon to Meta Quest. Get your squad together now and follow @spelldrawn for the release.\n\nWho's the one that sets everything on fire? Tag them.\n\n#gaming #gamer #vr #metaquest #coopgames"
+  },
+  {
+   "nr": 13,
+   "art": "Reel",
+   "titel": "Rating the animals in our VR game",
+   "dateien": [
+    "13_reel-animals.mp4"
+   ],
+   "cover": "13_reel-animals-cover.jpg",
+   "de": "",
+   "en": "Rating the animals in our VR game. The last one lost points for personality. 🦔\n\nYou'll meet all of them in Spelldrawn, a co-op VR magic game for Meta Quest where you draw your own spells. Coming soon.\n\nWho gets your 10/10? Vote in the comments and follow @spelldrawn to meet them at launch.",
+   "tags": "#gaming #videogames #virtualreality #metaquest #cuteanimals",
+   "alt": "Reel from the VR game Spelldrawn rating its animals: hedgehog, cat, meerkat, small mammoth, baby phoenix and penguins, then a red winged monster gets zero points.",
+   "wann": "2026-12-27T18:00",
+   "status": "eingeplant",
+   "caption": "Rating the animals in our VR game. The last one lost points for personality. 🦔\n\nYou'll meet all of them in Spelldrawn, a co-op VR magic game for Meta Quest where you draw your own spells. Coming soon.\n\nWho gets your 10/10? Vote in the comments and follow @spelldrawn to meet them at launch.\n\n#gaming #videogames #virtualreality #metaquest #cuteanimals"
+  },
+  {
    "nr": 1,
    "art": "Bild",
    "titel": "Key Art",
@@ -50,25 +114,9 @@
    "de": "Spelldrawn kommt: ein VR-Zauberspiel, in dem du deine Zauber selbst zeichnest. Allein oder mit bis zu drei Freunden.",
    "tags": "#gaming #videogames #virtualreality #metaquest #dragon",
    "alt": "Four mages seen from behind face a huge red dragon with spread wings between two lava falls. Text: Spelldrawn, coming soon.",
-   "wann": "2026-12-25T10:00",
+   "wann": "2026-12-28T18:00",
    "status": "eingeplant",
    "caption": "Spelldrawn is coming. 🐉\n\nA co-op VR magic game for Meta Quest where you draw your own spells. Trace a rune in the air, aim, let go. Play solo or bring up to three friends. You'll want them for the big one in the back.\n\nFollow @spelldrawn so you don't miss the release.\n\n🇩🇪 Spelldrawn kommt: ein VR-Zauberspiel, in dem du deine Zauber selbst zeichnest. Allein oder mit bis zu drei Freunden.\n\n#gaming #videogames #virtualreality #metaquest #dragon"
-  },
-  {
-   "nr": 2,
-   "art": "Reel",
-   "titel": "You draw your spells",
-   "dateien": [
-    "02_reel.mp4"
-   ],
-   "cover": "02_reel-cover.jpg",
-   "en": "Press X to cast? No. Draw it. ✨\n\nSpelldrawn is a VR magic game for Meta Quest. Draw a circle for a fireball, a square for a meteor, a zigzag for lightning and a triangle for a spear of ice.\n\nSend this to someone who just unwrapped a Quest. Then tell them to be patient, we're still building it.\n\nWhich rune would you learn first?",
-   "de": "Kein Knopf für jeden Zauber: Du zeichnest die Rune, zielst und lässt los. Welche lernst du zuerst?",
-   "tags": "#gaming #gamer #virtualreality #metaquest #magic",
-   "alt": "Gameplay from Spelldrawn: a hand with a wand draws glowing runes in the air that turn into a fireball, meteors, lightning and an ice spear.",
-   "wann": "2026-12-25T18:00",
-   "status": "eingeplant",
-   "caption": "Press X to cast? No. Draw it. ✨\n\nSpelldrawn is a VR magic game for Meta Quest. Draw a circle for a fireball, a square for a meteor, a zigzag for lightning and a triangle for a spear of ice.\n\nSend this to someone who just unwrapped a Quest. Then tell them to be patient, we're still building it.\n\nWhich rune would you learn first?\n\n🇩🇪 Kein Knopf für jeden Zauber: Du zeichnest die Rune, zielst und lässt los. Welche lernst du zuerst?\n\n#gaming #gamer #virtualreality #metaquest #magic"
   },
   {
    "nr": 3,
@@ -84,9 +132,25 @@
    "de": "Feuerball in drei Schritten: Kreis zeichnen, kurz stillhalten, zielen und loslassen.",
    "tags": "#gaming #videogames #vr #metaquest #indiegame",
    "alt": "Four slides showing how to cast a fireball: draw a circle in the air, hold still so the rune locks in, then let go and watch it explode.",
-   "wann": "2026-12-25T12:00",
+   "wann": "2026-12-29T18:00",
    "status": "eingeplant",
    "caption": "How to throw a fireball in VR:\n\n1. Draw a circle\n2. Hold still until the rune locks in\n3. Aim and let go\n\nThe wolves would like a word. Save this for launch day. 🔥\n\nSpelldrawn is a co-op magic game for Meta Quest, coming soon.\n\n🇩🇪 Feuerball in drei Schritten: Kreis zeichnen, kurz stillhalten, zielen und loslassen.\n\n#gaming #videogames #vr #metaquest #indiegame"
+  },
+  {
+   "nr": 2,
+   "art": "Reel",
+   "titel": "You draw your spells",
+   "dateien": [
+    "02_reel.mp4"
+   ],
+   "cover": "02_reel-cover.jpg",
+   "en": "Press X to cast? No. Draw it. ✨\n\nSpelldrawn is a VR magic game for Meta Quest. Draw a circle for a fireball, a square for a meteor, a zigzag for lightning and a triangle for a spear of ice.\n\nSend this to someone who just unwrapped a Quest. Then tell them to be patient, we're still building it.\n\nWhich rune would you learn first?",
+   "de": "Kein Knopf für jeden Zauber: Du zeichnest die Rune, zielst und lässt los. Welche lernst du zuerst?",
+   "tags": "#gaming #gamer #virtualreality #metaquest #magic",
+   "alt": "Gameplay from Spelldrawn: a hand with a wand draws glowing runes in the air that turn into a fireball, meteors, lightning and an ice spear.",
+   "wann": "2026-12-30T18:00",
+   "status": "eingeplant",
+   "caption": "Press X to cast? No. Draw it. ✨\n\nSpelldrawn is a VR magic game for Meta Quest. Draw a circle for a fireball, a square for a meteor, a zigzag for lightning and a triangle for a spear of ice.\n\nSend this to someone who just unwrapped a Quest. Then tell them to be patient, we're still building it.\n\nWhich rune would you learn first?\n\n🇩🇪 Kein Knopf für jeden Zauber: Du zeichnest die Rune, zielst und lässt los. Welche lernst du zuerst?\n\n#gaming #gamer #virtualreality #metaquest #magic"
   },
   {
    "nr": 4,
@@ -99,7 +163,7 @@
    "de": "Mit welcher Rune fängst du an? Schreib A, B, C oder D.",
    "tags": "#gaming #virtualreality #metaquest #vrgaming #magic",
    "alt": "Four glowing runes on a violet background: circle for Fireball, zigzag for Chain Lightning, heart for Healing Spring, square for Meteor.",
-   "wann": "2026-12-27T18:00",
+   "wann": "2027-01-01T18:00",
    "status": "eingeplant",
    "caption": "If you could only learn one rune, which would it be?\n\nA. Fireball\nB. Chain Lightning\nC. Healing Spring\nD. Meteor\n\nComment your letter. Healers, we see you.\n\nSpelldrawn is a co-op VR magic game for Meta Quest, coming soon.\n\n🇩🇪 Mit welcher Rune fängst du an? Schreib A, B, C oder D.\n\n#gaming #virtualreality #metaquest #vrgaming #magic"
   },
@@ -114,7 +178,7 @@
    "de": "Online-Koop für bis zu vier. Den Sprachchat hörst du umso lauter, je näher ihr euch seid. Wen nimmst du mit?",
    "tags": "#gaming #virtualreality #metaquest #gamer #coopgames",
    "alt": "Four mages cheer in the snow in front of the lit stairs of a frost castle at night. Text: Who are your three?",
-   "wann": "2026-12-29T18:00",
+   "wann": "2027-01-03T18:00",
    "status": "eingeplant",
    "caption": "Four mages, one castle, one very bad plan.\n\nVoice chat works by distance: the closer your friends are, the louder you hear them panic.\n\nTag the three you'd bring.\n\nSpelldrawn is a co-op VR magic game for Meta Quest, coming soon.\n\n🇩🇪 Online-Koop für bis zu vier. Den Sprachchat hörst du umso lauter, je näher ihr euch seid. Wen nimmst du mit?\n\n#gaming #virtualreality #metaquest #gamer #coopgames"
   },
@@ -133,7 +197,7 @@
    "de": "Vier von zehn Magiern: Kael, Niva, Sylva und Vesper. Wen spielst du?",
    "tags": "#gaming #virtualreality #metaquest #characterdesign #gameart",
    "alt": "Portraits of four mages from Spelldrawn: Kael in red with a flame, Niva in ice blue with a crown, Sylva in green with antlers, Vesper in violet with a witch hat.",
-   "wann": "2027-01-01T18:00",
+   "wann": "2027-01-05T18:00",
    "status": "eingeplant",
    "caption": "Meet four of our ten mages.\n\nKael, Fire Summoner\nNiva, Frost Queen\nSylva, Forest Keeper\nVesper, Moon Witch\n\nWho are you picking?\n\nSpelldrawn is a co-op VR magic game for Meta Quest, coming soon.\n\n🇩🇪 Vier von zehn Magiern: Kael, Niva, Sylva und Vesper. Wen spielst du?\n\n#gaming #virtualreality #metaquest #characterdesign #gameart"
   },
@@ -153,7 +217,7 @@
    "de": "Fünf Welten, eine Reise. Die ersten vier werden bei jedem Run neu gewürfelt.",
    "tags": "#gaming #virtualreality #metaquest #gameart #fantasy",
    "alt": "The five worlds of Spelldrawn: green meadows, a frost castle under northern lights, an abandoned mine, a pyramid in a sunken desert and a gate to a lava world.",
-   "wann": "2027-01-03T18:00",
+   "wann": "2027-01-07T18:00",
    "status": "eingeplant",
    "caption": "Five worlds, one journey: across the meadows, up to the frost castle, down through the mine, into a buried desert. And then further down.\n\nThe first four are reshuffled on every run.\n\nWhere would you go first?\n\nSpelldrawn is a co-op VR magic game for Meta Quest, coming soon.\n\n🇩🇪 Fünf Welten, eine Reise. Die ersten vier werden bei jedem Run neu gewürfelt.\n\n#gaming #virtualreality #metaquest #gameart #fantasy"
   },
@@ -168,7 +232,7 @@
    "de": "Hier beißt nicht alles. Wie soll das kleinste Küken heißen?",
    "tags": "#gaming #virtualreality #metaquest #penguins #cozygames",
    "alt": "A penguin and four grey chicks stand in the snow in front of a warm log cabin under green northern lights. Text: Not everything here bites.",
-   "wann": "2027-01-05T18:00",
+   "wann": "2027-01-09T18:00",
    "status": "eingeplant",
    "caption": "Not everything here bites.\n\nThis family lives just outside the frost castle. They have no quest for you. They're just penguins.\n\nName the smallest one.\n\nSpelldrawn is a co-op VR magic game for Meta Quest, coming soon.\n\n🇩🇪 Hier beißt nicht alles. Wie soll das kleinste Küken heißen?\n\n#gaming #virtualreality #metaquest #penguins #cozygames"
   },
@@ -183,7 +247,7 @@
    "de": "Der hier schon. Mehr verraten wir nicht, nur: Komm besser nicht allein.",
    "tags": "#gaming #virtualreality #metaquest #dragon #fantasy",
    "alt": "Close view of a huge red dragon with golden horns in front of glowing lava. Text: This one does.",
-   "wann": "2027-01-07T18:00",
+   "wann": "2027-01-10T18:00",
    "status": "eingeplant",
    "caption": "This one does.\n\n(See previous post.)\n\nWe won't tell you what waits at the very bottom. Only that you should bring friends.\n\nSpelldrawn is a co-op VR magic game for Meta Quest, coming soon.\n\n🇩🇪 Der hier schon. Mehr verraten wir nicht, nur: Komm besser nicht allein.\n\n#gaming #virtualreality #metaquest #dragon #fantasy"
   }
