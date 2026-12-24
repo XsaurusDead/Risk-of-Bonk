@@ -36,15 +36,19 @@ def regalbuch(b, h, t, c, r):
         k = len(x); P = np.concatenate([np.c_[x, np.full(k, y0), z], np.c_[x, np.full(k, y1), z]]); i = np.arange(k - 1); F = np.concatenate([np.stack([i, i + 1, i + k + 1], 1), np.stack([i, i + k + 1, i + k], 1)]); N = np.tile(np.c_[nx, 0 * nx, nz], (2, 1)); q = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(z)))]
         U = uv(stoff, np.repeat([y0, y1], k), np.tile(q, 2) + 0.01, u0, sk); return M(P, N, U, None, np.full(2 * k, g), F).f(c)
     nx, nz = np.sin(w), np.cos(w)
-    if not voll(): nx, nz = np.zeros(2), np.ones(2)
-    m = st(X, Z, 0, h, nx, nz, 'leder', c); s = np.ones(2)
-    m = m + st(np.array([-b / 2] * 2), np.array([-t + z0, Z[0]]), 0, h, -s, 0 * s, 'leder', c) + st(np.array([b / 2] * 2), np.array([Z[-1], -t + z0]), 0, h, s, 0 * s, 'leder', c)
+    if not voll(): nx, nz = np.array([-0.62, 0.62]), np.full(2, 0.785); sk = 0.28   # Quest: eine Fläche, aber wie gewölbt beleuchtet
+    else: sk = 1.0
+    m = st(X, Z, 0, h, nx, nz, 'leder', c, 0.0, 1.0 if voll() else 0.6); s = np.ones(2)
+    m = m + st(np.array([-b / 2] * 2), np.array([-t + z0, Z[0]]), 0, h, -s, 0 * s, 'leder', c, 0.0, sk) + st(np.array([b / 2] * 2), np.array([Z[-1], -t + z0]), 0, h, s, 0 * s, 'leder', c, 0.0, sk)
     P = np.array([[-b / 2, h, Z[0]], [b / 2, h, Z[-1]], [b / 2, h, z0 - t], [-b / 2, h, z0 - t]]) + ([0, -0.004, 0] if voll() else 0); m = m + M(P, np.tile([0, 1.0, 0], (4, 1)), uv('seiten', P[:, 2], P[:, 0] + 0.1, u0), None, None, np.array([[0, 1, 2], [0, 2, 3]])).f('#fff2d4')
     if voll():
         for y in sorted(r.uniform(0.1, 0.9, 3)) if r.uniform() < 0.3 else (0.13, 0.27, 0.86): m = m + st(X * 1.02, Z + 0.0012, y * h - 0.0035, y * h + 0.0035, nx, nz, 'metall', GOLD, 0.9)
         if r.uniform() < 0.6: m = m + st(X * 0.8, Z + 0.0010, h * 0.45, h * 0.70, nx, nz, 'papier' if r.uniform() < 0.4 else 'leder', '#f0d898' if r.uniform() < 0.5 else '#2a1c20')
         elif b > 0.03: m = m + stern(b * 0.36, 0.0015, 8).t(0, h * 0.55, z0 + aus + 0.0005)
-    elif b > 0.04: m = m + st(X * 0.9, Z + 0.002, h * 0.74, h * 0.80, nx, nz, 'metall', GOLD, 0.7)
+    else:   # Quest: dieselben Bücher wie am PC (gleiche Zufallszahlen), Goldbänder und Schildchen als einzelne Flächen
+        if r.uniform() < 0.3: r.uniform(0.1, 0.9, 3)
+        for y in (0.16, 0.86): m = m + st(X, Z + 0.0016, y * h - 0.0055, y * h + 0.0055, nx, nz, 'metall', GOLD, 0.7)
+        if r.uniform() < 0.6: pa, he = r.uniform() < 0.4, r.uniform() < 0.5; m = m + st(X * 0.74, Z + 0.0014, h * 0.45, h * 0.70, nx, nz, 'papier' if pa else 'leder', '#f0d898' if he else '#2a1c20')
     return m
 
 
@@ -58,13 +62,13 @@ def fuellen(a, plan, seed):
             if was == 'B':
                 x = x0
                 while x < x1 - 0.02:
-                    b = min(x1 - x, r.uniform(0.026, 0.058) * (1 if voll() else 2.2)); h = r.uniform(0.21, hmax - 0.01); c = LEDER[int(r.integers(len(LEDER)))]; m = regalbuch(b, h, r.uniform(0.16, 0.2), c, r)
+                    b = min(x1 - x, r.uniform(0.026, 0.058)); h = r.uniform(0.21, hmax - 0.01); c = LEDER[int(r.integers(len(LEDER)))]; m = regalbuch(b, h, r.uniform(0.16, 0.2), c, r)
                     if b < 0.018: break
-                    if x1 - x - b < 0.05 and r.uniform() < 0.5 and voll(): w = -r.uniform(6, 13); m = m.r(0, 0, w).t(0, abs(np.sin(np.radians(w))) * b / 2, 0); x += h * np.sin(np.radians(-w)) * 0.4
+                    if x1 - x - b < 0.05 and r.uniform() < 0.5: w = -r.uniform(6, 13); m = m.r(0, 0, w).t(0, abs(np.sin(np.radians(w))) * b / 2, 0); x += h * np.sin(np.radians(-w)) * 0.4
                     a += m.t(min(x + b / 2, x1 - b / 2), brett, 0); x += b + 0.0015
             elif was == 'S':
                 y = brett
-                for k in range(4 if voll() else 3): h = r.uniform(0.034, 0.055); bb = min(x1 - x0, 0.25) - 0.02 * k; q = buch(h, bb, 0.17, LEDER[int(r.integers(len(LEDER)))], k + seed, 2, fein=False); a += q.r(0, 0, -90).t(-bb / 2, h / 2, 0).r(0, r.uniform(-8, 8), 0).t(xm, y, 0.02); y += h
+                for k in range(4): h = r.uniform(0.034, 0.055); bb = min(x1 - x0, 0.25) - 0.02 * k; q = buch(h, bb, 0.17, LEDER[int(r.integers(len(LEDER)))], k + seed, 2, fein=False); a += q.r(0, 0, -90).t(-bb / 2, h / 2, 0).r(0, r.uniform(-8, 8), 0).t(xm, y, 0.02); y += h
                 if voll(): a += dreh([(0, 0), (0.03, 0), (0.026, 0.02), (0.012, 0.03), (0.02, 0.05), (0, 0.055)], 14, 'metall', GOLD, 1).t(xm, y, 0.02)
             elif was == 'G':
                 a += dreh(spline([(0, 0), (0.055, 0), (0.05, 0.014), (0.026, 0.03), (0.03, 0.045), (0.046, 0.055)], 3, (1,)), 20, 'metall', GOLD, 1).t(xm, brett, 0.02); a += kugel(0.075, 26, 'metall', '#7fd8ff').stoff('aqua').verlauf('#3a5ac8', '#b0f0ff').t(xm, brett + 0.118, 0.02)
@@ -72,16 +76,16 @@ def fuellen(a, plan, seed):
                     for k in range(3): a += rohr([(np.cos(k * 2.09) * 0.045, 0.05, np.sin(k * 2.09) * 0.045), (np.cos(k * 2.09) * 0.075, 0.09, np.sin(k * 2.09) * 0.075), (np.cos(k * 2.09) * 0.077, 0.13, np.sin(k * 2.09) * 0.077)], 0.004, 6, 'metall', GOLD, 1).t(xm, brett, 0.02)
             elif was == 'F':
                 nf = 4 if x1 - x0 > 0.25 else 3
-                for k in range(nf if voll() else 2):
-                    x = x0 + (k + 0.5) * (x1 - x0) / (nf if voll() else 2); s = r.uniform(0.85, 1.25); mat, gl, fu = (('aqua', '#4a90c0', '#8ff6ff'), ('lila', '#8a50b0', '#e0a0ff'), ('gruen', '#4a9a60', '#a0ffb0'), ('flamme', '#c08040', '#ffc060'))[int(r.integers(4))]; rad = 0.028 * s
+                for k in range(nf):
+                    x = x0 + (k + 0.5) * (x1 - x0) / nf; s = r.uniform(0.85, 1.25); mat, gl, fu = (('aqua', '#4a90c0', '#8ff6ff'), ('lila', '#8a50b0', '#e0a0ff'), ('gruen', '#4a9a60', '#a0ffb0'), ('flamme', '#c08040', '#ffc060'))[int(r.integers(4))]; rad = 0.028 * s
                     a += flasche([(rad * 0.8, 0), (rad, 0.012), (rad * 1.05, 0.05 * s), (rad * 0.55, 0.082 * s), (rad * 0.36, 0.095 * s), (rad * 0.36, 0.125 * s), (rad * 0.48, 0.130 * s)], gl, fu, 0.55, 14, True, mat).t(x, brett, r.uniform(0.0, 0.07))
             elif was == 'R':
-                for k in range(6 if voll() else 3):
-                    y = brett + 0.022 + (0.037 if k >= 3 else 0) + (0.036 if k == 5 else 0); x = xm + ((k % 3) - 1) * 0.045 + (0.022 if k >= 3 else 0) if k < 5 else xm; rr = 0.02; a += dreh([(0, -0.10), (rr, -0.10), (rr, 0.10), (rr * 0.72, 0.10), (rr * 0.72, 0.085), (0, 0.085)], 12, 'papier', '#f2dfb0').r(90, 0, 0).t(x, y, 0.02); 
+                for k in range(6):
+                    y = brett + 0.022 + (0.037 if k >= 3 else 0) + (0.036 if k == 5 else 0); x = xm + ((k % 3) - 1) * 0.045 + (0.022 if k >= 3 else 0) if k < 5 else xm; rr = 0.02; a += dreh([(0, -0.10), (rr, -0.10), (rr, 0.10), (rr * 0.72, 0.10), (rr * 0.72, 0.085), (0, 0.085)] if voll() else [(rr, -0.08), (rr, 0.10), (0, 0.10)], 12, 'papier', '#f2dfb0').r(90, 0, 0).t(x, y, 0.02); 
                     if voll(): a += dreh([(rr * 1.02, -0.012), (rr * 1.12, 0), (rr * 1.02, 0.012)], 12, 'samt', WEIN, hart=180).r(90, 0, 0).t(x, y, 0.05)
             elif was == 'K':
                 a += dreh([(0, 0), (0.06, 0), (0.055, 0.02), (0.03, 0.03), (0, 0.032)], 10, 'stein', '#8a7a90').t(xm, brett, 0.02)
-                for k, (dx, h, w) in enumerate(((0, 0.19, 0), (0.03, 0.12, -18), (-0.028, 0.14, 15))[:3 if voll() else 1]): a += kristall(0.022, h, 6, 'lila', '#d8a0ff').t(0, h * 0.42, 0).r(0, k * 70, w).t(xm + dx * 0.6, brett + 0.02, 0.02)
+                for k, (dx, h, w) in enumerate(((0, 0.19, 0), (0.03, 0.12, -18), (-0.028, 0.14, 15))): a += kristall(0.022, h, 6, 'lila', '#d8a0ff').t(0, h * 0.42, 0).r(0, k * 70, w).t(xm + dx * 0.6, brett + 0.02, 0.02)
             elif was == 'T': a += schaedel(0.075).r(0, r.uniform(-25, 25), 0).t(xm, brett, 0.03)
 
 
@@ -362,6 +366,9 @@ def theke(a):
                 for sx in (-1, 1):
                     for sy in (-1, 1): L += schnecke(0.045, 1.6, 0.005, spiegel=(sx * sy) > 0).s_(1, sy, 1).t(x + sx * 0.10, 0.46 + sy * 0.125, 0.4985); L += stern(0.020, 0.004, 6).t(x + sx * 0.195, 0.46 + sy * 0.215, 0.4955)
                 L += rohr([(x - 0.17, 0.46, 0.499), (x - 0.10, 0.46, 0.499)], 0.0035, 6, 'metall', GOLD, 1.0) + rohr([(x + 0.10, 0.46, 0.499), (x + 0.17, 0.46, 0.499)], 0.0035, 6, 'metall', GOLD, 1.0)
+            else:
+                for sx in (-1, 1):
+                    for sy in (-1, 1): L += schnecke_flach(0.045, 1.6, 0.005, spiegel=(sx * sy) > 0).s_(1, sy, 1).t(x + sx * 0.10, 0.46 + sy * 0.125, 0.4972)
         for i in range(4): L += dreh(spline([(0.030, 0.105), (0.040, 0.125), (0.028, 0.16), (0.032, 0.30), (0.032, 0.64), (0.028, 0.755), (0.040, 0.79), (0.032, 0.815)], 4), 18, st, None, 0.1, mod=(lambda t, y: 1 + 0.08 * np.cos(6 * t + 22 * y) * ((y > 0.2) & (y < 0.72))) if voll() else None).t((i - 1.5) * 0.635, 0, 0.500)
         L += band(1.90, 0.030).t(0, 0.800, 0.4915 + 0.004); a += L if sz > 0 else L.r(0, 180, 0)
     for sx in (-1, 1):

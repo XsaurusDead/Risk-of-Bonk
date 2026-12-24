@@ -12,6 +12,7 @@ class S:
     q = 1.0
     spar = False   # Bausteine, die sehr oft vorkommen (Regale, Säulen): gröbere Einteilung bei gleicher Form
     rng = np.random.default_rng(1)
+    offen = False  # Texturlage ungespiegelt mitführen, falten() teilt die Dreiecke an den Spiegelkanten
 
 
 def voll(): return S.q > 0.5
@@ -94,8 +95,51 @@ def pingpong(v): v = np.abs(v) % 2.0; return np.where(v > 1, 2 - v, v)
 def uv(stoff, u, v, u0=None, skal=1.0, band=False):
     """u, v in Metern -> Atlas. band: v läuft schon von 0 bis 1 über den ganzen Streifen."""
     y0, h, LU, HV = STREIFEN[stoff]; u0 = zuf() if u0 is None else u0; pad = 0.6 if band else 3.0
+    if S.offen and not band: return np.stack([np.asarray(u) / LU * skal + u0, KENN * (1 + NR[stoff]) + KENN / 2 + np.asarray(v) / HV * skal], -1)   # noch ungespiegelt, falten() teilt an den Spiegelkanten
     vv = np.clip(v, 0, 1) if band else pingpong(np.asarray(v) / HV * skal)
     return np.stack([np.asarray(u) / LU * skal + u0, (y0 + pad + vv * (h - 2 * pad)) / TW], -1)
+
+
+KENN = 10000.0; NR = {k: i for i, k in enumerate(STREIFEN)}
+
+
+def falten(m, spiel=0.12):
+    """Die Streifen des Atlas sind quer gespiegelt aneinandergesetzt. Liegt die Spiegelkante mitten in einem Dreieck, verschmiert das Bild dort zu Strichen.
+    Hier werden solche Dreiecke genau an der Kante geteilt. spiel: so weit (in Streifenbreiten) darf ein Dreieck über die Kante ragen, dann wird die Ecke auf die Kante gezogen."""
+    if not len(m.F): return m
+    V = m.U[:, 1]; roh = V > KENN / 2
+    if not roh.any(): return m
+    P, N, U, C, G = [list(x) for x in (m.P, m.N, m.U, m.C, m.G)]; F, K, neu = [], [], {}
+    st = np.floor(V / KENN)
+    if not voll(): roh = roh & np.isin(st - 1, [NR[k] for k in ('eiche', 'nuss', 'stein', 'email')])   # Quest: bei Leder, Stoff und Buchschnitt fällt es nicht auf, die Dreiecke spart man
+    def ecke(i, j, k):
+        a, b = (i, j) if i < j else (j, i); q = neu.get((a, b, k))
+        if q is None:
+            t = (k - U[a][1]) / (U[b][1] - U[a][1]); q = neu[(a, b, k)] = len(P); P.append(P[a] * (1 - t) + P[b] * t); n = N[a] * (1 - t) + N[b] * t; N.append(n / max(1e-9, np.linalg.norm(n)))
+            u = U[a] * (1 - t) + U[b] * t; u[1] = k; U.append(u); C.append(C[a] * (1 - t) + C[b] * t); G.append(G[a] * (1 - t) + G[b] * t)
+        return q
+    T = m.F; v3 = V[T]; lo, hi = v3.min(1), v3.max(1); teilen = roh[T].all(1) & (st[T].min(1) == st[T].max(1)) & (np.ceil(lo + spiel) <= np.floor(hi - spiel))
+    F += [tuple(t) for t in T[~teilen]]; K += list(m.K[~teilen])
+    for t, kk, l, h in zip(T[teilen], m.K[teilen], lo[teilen], hi[teilen]):
+        rest = [list(t)]
+        for k in np.arange(np.ceil(l + spiel), np.floor(h - spiel) + 1):
+            n2 = []
+            for poly in rest:
+                w = [U[i][1] - k for i in poly]
+                if max(w) <= 1e-6 or min(w) >= -1e-6: n2.append(poly); continue
+                A, B = [], []
+                for x in range(len(poly)):
+                    i, j, wi, wj = poly[x], poly[(x + 1) % len(poly)], w[x], w[(x + 1) % len(poly)]
+                    if wi <= 1e-6: A.append(i)
+                    if wi >= -1e-6: B.append(i)
+                    if (wi > 1e-6 and wj < -1e-6) or (wi < -1e-6 and wj > 1e-6): q = ecke(i, j, k); A.append(q); B.append(q)
+                n2 += [q for q in (A, B) if len(q) > 2]
+            rest = n2
+        for poly in rest:
+            for x in range(1, len(poly) - 1): F.append((poly[0], poly[x], poly[x + 1])); K.append(kk)
+    m.P, m.N, m.U, m.C, m.G = np.array(P), np.array(N), np.array(U), np.array(C), np.array(G); m.F = np.array(F, int); m.K = np.array(K, int)
+    V = m.U[:, 1]; roh = V > KENN / 2; nr = np.floor(V / KENN).astype(int) - 1; T = np.array([STREIFEN[k][:2] for k in STREIFEN], float); y0, h = T[np.clip(nr, 0, len(T) - 1)].T
+    m.U = np.stack([m.U[:, 0], np.where(roh, (y0 + 3.0 + pingpong(V - KENN * (nr + 1) - KENN / 2) * (h - 6.0)) / TW, V)], -1); return m
 
 
 def _gitter(nu, nv):

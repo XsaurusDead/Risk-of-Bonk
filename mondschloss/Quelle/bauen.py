@@ -10,8 +10,8 @@ KNAPP = {'Vorhang', 'TableLarge', 'Chair_1', 'Banner1Cloth', 'Banner2Cloth', 'Ti
 
 
 def eins(job):
-    name, q = job; e = teile.REG[name]; bau.S.q = 0.2 if q < 0.5 and name in KNAPP else q; bau.S.spar = False; bau.S.rng = np.random.default_rng(zlib.crc32(name.encode())); t = time.time()
-    a = asset.Asset(name, e['de'], e['gruppe'], e['ersetzt'], e['note'], **e['k']); e['fn'](a); a.heilen(); a.backen(48 if q > 0.5 else 32); a.weg = a.ausmisten() if q < 0.9 else 0
+    name, q = job; e = teile.REG[name]; bau.S.q = 0.2 if q < 0.5 and name in KNAPP else q; bau.S.spar = False; bau.S.offen = True; bau.S.rng = np.random.default_rng(zlib.crc32(name.encode())); t = time.time()
+    a = asset.Asset(name, e['de'], e['gruppe'], e['ersetzt'], e['note'], **e['k']); e['fn'](a); a.heilen(); a.falten(0.05 if q > 0.5 else 0.25); a.backen(48 if q > 0.5 else 32); a.weg = a.ausmisten() if q < 0.9 else 0
     if q < 0.9:   # rfmove.js dreht die Normalen nicht mit: Die Unterseite der Buchseite bekommt gleich das Licht von oben
         for p in a.teile:
             if p['mo'] and p['mo'].kind == 'blaettern': m = p['m']; m.N = np.where(m.N[:, 1:2] < 0, -m.N, m.N)

@@ -4,7 +4,7 @@ extras.mov folgt der Tabelle aus v2/js/rfmove.js:
 [Drehung rad/s, Achse x, y, z, Schwingen rad, Schwingen Hz, Heben m, Heben Hz, Skala min, Skala max, Höhe/Breite, Skala Hz, Gleiten m].
 Neu ist die Art „tuch“ (hängender Stoff): Gleiten = Weg am Saum in Metern, Schwingen Hz = Tempo, Achse = Richtung."""
 import numpy as np
-from bau import M, S, MATS, lin, voll
+from bau import M, S, MATS, lin, voll, falten
 from gltf import GLB, quat_axis, qfix
 
 PFX = 'MO_'; DUR = 12.0; TAU = 2 * np.pi
@@ -88,6 +88,12 @@ class Asset:
                 fn, l = flaeche(); e = m.F[i].ravel(); m.P = np.vstack([m.P, m.P[e]]); m.U = np.vstack([m.U, m.U[e]]); m.C = np.vstack([m.C, m.C[e]]); m.G = np.r_[m.G, m.G[e]]; m.N = np.vstack([m.N, np.repeat(fn[i] / l[i][:, None], 3, 0)]); m.F[i] = n + np.arange(3 * len(i)).reshape(-1, 3)
         return s
 
+    # -------------------------------------------------------------- Dreiecke an den Spiegelkanten der Textur teilen (sonst verschmiert das Bild zu Strichen)
+    def falten(s, spiel=0.12):
+        s.fest = falten(s.fest, spiel)
+        for p in s.teile + s.tuecher: p['m'] = falten(p['m'], spiel)
+        return s
+
     # -------------------------------------------------------------- Umgebungsschatten und Glanz in die Eckfarben backen
     def backen(s, strahlen=40):
         from embreex import rtcore_scene as rtcs; from embreex.mesh_construction import TriangleMesh
@@ -112,7 +118,7 @@ class Asset:
                 return ao / strahlen
             ao = frei(m.P, N) if id(m) not in lose else np.full(len(m.P), 0.85)
             # große Dreiecke: Liegt die Ecke unter einer Leiste, zählt die Mitte der Fläche (sonst würde die ganze Fläche schwarz)
-            E = m.P[m.F]; gross = np.flatnonzero(np.maximum.reduce([np.linalg.norm(E[:, a_] - E[:, b_], axis=1) for a_, b_ in ((0, 1), (1, 2), (2, 0))]) > 0.07)
+            E = m.P[m.F]; gross = np.flatnonzero(np.maximum.reduce([np.linalg.norm(E[:, a_] - E[:, b_], axis=1) for a_, b_ in ((0, 1), (1, 2), (2, 0))]) > 0.035)
             if len(gross) and id(m) not in lose:
                 Fg = m.F[gross]; Ng = N[Fg].mean(1); Ng /= np.maximum(np.linalg.norm(Ng, axis=1, keepdims=True), 1e-9); q = frei(m.P[Fg].mean(1), Ng); su, an = np.zeros(len(ao)), np.zeros(len(ao))
                 for k_ in range(3): np.add.at(su, Fg[:, k_], q); np.add.at(an, Fg[:, k_], 1)

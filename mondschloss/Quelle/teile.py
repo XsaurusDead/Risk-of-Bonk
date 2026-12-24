@@ -155,6 +155,13 @@ def schnecke(r=0.05, um=1.6, d=0.008, c=GOLD, g=1.0, spiegel=False, stoff='metal
     s = spirale(r, r * 0.16, -90, -90 + um * 360, n); m = rohr(s, lambda t: d * (1 - 0.35 * t), 8, stoff, c, g) + kugel(d * 1.5, 10, stoff, c, g).t(*s[-1]); return m.sx() if spiegel else m
 
 
+def schnecke_flach(r=0.05, um=1.6, d=0.008, c=GOLD, g=1.0, spiegel=False, n=13):
+    """Schnörkel als flaches Band (Vorderseite +z), für die Quest: wenige Dreiecke, bleibt aber eine saubere Ranke."""
+    t = np.linspace(0, 1, n); w = np.radians(-90 + um * 360 * t); ra = r * (1 - 0.84 * t); s = np.stack([np.cos(w) * ra, np.sin(w) * ra], 1); q = np.gradient(s, axis=0); q = np.stack([-q[:, 1], q[:, 0]], 1) / np.maximum(np.hypot(q[:, 0], q[:, 1]), 1e-9)[:, None]
+    b = (d * 1.25 * (1 - 0.35 * t))[:, None]; b[-1] *= 1.5; P = np.concatenate([s[:, :2] + q * b, s[:, :2] - q * b]); P = np.c_[P, np.zeros(2 * n)]; i = np.arange(n - 1); F = np.concatenate([np.stack([i, i + n, i + 1], 1), np.stack([i + 1, i + n, i + n + 1], 1)])
+    m = M(P, np.tile([0, 0, 1.0], (2 * n, 1)), uv('metall', P[:, 0], P[:, 1]), None, np.full(2 * n, g), F).f(c); return m.sx() if spiegel else m
+
+
 def girlande(p0, p1, durch=0.06, r=0.006, stoff='seil', c=KORDEL, n=16):
     p0, p1 = np.asarray(p0, float), np.asarray(p1, float); t = np.linspace(0, 1, det(n, 5)); P = p0 + (p1 - p0) * t[:, None]; P[:, 1] -= durch * 4 * t * (1 - t); return rohr(P, r, 7, stoff, c)
 

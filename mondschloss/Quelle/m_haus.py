@@ -26,22 +26,7 @@ def clip_rollen(q):
 
 
 # ================================================================ Säule und Bogen
-@modell('ColumnRound', 'Gewundene Steinsäule', 'Architektur', anzahl=16, ao=0.5, note='Mit Goldringen, Sternband und Blattkapitell')
-def saeule(a):
-    S.spar = True; c = '#f0e6d6'
-    a += quader(0.640, 0.20, 0.640, 'stein', 0.020, 0, '#e6dac8', tl=0.4, lf=True).t(0, 0.10, 0); a += quader(0.560, 0.07, 0.560, 'stein', 0.014, 0, c, tl=0.4).t(0, 0.234, 0)
-    a += dreh(spline([(0.275, 0.268), (0.300, 0.295), (0.300, 0.330), (0.262, 0.360), (0.250, 0.395), (0.272, 0.425), (0.272, 0.455), (0.232, 0.490)], 4), 40, 'stein', c, laengs=False)
-    a += dreh(spline([(0.228, 0.48), (0.218, 0.54), (0.205, 1.4), (0.196, 2.4), (0.188, 3.36), (0.196, 3.42)], 9), 48, 'stein', c, mod=(lambda t, y: 1 + 0.085 * np.cos(8 * t + 4.2 * y) * np.clip((y - 0.55) / 0.12, 0, 1) * np.clip((3.32 - y) / 0.12, 0, 1)) if voll() else None)
-    e = 0 if voll() else 0.007; a += band_rund(0.2165 + e, 1.62, 0.095, n=48); a += wulst(0.214 + e, 1.565, 0.012, 0.010, 48); a += wulst(0.214 + e, 1.675, 0.012, 0.010, 48)
-    for y, r in ((0.515, 0.226), (3.395, 0.197)): a += wulst(r, y, 0.016, 0.012, 36)
-    a += dreh(spline([(0.190, 3.41), (0.200, 3.46), (0.225, 3.58), (0.268, 3.68), (0.290, 3.72), (0.275, 3.745)], 4), 40, 'stein', c, laengs=False)
-    for k in range(8):   # Blätter am Kapitell
-        n = 9; p = [(0.222 + 0.100 * q ** 2.0, 3.43 + 0.265 * q - 0.05 * np.clip(q - 0.8, 0, 1) * 5 * (q - 0.8), 0) for q in np.linspace(0, 1, n)] + [(0.340, 3.672, 0), (0.336, 3.650, 0)]
-        P = np.array(p); W = lambda v: 0.062 * np.sin(np.clip(v * 0.90 + 0.10, 0, 1) * np.pi) ** 0.6
-        if not voll(): continue
-        m = flaeche(lambda u, v: np.stack([np.interp(v, np.linspace(0, 1, len(P)), P[:, 0]) - 0.018 * (2 * u - 1) ** 2, np.interp(v, np.linspace(0, 1, len(P)), P[:, 1]), (2 * u - 1) * W(v)], -1), 4, 8, 'metall', GOLD if k % 2 else '#fff4e0', 1.0 if k % 2 else 0.0, minu=2, minv=5, uvfn=None); a += m.r(0, k * 45, 0)
-    a += quader(0.600, 0.075, 0.600, 'stein', 0.018, 0, c, tl=0.4).t(0, 3.782, 0); a += quader(0.658, 0.105, 0.658, 'stein', 0.022, 0, '#e6dac8', tl=0.4, lf=True).t(0, 3.872, 0); a += quader(0.620, 0.070, 0.620, 'stein', 0.010, 0, c, tl=0.4).t(0, 3.955, 0)
-    for k in range(4): a += stern(0.042, 0.008).t(0, 3.872, 0.330).r(0, k * 90, 0); a += juwel(0.040, 0.060, d=0.014).t(0, 0.115, 0.3215).r(0, k * 90, 0)
+from m_saeule import saeule   # Säule: eigene Datei
 
 
 INNEN = np.array([(0.957, 1.86), (0.958, 2.02), (0.945, 2.17), (0.897, 2.31), (0.825, 2.46), (0.739, 2.60), (0.637, 2.75), (0.485, 2.89), (0.306, 3.03), (0.120, 3.13)])
