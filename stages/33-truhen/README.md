@@ -37,8 +37,8 @@ Dreiecke je Truhe, Unterteil und Deckel zusammen:
 
 | Fassung | vorher, teuerster Blick | neu, teuerster Blick | vorher, 90 % der Blicke unter | neu, 90 % unter |
 |---|---|---|---|---|
-| Quest, Ebene 1 | 521k / 148 | 518k / 145 | 418k | 413k |
-| Quest, Ebene 2 | 438k / 164 | 439k / 165 | 298k | 298k |
+| Quest, Ebene 1 | 521k / 148 | 521k / 148 | 418k | 418k |
+| Quest, Ebene 2 | 438k / 164 | 439k / 165 | 298k | 299k |
 | Quest, Ebene 3 | 382k / 100 | 381k / 100 | 280k | 280k |
 | Quest, Ebene 4 | 398k / 94 | 398k / 94 | 310k | 310k |
 | PC, Ebene 1 | 1.877k / 166 | 1.884k / 169 | 1.666k | 1.673k |
