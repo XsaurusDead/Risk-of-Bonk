@@ -1,0 +1,199 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index a921498..bcc68ac 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -258,14 +258,17 @@ Mund und Zähne aus einem gemeinsamen Baukasten (Quelle beim Projektinhaber). Ko
+ Dreiecke, damit sie auch in der leichten Fassung lesbar bleiben.
+ 
+ Nach jeder Änderung an einem Kit die Fernstufen neu rechnen (`MESHOPT` wie bei `glb_pack.mjs`); passen Ecken- und Dreieckszahl nicht mehr,
+-übergeht das Spiel den Eintrag. Die ersten beiden Stufen der leichten Fassung kamen mit dem Paket und sind eine Spur gröber als die Vorgaben von
+-`stufen.mjs`.
++übergeht das Spiel den Eintrag. Die Listen aller fünf Ebenen sind ausgewählt: Jeder Baustein wurde in sechs Einstellungen gerechnet, abgebildet und
++mit der nahen Fassung verglichen, je Stufe liegt die beste in der Datei. Wer nur einzelne Bausteine ändert, rechnet mit diesen Gewichten neu; ohne sie
++verlaufen Ziegel und Muster, und dünne Flächen verschwinden. Dieselben Umgebungswerte gelten für `zwischenstufe.mjs` und `weitstufe.mjs` und für alle Ebenen.
+ 
+ ```bash
++export GU=0.3 GF=0.1 SCHUTZ=0.08,0.14 OHNEKLUMPEN=1   # Texturlage und Eckfarben zählen mit; Flächen ab 8 bzw. 14 cm Kantenlänge bleiben stehen
+ node tools/assets/stufen.mjs v2/assets/morgenhain_mobil_fern.bin v2/assets/morgenhain_mobil.glb
++export SCHUTZ=0.14
+ node tools/assets/weitstufe.mjs v2/assets/morgenhain_mobil_fern.bin v2/assets/morgenhain_mobil.glb
+ node tools/assets/weitstufe.mjs v2/assets/morgenhain_mobil_plus_fern.bin v2/assets/morgenhain_mobil_plus.glb
+-node tools/assets/stufen.mjs v2/assets/morgenhain_fern.bin v2/assets/morgenhain.glb
++SCHUTZ=0.08,0.14 node tools/assets/stufen.mjs v2/assets/morgenhain_fern.bin v2/assets/morgenhain.glb
+ node tools/assets/weitstufe.mjs v2/assets/morgenhain_fern.bin v2/assets/morgenhain.glb 0.3 0.12
+ cd v2/assets/morgenhain
+ node ../../../tools/assets/figurstufe.mjs figuren_mobil_fern.bin 0.28 0.05 *_mobil.glb
+diff --git a/tools/assets/stufen.mjs b/tools/assets/stufen.mjs
+index 504bab7..7e89865 100644
+--- a/tools/assets/stufen.mjs
++++ b/tools/assets/stufen.mjs
+@@ -5,12 +5,13 @@
+ import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen, schuetze } from './glb_lesen.mjs';
+ const [ziel, kit, a1 = 0.4, f1 = 0.012, a2 = 0.12, f2 = 0.04] = process.argv.slice(2).map((x, i) => i > 1 ? +x : x), G = lies(kit), { J } = G, da = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
+ const SCH = (process.env.SCHUTZ || '0.10,0.16').split(',').map(Number);   // Kantenlänge (m): Flächen, die größer sind als dieses Quadrat, verschwinden in Stufe 1 bzw. 2 nie (Glasfüllungen, Bretter)
++const GU = +(process.env.GU || 0.04), GF = +(process.env.GF ?? (process.env.KLUMPEN ? 0.06 : 0));   // Gewichte der Texturlage und der Eckfarben: 0.3 und 0.1, wenn Ziegel, Muster oder Bemalung verlaufen
+ const KL = !!process.env.KLUMPEN, kopf = [], daten = [], S = [0, 0, 0]; let ab = 0, zahl = 0;
+ for (const top of J.scenes[0].nodes) {
+   const name = J.nodes[top].name; if (/_(mittel|fern|rand)$/.test(name) || da.has(name + '_fern') || da.has(name + '_mittel')) continue; zahl++;
+   const L = []; (function geh(i) { const q = J.nodes[i]; if (q.mesh !== undefined) for (const p of J.meshes[q.mesh].primitives) L.push(netzteil(G, p)); (q.children || []).forEach(geh); })(top);
+   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const { P } of L) P.forEach((x, i) => { lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x); }); const d = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+-  L.forEach((T, i) => { const z = T.I.length / 3, grob = (k, e, von, sch) => { const g = Math.min(e, e * 0.25 + e * 0.75 * d / 2.5) * (KL && /Kette|Laterne|laterne|leuchter|Kochtopf|Schwert|Drachenei|Rolle|rolle|Waage|waage|Schluessel|Seil|Trank|trank|Eimer/.test(name) ? 0.45 : 1); let N = vereinfache(T, z * k, g, 0.02, 0.04, KL ? 0.06 : 0); if (KL && !/Sonnenzeichen/.test(name) && N.length > T.I.length * k * 1.4) { const M = klumpen(T, T.I, z * k, g * 0.6, true); if (M.length < N.length * 0.85) N = M; } if (sch) N = schuetze(T, N, g, 0.02, 0.04, KL ? 0.06 : 0, sch, false, sch * sch); return N.length < von.length ? N : von; }, J1 = z < 12 ? T.I : grob(a1, f1, T.I, SCH[0]), J2 = z < 12 ? T.I : grob(a2, f2, J1, SCH[1]);
++  L.forEach((T, i) => { const z = T.I.length / 3, grob = (k, e, von, sch) => { const g = Math.min(e, e * 0.25 + e * 0.75 * d / 2.5) * (KL && /Kette|Laterne|laterne|leuchter|Kochtopf|Schwert|Drachenei|Rolle|rolle|Waage|waage|Schluessel|Seil|Trank|trank|Eimer/.test(name) ? 0.45 : 1); let N = vereinfache(T, z * k, g, 0.02, GU, GF); if (KL && !/Sonnenzeichen/.test(name) && N.length > T.I.length * k * 1.4) { const M = klumpen(T, T.I, z * k, g * 0.6, true); if (M.length < N.length * 0.85) N = M; } if (sch) N = schuetze(T, N, g, 0.02, GU, GF, sch, false, sch * sch); return N.length < von.length ? N : von; }, J1 = z < 12 ? T.I : grob(a1, f1, T.I, SCH[0]), J2 = z < 12 ? T.I : grob(a2, f2, J1, SCH[1]);
+     S[0] += z; S[1] += J1.length / 3; S[2] += J2.length / 3; if (J2.length > T.I.length * 0.9) return; if (T.n > 65535) throw new Error('zu viele Ecken: ' + name);
+     const e = [name, i, T.n, T.I.length]; for (const N of [J1, J2]) { e.push(ab, N.length); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; } kopf.push(e); });
+ }
+diff --git a/tools/assets/weitstufe.mjs b/tools/assets/weitstufe.mjs
+index 0ea5e6a..f8a83f0 100644
+--- a/tools/assets/weitstufe.mjs
++++ b/tools/assets/weitstufe.mjs
+@@ -2,7 +2,8 @@
+ // auf denselben Ecken. Ergänzt eine vorhandene <kit>_fern.bin (stufen.mjs / fernstufen.mjs) um zwei Werte je Eintrag [.., Anfang, Länge];
+ // Einträge nur mit Weitstufe (Bausteine mit eigener _fern-Fassung, Waldrand) haben als ersten Anfang -1. Geladen von fernstufen() in mondschloss.js.
+ //   MESHOPT=… node weitstufe.mjs kit_fern.bin kit.glb [Anteil Fehler Laubanteil]     (Fehler in Metern; nach stufen.mjs und nach jeder Änderung am Kit ausführen)
+-import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen } from './glb_lesen.mjs';
++import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen, schuetze } from './glb_lesen.mjs';
++const GU = +(process.env.GU || 0.01), GF = +(process.env.GF || 0), SCH = +(process.env.SCHUTZ || 0);   // Gewichte der Texturlage und der Eckfarben; SCHUTZ (m): Flächen ab dieser Kantenlänge fallen nie weg (Fahnentuch, Kistenwände, Böden)
+ const [bin, kit, a = 0.3, f = 0.14, laub = 0.45] = process.argv.slice(2).map((x, i) => i > 1 ? +x : x), G = lies(kit), { J } = G, namen = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
+ const roh = fs.readFileSync(bin), n = roh.readUInt32LE(0), alt = JSON.parse(roh.subarray(4, 4 + n)), I0 = new Uint16Array(new Uint8Array(roh.subarray(4 + n)).buffer), wo = new Map(), kopf = [], daten = []; let ab = 0, vor = 0, nach = 0, zahl = 0;
+ const lege = (N) => { const o = ab; daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; return [o, N.length]; };
+@@ -14,8 +15,8 @@ for (const top of J.scenes[0].nodes) {
+   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const { P } of L) P.forEach((x, i) => { lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x); }); const d = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+   L.forEach((T, i) => {
+     const e = wo.get(name + '|' + i), I = e ? Uint32Array.from(I0.subarray(...(([, , , , , , o, l]) => [o, o + l])(alt.find(q => q[0] === name && q[1] === i)))) : T.I, z = I.length / 3; if (z < 24 || T.n > 65535) return;
+-    const g = Math.min(f, 0.015 + 0.025 * d); let N = vereinfache({ ...T, I }, z * a, g, 0.01, 0.01); if (N.length > I.length * 0.6) { const M = klumpen(T, I, z * (T.laub ? laub : a), T.laub ? g * 1.6 * Math.max(1, 0.45 / laub) : g * 0.6); if (M.length < N.length && (T.laub || M.length < I.length * 0.45)) N = M; }
+-    if (N.length > I.length * 0.8) return; vor += z; nach += N.length / 3; zahl++; if (e) e.push(...lege(N)); else kopf.push([name, i, T.n, T.I.length, -1, 0, -1, 0, ...lege(N)]);
++    const g = Math.min(f, 0.015 + 0.025 * d); let N = vereinfache({ ...T, I }, z * a, g, 0.01, GU, GF); if (N.length > I.length * 0.6) { const M = klumpen(T, I, z * (T.laub ? laub : a), T.laub ? g * 1.6 * Math.max(1, 0.45 / laub) : g * 0.6); if (M.length < N.length && (T.laub || M.length < I.length * 0.45)) N = M; }
++    if (SCH) N = schuetze({ ...T, I }, N, g, 0.01, GU, GF, SCH, false, SCH * SCH); if (N.length > I.length * 0.8) return; vor += z; nach += N.length / 3; zahl++; if (e) e.push(...lege(N)); else kopf.push([name, i, T.n, T.I.length, -1, 0, -1, 0, ...lege(N)]);
+   });
+ }
+ const K = Buffer.from(JSON.stringify(kopf)), pad = (4 - K.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(K.length + pad); fs.writeFileSync(bin, Buffer.concat([H, K, Buffer.alloc(pad, 32), ...daten]));
+diff --git a/tools/assets/zwischenstufe.mjs b/tools/assets/zwischenstufe.mjs
+index 72015ac..19f341d 100644
+--- a/tools/assets/zwischenstufe.mjs
++++ b/tools/assets/zwischenstufe.mjs
+@@ -1,7 +1,8 @@
+ // Zwischenstufe: Bausteine mit eigener Fernfassung (<Name>_fern), aber ohne <Name>_mittel, blieben zwischen erster und zweiter Grenze ganz fein. Hier bekommen sie
+ // für diese Strecke eine kürzere Dreiecksliste auf denselben Ecken. Ergänzt eine vorhandene <kit>_fern.bin, alle anderen Einträge bleiben Byte für Byte gleich.
+ //   MESHOPT=… node zwischenstufe.mjs kit_fern.bin kit.glb Anteil Fehler     (Fehler in Metern; nach stufen.mjs, vor weitstufe.mjs, nach jeder Änderung am Kit)
+-import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen } from './glb_lesen.mjs';
++import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen, schuetze } from './glb_lesen.mjs';
++const GU = +(process.env.GU || 0.04), GF = +(process.env.GF ?? 0.06), SCH = +(process.env.SCHUTZ || '0').split(',')[0], OK = !process.env.OHNEKLUMPEN;   // wie in stufen.mjs
+ const [bin, kit, a = 0.35, f = 0.016] = process.argv.slice(2).map((x, i) => i > 1 ? +x : x), G = lies(kit), { J } = G, da = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
+ const roh = fs.readFileSync(bin), n = roh.readUInt32LE(0), kopf = JSON.parse(roh.subarray(4, 4 + n)), I0 = roh.subarray(4 + n), hat = new Set(kopf.filter(e => e[4] >= 0).map(e => e[0] + '|' + e[1])), daten = [I0]; let ab = I0.length / 2, vor = 0, nach = 0, zahl = 0; const liste = [];
+ const soll = new Map();   // veraltete Einträge (Baustein neu gebaut oder nicht mehr im Kit) fallen weg
+@@ -13,7 +14,7 @@ for (const top of J.scenes[0].nodes) {
+   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const { P } of L) P.forEach((x, i) => { lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x); }); const d = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+   L.forEach((T, i) => {
+     const z = T.I.length / 3; if (z < 60 || T.n > 65535 || hat.has(name + '|' + i)) return; const g = Math.min(f, f * 0.25 + f * 0.75 * d / 2.5) * (/Kette|aterne|leuchter|Waage|waage|Seil/.test(name) ? 0.5 : 1);
+-    let N = vereinfache(T, z * a, g, 0.02, 0.04, 0.06); if (N.length > T.I.length * a * 1.4) { const M = klumpen(T, T.I, z * a, g * 0.6, true); if (M.length < N.length * 0.85) N = M; } if (N.length > T.I.length * 0.8) return;
++    let N = vereinfache(T, z * a, g, 0.02, GU, GF); if (OK && N.length > T.I.length * a * 1.4) { const M = klumpen(T, T.I, z * a, g * 0.6, true); if (M.length < N.length * 0.85) N = M; } if (SCH) N = schuetze(T, N, g, 0.02, GU, GF, SCH, false, SCH * SCH); if (N.length > T.I.length * 0.8) return;
+     kopf.push([name, i, T.n, T.I.length, ab, N.length, ab, N.length]); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; vor += z; nach += N.length / 3; zahl++; liste.push([name + '|' + i, z, N.length / 3]);
+   });
+ }
+diff --git a/v2/js/cells.js b/v2/js/cells.js
+index b69a140..1b3b09e 100644
+--- a/v2/js/cells.js
++++ b/v2/js/cells.js
+@@ -83,12 +83,37 @@ export class Zellwerk {
+ }
+ 
+ // Ein großes festes Netz (Gelände, Höhlendecke) in Kacheln teilen: ordnet nur die Dreiecke um. Die Lage des Netzes muss schon eingerechnet sein.
+-export function kacheln(parent, geo, mat, feld, verdeckt) {
+-  const A = geo.attributes.position.array, I = geo.index?.array || Uint32Array.from({ length: A.length / 3 }, (_, i) => i), n = I.length / 3, K = new Int32Array(n), zahl = new Map();
+-  for (let t = 0; t < n; t++) { const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, k = (Math.floor((A[a] + A[b] + A[c]) / 3 / feld) + 512) * 1024 + Math.floor((A[a + 2] + A[b + 2] + A[c + 2]) / 3 / feld) + 512; K[t] = k; zahl.set(k, (zahl.get(k) || 0) + 3); }
++// fern = { n, stufen: [ab1, ab2] }: Gitternetz mit n Ecken je Zeile (PlaneGeometry). Ab diesen Entfernungen (m) fasst jede Kachel innen 2×2 bzw. 4×4 Felder zusammen,
++// soweit sich die Höhe dadurch um höchstens 8 bzw. 25 cm ändert (fehler: [m, m]);
++// ihre Randecken bleiben stehen, deshalb schließen Kacheln verschiedener Stufen ohne Ritzen aneinander. Nur zusätzliche Dreieckslisten, dieselben Ecken und Normalen.
++export function kacheln(parent, geo, mat, feld, verdeckt, fern = null) {
++  const A = geo.attributes.position.array, I = geo.index?.array || Uint32Array.from({ length: A.length / 3 }, (_, i) => i), n = I.length / 3, K = new Int32Array(n), zahl = new Map(), N = fern?.n;
++  const Z = N ? Math.max(4, Math.round(feld / Math.hypot(A[3] - A[0], A[5] - A[2]) / 4) * 4) : 0;   // Felder je Kachel, durch vier teilbar
++  for (let t = 0; t < n; t++) {
++    const p = I[t * 3], q = I[t * 3 + 1], r = I[t * 3 + 2], a = p * 3, b = q * 3, c = r * 3;
++    const k = N ? Math.floor(Math.min(p % N, q % N, r % N) / Z) * 1024 + Math.floor(Math.floor(Math.min(p, q, r) / N) / Z) : (Math.floor((A[a] + A[b] + A[c]) / 3 / feld) + 512) * 1024 + Math.floor((A[a + 2] + A[b + 2] + A[c + 2]) / 3 / feld) + 512; K[t] = k; zahl.set(k, (zahl.get(k) || 0) + 3);
++  }
+   const J = new I.constructor(I.length), wo = new Map(), teile = []; let s = 0; for (const [key, count] of zahl) { wo.set(key, s); teile.push({ key, start: s, count }); s += count; }
+   for (let t = 0; t < n; t++) { const o = wo.get(K[t]); J[o] = I[t * 3]; J[o + 1] = I[t * 3 + 1]; J[o + 2] = I[t * 3 + 2]; wo.set(K[t], o + 3); }
+-  geo.setIndex(new THREE.BufferAttribute(J, 1)); const g = still(new THREE.Group()); parent.add(g); const w = new Zellwerk(g, { verdeckt }), m = w.netz(geo, mat, teile); w.fertig(); return m;
++  let L = J; if (N) {
++    const rand = new Set(), L2 = Array.from(J), letzte = N - 1;   // Randecken von Löchern im Netz: Kanten, die nur ein Dreieck hat
++    { const E = new Map(); for (let t = 0; t < J.length; t += 3) for (let e = 0; e < 3; e++) { const a = J[t + e], b = J[t + (e + 1) % 3], k = Math.min(a, b) * 1048576 + Math.max(a, b); E.set(k, (E.get(k) || 0) + 1); } for (const [k, z] of E) if (z === 1) { rand.add(Math.floor(k / 1048576)); rand.add(k % 1048576); } }
++    const nach = (v, w) => { if (rand.has(v)) return v; const x = v % N, y = (v - x) / N, i = x % Z, j = y % Z; if (!i || !j || x === letzte || y === letzte) return v; const r = (e, g, m) => { const o = g - e, u = Math.min(Z, m - o); let q = Math.round(e / w) * w; if (q < w) q = w; if (q > u - w) q = Math.max(w, u - w); return q >= u ? g : o + q; }, z = r(j, y, letzte) * N + r(i, x, letzte); return rand.has(z) ? v : z; };
++    // größter Höhenunterschied zwischen dem feinen Netz und einer groben Liste
++    const abweichung = (l) => { let m = 0; for (let k = 0; k < l.length; k += 3) { const a = l[k], b = l[k + 1], c = l[k + 2], ax = a % N, bx = b % N, cx = c % N, ay = (a - ax) / N, by = (b - bx) / N, cy = (c - cx) / N, f = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (!f) continue; const ha = A[a * 3 + 1], hb = A[b * 3 + 1] - ha, hc = A[c * 3 + 1] - ha;
++      for (let y = Math.min(ay, by, cy), y1 = Math.max(ay, by, cy); y <= y1; y++) for (let x = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx); x <= x1; x++) { const u = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / f, v = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / f; if (u < 0 || v < 0 || u + v > 1) continue; const d = Math.abs(ha + u * hb + v * hc - A[(y * N + x) * 3 + 1]); if (d > m) m = d; } } return m; };
++    const grenze = fern.fehler || [0.08, 0.25];
++    for (const t of teile) {
++      let loch = false; for (let k = t.start; k < t.start + t.count && !loch; k++) { const v = J[k], x = v % N; loch = rand.has(v) && x > 0 && x < letzte && v >= N && v < N * letzte; }
++      const D = [t.start, t.count]; t.fern = [...D, ...D]; if (loch) continue;   // Kacheln am Rand eines Lochs bleiben fein
++      for (const w of [2, 4]) {
++        const l = []; for (let k = t.start; k < t.start + t.count; k += 3) { const a = nach(J[k], w), b = nach(J[k + 1], w), c = nach(J[k + 2], w); if (a !== b && b !== c && a !== c) l.push(a, b, c); }
++        const m = abweichung(l); if (m > grenze[1]) break; const ab = L2.length; for (const v of l) L2.push(v); if (m <= grenze[0]) { t.fern[0] = ab; t.fern[1] = l.length; } t.fern[2] = ab; t.fern[3] = l.length;
++      }
++    }
++    L = new I.constructor(L2);
++  }
++  geo.setIndex(new THREE.BufferAttribute(L, 1)); const g = still(new THREE.Group()); parent.add(g); const w = new Zellwerk(g, { verdeckt, stufen: fern?.stufen }), m = w.netz(geo, mat, teile); w.fertig(); return m;
+ }
+ 
+ // Instanzen nach Feldern sortieren (an Ort und Stelle), damit je Bild nur die Felder in Reichweite durchgesehen werden. Je Feld: Mitte x, Mitte z, von, bis
+diff --git a/v2/js/morgenhain.js b/v2/js/morgenhain.js
+index ad7d4f0..fd4a491 100644
+--- a/v2/js/morgenhain.js
++++ b/v2/js/morgenhain.js
+@@ -13,7 +13,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const MH = { boden: null, relief: null, get an() { return kitHD('MH').an; }, get leicht() { return kitHD('MH').leicht; } };
+ export const hatMH = (name) => hatHD('MH', name);
+ // Umschaltgrenzen in Metern: feste Dinge, Pflanzen und Kleinkram, Bäume, Gras
+-export const GRENZEN = () => MH.leicht ? { fest: [6, 13, 25], klein: [5, 11, 19], baum: 9, gras: 16, feld: 13, weit: [1e4, 1e4, 40] } : { fest: [18, 46, 90], klein: [12, 28, 40], baum: 20, gras: 28, feld: 18, weit: [1e4, 1e4, 110] };   // weit: ferne Bäume, nur die dritte Stufe zählt
++export const GRENZEN = () => MH.leicht ? { fest: [6, 12, 22], klein: [5, 10, 18], baum: 9, gras: 16, feld: 13, weit: [1e4, 1e4, 40] } : { fest: [18, 46, 90], klein: [12, 28, 40], baum: 20, gras: 28, feld: 18, weit: [1e4, 1e4, 110] };   // weit: ferne Bäume, nur die dritte Stufe zählt
+ 
+ // Trankinhalt: Farbton gehört ins Material (der Manatrank färbt es um), die Ecken behalten nur hell und dunkel
+ function inhalt(p) {
+diff --git a/v2/js/world1.js b/v2/js/world1.js
+index 6d82977..a57d5df 100644
+--- a/v2/js/world1.js
++++ b/v2/js/world1.js
+@@ -174,7 +174,7 @@ export function buildWorld1(source, scene, Q = 1) {
+   { const det = DETAIL || (DETAIL = detailTexture(makeRng(4711)));   // Feinstruktur aus der Nähe (einmal erzeugt, bleibt über alle Runs erhalten)
+     groundMat.onBeforeCompile = (sh) => { if (HD && MH.boden) { wiesenboden(sh); return; } sh.uniforms.uDetail = { value: det }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;').replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= texture2D(uDetail, vMapUv * 85.0).rgb * 1.9 * (0.75 + 0.25 * texture2D(uDetail, vMapUv * 11.0).g * 1.9);'); };
+     groundMat.userData.det = det; }
+-  const ausHaus = draussen(L), verdeckt = ausHaus.zelle, ground = kacheln(group, geo, groundMat, 26, verdeckt);   // im Haus: nur zeichnen, was durch die Tür zu sehen ist
++  const ausHaus = draussen(L), verdeckt = ausHaus.zelle, ground = kacheln(group, geo, groundMat, 16, verdeckt, { n: 151, stufen: MH.leicht ? [26, 60] : [52, 110] });   // im Haus: nur zeichnen, was durch die Tür zu sehen ist
+   // Wege: Wagenrillen, Stiefel und Hufe im festgetretenen Boden (eigener Zufall)
+   { const S = new Spuren({ hoehe: gridHeights(H, SIZE, 150), seed: L.seed ^ 0x6ae5, ton: 0xb09a80, kraft: 0.7, rand: 0.3, weit: 20, frei: (x, z) => Math.hypot(x, z) < 116 && !L.col.resolve({ x, z }, 0.2) && Math.hypot(x - L.pond.x, z - L.pond.z) > L.pond.r + 2 && neigung(H, x, z) < 0.6 });
+     for (const p of L.paths) { S.wagen(p); S.wanderer(p, 0.45); S.wanderer(p, 0.3, 'hirsch'); }
+diff --git a/v2/js/world2.js b/v2/js/world2.js
+index 9dce12a..8065329 100644
+--- a/v2/js/world2.js
++++ b/v2/js/world2.js
+@@ -126,7 +126,7 @@ export function buildWorld2(L, scene, Q = 1) {
+             vec3 vd = normalize(cameraPosition - vSW); float glint = step(0.993, h) * pow(max(0.0, dot(reflect(-vd, vec3(0.0, 1.0, 0.0)), uSun)), 3.0);
+             float tw = 0.5 + 0.5 * sin(dot(vd, vec3(40.0)) + h * 50.0); totalEmissiveRadiance += vec3(1.0, 0.98, 0.94) * glint * tw * uSpark * 1.6; }`); if (RK.boden) schneeboden(sh); };
+     groundMat.customProgramCacheKey = () => 'schnee' + (RK.boden ? 'rk' : '') + (RK.relief ? 'r' : ''); }
+-  const blick = hofblick(L), verdeckt = blick.zelle; kacheln(group, geo, groundMat, 26, verdeckt);
++  const blick = hofblick(L), verdeckt = blick.zelle; kacheln(group, geo, groundMat, 16, verdeckt, { n: SEG + 1, stufen: RK.leicht ? [26, 60] : [52, 110] });
+   // Spuren im Schnee: Fuchs, Hase und Hirsch zwischen den Bäumen, Wölfe um ihre Lager, Stiefel auf den Wegen, Kufen hinter dem Schlitten (eigener Zufall)
+   { const S = new Spuren({ hoehe: HM, seed: L.seed ^ 0x5b0e, ton: 0x7a92cc, frei: (x, z) => L.walk(x, z) && Math.hypot(x, z) < 82 && !L.col.resolve({ x, z }, 0.26) && Math.hypot(x - L.lake.x, z - L.lake.z) > L.lake.r + 1 && Math.hypot(x - C.x, z - C.z) > C.P - 0.5 && !L.springs.some(q => Math.hypot(x - q.x, z - q.z) < q.r + 0.8) && neigung(H, x, z) < 0.62 }), q = S.r;
+     S.streue(Q >= 1 ? 16 : 12, 'fuchs', 74, 20); S.streue(Q >= 1 ? 16 : 12, 'hase', 74, 18); S.streue(Q >= 1 ? 12 : 9, 'hirsch', 74, 24);
+diff --git a/v2/js/world4.js b/v2/js/world4.js
+index 75d640f..9659952 100644
+--- a/v2/js/world4.js
++++ b/v2/js/world4.js
+@@ -97,7 +97,7 @@ export function buildWorld4(L, scene, Q = 1) {
+     const I = geo.index.array, keep = [], hx = G.hole.x, hz = G.hole.z;
+     for (let t = 0; t < I.length; t += 3) { let cx = 0, cz = 0; for (let k = 0; k < 3; k++) { cx += p.getX(I[t + k]) / 3; cz += p.getZ(I[t + k]) / 3; } if (Math.hypot(cx - hx, cz - hz) > G.hole.r + 1.4 && !(TEMPEL && Math.max(Math.abs(cx - G.x), Math.abs(cz - G.z)) < 25)) keep.push(I[t], I[t + 1], I[t + 2]); }
+     geo.setIndex(keep); }
+-  const gm = lam(0xffffff, { map: gt }); if (HD) feinstruktur(gm); kacheln(group, geo, gm, 26, verdeckt);
++  const gm = lam(0xffffff, { map: gt }); if (HD) feinstruktur(gm); kacheln(group, geo, gm, 16, verdeckt, { n: SEG + 1, stufen: DG.leicht ? [26, 60] : [52, 110] });
+   // Spuren im Sand: Schlangen, Käfer und Schakale zwischen den Dünen, Stiefel auf den Wegen, nackte Füße rund um die Lager der Mumien (eigener Zufall)
+   { const S = new Spuren({ hoehe: HM, seed: L.seed ^ 0x5a4d, ton: MD.night ? 0x7a80b4 : 0xc4a276, kraft: 0.85, rand: 0.45, frei: (x, z) => L.walk(x, z) && !L.col.resolve({ x, z }, 0.24) && Math.hypot(x - L.oasis.x, z - L.oasis.z) > L.oasis.r + 1.5 && !L.pyramids.some(p => { const [a, b] = p.toL(x, z); return Math.abs(a) < p.S / 2 + 1.5 && Math.abs(b) < p.S / 2 + 3 || p === L.pyramids[0] && Math.abs(a) < 5 && b > 0 && b < p.S / 2 + 17; }) && !(L.quick || []).some(k => Math.hypot(x - k.x, z - k.z) < k.r + 0.6) && neigung(H, x, z) < 0.6 }), q = S.r;
+     for (let i = 0, k = 0, n = Q >= 1 ? 16 : 12; i < n && k < 200; k++) { const a = q() * 6.283, d = Math.sqrt(q()) * 86, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!S.frei(x, z)) continue; const P = S.weg(x, z, q() * 6.283, 9 + q() * 8, { schritt: 0.09, schlinger: 0.02, welle: 0.15 + q() * 0.07, laenge: 1.2 }); if (P.length > 40) { S.rille('schlange', P, 0.24, 0.85); i++; } }
+@@ -111,7 +111,7 @@ export function buildWorld4(L, scene, Q = 1) {
+     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); P.setY(i, ceilY(x, z) - BU * deckenbuckel(x, z)); const k = 0.75 + 0.25 * Math.sin(x * 0.07 + z * 0.05); col.push(MD.rock[0] * k, MD.rock[1] * k, MD.rock[2] * k); }
+     cg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); cg.computeVertexNormals();
+     const cm = lam(0xffffff, { vertexColors: true, flatShading: !HD, side: THREE.DoubleSide }); if (HD) feinstruktur(cm, { decke: true });
+-    kacheln(group, cg, cm, 50, verdeckt);
++    kacheln(group, cg, cm, 34, verdeckt, { n: N + 1, stufen: [60, 130], fehler: [0.25, 0.7] });
+     // Tropfsteine
+     // Tropfsteine (SZ_Deckenzapfen, 7 m) und Wurzelhänge am Rand der Höhle
+     const st = []; for (let i = 0; i < 70; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * (R4 + 6), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 3 + r() * 9, w = 0.6 + r() * 1.4;
