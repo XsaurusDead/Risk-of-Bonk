@@ -14,7 +14,7 @@ Maße, Drehpunkt des Deckels, Aufklappen und Goldinhalt sind gleich geblieben. D
 
 ## Einbauen
 
-Der Patch setzt auf `main` bei `af8e9b2` **mit eingebauten Paketen 31 und 32** auf (`docs/ASSETS.md` und `reifkrone_mobil` bauen auf ihnen auf).
+Der Patch setzt auf `main` bei `09c5b17` auf.
 
 1. Den Inhalt von `v2/assets/` nach `v2/assets/` kopieren (12 Dateien, alle ersetzen gleichnamige).
 2. Im Spielordner `git apply Einbau/einbau.diff`: `v2/js/view.js` (Fernstufe der Truhen) und ein Abschnitt in `docs/ASSETS.md`. `v2/js/view.js` liegt auch fertig bei.
