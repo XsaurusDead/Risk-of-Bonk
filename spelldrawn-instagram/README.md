@@ -39,7 +39,7 @@ Dateien: `posts/10_reel-guardians.mp4`, `posts/10_reel-guardians-cover.jpg`
 ```
 Four guardians. One dragon. And all you have is a wand. 🔥
 
-In Spelldrawn there is no spell menu. You raise your hand, you draw the rune, you let go. And you hope you drew it right, because something very big is already looking at you.
+In Spelldrawn you cast with your own hand: raise the wand, draw the rune, let go. And hope you drew it right, because something very big is already looking at you.
 
 A co-op VR magic adventure for Meta Quest. Coming soon.
 
