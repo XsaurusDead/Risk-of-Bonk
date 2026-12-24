@@ -19,9 +19,9 @@ def bauen(art='pc', n=2048):
     if os.path.exists(hp): z = np.load(hp); V, T, vh, th = z['V'], z['T'], z['vh'], z['th']
     else: V, T = netz(f, *LF.gitter(1.0)); vh, th = einfacher(V, T, 60000, f); np.savez(hp, V=V, T=T, vh=vh, th=th)
     sag('Rohnetz', len(T)); SCH = FA.verteilen(f, vh, th); sag('Schuppen', len(SCH['C']))
-    v, t = (vh, th) if pc else einfacher(V, T, 11500, f); 
+    v, t = (vh, th) if pc else einfacher(V, T, 8600, f); 
     if pc: v, t = einfacher(V, T, 52000, f)
-    N = f.normal(v, .008); m = v[:, 0] == 0; N[m, 0] = 0; N = unit(N); q = 1.0 if pc else .52; li, mi, ha, kn = LT.bauen(f, q); sag('Teile', sum(len(x.T) for x in li + ha + kn) * 2 + sum(len(x.T) for x in mi), 'Körper', len(t) * 2)
+    N = f.normal(v, .008); m = v[:, 0] == 0; N[m, 0] = 0; N = unit(N); q = 1.0 if pc else .37; li, mi, ha, kn = LT.bauen(f, q); sag('Teile', sum(len(x.T) for x in li + ha + kn) * 2 + sum(len(x.T) for x in mi), 'Körper', len(t) * 2)
     # Karte: der Kopf bekommt mehr Bildpunkte (Netz zum Auslegen dort vergrößern)
     D, _ = f.gruppen(v); g = D.argmin(1); s_ = np.where((g == 1) | (g == 2), 1.0, 0); from scipy.sparse import coo_matrix
     A = coo_matrix((np.ones(len(t) * 6), (np.r_[t[:, 0], t[:, 1], t[:, 2], t[:, 1], t[:, 2], t[:, 0]], np.r_[t[:, 1], t[:, 2], t[:, 0], t[:, 0], t[:, 1], t[:, 2]])), (len(v), len(v))).tocsr(); A.data[:] = 1; gr = np.asarray(A.sum(1)).ravel()

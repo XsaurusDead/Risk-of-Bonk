@@ -33,11 +33,11 @@ def gewichte(feld, V):
     ri = [f'Tail{i}' for i in range(10, 0, -1)] + ['Hips', 'Spine', 'Spine2', 'Chest'] + [f'Neck{i}' for i in range(1, 6)] + ['Head']
     # Schwanz läuft rückwärts: das Gelenk Tail_i begrenzt die Knochen Tail_i (hinten) und Tail_(i-1) (vorn)
     st = [-1] + [sz(f'Tail{i}') for i in range(9 + 1, 0, -1)] + [sz(n) for n in ri[11:]]; nm = ri
-    T = kette_w(s, st, nm); W = np.zeros_like(T); R = D - D.min(1, keepdims=True); tau = np.array([.075, .06, .045, .075, .085, .075]); g = np.exp(-(R / tau) ** 1.3)
+    T = kette_w(s, st, nm); W = np.zeros_like(T); R = D - D.min(1, keepdims=True); tau = np.array([.075, .06, .045, .075, .085, .075, .06])[:D.shape[1]]; g = np.exp(-(R / tau) ** 1.3)
     # Kopf und Hals trennt die Lauflänge, nicht der Abstand
     g /= g.sum(1, keepdims=True); W += T * g[:, :1]; W[:, I['Head']] += g[:, 1]; W[:, I['Jaw']] += g[:, 2]
     sh = np.exp(-(np.linalg.norm((V - S['ClavL'] - [.25, -.05, -.1]) / [.55, .5, .55], axis=1)) ** 2) * .55 * g[:, 0]; W *= (1 - sh / np.maximum(W.sum(1), 1e-9))[:, None]; W[:, I['ClavL']] += sh
-    for gi, kn, ende, wo in ((3, ['ArmL', 'ForeL', 'HandL', 'FingersL'], (1.05, .1, 1.95), 'ClavL'), (4, ['ThighL', 'ShinL', 'FootL', 'ToesL'], (1.08, .1, -.5), 'Hips'), (5, ['WingL', 'WingForeL', 'WingHandL'], S.hand + (S.hand - S['WingForeL']) * .3, 'Chest')):
+    for gi, kn, ende, wo in ((3, ['ArmL', 'ForeL', 'HandL', 'FingersL'], S['FingersL'] + [0, -.06, .6], 'ClavL'), (4, ['ThighL', 'ShinL', 'FootL', 'ToesL'], S['ToesL'] + [0, -.07, .76], 'Hips'), (5, ['WingL', 'WingForeL', 'WingHandL'], S.hand + (S.hand - S['WingForeL']) * .3, 'Chest'), *getattr(LF, 'GLIEDER', ())):
         p = [S[n] for n in kn] + [np.array(ende)]; gl = gelenke(p); W += kette_w(lauf(V, p), gl[:-1], kn, .30 if gi != 5 else .34) * g[:, gi:gi + 1]
     for n, r_, m in (('Kehle', (.45, .62, .50), .75), ('Brust', (1.0, 1.0, 1.05), .60)):   # Anteil, der sich mit aufbläht
         w = np.exp(-(np.linalg.norm((V - S[n]) / r_, axis=1)) ** 2 * 1.4) * m * g[:, 0]; W *= (1 - w / np.maximum(W.sum(1), 1e-9))[:, None]; W[:, I[n]] += w
@@ -84,9 +84,10 @@ def bauen(feld, q=1.0):
             s = 1 if unten else -1; bas = p - np.array([0, s * .035, 0]); spit = p + np.array([0, s * gr, -.10 * gr]) + aus * .6; m = p + np.array([0, s * gr * .5, .03 * gr]) + aus; f = U if unten else H; li.append(f([bas, m, spit], d, nu=g(9), nv=g(8, 4), art='zahn', nr=0, spitz=1.25))
     reihe(ol, 15, lambda t: .075 + .085 * np.exp(-((t - .78) / .06) ** 2) + .05 * np.exp(-((t - .42) / .10) ** 2), .019, False); reihe(ul, 13, lambda t: .062 + .075 * np.exp(-((t - .86) / .07) ** 2) + .035 * np.exp(-((t - .5) / .12) ** 2), .018, True)
     # ---- Augen und Lider
-    c = k(*(AUGE - [.040, .004, .010])); vor = unit(np.array([.80, .06, .60])); li.append(kugel(c, .066 * KS, g(18, 9), g(26, 12), vorn=vor).an('Head')); R = .073 * KS; e = kugel(c, R, g(20, 9), g(22, 10), 'lid', vorn=(0, 1, 0))
+    c = k(*(AUGE - [.050, .004, .010])); vor = unit(np.array([.80, .02, .60])); li.append(kugel(c, .066 * KS, g(18, 9), g(26, 12), vorn=vor).an('Head')); R = .073 * KS; e = kugel(c, R, g(20, 9), g(22, 10), 'lid', vorn=(0, 1, 0))
     # Lid: obere Halbkugel; Achse quer zum Blick. In Ruhe nach hinten oben gekippt, dreht sich beim Schließen nach vorn
     m = e.P[e.T][..., 0].max(1) <= .52; e.T = e.T[m]; ax = unit(np.cross([0, 1, 0], vor)); M = np.eye(3) * np.cos(np.radians(-34)) + (1 - np.cos(np.radians(-34))) * np.outer(ax, ax) + np.sin(np.radians(-34)) * np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); e.V = (e.V - c) @ M.T + c; e.N = e.N @ M.T; LF.LIDACHSE = ax; li.append(e.an('LidL'))
+    mi.append(horn([k(0, .10, 1.10), k(0, .22, 1.19), k(0, .36, 1.20), k(0, .47, 1.13)], .062 * KS, nu=g(22), nv=g(14, 6), ringe=7, tief=.05, nr=0, wulst=.25, flach=.8, spitz=1.3).an('Head'))   # Nasenhorn
     # ---- Zunge
     z = [unterkiefer(np.array(p) * KS) for p in ((0, -.165, .18), (0, -.135, .42), (0, -.120, .68), (0, -.128, .92), (0, -.118, 1.08))]; t = horn(z, .072 * KS, nu=g(26), nv=g(14, 6), flach=.42, art='zunge', quer=(1, 0, 0), spitz=2.6); w = ss(.35, .62, t.P[:, 0]); w0 = 1 - ss(.02, .22, t.P[:, 0]); t.W = {'Jaw': w0, 'Tongue1': (1 - w0) * (1 - w), 'Tongue2': (1 - w0) * w}; mi.append(t)
     # ---- Krallen
@@ -134,7 +135,7 @@ def schilde(feld, r, q):
         for i in range(n): t = i / max(1, n - 1); gg = ga + (gb - ga) * t; setz(p0 + (p1 - p0) * t, p1 - p0, gg, gg * .80, .062 * gg / .2)
     # Stirn, Nasenrücken seitlich, Wangen
     k = lambda *p: np.array(p, float) * KS + K
-    for x, y, z, l in ((.10, .36, .30, .10), (.12, .37, .10, .12), (.13, .34, -.12, .13), (.085, .28, .52, .085), (.075, .21, .70, .07), (.075, .17, .88, .062), (.20, .37, .02, .10), (.36, .02, .10, .11), (.33, -.12, .12, .11), (.31, -.22, -.04, .12), (.36, .12, .14, .09), (.27, .10, .62, .075), (.23, .07, .78, .062), (.21, .05, .93, .056), (.02, .09, 1.26, .085), (.115, .01, 1.24, .070), (.165, -.02, 1.08, .060)): setz(k(x, y, z), (.15, .05, -1), l * KS, l * .78 * KS, .030)
+    for x, y, z, l in ((.10, .36, .30, .10), (.12, .37, .10, .12), (.13, .34, -.12, .13), (.085, .28, .52, .085), (.075, .21, .70, .07), (.075, .17, .88, .062), (.20, .37, .02, .10), (.36, .02, .10, .11), (.33, -.12, .12, .11), (.31, -.22, -.04, .12), (.36, .12, .14, .09), (.27, .10, .62, .075), (.23, .07, .78, .062), (.21, .05, .93, .056)): setz(k(x, y, z), (.15, .05, -1), l * KS, l * .78 * KS, .024, heb=.22, ein=.05)
     return out
 
 

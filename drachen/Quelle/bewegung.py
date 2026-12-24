@@ -51,7 +51,9 @@ class Haltung:
         self.f = {q: np.zeros(5) for q in ('FL', 'FR', 'HL', 'HR')}   # Fuß: Versatz x, y, z, Abrollen, Zehen
         self.am = {q: 0.0 for q in ('FL', 'FR', 'HL', 'HR')}    # 0: Fuß steht im Raum, 1: hängt am Rumpf
         self.w = {'L': np.array([20.0, 0, 0, .55, 1, 0, 0]), 'R': np.array([20.0, 0, 0, .55, 1, 0, 0])}   # Flügel: hoch, zurück, Verwindung, gefaltet 0..1, gespreizt 0..1, Neigung (vorn hoch), Biegung der Finger
+        self.hw = np.zeros(4)                                   # zweites Schwingenpaar (Phönix): Zugabe zu hoch, zurück, gefaltet; Stärke der Mitbewegung - 1
         self.x = {}                                             # Zusatzknochen: Name -> (Neigung, Drehung, Rollen) oder Maß
+        self.rolle = 0.0                                        # ganzer Drache um seine Längsachse gerollt (Grad), Achse durch Brust und Hüfte
         self.dreh = 0.0; self.achse = -.6                       # ganzer Drache um eine senkrechte Achse bei z = achse gedreht (Grad)
         self.eng = .60                                          # wie nah der Kopf an die Brust darf (Anteil der Halslänge)
         self.straff = 1.0                                       # Muskelspannung des Schwanzes: größer = folgt schneller
@@ -71,8 +73,8 @@ class Haltung:
     def zu(self, o, k):
         """Mischung: k = 0 diese Haltung, 1 die andere."""
         n = Haltung(); m = lambda a, b: np.asarray(a, float) * (1 - k) + np.asarray(b, float) * k
-        for a in ('h', 'hd', 'r', 'k', 'kd', 'hals', 'zunge', 's', 's2'): setattr(n, a, m(getattr(self, a), getattr(o, a)))
-        for a in ('kf', 'maul', 'lid', 'kehle', 'brust', 'frei', 'wind', 'dreh', 'achse', 'eng', 'straff'): setattr(n, a, float(m(getattr(self, a), getattr(o, a))))
+        for a in ('h', 'hd', 'r', 'k', 'kd', 'hals', 'zunge', 's', 's2', 'hw'): setattr(n, a, m(getattr(self, a), getattr(o, a)))
+        for a in ('kf', 'maul', 'lid', 'kehle', 'brust', 'frei', 'wind', 'dreh', 'rolle', 'achse', 'eng', 'straff'): setattr(n, a, float(m(getattr(self, a), getattr(o, a))))
         for q in n.f: n.f[q] = m(self.f[q], o.f[q]); n.am[q] = float(m(self.am[q], o.am[q]))
         for s in 'LR': n.w[s] = m(self.w[s], o.w[s])
         for b in set(self.x) | set(o.x): n.x[b] = m(self.x.get(b, (0, 0, 0)), o.x.get(b, (0, 0, 0)))
@@ -96,7 +98,7 @@ def folge(t, *kf):
 class Rig:
     def __init__(self, S, lid=None, faltung=None, ketten=(), bodenfrei=0.0):
         self.S = S; self.n = len(S.B); self.P = S.P; self.H = S.H; self.I = S.I; self.lid = lid; self.T0 = np.array([S.H[i] - (S.H[p] if p >= 0 else 0) for i, p in enumerate(S.P)]); self.nt = sum(b[0].startswith('Tail') for b in S.B)
-        self.hk = [n for n in S.N if n.startswith('Neck')]; self.hp = np.array([S[n] for n in self.hk] + [S['Head']]); self.hl = np.linalg.norm(np.diff(self.hp, axis=0), axis=1); self.fal = faltung or dict(schulter=45, ellbogen=-85, hand=108, finger=(0, -24, -46, -66)); self.ketten = ketten; self.nf = sum(n.startswith('Finger') and n.endswith('L') and n[6].isdigit() and len(n) == 8 for n in S.N); self.sch = [S[f'Tail{i + 1}'] for i in range(self.nt)] + [S.schwanz[-1]]; self.bf = bodenfrei
+        self.hk = [n for n in S.N if n.startswith('Neck')]; self.hp = np.array([S[n] for n in self.hk] + [S['Head']]); self.hl = np.linalg.norm(np.diff(self.hp, axis=0), axis=1); self.fal = faltung or dict(schulter=45, ellbogen=-85, hand=108, finger=(0, -24, -46, -66)); self.ketten = ketten; self.nf = sum(n.startswith('Finger') and n.endswith('L') and n[6].isdigit() and len(n) == 8 for n in S.N); self.sch = [S[f'Tail{i + 1}'] for i in range(self.nt)] + [S.schwanz[-1]]; self.bf = bodenfrei; self.nachzug = {}
         self.sp = [(S.finger[k][1], S.finger[k][2]) for k in range(self.nf)]
 
     def rechne(self, h, zustand=None, dt=1 / 30):
@@ -116,7 +118,7 @@ class Rig:
         setz('Head', welt=kopf); setz('Jaw', RX(-self.S.kiefer + h.maul)); setz('Throat')
         if 'Tongue1' in I: setz('Tongue1', YXZ(h.zunge[0], h.zunge[1])); setz('Tongue2', YXZ(h.zunge[0] * 1.3, h.zunge[1] * 1.4))
         for s, sg in (('L', 1), ('R', -1)):
-            if 'Lid' + s in I: setz('Lid' + s, achsdreh(self.lid * [1, sg, sg] , 62 * h.lid * (1 if True else sg)) if self.lid is not None else None)
+            if 'Lid' + s in I: setz('Lid' + s, achsdreh(self.lid * [1, sg, sg] , 62 * max(h.lid, .13)) if self.lid is not None else None)
         if 'Kehle' in I: setz('Kehle'); M['Kehle'] = np.ones(3) * (1 + h.kehle); setz('Brust'); M['Brust'] = np.array([1 + h.brust, 1 + h.brust * .8, 1 + h.brust * .5])
         # ---- Beine
         for q, (a, b, c_, d) in dict(F=('Arm', 'Fore', 'Hand', 'Fingers'), H=('Thigh', 'Shin', 'Foot', 'Toes')).items():
@@ -133,6 +135,8 @@ class Rig:
         for s, sg in (('L', 1), ('R', -1)): self.fluegel(h, s, sg, setz, X, W)
         for b in S.N:
             if W[I[b]] is None: v = h.x.get(b); setz(b, YXZ(*v) if v is not None and np.ndim(v) else None)
+        if h.rolle:
+            a = I['Hips']; b = I['Chest']; q = norm(X[b] - X[a]); m = (X[a] + X[b]) / 2; R = achsdreh(q, h.rolle); W = [R @ w for w in W]; X = (X - m) @ R.T + m; L[0] = R; T[0] = m - R @ m; W[0] = R
         if h.dreh:
             R = RY(h.dreh); c = np.array([0, 0, h.achse]); W = [R @ w for w in W]; X = (X - c) @ R.T + c; L[0] = R; T[0] = c - R @ c
         return W, X, L, T, M
@@ -140,6 +144,9 @@ class Rig:
     def fluegel(self, h, s, sg, setz, X, W, bieg=None):
         ho, zu, dr, fa, sp, ne, bi = h.w[s]; q = self.fal; hu = norm((self.S['WingFore' + s] - self.S['Wing' + s])); c = self.I['Chest']; g = weich(fa); R = RX(ne) @ RZ(sg * ho) @ RY(sg * zu) @ achsdreh(hu, -sg * dr) @ RY(sg * q['schulter'] * g)
         setz('Wing' + s, R); setz('WingFore' + s, RY(sg * q['ellbogen'] * g)); setz('WingHand' + s, RY(sg * q['hand'] * g) @ RX(0)); eng = 1 - (1 - g) * sp
+        if 'PlumeA' + s in self.I:   # Phönix: Armschwingen drehen sich beim Falten gegen den Arm, das hintere Paar folgt dem vorderen verzögert
+            setz('PlumeA' + s, RY(sg * -34 * g)); setz('PlumeB' + s, RY(sg * 36 * g)); v = self.nachzug.get(s); v = h.w[s] if v is None else v; f2 = weich(min(1, v[3] * 1.12 + h.hw[2])); st = 1 + h.hw[3]
+            if 'PlumeW1' + s in self.I: setz('PlumeW1' + s, RX(v[5] * .6) @ RZ(sg * (v[0] * .72 * st + h.hw[0] - 14 * f2)) @ RY(sg * (v[1] * .7 + h.hw[1] + 30 * f2))); setz('PlumeW2' + s, RZ(sg * v[0] * .08) @ RY(sg * -40 * f2)); setz('PlumeW3' + s, RZ(sg * v[0] * .14) @ RY(sg * 74 * f2))
         for k in range(self.nf):
             a, b = self.sp[k]; d1 = norm((b - a) * [sg, 1, 1]); ax = np.cross(np.array([0, 1.0, 0]), d1) * -1; e = bieg[k] if bieg is not None else 0; w = RY(sg * q['finger'][k] * eng); setz(f'Finger{k + 1}{s}', w @ achsdreh(ax, (bi * .35 + e * .45))); setz(f'Finger{k + 1}b{s}', achsdreh(ax, bi + e))
 
@@ -168,8 +175,11 @@ class Kette:
 def clip(rig, fn, dauer, schleife=False, fps=FPS):
     """Tastet fn(t) -> Haltung ab. Schleifen laufen dreimal durch, damit die Federn eingeschwungen sind."""
     nb = int(round(dauer * fps)); bilder = nb + 1; sch = 1 / fps; runden = 3 if schleife else 1; vorlauf = 0 if schleife else 12; S, I = rig.S, rig.I; Z = {}; aus = []; bz = {s: np.zeros((rig.nf, 2)) for s in 'LR'}; alt = {}; ges = runden * nb + (1 if not schleife else 0) + vorlauf; letzt = None
+    rig.nachzug = {}
     for b in range(ges):
-        t = (b % nb) * sch if schleife else max(0, b - vorlauf) * sch; h = fn(t); W, X, L, T, M = rig.rechne(h); neu = {}
+        t = (b % nb) * sch if schleife else max(0, b - vorlauf) * sch; h = fn(t)
+        for s in 'LR': n = rig.nachzug.get(s); rig.nachzug[s] = h.w[s].copy() if n is None else n + (h.w[s] - n) * (1 - np.exp(-sch / .15))
+        W, X, L, T, M = rig.rechne(h); neu = {}
         # Fingerstrahlen biegen sich gegen die Bewegung der Flügelspitze durch die Luft
         for s, sg in (('L', 1), ('R', -1)):
             hand = I['WingHand' + s]; v = np.zeros(rig.nf)

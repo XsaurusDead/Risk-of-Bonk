@@ -8,13 +8,14 @@ from bewegung import Haltung, folge, bogen, weich, Rig, Kette
 import skelett
 TAU = 2 * pi
 A3 = lambda *a: np.array(a, float)
+RUHE = {}   # Ruhelage von Kopf und Hüfte des Drachen, der gerade eingerichtet ist
 
 
 # ================================================================ Drache einrichten
 def rig(wer):
     S = skelett.lava() if wer == 'lava' else skelett.phoenix(); S.kiefer = 24.0; lava = wer == 'lava'; sch = [f'Tail{i + 1}' for i in range(sum(b[0].startswith('Tail') for b in S.B))]; ke = [Kette(sch, S.schwanz[-1], hz=(4.2, 1.35), d=.62, masse=.45, wind=.05, boden=(1.0, .16))]
     if not lava: ke += skelett.federketten(S, Kette)
-    r = Rig(S, lid=skelett.LID, ketten=ke, bodenfrei=.12); r.wer = wer; r.ho = 0 if lava else 1; return r
+    RUHE.update(kopf=S['Head'].copy(), huefte=S['Hips'].copy(), phoenix=not lava); r = Rig(S, lid=skelett.LID, ketten=ke, bodenfrei=.12); r.wer = wer; r.ho = 0 if lava else 1; return r
 
 
 def steh(ph=0):
@@ -349,7 +350,7 @@ def hover(t, D=1.6): w = TAU * t / D; h = schweben(t / D); h.kd = h.kd + A3(0, 4
 
 def absturz(steil=80, tief=0.0):
     """Sturz mit angelegten Schwingen."""
-    h = Haltung(); h.hd = A3(steil, 0, 0); h.h = A3(0, .3 + tief, 0); h.kf = 1; r = B.RX(steil) @ A3(0, 1.0, 3.5) ; z0 = A3(0, 2.38, -1.45) + B.RX(steil) @ A3(0, .55, 5.1); h.k = z0 - A3(0, 4.70, 3.06); h.kd = A3(steil + 6, 0, 0); h.hals = A3(16, 0); h.fluegel(16, 62, 0, .80, .1, -4, 2); h.fuss('F', (-.12, .92, -.55), 78, 34, 1); h.fuss('H', (-.18, .78, -1.75), 104, 26, 1); h.s = A3(0, 0, 0, 0); h.s2 = A3(0, 0); h.maul = 16; h.wind = 16; h.frei = 9; h.lid = .4; return h
+    h = Haltung(); h.hd = A3(steil, 0, 0); h.h = A3(0, .3 + tief, 0); h.kf = 1; r = B.RX(steil) @ A3(0, 1.0, 3.5) ; z0 = A3(0, 2.38, -1.45) + B.RX(steil) @ A3(0, .55, 5.1); h.k = z0 - (A3(0, 4.70, 3.06) if not RUHE['phoenix'] else RUHE['kopf']); h.kd = A3(steil + 6, 0, 0); h.hals = A3(16, 0); h.fluegel(16, 62, 0, .80, .1, -4, 2); h.fuss('F', (-.12, .92, -.55), 78, 34, 1); h.fuss('H', (-.18, .78, -1.75), 104, 26, 1); h.s = A3(0, 0, 0, 0); h.s2 = A3(0, 0); h.maul = 16; h.wind = 16; h.frei = 9; h.lid = .4; return h
 
 
 def skyfall(t):
@@ -372,7 +373,276 @@ def _brems(t): h = schweben((t / .62) % 1, 1.1); heben(h, 2.2 * (1 - weich(t / .
 # ================================================================ Listen
 LAVA = dict(Idle=(idle, 6, 1), Walk=(walk, 1.15, 1), Move=(move, .9, 1), Attack=(attack, 1.7, 0), Leap=(leap, 2.7, 0), Volley=(volley, 2.4, 0), Roar=(roar, 2.2, 0), Breath=(breath, 4.3, 0), Hit=(hit, .6, 0), Death=(death, 2.8, 0), Bite=(bite, 1.35, 0), Combo=(combo, 3.3, 0), TailSwipe=(schwanzfeger, 2.1, 0), WingGust=(winggust, 2.6, 0), Stomp=(stomp, 1.9, 0), ChargeWind=(chargewind, 1.2, 0), Charge=(charge, .64, 1), BreathSweep=(breathsweep, 3.6, 0), Rebirth=(rebirth, 4.2, 0), Stagger=(stagger, 4.0, 0), Cleave=(cleave, 4.9, 0), SpearCast=(spearcast, 2.7, 0), Shell=(shell, 5.4, 0), ShellBurst=(shellburst, 2.2, 0),
             TailSpear=(tailspear, 2.2, 0), LavaVomit=(lavavomit, 2.6, 0), Inhale=(inhale, 3.2, 0), RingBreath=(ringbreath, 3.6, 0), DiveLava=(divelava, 1.5, 0), EmergeLava=(emergelava, 1.8, 0), Cataclysm=(cataclysm, 5.0, 0), Fly=(fly, 2.5, 1), Hover=(hover, 1.6, 1), FlyTurnL=(kurve(1), 1.2, 1), FlyTurnR=(kurve(-1), 1.2, 1), Glide=(gleiten, 1.5, 1), SkyFall=(skyfall, 3.6, 0), Land=(land, 1.7, 0))
-PHOENIX = {}
+# ================================================================ Phönix: Boden
+def stolz(ph=0):
+    """Grundhaltung des Phönix: Hals aufgerichtet, Schwingen angelegt, Schweif schwebt hinter ihm."""
+    h = Haltung(); h.fluegel(40, 12, 0, .80, .4, -20, 2); h.hw = A3(6, 0, .04, 0); h.k = A3(0, .02, -.16); h.hals = A3(6, 0); h.s = A3(4, 0, .4, 0); h.s2 = A3(.8, 0); h.maul = 2; h.x['PlumeC1'] = A3(4, 0, 0); return h
+
+
+def krone_auf(h, k):
+    """Federkrone und Wangenfedern aufstellen (Drohen, Schreien)."""
+    h.x['PlumeC1'] = A3(4 + 30 * k, 0, 0); h.x['PlumeC2'] = A3(16 * k, 0, 0); h.x['PlumeDL'] = A3(0, 24 * k, 16 * k); h.x['PlumeDR'] = A3(0, -24 * k, -16 * k); return h
+
+
+def ph_idle(t):
+    w = TAU * t / 6; h = stolz(); atem(h, sin(2 * w), 1.0); h.h = h.h + A3(.05 * sin(w), 0, .02 * cos(w)); h.hd = h.hd + A3(0, 1.2 * sin(w + .5), 1.2 * sin(w)); q = bogen(t, (.6, 0), (.78, 1), (1.9, 1), (2.08, -1), (3.1, -1), (3.3, .2), (4.6, .2), (4.8, 0)); h.kd = A3(2 + 2 * sin(2 * w), 20 * q, 9 * q); h.k = h.k + A3(.16 * q, .05 * sin(2 * w), 0); h.lid = max(.06, blinzeln(t, .70, 2.0, 4.72)); h.maul = 2 + 1.5 * sin(2 * w)
+    p = bogen(t, (3.4, 0), (3.75, 1), (4.05, .35), (4.3, .8), (5.1, 0)); krone_auf(h, .10 + .9 * p + .06 * sin(2 * w)); h.s[1] = 7 * sin(w - .5); h.s[3] = 1.2 * sin(w - 1); h.s2 = A3(.8 + .5 * sin(2 * w), 2.2 * sin(w - 1.4))
+    for s, sg in (('L', 1), ('R', -1)): h.w[s] = h.w[s] + A3(14 * p + 1.2 * sin(w + sg), -4 * p, 0, -.26 * p, .4 * p, 0, 0)
+    return h
+
+
+def ph_gang(f0):
+    def f(t): h = f0(t); d = stolz(); h.fluegel(falt=.80); h.hw = d.hw; h.k = h.k + A3(0, .10, -.12); h.s = h.s + A3(5, 0, 1.4, 0); h.s2 = h.s2 * .5; krone_auf(h, .15); return h
+    return f
+
+
+def ph_roar(t):
+    """Schrei am Boden."""
+    h = roar(t); return krone_auf(h, bogen(t, (.2, 0), (.6, 1), (1.7, 1), (2.2, 0)))
+
+
+def ph_kokon(st=1.0):
+    """Zusammengerollt wie im Ei: letztes Bild des Lavadrachen, erstes des Phönix."""
+    h = kugel(st); h.k = A3(.35, -3.55, -.95) * st; h.fluegel(52, -8, 0, .78, 2.2, -40, -10); h.hw = A3(10, 0, .1, 0); return h
+
+
+# ================================================================ Phönix: Luft
+def ph_schlag(p, st=1.0):
+    """Etwas weicher und weiter ausholend als beim Lavadrachen."""
+    ho, zu, dr, fa, ne, kb = schlag(p, st * 1.04); return ho + 2, zu, dr * 1.1, fa * .92, ne, kb
+
+
+def ph_flug(p, st=1.0, neig=0.0, wind=6.0, kopf=0.0):
+    h = flug(p, st, neig, wind, kopf, hub=.30); ho, zu, dr, fa, ne, kb = ph_schlag(p, st); h.fluegel(ho, zu, dr, fa, 1 - .2 * fa, ne, 0); h.hw = A3(-3, 6, 0, .18); d = RUHE['kopf'] - A3(0, 4.70, 3.06); h.k = h.k - A3(0, d[1] * .62, d[2] * 1.0); h.hals = h.hals + A3(4, 0); bein = 2.0 * st * sin(TAU * p - 1.1); h.fuss('F', (-.22, 1.20, -.95), 104 + 2 * bein, 52, 1); h.fuss('H', (-.22, 1.42, -2.05), 122 + 2 * bein, 44, 1); return krone_auf(h, .12)
+
+
+def ph_fly(t, D=2.5):
+    p = 2 * t / D; h = ph_flug(p % 1); w = TAU * t / D; h.kd = h.kd + A3(0, 5 * sin(w), 2 * sin(w)); h.s[1] = 6 * sin(w); h.s2[1] = 3 * sin(w - 1); h.hd = h.hd + A3(0, 0, 2.4 * sin(w)); h.lid = max(.08, blinzeln(t, 1.6)); return h
+
+
+def ph_gleiten(t, D=1.5):
+    w = TAU * t / D; h = ph_flug(.10, 0); h.h = A3(0, .25 + .06 * sin(w), 0); h.hd = A3(3 + .9 * sin(w), 0, 1.2 * sin(w)); h.wind = 9; h.fluegel(13 + 1.8 * sin(w), 4, 2, .02, 1, 1.5, 6); h.hw = A3(-2, 8, 0, .2)
+    for s, o in (('L', 0), ('R', 1.4)): h.w[s] = h.w[s] + A3(1.4 * sin(w + o), 0, 2 * sin(2 * w + o), 0, 0, 0, 4.0 * sin(3 * w + o) + 2.2 * sin(5 * w + o))
+    h.s = A3(-1 + 1.6 * sin(w), 2.4 * sin(w + .8), -.3, .8 * sin(w)); h.s2 = A3(.8 * sin(w - 1.2), 1.4 * sin(w - .8)); return h
+
+
+def ph_kurve(sg, neig=34, D=1.2, st=.72):
+    def f(t):
+        p = t / D; h = ph_flug(p, st); h.hd = h.hd + A3(0, 0, -neig * sg); h.r = h.r + A3(-5, 9 * sg, -8 * sg); h.k = h.k + A3(.75 * sg, .15, -.25); h.kd = h.kd + A3(0, 26 * sg, -12 * sg); h.hals = h.hals + A3(0, 12 * sg); h.s[1] = 13 * sg; h.s[3] = 1.6 * sg; a, b = ('L', 'R') if sg > 0 else ('R', 'L'); h.w[a] = h.w[a] + A3(-6, 5, 0, .10, 0, 0, 0); h.w[b] = h.w[b] + A3(5, -4, 0, -.02, 0, 0, 0); return h
+    return f
+
+
+def ph_schweben(p, st=1.0):
+    ho, zu, dr, fa, ne, kb = ph_schlag(p, 1.05 * st); h = schweben(p, st); h.fluegel(ho + 8, zu - 12, dr, fa, 1 - .2 * fa, ne + 22, 0); h.hw = A3(-6, 10, 0, .15); h.k = h.k + A3(0, -.35, .25); h.s = h.s * A3(.75, 1, .4, 1); h.s2 = h.s2 * .5; h.frei = 9; return krone_auf(h, .2)
+
+
+def ph_hover(t, D=1.6): w = TAU * t / D; h = ph_schweben(t / D); h.kd = h.kd + A3(0, 4 * sin(w), 0); h.s[1] = 5 * sin(w); return h
+
+
+def luft(rate=.625, st=1.0): return lambda t: ph_schweben((t * rate) % 1, st)
+def reise(rate=.8, st=1.0, **a): return lambda t: ph_flug((t * rate) % 1, st, **a)
+
+
+def ausgebreitet(st=1.0, tief=0.0):
+    """Schwebt mit weit offenen Schwingen, Brust heraus: Sonnenpose."""
+    h = ph_schweben(0, 0); h.hd = A3(-52, 0, 0); h.r = A3(-14, 0, 0); h.h = A3(0, .7 + tief, 0); h.k = A3(0, 1.1, -1.75); h.kd = A3(-10, 0, 0); h.fluegel(42 * st, -14, 0, 0, 1, 16, 6); h.hw = A3(-30, 14, 0, 0); h.fuss('F', (.30, .30, .10), 30, 20, 1); h.fuss('H', (.10, -.35, -.05), 52, 40, 1); h.s = A3(-24, 0, -.6, 0); h.s2 = A3(1.0, 0); h.frei = 9; return krone_auf(h, .9)
+
+
+def ballen(st=1.0):
+    """In der Luft eng zusammengezogen, Schwingen um den Leib: sammelt Kraft."""
+    h = ph_schweben(0, 0); h.hd = A3(-30, 0, 0); h.r = A3(20, 0, 0); h.h = A3(0, .5, 0); h.k = A3(0, -1.5, -1.25); h.kd = A3(48, 0, 0); h.hals = A3(26, 0); h.eng = .45; h.fluegel(26, -52, 0, .42, 1, 6, -14); h.hw = A3(0, -30, .3, 0); h.fuss('F', (-.2, .75, .15), 60, 50, 1); h.fuss('H', (-.1, .75, .35), 40, 50, 1); h.s = A3(20, 0, 5, 0); h.s2 = A3(4, 0); h.lid = .5; h.brust = .1; h.frei = 9; return h
+
+
+def ph_speit(h, auf=44):
+    h.maul = auf; h.k = h.k + A3(0, -.25, .45); h.kd = h.kd + A3(20, 0, 0); return h
+
+
+def mische(a, b, k): return a.zu(b, k)
+
+
+def schrei_z(h, t, z, st=1.0):
+    h.kd = h.kd + A3(zittern(t, 1.8), zittern(t + .3, 1.6, 9), zittern(t + .6, 1.2, 8)) * z * st; h.zunge = A3(-8 + 6 * sin(t * 9 * TAU), 6 * sin(t * 7 * TAU)) * z; h.maul += 3 * z * sin(t * 13 * TAU) * .5; return h
+
+
+def ph_rise(t):
+    """Bricht aus dem Kokon (0,3), steht in Flammen auf und schreit (0,7–1,5), stößt sich ab (1,9), schwebt."""
+    a = aufgebaeumt(1.05); a.fluegel(64, -16, 0, 0, 1, 10, 4); a.hw = A3(-10, 0, 0, 0); a.maul = 50; a.k = A3(0, .7, -1.1); a.kd = A3(-24, 0, 0); g = geduckt(.9); g.fluegel(66, -6, 0, .05, 1, 6, 0); g.kd = A3(-16, 0, 0); ab = lambda u: heben(ph_schweben(((u - 1.80) / .8) % 1, 1.15), 0)
+    h = folge(t, (0, ph_kokon()), (.24, ph_kokon(1.05)), (.50, a, 'a'), (1.5, a), (1.80, g, 'w'), (2.05, ab, 1.5), (3.4, ab, 'l')); z = bogen(t, (.6, 0), (.72, 1), (1.45, 1), (1.6, 0)); schrei_z(h, t, z); krone_auf(h, bogen(t, (.24, 0), (.5, 1), (1.6, 1), (2.4, .2))); h.frei = 9 * weich((t - 1.85) / .2); h.dreh = 0; return h
+
+
+def takeoff(t):
+    """Duckt sich, ein gewaltiger Schlag (1,02) hebt ihn vom Boden."""
+    d = geduckt(1.1); d.fluegel(68, -10, 0, 0, 1, 8, 6); d.hw = A3(-8, 0, 0, 0); d.kd = A3(-14, 0, 0); s = ph_schweben(.40, 1.3); s.h = A3(0, .9, .1); s.fluegel(-32, 4, 0, .02, 1, -6, -12); s.maul = 26; ab = lambda u: ph_schweben(((u - 1.02) / .80 + .42) % 1, 1.15)
+    h = folge(t, (0, stolz()), (.62, d, 'a'), (.84, d), (1.06, s, 1.5), (1.35, ab, 'w'), (2.6, ab, 'l')); h.frei = 9 * weich((t - .98) / .12); krone_auf(h, bogen(t, (.2, .1), (.6, .8), (1.4, .8), (2.2, .2))); return h
+
+
+def ph_land(t):
+    f = lambda u: _phbrems(u); u = gestampft(.9); u.fluegel(56, -4, 0, .06, 1, 4, 0); u.hw = A3(-8, 0, 0, 0); u.maul = 22; h = folge(t, (0, f), (.70, f, 'l'), (.95, u, 1.3), (1.14, u), (1.7, stolz())); h.h = h.h + A3(0, .07 * ruck(t, .95, 4, 6), 0); h.frei = 9 * (1 - weich((t - .5) / .4)); return krone_auf(h, bogen(t, (0, .2), (.95, .8), (1.7, .05)))
+
+
+def _phbrems(t): h = ph_schweben((t / .62) % 1, 1.1); heben(h, 2.2 * (1 - weich(t / .95))); h.fuss('H', (.1, .05, .55), -10, -14, 1); h.fuss('F', (.1, .35, .55), 10, -10, 1); return h
+
+
+def flyvolley(t):
+    """Drei Feuerbälle: 0,66 links, 1,20 rechts, 1,74 Mitte; jeder Schuss schiebt ihn zurück."""
+    f = luft(1.0, .8); q = lambda y, auf: (lambda u: _kopf(f(u), y, auf)); hol = lambda y: (lambda u: _hol(f(u), y)); h = folge(t, (0, f), (.46, hol(16), 'a'), (.66, q(18, 48), 's'), (.80, q(18, 40)), (1.02, hol(-16)), (1.20, q(-18, 48), 's'), (1.34, q(-18, 40)), (1.56, hol(0)), (1.74, q(0, 52), 's'), (1.92, q(0, 44)), (3.0, f, 'w')); r_ = sum(ruck(t, z, 2.2, 5) for z in (.66, 1.20, 1.74)); h.h = h.h + A3(0, .05, -.22) * r_; h.hd = h.hd + A3(-4 * r_, 0, 0); return h
+def _hol(h, y): h.k = h.k + A3(-.02 * y, .45, -.65); h.kd = h.kd + A3(-20, -y * .6, 0); h.maul = 20; h.kehle = .2; h.brust += .15; return h
+def _kopf(h, y, auf): h.k = h.k + A3(.012 * y, -.45, .55); h.kd = h.kd + A3(24, y, 0); h.maul = auf; h.kehle = .08; return h
+
+
+def flybreath(t):
+    """Anflug bis 0,96, holt bis 2,46 Luft, speit Feuer senkrecht nach unten bis 4,5."""
+    f = luft(.8, .85); an = reise(1.0, .8)
+    def hol(u): h = f(u); k = weich((u - 1.1) / 1.2); h.k = h.k + A3(0, .75 * k, -.55 * k); h.kd = h.kd + A3(-30 * k, 0, 0); h.brust += .34 * k; h.kehle += .18 * k; h.maul = 16 + 14 * k; return krone_auf(h, .2 + .7 * k)
+    def spei(u): h = f(u); h.k = h.k + A3(.28 * sin((u - 2.5) * 2.2), -.95, .30); h.kd = A3(66 + 4 * sin(u * 5), 9 * sin((u - 2.5) * 2.2), 0); h.hals = A3(24, 0); h.maul = 48; h.kehle = .1 + .05 * sin(u * 9 * TAU); h.hd = h.hd + A3(12, 0, 0); return feuerzittern(krone_auf(h, .9), u, 1)
+    return folge(t, (0, an), (.70, an, 'l'), (1.1, f), (1.3, hol), (2.42, hol, 'l'), (2.56, spei, 's'), (4.5, spei, 'l'), (5.1, f), (5.6, f, 'l'))
+
+
+def featherstorm(t):
+    """Zieht die Schwingen weit zurück und schleudert sie nach vorn: Federn fliegen bei 0,84 und 1,56."""
+    f = luft(.8, .8); w0 = ausgebreitet(); w0.fluegel(46, 26, 0, .02, 1, 26, 10); w0.k = A3(0, .7, -1.3); w0.maul = 18; v = ausgebreitet(); v.hd = A3(-28, 0, 0); v.fluegel(16, -46, 20, .06, 1, -10, -18); v.k = A3(0, -.1, -.4); v.kd = A3(12, 0, 0); v.maul = 42; v.r = A3(14, 0, 0); return folge(t, (0, f), (.55, w0, 'a'), (.70, w0), (.88, v, 1.8), (1.04, v), (1.34, w0, 'w'), (1.42, w0), (1.60, v, 1.8), (1.80, v), (2.7, f))
+
+
+def dive(t):
+    """Sammelt sich hoch oben (bis 1,3), kippt, stürzt ab 1,38 und fegt flach über den Boden (bis 2,6), zieht hoch."""
+    f = luft(.8, .9); a = ausgebreitet(1.3); a.fluegel(62, -4, 0, .05, 1, 10, 4); a.maul = 34; st = absturz(38); st.fluegel(18, 58, 0, .62, .3, -2, 2); st.maul = 26; st.frei = 9; fl = ph_flug(.1, 0); fl.hd = A3(6, 0, 0); fl.fluegel(7, 24, 0, .22, 1, 2, 4); fl.maul = 34; fl.k = fl.k + A3(0, -.35, .35); fl.wind = 14; fl.fuss('F', (.05, .35, .25), 40, -10, 1); zi = ph_flug(.2, 1.1); zi.hd = A3(-24, 0, 0); zi.maul = 14
+    def feg(u): h = fl.kopie(); w = u * TAU; h.hd = h.hd + A3(1.5 * sin(w * 2), 0, 9 * sin(w * .9)); return krone_auf(h, .0)
+    h = folge(t, (0, f), (.62, a, 'a'), (1.18, a), (1.42, st, 'w'), (1.74, feg, 'w'), (2.55, feg, 'l'), (2.85, zi, 1.5), (3.6, f)); schrei_z(h, t, bogen(t, (.5, 0), (.65, .7), (1.1, .7), (1.25, 0))); h.frei = 9; return h
+
+
+def ph_skyfall(t):
+    """Steigt (bis 1,2), stürzt ab 2,1 als brennender Speer, Aufprall 2,40, Schwingen reißen auf."""
+    auf = lambda u: _phsteig(u / .62); hoch = ausgebreitet(1.5); hoch.maul = 46; hoch.kd = A3(-30, 0, 0); kipp = absturz(24); kipp.fluegel(50, 14, 0, .35, .7, -4, 4); s = absturz(68); s.frei = 9; u = gestampft(1.3); u.fluegel(38, -12, 0, .04, 1, -8, -6); u.hw = A3(-10, 0, 0, 0); u.maul = 40; h = folge(t, (0, auf), (1.12, auf, 'l'), (1.42, hoch, 'a'), (1.66, hoch), (2.05, kipp), (2.22, s, 'w'), (2.40, u, 's'), (2.76, u), (3.6, stolz())); h.h = h.h + A3(0, .12 * ruck(t, 2.40, 4, 5), 0); h.frei = 9 * (1 - weich((t - 2.2) / .16)); return krone_auf(h, bogen(t, (1.0, .2), (1.4, 1), (1.8, 1), (2.1, 0), (2.4, .9), (3.6, .05)))
+def _phsteig(p): h = ph_schweben(p % 1, 1.1); h.hd = h.hd + A3(-8, 0, 0); h.wind = 3; return h
+
+
+def salvo(t):
+    """Bogenflug, alle 0,41 s ein Feuerstoß, Kopf wandert von Seite zu Seite."""
+    f = reise(1.22, .75); w = t / .41; z = bogen(t, (.1, 0), (.35, 1), (4.3, 1), (4.7, 0)); p = w % 1; h = f(t); st = max(0, 1 - p / .45) if t > .2 else 0; y = 24 * sin(t * 1.35 * pi); h.kd = h.kd + A3(20 * z + 8 * st, y * z, 0); h.k = h.k + A3(.014 * y, -.15, .25 * st - .25 * p) * z; h.maul = 10 + 36 * st * z; h.kehle = .12 * p * z; h.hd = h.hd + A3(0, 0, -10 * sin(t * 1.35 * pi)) * z; h.r = h.r + A3(-2.5 * st, 0, 0) * z; return krone_auf(h, .3 * z + .12)
+
+
+def quake(t):
+    """Drei Stampfer: 0,90, 2,04, 3,18. Dazwischen hebt ihn je ein Flügelschlag."""
+    a = aufgebaeumt(1.05); a.fluegel(64, -10, 0, 0, 1, 8, 4); a.maul = 30; u = gestampft(1.15); u.fluegel(2, 4, 0, .04, 1, -12, -12); u.maul = 34; h = folge(t, (0, stolz()), (.58, a, 'a'), (.72, a), (.90, u, 's'), (1.14, u), (1.70, a, 'a'), (1.86, a), (2.04, u, 's'), (2.28, u), (2.84, a, 'a'), (3.00, a), (3.18, u, 's'), (3.50, u), (4.1, stolz())); h.h = h.h + A3(0, .09, 0) * sum(ruck(t, z, 4, 6) for z in (.90, 2.04, 3.18)); return krone_auf(h, bogen(t, (0, .05), (.6, .9), (3.4, .9), (4.1, .05)))
+
+
+def wingstorm(t):
+    """Vier Sturmschläge: 0,84, 1,50, 2,16, 2,82."""
+    f = luft(.8, .8); a = ausgebreitet(1.25); a.fluegel(60, 6, 0, .02, 1, 18, 8); a.maul = 14; b = ausgebreitet(); b.hd = A3(-30, 0, 0); b.fluegel(-14, -30, 10, .02, 1, -8, -20); b.h = A3(0, 1.15, -.35); b.k = A3(0, .2, -.7); b.kd = A3(8, 0, 0); b.maul = 30; kf = [(0, f), (.50, a, 'a'), (.62, a)]
+    for i, z in enumerate((.84, 1.50, 2.16, 2.82)): kf += [(z, b, 1.7), (z + .10, b)] + ([(z + .46, a, 'w')] if i < 3 else [])
+    return folge(t, *kf, (3.5, f))
+
+
+def sow(t, D=5.6):
+    """Kreist und streut Glut: rollt sich wechselnd in die Kurve, Schweif schwingt weit aus."""
+    w = TAU * t / D; q = sin(pi * min(1, t / D)) ** .4; h = ph_flug((t * 1.0714) % 1, .85); y = sin(w * 2); h.hd = h.hd + A3(0, 0, -26 * y) * q; h.r = h.r + A3(-3, 7 * y, -7 * y) * q; h.k = h.k + A3(.5 * y, .05, -.15) * q; h.kd = h.kd + A3(14, 20 * y, -8 * y) * q; h.s[1] += 24 * sin(w * 4) * q; h.s[3] += 4 * sin(w * 4 - .8) * q; h.s2[1] += 5 * sin(w * 4 - 1.6) * q; h.maul = 10 + 10 * abs(y); return krone_auf(h, .4 * q)
+
+
+def firering(t):
+    """Anflug bis 1,08, dann vier Ringe: 1,92, 2,64, 3,36, 4,08; jedes Mal zusammenziehen und aufreißen."""
+    an = reise(1.0, .85); b = ballen(); b.fluegel(30, -30, 0, .30, 1, 6, -8); b.hd = A3(-36, 0, 0); a = ausgebreitet(1.0); a.maul = 40; a.h = A3(0, 1.0, 0); kf = [(0, an), (.95, an, 'l'), (1.45, b, 'w'), (1.70, b)]
+    for i, z in enumerate((1.92, 2.64, 3.36, 4.08)): kf += [(z, a, 1.7), (z + .16, a)] + ([(z + .50, b, 'w')] if i < 3 else [])
+    f = luft(.8, .9); return folge(t, *kf, (4.8, f), (5.4, f, 'l'))
+
+
+def spin(t):
+    """Feuerrad: dreht sich 0,72–1,8 zweimal um die Hochachse, Schweif wird zum Kreis."""
+    f = luft(.8, .8); b = ballen(.8); r_ = ausgebreitet(.35); r_.hd = A3(-14, 0, -8); r_.fluegel(8, 2, 0, .04, 1, 6, 0); r_.s = A3(-6, -26, 0, -5); r_.s2 = A3(0, -6); r_.k = A3(-.5, .1, -.6); r_.kd = A3(4, -34, 0); r_.maul = 34; r_.wind = 4; h = folge(t, (0, f), (.52, b, 'a'), (.66, b), (.84, r_, 1.5), (1.72, r_), (2.3, f)); k = max(0, min(1, (t - .60) / 1.25)); h.dreh = -720 * (k * k * (3 - 2 * k) if k < 1 else 1) - 14 * bogen(t, (.2, 0), (.5, -1), (.62, -1), (.75, 0)); h.achse = 0; return h
+
+
+def nova(t, D=6.0, an_=1.08, bum=4.08):
+    """Anflug, sammelt sich in einer Kugel aus Schwingen, zittert immer stärker, explodiert (4,08), glüht nach."""
+    an = reise(1.0, .85); b = ballen(); a = ausgebreitet(1.35); a.maul = 54; a.kd = A3(-30, 0, 0); a.k = A3(0, 1.3, -2.0); a.h = A3(0, 1.1, 0); f = luft(.8, .8); n = ausgebreitet(.6); n.kd = A3(16, 0, 0); n.maul = 16; n.fluegel(18, -4, 0, .05, 1, 8, 6)
+    h = folge(t, (0, an), (an_ - .1, an, 'l'), (an_ + .7, b, 'w'), (bum - .10, b), (bum + .10, a, 1.8), (bum + .55, a), (bum + 1.0, n), (D - .35, f), (D, f, 'l')); z = bogen(t, (an_ + .5, 0), (bum - .2, 1), (bum - .02, 1.4), (bum + .05, 0)); s = sin(t * (1.2 + .5 * z) * TAU); h.h = h.h + A3(.03 * zittern(t, 1, 10), .10 * s + .03 * zittern(t + .4, 1, 12), 0) * z; h.brust += .10 * z * (1 + s)
+    for x in 'LR': h.w[x][0] += z * (5 * s + zittern(t, 2, 11)); h.w[x][1] -= z * 5
+    schrei_z(h, t, bogen(t, (bum, 0), (bum + .12, 1), (bum + .6, 1), (bum + .8, 0))); return krone_auf(h, bogen(t, (0, .12), (an_ + .6, 0), (bum - .1, 0), (bum + .1, 1), (bum + 1.2, .6), (D, .12)))
+
+
+def supernova(t): return nova(t, 6.0, .6, 5.0)
+
+
+def flyroar(t):
+    f = luft(.8, .8); a = ausgebreitet(1.2); a.k = A3(0, 1.2, -1.9); a.kd = A3(-26, 0, 0); a.maul = 22; b = ausgebreitet(1.05); b.hd = A3(-34, 0, 0); b.k = A3(0, .1, -.3); b.kd = A3(6, 0, 0); b.maul = 54; h = folge(t, (0, f), (.46, a, 'a'), (.60, a), (.74, b, 1.7), (1.75, b), (2.6, f)); z = bogen(t, (.66, 0), (.78, 1), (1.7, 1), (1.9, 0)); schrei_z(h, t, z, 1.3)
+    for s in 'LR': h.w[s][0] += z * 6 * sin(t * 2.2 * TAU); h.w[s][6] += z * zittern(t, 4, 9)
+    return krone_auf(h, bogen(t, (.2, .2), (.7, 1), (1.8, 1), (2.6, .2)))
+
+
+def flyhit(t):
+    f = luft(.8, .8); a = ph_schweben(.2, .3); a.h = A3(-.2, .1, -.45); a.hd = A3(-52, 8, -14); a.k = A3(-.5, 1.3, -1.9); a.kd = A3(-16, -26, -18); a.maul = 34; a.lid = 1; a.fluegel(44, -20, 0, .22, .9, 20, 12); a.fluegel(hoch=20, falt=.3, seite='R'); return krone_auf(folge(t, (0, f), (.12, a, 'a'), (.6, f)), bogen(t, (0, .2), (.12, .8), (.6, .2)))
+
+
+def deathfinal(t):
+    """Schreit auf, stürzt trudelnd ab (Aufschlag 1,7), liegt, hebt noch einmal den Kopf, verglüht."""
+    a = ausgebreitet(1.3); a.maul = 54; a.kd = A3(-34, 18, 14); a.k = A3(0, 1.4, -2.1); tr = absturz(30); tr.hd = A3(26, 0, -34); tr.fluegel(38, 10, 0, .35, .9, 0, 14); tr.fluegel(hoch=4, falt=.5, seite='R'); tr.maul = 30; tr.fuss('F', (.2, .4, .2), 20, 10, 1); l = kugel(.72); l.h = A3(.2, -1.62, .1); l.hd = A3(2, 0, -16); l.r = A3(4, 0, -8); l.k = A3(1.0, -4.65, 1.05); l.kd = A3(6, 20, -50); l.maul = 20; l.lid = 1; l.fluegel(1, 6, 0, .10, 1, -8, 2); l.fluegel(hoch=-20, zurueck=22, falt=.30, bieg=6, seite='R'); l.hw = A3(-10, 0, -.4, 0); l.s = A3(-8, 14, -.2, 2); l.s2 = A3(.3, 2); l.zunge = A3(12, 12); k = l.kopie(); k.k = A3(.6, -3.5, .7); k.kd = A3(-18, 6, -14); k.lid = .35; k.maul = 30
+    h = folge(t, (0, luft(.8, .8)), (.30, a, 'a'), (.72, a), (1.2, tr, 'w'), (1.52, tr), (1.70, l, 's'), (2.5, l), (3.1, k, 'w'), (3.6, k), (4.3, l, 1.6), (5.0, l)); h.h = h.h + A3(0, .14 * ruck(t, 1.7, 3.5, 5), 0); h.dreh = 200 * bogen(t, (.72, 0), (1.70, 1)); h.achse = 0; h.frei = 9 * (1 - weich((t - 1.45) / .2)); schrei_z(h, t, bogen(t, (.2, 0), (.34, 1), (.8, 1), (1.0, 0))); return krone_auf(h, bogen(t, (0, .2), (.3, 1), (1.0, .8), (1.7, 0), (5, 0)))
+
+
+def spiritcall(t):
+    """Ruft die Geister (1,08): Kopf in den Himmel, Schwingen heben sich langsam, bis 3,4 lösen sie sich."""
+    f = luft(.8, .8); a = ballen(.7); b = ausgebreitet(1.4); b.kd = A3(-52, 0, 0); b.k = A3(0, 1.3, -2.3); b.maul = 48; h = folge(t, (0, f), (.70, a, 'a'), (.86, a), (1.10, b, 1.6), (3.4, b), (4.2, f), (4.6, f, 'l')); z = bogen(t, (1.0, 0), (1.15, 1), (3.3, 1), (3.6, 0)); w = t * .8 * TAU; h.k = h.k + A3(.25 * sin(w), .06 * sin(2 * w), 0) * z; h.kd = h.kd + A3(0, 12 * sin(w), 8 * sin(w)) * z
+    for s, sg in (('L', 1), ('R', -1)): h.w[s] = h.w[s] + A3(8 * sin(w * 1.5 + sg * .5), 0, 0, 0, 0, 0, 5 * sin(w * 1.5 - .6)) * z
+    schrei_z(h, t, z * .6); return krone_auf(h, bogen(t, (.7, 0), (1.1, 1), (3.4, 1), (4.4, .2)))
+
+
+def eclipse(t):
+    """Verdunkelung: wächst mit ausgebreiteten Schwingen langsam in die Höhe, reißt bei 4,14 die Finsternis herab."""
+    f = luft(.8, .8); g = lambda u: _glut(u); b = ausgebreitet(.3); b.hd = A3(-24, 0, 0); b.fluegel(-22, -22, 0, .02, 1, -12, -16); b.maul = 52; b.kd = A3(28, 0, 0); b.k = A3(0, -.3, -.2); h = folge(t, (0, f), (1.0, g, 'w'), (3.86, g, 'l'), (4.14, b, 's'), (4.55, b), (5.4, f), (5.8, f, 'l')); schrei_z(h, t, bogen(t, (4.1, 0), (4.16, 1), (4.6, 1), (4.8, 0))); return krone_auf(h, bogen(t, (.4, .2), (1.2, 1), (4.6, 1), (5.6, .2)))
+def _glut(u): h = ausgebreitet(.9 + .16 * (u - 1)); q = (u - 1) / 3; h.h = h.h + A3(0, .35 * q + .06 * sin(u * 3), 0); h.kd = A3(-14 - 26 * q, 0, 0); h.k = h.k + A3(0, .2 * q, -.2 * q); h.maul = 10 + 18 * q; h.brust = .08 + .16 * q; [h.w.__setitem__(s, h.w[s] + A3(2.5 * sin(u * 2.6), 0, 0, 0, 0, 0, 3 * sin(u * 7) * q)) for s in 'LR']; return h
+
+
+def wingblades(t):
+    """Klingen aus Federn: 0,78 rechte, 1,50 linke, 2,34 beide Schwingen."""
+    f = luft(.8, .8)
+    def hol(sg): h = ausgebreitet(.8); h.hd = A3(-34, 16 * sg, 14 * sg); a, b = ('R', 'L') if sg > 0 else ('L', 'R'); h.w[a] = A3(60, 28, 0, .02, 1, 16, 8); h.w[b] = A3(16, -8, 0, .1, 1, 6, 0); h.kd = A3(4, -18 * sg, 0); h.k = A3(0, .3, -.9); h.maul = 16; return h
+    def hieb_(sg): h = ausgebreitet(.6); h.hd = A3(-24, -26 * sg, -16 * sg); a, b = ('R', 'L') if sg > 0 else ('L', 'R'); h.w[a] = A3(-16, -52, 24, .04, 1, -14, -18); h.w[b] = A3(34, 14, 0, .08, 1, 8, 4); h.kd = A3(12, 14 * sg, 0); h.k = A3(0, -.1, -.35); h.maul = 38; return h
+    a2 = ausgebreitet(1.35); a2.fluegel(62, 24, 0, .02, 1, 22, 10); a2.maul = 22; b2 = ausgebreitet(.6); b2.hd = A3(-14, 0, 0); b2.fluegel(-8, -56, 24, .05, 1, -12, -20); b2.maul = 50; b2.kd = A3(14, 0, 0); b2.k = A3(0, -.5, .1); return folge(t, (0, f), (.48, hol(1), 'a'), (.62, hol(1)), (.80, hieb_(1), 1.7), (.94, hieb_(1)), (1.24, hol(-1), 'w'), (1.34, hol(-1)), (1.52, hieb_(-1), 1.7), (1.66, hieb_(-1)), (2.02, a2, 'w'), (2.16, a2), (2.36, b2, 1.8), (2.60, b2), (3.6, f))
+
+
+# ---- neue Angriffe des Phönix (Rate 1,0)
+def talonrake(t):
+    """Zieht flach über den Boden, Hinterkrallen voraus (0,9–2,0), reißt hoch."""
+    f = luft(.8, .9); an = ph_flug(.1, .4); an.hd = A3(14, 0, 0); an.fluegel(30, 10, 0, .10, 1, 6, 4); kr = ausgebreitet(.8); kr.hd = A3(-46, 0, 0); kr.h = A3(0, .1, -.2); kr.fluegel(46, -10, 0, .04, 1, 18, 8); kr.fuss('H', (.10, -.25, 1.45), -28, -26, 1); kr.fuss('F', (.15, .35, .75), 10, -20, 1); kr.k = A3(0, .35, -.75); kr.kd = A3(26, 0, 0); kr.maul = 34; kr.wind = 8
+    def zieh(u): h = kr.kopie(); w = u * 2.1 * TAU; h.w['L'][0] += 7 * sin(w); h.w['R'][0] += 7 * sin(w); h.f['HL'] = h.f['HL'] + A3(0, .10 * sin(w), .16 * sin(w), 12 * sin(w), 0); h.f['HR'] = h.f['HR'] + A3(0, -.10 * sin(w), -.16 * sin(w), -12 * sin(w), 0); h.hd = h.hd + A3(0, 0, 4 * sin(w * .5)); return h
+    h2 = ph_flug(.35, 1.2); h2.hd = A3(-26, 0, 0); return krone_auf(folge(t, (0, f), (.50, an, 'w'), (.86, zieh, 1.5), (2.0, zieh, 'l'), (2.18, h2, 1.4), (2.4, f)), .3)
+
+
+def helixdive(t):
+    """Schraubt sich mit angelegten Schwingen um die eigene Achse in die Tiefe (Aufschlag 2,2)."""
+    f = luft(.8, .9); a = ausgebreitet(1.3); a.maul = 30; s = absturz(58); s.fluegel(14, 60, 0, .78, .2, 0, 2); s.frei = 9; s.wind = 12; u = gestampft(1.2); u.fluegel(44, -14, 0, .02, 1, -4, 0); u.hw = A3(-8, 0, 0, 0); u.maul = 44; h = folge(t, (0, f), (.45, a, 'a'), (.62, a), (.95, s, 'w'), (2.02, s), (2.2, u, 's'), (2.45, u), (2.8, stolz())); k = max(0, min(1, (t - .70) / 1.42)); q = 1080 * k ** 1.5 if t < 2.12 else 1080
+    if 0 < k < 1: h.hd = h.hd + A3(0, 0, 0); h.x['Root'] = q
+    h.rolle = q; h.frei = 9 * (1 - weich((t - 2.02) / .14)); h.h = h.h + A3(0, .10 * ruck(t, 2.2, 4, 6), 0); return krone_auf(h, bogen(t, (0, .2), (.5, 1), (1.0, 0), (2.1, 0), (2.3, 1), (2.8, .1)))
+
+
+def ei(st=1.0):
+    h = ballen(st); h.hd = A3(-8, 0, 0); h.r = A3(30, 0, 0); h.h = A3(0, .2, 0); h.k = A3(0, -2.6, -1.75); h.kd = A3(74, 0, 0); h.eng = .34; h.fluegel(34, -30, 0, .62, 2.4, -30, -18); h.hw = A3(16, -20, .35, 0); h.fuss('F', (-.15, .95, -.1), 70, 60, 1); h.fuss('H', (-.1, 1.15, .45), 40, 60, 1); h.s = A3(-14, 0, -15, 0); h.s2 = A3(-19, 0); h.lid = 1; h.maul = 0; h.frei = 9; h.x['PlumeC1'] = A3(-14, 0, 0); return h
+
+
+def sunegg(t): h = folge(t, (0, luft(.8, .8)), (.38, ausgebreitet(1.2), 'a'), (.50, ausgebreitet(1.2)), (1.2, ei(), 'w')); return h
+def suneggloop(t, D=2.0):
+    w = TAU * t / D; h = ei(); h.h = h.h + A3(0, .10 * sin(w), 0); h.brust = .08 + .08 * sin(2 * w); h.hd = h.hd + A3(2 * sin(w), 0, 2.5 * sin(w + 1))
+    for s in 'LR': h.w[s][0] += 2.5 * sin(2 * w); h.w[s][6] += 2 * sin(2 * w + .5)
+    return h
+def suneggburst(t): a = ausgebreitet(1.4); a.maul = 54; a.kd = A3(-28, 0, 0); a.h = A3(0, 1.2, 0); f = luft(.8, .8); h = folge(t, (0, ei()), (.16, ei(1.06)), (.36, a, 1.6), (.78, a), (1.4, f)); schrei_z(h, t, bogen(t, (.28, 0), (.4, 1), (.8, 1), (.95, 0))); return krone_auf(h, bogen(t, (.2, 0), (.36, 1), (.8, 1), (1.4, .2)))
+
+
+def mirrorflight(t):
+    """Rolle nach links, teilt sich in Spiegelbilder (1,2), schwebt drohend."""
+    f = luft(.8, .8); a = ph_flug(.0, .6); a.hd = A3(-6, 0, 0); a.fluegel(30, 16, 0, .45, 1, 0, 0); b = ausgebreitet(1.1); b.maul = 40; h = folge(t, (0, f), (.35, a, 'w'), (.95, a), (1.2, b, 1.6), (1.5, b), (2.0, f)); h.rolle = 360 * weich((t - .30) / .75); return krone_auf(h, bogen(t, (0, .2), (.9, 0), (1.2, 1), (2.0, .2)))
+
+
+def rimstorm(t): h = ph_kurve(1, 46, 1.6, .9)(t); h.kd = h.kd + A3(14, 16, 0); h.maul = 22 + 8 * sin(TAU * t / 1.6); return h
+
+
+PH_BODEN = dict(Walk=(ph_gang(walk), 1.15, 1), Move=(ph_gang(move), .9, 1), Combo=(combo, 3.3, 0), TailSwipe=(schwanzfeger, 2.1, 0), Breath=(breath, 4.3, 0), Hit=(hit, .6, 0), Stagger=(stagger, 4.0, 0), ChargeWind=(chargewind, 1.2, 0), Charge=(charge, .64, 1), Roar=(ph_roar, 2.2, 0), Bite=(bite, 1.35, 0))
+PHOENIX = dict(Idle=(ph_idle, 6, 1), **PH_BODEN, Fly=(ph_fly, 2.5, 1), Glide=(ph_gleiten, 1.5, 1), Hover=(ph_hover, 1.6, 1), FlyTurnL=(ph_kurve(1), 1.2, 1), FlyTurnR=(ph_kurve(-1), 1.2, 1), Rise=(ph_rise, 3.4, 0), TakeOff=(takeoff, 2.6, 0), Land=(ph_land, 1.7, 0), FlyVolley=(flyvolley, 3.0, 0), FlyBreath=(flybreath, 5.6, 0), FeatherStorm=(featherstorm, 2.7, 0), Dive=(dive, 3.6, 0), SkyFall=(ph_skyfall, 3.6, 0), Salvo=(salvo, 4.8, 0), Quake=(quake, 4.1, 0), WingStorm=(wingstorm, 3.5, 0), Sow=(sow, 5.6, 0), FireRing=(firering, 5.4, 0), Spin=(spin, 2.3, 0), Nova=(nova, 6.0, 0), FlyRoar=(flyroar, 2.6, 0), FlyHit=(flyhit, .6, 0), DeathFinal=(deathfinal, 5.0, 0), SpiritCall=(spiritcall, 4.6, 0), WingBlades=(wingblades, 3.6, 0), Eclipse=(eclipse, 5.8, 0),
+               TalonRake=(talonrake, 2.4, 0), HelixDive=(helixdive, 2.8, 0), SunEgg=(sunegg, 1.2, 0), SunEggLoop=(suneggloop, 2.0, 1), SunEggBurst=(suneggburst, 1.4, 0), MirrorFlight=(mirrorflight, 2.0, 0), RimStorm=(rimstorm, 1.6, 1), Supernova=(supernova, 6.0, 0))
+
+
+def mit_kranz(f, d, s):
+    """Sonnenring hinter dem Kopf dreht sich in jedem Clip mit (Vierteldrehungen, damit Schleifen schließen)."""
+    v = 90 * max(1, round(d / 4)) / d if s else 22
+    def g(t): h = f(t); h.x['PlumeRad'] = A3(0, 0, v * t); return h
+    return g
 
 
 def liste(wer): return LAVA if wer == 'lava' else PHOENIX
@@ -382,7 +652,7 @@ def alle(wer, art='pc', nur=None):
     r = rig(wer); aus = []
     for n, (f, d, s) in liste(wer).items():
         if nur and n not in nur: continue
-        b = B.clip(r, f, d, bool(s)); D, P, M = B.bahnen(r, b, d, tol=.0009 if art == 'pc' else .0016); aus.append((n, None, D, P, M))
+        b = B.clip(r, mit_kranz(f, d, s) if wer == 'phoenix' else f, d, bool(s)); D, P, M = B.bahnen(r, b, d, tol=.0009 if art == 'pc' else .0016); aus.append((n, None, D, P, M))
     return aus
 
 
@@ -391,7 +661,7 @@ if __name__ == '__main__':
     from PIL import Image
     wer, ziel, *cl = sys.argv[1:]; r = rig(wer); L = liste(wer); bl = []; n = 7
     for c in cl:
-        f, d, s = L[c]; o, _ = stab.blatt(r, c, f, d, bool(s), n=n, sp=n, blick=('seite', 'schraeg') if len(cl) < 5 else ('seite',), weit=17 if c in ('Fly', 'Glide', 'Hover', 'SkyFall', 'Land', 'FlyTurnL', 'FlyTurnR', 'Leap', 'DiveLava', 'EmergeLava') else 14); bl.append(o)
+        f, d, s = L[c]; o, _ = stab.blatt(r, c, f, d, bool(s), n=n, sp=n, blick=('seite', 'schraeg') if len(cl) < 5 else ('seite',), weit=19 if wer == 'phoenix' and c not in PH_BODEN else 17 if c in ('Fly', 'Glide', 'Hover', 'SkyFall', 'Land', 'FlyTurnL', 'FlyTurnR', 'Leap', 'DiveLava', 'EmergeLava') else 14); bl.append(o)
     w = max(b.width for b in bl); o = Image.new('RGB', (w, sum(b.height for b in bl))); y = 0
     for b in bl: o.paste(b, (0, y)); y += b.height
     o.resize((o.width * 2 // 3, o.height * 2 // 3), Image.LANCZOS).save(ziel, quality=88)

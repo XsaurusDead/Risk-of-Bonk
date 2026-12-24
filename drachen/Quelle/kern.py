@@ -256,7 +256,7 @@ def zellen(V, g, s):
 def schuppen(V, N, idx, C, U, W, G, spitz, sd):
     """V, N: Punkte mit Normale; idx: nächste Schuppen je Punkt; C, U, W: Mitte, Laufrichtung, Querrichtung; G: (halbe Länge, halbe Breite).
     Rückgabe: Höhe 0..1, Kantenabstand 0..1, Kiel, Nummer. Oben liegt die Schuppe, deren hinteres Ende den Punkt deckt (wie Dachziegel)."""
-    n, K = idx.shape; o = np.zeros((n, 4))
+    n, K = idx.shape; o = np.zeros((n, 6))
     for i in prange(n):
         bu = -9.0; bj = -1; be = 0.0; bv = 0.0
         for k in range(K):
@@ -269,7 +269,7 @@ def schuppen(V, N, idx, C, U, W, G, spitz, sd):
             if e <= 0: continue
             if u > bu: bu = u; bj = j; be = min(e, (1 - u) * 1.1); bv = v
         if bj < 0: o[i, 3] = -1; continue
-        o[i, 0] = 0.30 + 0.70 * (0.5 + 0.5 * bu) ; o[i, 1] = min(1.0, be * 2.2); o[i, 2] = max(0.0, 1 - abs(bv) * 2.6) * min(1.0, be * 3) ; o[i, 3] = bj
+        o[i, 0] = 0.30 + 0.70 * (0.5 + 0.5 * bu) ; o[i, 1] = min(1.0, be * 2.2); o[i, 2] = max(0.0, 1 - abs(bv) * 2.6) * min(1.0, be * 3) ; o[i, 3] = bj; o[i, 4] = bu; o[i, 5] = bv
     return o
 
 
