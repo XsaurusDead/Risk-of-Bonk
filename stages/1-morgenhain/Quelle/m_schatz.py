@@ -105,15 +105,32 @@ def menhir(a):
 
 
 # ---------------------------------------------------------------- Schatztruhe
+def kopf_(L, r=0.012, c=GOLD): return sum((dreh([(0, r * 0.66), (r * 0.62, r * 0.50), (r, 0.0)], je(voll=12, pc=7) / max(S.q, 1e-6), 'metall', c, 1.0, hart=180).r(90, 0, 0).mat(_dreh(n)).t(*p) for p, n in L), M()) if nah() else M()
+def blatt_(l, b, c=GOLD, d=0.006):
+    """Goldenes Blatt mit Mittelrippe, Stiel im Ursprung, Spitze nach +y, Vorderseite +z."""
+    t = np.linspace(0, 1, je(voll=9, pc=5))[1:-1]; w = b * np.sin(np.pi * t ** 0.8) ** 0.85; P = np.vstack([[0, 0], np.c_[w, t * l], [0, l], np.c_[-w, t * l][::-1]]); return platte(P, d, 0.0018 if S.art == 'voll' else 0, 'metall', c, 1.0, woelb=b * 0.42, unten=False)
+def ranke_(s=1):
+    """Goldranke mit drei Blättern und eingerollter Spitze, etwa 0,13 breit und 0,24 hoch; s spiegelt."""
+    P = spline([(-0.040, -0.115, 0), (0.010, -0.085, 0), (0.036, -0.030, 0), (0.012, 0.030, 0), (-0.028, 0.066, 0), (-0.030, 0.108, 0), (0.008, 0.120, 0), (0.026, 0.094, 0), (0.008, 0.076, 0)], je(voll=5, pc=3)); m = rohr(P, lambda t: 0.0088 * (1 - 0.42 * t), je(voll=9, pc=6) / max(S.q, 1e-6), 'metall', GOLD, 1.0).s_(1, 1, 0.8) + kugel(0.0120, je(voll=14, pc=7) / max(S.q, 1e-6), 'metall', GOLD, 1.0).t(0.008, 0.077, 0.001)
+    for x, y, w, l, b in ((0.034, -0.050, -62, 0.050, 0.022), (0.018, 0.018, 58, 0.062, 0.023), (-0.026, 0.060, -48, 0.056, 0.021), (-0.018, -0.103, 40, 0.050, 0.018)): m = m + blatt_(l, b).r(0, 0, w).t(x, y, 0.0)
+    return m if s > 0 else m.sx()
+
+
 def truhe_unten(a):
     for i, (y0, y1) in enumerate(((0.035, 0.155), (0.158, 0.278), (0.281, 0.398))):
         for s in (-1, 1): a += holz((-0.445, (y0 + y1) / 2, s * 0.272), (0.445, (y0 + y1) / 2, s * 0.272), y1 - y0, 0.026, [HELL, '#f0cc9c', '#ffeccc'][i]); a += holz((s * 0.442, (y0 + y1) / 2, -0.268), (s * 0.442, (y0 + y1) / 2, 0.268), y1 - y0, 0.026, ['#f0cc9c', HELL, '#ffeccc'][i], n=(s, 0, 0))
     a += quader(0.88, 0.02, 0.54, 'eiche', 0, 0, MITTEL, bs=1).t(0, 0.045, 0)
-    for x in (-0.27, 0.27): a += quader(0.062, 0.37, 0.020, 'metall', 0.007, 1, EI, g=0.7).t(x, 0.215, 0.292); a += quader(0.062, 0.37, 0.016, 'metall', 0.006, 1, EI, g=0.7).t(x, 0.215, -0.290); a += nieten([((x, y, 0.302), (0, 0, 1)) for y in (0.08, 0.22, 0.35)], 0.014, GOLD)
+    for x in (-0.27, 0.27): a += quader(0.062, 0.37, 0.020, 'metall', 0.007, 1, EI, g=0.7).t(x, 0.215, 0.292); a += quader(0.062, 0.37, 0.016, 'metall', 0.006, 1, EI, g=0.7).t(x, 0.215, -0.290); a += kopf_([((x, y, 0.302), (0, 0, 1)) for y in (0.065, 0.165, 0.265, 0.365)], 0.0125)
     for sx in (-1, 1):
         for sz in (-1, 1): a += quader(0.075, 0.035, 0.075, 'metall', 0.01, 0, EI2, g=0.6).t(sx * 0.42, 0.018, sz * 0.255); a += quader(0.095, 0.09, 0.022, 'metall', 0.007, 0, EI, g=0.7).t(sx * 0.412, 0.355, sz * 0.288); a += quader(0.022, 0.09, 0.095, 'metall', 0.007, 2, EI, g=0.7).t(sx * 0.456, 0.355, sz * 0.248); a += quader(0.03, 0.27, 0.03, 'metall', 0.008, 1, EI, g=0.7).t(sx * 0.448, 0.185, sz * 0.278)
         a += rohr([(sx * (0.462 + 0.045 * np.sin(t)), 0.25 - 0.055 * np.sin(t), 0.07 * np.cos(t)) for t in np.linspace(0, np.pi, je(voll=15, pc=8, q=5))], 0.010, 8, 'metall', EI2, 0.7); a += sum((quader(0.02, 0.045, 0.045, 'metall', 0.006, 1, EI, g=0.7).t(sx * 0.460, 0.255, z * 0.07) for z in (-1, 1)), M())
     a += quader(0.135, 0.15, 0.024, 'metall', 0.010, 1, GOLD, g=1.0).t(0, 0.315, 0.294) + dreh([(0.0, 0.004), (0.020, 0.0)], 12, 'metall', '#2a2030').r(90, 0, 0).t(0, 0.325, 0.3065) + quader(0.014, 0.045, 0.004, 'metall', 0, 1, '#2a2030').t(0, 0.300, 0.3065); a += stern(0.030, 0.006).t(0, 0.365, 0.306) if nah() else M()
+    if nah():   # Goldschmuck: Ranken um das Schloss, Smaragd darunter, Eckbeschläge unten, Profilleisten, Stern an den Seiten
+        for s in (-1, 1): a += ranke_(s).t(s * 0.158, 0.225, 0.2860); a += rohr([(-0.405, 0.392 if s > 0 else 0.048, 0.2885), (0.405, 0.392 if s > 0 else 0.048, 0.2885)], 0.0062, 6 / max(S.q, 1e-6), 'metall', GOLD, 1.0)
+        a += juwel(0.026, 0.036, 'gruen', '#5cf08c', 0.010).t(0, 0.155, 0.2855); a += kopf_([((x, y, 0.3065), (0, 0, 1)) for x in (-0.052, 0.052) for y in (0.256, 0.374)], 0.0075, '#fff0b8')
+        for sx in (-1, 1):
+            a += stern(0.052, 0.007).r(0, 90 * sx, 0).t(sx * 0.4555, 0.130, 0); a += kopf_([((sx * 0.4672, y, z), (sx, 0, 0)) for y in (0.330, 0.380) for z in (-0.268, -0.228, 0.228, 0.268)], 0.0085)
+            for sz in (-1, 1): a += quader(0.095, 0.075, 0.022, 'metall', 0.007, 0, EI, g=0.7).t(sx * 0.412, 0.068, sz * 0.288); a += quader(0.022, 0.075, 0.095, 'metall', 0.007, 2, EI, g=0.7).t(sx * 0.456, 0.068, sz * 0.248); a += kopf_([((sx * x, y, sz * 0.2992), (0, 0, sz)) for x in (0.386, 0.438) for y in (0.050, 0.086, 0.330, 0.380)], 0.0085)
     # Goldhaufen
     def hf(u, v): w = u * TAU; r = v; x, z = np.cos(w) * 0.415 * r, np.sin(w) * 0.245 * r; h = 0.10 + 0.20 * (1 - r ** 1.6); return np.stack([x, h, z], -1)
     m = flaeche(hf, je(voll=44, pc=18, q=9), je(voll=16, pc=7, q=3), 'metall', '#ffd048', minu=9, minv=3); m = m if m.N[:, 1].sum() > 0 else M(m.P, -m.N, m.U, m.C, m.G, m.F[:, ::-1]); m.G[:] = 1.0; a += m; g = np.random.default_rng(2200)
@@ -130,8 +147,16 @@ def truhe_oben(a, dreh_=0):
         q = np.array([(z, y - 0.012 * (y > 0.02)) for z, y in R]); a += platte(q[::-1], 0.024, 0.004 if S.art == 'voll' else 0, 'eiche', '#f0cc9c').r(0, -90, 0).t(s * 0.432 + 0.012, 0, 0)
     for x, b in ((-0.27, 0.062), (0.27, 0.062), (-0.440, 0.036), (0.440, 0.036)):
         for (z0, y0), (z1, y1) in zip(R[:-1], R[1:]): l = np.hypot(z1 - z0, y1 - y0); n = norm(A(0, z1 - z0, -(y1 - y0))); a += balken((x, y0, z0), (x, y1, z1), b, 0.011, EI, n=n, stoff='metall', f=0.004).t(*(n * 0.001))
-        if abs(x) < 0.3: a += nieten([((x, y + 0.010, z), (0, y / 0.2, (z - 0.287) / 0.287)) for z, y in R[1:-1]], 0.013, GOLD)
-    a += quader(0.085, 0.13, 0.020, 'metall', 0.008, 1, GOLD, g=1.0).t(0, 0.000, 0.586); a += stern(0.026, 0.005).t(0, 0.02, 0.597) if nah() else M(); a += rohr([(-0.40, 0, -0.004), (0.40, 0, -0.004)], 0.011, 8, 'metall', EI2, 0.7)
+        nn = lambda z, y: norm(A(0, y / 0.2, (z - 0.287) / 0.287)); a += kopf_([(A(x, y, z) + nn(z, y) * 0.0085, nn(z, y)) for z, y in R[1:-1]], 0.0125 if abs(x) < 0.3 else 0.0085)
+    a += quader(0.085, 0.13, 0.020, 'metall', 0.008, 1, GOLD, g=1.0).t(0, 0.000, 0.586); a += stern(0.026, 0.005).t(0, 0.02, 0.597) if nah() else M()
+    if nah():   # Deckelschmuck: Blätterkranz mit Sternrubin auf der Schräge, Goldleisten an Rand und First, Perlen an der Vorderkante
+        def auf(m, x, u, h=0.012): z, y = 0.287 - 0.287 * np.cos(u), 0.205 * np.sin(u) ** 0.85; n = norm(A(0, np.sin(u) * 1.15, -np.cos(u))); e = A(1, 0, 0); return m.mat(np.stack([e, np.cross(n, e), n], 1)).t(x, y + n[1] * h, z + n[2] * h)
+        um = np.radians(128); k = stern(0.050, 0.008) + juwel(0.015, 0.021, 'aqua', '#8ff6ff', 0.012).t(0, 0, 0.006)
+        for w in (-1, 1): k = k + sum((blatt_(0.048 - 0.006 * j, 0.015).r(0, 0, w * (-90 + (24 if j % 2 else -20))).t(w * (0.052 + 0.034 * j), (0.010 if j % 2 else -0.008), -0.001) for j in range(4)), M()) + rohr([(w * 0.045, 0, 0), (w * 0.110, 0.004, 0), (w * 0.176, 0, 0)], 0.0045, 6 / max(S.q, 1e-6), 'metall', GOLD, 1.0)
+        a += auf(k, 0, um, 0.004)
+        a += rohr([(-0.425, 0.012, 0.5835), (0.425, 0.012, 0.5835)], 0.0068, 6 / max(S.q, 1e-6), 'metall', GOLD, 1.0); a += kopf_([((x, 0.026, 0.584), (0, 0.25, 1)) for x in np.linspace(-0.225, 0.225, 10) if abs(x) > 0.05], 0.0075)
+        for x in (-0.4615, 0.4615): a += rohr([(x, y + 0.004 * (y > 0.01), z) for z, y in R], 0.0060, 6 / max(S.q, 1e-6), 'metall', GOLD, 1.0)
+    a += rohr([(-0.40, 0, -0.004), (0.40, 0, -0.004)], 0.011, 8, 'metall', EI2, 0.7)
 
 
 def deckel_auf(q):
