@@ -391,6 +391,11 @@
    ]
   }
  ],
+ "sondertage": {
+  "2026-12-24": {"ab": 18, "bis": 21, "faktor": 0.7, "grund": "Heiligabend: Essen und Bescherung"},
+  "2026-12-31": {"ab": 19, "bis": 24, "faktor": 0.7, "grund": "Silvester: viele feiern"}
+ },
+ "sondertage_hinweis": "Annahme, keine Messung.",
  "tage_faktor": {
   "1": 0.95,
   "2": 1.0,

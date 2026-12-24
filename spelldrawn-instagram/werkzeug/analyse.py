@@ -78,6 +78,9 @@ def stundenwerte(Z, datum, messungen=()):
     for h in range(24):
         europa = sum(z['gewicht'] * studien_kurve(Z, tag, h + z['versatz']) for z in Z['zonen'])
         momentan.append((1 - mc['gewicht']) * europa + mc['gewicht'] * roh[h] / hoch)
+    s = Z.get('sondertage', {}).get(datum.isoformat())
+    if s:
+        momentan = [m * (s['faktor'] if s['ab'] <= h < s['bis'] else 1) for h, m in enumerate(momentan)]
     # Ein Post sammelt sein Testpublikum in den ersten Stunden: die nächsten zwei zählen mit.
     werte = [0.6 * momentan[h] + 0.3 * momentan[min(h + 1, 23)] + 0.1 * momentan[min(h + 2, 23)] for h in range(24)]
     kurve, n = eigene_kurve(messungen)

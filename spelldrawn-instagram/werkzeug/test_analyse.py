@@ -19,8 +19,9 @@ def mit(**k):
 class Zeiten(unittest.TestCase):
     def test_abend_schlaegt_vormittag_und_nacht(self):
         for i in range(21):
-            w = A.stundenwerte(Z, dt.date(2026, 12, 25) + dt.timedelta(i))
-            self.assertIn(w.index(max(w)), (18, 19))
+            d = dt.date(2026, 12, 25) + dt.timedelta(i)
+            w = A.stundenwerte(Z, d)
+            self.assertIn(w.index(max(w)), (17, 18) if d.isoformat() in Z['sondertage'] else (18, 19))
             self.assertLess(w[3], 0.1)
 
     def test_feiertag_zaehlt_wie_sonntag(self):
@@ -36,6 +37,10 @@ class Zeiten(unittest.TestCase):
             tag = dt.date(2026, 12, 25) + dt.timedelta(zufall.randrange(20))
             abend += 17 <= A.empfehlung(z, tag) <= 20
         self.assertGreaterEqual(abend / 300, .95)
+
+    def test_heiligabend_17_uhr_fast_gleichauf(self):
+        w = A.stundenwerte(Z, dt.date(2026, 12, 24))
+        self.assertGreater(w[17] / max(w), .9)  # fast gleichauf mit 18 und 19 Uhr
 
     def test_eigene_zahlen_verschieben_erst_mit_menge(self):
         def m(n):

@@ -30,9 +30,9 @@ Bald verfügbar
 
 ## Posts
 
-Alle 13 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit und auf das europäische Publikum gelegt. Zuerst die fünf Reels, dann alles andere. Prüfergebnis: `BEWERTUNG.md`.
+Alle 13 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit und auf das europäische Publikum gelegt. Start an Heiligabend um 17 Uhr, dann bis zum 28.12. jeden Abend ein Reel, danach alles andere. Prüfergebnis: `BEWERTUNG.md`.
 
-### 10. Four guardians. One dragon. One wand. (Reel, 2026-12-25, 19:00 Uhr)
+### 10. Four guardians. One dragon. One wand. (Reel, 2026-12-24, 17:00 Uhr)
 
 Dateien: `posts/10_reel-guardians.mp4`, `posts/10_reel-guardians-cover.jpg`
 
@@ -52,7 +52,7 @@ Which guardian are you NOT fighting alone: I, II, III or IV? 👇
 
 Alternativtext: Epic teaser reel from the VR game Spelldrawn: four dark guardians appear one after another, a dragon spreads its wings, then a wand draws a glowing rune and spells explode. Text: Coming soon.
 
-### 11. Can you guess the spell? (Reel, 2026-12-26, 19:00 Uhr)
+### 11. Can you guess the spell? (Reel, 2026-12-25, 19:00 Uhr)
 
 Dateien: `posts/11_reel-quiz.mp4`, `posts/11_reel-quiz-cover.jpg`
 
@@ -70,7 +70,7 @@ Coming soon to Meta Quest. Send this to the friend who thinks they're a genius a
 
 Alternativtext: Quiz reel from the VR game Spelldrawn: a wand draws a circle, a square, a spiral and an hourglass, viewers choose between two spell names before the timer runs out.
 
-### 12. The plan vs. what actually happened (Reel, 2026-12-27, 19:00 Uhr)
+### 12. The plan vs. what actually happened (Reel, 2026-12-26, 19:00 Uhr)
 
 Dateien: `posts/12_reel-plan.mp4`, `posts/12_reel-plan-cover.jpg`
 
@@ -88,7 +88,7 @@ Tag the friend who opens the chest every single time. 👇 And follow @spelldraw
 
 Alternativtext: Funny co-op reel from the VR game Spelldrawn: four mages make a plan in a mine, one of them opens a chest that turns out to be a monster, and all of them run from a horde of skeletons.
 
-### 13. Animals I met while playing as a wizard (Reel, 2026-12-28, 19:00 Uhr)
+### 13. Animals I met while playing as a wizard (Reel, 2026-12-27, 19:00 Uhr)
 
 Dateien: `posts/13_reel-animals.mp4`, `posts/13_reel-animals-cover.jpg`
 
@@ -106,7 +106,7 @@ Which one would you adopt? Tell us in the comments and follow @spelldrawn to mee
 
 Alternativtext: Scrapbook reel from the VR game Spelldrawn with instant photos of penguins, a snow owl, a seal, a mole with a miner's helmet, a lava turtle and a baby phoenix, then a snarling hellhound stamped Do not pet.
 
-### 2. You draw your spells (Reel, 2026-12-29, 18:00 Uhr)
+### 2. You draw your spells (Reel, 2026-12-28, 19:00 Uhr)
 
 Dateien: `posts/02_reel.mp4`, `posts/02_reel-cover.jpg`
 

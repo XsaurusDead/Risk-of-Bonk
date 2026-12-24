@@ -4,11 +4,11 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 
 | Termin (deutsche Zeit) | Post | Punkte | Zeit | Text | Medien | Hashtags |
 |---|---|--:|--:|--:|--:|--:|
-| Fr 25.12. 19:00 | Four guardians. One dragon. One wand. (Reel) | **99** | 98 | 100 | 100 | 100 |
-| Sa 26.12. 19:00 | Can you guess the spell? (Reel) | **99** | 98 | 100 | 100 | 100 |
-| So 27.12. 19:00 | The plan vs. what actually happened (Reel) | **99** | 98 | 100 | 100 | 100 |
-| Mo 28.12. 19:00 | Animals I met while playing as a wizard (Reel) | **95** | 95 | 85 | 100 | 100 |
-| Di 29.12. 18:00 | You draw your spells (Reel) | **100** | 100 | 100 | 100 | 100 |
+| Do 24.12. 17:00 | Four guardians. One dragon. One wand. (Reel) | **98** | 94 | 100 | 100 | 100 |
+| Fr 25.12. 19:00 | Can you guess the spell? (Reel) | **99** | 98 | 100 | 100 | 100 |
+| Sa 26.12. 19:00 | The plan vs. what actually happened (Reel) | **99** | 98 | 100 | 100 | 100 |
+| So 27.12. 19:00 | Animals I met while playing as a wizard (Reel) | **96** | 98 | 85 | 100 | 100 |
+| Mo 28.12. 19:00 | You draw your spells (Reel) | **99** | 95 | 100 | 100 | 100 |
 | Mi 30.12. 18:00 | How to throw a fireball (Karussell) | **100** | 100 | 100 | 100 | 100 |
 | Fr 01.01. 19:00 | Key Art (Bild) | **96** | 98 | 85 | 100 | 100 |
 | So 03.01. 19:00 | Which rune first? (Bild) | **99** | 98 | 100 | 100 | 100 |
