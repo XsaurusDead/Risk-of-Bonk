@@ -30,79 +30,81 @@ Bald verfügbar
 
 ## Posts
 
-Alle 13 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit. Die vier Trailer-Reels kommen zuerst.
+Alle 13 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit. Die vier neuen Reels kommen zuerst.
 
-### 10. Looks like a cute little VR game (Reel, 2026-12-25, 10:00 Uhr)
+### 10. Four guardians. One dragon. One wand. (Reel, 2026-12-25, 10:00 Uhr)
 
-Dateien: `posts/10_reel-cute.mp4`, `posts/10_reel-cute-cover.jpg`
+Dateien: `posts/10_reel-guardians.mp4`, `posts/10_reel-guardians-cover.jpg`
 
 ```
-Looks like a cute little VR game. Give it ten seconds. ⚡
+Four guardians. One dragon. And all you have is a wand. 🔥
 
-Then the sky turns, something wakes up, and the only thing between you and it is a wand and whatever you can draw.
+In Spelldrawn there is no spell menu. You raise your hand, you draw the rune, you let go. And you hope you drew it right, because something very big is already looking at you.
 
-Spelldrawn is a co-op VR magic game for Meta Quest. No button for every spell: you draw the rune, you aim, you let go. Coming soon.
+A co-op VR magic adventure for Meta Quest. Coming soon.
 
 Follow @spelldrawn so you're there on day one.
 
-Be honest: team hedgehog or team dragon? 👇
+Which guardian are you NOT fighting alone: I, II, III or IV? 👇
 
 #gaming #gamer #virtualreality #metaquest #fantasy
 ```
 
-Alternativtext: Reel from the VR game Spelldrawn: cute animals and waving mages, then the sky turns dark, a dragon appears and a wand draws glowing runes that become spells.
+Alternativtext: Epic teaser reel from the VR game Spelldrawn: four dark guardians appear one after another, a dragon spreads its wings, then a wand draws a glowing rune and spells explode. Text: Coming soon.
 
-### 11. POV: you draw your spells in VR (Reel, 2026-12-25, 18:00 Uhr)
+### 11. Can you guess the spell? (Reel, 2026-12-25, 18:00 Uhr)
 
-Dateien: `posts/11_reel-pov.mp4`, `posts/11_reel-pov-cover.jpg`
-
-```
-POV: you got a Quest for Christmas and nobody warned you about the wolves. 🐺
-
-Star for homing arcane bolts. Triangle for an ice spear. Spiral for dragon breath. In Spelldrawn you draw every spell with your own hand.
-
-A co-op VR magic game for Meta Quest, coming soon. Send this to someone who unwrapped a headset today and follow @spelldrawn for the release.
-
-Which rune are you learning first?
-
-#gaming #videogames #vr #metaquest #magic
-```
-
-Alternativtext: First-person reel from the VR game Spelldrawn: a hand with a wand draws a circle, a star, a triangle and a spiral that turn into fire, arcane bolts, ice and dragon breath.
-
-### 12. Tag 3 friends. Give them wands. (Reel, 2026-12-26, 18:00 Uhr)
-
-Dateien: `posts/12_reel-squad.mp4`, `posts/12_reel-squad-cover.jpg`
+Dateien: `posts/11_reel-quiz.mp4`, `posts/11_reel-quiz-cover.jpg`
 
 ```
-Tag 3 friends. Give them wands. What could go wrong? 🔥
+Can you guess the spell before the timer runs out? ⏳
 
-Spelldrawn is online co-op magic in VR for up to four players. Everyone draws their own runes, everyone swears they were aiming at the monster.
+Three runes, one bonus round, zero mercy. Comment your score and your answer for the last one: A or B?
 
-Coming soon to Meta Quest. Get your squad together now and follow @spelldrawn for the release.
+In Spelldrawn you draw every one of these with your own hand, in VR, while something runs at you.
 
-Who's the one that sets everything on fire? Tag them.
+Coming soon to Meta Quest. Send this to the friend who thinks they're a genius and follow @spelldrawn for round 2. 🪄
+
+#gaming #videogames #vr #metaquest #quiz
+```
+
+Alternativtext: Quiz reel from the VR game Spelldrawn: a wand draws a circle, a square, a spiral and an hourglass, viewers choose between two spell names before the timer runs out.
+
+### 12. The plan vs. what actually happened (Reel, 2026-12-26, 18:00 Uhr)
+
+Dateien: `posts/12_reel-plan.mp4`, `posts/12_reel-plan-cover.jpg`
+
+```
+The plan was perfect. The team was not. 💀
+
+Stay together. Be quiet. Wake nothing up. And DON'T open the chest.
+
+Spelldrawn is online co-op magic in VR for up to four players. Coming soon to Meta Quest.
+
+Tag the friend who opens the chest every single time. 👇 And follow @spelldrawn so your squad is ready for launch.
 
 #gaming #gamer #vr #metaquest #coopgames
 ```
 
-Alternativtext: Co-op reel from the VR game Spelldrawn: mages wave in a sunny meadow, then fight side by side with lightning, fire and ice.
+Alternativtext: Funny co-op reel from the VR game Spelldrawn: four mages make a plan in a mine, one of them opens a chest that turns out to be a monster, and all of them run from a horde of skeletons.
 
-### 13. Rating the animals in our VR game (Reel, 2026-12-27, 18:00 Uhr)
+### 13. Animals I met while playing as a wizard (Reel, 2026-12-27, 18:00 Uhr)
 
 Dateien: `posts/13_reel-animals.mp4`, `posts/13_reel-animals-cover.jpg`
 
 ```
-Rating the animals in our VR game. The last one lost points for personality. 🦔
+Animals I met while playing as a wizard. A very serious field study. 🐧
 
-You'll meet all of them in Spelldrawn, a co-op VR magic game for Meta Quest where you draw your own spells. Coming soon.
+The seal did nothing. 10 out of 10. The last one... we don't talk about the last one.
 
-Who gets your 10/10? Vote in the comments and follow @spelldrawn to meet them at launch.
+They all live in Spelldrawn, a co-op VR magic game for Meta Quest where you draw your own spells. Coming soon.
+
+Which one would you adopt? Tell us in the comments and follow @spelldrawn to meet them at launch.
 
 #gaming #videogames #virtualreality #metaquest #cuteanimals
 ```
 
-Alternativtext: Reel from the VR game Spelldrawn rating its animals: hedgehog, cat, meerkat, small mammoth, baby phoenix and penguins, then a red winged monster gets zero points.
+Alternativtext: Scrapbook reel from the VR game Spelldrawn with instant photos of penguins, a snow owl, a seal, a mole with a miner's helmet, a lava turtle and a baby phoenix, then a snarling hellhound stamped Do not pet.
 
 ### 1. Key Art (Bild, 2026-12-28, 18:00 Uhr)
 
@@ -292,7 +294,7 @@ Alternativtext: Close view of a huge red dragon with golden horns in front of gl
 
 ## Technik
 
-- Posts 1080 × 1350, Reels und Storys 1080 × 1920, Reels 13 bis 22 s, H.264/AAC, etwa −14 LUFS
+- Posts 1080 × 1350, Reels und Storys 1080 × 1920, Reels 13 bis 25 s, H.264/AAC, etwa −14 LUFS
 - Alle Bilder und Videoszenen stammen aus dem Spiel selbst
-- Musik in Reel 2: `frostboss.ogg`, ein eigenes Stück des Spiels. Reels 10 bis 13 nutzen Bild und Ton aus dem eigenen Trailer
-- Schriften: Cinzel und Alegreya Sans (SIL Open Font License)
+- Musik in Reel 2: `frostboss.ogg`, ein eigenes Stück des Spiels. Für die Reels 10 bis 13 wurde je ein eigenes Stück komponiert, alle Szenen sind neu im Spiel gedreht (Reel 10 enthält zusätzlich Szenen aus dem eigenen Trailer)
+- Schriften: Cinzel, Alegreya Sans, Archivo Black, Caveat und Lilita One (SIL Open Font License)
