@@ -212,7 +212,7 @@ def statue(a):
     a.teil(gl, (0, 3.3, 0.40), pulst(0.035, 3)); strecken(a, 1.027); sparen(a)
 
 
-@modell('Brunnen', 'Gefrorener Brunnen', 'Schloss', 'RF_Brunnen', stufen=2, ao=0.4, note='Mitten im Sprung gefroren: gewölbte Eisstrahlen mit Zapfen, Becken aus Keilsteinen mit Eisfläche (kein flüssiges Wasser); der Runenkristall schwebt und dreht sich')
+@modell('Brunnen', 'Gefrorener Brunnen', 'Schloss', 'RF_Brunnen', stufen=2, ao=0.4, note='Mitten im Sprung gefroren: gewölbte Eisstrahlen mit Zapfen, Becken aus Keilsteinen mit Eisfläche (kein flüssiges Wasser); der Runenkristall schwebt und dreht sich', misch=1)
 def brunnen(a):
     v = S.art == 'voll'; n = 60
     if fern(): a += felder([(1.98, 0, 1.98, 0.14, DUNKEL_ST[0]), (1.98, 0.14, 1.66, 0.20, SCHNEE[2]), (1.66, 0.20, 1.40, 0.50, NAVY_ST[1]), (1.40, 0.50, 1.80, 0.72, NAVY_ST[1]), (1.80, 0.72, 1.80, 0.95, HELL_ST[1]), (1.80, 0.95, 1.58, 0.95, SCHNEE[2]), (1.58, 0.95, 1.56, 0.78, HELL_ST[1]), (0.30, 0.80, 0.24, 1.90, STEIN[1]), (0.24, 1.90, 0.62, 2.30, HELL_ST[1]), (0.62, 2.30, 0.62, 2.42, NAVY_ST[1]), (0.62, 2.42, 0, 2.44, SCHNEE[2])], je(pcf=10, qf=7), 6, 0.05)

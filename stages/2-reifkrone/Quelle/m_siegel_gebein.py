@@ -127,7 +127,7 @@ def riesenschaedel(a):
 def eisblock(h, seed, ecken=12, schnitt=(0.80, 0.98)): m = fels(h, seed, je(voll=ecken, pc=max(9, ecken - 3), q=max(6, ecken - 7)), '#d8f6ff', '#9fdcf4', schnitt=schnitt, schief=0.16, stoff='eis', mat='eis', fase=0.06, hell=0.45, rau=0.03, flach=0.0); m.C = np.clip(rampe(EISB, 0.30 + 0.30 * np.clip((m.P[:, 1] / h[1] + 1) / 2, 0, 1) + 0.16 * m.N[:, 1] + 0.18 * rauschen(m.P, 2.2, seed, 2)) * (0.55 + 0.6 * m.C), 0, 1); return m
 
 
-@modell('Eisgrab', 'Eingefrorener Ritter', 'Gebeine', 'RF_Eisgrab', stufen=0, ao=0.45, note='Ritter auf sein Schwert gestützt, halb im Eisblock; sein Amulett glimmt noch')
+@modell('Eisgrab', 'Eingefrorener Ritter', 'Gebeine', 'RF_Eisgrab', stufen=0, ao=0.45, note='Ritter auf sein Schwert gestützt, halb im Eisblock; sein Amulett glimmt noch', misch=1)
 def eisgrab(a):
     a += stufe(1.28, 1.26, 0, 0.24, 1, 2, 531, STEIN); a += sims([(1.26, 0.23), (1.28, 0.25), (1.28, 0.30), (1.24, 0.34), (0.7, 0.345)], 8, HELLST[1], skal=0.6); a += goldsims(1.08, 0.37, 0.05, 0.03); a += stufe(1.06, 1.02, 0.39, 0.56, 1, 2, 533, DUNKELST); a += sims([(1.02, 0.55), (1.05, 0.57), (1.05, 0.61), (1.0, 0.65), (0.2, 0.655)], 8, HELLST[0], skal=0.6); a += schneering(1.0, 1.27, 0.34, 0.08, 535) + schneering(0.62, 1.04, 0.65, 0.10, 536, voll_=0.8)
     a += eisblock((0.80, 0.98, 0.42), 541, 14, (0.96, 1.06)).t(0, 1.52, -0.34); a += eisblock((0.24, 0.74, 0.30), 543).r(0, 8, 3).t(0.62, 1.32, 0.02) + eisblock((0.23, 0.60, 0.28), 544).r(0, -10, -4).t(-0.62, 1.18, 0.04) + eisblock((0.42, 0.20, 0.24), 545, 10).t(0.03, 0.82, 0.34) + eisblock((0.18, 0.38, 0.16), 546, 9).r(0, 20, 8).t(0.42, 0.98, 0.34)

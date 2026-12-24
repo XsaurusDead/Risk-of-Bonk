@@ -54,7 +54,7 @@ def busch(a):
     frostlaub(a, B, 3600, 0.135, 0.085, FROSTLAUB['busch'], 'spitz', 1262, grad=1.0, haengen=0.15, dicke=0.075, bis=58)
 
 
-@modell('Frostbeeren', 'Frostbeerenstrauch', 'Pflanzen', 'RF_Frostbeeren', stufen=2, ao=0.25, note='Rote Beeren mit Schneemützen')
+@modell('Frostbeeren', 'Frostbeerenstrauch', 'Pflanzen', 'RF_Frostbeeren', stufen=2, ao=0.25, note='Rote Beeren mit Schneemützen', misch=.5)
 def beeren(a):
     g = np.random.default_rng(1271); Z = [(-0.36, 0.98, 0.10), (0.05, 1.12, -0.06), (0.40, 0.90, 0.05), (-0.46, 0.60, 0.22), (0.46, 0.55, -0.18), (0.10, 0.78, 0.38), (-0.14, 0.72, -0.40), (0.38, 0.38, 0.36), (-0.32, 0.34, -0.32)]; rc = '#6e4a44'
     for i, z in enumerate(Z):

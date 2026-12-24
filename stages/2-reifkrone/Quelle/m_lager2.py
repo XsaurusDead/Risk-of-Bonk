@@ -248,7 +248,7 @@ def frostrad(a):
     if nah(): a += schneelauf([(-1.08, .80, -.33), (1.08, .80, -.33)], .045, .05, 428); a += rundhaube(.17, .07, 430, .02, .05, 18, 4, oval=.5).t(0, 1.945, -.30); a += zapfenreihe((-1.05, .68, -.30), (1.05, .68, -.30), 20, (.04, .24), .015, 431) if S.art != 'q' else M()
 
 
-@modell('Eisspiegel', 'Eisspiegel', 'Schloss', 'RF_Eisspiegel', stufen=2, ao=0.35, note='Lichtschein wandert über das Spiegeleis, Flocken steigen auf')
+@modell('Eisspiegel', 'Eisspiegel', 'Schloss', 'RF_Eisspiegel', stufen=2, ao=0.35, note='Lichtschein wandert über das Spiegeleis, Flocken steigen auf', misch=1)
 def eisspiegel(a):
     n8 = lambda: je(voll=8, pc=8, q=8, qf=5) / max(S.q, 1e-6); H0, H1, B = .32, 2.62, .555
     def eisfl(u, v): x = (u - .5) * 2 * B; y = H0 + (H1 - H0) * v; return np.stack([x, y + 0 * u, .085 + .004 * np.sin(x * 9 + y * 4)], -1)

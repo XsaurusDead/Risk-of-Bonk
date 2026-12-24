@@ -141,7 +141,7 @@ def wehe(a, w, t, h, seed, unten=-0.13, nx=34, nz=18, kamm=0.35, asym=0.25):
 def schneewehe(a): wehe(a, 5.75, 2.3, 0.72, 1541)
 
 
-@modell('Schneehaufen', 'Schneehaufen', 'Schnee', 'RF_Schneehaufen', stufen=2, ao=0.4, note='Weicher Hügel mit losen Klumpen')
+@modell('Schneehaufen', 'Schneehaufen', 'Schnee', 'RF_Schneehaufen', stufen=2, ao=0.4, note='Weicher Hügel mit losen Klumpen', misch=1)
 def schneehaufen(a):
     wehe(a, 2.35, 2.3, 0.62, 1551, kamm=0.12, asym=0.1)
     if nah():

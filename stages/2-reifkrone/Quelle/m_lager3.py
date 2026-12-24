@@ -58,7 +58,7 @@ def truhe(a): truhe_unten(a); b = Ding('d', '', ''); truhe_oben(b); a.teil(b.fes
 
 
 # ------------------------------------------------------------------ Tränke
-@modell('Trank', 'Frosttrank', 'Schatz', 'RF_Trank', ao=0.04, note='Bauchige Flasche, Eisraute in Goldfassung, Inhalt pulsiert')
+@modell('Trank', 'Frosttrank', 'Schatz', 'RF_Trank', ao=0.04, note='Bauchige Flasche, Eisraute in Goldfassung, Inhalt pulsiert', misch=1)
 def trank(a):
     n = je(voll=52, pc=22, q=11) / max(S.q, 1e-6); f = dreh(spline([(0, .004), (.050, .004), (.078, .035), (.100, .085), (.103, .118), (.092, .152), (.078, .170), (0, .170)], je(voll=5, pc=2, q=1), (1, 6)), n, 'weiss', '#58dcf4', hart=60, streu=0); f.C = np.clip(f.C * (.42 + 4.2 * np.clip(f.P[:, 1:2], 0, .16)), 0, 1); a.teil(f.stoff('aqua'), (0, .085, 0), pulst(.012, 6))
     a += dreh(spline([(.0795, .168), (.062, .192), (.044, .212), (.0385, .228), (.038, .258), (.046, .268), (.045, .276), (.034, .277), (.032, .262)], je(voll=4, pc=2, q=1)), n, 'weiss', '#d8f4fc', hart=180, streu=0)

@@ -14,7 +14,7 @@ def haut(P, nu, nv, U, C, stoff, innen=None):
 @modell('Tunnel', 'Eistunnel', 'Eis', 'NZ_Tunnel', stufen=2, ao=2.0, note='Begehbar: verkeilte Eisblöcke, glatte Innenhaut, Zapfen und Leuchtkristalle')
 def tunnel(a):
     N = je(voll=9, pc=8, q=6, pcf=5, qf=4); t0 = 17.2 / N * 0.60
-    for i, z in enumerate(np.linspace(-7.7, 7.4, N)): eisring(a, HB(4.25 + 0.08 * np.sin(i * 2.1), 4.10 + 0.08 * np.cos(i * 1.7), -0.35), 1741 + i * 11, 0.66, z, je(voll=16, pc=13, q=12, pcf=16, qf=16), t0, schnee=nah() and i % 2 == 0, grob=(1, 2, 2) if i in (0, N - 1) else 2)
+    for i, z in enumerate(np.linspace(-7.7, 7.4, N)): eisring(a, HB(4.25 + 0.08 * np.sin(i * 2.1), 4.10 + 0.08 * np.cos(i * 1.7), -0.35), 1741 + i * 11, 0.66, z, je(voll=16, pc=13, q=12, pcf=16, qf=16), t0, schnee=nah() and i % 2 == 0, grob=je(voll=1, pc=1, q=2, pcf=2, qf=2))
     # geschlossene Innenhaut hinter den Blöcken: keine Durchblicke nach draußen
     nz, nt = je(voll=30, pc=11, q=6, pcf=2, qf=2), je(voll=34, pc=18, q=11, pcf=8, qf=7); L = HB(4.42, 4.30, -0.9); Z, T = np.meshgrid(np.linspace(-8.3, 8.0, nz + 1), np.linspace(0, 1, nt + 1), indexing='ij'); X = np.vectorize(lambda t: L(t)[0])(T); Y = np.vectorize(lambda t: L(t)[1])(T); P = np.stack([X, Y, Z], -1); Q = P.reshape(-1, 3); P = P + (0.12 * rauschen(Q, 1.2, 1790, 2).reshape(Z.shape))[..., None] * norm(np.stack([X, Y + 0.01, 0 * Z], -1)); Q = P.reshape(-1, 3)
     a += haut(P, nz + 1, nt + 1, uv('eis', Q[:, 2], T.ravel() * 13.0, 0, 0.15 / max(0.45, 13.0 / nt)), rampe(['#1c4a7c', '#3476b0', '#6cb0dc', '#a8dcf4'], np.clip(0.30 + 0.12 * Q[:, 1] / 4 + 0.22 * rauschen(Q, 0.9, 1791, 2), 0, 1)), 'eis', (0, 1.5, 0))
