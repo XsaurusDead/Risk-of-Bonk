@@ -69,23 +69,42 @@ def beeren(a):
     if nah(): a += rundhaube(0.34, 0.07, 1290, 0.02, 0.03, 20, 3)
 
 
-@modell('Eisblume', 'Eisblume', 'Pflanzen', 'RF_Eisblume', stufen=2, ao=0.12, note='Durchscheinende Blütenblätter, Kelch leuchtet')
+EISBLUETE = ['#2233c4', '#2f6cf0', '#4fa8ff', '#8ad6ff', '#dcf8ff']
+
+
+def bluetenkranz(p, r, n, auf, breite, F, seed, ph=0.0, fein=2, haeng=0.30, falz=0.16, form='oval', ax=(0.05, 1, 0.08), t0=0.0):
+    """Ein Kranz Blütenblätter an p. Der Verlauf F läuft im Blatt vom Kelch bis zur Spitze (auf: 0 = flach, 1 = geschlossen)."""
+    g = np.random.default_rng(seed); p = np.asarray(p, float); ax = norm(np.asarray(ax, float)); x = norm(np.cross(ax, [0.3, 0.2, 1.0])); y = np.cross(ax, x); w = (np.arange(n) + ph) * TAU / n + g.uniform(-0.06, 0.06, n); d = x * np.cos(w)[:, None] + y * np.sin(w)[:, None]
+    rr = r * g.uniform(0.92, 1.06, n); L = norm(d * (1 - auf) + ax * (0.12 + auf)); O = norm(ax * (1 - auf * 0.6) - d * auf * 0.7); m = blaetter(p + d * r * 0.05, L, O, rr, rr * breite, np.ones((n, 3)), form, fein, 'bluete', 'gras', 0.40, g, falz, haeng, quer=1.0, verl=(1, 1))
+    t = np.linalg.norm(m.P - p, axis=1) / r; m.C = np.clip(rampe(F, t0 + (1 - t0) * np.clip(t, 0, 1) ** 1.15) * 1.18, 0, 1); return m
+
+
+@modell('Eisblume', 'Eisblume', 'Pflanzen', 'RF_Eisblume', stufen=2, ao=0.12, note='Drei Kränze eisblauer Blütenblätter, Kelch leuchtet, Knospe am Seitentrieb')
 def eisblume(a):
     g = np.random.default_rng(1301); top = np.array([0.02, 0.70, 0.0]); m = stiel([(0, -0.02, 0), (0.015, 0.35, 0.01), tuple(top)], 0.016, 0.009, ('#1c5a60', '#5ab4b4'), 7, 5)
     n = je(voll=9, pc=7, q=5, pcf=4, qf=3); w = np.arange(n) * GOLDW; h = g.uniform(0.42, 0.78, n); m = m + halme(np.stack([np.cos(w) * 0.02, 0 * w, np.sin(w) * 0.02], 1), np.stack([np.cos(w), 0 * w, np.sin(w)], 1), h, 0.060 * je(voll=1, pc=1.1, q=1.3, pcf=1.6, qf=2.0), ['#114a52', '#2f8a8a', '#7cd0cc', '#eaffff'], g.uniform(0.15, 0.45, n), seed=1302, form=lambda t: np.clip(1.02 - t, 0, 1) ** 0.5 * (0.5 + 0.9 * np.sin(np.pi * np.clip(t, 0, 1) ** 0.8)), dreh_=0.25)
-    m = m + bluete(top, (0.05, 1, 0.08), 0.215, 6, ('#8ccaf4', '#ffffff'), 'spitz', 0.42, 0.62, 2, None, seed=1303, falz=0.10, weich=0.25)
-    if nah(): m = m + bluete(top + [0, 0.02, 0], (0.05, 1, 0.08), 0.13, 5, ('#c4b4ff', '#ffffff'), 'spitz', 0.62, 0.6, 1, None, seed=1304, dreh_=0.4, weich=0.25)
-    a.wiege(m, (0, 0, 0), 2.6, 3); K = kristall(0.040, 0.13, je(voll=6, pc=5, q=4, pcf=3, qf=3), 'aqua', '#d8ffff').t(top[0], top[1] + 0.09, top[2]); K = K + (sum((kugel(0.009, 6, 'metall', GOLD, 1).t(top[0] + np.cos(v) * 0.05, top[1] + 0.10 + 0.012 * (i % 2), top[2] + np.sin(v) * 0.05) for i, v in enumerate(np.linspace(0, TAU, 10)[:-1])), M()) if S.art == 'voll' else M()); a.teil(K, (0, 0, 0), pendelt(2.6, 3))
+    f = je(voll=3, pc=3, q=1, pcf=0, qf=0); m = m + bluetenkranz(top, 0.225, je(voll=8, pc=8, q=7, pcf=5, qf=5), 0.20, 0.56, EISBLUETE, 1303, 0, f, 0.40, 0.14)
+    if nah(): m = m + bluetenkranz(top + [0, 0.012, 0], 0.180, je(voll=7, pc=7, q=5), 0.46, 0.58, EISBLUETE, 1304, 0.5, je(voll=3, pc=3, q=1), 0.26, 0.18)
+    if S.art in ('voll', 'pc'):
+        m = m + bluetenkranz(top + [0, 0.022, 0], 0.125, 6, 0.70, 0.62, ['#4a28c0', '#7a58f4', '#b4a0ff', '#eee8ff'], 1305, 0.2, je(voll=3, pc=1), 0.18, 0.20)
+        kn = np.array([-0.150, 0.52, 0.075]); m = m + stiel([(0.012, 0.27, 0.008), (-0.075, 0.40, 0.040), tuple(kn)], 0.009, 0.006, ('#2a7a7a', '#5ab4b4'), 5, 3) + bluetenkranz(kn, 0.105, 5, 0.80, 0.70, EISBLUETE, 1306, 0, je(voll=3, pc=1), 0.10, 0.24, ax=(-0.5, 1, 0.25)) + bluetenkranz(kn - [0, 0.006, 0], 0.050, 4, 0.55, 0.60, ['#1c5a60', '#5ab4b4', '#a8e4dc'], 1307, 0.4, 0, ax=(-0.5, 1, 0.25))
+    if nah(): m = m + kugel(0.040, je(voll=10, pc=8, q=6), 'halm', '#3a3fb0', 1).s_(1, 0.62, 1).t(top[0], top[1] + 0.016, top[2]).stoff('gras')   # Blütenboden: schließt die Mitte der Kränze
+    a.wiege(m, (0, 0, 0), 2.6, 3); K = kristall(0.030, 0.105, je(voll=6, pc=5, q=4, pcf=3, qf=3), 'aqua', '#d8ffff').t(top[0], top[1] + 0.07, top[2]); K = K + (sum((kugel(0.009, je(voll=6, pc=4), 'metall', GOLD, 1).t(top[0] + np.cos(v) * 0.045, top[1] + 0.085 + 0.014 * (i % 2), top[2] + np.sin(v) * 0.045) for i, v in enumerate(np.linspace(0, TAU, je(voll=10, pc=7))[:-1])), M()) if S.art in ('voll', 'pc') else M()); a.teil(K, (0, 0, 0), pendelt(2.6, 3))
 
 
-@modell('Frostfarn', 'Frostfarn', 'Pflanzen', 'RF_Frostfarn', stufen=2, ao=0.25, note='Gefiederte Wedel mit Reifspitzen')
+@modell('Frostfarn', 'Frostfarn', 'Pflanzen', 'RF_Frostfarn', stufen=2, ao=0.25, note='Überhängende, fein gefiederte Wedel mit Reifspitzen, junge Wedel noch eingerollt')
 def farn(a):
-    g = np.random.default_rng(1311); n = je(voll=11, pc=8, q=6, pcf=5, qf=4); FA = ['#0f4c58', '#25888a', '#6cccc4', '#f0ffff']
+    g = np.random.default_rng(1311); n = je(voll=11, pc=9, q=7, pcf=5, qf=4); FA = ['#0f4c58', '#25888a', '#6cccc4', '#f0ffff']
     for i in range(n):
-        w = i * GOLDW; l = g.uniform(0.85, 1.25) * (1 - 0.15 * (i % 3)); d = np.array([np.cos(w), 0, np.sin(w)]); hoch = g.uniform(0.75, 1.0); t = np.linspace(0, 1, 9); A = np.stack([d[0] * 0.55 * l * t ** 1.5, hoch * l * 1.42 * (t - 0.30 * t ** 3), d[2] * 0.55 * l * t ** 1.5], 1); A = A * [1, 1.18 / 1.05, 1]; m = stiel([tuple(p) for p in A[::4]], 0.010, 0.003, ('#15505a', '#6ac4bc'), 5, 4) if not fern() else M()
-        k = je(voll=17, pc=8, q=5, pcf=3, qf=2); u = np.linspace(0.16, 0.97, k); P = np.array([bei(A, q) for q in u]); T = norm(np.gradient(P, axis=0)) if k > 1 else np.tile(d, (k, 1)); s = norm(np.cross([0, 1.0, 0], d)); br = 0.26 * l * np.sin(np.clip(0.18 + 0.86 * u, 0, 1) * np.pi) ** 0.8
-        for sg in (-1, 1): L = norm(s * sg * 0.9 + T * 0.55 + [0, -0.12, 0]); O = norm(np.cross(T, np.tile(s, (k, 1)))); O = O * np.sign(O[:, 1:2] + 1e-9); m = m + blaetter(P, L, O, br, br * (0.30 + 1.1 / k), rampe(FA, 0.30 + 0.62 * u ** 1.4 + g.normal(0, 0.04, k)), 'lanze', je(voll=2, pc=1), 'blatt', 'gras', 0.5, g, verl=(0.70, 1.7))
+        w = i * GOLDW; l = g.uniform(0.85, 1.25) * (1 - 0.15 * (i % 3)); d = np.array([np.cos(w), 0, np.sin(w)]); hoch = g.uniform(0.75, 1.0); t = np.linspace(0, 1, 13); A = np.stack([d[0] * 0.70 * l * t ** 1.4, hoch * l * 1.86 * (t - 0.40 * t ** 2.6), d[2] * 0.70 * l * t ** 1.4], 1); m = stiel([tuple(p) for p in A[::4]], 0.010, 0.003, ('#15505a', '#6ac4bc'), 5, 4) if not fern() else M()
+        k = je(voll=26, pc=17, q=9, pcf=4, qf=2); u = np.linspace(0.14, 0.985, k); P = np.array([bei(A, q) for q in u]); T = norm(np.gradient(P, axis=0)) if k > 1 else np.tile(d, (k, 1)); s = norm(np.cross([0, 1.0, 0], d)); br = 0.27 * l * np.sin(np.clip(0.20 + 0.80 * u, 0, 1) * np.pi) ** 0.75
+        for sg in (-1, 1): L = norm(s * sg * 0.9 + T * (0.40 + 0.45 * u[:, None]) + [0, -0.10, 0]); O = norm(np.cross(T, np.tile(s, (k, 1)))); O = O * np.sign(O[:, 1:2] + 1e-9); m = m + blaetter(P, L, O, br, br * (0.20 + 1.5 / k), rampe(FA, 0.30 + 0.62 * u ** 1.4 + g.normal(0, 0.04, k)), 'lanze', je(voll=2, pc=1, q=0), 'blatt', 'gras', 0.5, g, verl=(0.70, 1.7))
         a.wiege(m, (0, 0, 0), 2.2, 2 + i % 3, (d[2], 0, -d[0]), ph=i * 0.17)
+    if S.art in ('voll', 'pc'):   # junge Wedel, oben zur Schnecke eingerollt
+        for i in range(3):
+            w = 0.9 + i * 2.2; d = np.array([np.cos(w), 0, np.sin(w)]); h = 0.34 + 0.09 * i; q = np.linspace(0, 1, je(voll=16, pc=9)); r = 0.055 * (1 - 0.72 * q); v = q * 3.4 * np.pi / 2; C = d * 0.075 + [0, h, 0]
+            B = [tuple(d * 0.03), tuple(d * 0.05 + [0, h * 0.55, 0])] + [tuple(C + d * (-0.0 + 0) + d * (-np.cos(b) * c + 0.0) * 1.0 + np.array([0, np.sin(b) * c, 0]) + d * 0.02) for b, c in zip(v, r)]
+            a.wiege(rohr(spline(B, 1), lambda t: 0.013 - 0.007 * t, je(voll=7, pc=5) / max(S.q, 1e-6), 'halm', '#58b8ac').stoff('gras'), (0, 0, 0), 1.6, 3, ph=0.3 * i)
     if nah(): a += rundhaube(0.20, 0.06, 1319, 0.02, 0.03, 16, 3)
 
 

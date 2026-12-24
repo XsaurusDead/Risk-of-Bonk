@@ -22,10 +22,10 @@ def farbe(t, st):
     p = [s[0] for s in st]; c = np.array([[int(s[1][k:k + 2], 16) / 255 for k in (1, 3, 5)] for s in st]); return np.stack([np.interp(t, p, c[:, k]) for k in range(3)], -1).astype(np.float32)
 def raus(ziel, name, C, H, st, fl=.8):
     """Farbe und Relief in 2048 (PC) und 1024 (Quest, _mobil)."""
-    klein = lambda A: A.reshape(N // 2, 2, N // 2, 2, -1).mean((1, 3)); voll = blur(H, fl); pic = lambda A, z, q: Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype('u1')).save(f'{ziel}/EH_{name}{z}.jpg', quality=q)
+    klein = lambda A: A.reshape(N // 2, 2, N // 2, 2, -1).mean((1, 3)); voll = blur(H, fl); pic = lambda A, z, q: Image.fromarray(np.clip(np.clip(A, 0, 1) * 255 + .5 + (0 if 'Relief' in z else np.random.default_rng(1).uniform(-1.2, 1.2, A.shape)), 0, 255).astype('u1')).save(f'{ziel}/EH_{name}{z}.jpg', quality=q, **({} if 'Relief' in z else dict(subsampling=0, optimize=True)))   # Farbe mit feinem Korn und ohne Unterabtastung: sonst zeigen sich im Dunkeln die 8 × 8-Blöcke
     for z, h, c, k, q in (('_mobil', klein(voll)[..., 0], klein(C), st, 88), ('', voll, C, st * 1.8, 86)):
         dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k; n = np.stack([-dx, dy, np.ones_like(dx)], 2); n /= np.linalg.norm(n, axis=2, keepdims=True)
-        pic(c, z, q); pic(n * .5 + .5, '_Relief' + z, q); print(name + z, 'Mittel', c.mean((0, 1)).round(3), 'Neigung', np.abs(dx).mean().round(3))
+        pic(c, z, 95 if z else 93); pic(n * .5 + .5, '_Relief' + z, q); print(name + z, 'Mittel', c.mean((0, 1)).round(3), 'Neigung', np.abs(dx).mean().round(3))
 def mische(C, F, a): return C * (1 - a[..., None]) + F * a[..., None]
 
 

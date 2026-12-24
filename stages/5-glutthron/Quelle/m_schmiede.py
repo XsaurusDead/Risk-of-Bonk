@@ -157,11 +157,20 @@ def ringstueck(a):
     a += bogenband(R - B, R + B, 0.012, 'eisen', FE, 0.25, 'glanz', 0.5)
     for r in (R - B, R + B): a += bogenband(r - 0.05, r + 0.05, 0.022, 'metall', AU, 0.9, 'glanz', 0.05)
     if fern(): return
-    g = g_(5)
+    nh = S.art in ('voll', 'pc', 'q'); fl = lambda m: richten(m.r(-90, 0, 0))
+    for s in (-1, 1):   # feine Innenlinie mit vertiefter dunkler Kehle daneben
+        if nh: a += bogenband(R + s * 0.385 - 0.012, R + s * 0.385 + 0.012, 0.0205, 'metall', AUH, 0.8, 'glanz', 0.03) + bogenband(R + s * 0.42 - 0.028, R + s * 0.42 + 0.028, 0.0165, 'eisen', '#151217', 0.1, 'glanz', 0.06)
+    def raute(b, h, y, c, mat, st='metall'): X = np.array([(0, -h), (b, 0), (0, h), (-b, 0)], float); m = M(np.c_[X, np.zeros(4)], np.tile([0, 0, 1.0], (4, 1)), uv(st, X[:, 0], X[:, 1]), np.tile(lin(c), (4, 1)), np.full(4, 0.9), np.array([[0, 1, 2], [0, 2, 3]])).stoff(mat); return fl(m).t(0, y, 0)
+    def kegel(b, h, y0, y1, c): X = np.array([(0, 0, y1), (0, -h, y0), (b, 0, y0), (0, h, y0), (-b, 0, y0)], float); T = X[np.array([[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1]])].reshape(-1, 3); N = np.repeat(np.cross(T[1::3] - T[::3], T[2::3] - T[::3]), 3, 0); N /= np.linalg.norm(N, axis=1, keepdims=True); return fl(M(T, N, uv('metall', T[:, 0], T[:, 1]), np.tile(lin(c), (12, 1)), np.full(12, 0.9), np.arange(12).reshape(-1, 3)).stoff('glanz'))
+    knopf = dreh([(0.034, 0), (0.030, 0.012), (0.016, 0.020), (0, 0.022)], je(voll=14, pc=10, q=7) / max(S.q, 1e-6), 'metall', AU) if S.art != 'voll' else dreh(spline([(0.034, 0), (0.030, 0.012), (0.016, 0.020), (0, 0.022)], 3), 16, 'metall', AU)
     for i in range(6):
-        w = (i + 0.5) / 6 * 30 - 15; Z = [np.array(z, float) for z in RUNEN[(i * 5) % len(RUNEN)]]
-        for z in Z: a += richten(_strich(z * [0.24, 0.30], 0.040).t(0, 0, 0).r(-90, 0, 0).t(0, 0.026, R)).r(0, w, 0)
-        a += (nagelreihe([(0.52, 0.02, R + s * 0.30) for s in (-1, 1)], 0.032, dreh_=(-90, 0, 0)) if S.art in ('voll', 'pc') else M()).r(0, w, 0)
+        w = (i + 0.5) / 6 * 30 - 15; Z = [np.array(z, float) for z in RUNEN[(i * 5) % len(RUNEN)]]; X = M()
+        for z in Z: X = X + (richten(_strich(z * [0.20, 0.26], 0.085, '#5a1406').t(0, 0, 0).r(-90, 0, 0).t(0, 0.0195, R)) if nh else M()) + richten(_strich(z * [0.20, 0.26], 0.036).r(-90, 0, 0).t(0, 0.026, R))   # Glutrinne: dunkelroter Grund, heller Kern
+        a += X.r(0, w, 0)
+        if nh:   # zwischen den Runen: Goldraute mit Glutkern, beidseits ein runder Nagel
+            v = i / 6 * 30 - 15; D = raute(0.105, 0.185, 0.021, AUD, 'glanz') + kegel(0.085, 0.155, 0.0, 0.0065, AU).t(0, 0.022, 0) + raute(0.040, 0.075, 0.0292, '#ff8a28', 'gluehen', 'weiss')
+            for s in (-1, 1): D = D + knopf.stoff('glanz').t(0, 0.018, s * 0.285)
+            a += D.t(0, 0, R).r(0, v, 0)
 RUNEN = [[[(-0.6, -1), (-0.6, 1), (0.6, 0.3), (-0.6, -0.2)]], [[(0, -1), (0, 1)], [(-0.8, 0.5), (0, 1), (0.8, 0.5)], [(-0.6, -0.3), (0, 0.1), (0.6, -0.3)]], [[(-0.7, 1), (0.7, -1)], [(0.7, 1), (-0.7, -1)], [(-0.7, 1), (-0.7, -1)]], [[(-0.6, -1), (0, 1), (0.6, -1)], [(-0.35, -0.2), (0.35, -0.2)]], [[(0.6, 1), (-0.5, 0.4), (0.6, -0.2), (-0.5, -1)]], [[(0, 1), (0.7, 0), (0, -1), (-0.7, 0), (0, 1)], [(0, 0.4), (0, -0.4)]], [[(-0.6, -1), (-0.6, 1)], [(-0.6, 0.6), (0.6, 0)], [(0.6, 1), (0.6, -1)]]]
 def _strich(P, b, c='#ff8a28'):
     """Runenstrich als leuchtendes Band in der xy-Ebene."""

@@ -301,15 +301,17 @@ def wuestenbusch(a):
 @modell('Papyrus', 'Papyrusstaude', G, 'SG_Papyrus', stufen=2, ao=0.4, note='Dreikantige Halme mit fein gestrahlten Dolden, schwankt')
 def papyrus(a): papyrus_(a, (0, 0, 0), 8); an_mass(a, (-0.425, 0, -0.45), (0.46, 2.237, 0.45))
 def papyrus_(a, o, seed=1, n=13, h0=1.35, h1=2.15, R=0.24, stufe=1.0, dolde=0.20, strahlen=64):
-    g = rng(seed); n = max(4, int(n * je(voll=1, pc=0.8, q=0.62, pcf=0.5, qf=0.4) * stufe)); ns = je(voll=strahlen, pc=14 if strahlen > 50 else 10, q=7 if strahlen > 50 else 5, pcf=4, qf=3); L = [M(), M(), M()]
+    g = rng(seed); n = max(4, int(n * je(voll=1, pc=0.8, q=0.62, pcf=0.5, qf=0.4) * stufe)); ns = je(voll=strahlen, pc=30 if strahlen > 50 else 18, q=11 if strahlen > 50 else 8, pcf=4, qf=3); L = [M(), M(), M()]
     for i in range(n):
         w = i * 2.399963; q = R * 0.5 * np.sqrt(i / n); d = A(np.cos(w), 0, np.sin(w)); f = A(*o) + d * q; h = h0 + (h1 - h0) * g.uniform(0, 1) if i else h1; e = f + d * R * (0.35 + 0.75 * i / n) + A(0, h, 0); mi = (f + e) / 2 + d * -0.03 + A(0, 0.05, 0); b = je(voll=0.017, pc=0.020, q=0.026, pcf=0.04, qf=0.05)
         if nah(): m = rohr(spline([f, mi, e], je(voll=4, pc=2, q=1)), lambda t: b * (1.15 - 0.5 * t), 3 if S.art != 'voll' else 6, 'halm', None, zu=False) if S.art != 'q' else rohr([f, mi, e], lambda t: b * (1.15 - 0.4 * t), quer=np.array([(1, 0), (-0.5, 0.87), (-0.5, -0.87)]), stoff='halm', zu=False)
         else: s = A(-np.sin(w), 0, np.cos(w)) * b; m = M(np.array([f - s, f + s, e]), np.tile(norm(d + A(0, 0.4, 0)), (3, 1)), streif('halm', np.array([0, 0, 0.1]), np.array([0.1, 0.9, 0.5])), None, None, np.array([[0, 1, 2]]))
-        m.C = rampe(SCHILF, 0.10 + 0.55 * (m.P[:, 1] - o[1]) / h1); m = m.stoff('gras')
+        if nah():   # Fasern laufen einmal glatt über den ganzen Halm: ohne Absätze (sonst sieht er aus wie Bambus)
+            hy = np.array([f[1], mi[1], e[1]]); ac = np.stack([np.interp(m.P[:, 1], hy, [f[c], mi[c], e[c]]) for c in (0, 2)], 1); qv = (m.P[:, [0, 2]] - ac) / b; m.U = streif('halm', (i % 8 + 0.04 + 0.92 * np.clip((m.P[:, 1] - f[1]) / h, 0, 1)) / 8, 0.5 + 0.40 * np.clip(qv[:, 0] * 0.8 + qv[:, 1] * 0.6, -1, 1))
+        m.C = rampe(SCHILF, 0.16 + 0.55 * (m.P[:, 1] - o[1]) / h1); m = m.stoff('gras')
         if fern(): r_ = dolde * 1.15; do = dreh([(0.01, -0.12 * r_), (r_, 0.50 * r_), (0, 0.78 * r_)], je(pcf=5, qf=4) / S.q, 'halm', '#ffffff', hart=90, laengs=False).r(0, 40 * i, 0).t(*e); do.C = rampe(SCHILF, np.clip(0.40 + 0.5 * (do.P[:, 1] - e[1]) / r_, 0, 1)); L[i % 3] = L[i % 3] + m + do.stoff('gras'); continue
         v = np.arange(ns) * 2.399963 + i; yy = 1 - (np.arange(ns) + 0.5) / ns * 1.15; r_ = np.sqrt(np.maximum(0, 1 - yy ** 2)); D = np.stack([np.cos(v) * r_, yy, np.sin(v) * r_], 1); la = dolde * g.uniform(0.85, 1.15, ns) * g.uniform(0.85, 1.2)
-        m = m + blaetter(np.repeat(e[None], ns, 0), D, norm(np.cross(D, np.cross([0.1, 1, 0.2], D)) + D * 0.01), la, la * je(voll=0.055, pc=0.13, q=0.24, pcf=0.42, qf=0.6), rampe(SCHILF, 0.45 + 0.4 * D[:, 1] + g.normal(0, 0.06, ns)), 'nadel' if nah() else 'lanze', je(voll=1, pc=0), 'halm', 'gras', 0.5, g, haeng=0.35, quer=1.0, verl=(0.7, 1.3))
+        m = m + blaetter(np.repeat(e[None], ns, 0), D, norm(np.cross(D, np.cross([0.1, 1, 0.2], D)) + D * 0.01), la, la * je(voll=0.055, pc=0.080, q=0.17, pcf=0.42, qf=0.6), rampe(SCHILF, 0.45 + 0.4 * D[:, 1] + g.normal(0, 0.06, ns)), 'nadel' if nah() else 'lanze', je(voll=1, pc=0), 'halm', 'gras', 0.5, g, haeng=0.35, quer=1.0, verl=(0.7, 1.3))
         if S.art == 'voll' and strahlen > 50:
             u = np.arange(5) * TAU / 5 + i; D2 = np.stack([np.cos(u), 0.25 + 0 * u, np.sin(u)], 1); m = m + blaetter(np.repeat(e[None], 5, 0), D2, norm(A(0, 1, 0) - D2 * 0.2), np.full(5, dolde * 0.8), np.full(5, 0.020), rampe(SCHILF, np.full(5, 0.3)), 'lanze', 2, 'blatt', 'gras', 0.5, g, haeng=0.5)
             m = m + viele(kugel(0.007, 5, 'weiss', '#d8b060'), e + D[::3] * la[::3, None] * 0.97 - A(0, 1, 0) * la[::3, None] * 0.33).stoff('gras')

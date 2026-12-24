@@ -1,0 +1,881 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index 98eb6d8..f65e15a 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -478,6 +478,15 @@ Neu gebaute Bausätze `morgenhain`, `erzherz`, `duenenglanz` und `glutthron` (PC
+ 
+ Zauberstäbe, Anhänger und Beute sind seit Paket 21 rundum geschlossen, dünne Teile (Federn, Blätter, Flügel) beidseitig. Relief aus GLB-Dateien: Eigene Materialien übernehmen `normalScale` vom geladenen Material (`m.normalScale.copy(s.normalScale)`), sonst liegt das Relief kopfüber im Licht.
+ 
++## Feinschliff der Bausteine (Paket 25, vom Projektinhaber bereitgestellt)
++
++Runde Formen, Gesichter, Bemalung und Ornamente der Bausteine aller fünf Ebenen sind neu aus den vollen Modellen verkleinert.
++
++- `v2/assets/<ebene>_plus.glb` (PC) und `<ebene>_mobil_plus.glb` (Quest) ersetzen beim Laden gleichnamige Bausteine des Hauptkits (`zusatzHD` in `hd.js`). Bilder und Stoffe kommen vom Hauptkit. Kit und `_fern.bin` gehören immer zusammen.
++- **Baustein ändern:** Hauptkit und Zusatzkit prüfen. Steht der Name in einem `_plus`, gilt diese Fassung.
++- Pflanzen mit einzeln bewegten Zweigen bleiben im Hauptkit: Jeder Zweig wäre ein eigener Zeichenaufruf.
++- Werkzeuge: `tools/assets/voll_kit.mjs` (volle Modelle sammeln), `kit_schonend.mjs` (verkleinern, mit Gewichten für Lichtrichtung und Eckfarben), `kit_dazu.mjs` (Kits vereinen), `stufen.mjs`, `zwischenstufe.mjs` und `weitstufe.mjs` (Fernstufen).
++
+ ## Kampfarenen (`v2/assets/arena/`)
+ 
+ Eigene Modelle und Bodenbilder, mit `tools/arena/` erzeugt (Blender als Python-Modul, nur eigene Formen und Muster, keine fremden Vorlagen).
+diff --git a/tools/assets/glb_lesen.mjs b/tools/assets/glb_lesen.mjs
+index 4ca827f..b4b3018 100644
+--- a/tools/assets/glb_lesen.mjs
++++ b/tools/assets/glb_lesen.mjs
+@@ -29,3 +29,14 @@ export const vereinfache = ({ I, Q, W, F, n }, ziel, fehler, gn, gu, gf = 0) =>
+   const mit = gf > 0 && F, c = mit ? 8 : 5, G = mit ? new Float32Array(n * 8) : W; if (mit) for (let v = 0; v < n; v++) { for (let e = 0; e < 5; e++) G[v * 8 + e] = W[v * 5 + e]; for (let e = 0; e < 3; e++) G[v * 8 + 5 + e] = F[v * 3 + e]; }
+   return S.simplifyWithAttributes(I, Q, 3, G, c, mit ? [gn, gn, gn, gu, gu, gf, gf, gf] : [gn, gn, gn, gu, gu], null, Math.min(I.length, Math.max(3, Math.ceil(ziel) * 3)), fehler, ['ErrorAbsolute', 'Prune'])[0];
+ };
++// Laub und Bretterwerk bestehen aus vielen einzelnen Formen, die der Vereinfacher nicht verbindet: Ecken in Würfeln der Kante w zusammenfassen, bis das Ziel erreicht ist
++export function klumpen(T, I, ziel, grenze, bunt = false) {   // bunt: jeden Würfel vertritt die Ecke, deren Farbe dem Mittel am nächsten kommt (sonst die erste)
++  let best = I; for (let w = grenze * 0.4; w <= grenze * 2.01; w *= 1.12) {
++    const M = new Map(), W = new Uint32Array(T.n); for (const v of I) { const k = Math.round(T.P[v * 3] / w) + ',' + Math.round(T.P[v * 3 + 1] / w) + ',' + Math.round(T.P[v * 3 + 2] / w); if (!M.has(k)) M.set(k, v); W[v] = M.get(k); }
++    if (bunt && T.F) { const S = new Map(), D = new Map(); for (const v of I) { const s = S.get(W[v]) || [0, 0, 0, 0]; for (let e = 0; e < 3; e++) s[e] += T.F[v * 3 + e]; s[3]++; S.set(W[v], s); }
++      for (const v of I) { const s = S.get(W[v]), d = Math.abs(T.F[v * 3] - s[0] / s[3]) + Math.abs(T.F[v * 3 + 1] - s[1] / s[3]) + Math.abs(T.F[v * 3 + 2] - s[2] / s[3]), b = D.get(W[v]); if (!b || d < b[1]) D.set(W[v], [v, d]); } const alt = Uint32Array.from(W); for (const v of I) W[v] = D.get(alt[v])[0]; }
++    const N = [], da = new Set(); for (let t = 0; t < I.length; t += 3) { const a = W[I[t]], b = W[I[t + 1]], c = W[I[t + 2]]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((x, y) => x - y).join(); if (da.has(k)) continue; da.add(k); N.push(a, b, c); }
++    if (N.length && N.length < best.length) best = N; if (N.length <= ziel * 3) break;
++  }
++  return best;
++}
+diff --git a/tools/assets/kaminplatte.mjs b/tools/assets/kaminplatte.mjs
+new file mode 100644
+index 0000000..61afd3a
+--- /dev/null
++++ b/tools/assets/kaminplatte.mjs
+@@ -0,0 +1,13 @@
++// Mörtelplatte hinter den Rußziegeln der Feuerkammer (MO_Kamin, PC-Kit): der Vereinfacher hatte die Platte aufgerissen, durch die Fugen war das Zimmer dahinter zu sehen.
++//   MESHOPT=… node kaminplatte.mjs mondschloss.glb      (hängt ein kleines Netz als letztes Teil an; Fernstufen bleiben gültig; einmal ausführen)
++import fs from 'fs'; import { lies } from './glb_lesen.mjs';
++const datei = process.argv[2], { J } = lies(datei), b = fs.readFileSync(datei), n = b.readUInt32LE(12); let BIN = Buffer.from(b.subarray(28 + n, 28 + n + b.readUInt32LE(20 + n)));
++const top = J.nodes.find(q => q.name === 'MO_Kamin'); if (top.children.some(i => J.nodes[i].extras?.platte)) { console.log('schon da'); process.exit(0); }
++const erstes = J.meshes[J.nodes[top.children[0]].mesh].primitives[0], P = [], N = [], C = [], U = [], I = [], R = 4;
++for (let r = 0; r <= R; r++) for (const x of [-0.897, 0.897]) { P.push(x, 0.722 + r / R * 1.155, -0.3615); N.push(0, 0, 1); C.push(2900, 1500, 1450, 65535); U.push((x + 0.895) * 1.2507 - 0.4231, r % 2 ? 0.9829 : 0.9702); if (r < R) { const a = r * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2); } }
++const lege = (T, typ, ct, zahl, x = {}) => { while (BIN.length % 4) BIN = Buffer.concat([BIN, Buffer.alloc(1)]); const d = Buffer.from(T.buffer); J.bufferViews.push({ buffer: 0, byteOffset: BIN.length, byteLength: d.length, ...(x.ziel ? { target: x.ziel } : {}) }); delete x.ziel; BIN = Buffer.concat([BIN, d]); J.accessors.push({ bufferView: J.bufferViews.length - 1, componentType: ct, count: zahl, type: typ, ...x }); return J.accessors.length - 1; };
++const z = P.length / 3, attributes = { POSITION: lege(Float32Array.from(P), 'VEC3', 5126, z, { ziel: 34962, min: [-0.897, 0.722, -0.3615], max: [0.897, 1.877, -0.3615] }), NORMAL: lege(Float32Array.from(N), 'VEC3', 5126, z, { ziel: 34962 }), COLOR_0: lege(Uint16Array.from(C), 'VEC4', 5123, z, { ziel: 34962, normalized: true }), TEXCOORD_0: lege(Float32Array.from(U), 'VEC2', 5126, z, { ziel: 34962 }) };
++J.meshes.push({ primitives: [{ attributes, indices: lege(Uint16Array.from(I), 'SCALAR', 5123, I.length, { ziel: 34963 }), material: erstes.material }] }); J.nodes.push({ mesh: J.meshes.length - 1, extras: { platte: 1 } }); top.children.push(J.nodes.length - 1);
++while (BIN.length % 4) BIN = Buffer.concat([BIN, Buffer.alloc(1)]); J.buffers[0].byteLength = BIN.length;
++let K = Buffer.from(JSON.stringify(J)); K = Buffer.concat([K, Buffer.alloc((4 - K.length % 4) % 4, 32)]); const H = Buffer.alloc(20), Q = Buffer.alloc(8); H.writeUInt32LE(0x46546c67, 0); H.writeUInt32LE(2, 4); H.writeUInt32LE(28 + K.length + BIN.length, 8); H.writeUInt32LE(K.length, 12); H.writeUInt32LE(0x4e4f534a, 16); Q.writeUInt32LE(BIN.length, 0); Q.writeUInt32LE(0x4e4942, 4);
++fs.writeFileSync(datei, Buffer.concat([H, K, Q, BIN])); console.log('Platte angehängt', fs.statSync(datei).size);
+diff --git a/tools/assets/kit_dazu.mjs b/tools/assets/kit_dazu.mjs
+new file mode 100644
+index 0000000..48f8c70
+--- /dev/null
++++ b/tools/assets/kit_dazu.mjs
+@@ -0,0 +1,19 @@
++// Bausteine aus einem fertig gepackten Kit in ein anderes gepacktes Kit übernehmen (z. B. neue Pflanzen in <kit>_plus.glb). Die gepackten Daten werden
++// unverändert übernommen, Stoffe nach Namen zugeordnet; Bilder kommen nicht mit. Gleichnamige Bausteine im Ziel werden ersetzt (alte Daten vorher mit teilkit entfernen).
++//   node kit_dazu.mjs ziel.glb quelle.glb Name Name …      (danach stufen.mjs / weitstufe.mjs für das Ziel neu laufen lassen)
++import fs from 'fs'; const [ziel, quelle, ...N] = process.argv.slice(2);
++const lies = (p) => { const b = fs.readFileSync(p), n = b.readUInt32LE(12); return { J: JSON.parse(b.subarray(20, 20 + n)), B: b.subarray(28 + n, 28 + n + b.readUInt32LE(20 + n)) }; };
++const Z = lies(ziel), Q = lies(quelle), J = Z.J, V = Q.J, out = [Z.B]; let len = Z.B.length; const MESH = 'EXT_meshopt_compression';
++const da = new Set(N), alt = J.scenes[0].nodes.length; J.scenes[0].nodes = J.scenes[0].nodes.filter(i => !da.has(J.nodes[i].name)); const weg = alt - J.scenes[0].nodes.length;
++const vn = new Map(), an = new Map(), mn = new Map(), sn = new Map(J.materials.map((m, i) => [m.name, i])), leer = J.buffers.length > 1 ? 1 : null;
++const auf = (n) => { const p = (4 - len % 4) % 4; if (p) { out.push(Buffer.alloc(p)); len += p; } const o = len; len += n; return o; };
++const sicht = (i) => { if (!vn.has(i)) { const v = structuredClone(V.bufferViews[i]), x = v.extensions?.[MESH]; if (x) { const u = Q.B.subarray(x.byteOffset || 0, (x.byteOffset || 0) + x.byteLength); x.byteOffset = auf(u.length); x.buffer = 0; out.push(u); if (leer !== null) { const B = J.buffers[leer]; v.buffer = leer; v.byteOffset = B.byteLength; B.byteLength += (v.byteLength + 3) & ~3; } } else { const u = Q.B.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); v.byteOffset = auf(u.length); v.buffer = 0; out.push(u); } vn.set(i, J.bufferViews.push(v) - 1); } return vn.get(i); };
++const zugriff = (i) => { if (!an.has(i)) an.set(i, J.accessors.push({ ...V.accessors[i], bufferView: sicht(V.accessors[i].bufferView) }) - 1); return an.get(i); };
++const stoff = (i) => { const m = V.materials[i]; if (!sn.has(m.name)) { const q = structuredClone(m); delete q.normalTexture; delete q.emissiveTexture; if (q.pbrMetallicRoughness) delete q.pbrMetallicRoughness.baseColorTexture; sn.set(m.name, J.materials.push(q) - 1); } return sn.get(m.name); };
++const netz = (i) => { if (!mn.has(i)) { const m = V.meshes[i]; mn.set(i, J.meshes.push({ ...m, primitives: m.primitives.map(p => ({ ...p, indices: zugriff(p.indices), attributes: Object.fromEntries(Object.entries(p.attributes).map(([k, x]) => [k, zugriff(x)])), material: stoff(p.material) })) }) - 1); } return mn.get(i); };
++const knoten = (i) => { const q = structuredClone(V.nodes[i]); if (q.mesh !== undefined) q.mesh = netz(q.mesh); if (q.children) q.children = q.children.map(knoten); return J.nodes.push(q) - 1; };
++let zahl = 0; for (const i of V.scenes[0].nodes) if (da.has(V.nodes[i].name)) { J.scenes[0].nodes.push(knoten(i)); zahl++; } if (zahl !== N.length) throw new Error(`nur ${zahl} von ${N.length} Bausteinen gefunden`);
++for (const k of ['extensionsUsed', 'extensionsRequired']) { const e = new Set([...(J[k] || []), ...(V[k] || []).filter(x => !/texture/.test(x))]); if (e.size) J[k] = [...e]; }
++const p = (4 - len % 4) % 4; if (p) { out.push(Buffer.alloc(p)); len += p; } J.buffers[0].byteLength = len;
++const js = Buffer.from(JSON.stringify(J)), jp = (4 - js.length % 4) % 4, H = Buffer.alloc(20), B8 = Buffer.alloc(8); H.write('glTF', 0); H.writeUInt32LE(2, 4); H.writeUInt32LE(28 + js.length + jp + len, 8); H.writeUInt32LE(js.length + jp, 12); H.write('JSON', 16); B8.writeUInt32LE(len, 0); B8.write('BIN\0', 4);
++fs.writeFileSync(ziel, Buffer.concat([H, js, Buffer.alloc(jp, 32), B8, ...out])); console.log(zahl, 'Bausteine übernommen,', weg, 'ersetzt ·', fs.statSync(ziel).size, 'Byte');
+diff --git a/tools/assets/kit_schonend.mjs b/tools/assets/kit_schonend.mjs
+index 5d170d1..f456950 100644
+--- a/tools/assets/kit_schonend.mjs
++++ b/tools/assets/kit_schonend.mjs
+@@ -1,5 +1,7 @@
+ // Einzelne Bausteine eines GLB schonend verkleinern und als eigenes Kit ohne Bilder speichern (die Stoffe kommen beim Laden vom Hauptkit).
+-//   MESHOPT=… node kit_schonend.mjs quelle.glb ziel.glb "Regex:Dreiecke:FehlerInMetern" …      Regex ohne das MO_ davor; danach glb_pack.mjs ziel.glb
++//   MESHOPT=… node kit_schonend.mjs quelle.glb ziel.glb "Regex:Dreiecke:FehlerInMetern[:Normalen[:Farben]]" …      Regex ohne das MO_ davor; danach glb_pack.mjs ziel.glb
++//   Normalen (sonst 0.015) und Farben (sonst FARBE): Gewichte der Lichtrichtungen und Eckfarben. Für gemalte Säulen, Steine und Bänder 0.05–0.1 und 0.3–0.4: mit kleinen
++//   Werten verbindet der Vereinfacher schattige mit hellen Ecken, dann laufen dunkle Streifen über glatte Flächen.
+ // So entstanden (Paket „Mondschloss“):
+ //   mondschloss_mobil_plus.glb aus mondschloss.glb: Barrel:900:0.006 Flatterbuch:900:0.02 Bilderrahmen_Ecke:260:0.006 CoinPile:2600:0.008
+ //     Haendler_Kopf:4600:0.004 "BookStack_[12]:900:0.005" "BookGroupSmall_[123]:800:0.005" Mug:700:0.004 Schilderkette:260:0.003 Kamin:7500:0.006
+@@ -13,15 +15,16 @@ import fs from 'fs'; import { lies, netzteil, vereinfache } from './glb_lesen.mj
+ const PFX = process.env.PFX || 'MO', FARBE = +(process.env.FARBE || 0);   // Vorsatz der Bausteine; Gewicht der Eckfarben
+ const [src, ziel, ...AUFTRAG] = process.argv.slice(2), G = lies(src), { J, les } = G, views = [], acc = [], out = [], nodes = [], meshes = [], oben = []; let len = 0;
+ const setz = (A, c, a, idx) => {
+-  const u = Buffer.from(A.buffer, A.byteOffset, A.byteLength), pad = (4 - u.length % 4) % 4; if (!idx && c * A.BYTES_PER_ELEMENT % 4) throw new Error('Schrittweite');
+-  views.push({ buffer: 0, byteOffset: len, byteLength: u.length, target: idx ? 34963 : 34962 }); out.push(u, Buffer.alloc(pad)); len += u.length + pad;
++  let F = A; const weit = idx ? 0 : c * A.BYTES_PER_ELEMENT, voll = Math.ceil(weit / 4) * 4; if (weit !== voll) { const s = voll / A.BYTES_PER_ELEMENT; F = new A.constructor(A.length / c * s); for (let i = 0; i < A.length; i++) F[Math.floor(i / c) * s + i % c] = A[i]; }   // Ecken stehen immer auf Vierergrenzen
++  const u = Buffer.from(F.buffer, F.byteOffset, F.byteLength), pad = (4 - u.length % 4) % 4;
++  views.push({ buffer: 0, byteOffset: len, byteLength: u.length, target: idx ? 34963 : 34962, ...(weit !== voll ? { byteStride: voll } : {}) }); out.push(u, Buffer.alloc(pad)); len += u.length + pad;
+   const q = { bufferView: views.length - 1, componentType: a.componentType, count: A.length / c, type: a.type }; if (a.normalized) q.normalized = true;
+   if (!idx && a.type === 'VEC3') { q.min = [1e9, 1e9, 1e9]; q.max = [-1e9, -1e9, -1e9]; A.forEach((x, i) => { q.min[i % 3] = Math.min(q.min[i % 3], x); q.max[i % 3] = Math.max(q.max[i % 3], x); }); }
+   acc.push(q); return acc.length - 1;
+ };
+ const dreiecke = (i) => { const q = J.nodes[i]; return (q.mesh !== undefined ? J.meshes[q.mesh].primitives.reduce((s, p) => s + J.accessors[p.indices].count / 3, 0) : 0) + (q.children || []).reduce((s, k) => s + dreiecke(k), 0); };
+ for (const auftrag of AUFTRAG) {
+-  const [re, zahl, fehler] = auftrag.split(':');
++  const [re, zahl, fehler, gn = 0.015, gf = FARBE] = auftrag.split(':');
+   for (const top of J.scenes[0].nodes) {
+     if (!new RegExp('^' + PFX + '_(' + re + ')$').test(J.nodes[top].name)) continue; const vor = dreiecke(top), anteil = Math.min(1, +zahl / vor); let nach = 0;
+     const geh = (i) => {
+@@ -29,10 +32,10 @@ for (const auftrag of AUFTRAG) {
+       if (q.mesh !== undefined) {
+         const m = J.meshes[q.mesh], prims = [];
+         for (const p of m.primitives) {
+-          const T = netzteil(G, p), K = vereinfache(T, T.I.length / 3 * anteil, +fehler, 0.015, 0.03, FARBE); if (!K.length) continue; nach += K.length / 3;
+-          const neu = new Map(), D = new Uint16Array(K.length); K.forEach((v, e) => { if (!neu.has(v)) neu.set(v, neu.size); D[e] = neu.get(v); }); const att = {};
++          const T = netzteil(G, p), K = vereinfache(T, T.I.length / 3 * anteil, +fehler, +gn, 0.03, +gf); if (!K.length) continue; nach += K.length / 3;
++          const neu = new Map(), D = new (new Set(K).size > 65535 ? Uint32Array : Uint16Array)(K.length); K.forEach((v, e) => { if (!neu.has(v)) neu.set(v, neu.size); D[e] = neu.get(v); }); const att = {};
+           for (const [name, ai] of Object.entries(p.attributes)) { const { A, c, a } = les(ai), B = new A.constructor(neu.size * c); for (const [alt, w] of neu) for (let e = 0; e < c; e++) B[w * c + e] = A[alt * c + e]; att[name] = setz(B, c, a); }
+-          prims.push({ attributes: att, indices: setz(D, 1, { componentType: 5123, type: 'SCALAR' }, true), material: p.material });
++          prims.push({ attributes: att, indices: setz(D, 1, { componentType: D.BYTES_PER_ELEMENT > 2 ? 5125 : 5123, type: 'SCALAR' }, true), material: p.material });
+         }
+         if (prims.length) { meshes.push({ name: m.name, primitives: prims }); q.mesh = meshes.length - 1; } else delete q.mesh;
+       }
+@@ -42,6 +45,6 @@ for (const auftrag of AUFTRAG) {
+   }
+ }
+ const stoffe = J.materials.map(m => { const q = structuredClone(m); delete q.normalTexture; delete q.emissiveTexture; if (q.pbrMetallicRoughness) delete q.pbrMetallicRoughness.baseColorTexture; return q; });
+-const js = Buffer.from(JSON.stringify({ asset: J.asset, scene: 0, scenes: [{ nodes: oben }], nodes, meshes, materials: stoffe, bufferViews: views, accessors: acc, buffers: [{ byteLength: len }] })), jp = (4 - js.length % 4) % 4, H = Buffer.alloc(20), B8 = Buffer.alloc(8);
++const quant = (J.extensionsRequired || []).filter(x => x === 'KHR_mesh_quantization'), js = Buffer.from(JSON.stringify({ ...(quant.length ? { extensionsUsed: quant, extensionsRequired: quant } : {}), asset: J.asset, scene: 0, scenes: [{ nodes: oben }], nodes, meshes, materials: stoffe, bufferViews: views, accessors: acc, buffers: [{ byteLength: len }] })), jp = (4 - js.length % 4) % 4, H = Buffer.alloc(20), B8 = Buffer.alloc(8);
+ H.write('glTF', 0); H.writeUInt32LE(2, 4); H.writeUInt32LE(28 + js.length + jp + len, 8); H.writeUInt32LE(js.length + jp, 12); H.write('JSON', 16); B8.writeUInt32LE(len, 0); B8.write('BIN\0', 4);
+ fs.writeFileSync(ziel, Buffer.concat([H, js, Buffer.alloc(jp, 32), B8, ...out]));
+diff --git a/tools/assets/stufen.mjs b/tools/assets/stufen.mjs
+index 9163c29..3377a52 100644
+--- a/tools/assets/stufen.mjs
++++ b/tools/assets/stufen.mjs
+@@ -1,14 +1,15 @@
+ // Fernstufen für die HD-Kits der Ebenen (Morgenhain und folgende): zu jedem Baustein OHNE eigene Fernfassung (kein <Name>_mittel / <Name>_fern im Kit)
+ // zwei gröbere Dreieckslisten auf denselben Ecken. Gleiches Dateiformat wie fernstufen.mjs, geladen von fernstufen() in mondschloss.js.
+-//   MESHOPT=… node stufen.mjs ziel.bin kit.glb [Anteil1 Fehler1 Anteil2 Fehler2]     (Fehler in Metern; nach jeder Änderung am Kit neu ausführen)
+-import fs from 'fs'; import { lies, netzteil, vereinfache } from './glb_lesen.mjs';
++//   [KLUMPEN=1] MESHOPT=… node stufen.mjs ziel.bin kit.glb [Anteil1 Fehler1 Anteil2 Fehler2]     (Fehler in Metern; nach jeder Änderung am Kit neu ausführen)
++//   KLUMPEN=1 (feine PC-Zusatzkits): Teile aus vielen einzelnen Formen, an denen der Vereinfacher scheitert, im Raster zusammenfassen; Eckfarben zählen mit, dünne Dinge bleiben genauer
++import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen } from './glb_lesen.mjs';
+ const [ziel, kit, a1 = 0.4, f1 = 0.012, a2 = 0.12, f2 = 0.04] = process.argv.slice(2).map((x, i) => i > 1 ? +x : x), G = lies(kit), { J } = G, da = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
+-const kopf = [], daten = [], S = [0, 0, 0]; let ab = 0, zahl = 0;
++const KL = !!process.env.KLUMPEN, kopf = [], daten = [], S = [0, 0, 0]; let ab = 0, zahl = 0;
+ for (const top of J.scenes[0].nodes) {
+   const name = J.nodes[top].name; if (/_(mittel|fern|rand)$/.test(name) || da.has(name + '_fern') || da.has(name + '_mittel')) continue; zahl++;
+   const L = []; (function geh(i) { const q = J.nodes[i]; if (q.mesh !== undefined) for (const p of J.meshes[q.mesh].primitives) L.push(netzteil(G, p)); (q.children || []).forEach(geh); })(top);
+   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const { P } of L) P.forEach((x, i) => { lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x); }); const d = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+-  L.forEach((T, i) => { const z = T.I.length / 3, grob = (k, e, von) => { const N = vereinfache(T, z * k, Math.min(e, e * 0.25 + e * 0.75 * d / 2.5), 0.02, 0.04); return N.length < von.length ? N : von; }, J1 = z < 12 ? T.I : grob(a1, f1, T.I), J2 = z < 12 ? T.I : grob(a2, f2, J1);
++  L.forEach((T, i) => { const z = T.I.length / 3, grob = (k, e, von) => { const g = Math.min(e, e * 0.25 + e * 0.75 * d / 2.5) * (KL && /Kette|Laterne|laterne|leuchter|Kochtopf|Schwert|Drachenei|Rolle|rolle|Waage|waage|Schluessel|Seil|Trank|trank|Eimer/.test(name) ? 0.45 : 1); let N = vereinfache(T, z * k, g, 0.02, 0.04, KL ? 0.06 : 0); if (KL && !/Sonnenzeichen/.test(name) && N.length > T.I.length * k * 1.4) { const M = klumpen(T, T.I, z * k, g * 0.6, true); if (M.length < N.length * 0.85) N = M; } return N.length < von.length ? N : von; }, J1 = z < 12 ? T.I : grob(a1, f1, T.I), J2 = z < 12 ? T.I : grob(a2, f2, J1);
+     S[0] += z; S[1] += J1.length / 3; S[2] += J2.length / 3; if (J2.length > T.I.length * 0.9) return; if (T.n > 65535) throw new Error('zu viele Ecken: ' + name);
+     const e = [name, i, T.n, T.I.length]; for (const N of [J1, J2]) { e.push(ab, N.length); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; } kopf.push(e); });
+ }
+diff --git a/tools/assets/voll_kit.mjs b/tools/assets/voll_kit.mjs
+new file mode 100644
+index 0000000..e725cf2
+--- /dev/null
++++ b/tools/assets/voll_kit.mjs
+@@ -0,0 +1,18 @@
++// Einzelmodelle (volle Fassung, ein GLB je Baustein) zu einem Kit ohne Bilder zusammenlegen: Vorstufe für die feinen PC-Zusatzkits (<kit>_plus.glb).
++//   node voll_kit.mjs ziel.glb kit.glb Ordner Name Name …      Namen mit Vorsatz (RK_Kiste); Knoten, Bewegung und „ersetzt“ wie im Kit. Danach kit_schonend.mjs, glb_pack.mjs, stufen.mjs
++import fs from 'fs'; const [ziel, kit, ordner, ...N] = process.argv.slice(2);
++const lies = (p) => { const b = fs.readFileSync(p), n = b.readUInt32LE(12); return { J: JSON.parse(b.subarray(20, 20 + n)), B: b.subarray(28 + n) }; };
++const K = lies(kit).J, oben = new Map(K.scenes[0].nodes.map(i => [K.nodes[i].name, K.nodes[i]])), stoffe = [], sn = new Map(), J = { asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [] }], nodes: [], meshes: [], materials: stoffe, accessors: [], bufferViews: [] }, out = []; let len = 0;
++const stoff = (m) => { if (!sn.has(m.name)) { const q = structuredClone(m); delete q.normalTexture; delete q.emissiveTexture; if (q.pbrMetallicRoughness) delete q.pbrMetallicRoughness.baseColorTexture; sn.set(m.name, stoffe.push(q) - 1); } return sn.get(m.name); };
++const ext = new Set();
++for (const n of N) {
++  const { J: V, B } = lies(`${ordner}/${n}.glb`), nv = J.bufferViews.length, na = J.accessors.length, nm = J.meshes.length, nk = J.nodes.length; (V.extensionsUsed || []).forEach(x => ext.add(x));
++  const bild = new Set((V.images || []).map(i => i.bufferView)); (V.bufferViews || []).forEach((v, i) => { const q = { ...v, buffer: 0 }; if (bild.has(i)) { q.byteOffset = 0; q.byteLength = 4; J.bufferViews.push(q); return; } const u = B.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength), pad = (4 - u.length % 4) % 4; q.byteOffset = len; out.push(u, Buffer.alloc(pad)); len += u.length + pad; J.bufferViews.push(q); });
++  for (const a of V.accessors) J.accessors.push({ ...a, bufferView: a.bufferView + nv });
++  for (const m of V.meshes) J.meshes.push({ ...m, primitives: m.primitives.map(p => ({ ...p, indices: p.indices + na, attributes: Object.fromEntries(Object.entries(p.attributes).map(([k, i]) => [k, i + na])), material: stoff(V.materials[p.material]) })) });
++  for (const q of V.nodes) { const k = { ...q }; if (k.mesh !== undefined) k.mesh += nm; if (k.children) k.children = k.children.map(i => i + nk); delete k.skin; J.nodes.push(k); }
++  J.scenes[0].nodes.push(J.nodes.push({ ...(oben.get(n)?.extras ? { extras: oben.get(n).extras } : {}), name: n, children: V.scenes[0].nodes.map(i => i + nk) }) - 1);
++}
++J.buffers = [{ byteLength: len }]; const e = [...ext].filter(x => !/texture/.test(x)); if (e.length) J.extensionsUsed = J.extensionsRequired = e;
++const js = Buffer.from(JSON.stringify(J)), jp = (4 - js.length % 4) % 4, H = Buffer.alloc(20), B8 = Buffer.alloc(8); H.write('glTF', 0); H.writeUInt32LE(2, 4); H.writeUInt32LE(28 + js.length + jp + len, 8); H.writeUInt32LE(js.length + jp, 12); H.write('JSON', 16); B8.writeUInt32LE(len, 0); B8.write('BIN\0', 4);
++fs.writeFileSync(ziel, Buffer.concat([H, js, Buffer.alloc(jp, 32), B8, ...out])); console.log(N.length, 'Bausteine', (len / 1e6).toFixed(1), 'MB');
+diff --git a/tools/assets/weitstufe.mjs b/tools/assets/weitstufe.mjs
+index 059c04c..0ea5e6a 100644
+--- a/tools/assets/weitstufe.mjs
++++ b/tools/assets/weitstufe.mjs
+@@ -2,18 +2,9 @@
+ // auf denselben Ecken. Ergänzt eine vorhandene <kit>_fern.bin (stufen.mjs / fernstufen.mjs) um zwei Werte je Eintrag [.., Anfang, Länge];
+ // Einträge nur mit Weitstufe (Bausteine mit eigener _fern-Fassung, Waldrand) haben als ersten Anfang -1. Geladen von fernstufen() in mondschloss.js.
+ //   MESHOPT=… node weitstufe.mjs kit_fern.bin kit.glb [Anteil Fehler Laubanteil]     (Fehler in Metern; nach stufen.mjs und nach jeder Änderung am Kit ausführen)
+-import fs from 'fs'; import { lies, netzteil, vereinfache } from './glb_lesen.mjs';
++import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen } from './glb_lesen.mjs';
+ const [bin, kit, a = 0.3, f = 0.14, laub = 0.45] = process.argv.slice(2).map((x, i) => i > 1 ? +x : x), G = lies(kit), { J } = G, namen = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
+ const roh = fs.readFileSync(bin), n = roh.readUInt32LE(0), alt = JSON.parse(roh.subarray(4, 4 + n)), I0 = new Uint16Array(new Uint8Array(roh.subarray(4 + n)).buffer), wo = new Map(), kopf = [], daten = []; let ab = 0, vor = 0, nach = 0, zahl = 0;
+-// Laub und Bretterwerk bestehen aus vielen einzelnen Formen, die der Vereinfacher nicht verbindet: Ecken in Würfeln der Kante w zusammenfassen, bis das Ziel erreicht ist
+-function klumpen(T, I, ziel, grenze) {
+-  let best = I; for (let w = grenze * 0.4; w <= grenze * 2.01; w *= 1.12) {
+-    const M = new Map(), W = new Uint32Array(T.n); for (const v of I) { const k = Math.round(T.P[v * 3] / w) + ',' + Math.round(T.P[v * 3 + 1] / w) + ',' + Math.round(T.P[v * 3 + 2] / w); if (!M.has(k)) M.set(k, v); W[v] = M.get(k); }
+-    const N = [], da = new Set(); for (let t = 0; t < I.length; t += 3) { const a = W[I[t]], b = W[I[t + 1]], c = W[I[t + 2]]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((x, y) => x - y).join(); if (da.has(k)) continue; da.add(k); N.push(a, b, c); }
+-    if (N.length && N.length < best.length) best = N; if (N.length <= ziel * 3) break;
+-  }
+-  return best;
+-}
+ const lege = (N) => { const o = ab; daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; return [o, N.length]; };
+ for (const e of alt) { const k = e.slice(0, 4); if (e[4] >= 0) k.push(...lege(I0.subarray(e[4], e[4] + e[5])), ...lege(I0.subarray(e[6], e[6] + e[7]))); else continue; wo.set(e[0] + '|' + e[1], k); kopf.push(k); }
+ for (const top of J.scenes[0].nodes) {
+diff --git a/tools/assets/zwischenstufe.mjs b/tools/assets/zwischenstufe.mjs
+new file mode 100644
+index 0000000..72015ac
+--- /dev/null
++++ b/tools/assets/zwischenstufe.mjs
+@@ -0,0 +1,22 @@
++// Zwischenstufe: Bausteine mit eigener Fernfassung (<Name>_fern), aber ohne <Name>_mittel, blieben zwischen erster und zweiter Grenze ganz fein. Hier bekommen sie
++// für diese Strecke eine kürzere Dreiecksliste auf denselben Ecken. Ergänzt eine vorhandene <kit>_fern.bin, alle anderen Einträge bleiben Byte für Byte gleich.
++//   MESHOPT=… node zwischenstufe.mjs kit_fern.bin kit.glb Anteil Fehler     (Fehler in Metern; nach stufen.mjs, vor weitstufe.mjs, nach jeder Änderung am Kit)
++import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen } from './glb_lesen.mjs';
++const [bin, kit, a = 0.35, f = 0.016] = process.argv.slice(2).map((x, i) => i > 1 ? +x : x), G = lies(kit), { J } = G, da = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
++const roh = fs.readFileSync(bin), n = roh.readUInt32LE(0), kopf = JSON.parse(roh.subarray(4, 4 + n)), I0 = roh.subarray(4 + n), hat = new Set(kopf.filter(e => e[4] >= 0).map(e => e[0] + '|' + e[1])), daten = [I0]; let ab = I0.length / 2, vor = 0, nach = 0, zahl = 0; const liste = [];
++const soll = new Map();   // veraltete Einträge (Baustein neu gebaut oder nicht mehr im Kit) fallen weg
++for (const top of J.scenes[0].nodes) { let i = 0; (function geh(k) { const q = J.nodes[k]; if (q.mesh !== undefined) for (const p of J.meshes[q.mesh].primitives) soll.set(J.nodes[top].name + '|' + i++, J.accessors[p.attributes.POSITION].count + '|' + J.accessors[p.indices].count); (q.children || []).forEach(geh); })(top); }
++for (let k = kopf.length - 1; k >= 0; k--) { const e = kopf[k], c = soll.get(e[0] + '|' + e[1]); if (c !== e[2] + '|' + e[3]) { kopf.splice(k, 1); hat.delete(e[0] + '|' + e[1]); } }
++for (const top of J.scenes[0].nodes) {
++  const name = J.nodes[top].name; if (/_(mittel|fern|rand)$/.test(name) || !da.has(name + '_fern') || da.has(name + '_mittel')) continue;
++  const L = []; (function geh(i) { const q = J.nodes[i]; if (q.mesh !== undefined) for (const p of J.meshes[q.mesh].primitives) L.push({ ...netzteil(G, p), laub: /Leaves|Grass/.test(J.materials[p.material]?.name || '') }); (q.children || []).forEach(geh); })(top);
++  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const { P } of L) P.forEach((x, i) => { lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x); }); const d = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
++  L.forEach((T, i) => {
++    const z = T.I.length / 3; if (z < 60 || T.n > 65535 || hat.has(name + '|' + i)) return; const g = Math.min(f, f * 0.25 + f * 0.75 * d / 2.5) * (/Kette|aterne|leuchter|Waage|waage|Seil/.test(name) ? 0.5 : 1);
++    let N = vereinfache(T, z * a, g, 0.02, 0.04, 0.06); if (N.length > T.I.length * a * 1.4) { const M = klumpen(T, T.I, z * a, g * 0.6, true); if (M.length < N.length * 0.85) N = M; } if (N.length > T.I.length * 0.8) return;
++    kopf.push([name, i, T.n, T.I.length, ab, N.length, ab, N.length]); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; vor += z; nach += N.length / 3; zahl++; liste.push([name + '|' + i, z, N.length / 3]);
++  });
++}
++const K = Buffer.from(JSON.stringify(kopf)), pad = (4 - K.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(K.length + pad); fs.writeFileSync(bin, Buffer.concat([H, K, Buffer.alloc(pad, 32), ...daten]));
++if (process.env.LISTE) for (const l of liste.sort((x, y) => y[1] - y[2] - x[1] + x[2]).slice(0, 25)) console.log(l.join(' '));
++console.log(zahl, 'Teile mit Zwischenstufe, Dreiecke', Math.round(vor), '→', Math.round(nach), '·', fs.statSync(bin).size, 'Byte');
+diff --git a/v2/js/assets.js b/v2/js/assets.js
+index 8961b48..4fa209d 100644
+--- a/v2/js/assets.js
++++ b/v2/js/assets.js
+@@ -491,7 +491,7 @@ export class StaticBatch {
+     if (!this.buckets.has(key)) this.buckets.set(key, { mat, frei: frei ? chunk : null, zellen: new Map() });
+     const z = this.buckets.get(key).zellen; if (!z.has(chunk)) z.set(chunk, []);
+     const M = matrix.clone(); if (!stufen) { z.get(chunk).push({ geo, matrix: M, fern }); return; }
+-    const [a, b] = stufen; z.get(chunk).push({ geo, matrix: M, st: 1 | (a === geo ? 2 : 0) | (b === geo ? 12 : 0) }); if (a && a !== geo) z.get(chunk).push({ geo: a, matrix: M, st: 2 | (b === a ? 12 : 0) }); if (b && b !== a && b !== geo) z.get(chunk).push({ geo: b, matrix: M, st: 12 });
++    const [a, b] = stufen; z.get(chunk).push({ geo, matrix: M, fern, st: 1 | (a === geo ? 2 : 0) | (b === geo ? 12 : 0) }); if (a && a !== geo) z.get(chunk).push({ geo: a, matrix: M, st: 2 | (b === a ? 12 : 0) }); if (b && b !== a && b !== geo) z.get(chunk).push({ geo: b, matrix: M, st: 12 });
+   }
+   build(parent) {
+     const lod = this.opts.lod, eigene = new Map(), werk = new Zellwerk(still(new THREE.Group()), { range: this.opts.range, mehr: this.opts.mehr, stufen: this.opts.stufen, verdeckt: this.opts.verdeckt, ab: lod?.[0] === 'far' ? lod[1] - 1 : lod?.[0] === 'band' ? lod[1][0] - 7 : 0 });
+diff --git a/v2/js/duenenglanz.js b/v2/js/duenenglanz.js
+index eda45cc..61c5988 100644
+--- a/v2/js/duenenglanz.js
++++ b/v2/js/duenenglanz.js
+@@ -6,17 +6,19 @@
+ import * as THREE from 'three';
+ import { lib } from './assets.js';
+ import { makeRng } from './rng.js';
+-import { kitHD, hatHD, ladeHD, tauscheHD, fuerEbene, bild } from './hd.js';
++import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild } from './hd.js';
+ import { RFT } from './rfmove.js';
++import { beckenstoff } from './wasser.js';
+ 
+ // an: Kit geladen und eingesetzt · leicht: Quest-Fassung · sand, fels: Feinstruktur · sandR, felsR: Relief dazu (nur PC)
+ export const DG = { sand: null, fels: null, sandR: null, felsR: null, get an() { return kitHD('DG').an; }, get da() { return kitHD('DG').geladen; }, get leicht() { return kitHD('DG').leicht; } };
+ export const hatDG = (name) => hatHD('DG', name);
+ // Umschaltgrenzen in Metern: Bauten und feste Dinge, Kleinkram, Innenräume, Schmuck der Höhlendecke
+-export const GRENZEN = () => DG.leicht ? { fest: [24, 60], klein: [14, 30], raum: [16, 38], decke: [30, 60] } : { fest: [28, 70], klein: [18, 40], raum: [18, 38], decke: [42, 85] };
++export const GRENZEN = () => DG.leicht ? { fest: [24, 60], klein: [14, 30], raum: [16, 38], decke: [30, 60] } : { fest: [19, 58], klein: [14, 34], raum: [16, 36], decke: [42, 85] };
+ 
+ export async function ladeDuenenglanz(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'duenenglanz', 'DG', leicht) || DG.sand) return;
++  await zusatzHD(loadKit, 'duenenglanz' + (leicht ? '_mobil_plus' : '_plus'), 'DG').catch(e => console.warn('Zusatz fehlt:', e));   // Bausteine mit mehr Schmuck und Form: Quest aus dem PC-Kit, PC aus den vollen Einzelmodellen (tools/assets/voll_kit.mjs, kit_schonend.mjs)
+   const b = (n) => bild('assets/duenenglanz/DG_' + n + '.jpg');
+   [DG.sand, DG.fels, DG.sandR, DG.felsR] = await Promise.all([b('Boden'), b('Fels'), leicht ? null : b('Boden_Relief'), leicht ? null : b('Fels_Relief')]);
+ }
+@@ -32,7 +34,7 @@ fuerEbene(4, () => {
+   wende('DG_PyramideKlein', (x, y, z) => Math.abs(x) < 1.6 && y > 2.3 && y < 2.65 && z > 9.2 && z < 13.8); wende('DG_Pyramide', (x, y, z) => Math.abs(x) < 2.6 && y > 3.2 && y < 3.45 && z > 25.8 && z < 34.4);
+   sandstreifen(); for (const m of M) if (/^DG_(Atlas|Farbstoff|Inhalt)$/.test(m.name)) sandstoff(m);
+   if (!lib.WH_Halme1) { const g = [...M].find(m => m.name === 'DG_Grass'); if (g) { lib.WH_Halme1 = halme(g, 15, 0.98, 0.36, 71); lib.WH_Halme2 = halme(g, 15, 0.52, 0.46, 72); } }
+-  for (const m of M) if (/^DG_(Flamme|Sonne|Glut)$/.test(m.name)) glutstoff(m); else if (m.name === 'DG_Himmel') eckenlicht(m, 0.30, 0.27, 0.30); else if (m.name === 'DG_Stern') eckenlicht(m, 1.25, 1.0, 0.62, true);
++  for (const m of M) if (/^DG_(Flamme|Sonne|Glut)$/.test(m.name)) glutstoff(m); else if (m.name === 'DG_Wasser') beckenstoff(m, RFT); else if (m.name === 'DG_Himmel') eckenlicht(m, 0.30, 0.27, 0.30); else if (m.name === 'DG_Stern') eckenlicht(m, 1.25, 1.0, 0.62, true);
+ });
+ // Nach oben zeigende Dreiecke, deren drei Ecken im angegebenen Bereich liegen, nach unten drehen
+ function wende(name, drin) {
+diff --git a/v2/js/erzherz.js b/v2/js/erzherz.js
+index 00c58ba..86042d5 100644
+--- a/v2/js/erzherz.js
++++ b/v2/js/erzherz.js
+@@ -7,13 +7,13 @@
+ //   Sichtfeld   Welche Rasterzellen sind vom Standort aus zu sehen? Was hinter dem Fels liegt, wird nicht gezeichnet.
+ import * as THREE from 'three';
+ import { lib, StaticBatch } from './assets.js';
+-import { kitHD, hatHD, ladeHD, tauscheHD, fuerEbene, bild } from './hd.js';
++import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild } from './hd.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const EH = { fels: null, felsR: null, boden: null, bodenR: null, get an() { return kitHD('EH').an; }, get leicht() { return kitHD('EH').leicht; } };
+ export const hatEH = (name) => hatHD('EH', name);
+ // Umschaltgrenzen in Metern: enge Strecken, viele Kleinteile, daher deutlich kürzer als auf der Wiese
+-export const GRENZEN_EH = () => EH.leicht ? [9, 19] : [24, 48];
++export const GRENZEN_EH = () => EH.leicht ? [9, 19] : [16, 36];
+ // Diese Bausteine der alten Bausätze braucht die Mine: sind alle im neuen Kit, werden die alten gar nicht erst geladen
+ const NAMEN = ['Fels_1', 'Fels_2', 'Fels_3', 'Geroell', 'Kohlehaufen', 'Erzader', 'Stalagmit', 'Stalaktit', 'Kristall', 'Felssaeule', 'Felswand', 'Leuchtpilz', 'Knochen', 'Skull', 'Portalbogen', 'Geode', 'Strecke', 'Gleis', 'Gleis_Bruch', 'Drehplatte', 'Druckplatte', 'Prellbock',
+   'Lore', 'Lore_Ladung', 'Schubkarre', 'Dampfwinde', 'Bohrer', 'Dampfrohr', 'Foerderkorb', 'Grubenlampe', 'Grubenlampe_Gruen', 'Feuerkorb', 'Kette', 'Seilrolle', 'Leiter', 'Holzstapel', 'Balkenschutt', 'Barrel', 'BucketWooden_1', 'CrateWooden', 'Kerzen', 'Helm', 'Vesper', 'Vermessung', 'Proben', 'Marken', 'Werkzeug', 'Warnschild', 'Wegweiser'];
+@@ -21,6 +21,7 @@ const punkt = (g) => { const o = new THREE.BufferGeometry(); for (const [k, a] o
+ const GLEICHTAKT = /^EH_(Dampfrohr|Uhr|Grubentelefon|Foerderkorb|Lore|Schubkarre|Portalbogen|Geode)/;
+ export async function ladeErzherz(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'erzherz', 'EH', leicht)) return false;
++  await zusatzHD(loadKit, 'erzherz' + (leicht ? '_mobil_plus' : '_plus'), 'EH').catch(e => console.warn('Zusatz fehlt:', e));   // Bausteine mit mehr Schmuck und Form: Quest aus dem PC-Kit, PC aus den vollen Einzelmodellen (tools/assets/voll_kit.mjs, kit_schonend.mjs)
+   if (!EH.fels) {
+     const fein = leicht ? '_mobil' : '', farbe = (u) => bild('assets/erzherz/' + u).then(t => { if (t) { t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; } return t; });
+     [EH.fels, EH.boden, EH.felsR, EH.bodenR] = await Promise.all([farbe(`EH_Fels${fein}.jpg`), farbe(`EH_Boden${fein}.jpg`), bild(`assets/erzherz/EH_Fels_Relief${fein}.jpg`), bild(`assets/erzherz/EH_Boden_Relief${fein}.jpg`)]);
+diff --git a/v2/js/glutthron.js b/v2/js/glutthron.js
+index fa9b671..c1d0493 100644
+--- a/v2/js/glutthron.js
++++ b/v2/js/glutthron.js
+@@ -9,7 +9,7 @@ import { nimmLuft } from './luft.js';
+ import * as THREE from 'three';
+ import { still } from './scenegraph.js';
+ import { lib, FOLIAGE, FROST, StaticBatch, disposeGroup } from './assets.js';
+-import { kitHD, ladeHD, tauscheHD, fuerEbene, bild, lage } from './hd.js';
++import { kitHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild, lage } from './hd.js';
+ import { RFT } from './rfmove.js';
+ import { GLOW } from './fx.js';
+ import { makeRng } from './rng.js';
+@@ -21,11 +21,12 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const GT = { boden: null, relief: null, fels: null, feld: null, get an() { return kitHD('GT').an; }, get da() { return kitHD('GT').geladen; }, get leicht() { return kitHD('GT').leicht; } };
+ const U = { t: RFT, heat: { value: 1 }, licht: { value: null }, richt: { value: null }, feld: { value: null }, fels: { value: null } };
+ // Umschaltgrenzen in Metern: Kleinteile und Ränder, große Bauten, Hallenwand
+-const GRENZEN = () => GT.leicht ? { fest: [5, 15], gross: [11, 27], wand: [9, 34] } : { fest: [7.5, 21], gross: [18, 48], wand: [12, 52] };
++const GRENZEN = () => GT.leicht ? { fest: [5, 15, 30], gross: [11, 27, 46], wand: [9, 34, 60] } : { fest: [7.5, 21], gross: [18, 48], wand: [12, 52] };
+ 
+ export async function ladeGlutthron(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'glutthron', 'GT', leicht) || GT.feld) return;
+-  await Promise.all([['boden', 'Boden'], ['fels', 'Fels'], ['feld', 'Lavafeld'], leicht ? null : ['relief', 'Boden_Relief'], leicht ? ['relief', 'Boden_Relief'] : null].filter(Boolean).map(([k, n]) => bild(`assets/glutthron/GT_${n}.jpg`).then(t => { if (t && (k === 'boden' || k === 'fels')) t.colorSpace = THREE.SRGBColorSpace; GT[k] = t; })));
++  await zusatzHD(loadKit, 'glutthron' + (leicht ? '_mobil_plus' : '_plus'), 'GT').catch(e => console.warn('Zusatz fehlt:', e));   // Bausteine mit mehr Schmuck und Form: Quest aus dem PC-Kit, PC aus den vollen Einzelmodellen (tools/assets/voll_kit.mjs, kit_schonend.mjs)
++  await Promise.all([['boden', 'Boden'], ['fels', 'Fels'], ['feld', 'Lavafeld'], ['relief', leicht ? 'Boden_Relief' : 'Boden_Relief_fein']].map(([k, n]) => bild(`assets/glutthron/GT_${n}.jpg`).then(t => { if (t && (k === 'boden' || k === 'fels')) t.colorSpace = THREE.SRGBColorSpace; GT[k] = t; })));
+   U.feld.value = GT.feld; U.fels.value = GT.fels;
+ }
+ // Stoffe, die ein Baustein nur in der Ferne (oder nah nur als bewegtes Teil) hat: hd.js ordnet die Fernfassungen je Stoff zu und ließe sie sonst weg.
+@@ -304,7 +305,10 @@ export function baueGlutthron(L, scene, Q = 1) {
+   }
+   // Risse vom Rand und von den Becken zur Mitte: ein Netz, Glut wandert als Welle hindurch
+   if (!KRONE) {
+-    const pos = [], uv = [], band = (pts, w) => { let l = 0; for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, q = Math.hypot(dx, dz) || 1, nx = -dz / q, nz = dx / q, spitz = (k) => w * Math.min(1, (k + 0.25) / 2.5) * (1 - k / pts.length * 0.85), wa = spitz(i), wb = spitz(i + 1), P = [[ax + nx * wa, az + nz * wa, 1, l], [ax - nx * wa, az - nz * wa, -1, l], [bx + nx * wb, bz + nz * wb, 1, l + q], [bx - nx * wb, bz - nz * wb, -1, l + q]]; for (const k of [0, 2, 1, 1, 2, 3]) { pos.push(P[k][0], 0, P[k][1]); uv.push(P[k][2], P[k][3]); } l += q; } };
++    const pos = [], uv = [], band = (roh, w) => {   // Ecken weich gerundet, benachbarte Stücke teilen sich ihre Kanten: keine Knicke, Lücken oder überstehenden Enden
++      let pts = roh; for (let k = 0; k < (fein ? 2 : 1); k++) { const q = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; if (i) q.push([ax * 0.75 + bx * 0.25, az * 0.75 + bz * 0.25]); if (i < pts.length - 2) q.push([ax * 0.25 + bx * 0.75, az * 0.25 + bz * 0.75]); } q.push(pts[pts.length - 1]); pts = q; }
++      const n = pts.length, je = (n - 1) / (roh.length - 1), K = []; let l = 0; for (let i = 0; i < n; i++) { const [ax, az] = pts[Math.max(0, i - 1)], [bx, bz] = pts[Math.min(n - 1, i + 1)], dx = bx - ax, dz = bz - az, q = Math.hypot(dx, dz) || 1, k = i / je, b = w * Math.min(1, (k + 0.25) / 2.5) * Math.max(0.02, 1 - k / (roh.length - 1) * 0.98); if (i) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); const [x, z] = pts[i]; K.push([x - dz / q * b, z + dx / q * b, 1, l], [x + dz / q * b, z - dx / q * b, -1, l]); }
++      for (let i = 0; i < n - 1; i++) for (const k of [0, 2, 1, 1, 2, 3]) { const p = K[i * 2 + k]; pos.push(p[0], 0, p[1]); uv.push(p[2], p[3]); } };
+     const riss = (x, z, dir, len, w = 0.27) => { const pts = [[x, z]]; let a = dir; for (let s = 0; s < len; s += 0.55) { a += (r() - 0.5) * 1.25; x += Math.sin(a) * 0.55; z += Math.cos(a) * 0.55; if (Math.hypot(x, z) > PLAT_R - 0.6) break; pts.push([x, z]); if (r() < 0.10 && len > 4) riss(x, z, a + (r() < 0.5 ? 0.9 : -0.9), len * 0.4, w * 0.7); } if (pts.length > 2) band(pts, w); };
+     for (const p of L.pools) for (let k = 0; k < 3; k++) { const a = Math.atan2(-p.x, -p.z) + (r() - 0.5) * 3.0; riss(p.x + Math.sin(a) * p.r, p.z + Math.cos(a) * p.r, a, 6 + r() * 7); } for (let i = 0; i < 11; i++) { const a = r() * 6.283; riss(Math.sin(a) * (PLAT_R - 0.9), Math.cos(a) * (PLAT_R - 0.9), a + Math.PI + (r() - 0.5), 5 + r() * 8); }
+     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40, side: THREE.DoubleSide, uniforms: { t: U.t, heat: U.heat, uFeld: U.feld }, vertexShader: 'varying vec2 vU; varying vec3 vW; void main(){ vU = uv; vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }',
+diff --git a/v2/js/morgenhain.js b/v2/js/morgenhain.js
+index 92bc281..ad7d4f0 100644
+--- a/v2/js/morgenhain.js
++++ b/v2/js/morgenhain.js
+@@ -43,8 +43,8 @@ function laibung() {
+ }
+ export async function ladeMorgenhain(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'morgenhain', 'MH', leicht) || MH.boden) return;
+-  // Quest: Bausteine, denen die leichte Fassung Gesicht oder Bemalung genommen hatte (Schädel, Töpfe, Trittplatte, Marktstände, Falter)
+-  if (leicht) await zusatzHD(loadKit, 'morgenhain_mobil_plus', 'MH').catch(e => console.warn('Zusatz fehlt:', e));
++  // Bausteine, die näher am vollen Modell gebaut sind (runde Formen, Gesichter, Bemalung), ersetzen gleichnamige aus dem Hauptkit
++  await zusatzHD(loadKit, 'morgenhain' + (leicht ? '_mobil_plus' : '_plus'), 'MH').catch(e => console.warn('Zusatz fehlt:', e));
+   hakenlaternen(); laibung();
+   await Promise.all([bild('assets/morgenhain/MH_Boden.jpg').then(t => { MH.boden = t; }), leicht ? null : bild('assets/morgenhain/MH_Boden_Relief.jpg').then(t => { MH.relief = t; })]);
+ }
+diff --git a/v2/js/reifkrone.js b/v2/js/reifkrone.js
+index 279c072..ee3a6c9 100644
+--- a/v2/js/reifkrone.js
++++ b/v2/js/reifkrone.js
+@@ -7,7 +7,7 @@ import { lader } from './lader.js';
+ import { moveMaterial } from './rfmove.js';
+ import { feuerImModell } from './feuer.js';
+ import { registerRune } from './rune-player.js';
+-import { kitHD, hatHD, ladeHD, tauscheHD, ersetze, fuerEbene, bild, lage } from './hd.js';
++import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, ersetze, fuerEbene, bild, lage } from './hd.js';
+ 
+ // boden, relief: Feinstruktur des Schnees · eis: Stärke der Lichtkante (die Stimmung setzt sie)
+ export const RK = { boden: null, relief: null, eis: { value: 1 }, get an() { return kitHD('RK').an; }, get leicht() { return kitHD('RK').leicht; } };
+@@ -17,7 +17,7 @@ const NZ = ['Eissperre', 'Geroell', 'Gipfel', 'Gleis', 'Grubenlampe', 'Hof', 'Ho
+ // Kit vollständig? Dann lädt die Ebene die alten Bausätze gar nicht erst
+ export const reifkroneDa = () => kitHD('RK').geladen && ['Mauer', 'Turm', 'Hof', 'See', 'Siegel', 'Tunnel'].every(n => lib['RK_' + n]);
+ // Umschaltgrenzen in Metern: feste Dinge, Kleinkram und Pflanzen, Bäume
+-export const GRENZEN2 = () => RK.leicht ? { fest: [9, 24], klein: [6, 14], baum: 10, wald: 34 } : { fest: [20, 50], klein: [12, 28], baum: 22, wald: 58 };
++export const GRENZEN2 = () => RK.leicht ? { fest: [9, 24, 40], klein: [6, 14, 26], baum: 10, wald: 34 } : { fest: [15, 40, 72], klein: [11, 26, 48], baum: 21, wald: 56 };
+ 
+ // Eis: helle Lichtkante gegen den Himmel und ein zweiter, mit dem Blick verschobener Blick in die Textur – Risse und Blasen liegen dadurch tiefer
+ function eisstoff(m) {
+@@ -35,6 +35,7 @@ function eisstoff(m) {
+ }
+ export async function ladeReifkrone(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'reifkrone', 'RK', leicht) || RK.boden) return;
++  await zusatzHD(loadKit, 'reifkrone' + (leicht ? '_mobil_plus' : '_plus'), 'RK').catch(e => console.warn('Zusatz fehlt:', e));   // Bausteine mit mehr Schmuck und Form: Quest aus dem PC-Kit, PC aus den vollen Einzelmodellen (tools/assets/voll_kit.mjs, kit_schonend.mjs)
+   await Promise.all([bild('assets/reifkrone/RK_Boden.jpg').then(t => { RK.boden = t; }), leicht ? null : bild('assets/reifkrone/RK_Boden_Relief.jpg').then(t => { RK.relief = t; })]);
+ }
+ // Modelle mit eigenen Clips (Eissperre „Open“, Minentor „Break“, Grubenlampe „Idle“): einzelne Dateien ohne Bilder, sie nehmen die Stoffe des Kits
+diff --git a/v2/js/vorrat.js b/v2/js/vorrat.js
+index 9face2c..3db918e 100644
+--- a/v2/js/vorrat.js
++++ b/v2/js/vorrat.js
+@@ -6,10 +6,12 @@ export const VORRAT = {
+    'assets/lebenswelt/w1_mobil.glb',
+    'assets/arena/a1_mobil.glb',
+    'assets/zauberwerk_mobil.glb',
++   'assets/morgenhain_mobil_plus.glb',
+    'assets/bosswerk_mobil.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/morgenhain_mobil_fern.bin',
+    'assets/morgenhain/ForestGiant_mobil.glb',
++   'assets/morgenhain_mobil_plus_fern.bin',
+    'assets/wasser_mobil.glb',
+    'assets/morgenhain/ThornBoar_mobil.glb',
+    'assets/morgenhain/MH_Boden.jpg',
+@@ -18,9 +20,9 @@ export const VORRAT = {
+    'assets/himmel/wolken_a_m.jpg',
+    'assets/himmel/wolken_b_m.jpg',
+    'assets/karte_1_mobil.glb',
++   'assets/arena/a1_fern.bin',
+    'assets/himmel/decke_0_l_m.jpg',
+    'assets/wasser/eis.jpg',
+-   'assets/arena/a1_fern.bin',
+    'assets/bosswerk_mobil_fern.bin',
+    'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
+@@ -34,7 +36,6 @@ export const VORRAT = {
+    'assets/morgenhain/BriarWolf_mobil.glb',
+    'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/morgenhain/SporeDuelist_mobil.glb',
+-   'assets/morgenhain_mobil_plus.glb',
+    'assets/lebenswelt/igel_mobil.glb',
+    'assets/morgenhain/stag_mobil.glb',
+    'assets/morgenhain/GroveSpirit_mobil.glb',
+@@ -53,7 +54,6 @@ export const VORRAT = {
+    'assets/schatzkammer/Muenzen_mobil.glb',
+    'assets/himmel/decke_1_d_m.jpg',
+    'assets/schatzkammer/Rolle_0_mobil.glb',
+-   'assets/morgenhain_mobil_plus_fern.bin',
+    'assets/wasser_mobil_fern.bin',
+    'assets/morgenhain/blue_wing_mobil.glb',
+    'assets/morgenhain/glowfly_mobil.glb',
+@@ -68,20 +68,23 @@ export const VORRAT = {
+   ],
+   2: [
+    'assets/reifkrone_mobil.glb',
++   'assets/reifkrone_mobil_plus.glb',
+    'assets/zauberwerk_mobil.glb',
+    'assets/arena/a2_mobil.glb',
+    'assets/bosswerk_mobil.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/reifkrone/FrostColossus_mobil.glb',
+    'assets/lebenswelt/w2_mobil.glb',
++   'assets/reifkrone_mobil_plus_fern.bin',
+    'assets/reifkrone/FrostGiant_mobil.glb',
++   'assets/reifkrone_mobil_fern.bin',
+    'assets/wasser_mobil.glb',
+    'assets/karte_2_mobil.glb',
+-   'assets/reifkrone_mobil_fern.bin',
+    'assets/reifkrone/SnowWraith_mobil.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/arena/boden2_farbe.webp',
+    'assets/himmel/wolken_a_m.jpg',
++   'assets/reifkrone/RK_Boden.jpg',
+    'assets/reifkrone/IceScorpion_mobil.glb',
+    'assets/himmel/wolken_b_m.jpg',
+    'assets/reifkrone/FrostWolf_mobil.glb',
+@@ -98,7 +101,6 @@ export const VORRAT = {
+    'assets/himmel/decke_1_l_m.jpg',
+    'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/wasser/grund.jpg',
+-   'assets/reifkrone/RK_Boden.jpg',
+    'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/arena/a2_fern.bin',
+    'assets/morgenhain/stag_mobil.glb',
+@@ -141,6 +143,7 @@ export const VORRAT = {
+    'assets/lebenswelt/w2_mobil_fern.bin'
+   ],
+   3: [
++   'assets/erzherz_mobil_plus.glb',
+    'assets/erzherz_mobil.glb',
+    'assets/arena/a3_mobil.glb',
+    'assets/zauberwerk_mobil.glb',
+@@ -148,19 +151,22 @@ export const VORRAT = {
+    'assets/wasser/wellen.jpg',
+    'assets/lebenswelt/w3_mobil.glb',
+    'assets/erzherz/SkeletonCoalMiner_mobil.glb',
++   'assets/erzherz_mobil_plus_fern.bin',
+    'assets/erzherz/CrystalWidow_mobil.glb',
++   'assets/erzherz/EH_Boden_mobil.jpg',
+    'assets/zauberwerk_siegel.webp',
++   'assets/erzherz/EH_Fels_mobil.jpg',
+    'assets/erzherz/EH_Fels_Relief_mobil.jpg',
+-   'assets/arena/a3_fern.bin',
++   'assets/erzherz_mobil_fern.bin',
+    'assets/erzherz/LanternWraith_mobil.glb',
+    'assets/erzherz/AmethystScorpion_mobil.glb',
+    'assets/wasser/eis.jpg',
+    'assets/erzherz/CryptKnight_mobil.glb',
++   'assets/arena/a3_fern.bin',
+    'assets/bosswerk_mobil_fern.bin',
+    'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
+    'assets/arena/boden3_farbe.webp',
+-   'assets/erzherz/EH_Boden_mobil.jpg',
+    'assets/erzherz/EH_Boden_Relief_mobil.jpg',
+    'assets/karte_3_mobil.glb',
+    'assets/schatzkammer/Rolle_2_mobil.glb',
+@@ -169,13 +175,11 @@ export const VORRAT = {
+    'assets/spells/ehtotenrufq/ehtotenrufq.glb',
+    'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/erzherz/VaultMimic_mobil.glb',
+-   'assets/erzherz/EH_Fels_mobil.jpg',
+    'assets/wasser/grund.jpg',
+    'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/spells/ehsteinschlagq/ehsteinschlagq.glb',
+    'assets/spells/ehsprungq/ehsprungq.glb',
+    'assets/spells/ehrasereiq/ehrasereiq.glb',
+-   'assets/erzherz_mobil_fern.bin',
+    'assets/spells/ehbruchq/ehbruchq.glb',
+    'assets/erzherz/CaveBat_mobil.glb',
+    'assets/schatzkammer/Huelle_Stein_mobil.glb',
+@@ -209,29 +213,33 @@ export const VORRAT = {
+   ],
+   4: [
+    'assets/duenenglanz_mobil.glb',
++   'assets/duenenglanz_mobil_plus.glb',
+    'assets/arena/a4_mobil.glb',
+    'assets/zauberwerk_mobil.glb',
++   'assets/duenenglanz_mobil_plus_fern.bin',
+    'assets/bosswerk_mobil.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/duenenglanz/ScarabKing_mobil.glb',
+    'assets/lebenswelt/w4_mobil.glb',
+    'assets/duenenglanz/SandGolem_mobil.glb',
+    'assets/wasser_mobil.glb',
+-   'assets/arena/a4_fern.bin',
++   'assets/duenenglanz_mobil_fern.bin',
+    'assets/zauberwerk_siegel.webp',
+    'assets/karte_4_mobil.glb',
++   'assets/arena/a4_fern.bin',
+    'assets/arena/boden4_farbe.webp',
++   'assets/duenenglanz/DG_Boden.jpg',
+    'assets/duenenglanz/MummyGuard_mobil.glb',
+    'assets/duenenglanz/TombWraith_mobil.glb',
+    'assets/wasser/eis.jpg',
+    'assets/duenenglanz/TombGuardian_mobil.glb',
++   'assets/duenenglanz/DG_Fels.jpg',
+    'assets/duenenglanz/SandScorpion_mobil.glb',
+    'assets/bosswerk_mobil_fern.bin',
+    'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
+    'assets/duenenglanz/DesertJackal_mobil.glb',
+    'assets/spells/eingraben/eingraben.glb',
+-   'assets/duenenglanz/DG_Boden.jpg',
+    'assets/spells/sandregen/sandregen.glb',
+    'assets/schatzkammer/Rolle_2_mobil.glb',
+    'assets/himmel/decke_1_l_m.jpg',
+@@ -240,10 +248,8 @@ export const VORRAT = {
+    'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/duenenglanz/SandCobra_mobil.glb',
+    'assets/duenenglanz/Fennec_mobil.glb',
+-   'assets/duenenglanz/DG_Fels.jpg',
+    'assets/lebenswelt/kamel_mobil.glb',
+    'assets/duenenglanz/SwarmScarab_mobil.glb',
+-   'assets/duenenglanz_mobil_fern.bin',
+    'assets/spells/giftsalve/giftsalve.glb',
+    'assets/spells/golemstampf/golemstampf.glb',
+    'assets/lebenswelt/erdmaennchen_mobil.glb',
+@@ -279,6 +285,7 @@ export const VORRAT = {
+   ],
+   5: [
+    'assets/glutthron_mobil.glb',
++   'assets/glutthron_mobil_plus.glb',
+    'assets/arena/a5_mobil.glb',
+    'assets/creatures/AzgorothPhoenixQuest.glb',
+    'assets/zauberwerk_mobil.glb',
+@@ -287,9 +294,11 @@ export const VORRAT = {
+    'assets/creatures/AzgorothQuest.glb',
+    'assets/lebenswelt/w5_mobil.glb',
+    'assets/spells/sonnennova/sonnennova.glb',
++   'assets/glutthron/GT_Boden.jpg',
+    'assets/spells/gt_mal/gt_mal.glb',
+    'assets/glutthron/EmberKnight_mobil.glb',
+    'assets/spells/hoellenatem/hoellenatem.glb',
++   'assets/glutthron_mobil_plus_fern.bin',
+    'assets/spells/gt_natter/gt_natter.glb',
+    'assets/spells/hoellenmeteor/hoellenmeteor.glb',
+    'assets/karte_5_mobil.glb',
+@@ -297,19 +306,21 @@ export const VORRAT = {
+    'assets/spells/sturzfeuer/sturzfeuer.glb',
+    'assets/spells/gt_faust/gt_faust.glb',
+    'assets/glutthron/MagmaBrute_mobil.glb',
+-   'assets/spells/lavaeruption/lavaeruption.glb',
+    'assets/arena/a5_fern.bin',
++   'assets/spells/lavaeruption/lavaeruption.glb',
++   'assets/glutthron/GT_Boden_Relief.jpg',
+    'assets/spells/hoellenglut/hoellenglut.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/spells/feuerkranz/feuerkranz.glb',
++   'assets/glutthron_mobil_fern.bin',
+    'assets/spells/feuertornado/feuertornado.glb',
+    'assets/spells/drachengebruell/drachengebruell.glb',
+    'assets/spells/aschetod/aschetod.glb',
+    'assets/spells/erdriss/erdriss.glb',
+    'assets/spells/drachensturz/drachensturz.glb',
+    'assets/spells/gt_biss/gt_biss.glb',
+-   'assets/glutthron/GT_Boden_Relief.jpg',
+    'assets/arena/boden5_farbe.webp',
++   'assets/glutthron/GT_Fels.jpg',
+    'assets/glutthron/CinderImp_mobil.glb',
+    'assets/spells/gt_dreizack/gt_dreizack.glb',
+    'assets/glutthron/SolarWatcher_mobil.glb',
+@@ -329,13 +340,10 @@ export const VORRAT = {
+    'assets/spells/drachenhieb/drachenhieb.glb',
+    'assets/spells/phoenixaura/phoenixaura.glb',
+    'assets/schatzkammer/Schluessel_mobil.glb',
+-   'assets/glutthron/GT_Fels.jpg',
+    'assets/lebenswelt/lavaschildkroete_mobil.glb',
+    'assets/spells/glutspur/glutspur.glb',
+-   'assets/glutthron_mobil_fern.bin',
+    'assets/creatures/azgoroth_mobil_fern.bin',
+    'assets/schatzkammer/Huelle_Stein_mobil.glb',
+-   'assets/glutthron/GT_Boden.jpg',
+    'assets/glutthron/cinder_crab_mobil.glb',
+    'assets/glutthron/figuren_mobil_fern.bin',
+    'assets/arena/a5_karte_mobil.bin',
+@@ -361,12 +369,14 @@ export const VORRAT = {
+   1: [
+    'assets/morgenhain.glb',
+    'assets/arena/a1.glb',
++   'assets/morgenhain_plus.glb',
+    'assets/bosswerk.glb',
+    'assets/lebenswelt/w1.glb',
+    'assets/zauberwerk.glb',
+    'assets/wasser.glb',
+-   'assets/morgenhain/ForestGiant.glb',
+    'assets/morgenhain_fern.bin',
++   'assets/morgenhain/ForestGiant.glb',
++   'assets/morgenhain_plus_fern.bin',
+    'assets/wasser/wellen.jpg',
+    'assets/karte_1.glb',
+    'assets/himmel/wolken_a.jpg',
+@@ -400,10 +410,10 @@ export const VORRAT = {
+    'assets/himmel/zirrus.jpg',
+    'assets/morgenhain/frog.glb',
+    'assets/lebenswelt/waldkauz.glb',
++   'assets/arena/a1_fern.bin',
+    'assets/wasser/eis.jpg',
+    'assets/lebenswelt/huhn.glb',
+    'assets/morgenhain/figuren_fern.bin',
+-   'assets/arena/a1_fern.bin',
+    'assets/schatzkammer/Muenzen.glb',
+    'assets/wasser_fern.bin',
+    'assets/himmel/decke_1_d.jpg',
+@@ -424,14 +434,17 @@ export const VORRAT = {
+   ],
+   2: [
+    'assets/reifkrone.glb',
++   'assets/reifkrone_plus.glb',
+    'assets/arena/a2.glb',
+    'assets/bosswerk.glb',
++   'assets/reifkrone_plus_fern.bin',
+    'assets/zauberwerk.glb',
+    'assets/reifkrone/FrostColossus.glb',
+    'assets/wasser.glb',
+    'assets/lebenswelt/w2.glb',
+    'assets/karte_2.glb',
+    'assets/reifkrone/FrostGiant.glb',
++   'assets/reifkrone_fern.bin',
+    'assets/wasser/wellen.jpg',
+    'assets/himmel/wolken_a.jpg',
+    'assets/himmel/wolken_b.jpg',
+@@ -442,7 +455,6 @@ export const VORRAT = {
+    'assets/schatzkammer/Rolle_3.glb',
+    'assets/reifkrone/FrostWolf.glb',
+    'assets/reifkrone/FrostLantern.glb',
+-   'assets/reifkrone_fern.bin',
+    'assets/reifkrone/IceScorpion.glb',
+    'assets/schatzkammer/Rolle_2.glb',
+    'assets/schatzkammer/Rolle_1.glb',
+@@ -465,6 +477,7 @@ export const VORRAT = {
+    'assets/spells/frostfunke/frostfunke.glb',
+    'assets/himmel/kristalle.jpg',
+    'assets/arena/a2_karte.bin',
++   'assets/reifkrone/RK_Boden.jpg',
+    'assets/spells/frostgeheul/frostgeheul.glb',
+    'assets/lebenswelt/schneehase.glb',
+    'assets/lebenswelt/pinguinkueken.glb',
+@@ -482,9 +495,8 @@ export const VORRAT = {
+    'assets/spells/wolfsbiss/wolfsbiss.glb',
+    'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/wasser/grund.jpg',
+-   'assets/reifkrone/RK_Boden.jpg',
+-   'assets/arena/a2_fern.bin',
+    'assets/spells/eisstachel/eisstachel.glb',
++   'assets/arena/a2_fern.bin',
+    'assets/schatzkammer/Seele.glb',
+    'assets/reifkrone/Minentor.glb',
+    'assets/reifkrone/Eissperre.glb',
+@@ -498,19 +510,23 @@ export const VORRAT = {
+    'assets/lebenswelt/w2_fern.bin'
+   ],
+   3: [
++   'assets/erzherz_plus.glb',
+    'assets/erzherz.glb',
+    'assets/bosswerk.glb',
+    'assets/arena/a3.glb',
+    'assets/zauberwerk.glb',
+    'assets/erzherz/SkeletonCoalMiner.glb',
+    'assets/lebenswelt/w3.glb',
++   'assets/erzherz_plus_fern.bin',
+    'assets/wasser/wellen.jpg',
++   'assets/erzherz/EH_Boden.jpg',
+    'assets/erzherz/CrystalWidow.glb',
+    'assets/erzherz/EH_Fels_Relief.jpg',
+    'assets/spells/ehwirbel/ehwirbel.glb',
++   'assets/erzherz/EH_Fels.jpg',
+    'assets/spells/ehsprung/ehsprung.glb',
+    'assets/schatzkammer/Rolle_3.glb',
+-   'assets/erzherz/EH_Boden.jpg',
++   'assets/erzherz_fern.bin',
+    'assets/spells/ehsteinschlag/ehsteinschlag.glb',
+    'assets/spells/ehtotenruf/ehtotenruf.glb',
+    'assets/karte_3.glb',
+@@ -524,7 +540,6 @@ export const VORRAT = {
+    'assets/schatzkammer/Rolle_1.glb',
+    'assets/bosswerk_fern.bin',
+    'assets/erzherz/VaultMimic.glb',
+-   'assets/erzherz/EH_Fels.jpg',
+    'assets/himmel/decke_1_l.jpg',
+    'assets/zauberwerk_fern.bin',
+    'assets/schatzkammer/Schluessel.glb',
+@@ -538,12 +553,11 @@ export const VORRAT = {
+    'assets/lebenswelt/maulwurf.glb',
+    'assets/lebenswelt/hoehlenflatterer.glb',
+    'assets/spells/ehirrlicht/ehirrlicht.glb',
+-   'assets/erzherz_fern.bin',
+-   'assets/arena/a3_fern.bin',
+    'assets/spells/ehdampf/ehdampf.glb',
+    'assets/erzherz/figuren_fern.bin',
+    'assets/wasser/eis.jpg',
+    'assets/schatzkammer/Muenzen.glb',
++   'assets/arena/a3_fern.bin',
+    'assets/himmel/decke_1_d.jpg',
+    'assets/arena/boden3_farbe.webp',
+    'assets/erzherz/pit_rat.glb',
+@@ -566,10 +580,13 @@ export const VORRAT = {
+   ],
+   4: [
+    'assets/duenenglanz.glb',
++   'assets/duenenglanz_plus.glb',
+    'assets/arena/a4.glb',
+    'assets/bosswerk.glb',
++   'assets/duenenglanz_plus_fern.bin',
+    'assets/zauberwerk.glb',
+    'assets/wasser.glb',
++   'assets/duenenglanz_fern.bin',
+    'assets/karte_4.glb',
+    'assets/duenenglanz/ScarabKing.glb',
+    'assets/lebenswelt/w4.glb',
+@@ -588,29 +605,28 @@ export const VORRAT = {
+    'assets/himmel/decke_1_l.jpg',
+    'assets/zauberwerk_fern.bin',
+    'assets/schatzkammer/Schluessel.glb',
+-   'assets/arena/a4_fern.bin',
+    'assets/lebenswelt/kamel.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/duenenglanz/SwarmScarab.glb',
+    'assets/duenenglanz/Fennec.glb',
++   'assets/arena/a4_fern.bin',
+    'assets/arena/boden4_relief.webp',
+    'assets/arena/boden4_farbe.webp',
++   'assets/duenenglanz/DG_Boden.jpg',
+    'assets/lebenswelt/erdmaennchen.glb',
+    'assets/lebenswelt/gecko.glb',
+    'assets/wasser/eis.jpg',
+    'assets/duenenglanz/figuren_fern.bin',
++   'assets/duenenglanz/DG_Fels.jpg',
+    'assets/schatzkammer/Muenzen.glb',
+    'assets/wasser_fern.bin',
+    'assets/himmel/decke_1_d.jpg',
+    'assets/lebenswelt/ibis.glb',
+    'assets/spells/eingraben/eingraben.glb',
+-   'assets/duenenglanz_fern.bin',
+    'assets/schatzkammer/Rolle_0.glb',
+-   'assets/duenenglanz/DG_Boden.jpg',
+    'assets/spells/sandregen/sandregen.glb',
+    'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/wasser/grund.jpg',
+-   'assets/duenenglanz/DG_Fels.jpg',
+    'assets/spells/giftsalve/giftsalve.glb',
+    'assets/spells/golemstampf/golemstampf.glb',
+    'assets/spells/kaeferschwarm/kaeferschwarm.glb',
+@@ -638,17 +654,22 @@ export const VORRAT = {
+   ],
+   5: [
+    'assets/glutthron.glb',
++   'assets/glutthron_plus.glb',
+    'assets/arena/a5.glb',
+    'assets/bosswerk.glb',
+    'assets/zauberwerk.glb',
+    'assets/creatures/AzgorothPhoenix.glb',
++   'assets/glutthron_plus_fern.bin',
+    'assets/lebenswelt/w5.glb',
+    'assets/karte_5.glb',
+    'assets/creatures/Azgoroth.glb',
+    'assets/spells/wiedergeburt/wiedergeburt.glb',
++   'assets/glutthron/GT_Boden_Relief_fein.jpg',
++   'assets/glutthron_fern.bin',
+    'assets/glutthron/EmberKnight.glb',
+    'assets/glutthron/MagmaBrute.glb',
+    'assets/spells/sonnennova/sonnennova.glb',
++   'assets/glutthron/GT_Boden.jpg',
+    'assets/glutthron/EmberCobra.glb',
+    'assets/schatzkammer/Rolle_3.glb',
+    'assets/glutthron/CinderImp.glb',
+@@ -668,8 +689,8 @@ export const VORRAT = {
+    'assets/schatzkammer/Schluessel.glb',
+    'assets/spells/sturzfeuer/sturzfeuer.glb',
+    'assets/spells/gt_faust/gt_faust.glb',
+-   'assets/spells/lavaeruption/lavaeruption.glb',
+    'assets/arena/a5_fern.bin',
++   'assets/spells/lavaeruption/lavaeruption.glb',
+    'assets/spells/hoellenglut/hoellenglut.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/lebenswelt/lavaschildkroete.glb',
+@@ -681,8 +702,8 @@ export const VORRAT = {
+    'assets/spells/drachensturz/drachensturz.glb',
+    'assets/spells/gt_biss/gt_biss.glb',
+    'assets/arena/boden5_relief.webp',
+-   'assets/glutthron/GT_Boden_Relief.jpg',
+    'assets/arena/boden5_farbe.webp',
++   'assets/glutthron/GT_Fels.jpg',
+    'assets/spells/gt_dreizack/gt_dreizack.glb',
+    'assets/spells/fluegelsturm/fluegelsturm.glb',
+    'assets/schatzkammer/Muenzen.glb',
+@@ -699,12 +720,9 @@ export const VORRAT = {
+    'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/spells/drachenhieb/drachenhieb.glb',
+    'assets/spells/phoenixaura/phoenixaura.glb',
+-   'assets/glutthron/GT_Fels.jpg',
+    'assets/glutthron/ash_kite.glb',
+    'assets/spells/glutspur/glutspur.glb',
+-   'assets/glutthron_fern.bin',
+    'assets/glutthron/fire_wing.glb',
+-   'assets/glutthron/GT_Boden.jpg',
+    'assets/schatzkammer/Seele.glb',
+    'assets/schatzkammer/Huelle_Schild.glb',
+    'assets/arena/boden5_glut.webp',
+diff --git a/v2/js/wasser.js b/v2/js/wasser.js
+index 508f01a..6297109 100644
+--- a/v2/js/wasser.js
++++ b/v2/js/wasser.js
+@@ -25,6 +25,25 @@ export function ladeWasser(leicht = false) {
+   })();
+ }
+ export const hatWasser = () => !!TEX, hatEis = () => !!TEX?.eis;
++// Kleine Becken und Brunnen, deren Wasser ein Teil des Modells ist: Der Stoff bekommt dieselben Wellenbilder wie die Teiche – Lichtnetz am Grund, Spiegelung des
++// Himmels je nach Blickwinkel und Glitzern. zeit: { value } in Sekunden. Ohne geladene Bilder bleibt der Stoff, wie er ist.
++export function beckenstoff(m, zeit, { oben = [0.95, 0.80, 0.52], glanz = 1 } = {}) {
++  if (m.userData.becken) return; m.userData.becken = true; const vor = m.onBeforeCompile, u = { oben: { value: new THREE.Color(...oben) }, glanz: { value: glanz } };
++  m.onBeforeCompile = (sh, r) => {
++    vor.call(m, sh, r); if (!TEX) return; Object.assign(sh.uniforms, { bWellen: { value: TEX.wellen }, bZeit: zeit, bOben: u.oben, bGlanz: u.glanz });
++    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBeck;').replace('#include <project_vertex>', '#include <project_vertex>\n  vBeck = (modelMatrix * vec4(transformed, 1.0)).xyz;');
++    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
++precision highp sampler2DArray; uniform sampler2DArray bWellen; uniform float bZeit, bGlanz; uniform vec3 bOben; varying vec3 vBeck;
++vec3 bWelle(vec2 p, float ab){ float f = fract(bZeit / ${DAUER.toFixed(1)} + ab) * ${BILDER.toFixed(1)}, i = floor(f); return mix(texture(bWellen, vec3(p, i)).xyz, texture(bWellen, vec3(p, mod(i + 1.0, ${BILDER.toFixed(1)}))).xyz, f - i); }`)
++      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
++  { vec3 bA = bWelle(vBeck.xz * 0.62, 0.0), bB = bWelle(vec2(vBeck.x * 0.6 - vBeck.z * 0.8, vBeck.x * 0.8 + vBeck.z * 0.6) * 0.27 + 0.3, 0.4); vec2 bS = (bA.xy - 0.5) * 0.55 + (bB.xy - 0.5) * 0.45;
++    vec3 bV = normalize(cameraPosition - vBeck), bN = normalize(vec3(-bS.x, 1.0, -bS.y)), bR = reflect(-bV, bN); float bF = 0.03 + 0.72 * pow(1.0 - max(dot(bN, bV), 0.0), 3.6);
++    float bNetz = bWelle(vBeck.xz * 0.45 + bS * 0.22 - bV.xz * 0.10, 0.2).z, bK = smoothstep(0.35, 0.95, bNetz);
++    diffuseColor.rgb *= 0.62 + 0.42 * bNetz + 1.10 * bK; diffuseColor.rgb = mix(diffuseColor.rgb, bOben * 0.55, bF); totalEmissiveRadiance *= 0.55 + 1.5 * bK;
++    totalEmissiveRadiance += bGlanz * bOben * (bF * 0.16 + pow(max(dot(bR, normalize(vec3(0.35, 0.80, 0.28))), 0.0), 90.0) * 0.9 + pow(max(dot(bR, normalize(vec3(-0.55, 0.62, -0.40))), 0.0), 140.0) * 0.7); }`);
++  };
++  m.customProgramCacheKey = () => 'becken' + (TEX ? 1 : 0); m.needsUpdate = true;
++}
+ // Himmelslicht und Sonne einer fertigen Welt
+ export const lichtAus = (g) => ({ hemi: g.children.find(o => o.isHemisphereLight), sonne: g.children.find(o => o.isDirectionalLight) });
+ 
