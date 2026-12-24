@@ -1,0 +1,459 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index 8a58739..23ad548 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -223,7 +223,13 @@ vom Projektinhaber bereitgestellt.
+ Eigene Modelle für das Magierschloss, mit Blender-Skripten in `tools/schloss/` erzeugt (`stoffe.py` Stoffe, `bau.py` Räume, `halle.py` Bibliothek,
+ `moebel.py` Einrichtung, `sammlung.py` Museum und Schlafzimmer, `packe.sh` packt und legt sie ab): `hb` (Halle), `sb` (Räume und Türen),
+ `sm` (Möbel), `sd` (Drachenskelett, Fundstücke, Rundbank, Lampen, Mobiles, Stofftiere), je als PC- und `_mobil`-Fassung mit
+-Fernstufen (`_fern.bin`; auch die Türflügel nutzen sie, siehe `mitStufen` in `schlosstueren.js`). `buehne_1` bis `buehne_5` sind Rundbilder der Ebenen für das Museum, aus dem Spiel selbst aufgenommen. Möbel und Tiere
++Fernstufen (`_fern.bin`; auch die Türflügel nutzen sie, siehe `mitStufen` in `schlosstueren.js`). `buehne_1` bis `buehne_5` sind Rundbilder der Ebenen für das Museum, aus dem Spiel selbst aufgenommen.
++
++`tp` sind die Teppiche: elf gewebte Muster mit Kordel, Fransen und Quasten, je Raum ein eigenes Wappen. Gezeichnet in `tools/schloss/teppich/muster.js`
++(`zeichne.cjs` legt die Bilder ab), gewebt und zu Netzen gemacht von `weben.py`, gepackt mit `tools/assets/glb_pack.mjs`. PC und Quest haben verschiedene Netze,
++deshalb zwei Fernlisten (`tp_fern.bin`, `tp_mobil_fern.bin`, beide aus `bildstufen.mjs`). `TP_Teppich_Zimmer_T` ist das Feld, das die Farbe des Zimmers annimmt.
++
++Möbel und Tiere
+ aus „Mondschloss“ und „Lebenswelt“ (vom Projektinhaber bereitgestellt) stehen weiter in den Räumen, die Zauberbilder hängen in anderer Verteilung.
+ 
+ ## Mondschloss
+diff --git a/tools/schloss/teppich/muster.js b/tools/schloss/teppich/muster.js
+new file mode 100644
+index 0000000..a0fa96c
+--- /dev/null
++++ b/tools/schloss/teppich/muster.js
+@@ -0,0 +1,166 @@
++// Muster der Schlossteppiche: gezeichnet in Metern auf zwei Leinwände zugleich (Farbe und Höhe). Läuft im Browser (siehe zeichne.cjs).
++// Rechteckige Teppiche: nur ein Viertel (x ≥ 0, y ≥ 0, Mitte des Teppichs = Ursprung, Ecke = außen), das Netz spiegelt es. Wappen und runde Bilder: ganz.
++const PI = Math.PI, TAU = 2 * PI;
++let C, H;                                   // Farbe, Höhe (0 … 1, Grundflor 0,40)
++const GOLD = '#e3ae45', GOLD2 = '#f7d98a', GOLDD = '#9a6420', ELF = '#f4e7c9', TINTE = '#1a1230';
++const beide = (f) => { for (const c of [C, H]) { c.save(); f(c); c.restore(); } };
++const grau = (h) => { const v = Math.round(255 * h); return `rgb(${v},${v},${v})`; };
++const F = (p, farbe, h = 0.5) => { C.fillStyle = farbe; C.fill(p); H.fillStyle = grau(h); H.fill(p); };
++const L = (p, farbe, w, h = 0.6) => { for (const [c, f] of [[C, farbe], [H, grau(h)]]) { c.strokeStyle = f; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(p); } };
++// Fläche mit gesticktem Rand: dunkle Kontur, Füllung, heller Faden
++const E = (p, farbe, rand = GOLD, w = 0.006, h = 0.6, kontur = TINTE) => { if (kontur) L(p, kontur, w * 2.1, 0.30); F(p, farbe, h); if (rand) L(p, rand, w, h + 0.14); };
++const bei = (x, y, r, f, s = 1, sy = s) => { for (const c of [C, H]) { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, sy); } f(); for (const c of [C, H]) c.restore(); };
++const zug = (P, zu = true) => { const p = new Path2D(); P.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); if (zu) p.closePath(); return p; };
++const kreis = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, TAU); return p; };
++const recht = (x0, y0, x1, y1) => { const p = new Path2D(); p.rect(x0, y0, x1 - x0, y1 - y0); return p; };
++const stern = (n, ra, ri, d = 0) => zug(Array.from({ length: 2 * n }, (_, i) => { const a = PI * i / n + d - PI / 2, r = i % 2 ? ri : ra; return [Math.cos(a) * r, Math.sin(a) * r]; }));
++const mond = (r, k = 0.78, v = 0.42) => { const p = new Path2D(); p.arc(0, 0, r, 0, TAU); const q = new Path2D(); const a = Math.acos((v * r * v * r + r * r - k * r * k * r) / (2 * v * r * r)); p.closePath?.(); const s = new Path2D(); s.arc(0, 0, r, a, TAU - a); const b = Math.atan2(Math.sin(a) * r, Math.cos(a) * r - v * r); s.arc(v * r, 0, k * r, TAU - b, b, true); s.closePath(); return s; };
++const blatt = (l, b) => { const p = new Path2D(); p.moveTo(0, 0); p.bezierCurveTo(l * 0.25, b, l * 0.65, b * 0.9, l, 0); p.bezierCurveTo(l * 0.65, -b * 0.9, l * 0.25, -b, 0, 0); p.closePath(); return p; };
++const lappen = (n, r, tief, d = 0) => { const p = new Path2D(), N = n * 16; for (let i = 0; i <= N; i++) { const a = TAU * i / N + d, u = Math.abs(Math.cos(n * (a - d) / 2)), q = r * (1 - tief + tief * Math.pow(u, 0.62)); i ? p.lineTo(Math.cos(a) * q, Math.sin(a) * q) : p.moveTo(Math.cos(a) * q, Math.sin(a) * q); } p.closePath(); return p; };   // Vielpass mit Spitzen innen
++const spirale = (r, w, dreh = 1) => { const p = new Path2D(); for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * w * TAU, q = r * Math.pow(1 - t, 0.8) + r * 0.06; const x = r - Math.cos(a) * q, y = Math.sin(a) * q * dreh; i ? p.lineTo(x, y) : p.moveTo(x, y); } return p; };
++const rosette = (r, a, b, mitte = GOLD, n = 8) => { for (let i = 0; i < n; i++) bei(0, 0, TAU * i / n, () => E(blatt(r, r * 0.36), i % 2 && b ? b : a, null, r * 0.06, 0.62)); E(kreis(0, 0, r * 0.30), mitte, GOLD2, r * 0.07, 0.72); };
++const palmette = (r, a, b, rand = GOLD) => { for (const w of [-1.15, 1.15, -0.75, 0.75, -0.36, 0.36, 0]) bei(0, 0, w, () => E(blatt(r * (1 - Math.abs(w) * 0.22), r * 0.17), Math.abs(w) === 0.75 || w === 0 ? b : a, rand, r * 0.035, 0.62)); E(kreis(0, 0, r * 0.16), GOLD, GOLD2, r * 0.05, 0.74); };
++const zweig = (l, farbe, n = 3) => { const p = new Path2D(); p.moveTo(0, 0); p.quadraticCurveTo(l * 0.5, l * 0.18, l, 0); L(p, farbe, l * 0.045, 0.56); for (let i = 1; i <= n; i++) { const t = i / (n + 0.6), x = l * t, y = l * 0.36 * t * (1 - t); for (const s of [-1, 1]) bei(x, y, s * 0.85, () => F(blatt(l * 0.26, l * 0.07), farbe, 0.58)); } bei(l, 0, -0.1, () => F(blatt(l * 0.26, l * 0.08), farbe, 0.58)); };
++
++// Streifen rund um das Rechteck: von Rand a bis b (Abstand vom Außenrand in Metern)
++const ring = (W, D, a, b, farbe, h = 0.42) => { const p = new Path2D(); p.rect(-1, -1, W / 2 - a + 1, D / 2 - a + 1); p.rect(-1, -1, W / 2 - b + 1, D / 2 - b + 1); for (const [c, f] of [[C, farbe], [H, grau(h)]]) { c.fillStyle = f; c.fill(p, 'evenodd'); } };
++// Entlang beider Kanten des Viertels: f(t, seite) in Achsen (t entlang, 0 = Mitte; y zeigt nach außen); m Abstand der Achse vom Rand
++const kanten = (W, D, m, f) => { bei(0, D / 2 - m, 0, () => f(W / 2 - m, 0)); C.save(); H.save(); for (const c of [C, H]) { c.translate(W / 2 - m, 0); c.transform(0, 1, 1, 0, 0, 0); } f(D / 2 - m, 1); C.restore(); H.restore(); };
++let TAKT = 0;   // Läufer: die Mitte wiederholt sich alle 2·TAKT Meter, Perlen und Stiche müssen dort aufgehen
++const reihe = (len, teil, f, seite = 0) => { const n0 = TAKT && seite ? Math.round(TAKT / teil / 2) * 2 : 0, d = n0 ? TAKT / n0 : len / Math.max(1, Math.round(len / teil)), n = Math.floor(len / d + 1e-6); for (let i = 0; i <= n; i++) f(i * d, i, n, d); };
++
++// Rankenborte: Wellenranke mit Blüten in den Bögen, Rosette in Mitte und Ecke
++function ranke(W, D, m, b, o) {
++  kanten(W, D, m, (len, q9) => {
++    const n = TAKT && q9 ? 5 : Math.max(2, Math.round((len - b * 0.35) / (b * 1.18))), h = len / n, A = b * 0.27, p = new Path2D(); for (let i = 0; i <= n * 14; i++) { const t = i / 14 * h, y = A * Math.sin(PI * i / 14); i ? p.lineTo(t, y) : p.moveTo(t, y); }
++    L(p, TINTE, b * 0.105, 0.30); L(p, o.ranke, b * 0.062, 0.62);
++    for (let i = 0; i < n; i++) { const t = (i + 0.5) * h, s = i % 2 ? 1 : -1;   // Gegenbogen: Blüte unter dem Scheitel
++      bei(t, s * b * 0.20, s * PI / 2, () => palmette(b * 0.36, i % 4 < 2 ? o.a : o.b, o.c, null)); for (const q of [-1, 1]) { bei(t + q * h * 0.30, -s * b * 0.10 + s * 0, s > 0 ? -PI / 2 + q * 0.75 : PI / 2 - q * 0.75, () => E(blatt(b * 0.24, b * 0.075), o.blatt, null, b * 0.012, 0.6)); bei(t + q * h * 0.36, s * b * 0.16, s > 0 ? PI / 2 - q * 0.5 : -PI / 2 + q * 0.5, () => E(blatt(b * 0.22, b * 0.07), o.blatt, null, b * 0.012, 0.6)); } }
++    bei(0, 0, 0, () => rosette(b * 0.36, o.c, o.a));
++  });
++}
++const eckstueck = (W, D, m, b, o) => bei(W / 2 - m, D / 2 - m, 0, () => { E(recht(-b / 2, -b / 2, b / 2, b / 2), o.eck, GOLD, b * 0.05, 0.48); E(stern(8, b * 0.42, b * 0.25), GOLD, GOLD2, b * 0.03, 0.66); E(stern(8, b * 0.25, b * 0.15, PI / 8), o.a, null, b * 0.02, 0.72); E(kreis(0, 0, b * 0.085), GOLD2, null, b * 0.02, 0.8); });
++// Schnur aus schrägen Stichen, Perlen, Zinnen
++const schnur = (W, D, m, b, a, c) => { ring(W, D, m - b / 2, m + b / 2, a, 0.55); kanten(W, D, m, (len, q) => reihe(len, b * 1.1, (t, i, n, d) => { if (i < n) F(zug([[t, -b / 2], [t + d * 0.5, -b / 2], [t + d * 0.95, b / 2], [t + d * 0.45, b / 2]]), c, 0.72); }, q)); };
++const perlen = (W, D, m, r, teil, f1, f2) => kanten(W, D, m, (len, q) => reihe(len, teil, (t, i) => { bei(t, 0, 0, () => E(i % 2 && f2 ? stern(4, r * 1.5, r * 0.6) : kreis(0, 0, r), i % 2 && f2 ? f2 : f1, null, r * 0.35, 0.66)); }, q));
++const mondphasen = (W, D, m, r, teil, hell) => kanten(W, D, m, (len) => reihe(len, teil, (t, i) => bei(t, 0, 0, () => { const k = i % 4; if (k === 0) E(kreis(0, 0, r), hell, null, r * 0.16, 0.66); else if (k === 2) E(stern(4, r * 1.15, r * 0.42), GOLD, null, r * 0.16, 0.7); else E(mond(r, 0.80, k === 1 ? 0.45 : -0.45 || 0.45), hell, null, r * 0.16, 0.66); })));
++
++// Feldmuster Ton in Ton: Netz aus Spitzovalen mit Palmetten, goldene Sternchen auf den Knoten
++function netz(W, D, rand, a, ton, ton2, gold, fest = 0) {
++  C.save(); H.save(); const k = recht(-1, -1, W / 2 - rand, D / 2 - rand); C.clip(k); H.clip(k); const nx = Math.max(1, Math.round((W / 2 - rand) / a)), nz = Math.max(1, Math.round((D / 2 - rand) / (a * 1.35))), dx = (W / 2 - rand) / nx, dy = fest || (D / 2 - rand) / nz;
++  for (let i = -1; i <= nx + 1; i++) for (let j = -1; j <= nz + 1; j++) for (const [ox, oy] of [[0, 0], [0.5, 0.5]]) bei((i + ox) * dx, (j + oy) * dy, 0, () => {
++    const p = new Path2D(); p.moveTo(0, -dy / 2); p.bezierCurveTo(dx * 0.10, -dy * 0.30, dx * 0.50, -dy * 0.22, dx / 2, 0); p.bezierCurveTo(dx * 0.50, dy * 0.22, dx * 0.10, dy * 0.30, 0, dy / 2); p.bezierCurveTo(-dx * 0.10, dy * 0.30, -dx * 0.50, dy * 0.22, -dx / 2, 0); p.bezierCurveTo(-dx * 0.50, -dy * 0.22, -dx * 0.10, -dy * 0.30, 0, -dy / 2); L(p, ton, a * 0.05, 0.50);
++    for (const s of [-1, 1]) bei(0, s * dy * 0.02, s * PI / 2, () => { for (const w of [-0.9, 0.9, -0.45, 0.45, 0]) bei(0, 0, w, () => F(blatt(a * (0.30 - Math.abs(w) * 0.07), a * 0.055), w === 0 || Math.abs(w) > 0.8 ? ton2 : ton, 0.52)); }); F(kreis(0, 0, a * 0.045), gold, 0.62);
++    bei(0, -dy / 2, 0, () => F(stern(4, a * 0.10, a * 0.035), gold, 0.64)); });
++  C.restore(); H.restore();
++}
++// Eckzwickel des Feldes: geschweifter Bogen mit Spiralen
++function zwickel(W, D, rand, r, farbe, o) {
++  C.save(); H.save(); const k = recht(-1, -1, W / 2 - rand, D / 2 - rand); C.clip(k); H.clip(k);
++  bei(W / 2 - rand, D / 2 - rand, 0, () => { E(lappen(16, r, 0.13, PI / 4), farbe, GOLD, 0.011, 0.48); L(lappen(16, r * 0.90, 0.13, PI / 4), o.a, 0.006, 0.6); bei(0, 0, -PI * 0.75, () => { bei(r * 0.14, 0, 0, () => palmette(r * 0.50, o.a, o.c)); for (const s of [-1, 1]) { bei(r * 0.30, s * r * 0.10, s * 0.42, () => L(spirale(r * 0.17, 1.35, s), GOLD, r * 0.030, 0.66)); bei(r * 0.20, s * r * 0.26, s * 0.55, () => zweig(r * 0.36, o.blatt, 2)); } }); });
++  C.restore(); H.restore();
++}
++// Mittelschild (Viertel): Vielpass mit Strahlenkranz und Anhängern; das Wappen liegt als eigenes Stück darauf
++function schild(rx, ry, o, haenger = 0) {
++  const s = ry / rx; if (haenger) bei(rx * 1.02, 0, 0, () => { E(lappen(6, rx * 0.22, 0.2, 0), o.feld2, GOLD, 0.008, 0.52); palmette(rx * 0.40 * haenger, o.a, o.c); bei(rx * 0.52, 0, 0, () => { E(stern(8, rx * 0.075, rx * 0.032), GOLD, GOLD2, 0.004, 0.68); bei(rx * 0.17, 0, 0, () => E(mond(rx * 0.065, 0.8, 0.42), ELF, null, 0.004, 0.66)); }); });
++  for (const c of [C, H]) { c.save(); c.scale(1, s); }
++  E(lappen(16, rx, 0.10), o.feld2, GOLD, 0.013, 0.50); L(lappen(16, rx * 0.93, 0.10), o.a, 0.006, 0.62);
++  for (let i = 0; i < 16; i++) bei(0, 0, TAU * i / 16, () => { bei(rx * 0.60, 0, 0, () => { if (i % 2) palmette(rx * 0.24, o.b, o.c, null); else { E(blatt(rx * 0.30, rx * 0.075), GOLD, GOLD2, 0.004, 0.66); } }); bei(rx * 0.71, 0, 0, () => {}); });
++  for (let i = 0; i < 16; i++) bei(0, 0, TAU * (i + 0.5) / 16, () => bei(rx * 0.80, 0, 0, () => F(kreis(0, 0, rx * 0.018), GOLD2, 0.7)));
++  E(kreis(0, 0, rx * 0.60), o.feld3, GOLD, 0.011, 0.50); C.restore(); H.restore();
++}
++function rechteck(W, D, o) {
++  F(recht(-1, -1, W / 2 + 1, D / 2 + 1), o.feld, 0.40); const b = o.borte, m0 = 0.035, m1 = m0 + 0.045, m2 = m1 + 0.05, B0 = m2 + 0.012, B1 = B0 + b, m3 = B1 + 0.030, m4 = m3 + 0.030;
++  netz(W, D, m4, o.netz, o.ton, o.ton2, o.gold || GOLD, TAKT / 2); if (o.zwickel) zwickel(W, D, m4, o.zwickel, o.feld2, o);
++  ring(W, D, -0.2, m0, o.saum, 0.46); ring(W, D, m0, B0, o.streif, 0.40); schnur(W, D, m0 + 0.004, 0.016, GOLDD, GOLD2); (o.monde ? mondphasen(W, D, (m0 + B0) / 2 + 0.002, 0.021, 0.085, ELF) : perlen(W, D, (m0 + B0) / 2 + 0.002, 0.013, 0.052, ELF, o.a));
++  ring(W, D, B0, B1, o.bgrund, 0.40); ranke(W, D, (B0 + B1) / 2, b, o); eckstueck(W, D, (B0 + B1) / 2, b * 0.98, o); schnur(W, D, B0, 0.014, GOLDD, GOLD2); schnur(W, D, B1, 0.014, GOLDD, GOLD2);
++  ring(W, D, B1 + 0.007, m4 - 0.006, o.streif, 0.42); perlen(W, D, (B1 + m4) / 2, 0.008, 0.034, GOLD2); ring(W, D, m4 - 0.007, m4, GOLD, 0.62);
++  if (o.schild) schild(o.schild[0], o.schild[1], o, o.haenger || 0);
++}
++
++// ---------------------------------------------------------------- Wappen (ganz, Radius 1, oben = -y)
++const sprenkel = (S, f = ELF) => { for (const [x, y, r, n] of S) bei(x, y, 0, () => F(stern(n || 4, r, r * 0.34), f, 0.68)); };
++function wappengrund(a, b, rand) { F(recht(-1.2, -1.2, 1.2, 1.2), a, 0.42); const g = C.createRadialGradient(0, -0.1, 0.1, 0, 0, 1); g.addColorStop(0, b); g.addColorStop(1, a); C.fillStyle = g; C.fill(kreis(0, 0, 1.1)); for (let i = 0; i < 24; i++) bei(0, 0, TAU * i / 24, () => F(zug([[0.18, -0.012], [0.86, -0.045], [0.86, 0.045], [0.18, 0.012]]), i % 2 ? b : a, 0.44));
++  for (const [r0, r1, f, h] of [[0.86, 1.2, rand, 0.46]]) { const p = kreis(0, 0, r1); p.arc(0, 0, r0, 0, TAU, true); F(p, f, h); } for (let i = 0; i < 24; i++) bei(0, 0, TAU * i / 24, () => bei(0.93, 0, 0, () => i % 2 ? E(kreis(0, 0, 0.022), ELF, null, 0.008, 0.66) : E(stern(4, 0.052, 0.02), GOLD2, null, 0.008, 0.7))); L(kreis(0, 0, 0.86), GOLD, 0.030, 0.74); }
++const WAPPEN = {
++  trank() { wappengrund('#2a1660', '#5a3aa8', '#1c1048'); sprenkel([[-0.52, -0.42, 0.10], [0.55, -0.36, 0.13], [-0.60, 0.20, 0.07], [0.62, 0.22, 0.08], [-0.34, -0.66, 0.06], [0.30, -0.70, 0.07]], GOLD2);
++    const g = new Path2D(); g.moveTo(-0.13, -0.42); g.lineTo(-0.13, -0.12); g.bezierCurveTo(-0.62, 0.04, -0.56, 0.62, 0, 0.62); g.bezierCurveTo(0.56, 0.62, 0.62, 0.04, 0.13, -0.12); g.lineTo(0.13, -0.42); g.closePath(); E(g, '#bfe9ef', GOLD, 0.034, 0.60); C.save(); H.save(); C.clip(g); H.clip(g);
++    const w = new Path2D(); w.moveTo(-0.7, 0.10); w.bezierCurveTo(-0.3, -0.02, -0.12, 0.20, 0.16, 0.09); w.bezierCurveTo(0.34, 0.02, 0.5, 0.10, 0.7, 0.06); w.lineTo(0.7, 0.8); w.lineTo(-0.7, 0.8); w.closePath(); F(w, '#d63aa0', 0.66); for (const [x, y, r] of [[-0.20, 0.34, 0.07], [0.16, 0.42, 0.09], [0.02, 0.20, 0.05], [0.28, 0.24, 0.045], [-0.34, 0.22, 0.04]]) { F(kreis(x, y, r), '#f58ad0', 0.76); F(kreis(x - r * 0.3, y - r * 0.3, r * 0.35), '#ffe0f4', 0.8); } bei(-0.30, 0.24, 1.9, () => F(blatt(0.24, 0.04), '#f7b6e2', 0.76)); C.restore(); H.restore(); L(g, GOLD, 0.034, 0.78);
++    E(recht(-0.20, -0.52, 0.20, -0.42), GOLD, GOLD2, 0.016, 0.76); E(zug([[-0.11, -0.70], [0.11, -0.70], [0.13, -0.52], [-0.13, -0.52]]), '#a5673a', '#d59a5c', 0.016, 0.72); bei(0, 0.36, 0, () => E(stern(8, 0.0001, 0.0001), GOLD, null, 0.001)); for (const s of [-1, 1]) bei(s * 0.24, 0.72, s > 0 ? -0.5 : PI + 0.5, () => zweig(0.44, GOLD, 3)); },
++  staebe() { wappengrund('#123c2c', '#2f7a52', '#0c2b20'); for (const s of [-1, 1]) bei(0, 0.06, s * 0.72, () => { E(zug([[-0.028, 0.66], [0.028, 0.66], [0.042, -0.36], [-0.042, -0.36]]), '#8a5228', '#c98a4a', 0.014, 0.66); for (const y of [0.50, 0.28, -0.30]) E(recht(-0.058, y, 0.058, y + 0.05), GOLD, GOLD2, 0.010, 0.76); for (const q of [-1, 1]) bei(q * 0.055, -0.36, -PI / 2 + q * 0.62, () => E(blatt(0.24, 0.035), GOLD, null, 0.012, 0.74)); bei(0, -0.52, 0, () => E(zug([[0, -0.15], [0.085, 0], [0, 0.14], [-0.085, 0]]), s < 0 ? '#59d3ff' : '#ff8a4a', '#fff2d8', 0.014, 0.8)); });
++    bei(0, -0.10, 0, () => { E(stern(8, 0.30, 0.13), GOLD, GOLD2, 0.018, 0.78); E(stern(8, 0.16, 0.08, PI / 8), ELF, null, 0.01, 0.82); }); sprenkel([[0, -0.68, 0.11], [-0.70, 0.02, 0.09], [0.70, 0.02, 0.09], [0, 0.50, 0.08], [-0.28, -0.72, 0.05], [0.28, -0.72, 0.05]]); for (const s of [-1, 1]) bei(s * 0.10, 0.74, s > 0 ? -0.32 : PI + 0.32, () => zweig(0.40, GOLD2, 3)); },
++  hut() { wappengrund('#5a1238', '#a83a68', '#3c0c28'); const k = new Path2D(); k.moveTo(-0.42, 0.30); k.bezierCurveTo(-0.30, -0.10, -0.22, -0.44, 0.02, -0.66); k.bezierCurveTo(0.16, -0.76, 0.40, -0.66, 0.46, -0.50); k.bezierCurveTo(0.34, -0.54, 0.24, -0.50, 0.22, -0.40); k.bezierCurveTo(0.26, -0.14, 0.34, 0.08, 0.42, 0.30); k.closePath(); E(k, '#27459c', GOLD, 0.026, 0.66);
++    const kr = new Path2D(); kr.ellipse(0, 0.36, 0.76, 0.20, 0, 0, TAU); E(kr, '#1d3580', GOLD, 0.026, 0.62); const s = new Path2D(); s.moveTo(-0.42, 0.30); s.quadraticCurveTo(0, 0.48, 0.42, 0.30); s.lineTo(0.375, 0.15); s.quadraticCurveTo(0, 0.31, -0.375, 0.15); s.closePath(); E(s, '#c23a4a', GOLD2, 0.016, 0.76); bei(0, 0.32, 0, () => E(recht(-0.09, -0.09, 0.09, 0.08), GOLD, GOLD2, 0.018, 0.84)); bei(0.02, -0.16, 0, () => E(stern(5, 0.12, 0.05), GOLD, GOLD2, 0.012, 0.8)); bei(-0.14, 0.05, 0, () => F(stern(4, 0.06, 0.02), ELF, 0.76)); bei(0.18, 0.05, 0, () => F(stern(4, 0.05, 0.02), ELF, 0.76)); bei(0.04, -0.46, 0.4, () => F(mond(0.075, 0.8, 0.45), GOLD2, 0.78));
++    sprenkel([[-0.58, -0.34, 0.11], [0.66, -0.12, 0.08], [-0.34, -0.62, 0.07], [0.62, -0.46, 0.06], [-0.70, 0.02, 0.06]]); for (const q of [-1, 1]) bei(q * 0.10, 0.72, q > 0 ? -0.22 : PI + 0.22, () => zweig(0.44, GOLD, 3)); },
++  feuer() { wappengrund('#4a0f16', '#9a2f2a', '#2c0a14'); for (let i = 0; i < 12; i++) bei(0, 0.02, TAU * i / 12, () => { const p = new Path2D(); p.moveTo(-0.10, -0.40); p.bezierCurveTo(-0.14, -0.56, 0.06, -0.62, i % 2 ? 0.0 : 0.05, i % 2 ? -0.70 : -0.80); p.bezierCurveTo(0.14, -0.66, 0.16, -0.54, 0.10, -0.40); p.closePath(); E(p, i % 2 ? '#e8862e' : GOLD, null, 0.010, 0.62); });
++    E(kreis(0, 0.02, 0.44), '#1b2a5e', GOLD, 0.028, 0.60); const fl = (s, f, h, y) => bei(0, y, 0, () => { const p = new Path2D(); p.moveTo(0, 0.36); p.bezierCurveTo(-0.36, 0.34, -0.30, 0.02, -0.16, -0.08); p.bezierCurveTo(-0.16, 0.02, -0.10, 0.06, -0.06, 0.06); p.bezierCurveTo(-0.12, -0.16, 0.02, -0.28, 0.06, -0.42); p.bezierCurveTo(0.10, -0.24, 0.30, -0.10, 0.27, 0.12); p.bezierCurveTo(0.25, 0.28, 0.14, 0.36, 0, 0.36); p.closePath(); E(p, f, null, 0.012, h); }, s); fl(0.98, '#e2502c', 0.68, 0.02); fl(0.70, '#f59a34', 0.76, 0.115); fl(0.40, '#ffe39a', 0.84, 0.205); },
++  schloss() { wappengrund('#101c46', '#2c4a92', '#0a1230'); bei(0.0, -0.06, 0, () => { E(kreis(0, 0, 0.60), '#0e1838', null, 0.01, 0.5); L(kreis(0, 0, 0.60), GOLD, 0.018, 0.7); }); bei(-0.05, -0.08, 0.35, () => E(mond(0.54, 0.80, 0.40), GOLD, GOLD2, 0.020, 0.74)); for (const [x, y, r, n] of [[0.24, -0.34, 0.13, 8], [0.40, -0.10, 0.07, 4], [0.12, -0.10, 0.06, 4]]) bei(x, y, 0, () => E(stern(n, r, r * 0.42), ELF, null, 0.01, 0.78));
++    const b = '#5a3aa0'; for (const [x, w, y0, y1] of [[-0.02, 0.10, 0.44, 0.10], [0.20, 0.13, 0.46, -0.02], [0.42, 0.09, 0.42, 0.14]]) { E(recht(x - w / 2 + 0.02, y1, x + w / 2 + 0.02, y0), '#e9dcc0', null, 0.010, 0.76); bei(x + 0.02, y1, 0, () => { E(zug([[-w * 0.72, 0.01], [w * 0.72, 0.01], [0, -w * 1.9]]), '#c23a4a', GOLD2, 0.008, 0.82); F(recht(-w * 0.16, 0.06, w * 0.16, 0.12), '#ffd36a', 0.7); }); } E(recht(-0.08, 0.34, 0.52, 0.46), '#d8c6a2', null, 0.01, 0.76);
++    for (const s of [-1, 1]) bei(s * 0.08, 0.76, s > 0 ? -0.34 : PI + 0.34, () => zweig(0.50, GOLD, 4)); sprenkel([[-0.66, -0.38, 0.07], [0.66, -0.36, 0.07], [0, -0.76, 0.08]]); },
++  eule() { wappengrund('#231c50', '#4a3f96', '#191440'); bei(0, -0.12, 0, () => { E(kreis(0, 0, 0.58), ELF, GOLD, 0.02, 0.56); for (const [x, y, r] of [[-0.3, -0.26, 0.09], [0.32, 0.16, 0.11], [0.26, -0.34, 0.06], [-0.36, 0.14, 0.07]]) F(kreis(x, y, r), '#e2d0a6', 0.52); });
++    const k = new Path2D(); k.moveTo(-0.30, -0.44); k.quadraticCurveTo(-0.20, -0.36, 0, -0.36); k.quadraticCurveTo(0.20, -0.36, 0.30, -0.44); k.bezierCurveTo(0.42, -0.10, 0.36, 0.44, 0, 0.46); k.bezierCurveTo(-0.36, 0.44, -0.42, -0.10, -0.30, -0.44); k.closePath(); E(k, '#7a4e2c', '#c98a4a', 0.018, 0.68); for (const s of [-1, 1]) { bei(s * 0.31, -0.02, s > 0 ? 1.9 : PI - 1.9, () => E(blatt(0.46, 0.13), '#5c3820', '#a8703c', 0.014, 0.74)); E(kreis(s * 0.135, -0.18, 0.125), GOLD2, '#5c3820', 0.014, 0.76); E(kreis(s * 0.125, -0.18, 0.062), TINTE, null, 0.004, 0.70); F(kreis(s * 0.105, -0.205, 0.022), '#ffffff', 0.86); }
++    E(zug([[-0.045, -0.12], [0.045, -0.12], [0, 0.0]]), GOLD, null, 0.01, 0.84); for (let r = 0; r < 4; r++) for (let i = -2; i <= 2; i++) if (Math.abs(i) < 3 - r * 0.45) bei((i + (r % 2) * 0.5) * 0.085, 0.07 + r * 0.075, PI / 2, () => F(blatt(0.075, 0.026), '#e8c690', 0.74)); const a = new Path2D(); a.moveTo(-0.70, 0.46); a.bezierCurveTo(-0.3, 0.54, 0.3, 0.42, 0.72, 0.50); L(a, '#3a2414', 0.10, 0.6); L(a, '#8a5a30', 0.065, 0.72); for (const s of [-1, 1]) for (const d of [-0.04, 0.02, 0.08]) L(zug([[s * 0.13 + d, 0.42], [s * 0.13 + d, 0.52]], false), GOLD, 0.030, 0.8); for (const [x, w] of [[-0.62, -0.9], [0.62, -2.1], [-0.46, 0.9], [0.50, 1.2]]) bei(x, 0.48, w, () => E(blatt(0.20, 0.05), '#5aa05a', null, 0.01, 0.7)); sprenkel([[-0.70, -0.26, 0.08], [0.72, -0.20, 0.08], [0.0, 0.70, 0.09]], GOLD2); },
++};
++
++// ---------------------------------------------------------------- Runde Teppiche (Einheit Meter, Mitte = Ursprung)
++const kranzring = (r0, r1, f, h) => { const p = kreis(0, 0, r1); p.arc(0, 0, r0, 0, TAU, true); F(p, f, h); };
++const rundum = (n, r, f, d = 0) => { for (let i = 0; i < n; i++) bei(0, 0, TAU * (i + d) / n, () => bei(r, 0, 0, () => f(i))); };
++function rundschnur(r, b) { kranzring(r - b / 2, r + b / 2, GOLDD, 0.55); const n = Math.round(TAU * r / (b * 1.1)); rundum(n, r, () => F(zug([[-b / 2, -b * 0.4], [-b / 2, b * 0.1], [b / 2, b * 0.5], [b / 2, 0]]), GOLD2, 0.72)); }
++const RUND = {
++  // Zimmer: Rand und Wappenrand fest, das Feld (grau) färbt das Spiel ein
++  zimmer(R) { F(kreis(0, 0, R + 0.1), '#2a2348', 0.42); rundum(48, R - 0.045, (i) => i % 2 ? E(kreis(0, 0, 0.012), ELF, null, 0.004, 0.66) : E(stern(4, 0.026, 0.010), GOLD2, null, 0.004, 0.7)); rundschnur(R - 0.012, 0.018); rundschnur(R - 0.090, 0.016);
++    kranzring(R * 0.40, R - 0.098, '#c9c6c2', 0.42); const m = (R * 0.40 + R - 0.098) / 2, b = R - 0.098 - R * 0.40;   // einfärbbares Feld, Ton in Ton
++    const HE = '#f6f4f0', DU = '#a19e99', bogen = (w, r0, r1, k) => { const p = new Path2D(); for (let i = 0; i <= 40; i++) { const u = i / 20 - 1, t = 1 - Math.pow(Math.abs(u), k), a = u * w, r = r0 + (r1 - r0) * t; i ? p.lineTo(Math.cos(a) * r, Math.sin(a) * r) : p.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return p; };
++    rundum(12, 0, () => { const w = TAU / 24; L(bogen(w, m - b * 0.40, m + b * 0.40, 1.6), HE, b * 0.030, 0.58); L(bogen(w * 0.80, m - b * 0.40, m + b * 0.27, 1.6), DU, b * 0.020, 0.52);
++      bei(m - b * 0.36, 0, 0, () => { L(zug([[0, 0], [b * 0.34, 0]], false), HE, b * 0.022, 0.56); for (const q of [-1, 1]) for (const [t, l] of [[0.06, 0.24], [0.18, 0.19]]) bei(b * t, 0, q * 0.62, () => F(blatt(b * l, b * 0.045), t < 0.1 ? HE : DU, 0.57)); }); bei(m + b * 0.10, 0, 0, () => { F(stern(8, b * 0.10, b * 0.045, PI / 2), HE, 0.62); }); });
++    rundum(12, m + b * 0.27, () => { bei(0, 0, PI, () => F(mond(b * 0.075, 0.8, 0.42), HE, 0.6)); bei(-b * 0.16, 0, 0, () => F(stern(4, b * 0.042, b * 0.014), DU, 0.56)); }, 0.5); L(kreis(0, 0, m + b * 0.44), DU, b * 0.022, 0.54); L(kreis(0, 0, m - b * 0.44), DU, b * 0.022, 0.54);
++    kranzring(R * 0.30, R * 0.40, '#2a2348', 0.46); rundum(32, R * 0.372, () => F(kreis(0, 0, 0.007), GOLD2, 0.66)); rundschnur(R * 0.40, 0.016); },
++  // Sternwarte: Sternkarte mit Tierkreis
++  sterne(R) { F(kreis(0, 0, R + 0.1), '#140f36', 0.42); const q = (i) => { const s = Math.sin(i * 127.1 + 3.3) * 43758.5; return s - Math.floor(s); }; kranzring(R * 0.80, R - 0.03, '#33246e', 0.44); rundschnur(R - 0.016, 0.018); rundschnur(R * 0.80, 0.014); rundschnur(R * 0.955 - 0.012, 0.010);
++    const g = C.createRadialGradient(0, 0, 0, 0, 0, R * 0.8); g.addColorStop(0, '#3a56b0'); g.addColorStop(0.45, '#22307e'); g.addColorStop(1, '#151a4c'); C.fillStyle = g; C.fill(kreis(0, 0, R * 0.795));
++    for (const r of [0.22, 0.40, 0.58]) L(kreis(0, 0, R * r), '#6d84d8', 0.0035, 0.5); rundum(12, 0, () => L(zug([[R * 0.22, 0], [R * 0.79, 0]], false), '#5468bc', 0.003, 0.5));
++    for (let i = 0; i < 90; i++) { const a = q(i) * TAU, r = R * (0.24 + 0.54 * Math.sqrt(q(i + 200))); bei(Math.cos(a) * r, Math.sin(a) * r, 0, () => F(kreis(0, 0, 0.0025 + 0.003 * q(i + 400)), ELF, 0.58)); }
++    const bild = (x, y, s, P, K) => bei(x * R, y * R, 0, () => { for (const [a, b] of K) L(zug([P[a], P[b]], false), GOLD, 0.0052 / s, 0.62); P.forEach(([u, v], i) => bei(u, v, 0, () => E(stern(i % 3 ? 4 : 8, (i % 3 ? 0.030 : 0.036) / s, (i % 3 ? 0.010 : 0.015) / s), ELF, null, 0.004 / s, 0.74))); }, s);
++    bild(-0.36, -0.34, 0.40, [[-0.6, 0.2], [-0.3, 0.05], [-0.05, 0.12], [0.2, 0.0], [0.5, -0.2], [0.62, 0.12], [0.3, 0.3]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]);   // Großer Wagen
++    bild(0.40, -0.30, 0.38, [[-0.4, -0.5], [0.3, -0.45], [-0.1, -0.05], [0.02, 0.0], [0.14, 0.05], [-0.35, 0.5], [0.42, 0.45]], [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [0, 1], [5, 6]]);   // Jäger
++    bild(-0.38, 0.36, 0.36, [[-0.6, -0.3], [-0.3, 0.1], [0, -0.2], [0.3, 0.15], [0.6, -0.25]], [[0, 1], [1, 2], [2, 3], [3, 4]]); bild(0.36, 0.40, 0.38, [[0, -0.6], [0, -0.2], [0, 0.2], [0, 0.6], [-0.42, -0.12], [0.42, -0.12]], [[0, 1], [1, 2], [2, 3], [4, 1], [1, 5]]);   // Schwan
++    rundum(12, R * 0.875, (i) => bei(0, 0, PI / 2, () => { const r = R * 0.052, k = i % 6; if (k === 0) { E(kreis(0, 0, r), GOLD2, null, 0.004, 0.7); rundum(8, r * 1.35, () => F(blatt(r * 0.5, r * 0.16), GOLD, 0.7)); } else if (k === 3) E(mond(r * 1.15, 0.8, 0.42), ELF, null, 0.004, 0.7); else if (k % 2) { E(kreis(0, 0, r * 0.7), ['#d6673a', '#6cc0d8', '#d8a04a', '#8a6ad8'][i % 4], GOLD, 0.004, 0.66); if (i % 4 === 2 || i === 5) { const e = new Path2D(); e.ellipse(0, 0, r * 1.25, r * 0.35, -0.35, 0, TAU); L(e, GOLD2, 0.006, 0.74); } } else E(stern(8, r * 1.1, r * 0.45), GOLD, null, 0.004, 0.7); }));
++    rundum(12, R * 0.875, () => F(kreis(0, 0, 0.006), ELF, 0.66), 0.5); rundum(24, 0, (i) => bei(0, 0, 0, () => E(zug([[R * 0.06, -0.012], [R * (i % 2 ? 0.15 : 0.20), 0], [R * 0.06, 0.012]]), i % 2 ? '#f0902e' : GOLD, null, 0.003, 0.66))); E(kreis(0, 0, R * 0.095), GOLD, GOLD2, 0.008, 0.76); for (const s of [-1, 1]) F(kreis(s * R * 0.032, -R * 0.014, R * 0.010), '#7a4a18', 0.6); const l = new Path2D(); l.arc(0, R * 0.012, R * 0.038, 0.35, PI - 0.35); L(l, '#7a4a18', 0.006, 0.6); },
++  // Wintergarten: Blätterkranz (Viertel reicht, das Netz spiegelt)
++  garten(R) { F(kreis(0, 0, R + 0.1), '#1d3f2a', 0.42); kranzring(R - 0.075, R + 0.1, '#6b3f22', 0.46); rundum(64, R - 0.042, (i) => F(i % 2 ? kreis(0, 0, 0.011) : stern(4, 0.024, 0.009), i % 2 ? ELF : GOLD2, 0.66)); rundschnur(R - 0.010, 0.020); rundschnur(R - 0.078, 0.018);
++    kranzring(R * 0.66, R - 0.088, '#24563a', 0.42); const m = (R * 0.66 + R - 0.088) / 2, b = R - 0.088 - R * 0.66, p = new Path2D(); for (let i = 0; i <= 16 * 14; i++) { const a = TAU * i / 224, r = m + b * 0.22 * Math.cos(8 * a); i ? p.lineTo(Math.cos(a) * r, Math.sin(a) * r) : p.moveTo(Math.cos(a) * r, Math.sin(a) * r); } L(p, TINTE, b * 0.09, 0.3); L(p, '#8a6a34', b * 0.05, 0.62);
++    rundum(16, m, (i) => { const s = i % 2 ? 1 : -1; bei(s * b * 0.12, 0, 0, () => rosette(b * 0.23, ['#f2a6c0', '#f6d27a', '#e9e2ff', '#f08a6a'][i % 8 >> 1], ELF, GOLD, 8)); for (const q of [-1, 1]) { bei(-s * b * 0.06, q * b * 0.36, q * 1.2 + (s > 0 ? PI : 0), () => E(blatt(b * 0.30, b * 0.09), '#6cb45a', '#a9dc7c', b * 0.012, 0.62)); bei(-s * b * 0.30, q * b * 0.10, q * 0.9 + (s > 0 ? PI : 0), () => E(blatt(b * 0.22, b * 0.07), '#4c944c', null, b * 0.012, 0.6)); } });
++    rundschnur(R * 0.66, 0.018); kranzring(R * 0.40, R * 0.655, '#e9ddb8', 0.42); rundum(24, R * 0.43, (i) => { E(blatt(R * 0.20, R * 0.036), i % 2 ? '#4c944c' : '#7cbc58', i % 2 ? null : '#c6e88c', 0.005, 0.6); L(zug([[0, 0], [R * 0.17, 0]], false), '#2c5c34', 0.004, 0.52); }); rundum(24, R * 0.60, () => E(kreis(0, 0, 0.014), '#d8503c', null, 0.004, 0.7), 0.5); rundschnur(R * 0.40, 0.018);
++    E(kreis(0, 0, R * 0.39), '#1f4a38', null, 0.006, 0.44); rundum(16, 0, (i) => E(blatt(R * 0.36, R * 0.058), i % 2 ? '#e98aa8' : '#f8d9e2', i % 2 ? null : '#ffffff', 0.006, 0.60)); rundum(16, 0, (i) => E(blatt(R * 0.24, R * 0.045), i % 2 ? '#fbe9b0' : '#f2b84a', null, 0.006, 0.68), 0.5); E(kreis(0, 0, R * 0.085), GOLD, GOLD2, 0.010, 0.76); rundum(8, R * 0.05, () => F(kreis(0, 0, 0.009), '#8a4a1c', 0.7)); },
++};
++
++// ---------------------------------------------------------------- Farbwelten
++const LADEN = { feld: '#4b2f94', ton: '#3a2378', ton2: '#6a4cba', feld2: '#22124e', feld3: '#1b0f42', saum: '#2a1660', streif: '#1b1040', bgrund: '#2c5a86', a: '#f0b8d8', b: '#8fd8dc', c: ELF, blatt: '#7fb8c8', ranke: GOLD, eck: '#4b2f94', borte: 0.150, netz: 0.24, zwickel: 0.42, schild: [0.72, 0.62], haenger: 1, monde: true };
++const STAB = { feld: '#1f6a48', ton: '#175238', ton2: '#338a60', feld2: '#0d3626', feld3: '#0a2a1e', saum: '#123c2c', streif: '#0b2a20', bgrund: '#8a4a24', a: '#f0c878', b: '#9fd0a0', c: ELF, blatt: '#d2b06a', ranke: '#f0d48c', eck: '#1f6a48', borte: 0.165, netz: 0.23, zwickel: 0.36, schild: [0.78, 0.74], haenger: 0 };
++const KOSTUEM = { feld: '#9a2f5e', ton: '#7c2249', ton2: '#bb4c7c', feld2: '#401030', feld3: '#350c28', saum: '#4a1030', streif: '#340a26', bgrund: '#2b3f84', a: '#f4b0c4', b: '#c0a8f0', c: ELF, blatt: '#e0b070', ranke: GOLD, eck: '#9a2f5e', borte: 0.165, netz: 0.23, zwickel: 0.36, schild: [0.74, 0.78], haenger: 0 };
++const SALON = { feld: '#8c2430', ton: '#6c1a26', ton2: '#ab3a3e', feld2: '#17224e', feld3: '#121a40', saum: '#17224e', streif: '#101838', bgrund: '#1d2f66', a: '#f0a070', b: '#e8d090', c: ELF, blatt: '#c88a4a', ranke: GOLD, eck: '#8c2430', borte: 0.180, netz: 0.25, zwickel: 0.52, schild: [0.92, 0.80], haenger: 1 };
++const HALLE = { feld: '#27427e', ton: '#1c3264', ton2: '#3e5e9e', feld2: '#101a40', feld3: '#0c1434', saum: '#101a40', streif: '#0c1432', bgrund: '#6a1f36', a: '#f0c080', b: '#a8c4f0', c: ELF, blatt: '#d8a45a', ranke: '#f0d48c', eck: '#27427e', borte: 0.170, netz: 0.24, zwickel: 0.40, schild: [0.78, 0.84], haenger: 0, monde: true };
++const LAUF = { feld: '#7a2038', ton: '#5e162a', ton2: '#983248', feld2: '#1d2450', saum: '#1d2450', streif: '#141a3c', bgrund: '#1d2f5c', a: '#f0b090', b: '#d8c080', c: ELF, blatt: '#c89850', ranke: GOLD, eck: '#7a2038', borte: 0.125 };
++// Läufer: W × 2·HALB, das Netz spiegelt das Stück 0 … Y1 in der Mitte so oft wie nötig hintereinander
++const LW = 1.7, LB = 0.125, LM = 0.142 + LB / 2, Y1 = (2.79 - LM) / 6, HALB = LM + 2 * Y1;
++function laeufer() {
++  TAKT = Y1; const o = LAUF, W = LW, D = 2 * HALB, m4 = 0.142 + LB + 0.060; rechteck(W, D, { ...o, netz: 0.21, zwickel: 0.24 }); TAKT = 0; const R = W / 2 - m4;
++  C.save(); H.save(); const k = recht(-1, -1, R, HALB - m4); C.clip(k); H.clip(k);   // Mitte: Kette aus Vielpässen und Rauten
++  for (const y of [0, 2 * Y1]) if (y === 0) bei(0, y, 0, () => { E(lappen(12, 0.335, 0.12), o.feld2, GOLD, 0.010, 0.50); L(lappen(12, 0.305, 0.12), o.a, 0.005, 0.6); rundum(12, 0.185, (i) => i % 2 ? palmette(0.095, o.b, o.c, null) : E(blatt(0.10, 0.024), GOLD, GOLD2, 0.003, 0.66)); E(kreis(0, 0, 0.165), '#2c3f86', GOLD, 0.008, 0.5); E(stern(8, 0.145, 0.066), GOLD, GOLD2, 0.006, 0.7); E(stern(8, 0.080, 0.040, PI / 8), ELF, null, 0.004, 0.76); });
++  for (const y of [Y1]) { bei(0, y, 0, () => { E(zug([[0, -0.105], [0.20, 0], [0, 0.105], [-0.20, 0]]), o.streif, GOLD, 0.008, 0.5); E(kreis(0, 0, 0.040), ELF, GOLD, 0.006, 0.7); for (const s of [-1, 1]) { bei(s * 0.085, 0, s > 0 ? 0 : PI, () => E(mond(0.030, 0.8, 0.42), GOLD, null, 0.004, 0.7)); bei(s * 0.145, 0, 0, () => F(stern(4, 0.020, 0.007), GOLD2, 0.7)); } }); }
++  for (const s of [-1, 1]) for (const [y, w] of [[Y1, 0]]) bei(R - 0.012, y, PI, () => { E(lappen(10, 0.155, 0.14), o.feld2, GOLD, 0.008, 0.48); palmette(0.13, o.a, o.c); }); bei(R - 0.07, 0, 0, () => E(stern(8, 0.045, 0.02), GOLD, GOLD2, 0.004, 0.68));
++  for (const y of [Y1 / 2]) bei(R * 0.60, y, 0, () => E(stern(4, 0.034, 0.013), GOLD2, null, 0.004, 0.66)); C.restore(); H.restore();
++}
++window.TEPPICHE = {
++  laden: { w: 4.32 / 2, h: 2.16 / 2, f: () => rechteck(4.32, 2.16, LADEN) }, stab: { w: 1.5, h: 1.35, f: () => rechteck(3.0, 2.7, STAB) }, kostuem: { w: 1.35, h: 1.5, f: () => rechteck(2.7, 3.0, KOSTUEM) },
++  salon: { w: 2.55, h: 1.275, f: () => rechteck(5.1, 2.55, SALON) }, halle: { w: 1.4175, h: 1.575, f: () => rechteck(2.835, 3.15, HALLE) },
++  laeufer: { w: LW / 2, h: HALB, f: laeufer }, garten: { w: 1.65, h: 1.65, f: () => RUND.garten(1.65) }, sterne: { w: 2.1, h: 2.1, mitte: 1, f: () => RUND.sterne(1.05) }, zimmer: { w: 1.265, h: 1.265, f: () => RUND.zimmer(1.265) },
++};
++for (const [k, r] of [['trank', 0.43], ['staebe', 0.46], ['hut', 0.44], ['feuer', 0.54], ['schloss', 0.465], ['eule', 0.375]]) window.TEPPICHE['w_' + k] = { w: 2 * r, h: 2 * r, mitte: 1, f: () => bei(0, 0, 0, () => WAPPEN[k](), r) };
++// Kacheln für Kordeln, Quasten (Gold) und Fransen (Elfenbein)
++window.TEPPICHE.kordel = { w: 0.24, h: 0.06, f: () => { F(recht(0, 0, 0.24, 0.06), GOLDD, 0.3); for (let i = -4; i < 14; i++) for (const [d, f, h] of [[0, GOLD, 0.6], [0.004, GOLD2, 0.72]]) L(zug([[i * 0.02 + d, 0.06], [i * 0.02 + 0.05 + d, 0]], false), f, d ? 0.004 : 0.013, h); } };
++window.TEPPICHE.franse = { w: 0.12, h: 0.12, f: () => { F(recht(0, 0, 0.12, 0.12), '#c9b58a', 0.3); for (let i = 0; i < 16; i++) { const x = i * 0.0075 + 0.00375; L(zug([[x, -0.01], [x + 0.0018 * Math.sin(i * 2.7), 0.06], [x + 0.0018 * Math.sin(i * 1.3), 0.13]], false), i % 3 ? ELF : '#e6d4a8', 0.0052, 0.6); } } };
++window.zeichneTeil = (name, ppm) => {   // → { farbe, hoehe } als PNG, ppm = Bildpunkte je Meter
++  const t = window.TEPPICHE[name], w = Math.round(t.w * ppm), h = Math.round(t.h * ppm), K = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }); [C, H] = K.map(c => c.getContext('2d')); H.fillStyle = grau(0.4); H.fillRect(0, 0, w, h);
++  for (const c of [C, H]) { c.scale(w / t.w, h / t.h); if (t.mitte) c.translate(t.w / 2, t.h / 2); } t.f(); return K.map(c => c.toDataURL('image/png').slice(22));
++};
+diff --git a/tools/schloss/teppich/weben.py b/tools/schloss/teppich/weben.py
+new file mode 100644
+index 0000000..77d02b5
+--- /dev/null
++++ b/tools/schloss/teppich/weben.py
+@@ -0,0 +1,144 @@
++# Teppiche des Schlosses („TP“): Muster aus muster.js weben (Knoten, Farbbänder, Relief), auf ein Bild packen und die Netze bauen.
++#   node zeichne.cjs <Ordner> 700 && python3 weben.py <Ordner> <Ziel> && node ../../assets/glb_pack.mjs <Ziel>/tp.glb <Ziel>/tp_mobil.glb
++# PC: Bild 2048, gedrehte Kordel, runde Fransen. Quest: Bild 1536, schlankere Kordel und Fransen; dieselbe Bildaufteilung.
++import io, json, math, os, struct, sys
++import numpy as np
++from PIL import Image
++from scipy.ndimage import gaussian_filter as gauss
++Image.MAX_IMAGE_PIXELS = None
++QUELL, ZIEL = sys.argv[1], sys.argv[2]; TAU = 2 * math.pi; ATLAS = 2048; RAND = 4; os.makedirs(ZIEL, exist_ok=True)
++MASS = {'laden': (2.16, 1.08), 'stab': (1.5, 1.35), 'kostuem': (1.35, 1.5), 'salon': (2.55, 1.275), 'halle': (1.4175, 1.575), 'laeufer': None, 'garten': (1.65, 1.65), 'sterne': (2.1, 2.1), 'zimmer': (1.265, 1.265)}
++LW, LM = 1.7, 0.142 + 0.125 / 2; Y1 = (2.79 - LM) / 6; HALB = LM + 2 * Y1; MASS['laeufer'] = (LW / 2, HALB)
++WR = {'trank': 0.43, 'staebe': 0.46, 'hut': 0.44, 'feuer': 0.54, 'schloss': 0.465, 'eule': 0.375}
++for k, r in WR.items(): MASS['w_' + k] = (2 * r, 2 * r)
++MASS['kordel'] = (0.24, 0.06); MASS['franse'] = (0.12, 0.12)
++rng = np.random.default_rng(41)
++
++# ---- Packen: höchste zuerst, jeweils an die tiefste freie Stelle (Himmelslinie)
++def packe(ppm):
++    T = sorted(((max(8, round(w * ppm)), max(8, round(h * ppm)), n) for n, (w, h) in MASS.items()), key=lambda t: (-t[1], -t[0])); H = np.zeros(ATLAS, int); aus = {}
++    for w, h, n in T:
++        W, Hh = w + 2 * RAND, h + 2 * RAND; best = None
++        if W > ATLAS: return None
++        for x in range(0, ATLAS - W + 1, 4):
++            y = H[x:x + W].max()
++            if best is None or y < best[0]: best = (y, x)
++        y, x = best
++        if y + Hh > ATLAS: return None
++        H[x:x + W] = y + Hh; aus[n] = (x + RAND, y + RAND, w, h)
++    return aus
++lo, hi = 200.0, 700.0
++while hi - lo > 1: m = (lo + hi) / 2; lo, hi = (m, hi) if packe(m) else (lo, m)
++PPM, ORT = lo, packe(lo); print('Bildpunkte je Meter', round(PPM), 'belegt', round(sum(w * h for _, _, w, h in ORT.values()) / ATLAS ** 2, 2))
++
++# ---- Weben
++def web(n):
++    x, y, w, h = ORT[n]; f = np.asarray(Image.open(f'{QUELL}/{n}_farbe.png').convert('RGB').resize((w, h), Image.LANCZOS)).astype(float) / 255; r = np.asarray(Image.open(f'{QUELL}/{n}_hoehe.png').convert('L').resize((w, h), Image.LANCZOS)).astype(float) / 255
++    fein = n in ('kordel', 'franse'); Y, X = np.mgrid[0:h, 0:w]; p = 4.4
++    if not fein:   # Knoten: versetzte Reihen, Farbbänder quer (abrash), Faserrauschen
++        sp = np.floor(X / p); kn = np.abs(np.sin(np.pi * X / p)) ** 0.7 * np.abs(np.sin(np.pi * (Y + (sp % 2) * p / 2) / p)) ** 0.7; band = gauss(rng.normal(0, 1, (h, 1)), (14, 0), mode='reflect'); band = band / (band.std() + 1e-6)
++        wolke = gauss(rng.normal(0, 1, (h, w)), 38, mode='reflect'); wolke /= wolke.std() + 1e-6; rau = gauss(rng.normal(0, 1, (h, w)), 0.7, mode='reflect'); rau /= rau.std()
++        hell = (0.86 + 0.20 * kn) * (1 + 0.035 * band + 0.035 * wolke + 0.045 * rau)
++    else: kn = 0; hell = 1.0
++    tief = np.clip(gauss(r, 2.2, mode='nearest') - r, -0.2, 0.2); f = np.clip(f * (hell if fein else hell[..., None]) * (1 - 0.95 * np.clip(tief, 0, 1) * 2.2 + 0.5 * np.clip(-tief, 0, 1))[..., None], 0, 1)
++    hoch = gauss(r, 0.8, mode='nearest') * 7.0 + (0.42 * kn if not fein else 0); g = np.zeros((h, w))
++    if n == 'sterne': g = np.clip((f.min(2) - 0.52) * 3.2, 0, 1) * 0.75 + np.clip((f[..., 0] - f[..., 2] - 0.32) * 2.5, 0, 1) * 0.22
++    if n == 'w_feuer': g = np.clip((f[..., 0] - 0.80) * 6, 0, 1) * (np.hypot(X - w / 2, Y - h * 0.51) < w * 0.215) * 0.55
++    if n == 'w_trank': g = np.clip((f[..., 0] - 0.55) * 3, 0, 1) * np.clip((f[..., 2] - f[..., 1] - 0.15) * 4, 0, 1) * 0.40
++    if n == 'w_schloss': g = np.clip((f[..., 0] - f[..., 2] - 0.38) * 3, 0, 1) * (Y < h * 0.72) * 0.22
++    return f, hoch, g
++FA, HO, GL = np.zeros((ATLAS, ATLAS, 3)) + 0.12, np.zeros((ATLAS, ATLAS)) + 2.8, np.zeros((ATLAS, ATLAS)); NM = np.zeros((ATLAS, ATLAS, 3)); NM[..., 2] = 1
++for n, (x, y, w, h) in ORT.items():
++    f, r, g = web(n); q = RAND; dy, dx = np.gradient(r); N = np.stack([-dx, dy, np.full_like(dx, 1.5)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); s = (slice(y - q, y + h + q), slice(x - q, x + w + q)); P = ((q, q), (q, q))
++    FA[s] = np.pad(f, P + ((0, 0),), mode='edge'); NM[s] = np.pad(N, P + ((0, 0),), mode='edge'); GL[s] = np.pad(g, P, mode='edge')
++farbe = Image.fromarray((FA * 255 + 0.5).astype(np.uint8)); relief = Image.fromarray(((NM * 0.5 + 0.5) * 255 + 0.5).astype(np.uint8)); glut = Image.fromarray((np.clip(FA * gauss(GL, 0.6)[..., None] * 255, 0, 255)).astype(np.uint8)); farbe.save(f'{ZIEL}/TP_farbe.png'); relief.save(f'{ZIEL}/TP_relief.png'); glut.save(f'{ZIEL}/TP_glut.png')
++
++# ---- Netze
++class Netz:
++    def __init__(s): s.P, s.N, s.U, s.I, s.n = [], [], [], [], 0
++    def dazu(s, P, N, U, I): P = np.asarray(P, float).reshape(-1, 3); s.P.append(P); N = np.asarray(N, float).reshape(-1, 3); s.N.append(N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)); s.U.append(np.asarray(U, float).reshape(-1, 2)); s.I.append(np.asarray(I, int).reshape(-1, 3) + s.n); s.n += len(P)
++    def fertig(s): return np.vstack(s.P), np.vstack(s.N), np.vstack(s.U), np.vstack(s.I)
++def uv(n, u, v): x, y, w, h = ORT[n]; return np.stack([(x + np.clip(u, 0, 1) * w) / ATLAS, (y + np.clip(v, 0, 1) * h) / ATLAS], -1)
++def gitter(nu, nv, dreh=False):
++    a = np.arange(nu * nv).reshape(nv, nu); q = np.stack([a[:-1, :-1], a[1:, :-1], a[1:, 1:], a[:-1, 1:]], -1).reshape(-1, 4); I = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); return I[:, ::-1] if dreh else I
++DICK = 0.014
++class Flaeche:
++    """Höhe des Flors: Dicke, sanfte Wellen, eine leicht aufgerollte Ecke (nur rechteckige)"""
++    def __init__(s, seed, W=0, D=0, ecke=None, R=0): r = np.random.default_rng(seed); s.k = [(r.uniform(1.2, 3.6) * r.choice([-1, 1]), r.uniform(1.2, 3.6), r.uniform(0, TAU)) for _ in range(5)]; s.W, s.D, s.ecke, s.R = W, D, ecke, R
++    def y(s, x, z):
++        x, z = np.asarray(x, float), np.asarray(z, float); w = sum(np.sin(a * x + b * z + c) for a, b, c in s.k) / 5; y = DICK + 0.0045 * (1 + w)
++        if s.ecke: sx, sz = s.ecke; t = np.clip(((sx * x - s.W / 2 + 0.30) + (sz * z - s.D / 2 + 0.30)) / 0.60, 0, 1); y = y + 0.052 * t ** 2.2 * 2.4
++        return y
++    def n(s, x, z): e = 0.01; return np.stack([-(s.y(x + e, z) - s.y(x - e, z)) / (2 * e), np.ones_like(np.asarray(x, float)), -(s.y(x, z + e) - s.y(x, z - e)) / (2 * e)], -1)
++def rohr(net, P, r, seg, q, zu=False, oben=(0, 1, 0), wdh=None, kachel='kordel'):
++    """Rohr entlang P, Bild der gedrehten Kordel längs (gespiegelt wiederholt)"""
++    P = np.asarray(P, float); n = len(P); T = (np.roll(P, -1, 0) - np.roll(P, 1, 0)) if zu else np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); O = np.asarray(oben, float); A = np.cross(T, O); A /= np.maximum(np.linalg.norm(A, axis=1, keepdims=True), 1e-9); B = np.cross(A, T)
++    if zu: P, T, A, B = (np.vstack([m, m[:1]]) for m in (P, T, A, B)); n += 1
++    rr = np.full(n, r) if np.isscalar(r) else np.asarray(r); w = np.linspace(0, TAU, seg + 1); c, s = np.cos(w), np.sin(w); N = A[:, None] * c[None, :, None] + B[:, None] * s[None, :, None]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t = L / (0.24 if kachel == 'kordel' else 0.12); t = 1 - np.abs((t % 2) - 1); t = np.repeat(t[:, None], seg + 1, 1); v = np.abs(np.repeat((w / TAU * 2)[None], n, 0) - 1)
++    net.dazu(P[:, None] + N * rr[:, None, None], N, uv(kachel, t, v) if kachel == 'kordel' else uv(kachel, v * 0.25 + 0.05, t), gitter(seg + 1, n))
++def lathe(net, prof, seg, M, kachel, us=1.0):
++    prof = np.asarray(prof, float); w = np.linspace(0, TAU, seg + 1); P = np.stack([prof[:, None, 0] * np.cos(w)[None], np.repeat(prof[:, None, 1], seg + 1, 1), prof[:, None, 0] * np.sin(w)[None]], -1); d = np.gradient(prof, axis=0); N = np.stack([-d[:, None, 1] * np.cos(w)[None], np.repeat(d[:, None, 0], seg + 1, 1), -d[:, None, 1] * np.sin(w)[None]], -1); h = np.linspace(0, 1, len(prof)); R, t = M
++    net.dazu((P.reshape(-1, 3) @ R.T) + t, N.reshape(-1, 3) @ R.T, uv(kachel, np.repeat(np.abs(w / TAU * 2 - 1)[None], len(prof), 0) * us, np.repeat(h[:, None], seg + 1, 1)), gitter(seg + 1, len(prof), True))
++def franse(net, p, richt, l, fein, fl):
++    """Eine Franse: Knoten am Saum, weicher Fall auf den Boden"""
++    x, z = p; y0 = float(fl.y(x, z)) - 0.006; j = rng.uniform(-0.35, 0.35); a = math.atan2(richt[1], richt[0]) + j * 0.35; dx, dz = math.cos(a), math.sin(a); l *= rng.uniform(0.86, 1.08); k = rng.uniform(-0.12, 0.12); S = np.array([0, 0.10, 0.22, 0.60, 1.0]) if fein else np.array([0, 0.35, 1.0]); Y = y0 * (1 - S) ** 1.6 + 0.0045
++    P = np.stack([x + dx * S * l - dz * k * S ** 2 * l, Y, z + dz * S * l + dx * k * S ** 2 * l], -1); r = np.array([0.0062, 0.0088, 0.0052, 0.0070, 0.0085]) if fein else np.array([0.0085, 0.0062, 0.0092]); rohr(net, P, r, 5 if fein else 3, 0, kachel='franse')
++def quaste(net, p, richt, fein, fl):
++    x, z = p; a = math.atan2(richt[1], richt[0]); q = np.array([math.cos(a), 0, math.sin(a)]); y = float(fl.y(x, z)); R = np.stack([np.cross(q, [0, 1, 0]), q, [0, 1, 0]], 1); R[:, 0] = np.cross(R[:, 1], R[:, 2]); seg = 14 if fein else 7; t = np.array([x, max(0.026, y * 0.6), z])
++    kopf = [(0, 0), (0.012, 0.002), (0.019, 0.012), (0.019, 0.022), (0.011, 0.032), (0.015, 0.036), (0.011, 0.041)] if fein else [(0, 0), (0.018, 0.010), (0.011, 0.032), (0.013, 0.041)]; rock = [(0.012, 0.040), (0.021, 0.060), (0.024, 0.090), (0.027, 0.125), (0.018, 0.128), (0, 0.120)] if fein else [(0.012, 0.040), (0.023, 0.070), (0.027, 0.125), (0, 0.120)]
++    lathe(net, kopf, seg, (R, t), 'kordel', 0.25); lathe(net, rock, seg, (R, t), 'franse')
++def teiler(a, b, k): return np.linspace(a, b, max(1, round((b - a) / k)) + 1)
++def wappen(net, n, fl, fein, hoch=0.0055):
++    r = WR[n]; seg = 56 if fein else 32; R = [0, 0.45, 0.80, 1.0] if fein else [0, 0.62, 1.0]; w = np.linspace(0, TAU, seg + 1); rr = np.array(R)[:, None] * r; X, Z = rr * np.cos(w)[None], rr * np.sin(w)[None]; Y = fl.y(X, Z) + hoch * (1 - 0.35 * (rr / r) ** 2)
++    net.dazu(np.stack([X, Y, Z], -1), fl.n(X, Z).reshape(-1, 3), uv('w_' + n, X / r / 2 + 0.5, Z / r / 2 + 0.5), gitter(seg + 1, len(R), True)); w = np.linspace(0, TAU, (72 if fein else 36) + 1)[:-1]; rohr(net, np.stack([r * np.cos(w), fl.y(r * np.cos(w), r * np.sin(w)) + 0.004, r * np.sin(w)], -1), 0.0115 if fein else 0.0125, 7 if fein else 4, 0, zu=True)
++def rechteck(name, W, D, wap, fein, seed, ecke, kurz='x', mitte=None):
++    net, fl = Netz(), Flaeche(seed, W, D, ecke); k = 0.17 if fein else 0.34
++    if mitte is None: ax = teiler(0, W / 2, k); az = teiler(0, D / 2, k); uz = az / (D / 2); stueck = [(ax, az, 1, 0)]
++    # aufgerollte Ecke braucht feinere Teilung
++    def achse(h, extra): a = teiler(0, h, k); a = np.unique(np.round(np.r_[a, [h - q for q in extra]], 5)); return np.r_[-a[:0:-1], a]
++    ex = (0.05, 0.11, 0.18, 0.26) if fein else (0.10, 0.22); X = achse(W / 2, ex)
++    if mitte is None: Z = achse(D / 2, ex); V = np.abs(Z) / (D / 2)
++    else:   # Läufer: Viertel in der Mitte gespiegelt aneinandergereiht
++        m, y1, halb = mitte; e = m * y1; inner = np.concatenate([np.linspace(i * y1, (i + 1) * y1, max(1, round(y1 / k)) + 1)[:-1] for i in range(m)]); outer = achse(halb, ex); outer = outer[outer >= 0]; Z = np.r_[inner, e + outer]; tv = np.r_[np.abs(((inner / y1) + 1) % 2 - 1) * y1, outer] / halb
++        if m: tv[:len(inner)] = y1 * (1 - np.abs((inner / y1) % 2 - 1)) / halb
++        Z = np.r_[-Z[:0:-1], Z]; V = np.r_[tv[:0:-1], tv]
++    XX, ZZ = np.meshgrid(X, Z); VV = np.repeat(V[:, None], len(X), 1); net.dazu(np.stack([XX, fl.y(XX, ZZ), ZZ], -1), fl.n(XX, ZZ), uv(name, np.abs(XX) / (W / 2), VV), gitter(len(X), len(Z)))
++    # Kante und Kordel rundum
++    rd = [(x, -D / 2) for x in X[:-1]] + [(W / 2, z) for z in Z[:-1]] + [(x, D / 2) for x in X[:0:-1]] + [(-W / 2, z) for z in Z[:0:-1]]; Q = np.array(rd); n = len(Q); a = np.vstack([Q, Q[:1]]); y = fl.y(a[:, 0], a[:, 1]); aus = np.stack([np.sign(a[:, 0]) * (np.abs(np.abs(a[:, 0]) - W / 2) < 1e-6), 0 * y, np.sign(a[:, 1]) * (np.abs(np.abs(a[:, 1]) - D / 2) < 1e-6)], -1)
++    P = np.stack([np.stack([a[:, 0], y, a[:, 1]], -1), np.stack([a[:, 0], y - DICK + 0.001, a[:, 1]], -1)]); net.dazu(P, np.stack([aus, aus]), uv(name, np.abs(P[..., 0]) / (W / 2) * 0.996, np.full(P.shape[:2], 0.996)), gitter(n + 1, 2, True)); r = 0.0095 if fein else 0.0105
++    E = [];   # Ecken der Kordel runden
++    for i in range(n): p, vor, nach = Q[i], Q[i - 1], Q[(i + 1) % n]; ist = abs(abs(p[0]) - W / 2) < 1e-6 and abs(abs(p[1]) - D / 2) < 1e-6; E += [p + (vor - p) / np.linalg.norm(vor - p) * 0.02, p + (nach - p) / np.linalg.norm(nach - p) * 0.02] if ist else [p]
++    E = np.array(E); rohr(net, np.stack([E[:, 0], fl.y(E[:, 0], E[:, 1]) - 0.004, E[:, 1]], -1), r, 7 if fein else 4, 0, zu=True)
++    ab, l = (0.034 if fein else 0.050), 0.105   # Fransen an den Schmalseiten
++    for s in (-1, 1):
++        b = D if kurz == 'x' else W; N = int((b - 0.05) / ab)
++        for i in range(N): t = -b / 2 + 0.025 + (i + 0.5) * (b - 0.05) / N; franse(net, (s * (W / 2 + 0.004), t) if kurz == 'x' else (t, s * (D / 2 + 0.004)), (s, 0) if kurz == 'x' else (0, s), l, fein, fl)
++    for sx in (-1, 1):
++        for sz in (-1, 1): quaste(net, (sx * (W / 2 + 0.004), sz * (D / 2 + 0.004)), (sx, sz), fein, fl)
++    if wap: wappen(net, wap, fl, fein)
++    return net
++def rund(name, R, fein, seed, r0=0.0, r1=None, voll=False, wap=None, saum=True, l=0.06):
++    net, fl = Netz(), Flaeche(seed); r1 = r1 or R; seg = 80 if fein else 44; k = 0.20 if fein else 0.36; rr = np.linspace(r0, r1, max(1, round((r1 - r0) / k)) + 1)[:, None]; w = np.linspace(0, TAU, seg + 1); X, Z = rr * np.cos(w)[None], rr * np.sin(w)[None]; U = uv(name, X / R / 2 + 0.5, Z / R / 2 + 0.5) if voll else uv(name, np.abs(X) / R, np.abs(Z) / R); net.dazu(np.stack([X, fl.y(X, Z), Z], -1), fl.n(X, Z), U, gitter(seg + 1, len(rr), True))
++    if saum:
++        a = np.stack([R * np.cos(w), R * np.sin(w)], -1); y = fl.y(a[:, 0], a[:, 1]); P = np.stack([np.stack([a[:, 0], y, a[:, 1]], -1), np.stack([a[:, 0], y - DICK + 0.001, a[:, 1]], -1)]); N = np.stack([a[:, 0], 0 * y, a[:, 1]], -1); net.dazu(P, np.stack([N, N]), U.reshape(len(rr), seg + 1, 2)[-1:].repeat(2, 0), gitter(seg + 1, 2)); q = w[:-1]; rohr(net, np.stack([R * np.cos(q), fl.y(R * np.cos(q), R * np.sin(q)) - 0.004, R * np.sin(q)], -1), 0.0095 if fein else 0.0105, 7 if fein else 4, 0, zu=True)
++        N = int(TAU * R / (0.040 if fein else 0.062))
++        for i in range(N): t = TAU * (i + 0.5) / N; franse(net, ((R + 0.004) * math.cos(t), (R + 0.004) * math.sin(t)), (math.cos(t), math.sin(t)), l, fein, fl)
++    if wap: wappen(net, wap, fl, fein)
++    return net
++def alle(fein):
++    global rng; rng = np.random.default_rng(7); Z = 1.265
++    A = {'TP_Teppich_Laden': rechteck('laden', 4.32, 2.16, 'trank', fein, 1, (1, 1)), 'TP_Teppich_Stab': rechteck('stab', 3.0, 2.7, 'staebe', fein, 2, (-1, 1)), 'TP_Teppich_Kostuem': rechteck('kostuem', 2.7, 3.0, 'hut', fein, 3, (1, 1), 'z'), 'TP_Teppich_Salon': rechteck('salon', 5.1, 2.55, 'feuer', fein, 4, (-1, 1)),
++         'TP_Teppich_Halle': rechteck('halle', 2.835, 3.15, 'schloss', fein, 5, (1, -1), 'z'), 'TP_Teppich_Laeufer': rechteck('laeufer', LW, 2 * (4 * Y1 + HALB), None, fein, 6, (1, 1), 'z', (4, Y1, HALB)), 'TP_Teppich_Kurz': rechteck('laeufer', LW, 2 * (2 * Y1 + HALB), None, fein, 7, (-1, 1), 'z', (2, Y1, HALB)),
++         'TP_Teppich_Garten': rund('garten', 1.65, fein, 8, l=0.075), 'TP_Teppich_Sterne': rund('sterne', 1.05, fein, 9, voll=True), 'TP_Teppich_Zimmer': None, 'TP_Teppich_Zimmer_T': rund('zimmer', Z, fein, 10, Z * 0.40, Z - 0.098, saum=False)}
++    a, b = rund('zimmer', Z, fein, 10, Z - 0.098, Z), rund('zimmer', Z, fein, 10, 0, Z * 0.40, saum=False, wap='eule'); P, N, U, I = b.fertig(); a.dazu(P, N, U, I); A['TP_Teppich_Zimmer'] = a; return A
++def glb(pfad, A, fein, px, rel, gl, q):
++    J = {'asset': {'version': '2.0', 'generator': 'tools/schloss/teppich/weben.py'}, 'extensionsUsed': ['EXT_texture_webp'], 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'accessors': [], 'bufferViews': [], 'images': [], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}], 'textures': [],
++         'materials': [{'name': 'TP', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 0.9}, 'normalTexture': {'index': 1}, 'emissiveFactor': [1, 1, 1], 'emissiveTexture': {'index': 2}}]}; B = bytearray()
++    def view(b, ziel=None): B.extend(b'\0' * (-len(B) % 4)); J['bufferViews'].append({'buffer': 0, 'byteOffset': len(B), 'byteLength': len(b), **({'target': ziel} if ziel else {})}); B.extend(b); return len(J['bufferViews']) - 1
++    def acc(a, typ, ct, ziel, mm=False): a = np.ascontiguousarray(a); J['accessors'].append({'bufferView': view(a.tobytes(), ziel), 'componentType': ct, 'count': a.shape[0] if typ != 'SCALAR' else a.size, 'type': typ, **({'min': a.min(0).tolist(), 'max': a.max(0).tolist()} if mm else {})}); return len(J['accessors']) - 1
++    for n, net in A.items():
++        P, N, U, I = net.fertig(); a, b, c = P[I[:, 0]], P[I[:, 1]], P[I[:, 2]]; I = I[np.linalg.norm(np.cross(b - a, c - a), axis=1) > 1e-10]
++        J['meshes'].append({'name': n, 'primitives': [{'attributes': {'POSITION': acc(P.astype('<f4'), 'VEC3', 5126, 34962, True), 'NORMAL': acc(N.astype('<f4'), 'VEC3', 5126, 34962), 'TEXCOORD_0': acc(U.astype('<f4'), 'VEC2', 5126, 34962)}, 'indices': acc(I.astype('<u2').reshape(-1), 'SCALAR', 5123, 34963), 'material': 0}]}); J['nodes'].append({'name': n, 'mesh': len(J['meshes']) - 1}); J['scenes'][0]['nodes'].append(len(J['nodes']) - 1); print(os.path.basename(pfad), n, len(I), 'Dreiecke', len(P), 'Ecken')
++    for nm, bild, g in (('TP_farbe', farbe, px), ('TP_relief', relief, rel), ('TP_glut', glut, gl)): o = io.BytesIO(); bild.resize((g, g), Image.LANCZOS).save(o, 'WEBP', quality=q if nm == 'TP_farbe' else 84, method=6); J['images'].append({'name': nm, 'mimeType': 'image/webp', 'bufferView': view(o.getvalue())}); J['textures'].append({'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': len(J['images']) - 1}}}); print(nm, g, len(o.getvalue()) // 1024, 'KB')
++    J['buffers'] = [{'byteLength': len(B)}]; j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); B.extend(b'\0' * (-len(B) % 4)); open(pfad, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(B)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(B), 0x004E4942) + bytes(B)); print(pfad, os.path.getsize(pfad) // 1024, 'KB')
++glb(f'{ZIEL}/tp.glb', alle(True), True, 2048, 2048, 512, 88); glb(f'{ZIEL}/tp_mobil.glb', alle(False), False, 1536, 768, 256, 82)
+diff --git a/tools/schloss/teppich/zeichne.cjs b/tools/schloss/teppich/zeichne.cjs
+new file mode 100644
+index 0000000..0c3ef17
+--- /dev/null
++++ b/tools/schloss/teppich/zeichne.cjs
+@@ -0,0 +1,5 @@
++// Muster der Teppiche zeichnen: node zeichne.cjs <Zielordner> <Bildpunkte je Meter> [Name,Name]
++const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); const [ziel, ppm, nur] = process.argv.slice(2); fs.mkdirSync(ziel, { recursive: true });
++(async () => { const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log('FEHLER', e.message)); await p.setContent('<html><body></body></html>'); await p.addScriptTag({ path: path.join(__dirname, 'muster.js') });
++  for (const n of nur ? nur.split(',') : await p.evaluate(() => Object.keys(window.TEPPICHE))) { const [f, h] = await p.evaluate(([n, q]) => window.zeichneTeil(n, q), [n, +ppm]); fs.writeFileSync(path.join(ziel, n + '_farbe.png'), Buffer.from(f, 'base64')); fs.writeFileSync(path.join(ziel, n + '_hoehe.png'), Buffer.from(h, 'base64')); }
++  await b.close(); })().catch(e => { console.error(e.message); process.exit(1); });
+diff --git a/v2/js/schloss.js b/v2/js/schloss.js
+index 7bcd588..c9f2ec7 100644
+--- a/v2/js/schloss.js
++++ b/v2/js/schloss.js
+@@ -30,10 +30,10 @@ import { A, SEG, EC, OG, WANDH, KUPPEL, GEL, WAND, TR, RAUM, RAUMLISTE, TUEREN,
+ export { makeHubLayout };
+ const PI = Math.PI, G = PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
+ export const lage = (x, y, z, ry = 0, s = 1) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, ry), typeof s === 'number' ? V(s, s, s) : Array.isArray(s) ? V(...s) : s);
+-const KIT = /^(HB|SB|SM|SD)_/, FEHLT = new Set(), fehlt = (n) => { if (!FEHLT.has(n)) { FEHLT.add(n); console.warn('Baustein fehlt:', n); } };
++const KIT = /^(HB|SB|SM|SD|TP)_/, FEHLT = new Set(), fehlt = (n) => { if (!FEHLT.has(n)) { FEHLT.add(n); console.warn('Baustein fehlt:', n); } };
+ 
+ export async function ladeSchloss(loadKit, leicht) {
+-  await Promise.all(['hb', 'sb', 'sm', 'sd'].map(async (n) => { const u = `assets/schloss/${n}`; await loadKit(u + (leicht ? '_mobil' : '') + '.glb').catch(e => console.warn('Bausatz fehlt:', n, e.message)); await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', n, e)); }));
++  await Promise.all(['hb', 'sb', 'sm', 'sd', 'tp'].map(async (n) => { const u = `assets/schloss/${n}`; await loadKit(u + (leicht ? '_mobil' : '') + '.glb').catch(e => console.warn('Bausatz fehlt:', n, e.message)); await fernstufen(u + (leicht && n === 'tp' ? '_mobil' : '') + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', n, e)); }));
+   const stoffe = new Set(); for (const [n, e] of Object.entries(lib)) if (KIT.test(n)) for (const p of e.parts) stoffe.add(p.mat);   // jeder Stoff einmal: alle Bausteine eines Kits teilen sich ihn
+   for (const m of stoffe) { if (!m.emissiveMap) m.emissive.set(0); else m.emissiveIntensity = 1; if (m.normalMap) m.normalScale.set(1.6, 1.6 * Math.sign(m.normalScale.y || 1)); }
+ }
+diff --git a/v2/js/schlossplan.js b/v2/js/schlossplan.js
+index 8f01b97..adb96b2 100644
+--- a/v2/js/schlossplan.js
++++ b/v2/js/schlossplan.js
+@@ -28,7 +28,7 @@ raum('laden', { ...anHalle(-45), t: 10, name: 'Zauberladen', sinn: 'Zauber kaufe
+     ['SM_Zauberregal', -3.4, -9.7, 0], ['SM_Zauberregal', -1.13, -9.7, 0], ['SM_Zauberregal', 1.13, -9.7, 0], ['SM_Zauberregal', 3.4, -9.7, 0],
+     ['MO_Cauldron', -4.1, -2.6, 0], ['MO_Workbench', 4.75, -5.0, -PI / 2], ['MO_ShelfSmallBottles', 4.9, -5.45, -PI / 2, { y: 0.92 }], ['MO_Potion_1', 4.6, -4.4, 0, { y: 0.92 }], ['MO_Potion_2', 4.75, -4.7, 1, { y: 0.92 }], ['MO_Bottle_1', 4.55, -4.95, 1, { y: 0.92 }], ['MO_SmallBottles_1', 4.5, -5.5, 0.4, { y: 0.92 }],
+     ['MO_Barrel', 4.85, -0.95, 0.4], ['MO_Barrel', 4.0, -0.7, 1.4], ['MO_CrateWooden', -4.85, -0.8, 0.15], ['MO_Pflanze_8', -4.8, -8.9, 0], ['MO_Pflanze_7', 4.75, -8.7, 0], ['MO_CandleStickStand', -4.8, -5.0, 0], ['MO_CageSmall', 4.75, -2.6, 0.5], ['MO_CandleStickTriple_hub', 0.75, -6.75, 0, { y: 1.06 }],
+-    ['MO_Teppich_Gross', 0, -3.7, PI / 2, { s: 0.72, ton: 0x6a4ab0 }],
++    ['TP_Teppich_Laden', 0, -3.7, 0],
+   ], haenge: [[0, -4.2]], wandlicht: [['links', -5], ['rechts', -5], ['tuer', -3.55], ['tuer', 3.55]] });
+ raum('stab', { ...anHalle(0), name: 'Stabmacherei', sinn: 'Stäbe, Anhänger und Leuchtspuren', icon: 'stab', farbe: '#7fe0a0', tapete: 0x4a7a5c,
+   wand: { tuer: 'TTDTT', hinten: 'TTTTT', links: 'TFFT', rechts: 'TFFT' }, decke: 'Balkendecke',
+@@ -36,7 +36,7 @@ raum('stab', { ...anHalle(0), name: 'Stabmacherei', sinn: 'Stäbe, Anhänger und
+     ['SM_Stabregal', -4.3, -7.7, 0], ['SM_Stabregal', -2.15, -7.7, 0], ['SM_Stabregal', 0, -7.7, 0], ['SM_Stabregal', 2.15, -7.7, 0], ['SM_Stabregal', 4.3, -7.7, 0],
+     ['SM_Theke', 0, -5.0, 0], ['SM_Podest', 0, -5.98, 0, { s: [0.52, 0.97, 0.52] }], ['SM_Kasse', -1.05, -5.05, 0, { y: 1.06 }], ['MO_CandleStick', 1.2, -5.1, 0, { y: 1.06 }], ['MO_BookStack_2', 0.75, -5.05, 0.6, { y: 1.06 }],
+     ['SM_Vitrine', -4.35, -3.4, PI / 2], ['SM_Drehbank', 4.7, -5.3, -PI / 2], ['MO_NightstandShelf', 3.15, -3.4, -0.6], ['MO_Stool', 3.6, -5.3, 0], ['MO_Barrel', -4.8, -0.85, 0], ['MO_CrateWooden', 4.8, -0.8, 0.1], ['MO_Holzscheite', 4.5, -7.0, 0.8], ['MO_Holzscheite', 4.75, -1.65, 0.2],
+-    ['MO_Teppich_Kamin', 0, -2.7, PI / 2, { ton: 0x2f7a52 }],
++    ['TP_Teppich_Stab', 0, -2.7, 0],
+   ], haenge: [[0, -2.7]], wandlicht: [['links', -4], ['rechts', -4], ['tuer', -3.55], ['tuer', 3.55]] });
+ raum('kostuem', { ...anHalle(45), name: 'Kostümschneiderei', sinn: 'Skins kaufen und anziehen', icon: 'kostuem', farbe: '#ff9ac0', tapete: 0xa85a78,
+   wand: { tuer: 'TTDTT', hinten: 'TTTTT', links: 'TFFT', rechts: 'TFFT' },
+@@ -44,7 +44,7 @@ raum('kostuem', { ...anHalle(45), name: 'Kostümschneiderei', sinn: 'Skins kaufe
+     ['SM_Stoffregal', -4.3, -7.68, 0], ['SM_Stoffregal', -2.15, -7.68, 0], ['SM_Stoffregal', 0, -7.68, 0], ['SM_Theke', -1.5, -5.2, 0], ['SM_Podest', -1.5, -6.12, 0, { s: [0.52, 0.97, 0.52] }], ['SM_Kasse', -2.5, -5.25, 0, { y: 1.06 }],
+     ['SM_Podest', 3.2, -4.1, 0], ['SM_Ankleidespiegel', 4.1, -6.1, -0.5], ['SD_Spiegelruecken', 4.1, -6.1, -0.5], ['SM_Naehtisch', -4.85, -3.9, PI / 2], ['MO_Stool', -4.0, -3.9, 0], ['SM_Kleiderstange', -4.75, -1.4, PI / 2, { s: 0.92 }], ['SM_Kleiderstange', 4.75, -1.35, PI / 2, { s: 0.92 }],
+     ['SM_Puppe', 2.0, -7.2, 0.2], ['SM_Puppe_T', 2.0, -7.2, 0.2, { ton: 0x3a68b8 }], ['SM_Puppe', -2.7, -0.75, PI], ['SM_Puppe_T', -2.7, -0.75, PI, { ton: 0xb03a48 }], ['SM_Puppe', 2.7, -0.75, PI], ['SM_Puppe_T', 2.7, -0.75, PI, { ton: 0x4a9a58 }],
+-    ['MO_Teppich_Kamin', 0, -2.7, 0, { ton: 0xa83a68 }],
++    ['TP_Teppich_Kostuem', 0, -2.7, 0],
+   ], haenge: [[0, -2.8], [3.2, -4.1]], wandlicht: [['links', -4], ['rechts', -4], ['tuer', -3.55], ['tuer', 3.55]] });
+ raum('salon', { ...anHalle(135), name: 'Kaminstube', sinn: 'Schach, Musik und Zielwerfen', icon: 'schach', farbe: '#ffb070', tapete: 0x9a4a3a,
+   wand: { tuer: 'TTDTT', hinten: 'FTTTF', links: 'TTTT', rechts: 'TFFT' }, decke: 'Balkendecke',
+@@ -52,14 +52,14 @@ raum('salon', { ...anHalle(135), name: 'Kaminstube', sinn: 'Schach, Musik und Zi
+     ['MO_Kamin', 0, -7.42, 0], ['SM_Sofa', 0, -3.55, PI], ['SM_Sofa_T', 0, -3.55, PI, { ton: 0xa83a30 }], ['MO_Sessel', -2.35, -5.0, 1.15, { s: 0.42, ton: 0x9a3a2c }], ['MO_Sessel', 2.35, -5.0, -1.15, { s: 0.42, ton: 0x9a3a2c }], ['MO_Tisch_Rund', 0, -4.9, 0, { s: 0.42 }], ['MO_Teeservice', 0, -4.9, 0, { y: 0.47 }],
+     ['SM_Schachtisch', -3.6, -2.2, 0], ['MO_D_Chair', -3.6, -1.1, PI], ['MO_D_Chair', -3.6, -3.3, 0], ['MO_Grammophon', 4.85, -6.6, -1.0], ['MO_Harfe', -4.6, -6.5, 0.9], ['MO_Standuhr', -5.15, -4.4, PI / 2], ['SM_Zielscheibe', 4.75, -4.0, -PI / 2],
+     ['SM_Korb', 1.95, -6.75, 0.3], ['SM_Korb_T', 1.95, -6.75, 0.3, { ton: 0xb04a3a }], ['MO_Holzscheite', -1.95, -7.3, 0.2], ['MO_Holzscheite', -2.3, -7.25, 0.5], ['MO_Bookcase_2_hub', 3.6, -0.32, PI], ['MO_Bookcase_2_hub_B', 2.35, -0.32, PI, { s: [0.7, 1, 1] }], ['MO_Pflanze_6', -4.8, -0.85, 0], ['MO_Pflanze_7', 4.8, -7.4, 0, { s: 0.8 }],
+-    ['SM_Kissen_T', -0.95, -6.15, 0.4, { ton: 0x3a6a9a }], ['SM_Kissen_T', 0.35, -6.35, 0.9, { ton: 0xc08a3a }], ['MO_Teppich_Gross', 0, -4.8, PI / 2, { s: 0.85, ton: 0x9a2f2a }],
++    ['SM_Kissen_T', -0.95, -6.15, 0.4, { ton: 0x3a6a9a }], ['SM_Kissen_T', 0.35, -6.35, 0.9, { ton: 0xc08a3a }], ['TP_Teppich_Salon', 0, -4.8, 0],
+   ], feuer: [[0, -7.42, 0, 1]], haenge: [[0, -2.2]], wandlicht: [['links', -5.4], ['rechts', -6.0], ['tuer', -3.55], ['hinten', -2.4], ['hinten', 2.4]] });
+ raum('ruhm', { ...anHalle(180), name: 'Ruhmeshalle', sinn: 'Erfolge und Trophäen', icon: 'pokal', farbe: '#ffc83a', tapete: 0x8a6a2c, boden: 'Fliesen',
+   wand: { tuer: 'TTDTT', hinten: 'TTTTT', links: 'TTTT', rechts: 'TFFT' },
+   moebel: [
+     ['SM_Trophaeenwand', -3.35, -7.76, 0], ['SM_Trophaeenwand', 0, -7.76, 0], ['SM_Trophaeenwand', 3.35, -7.76, 0], ['SM_Museumssockel', 0, -4.0, 0, { s: 0.75 }],
+     ['SM_Absperrung', -1.3, -2.7, 0], ['SM_Absperrung', 1.3, -2.7, 0], ['SM_Absperrung', -1.3, -5.3, 0], ['SM_Absperrung', 1.3, -5.3, 0], ['SM_Kordel', -1.3, -4.6, PI / 2, { y: 0.9 }], ['SM_Kordel', -1.3, -3.4, PI / 2, { y: 0.9 }], ['SM_Kordel', 1.3, -4.6, PI / 2, { y: 0.9 }], ['SM_Kordel', 1.3, -3.4, PI / 2, { y: 0.9 }],
+-    ['MO_Bench', 4.6, -4.0, PI / 2], ['MO_Pflanze_8', -4.9, -0.8, 0], ['MO_Pflanze_8', 4.9, -0.8, 1], ['MO_MD_CandelabrumTall', -4.8, -6.9, 0, { s: 0.9 }], ['MO_MD_CandelabrumTall', 4.8, -6.9, 0, { s: 0.9 }], ['MO_Teppich_Laeufer', 0, -1.4, 0, { s: 0.7, ton: 0x8a2436 }],
++    ['MO_Bench', 4.6, -4.0, PI / 2], ['MO_Pflanze_8', -4.9, -0.8, 0], ['MO_Pflanze_8', 4.9, -0.8, 1], ['MO_MD_CandelabrumTall', -4.8, -6.9, 0, { s: 0.9 }], ['MO_MD_CandelabrumTall', 4.8, -6.9, 0, { s: 0.9 }], ['TP_Teppich_Kurz', 0, -1.45, 0, { s: 0.7 }],
+   ], haenge: [[0, -4.0]], wandlicht: [['links', -1.0], ['links', -7.0], ['rechts', -4], ['tuer', -3.55], ['tuer', 3.55]] });
+ // Fundstücke auf den Säulen im Museum: Modell, Stelle, Blickrichtung, Farbe der Fünkchen (Texte und Bewegung: sammlung.js)
+ export const FUNDSTUECKE = [
+@@ -73,7 +73,7 @@ raum('museum', { ...anHalle(-135), b: 9, t: 18, h: 6.4, name: 'Museum der Kreatu
+ raum('flur', { ...anHalle(90), y: OG, b: 5, t: 13, name: 'Schlafturm', sinn: 'Zimmer aller Magier', icon: 'flur', farbe: '#e8c890', tapete: 0x6e4a5c,
+   wand: { tuer: 'hDh', hinten: 'hfh', links: 'TdThTdT', rechts: 'TdThTdT' },
+   moebel: [
+-    ['MO_Teppich_Laeufer', 0, -3.3, 0, { s: [0.85, 1, 1.55], ton: 0x7a2436 }], ['MO_Teppich_Laeufer', 0, -9.4, 0, { s: [0.85, 1, 1.55], ton: 0x7a2436 }], ['MO_NightstandShelf', -2.25, -6.5, PI / 2, { s: 0.85 }], ['MO_NightstandShelf', 2.25, -6.5, -PI / 2, { s: 0.85 }],
++    ['TP_Teppich_Laeufer', 0, -3.3, 0], ['TP_Teppich_Laeufer', 0, -9.4, 0], ['MO_NightstandShelf', -2.25, -6.5, PI / 2, { s: 0.85 }], ['MO_NightstandShelf', 2.25, -6.5, -PI / 2, { s: 0.85 }],
+     ['MO_Pflanze_8', -2.1, -12.5, 0, { s: 0.9 }], ['MO_Pflanze_8', 2.1, -12.5, 1, { s: 0.9 }],
+   ], haenge: [[0, -3], [0, -10]], wandlicht: [['links', -1.0], ['links', -5.0], ['links', -8.0], ['links', -12.0], ['rechts', -1.0], ['rechts', -5.0], ['rechts', -8.0], ['rechts', -12.0]] });
+ export const ZIMMER = [['Glutzimmer', 0xb0483a, 0xa02c34, '#ff9a70'], ['Sternenzimmer', 0x3a5a9a, 0x2c4aa0, '#80b4ff'], ['Waldzimmer', 0x4a7a4a, 0x2f7a48, '#90e090'], ['Mondzimmer', 0x6a4a94, 0x6a38a8, '#c8a0ff']];
+@@ -89,7 +89,7 @@ ZIMMER.forEach(([name, tapete, stoff, farbe], i) => {
+     moebel: [
+       ['SM_Bett', -1.95 * u, -4.72, 0], ['SM_Bett_T', -1.95 * u, -4.72, 0, { ton: stoff }], ['MO_NightstandShelf', -0.62 * u, -5.7, 0, { s: 0.7 }], ['MO_CandleStick', -0.62 * u, -5.7, 0, { y: 0.84 }],
+       ['SM_Schrank', -2.66 * u, -1.15, u * PI / 2], ['SM_Schreibtisch', -2.6 * u, -2.7, u * PI / 2], ['MO_D_Chair', -1.75 * u, -2.7, -u * PI / 2, { s: 0.95 }], ['SM_Truhe', -1.95 * u, -3.15, 0, { s: 0.85 }],
+-      ['MO_Spiegel', 2.74 * u, -2.05, -u * PI / 2, { s: 0.95 }], ['SB_Fensterkissen_T', 1.5 * u, -6.0, 0, { ton: stoff, fest: 1 }], ['MO_Teppich_Rund', 0.55 * u, -2.6, 0, { s: 1.15, ton: stoff }], ['MO_Pflanze_7', 2.5 * u, -5.0, 0, { s: 0.7 }],
++      ['MO_Spiegel', 2.74 * u, -2.05, -u * PI / 2, { s: 0.95 }], ['SB_Fensterkissen_T', 1.5 * u, -6.0, 0, { ton: stoff, fest: 1 }], ['TP_Teppich_Zimmer', 0.55 * u, -2.6, 0], ['TP_Teppich_Zimmer_T', 0.55 * u, -2.6, 0, { ton: stoff }], ['MO_Pflanze_7', 2.5 * u, -5.0, 0, { s: 0.7 }],
+       [HAUSRAT[i].lampe, -2.72 * u, -3.2, u * PI / 2, { y: 0.78 }], [HAUSRAT[i].bord, -2.93 * u, -2.7, u * PI / 2, { y: 1.72 }], ['SD_Lichterkette', -1.95 * u, -5.93, 0, { y: 3.12 }], ['SD_Pantoffeln_T', -0.72 * u, -4.15, u * 0.5, { ton: stoff }],
+     ], haenge: [[0.2 * u, -3.0]], wandlicht: [[u > 0 ? 'rechts' : 'links', -0.55], [u > 0 ? 'links' : 'rechts', -3.95]] });
+ });
+@@ -98,12 +98,12 @@ raum('sternwarte', { ...anHalle(-90), y: OG, t: 11, h: 5, name: 'Sternwarte', si
+   moebel: [
+     ['SM_TeleskopFuss', 0, -6.2, 0], ['SM_Orrery', -3.7, -3.1, 0], ['MO_Himmelsglobus', 3.8, -2.9, 0.5, { s: 0.55, y: 0.83 }], ['MO_TableLarge', -4.55, -7.4, PI / 2, { s: 0.85 }], ['MO_Armillar', -4.5, -6.75, 0.4, { y: 0.69 }], ['MO_Scroll_2', -4.5, -7.5, 0.5, { y: 0.69 }], ['MO_BookStack_1', -4.6, -8.15, 0, { y: 0.69 }], ['MO_Sanduhr', -4.35, -7.95, 0, { y: 0.69 }],
+     ['SM_Eulenstange', 4.6, -9.6, -0.6], ['SM_Kissen_T', 2.9, -9.3, 0.3, { ton: 0x3a4aa0 }], ['SM_Kissen_T', 2.2, -9.9, 1.0, { ton: 0x7a58b0 }], ['SM_Kissen_T', -2.4, -9.7, 0.5, { ton: 0x4a70b8 }],
+-    ['SM_Schachtisch', 4.45, -6.4, 0, { s: 0.8, ohneBrett: 1 }], ['SM_Kristallfuss', 4.45, -6.4, 0, { y: 0.585 }], ['MO_Teppich_Rund', 4.45, -6.4, 0, { s: 0.95, ton: 0x4a3a90 }],
++    ['SM_Schachtisch', 4.45, -6.4, 0, { s: 0.8, ohneBrett: 1 }], ['SM_Kristallfuss', 4.45, -6.4, 0, { y: 0.585 }], ['TP_Teppich_Sterne', 4.45, -6.4, 0],
+   ], haenge: [], wandlicht: [['links', -1.0], ['rechts', -1.0], ['tuer', -3.55], ['tuer', 3.55], ['hinten', -2.6], ['hinten', 2.6]] });
+ raum('garten', { ...anHalle(0), y: OG, t: 9, name: 'Wintergarten', sinn: 'Kräuter, Alraunen, Aquarium', icon: 'blatt', farbe: '#8fe070', tapete: 0x4c8a58, decke: 'Glas', boden: 'Platten',
+   wand: { tuer: 'TTDTT', hinten: 'FFfFF', links: 'FFhFF', rechts: 'FFhFF' },
+   moebel: [
+-    ['MO_Aquarium', -4.75, -4.5, PI / 2], ['MO_Workbench', 4.7, -4.5, -PI / 2], ['MO_Alraunen', 4.6, -4.0, -PI / 2, { y: 0.92 }], ['MO_Alraunen', 4.6, -5.05, -PI / 2, { y: 0.92 }], ['MO_Bench', 0, -7.6, 0], ['MO_Schaukelstuhl', -2.6, -6.9, 0.6], ['MO_Teppich_Rund', 0, -4.4, 0, { s: 1.5, ton: 0x5a9a48 }],
++    ['MO_Aquarium', -4.75, -4.5, PI / 2], ['MO_Workbench', 4.7, -4.5, -PI / 2], ['MO_Alraunen', 4.6, -4.0, -PI / 2, { y: 0.92 }], ['MO_Alraunen', 4.6, -5.05, -PI / 2, { y: 0.92 }], ['MO_Bench', 0, -7.6, 0], ['MO_Schaukelstuhl', -2.6, -6.9, 0.6], ['TP_Teppich_Garten', 0, -4.4, 0],
+     ['MO_Pflanze_8', -4.8, -8.3, 0, { s: 1.25 }], ['MO_Pflanze_7', -3.7, -8.2, 1, { s: 1.1 }], ['MO_Pflanze_6', 4.6, -8.1, 2, { s: 1.15 }], ['MO_Pflanze_8', 3.5, -8.3, 3, { s: 1.1 }], ['MO_Pflanze_4', -4.9, -1.0, 0, { s: 1.4 }], ['MO_Pflanze_6', -4.0, -0.9, 1], ['MO_Pflanze_7', 4.2, -0.9, 2], ['MO_Pflanze_8', 4.95, -1.6, 0, { s: 1.1 }], ['MO_Pflanze_3', -4.9, -6.7, 2, { s: 1.3 }], ['MO_Pflanze_3', 4.95, -7.0, 1, { s: 1.3 }],
+     ['SM_Museumssockel', 0, -4.4, 0, { s: 0.62 }], ['MO_Pflanze_6', 0, -4.4, 0.6, { s: 1.3, y: 0.21 }],
+   ], ampeln: [[-3.2, -2.6], [3.2, -2.6], [-3.2, -6.0], [3.2, -6.0]], haenge: [], wandlicht: [['tuer', -3.55], ['tuer', 3.55], ['links', -4.5], ['rechts', -4.5]] });
+@@ -132,7 +132,7 @@ for (let k = 0; k < SEG; k++) {
+ const tisch = [-22.5, -67.5, -112.5, -157.5].map(g => [...pol(6.7, g * G), zurMitte(g * G) + PI / 2, g]);
+ const HM = R.halle.moebel;
+ for (const [x, z, ry] of tisch) { HM.push(['MO_TableLarge', x, z, ry, { s: 0.86 }]); for (const s of [-1, 1]) for (const q of [-0.62, 0.62]) { const c = Math.cos(ry), n = Math.sin(ry), lx = q, lz = s * 0.78; HM.push(['MO_D_Chair', x + c * lx + n * lz, z - n * lx + c * lz, ry + (s > 0 ? PI : 0), { s: 0.92 }]); } }
+-HM.push(['SM_Sofa', -1.95, 9.35, PI / 2], ['SM_Sofa_T', -1.95, 9.35, PI / 2, { ton: 0x2f4a86 }], ['SM_Sofa', 1.95, 9.35, -PI / 2], ['SM_Sofa_T', 1.95, 9.35, -PI / 2, { ton: 0x2f4a86 }], ['MO_Teppich_Kamin', 0, 9.6, 0, { ton: 0x26407a, s: 1.05 }], ['MO_Tisch_Rund', 0, 9.2, 0, { s: 0.44 }], ['SM_Kissen_T', -0.7, 10.7, 0.3, { ton: 0xa83a48 }], ['SM_Kissen_T', 0.75, 10.75, 0.8, { ton: 0xc08a3a }]);
++HM.push(['SM_Sofa', -1.95, 9.35, PI / 2], ['SM_Sofa_T', -1.95, 9.35, PI / 2, { ton: 0x2f4a86 }], ['SM_Sofa', 1.95, 9.35, -PI / 2], ['SM_Sofa_T', 1.95, 9.35, -PI / 2, { ton: 0x2f4a86 }], ['TP_Teppich_Halle', 0, 9.6, 0], ['MO_Tisch_Rund', 0, 9.2, 0, { s: 0.44 }], ['SM_Kissen_T', -0.7, 10.7, 0.3, { ton: 0xa83a48 }], ['SM_Kissen_T', 0.75, 10.75, 0.8, { ton: 0xc08a3a }]);
+ for (const [g, n, o] of [[-30, 'MO_Sessel', { s: 0.42, ton: 0x7a2c34 }], [-15, 'MO_Tisch_Rund', { s: 0.42 }], [-150, 'MO_Sessel', { s: 0.42, ton: 0x2f5a48 }], [-165, 'MO_Tisch_Rund', { s: 0.42 }], [-60, 'MO_Standuhr', {}], [-75, 'MO_Pflanze_8', {}], [-105, 'MO_Pflanze_8', {}], [-120, 'MO_Harfe', {}], [15, 'MO_Pflanze_7', {}], [165, 'MO_Pflanze_6', {}]]) { const [x, z] = pol(n === 'MO_Standuhr' ? 12.1 : 11.55, g * G); HM.push([n, x, z, zurMitte(g * G), o]); }
+ for (const [g, n, o] of [[-30, 'MO_BookStand', {}], [-150, 'MO_BookStand', {}], [30, 'MO_Sessel', { s: 0.42, ton: 0x7a5a2c }], [15, 'MO_Tisch_Rund', { s: 0.42 }], [150, 'MO_Sessel', { s: 0.42, ton: 0x4a2c7a }], [165, 'MO_Tisch_Rund', { s: 0.42 }], [195, 'MO_Pflanze_8', {}], [-60, 'MO_Pflanze_7', {}], [-120, 'MO_Pflanze_6', {}], [60, 'MO_CandleStickStand', {}], [120, 'MO_CandleStickStand', {}]]) { const [x, z] = pol(11.6, g * G); HM.push([n, x, z, zurMitte(g * G), { ...o, y: OG }]); }
+ 
