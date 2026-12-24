@@ -161,7 +161,7 @@ def lagerfeuer(a):
     for i in range(nr if nah() else 0): p = (0.05, 1.0, 0); a.teil(rauchfahne(0.42, 0.042, 48 + i).t(*p), p, Motion('dampf', bob=0.62, bob_c=3, smax=1.7, ph=i / nr))
 
 
-@modell('Amphoren', 'Amphoren', G, 'SG_Amphoren', stufen=2, ao=0.25, note='Bemalte Krüge mit Goldhenkeln, einer liegt zerbrochen; einer kippelt')
+@modell('Amphoren', 'Amphoren', G, 'SG_Amphoren', stufen=2, ao=0.25, misch=1.3, note='Bemalte Krüge mit Goldhenkeln, einer liegt zerbrochen; einer kippelt')
 def amphoren(a):
     L = [(-0.52, 0.10, 1.12, 0, TUERKIS, 'borte', GOLD), (0.02, 0.42, 1.10, 0, KARNEOL, 'gold', GOLD), (-0.30, -0.50, 1.02, 0, '#c86a3a', 'borte', LAPIS), (0.22, -0.72, 0.70, 1, LAPIS, 'gold', GOLD), (-0.78, 0.58, 0.46, 2, '#e8a840', 'borte', LAPIS)]; na = je(voll=40, pc=30, q=30)
     for i, (x, z, h, ar, c, b1, b2) in enumerate(L[:je(voll=5, pc=5, q=4, pcf=4, qf=3)]): a += krug(h, ar, c, b1, b2, na, glatt=True, voll_='#e8c070' if i in (0, 4) else None).r(0, 40 * i, 0).t(x, 0, z)
@@ -241,7 +241,7 @@ def kantholz_(q, f, c, seed=1):
     return M(np.concatenate(P), np.concatenate(N), np.concatenate(U), np.concatenate(C), None, np.concatenate(F))
 
 
-@modell('Kisten', 'Handelskisten', G, 'SG_Kisten', stufen=2, ao=0.3, note='Kisten aus trockenem Zedernholz mit blanken Kanten, Lapisbändern und Messingecken, Sand in den Ecken; offene Kiste mit Papyrusrollen; Tuch weht')
+@modell('Kisten', 'Handelskisten', G, 'SG_Kisten', stufen=2, ao=0.3, misch=.8, note='Kisten aus trockenem Zedernholz mit blanken Kanten, Lapisbändern und Messingecken, Sand in den Ecken; offene Kiste mit Papyrusrollen; Tuch weht')
 def kisten(a):
     a += kiste(0.94, 0.66, 0.94, 71, 0).r(0, 3, 0).t(-0.98, 0, 0.0) + kiste(0.90, 0.64, 0.92, 72, 1, offen=nah()).r(0, -4, 0).t(1.00, 0, 0.02); a += kiste(0.92, 0.65, 0.92, 73, 2).t(0.0, 0, -0.03); a += kiste(0.90, 0.63, 0.88, 74, 3).r(0, -3, 0).t(-0.42, 0.665, -0.02)
     if nah():
@@ -265,7 +265,7 @@ def ringmauer(r0, r1, y0, y1, n, seed, farben, versatz=0.0, f=0.018):
     return m
 
 
-@modell('Brunnen', 'Papyrusbrunnen', G, 'SG_Brunnen', stufen=2, ao=0.4, note='Eimer schwingt am Seil über der Winde; Wasser als eigenes Teil „DG_Brunnen_Wasser“')
+@modell('Brunnen', 'Papyrusbrunnen', G, 'SG_Brunnen', stufen=2, ao=0.4, misch=1.2, note='Eimer schwingt am Seil über der Winde; Wasser als eigenes Teil „DG_Brunnen_Wasser“')
 def brunnen(a):
     F = ['#fff2dc', '#f0d4b0', '#e8c8a4']; a += ringmauer(0.69, 0.938, 0, 0.26, 14, 81, ['#dca880', '#c88c64', '#e4b890']) + ringmauer(0.71, 0.908, 0.26, 0.52, 14, 82, F, 0.5) + ringmauer(0.69, 0.943, 0.52, 0.70, 14, 83, F, 0.0, 0.03) if nah() else dreh([(0.93, 0), (0.93, 0.70), (0.70, 0.70), (0.70, 0.45)], seg(12, 12, 10, 10, 8), 'stein', '#e8c4a0', hart=30, laengs=False) + (dreh([(0.945, 0.31), (0.945, 0.47)], seg(12, 12, 10, 10, 8), lack(TUERKIS)[0], TUERKIS, laengs=False) if S.art == 'pcf' else M())
     if nah():

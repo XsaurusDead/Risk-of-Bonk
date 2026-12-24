@@ -29,7 +29,7 @@ def hallensaeule(a):
     a.teil(edelstein(.30, '#ffb040', n=10, mat='sonne').t(0, 11.35, 1.10), (0, 11.35, 1.2), pulst(.12, 3)); a += wehenkreis(1.72, .55, .30, 5)
 
 
-@modell('Portal', 'Sonnenportal', GM, 'SG_Portal', stufen=2, ao=0.4, note='Zwei Papyrussäulen unter bemaltem Sturz, Flügelsonne, Strahlenring und drehender Sandwirbel; erscheint nach dem Sieg')
+@modell('Portal', 'Sonnenportal', GM, 'SG_Portal', stufen=2, ao=0.4, misch=1.0, note='Zwei Papyrussäulen unter bemaltem Sturz, Flügelsonne, Strahlenring und drehender Sandwirbel; erscheint nach dem Sieg')
 def portal(a):
     a += block(5.2, .22, 1.44, 1, OCKER, .025, 6, ohne='-y').t(0, .11, 0) + block(4.7, .18, 1.16, 2, HELLS, .02, 4, ohne='-y').t(0, .31, 0) + (fries(4.6, .14, 'gold').t(0, .31, .588) if nah() else M())
     for s in (-1, 1): a += saeule(4.05, .36, 3 + s, 'papyrus', n=32).t(s * 2.05, .40, 0)

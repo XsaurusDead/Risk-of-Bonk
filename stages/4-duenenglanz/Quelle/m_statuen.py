@@ -22,7 +22,7 @@ def loewe(g, c=HELLS, l=1.0, schwanz=True):
 def rippen(P): return np.where((np.abs(P[:, 0]) > 0.6) & (P[:, 1] > 1.4), 0.030 * np.sin(P[:, 2] * 4.2) * np.exp(-((P[:, 2] + 1.6) / 1.3) ** 2), 0) if S.art == 'voll' else 0 * P[:, 0]
 
 
-@modell('Sphinx', 'Sphinx', G, 'SG_Sphinx', stufen=2, ao=0.45, note='Löwenleib mit Pranken und Schweif, bemaltes Nemes-Tuch, Traumstele zwischen den Pranken; Augen glimmen')
+@modell('Sphinx', 'Sphinx', G, 'SG_Sphinx', stufen=2, ao=0.45, misch=1.0, note='Löwenleib mit Pranken und Schweif, bemaltes Nemes-Tuch, Traumstele zwischen den Pranken; Augen glimmen')
 def sphinx(a):
     a += block(5.36, 0.44, 11.7, 1, OCKER, 0.05, 10, ohne='-y', bahn=je(voll=0.4, pc=0.6)).t(0, 0.22, -0.30) + block(5.0, 0.40, 11.3, 2, HELLS, 0.04, 8, ohne='-y', bahn=je(voll=0.4, pc=0.6)).t(0, 0.62, -0.32)
     for s in (-1, 1): a += inschrift(10.6, 0.30, 5 + s, 34, HELLS, LAPIS, 0.022).r(0, s * 90, 0).t(s * 2.538, 0.63, -0.32)
@@ -34,7 +34,7 @@ def sphinx(a):
     a += wehe(1.6, 0.9, 0.42, 14).t(-2.0, -0.03, 4.9) + wehe(2.6, 0.8, 0.5, 15).r(0, 90, 0).t(2.75, -0.03, -3.2) + (wehenring(2.68, 5.85, 0.7, 0.34, 16).t(0, 0, -0.3) if nah() else M())
 
 
-@modell('Kolossstatue', 'Pharaonenkoloss', G, 'SG_Kolossstatue', stufen=2, ao=0.45, note='Sitzender Pharao auf dem Reichsthron, Flammen in goldenen Schalen; die Augen glimmen')
+@modell('Kolossstatue', 'Pharaonenkoloss', G, 'SG_Kolossstatue', stufen=2, ao=0.45, misch=1.0, note='Sitzender Pharao auf dem Reichsthron, Flammen in goldenen Schalen; die Augen glimmen')
 def koloss(a):
     a += block(6.4, 0.50, 5.3, 21, ROT, 0.05, 8, ohne='-y').t(0, 0.25, 0.10) + block(5.9, 0.42, 4.9, 22, OCKER, 0.04, 6, ohne='-y').t(0, 0.71, 0.05); a += inschrift(5.5, 0.32, 23, 17, HELLS, LAPIS, 0.022).t(0, 0.71, 2.535)
     a += quaderwand(3.5, 3.05, 5, 1.1, 24, f=0.02).r(0, 90, 0).t(1.80, 0.92, -0.85) + quaderwand(3.5, 3.05, 5, 1.1, 25, f=0.02).r(0, -90, 0).t(-1.80, 0.92, -0.85) + block(3.60, 0.20, 3.46, 26, HELLS, 0.03, 4).t(0, 4.02, -0.85) + block(3.60, 2.95, 1.2, 27, OCKER, 0.03, 2, ohne='-y').t(0, 2.40, 0.10)
@@ -122,7 +122,7 @@ def horus(a):
     a += wehenkreis(.72, .34, .17, 51)
 
 
-@modell('Widdersphinx', 'Widdersphinx', G, 'SG_Widdersphinx', stufen=2, ao=0.4, note='Widder der Prozessionsallee mit Königsfigur zwischen den Pranken; die Sonnenscheibe glimmt')
+@modell('Widdersphinx', 'Widdersphinx', G, 'SG_Widdersphinx', stufen=2, ao=0.4, misch=1.3, note='Widder der Prozessionsallee mit Königsfigur zwischen den Pranken; die Sonnenscheibe glimmt')
 def widdersphinx(a):
     a += block(1.42, 0.24, 3.26, 61, OCKER, 0.025, 6, ohne='-y').t(0, .12, -.065) + block(1.28, .26, 3.08, 62, ST, .02, 3, ohne='-y').t(0, .36, -.075)
     for s in (-1, 1): a += (inschrift(2.8, .18, 63 + s, 15, HELLS, LAPIS, .012).r(0, s * 90, 0).t(s * .656, .365, -.075)) if nah() else M()

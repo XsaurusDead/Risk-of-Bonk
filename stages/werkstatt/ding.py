@@ -7,7 +7,7 @@ from gltf import GLB, qfix
 
 # Stufe -> (Feinheit S.q, Anteil der Blätter und Halme). voll = Einzeldatei; pc / q = nah; ..m = mittlere Entfernung; ..f = Ferne
 STUFEN = {'voll': (1.0, 1.0), 'pc': (0.62, 0.30), 'pcm': (0.30, 0.11), 'pcf': (0.14, 0.030), 'q': (0.30, 0.10), 'qm': (0.20, 0.045), 'qf': (0.12, 0.013)}
-S.art = 'voll'
+S.art = 'voll'; S.misch = 0.0   # misch: feinere Quest-Fassung zwischen q (0) und pc (1), gesetzt von bauen.py (MISCH=0.5)
 
 
 def anteil(): return STUFEN[S.art][1]
@@ -17,7 +17,10 @@ def nah(): return S.art in ('voll', 'pc', 'q')
 def je(**k):
     """Wert je Stufe: je(voll=9, pc=6, q=3) – fehlt eine Stufe, gilt die nächstgröbere bekannte."""
     for n in {'voll': ('voll',), 'pc': ('pc', 'voll'), 'pcm': ('pcm', 'q', 'pc', 'voll'), 'pcf': ('pcf', 'pcm', 'q', 'pc', 'voll'), 'q': ('q', 'pcm', 'pc', 'voll'), 'qm': ('qm', 'pcm', 'q', 'pc', 'voll'), 'qf': ('qf', 'pcf', 'qm', 'q', 'pc', 'voll')}[S.art]:
-        if n in k: return k[n]
+        if n in k:
+            w = k[n]; p = k.get('pc', k.get('voll'))
+            if S.misch and S.art == 'q' and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (w, p)): z = w + (p - w) * S.misch; return int(round(z)) if isinstance(w, int) and isinstance(p, int) else z
+            return w
     return next(iter(k.values()))
 
 

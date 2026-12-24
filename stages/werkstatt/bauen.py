@@ -19,6 +19,7 @@ def eins(job):
 def bauen(job):
     name, art = job; e = teile.REG[name]; k = dict(e['k']); st = k.pop('stufen', 0); fein = k.pop('fein', None); t = time.time(); S.art = art; S.q = ding.STUFEN[art][0]
     if fein and art == 'q': S.q = fein   # dünne Teile auf der Quest nicht zu grob
+    S.misch = float(e['k'].get('misch', os.environ.get('MISCH', 0))) if art == 'q' else 0.0; k.pop('misch', None); S.q += (ding.STUFEN['pc'][0] - S.q) * S.misch   # feinere Quest-Fassung
     S.spar = False; S.rng = np.random.default_rng(zlib.crc32(name.encode())); a = ding.Ding(name, e['de'], e['gruppe'], e['ersetzt'], e['note'], **k); e['fn'](a); a.heilen(); a.backen({'voll': 40, 'pc': 28}.get(art, 20)); a.weg = a.ausmisten(22) if art != 'voll' and not st else 0
     return name, art, a, time.time() - t
 

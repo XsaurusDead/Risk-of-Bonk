@@ -213,7 +213,7 @@ def sarkophag_offen(a):
 def loewenkopf(s=0.4, tri=(7000, 260, 80, 30, 20)): return tierkopf('loewe', tuch=None, tri=tri).s_(s)
 
 
-@modell('Mumie', 'Mumie auf der Bahre', G, 'SG_Mumie', stufen=2, ao=0.3, note='Löwenbahre aus Gold, jede Binde einzeln gewickelt; das Bahrtuch weht')
+@modell('Mumie', 'Mumie auf der Bahre', G, 'SG_Mumie', stufen=2, ao=0.3, misch=.7, note='Löwenbahre aus Gold, jede Binde einzeln gewickelt; das Bahrtuch weht')
 def mumie(a):
     y = 0.74
     for s in (-1, 1):
@@ -237,12 +237,12 @@ def kanopen(a):
     for i in range(3 if nah() else 0): p = (-.28 + .28 * i, .95, 0); a.teil(kristall(.016, .045, 6, 'aqua', '#b8fff4').t(*p), p, Motion('funken', bob=.50, bob_c=6, smax=1.0, ph=i / 3))
 
 
-@modell('Schrein', 'Goldschrein', G, 'SG_Schrein', stufen=2, ao=0.35, note='Vier Lotossäulen, Uräenfries und geflügelte Sonne; innen schwebt das Ankh')
+@modell('Schrein', 'Goldschrein', G, 'SG_Schrein', stufen=2, ao=0.35, misch=1.0, note='Vier Lotossäulen, Uräenfries und geflügelte Sonne; innen schwebt das Ankh')
 def schrein(a):
     a += fuss(1.40, 1.29, .16, 780); a += block(1.24, .10, 1.14, 783, HELLS, .015, 3, ohne='-y').t(0, .20, 0); a += sum((fries(1.18, .075, 'gold').t(0, .20, .575).r(0, 90 * i, 0) if i % 2 == 0 else fries(1.08, .075, 'gold').t(0, .20, .625).r(0, 90 * i, 0) for i in range(4)), M()) if nah() else M()
     for sx in (-1, 1):
         for sz in (-1, 1): q = saeule(1.72, .070, 3, 'lotus', 28, 6, HELLS, deck=False) if nah() else dreh([(.07, 0), (.06, 1.4), (.09, 1.72)], seg(5, 5, 5), 'stein', ST); a += q.t(sx * .52, .25, sz * .47)
-    a += brett(-.56, .56, 1.0, 1.96, -.50, -.46, GOLD, .008, 'metall', 1.0) if nah() else M()   # Rückwand mit Göttin
+    a += (quader(1.12, .96, .04, 'metall', 0, None, GOLD, g=1.0, tl=9).t(0, 1.48, -.48) if S.art == 'q' else brett(-.56, .56, 1.0, 1.96, -.50, -.46, GOLD, .008, 'metall', 1.0)) if nah() else M()   # Rückwand mit Göttin
     if fein_(): f = figur('mensch', .80, .03, 'sonne', stab=False, rock=CREME_); a += f.t(-.30, 1.05, -.455) + f.sx().t(.30, 1.05, -.455)
     a += fries(1.0, .16, 'borte').t(0, 1.88, -.455) if nah() else M(); a += block(1.24, .14, 1.14, 786, GOLD, .012, 0, 'metall', ohne='', g=1.0, rau=0, lf=True).t(0, 2.03, 0) + kranz(1.22, 1.12, .20, .075, blatt=.075).t(0, 2.09, 0)
     a += sum((fries(1.20, .10, 'gold').t(0, 2.03, .574).r(0, 90 * i, 0) if i % 2 == 0 else fries(1.10, .10, 'gold').t(0, 2.03, .624).r(0, 90 * i, 0) for i in range(4)), M()) if nah() else M()
@@ -265,7 +265,7 @@ def totenbuch(a):
     a += skarabaeus(.12, TUERKIS).r(-90, 0, 0).t(0, 1.055, .37) if fein_() else M()
 
 
-@modell('Schriftrollen', 'Schriftrollen-Regal', G, 'SG_Schriftrollen', stufen=2, ao=0.35, note='Zedernregal mit Rollen und Krügen, eine Rolle hängt beschrieben herab und schwingt')
+@modell('Schriftrollen', 'Schriftrollen-Regal', G, 'SG_Schriftrollen', stufen=2, ao=0.35, misch=.7, note='Zedernregal mit Rollen und Krügen, eine Rolle hängt beschrieben herab und schwingt')
 def schriftrollen(a):
     r = rng(12); W_ = .955
     for s in (-1, 1):
@@ -289,7 +289,7 @@ def schriftrollen(a):
     b = schriftbogen(.34, .92, 71, 11, True).t(0, -.50, 0); P = b; P = P + M(P.P - P.N * .001, -P.N, P.U, P.C * .8, P.G, P.F[:, ::-1]) if S.art == 'voll' else P; ho = rolle(.40, .032, 7, stab=False).r(0, 90, 0); hu = rolle(.36, .034, 8).r(0, 90, 0).t(0, -.97, .012); st = rohr([(-.24, 0, 0), (.24, 0, 0)], .011, seg(8, 5, 3), 'eiche', HOLZ2) + sum((knauf((s * .245, 0, 0), .020) for s in (-1, 1)), M()); a.teil((P + ho + hu + st).t(.40, 1.83, .272), (.40, 1.83, .272), pendelt(4.5, 2, (1, 0, 0)))
 
 
-@modell('Opfertisch', 'Opfertisch', G, 'SG_Opfertisch', stufen=2, ao=0.13, note='Brote, Früchte, Lotos und Weinkrug; Weihrauch steigt aus der Schale')
+@modell('Opfertisch', 'Opfertisch', G, 'SG_Opfertisch', stufen=2, ao=0.13, misch=.8, note='Brote, Früchte, Lotos und Weinkrug; Weihrauch steigt aus der Schale')
 def opfertisch(a):
     for sx in (-1, 1):
         for sz in (-1, 1): a += dreh([(0, 0), (.075, 0), (.085, .03), (.060, .06), (.052, .20), (.062, .55), (.080, .70), (.095, .76), (0, .76)], seg(18, 8, 4), 'stein', NACHTS, .12, laengs=False).t(sx * .62, 0, sz * .28); a += sum((dreh([(q, y), (q + .008, y + .012), (q, y + .024)], seg(18, 8, 5), 'metall', GOLD, 1.0, laengs=False).t(sx * .62, 0, sz * .28) for y, q in ((.06, .060), (.60, .068))), M()) if nah() else M()
@@ -322,7 +322,7 @@ def lotosbluete(r=.1, c='#f4b8d0', lagen=3, mitte=True, mat=None, offen=1.0):
     return out
 
 
-@modell('Weihrauch', 'Räucherständer', G, 'SG_Weihrauch', stufen=2, ao=0.3, note='Krug auf dem Ständer, glimmende Stäbchen, kräuselnder Rauch')
+@modell('Weihrauch', 'Räucherständer', G, 'SG_Weihrauch', stufen=2, ao=0.3, misch=1.2, note='Krug auf dem Ständer, glimmende Stäbchen, kräuselnder Rauch')
 def weihrauch(a):
     a += sockel8(.82, .195, .155, 7, NACHTS, 8); a += dreh([(.10, .82), (.115, .83), (.115, .85), (.09, .86)], seg(24, 9, 6), 'metall', GOLD, 1.0) if nah() else M()
     a += gefaess([(0, 0), (.070, 0), (.080, .012), (.150, .16), (.168, .27), (.130, .37), (.070, .43), (.066, .47), (.105, .505), (.092, .51), (.05, .47)], '#c8603c', je(voll=44, pc=33, q=27), ((.225, .10, 'gold'), (.37, .025, GOLD), (.06, .022, LAPIS), (.45, .022, GOLD)), henkel=[([(.072, .47), (.20, .485), (.235, .40), (.150, .30)], .014)]).t(0, .84, 0)
@@ -331,7 +331,7 @@ def weihrauch(a):
     for i in range(4 if nah() else 0): a.teil(kugel(.045, seg(10, 6, 4), 'weiss', '#e8dcc8', sy=.8).t(0, 1.75, 0), (0, 1.75, 0), Motion('dampf', bob=.90, bob_c=4, smax=2.6, ph=i / 4))
 
 
-@modell('Sonnenbarke', 'Sonnenbarke', G, 'SG_Sonnenbarke', stufen=2, ao=0.4, note='Prozessionsbarke mit Schrein, Rudern und Sonnenscheibe; sie wiegt sich auf zwei Ständern')
+@modell('Sonnenbarke', 'Sonnenbarke', G, 'SG_Sonnenbarke', stufen=2, ao=0.4, misch=1.0, note='Prozessionsbarke mit Schrein, Rudern und Sonnenscheibe; sie wiegt sich auf zwei Ständern')
 def sonnenbarke(a):
     for s in (-1, 1): a += sockel8(.98, .36, .27, 8 + s, NACHTS, 8).t(s * 1.18, 0, 0) + brett(s * 1.18 - .24, s * 1.18 + .24, .97, 1.05, -.21, .21, GOLD, .01, 'metall', 1.0) + (sum((brett(s * 1.18 - .20, s * 1.18 + .20, 1.05, 1.20, q * .17 - .035, q * .17 + .035, LAPIS, .01, 'email', .3) for q in (-1, 1)), M()) if nah() else brett(s * 1.18 - .20, s * 1.18 + .20, 1.05, 1.21, -.18, .18, LAPIS, 0, 'email', .3))
     m = M(); nu = je(voll=56, pc=14, q=8, pcf=6, qf=5); u = np.linspace(-1, 1, nu + 1); X = 2.42 * u; kiel = lambda u: 1.12 + .62 * np.abs(u) ** 3.0; bord = lambda u: 1.66 + .34 * np.abs(u) ** 2.4; br = lambda u: .54 * np.sqrt(np.clip(1 - np.abs(u) ** 2.6, 0, 1)) + .035
@@ -361,7 +361,7 @@ def sonnenbarke(a):
     a.teil(m, (0, 1.0, 0), Motion('starr', osc=2.7, osc_c=2, axis=(1, 0, 0), bob=.036, bob_c=4))
 
 
-@modell('Uschebti', 'Uschebti-Kasten', G, 'SG_Uschebti', ao=0.2, note='Sechs Dienerfiguren aus Fayence auf bemaltem Kasten; sie wippen und drehen sich')
+@modell('Uschebti', 'Uschebti-Kasten', G, 'SG_Uschebti', ao=0.2, misch=.8, note='Sechs Dienerfiguren aus Fayence auf bemaltem Kasten; sie wippen und drehen sich')
 def uschebti(a):
     a += brett(-.45, .45, 0, .05, -.265, .265, GOLD, .01, 'metall', 1.0) + block(.86, .245, .49, 820, HOLZ, .008, 0, 'eiche').t(0, .170, 0) + brett(-.455, .455, .290, .335, -.27, .27, GOLD, .01, 'metall', 1.0) + brett(-.42, .42, .33, .350, -.235, .235, LAPIS, .004, 'email', .3)
     for s in (-1, 1): a += (inschrift(.80, .125, 822 + s, None, HELLS, LAPIS, .010) if S.art == 'voll' else fries(.80, .125, 'gold')).r(0, 0 if s > 0 else 180, 0).t(0, .195, s * .258) + fries(.80, .058, 'borte').r(0, 0 if s > 0 else 180, 0).t(0, .088, s * .254) + fries(.44, .125, 'gold').r(0, s * 90, 0).t(s * .433, .185, 0)
@@ -372,7 +372,7 @@ def uschebti(a):
     for i in range(6): p = (-.27 + (i % 3) * .27, .35, -.1 + (i // 3) * .2); a.teil(fig.t(*p), p, Motion('starr', bob=.018, bob_c=6, osc=7.3, osc_c=3, axis=(0, 1, 0), ph=i / 6))
 
 
-@modell('Seelenwaage', 'Seelenwaage', G, 'SG_Seelenwaage', ao=0.3, note='Herz gegen Feder, Anubiskopf auf dem Mast; der Balken schwingt mit Schalen an Ketten')
+@modell('Seelenwaage', 'Seelenwaage', G, 'SG_Seelenwaage', ao=0.3, misch=1.0, note='Herz gegen Feder, Anubiskopf auf dem Mast; der Balken schwingt mit Schalen an Ketten')
 def seelenwaage(a):
     a += sockel8(.52, .30, .20, 9, NACHTS, 8); a += dreh(spline([(.06, .52), (.075, .55), (.045, .60), (.038, 1.2), (.036, 1.86), (.055, 1.90), (.055, 1.98), (.03, 2.02)], je(voll=4, pc=2, q=1), (1, 2)), seg(24, 9, 5), 'metall', GOLD, 1.0); a += sum((dreh([(.040, y), (.056, y + .012), (.056, y + .026), (.040, y + .038)], seg(20, 8, 5), *lack(c)[:1], c, lack(c)[1], hart=30).t(0, 0, 0) for y, c in ((.80, LAPIS), (.84, KARNEOL), (1.30, LAPIS), (1.70, TUERKIS), (1.74, LAPIS))), M()) if nah() else M()
     a += tierkopf('schakal', tri=(8000, 420, 130)).s_(.34).t(0, 2.015, 0); a += zeichen('auge', .20, .012, GOLD).t(0, 1.10, .036) if fein_() else M()

@@ -29,7 +29,7 @@ def grus(n, R, r, seed, y=0.0, ri=0.0):
 
 
 # ------------------------------------------------------------------ Felsen
-@modell('FelsGross', 'Großer Schichtfels', G, 'SG_FelsGross', stufen=2, ao=0.7, note='Harte und weiche Lagen, Klüfte, Sand auf den Absätzen; Bernstein glimmt')
+@modell('FelsGross', 'Großer Schichtfels', G, 'SG_FelsGross', stufen=2, ao=0.7, misch=.7, note='Harte und weiche Lagen, Klüfte, Sand auf den Absätzen; Bernstein glimmt')
 def fels_gross(a):
     a += felsstock(2.50, 1.55, 1.45, 201, 8, 8, lambda t: 1.0 - 0.28 * t ** 1.6, 0.11, 0.05, -0.05, 1.5).t(0.12, 0, -0.10); a += felsstock(1.62, 0.95, 0.85, 202, 5, 7, y0=-0.05, bahn=1.2, nth=72).t(-1.12, 0, 0.62)
     if S.art != 'qf': a += felsstock(1.05, 0.82, 0.80, 203, 4, 7, y0=-0.05, bahn=1.1, nth=64, fein=0.6 if S.art == 'pc' else 1).t(1.45, 0, 0.75)
@@ -38,7 +38,7 @@ def fels_gross(a):
     an_mass(a, (-2.28, -0.05, -2.29), (2.45, 2.60, 2.20)); bernstein_(a, (-0.78, 1.62, 0.98), 0.20, 0.10, 0.46, 7, 213, dreh_=achsen((-0.35, 0.75, 0.6))[0])
 
 
-@modell('FelsKlein', 'Kleiner Schichtfels', G, 'SG_FelsKlein', stufen=2, ao=0.45, note='Ein Skarabäus zieht oben auf dem Stein seine Kreise')
+@modell('FelsKlein', 'Kleiner Schichtfels', G, 'SG_FelsKlein', stufen=2, ao=0.45, misch=.7, note='Ein Skarabäus zieht oben auf dem Stein seine Kreise')
 def fels_klein(a):
     a += felsstock(0.89, 0.72, 0.68, 221, 5, 7, lambda t: 1 - 0.22 * t ** 1.8, 0.10, 0.05, -0.02, 0.8, nth=80, fein=0.8)
     if S.art != 'qf': a += sum((wackerstein(s, 222 + i, flach=0.62).r(0, i * 80, 0).t(x, 0, z) for i, (x, z, s) in enumerate(((-0.66, 0.42, 0.28), (0.55, -0.62, 0.30), (0.30, 0.76, 0.15), (-0.55, -0.66, 0.17))[:je(voll=4, pc=3, q=1)])), M())
@@ -60,7 +60,7 @@ def geroell(a):
     a += grus(80, 1.5, 0.045, 264, 0.02, 0.4) + (wehenkreis(0.5, 1.0, 0.16, 265) if S.art == 'voll' else M()); a.teil(wackerstein(0.36, 266, '#ffe6cc', 0.62).r(6, 30, -5).t(0.24, 0.60, 0.16), (0.24, 0.52, 0.16), pendelt(6, 4, (1, 0, 1))); an_mass(a, (-1.493, 0, -1.607), (1.72, 0.96, 1.467))
 
 
-@modell('Felsnadel', 'Felsnadel', G, 'SG_Felsnadel', stufen=2, ao=0.6, note='Schlanke Nadeln mit Deckstein, Sand weht um die Spitze')
+@modell('Felsnadel', 'Felsnadel', G, 'SG_Felsnadel', stufen=2, ao=0.6, misch=.9, note='Schlanke Nadeln mit Deckstein, Sand weht um die Spitze')
 def felsnadel(a):
     pf = lambda t: np.interp(t, [0, 0.10, 0.24, 0.45, 0.62, 0.74, 0.80, 0.86, 0.94, 1], [1.0, 0.92, 0.66, 0.50, 0.46, 0.40, 0.42, 0.72, 0.66, 0.34]); a += felsstock(5.75, 0.92, 0.88, 271, 17, 7, pf, 0.13, 0.05, -0.30, 1.2, nth=76, neig=(0.012, 0.0), kuppe=0.10, fein=0.55 if S.art == 'pc' else 1)
     for i, (x, z, h, r) in enumerate(((-0.72, 0.42, 3.1, 0.42), (0.55, 0.62, 2.35, 0.40), (0.42, -0.72, 3.5, 0.40), (-0.55, -0.62, 1.9, 0.40), (0.0, 0.92, 1.25, 0.30))[:je(voll=5, pc=4, q=3, pcf=2, qf=1)]): a += felsstock(h, r, r * 0.95, 272 + i, 8, 6, lambda t: 1 - 0.72 * t ** 1.1 + 0.18 * np.exp(-((t - 0.9) / 0.08) ** 2), 0.13, 0.05, -0.30, 0.9, nth=52, neig=(x * -0.04, z * -0.04), fein=0.55).t(x, 0, z)
@@ -81,7 +81,7 @@ def felsbogen(a):
     an_mass(a, (-5.64, -0.12, -1.52), (5.63, 5.64, 1.64)); tropf(a, (0.05, 3.35, 0.05), 1.65, 6, 2, 0.045)
 
 
-@modell('Felssaeule', 'Große Felssäule', G, 'SG_Felssaeule', stufen=2, ao=1.6, note='32 Meter bis zur Decke, unten Felsstufen, oben Zapfen; Sand rieselt, Bernstein glimmt')
+@modell('Felssaeule', 'Große Felssäule', G, 'SG_Felssaeule', stufen=2, ao=1.6, misch=.3, note='32 Meter bis zur Decke, unten Felsstufen, oben Zapfen; Sand rieselt, Bernstein glimmt')
 def felssaeule(a):
     pf = lambda t: np.interp(t * 32.4 - 0.4, [0, 2, 4, 6, 8, 10, 12, 16, 20, 22, 24, 26, 28, 30, 32], [4.55, 4.35, 4.1, 3.9, 3.7, 3.35, 3.0, 2.75, 2.95, 3.3, 3.95, 4.7, 5.5, 6.4, 7.6]) / 4.55; a += felsstock(32.0, 4.55, 4.45, 321, je(voll=25, pc=20, q=22), je(voll=10, pc=10, q=9, pcf=8), pf, 0.11, 0.045, -0.45, 2.6 * je(voll=1, pc=1.25, q=1.35, pcf=1.6), nth=120, rau=0.014, versatz=0.03, deckel=False, streck=0.06, fein=0.55 if S.art == 'pc' else 1)
     g = rng(322); L = [(5.0, 0.2, 9.0, 1.35), (4.6, 1.1, 6.2, 1.55), (5.1, 2.1, 3.6, 1.45), (4.7, 3.2, 7.4, 1.50), (5.2, 4.2, 2.6, 1.25), (4.9, 5.1, 5.0, 1.50), (6.1, 0.7, 1.6, 1.0), (6.2, 2.7, 1.3, 1.05), (6.0, 4.7, 1.5, 1.1), (6.1, 5.7, 1.9, 0.95)]
@@ -106,7 +106,7 @@ def tropfstein(a):
     an_mass(a, (-1.48, -4.16, -1.44), (1.18, 0.32, 1.48)); tropf(a, (0.21, -4.14, 0.04), 1.44, 6, 2, 0.040)
 
 
-@modell('Stalagmit', 'Stehende Zapfen', G, 'SG_Stalagmit', stufen=2, ao=0.45, note='Tropfsteine auf Sinterstufen mit pulsierendem Bernstein')
+@modell('Stalagmit', 'Stehende Zapfen', G, 'SG_Stalagmit', stufen=2, ao=0.45, misch=.9, note='Tropfsteine auf Sinterstufen mit pulsierendem Bernstein')
 def stalagmit(a):
     L = [(-0.05, -0.08, 2.95, 0.46), (-0.62, 0.32, 1.75, 0.36), (0.45, -0.55, 2.25, 0.38), (0.52, 0.42, 1.15, 0.30), (-0.45, -0.68, 1.35, 0.32), (0.02, 0.78, 0.80, 0.24), (-0.85, -0.25, 0.75, 0.20), (0.78, -0.10, 0.62, 0.18)]; a += zapfengruppe(L[:je(voll=8, pc=6, q=4, pcf=3, qf=2)], 421, False, nr=48, ny=40)
     if S.art != 'qf': a += felsstock(0.20, 1.0, 1.02, 431, 2, 8, lambda t: 1 - 0.25 * t, 0.10, 0.03, -0.25, 0.9, nth=70, fein=0.6)
@@ -200,7 +200,7 @@ def steinbloecke(a):
     if nah(): a.teil(skarabaeus(0.17, TUERKIS).r(-90, 0, 0).t(-0.62, 2.10, 0.55), (-0.95, 2.10, 0.45), Motion('starr', osc=34, osc_c=2, axis=(0, 1, 0)))
 
 
-@modell('Hoehlenwand', 'Höhlenwand', G, 'SG_Hoehlenwand', stufen=2, ao=0.9, note='Felspfeiler mit Absätzen; Bernsteinadern pulsieren in den Klüften')
+@modell('Hoehlenwand', 'Höhlenwand', G, 'SG_Hoehlenwand', stufen=2, ao=0.9, misch=.3, note='Felspfeiler mit Absätzen; Bernsteinadern pulsieren in den Klüften')
 def hoehlenwand(a):
     L = [(-4.55, -0.35, 8.3, 1.02, 1.30), (-3.05, -0.10, 7.2, 1.06, 1.35), (-1.55, -0.45, 8.5, 1.05, 1.35), (0.00, -0.05, 7.6, 1.05, 1.45), (1.55, -0.40, 6.4, 1.08, 1.35), (3.10, -0.05, 7.1, 1.05, 1.42), (4.65, -0.35, 5.6, 1.08, 1.32)]; g = rng(541)
     for i, (x, z, h, rx, rz) in enumerate(L): a += felsstock(h, rx, rz, 542 + i, je(voll=11, pc=9, q=9), je(voll=7, pc=7, q=6, pcf=5, qf=5), lambda t: 1 - 0.18 * t ** 2, 0.10, 0.045, -0.05, 2.0 * je(voll=1, pc=1.25, q=1.3, pcf=1.25), nth=48, fein=0.5 if S.art == 'pc' else 1, versatz=0.05).t(x, 0, z)
@@ -253,7 +253,7 @@ def schaedel(a_, s=1.0, tri=(9000, 700, 160, 60, 40), horn=True, seed=1):
     return m
 
 
-@modell('Knochen', 'Knochenreste', G, 'SG_Knochen', stufen=2, ao=0.25, note='Gazellenschädel mit Hörnern, Rippen und Türkise; ein Skarabäus kreist')
+@modell('Knochen', 'Knochenreste', G, 'SG_Knochen', stufen=2, ao=0.25, misch=1.0, note='Gazellenschädel mit Hörnern, Rippen und Türkise; ein Skarabäus kreist')
 def knochen(a):
     a += schaedel(a, 0.92, je(voll=1, pc=1, q=1) * np.array((9000, 640, 150, 60, 40)), S.art in ('voll', 'pc', 'q')).r(-6, 24, 8).t(-0.02, -0.02, 0.0); g = rng(601)
     for i, (x, z, w, l, r) in enumerate(((-0.42, 0.42, 35, 0.62, 0.032), (0.55, 0.28, -28, 0.60, 0.034), (0.42, -0.48, 40, 0.70, 0.032), (-0.50, -0.38, -62, 0.52, 0.028), (0.12, 0.60, 82, 0.36, 0.024))[:je(voll=5, pc=5, q=4, pcf=3, qf=2)]): a += knochenstab(l, r, 602 + i).r(0, w, g.uniform(-5, 5)).t(x, 0.045, z)
@@ -264,7 +264,7 @@ def knochen(a):
     an_mass(a, (-0.78, -0.02, -0.93), (0.90, 0.56, 0.75)); a.teil(skarabaeus(0.12, TUERKIS).r(-90, 0, 0).r(0, 180, 0).t(0.66, 0.02, 0), (0, 0, 0), dreht(-2)) if nah() else None
 
 
-@modell('Riesengerippe', 'Riesengerippe', G, 'SG_Riesengerippe', stufen=2, ao=0.9, note='Skelett eines Sandwurms: Schädel mit Horn, Wirbel mit Dornen, Rippen im Sand; Sand rieselt, in den Augen glimmt es')
+@modell('Riesengerippe', 'Riesengerippe', G, 'SG_Riesengerippe', stufen=2, ao=0.9, misch=.7, note='Skelett eines Sandwurms: Schädel mit Horn, Wirbel mit Dornen, Rippen im Sand; Sand rieselt, in den Augen glimmt es')
 def riesengerippe(a):
     S_ = spline(np.array([(-8.1, 1.75, -0.30), (-6.5, 2.15, -0.55), (-4.0, 2.75, -0.30), (-1.0, 3.05, 0.35), (2.0, 2.75, 0.60), (4.8, 1.95, 0.35), (7.0, 1.05, -0.15), (8.8, 0.45, -0.30), (10.2, 0.12, 0.05)], float), 10); ss = np.r_[0, np.cumsum(np.linalg.norm(np.diff(S_, axis=0), axis=1))]; n = je(voll=30, pc=20, q=12, pcf=6, qf=4); tt = np.linspace(0, 1, 201); gk = np.interp(tt, [0, 0.25, 0.6, 0.85, 1], [0.80, 1.0, 0.95, 0.6, 0.30]); kum = np.r_[0, np.cumsum(2 / (gk[1:] + gk[:-1]))]; kum /= kum[-1]; t = np.interp((np.arange(n) + 0.5) / n, kum, tt); at = lambda q: np.stack([np.interp(q * ss[-1], ss, S_[:, j]) for j in range(3)], -1); P = at(t); T = norm(at(np.minimum(1, t + 0.01)) - at(np.maximum(0, t - 0.01))); gr = np.interp(t, [0, 0.25, 0.6, 0.85, 1], [0.80, 1.0, 0.95, 0.6, 0.30]); B = norm(np.cross(T, A(0, 1, 0))); O = np.cross(B, T); X = np.stack([T, O, B], -1)
     if S.art in ('voll', 'pc'):   # Wirbel: Körper, Dorn, Querfortsätze

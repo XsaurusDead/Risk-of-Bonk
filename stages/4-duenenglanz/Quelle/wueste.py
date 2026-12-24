@@ -223,8 +223,8 @@ def saeule(h, r, seed=1, art='papyrus', n=None, stiele=8, c=ST, sockel_=True, de
     if sockel_: out = out + ohne_unten(dreh([(0, 0), (r * 1.30, 0), (r * 1.34, hs * 0.18), (r * 1.34, hs * 0.72), (r * 1.26, hs), (0, hs)] if S.art == 'voll' else [(0, 0), (r * 1.34, 0), (r * 1.34, hs), (0, hs)], na, 'stein', HELLS, laengs=False))
     mo = (lambda th, y: 1 + 0.050 * np.abs(np.cos(th * stiele / 2)) ** 0.7 - 0.02) if S.art in ('voll', 'pc') else None; ye = y1 if abb is None else abb
     P = [(rs(y), y) for y in np.linspace(y0, ye, je(voll=26, pc=5, q=3, pcf=2, qf=2))]; sch = dreh(P, seg(max(g_, stiele * 8), stiele * 3, 9, 6, 5), 'stein', c, mod=mo, laengs=True, hohl=False, skal=je(voll=1.0, pc=0.5, q=0.25)); sch.C = sch.C * (0.80 + 0.20 * np.clip((sch.P[:, 1:2] - y0) / (h * 0.12), 0, 1)); out = out + sch
-    if S.art in ('voll', 'pc'):   # Hüllblätter am Fuß
-        z = je(voll=16, pc=8); hb = h * 0.10; b = TAU * r / z * 1.05
+    if S.art in ('voll', 'pc') or S.misch:   # Hüllblätter am Fuß
+        z = je(voll=16, pc=8, q=8); hb = h * 0.10; b = TAU * r / z * 1.05
         for i in range(z): f = [TUERKIS, LAPIS][i % 2]; q = platte(np.array([(-b / 2, 0), (b / 2, 0), (b * 0.36, hb * 0.55), (0, hb), (-b * 0.36, hb * 0.55)]), 0.014, 0.004, 'email', f, 0.3, unten=False) if S.art == 'voll' else lochplatte(np.array([(-b / 2, 0), (b / 2, 0), (0, hb)]), [], 0.012, 'email', f, g=0.3); out = out + q.r(3.0, 0, 0).t(0, y0 + 0.004, r * (0.90 if S.art == 'voll' else 0.875)).r(0, (i + 0.5) * 360 / z, 0)
     yf = y0 + (y1 - y0) * 0.60
     if nah() and (abb is None or abb > yf + h * 0.05): out = out + friesring(rs(yf) * (1.06 if mo else 1.03), yf, h * 0.075, 'gold', int(je(voll=48, pc=16, q=8)))
@@ -289,17 +289,20 @@ def feder(l, b, d=0.006, c=LAPIS, spitze=GOLD):
     """Schmuckfeder nach +x: Fahne in Email, goldener Kiel, farbige Spitze; am Ursprung angesetzt."""
     e = lambda x: b / 2 * np.clip(x * 9, 0.35, 1) * np.sqrt(np.maximum(0, 1 - np.clip((x - 0.80) / 0.20, 0, 1) ** 2)); n = je(voll=9, pc=4, q=2); x = np.r_[0, 0.4, np.linspace(0.8, 1, n)] if S.art == 'voll' else np.r_[0, np.linspace(0.8, 1, n)]
     def um(x, k): U = np.vstack([np.c_[x * l, -e(x) * k], np.c_[x * l, e(x) * k][::-1]]); return U[np.r_[True, np.linalg.norm(np.diff(U, axis=0), axis=1) > 1e-6]]
-    if S.art != 'voll': return lochplatte(um(x, 1), [], d, 'email', c, g=0.3)
+    if S.art != 'voll':
+        m = lochplatte(um(x, 1), [], d, 'email', c, g=0.3)
+        if S.misch: m = m + (lochplatte(um(np.array([0.86, 0.94, 1.0]), 0.92), [], d * 1.10, lack(spitze)[0], spitze, g=0.6) if spitze else M()) + lochplatte(np.array([(0, -b * 0.07), (l * 0.84, -b * 0.035), (l * 0.84, b * 0.035), (0, b * 0.07)]), [], d * 1.16, 'metall', GOLD, g=1.0)   # feinere Quest-Fassung: goldener Kiel, farbige Spitze
+        return m
     st, gg = lack(spitze); return platte(um(x, 1), d, d * 0.35, 'email', c, 0.3, unten=False, streu=0.05) + platte(um(np.linspace(0.62, 1, 9), 0.82), d * 1.18, 0, st, spitze, 0.6, unten=False) + quader(l * 0.88, b * 0.10, d * 0.6, 'metall', 0, 0, GOLD, g=1.0, tl=9).t(l * 0.44, 0, d * 1.15)
 
 
 def fluegel(l, h, d=0.03, reihen=3, n=11, farben=(LAPIS, TUERKIS, KARNEOL), heb=8, senk=52):
     """Ausgebreiteter Schmuckflügel nach +x (Ansatz im Ursprung): Schwungfedern gefächert, darüber kürzere Decken, goldener Bug."""
-    out = M(); nn = je(voll=n, pc=max(5, int(n * 0.6)), q=5, pcf=4, qf=3)
-    for r in range(reihen if S.art in ('voll', 'pc') else 2 if nah() else 1):
+    out = M(); fq = S.misch > 0 and S.art == 'q'; nn = je(voll=n, pc=max(5, int(n * 0.6)), q=5, pcf=4, qf=3) if not fq else max(6, int(n * 0.7)); st = 0.06 if fq else 0.012   # feinere Quest-Fassung: mehr Federn, klar geschichtet (sonst flimmern Kiel und Spitze)
+    for r in range(reihen if S.art in ('voll', 'pc') or S.misch else 2 if nah() else 1):
         L = l * (1.0, 0.66, 0.40)[r]; k = max(3, int(round(nn * (1.0, 0.9, 0.7)[r])))
-        for i in range(k): t = i / (k - 1); w = heb - (heb + senk) * t ** 1.05; x0 = L * 0.34 * (1 - t) ** 1.2; out = out + feder(L * (1 - 0.52 * t) - x0 * 0.6, h * (0.26, 0.24, 0.22)[r] * (11 / max(k, 5)) ** 0.75, d * 0.3, farben[r % len(farben)], GOLD if r != 1 else KARNEOL).r(0, 0, w).t(x0, -h * 0.04 * t, d * 0.22 * r + i * d * 0.012)
-    return out + rohr(spline([(0, h * 0.02, d * 0.75), (l * 0.30, h * 0.16, d * 0.75), (l * 0.62, h * 0.20, d * 0.6), (l * 0.98, h * 0.13, d * 0.4)], je(voll=6, pc=3, q=1)), lambda t: h * (0.055 - 0.035 * t), seg(8, 5, 3), 'metall', GOLD, 1.0, zu=nah())
+        for i in range(k): t = i / (k - 1); w = heb - (heb + senk) * t ** 1.05; x0 = L * 0.34 * (1 - t) ** 1.2; out = out + feder(L * (1 - 0.52 * t) - x0 * 0.6, h * (0.26, 0.24, 0.22)[r] * (11 / max(k, 5)) ** 0.75, d * 0.3, farben[r % len(farben)], (None if r == 0 and fq else GOLD) if r != 1 else KARNEOL).r(0, 0, w).t(x0, -h * 0.04 * t, (st * nn + 0.12 if fq else 0.22) * d * r + i * d * st)
+    return out + rohr(spline([(0, h * 0.02, d * 0.75), (l * 0.30, h * 0.16, d * 0.75), (l * 0.62, h * 0.20, d * 0.6), (l * 0.98, h * 0.13, d * 0.4)], je(voll=6, pc=3, q=1)) + A(0, 0, d * st * nn * 2 if fq else 0), lambda t: h * (0.055 - 0.035 * t), seg(8, 5, 3), 'metall', GOLD, 1.0, zu=nah())
 
 
 def uraeus(h=0.3, c=GOLD):
@@ -330,7 +333,7 @@ def skarabaeus(l=0.3, c=LAPIS, gold_=GOLD, beine=True):
 def gruppe(k=0.05): return WE.Gruppe('stein', 'glatt', k=k)
 def bildwerk(g, lo, hi, vox, tri, stoff='stein', skal=0.8, hoehe=None, malen=None, patina=0.30, seed=1, kein_unten=True, email=()):
     """Körper der Formen in g (wesen.Gruppe) mit deren Farben. tri = (voll, pc, q, pcf, qf). hoehe(P): zusätzliche Tiefe der Oberfläche, malen(P, N, C, G) → (C, G)."""
-    import sdf, fast_simplification as fs; g.fertig(); ziel = dict(zip(('voll', 'pc', 'q', 'pcf', 'qf', 'pcm', 'qm'), list(tri) + [tri[2], tri[2]]))[S.art]; v = vox * je(voll=1, pc=1.7, q=2.3, pcf=2.8, qf=3.2); f = g.f if hoehe is None else (lambda P: g.f(P) - hoehe(P))
+    import sdf, fast_simplification as fs; g.fertig(); ziel = dict(zip(('voll', 'pc', 'q', 'pcf', 'qf', 'pcm', 'qm'), list(tri) + [tri[2], tri[2]]))[S.art]; ziel = int(ziel * (tri[1] / ziel) ** S.misch) if S.misch and S.art == 'q' else ziel; v = vox * je(voll=1, pc=1.7, q=2.3, pcf=2.8, qf=3.2); f = g.f if hoehe is None else (lambda P: g.f(P) - hoehe(P))
     V, F = sdf.polygonize(f, A(*lo), A(*hi), v, workers=1)
     if len(F) > ziel: V, F = fs.simplify(V.astype(np.float32), F.astype(np.int32), target_reduction=1 - ziel / len(F), agg=je(voll=3, pc=4, q=5)); V = V.astype(float); F = F.astype(int)
     fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
@@ -456,11 +459,11 @@ def ankh(h=0.5, d=0.05, c=GOLD, stein_=TUERKIS):
     return m + (e + e.r(0, 180, 0) if nah() else M())
 def gefaess(prof, c=KARNEOL, n=28, baender=(), stoff='email', g=0.35, henkel=None, rille=0.0, ecken=()):
     """Gedrehtes Gefäß mit Bändern [(y, Breite, Farbe oder Streifen)] und Henkeln [(Punkte, Dicke)] an beiden Seiten. prof von unten nach oben, danach innen hinab."""
-    P = np.asarray(prof, float); m = ohne_unten(dreh(spline(P, je(voll=5, pc=2, q=1), ecken), seg(n, max(8, n // 3), 6), stoff, c, g, hart=70, laengs=False, mod=(lambda th, y: 1 + rille * np.sin(y * 260)) if rille and S.art == 'voll' else None)); i = int(np.argmax(P[:, 1])) + 1; fein_ = spline(P[:i], 6); R = lambda y: float(np.interp(y, fein_[:, 1], fein_[:, 0]))
+    P = np.asarray(prof, float); m = ohne_unten(dreh(spline(P, je(voll=5, pc=2, q=1) + (S.misch > 0), ecken), seg(n, max(8, n // 3), 6), stoff, c, g, hart=70, laengs=False, mod=(lambda th, y: 1 + rille * np.sin(y * 260)) if rille and S.art == 'voll' else None)); i = int(np.argmax(P[:, 1])) + 1; fein_ = spline(P[:i], 6); R = lambda y: float(np.interp(y, fein_[:, 1], fein_[:, 0]))
     for y, b, f in baender if not fern() else ():
         if f in STREIFEN: m = m + friesring(R(y - b / 2) + 0.004, y, b, f, je(voll=n, pc=max(8, n // 3), q=6), R(y + b / 2) + 0.004)
         else: st, gg = lack(f); m = m + dreh([(R(y - b / 2) + 0.001, y - b / 2), (R(y) + 0.006, y), (R(y + b / 2) + 0.001, y + b / 2)], seg(n, max(8, n // 3), 6), st, f, gg, hart=80, laengs=False)
-    for L, d in henkel or (): q = rohr(spline([(x, y, 0) for x, y in L], je(voll=5, pc=2, q=1)), d, seg(9, 5, 3), 'metall' if not edel(c) else 'email', GOLD if not edel(c) else LAPIS, 1.0); m = m + q + q.sx()
+    for L, d in henkel or (): q = rohr(spline([(x, y, 0) for x, y in L], je(voll=5, pc=2, q=1) + (S.misch > 0)), d, seg(9, 5, 3), 'metall' if not edel(c) else 'email', GOLD if not edel(c) else LAPIS, 1.0); m = m + q + q.sx()
     return m
 _gefaess_glatt = gefaess
 def gefaess(prof, c=KARNEOL, n=28, baender=(), stoff='email', g=0.35, henkel=None, rille=0.0, ecken=()):

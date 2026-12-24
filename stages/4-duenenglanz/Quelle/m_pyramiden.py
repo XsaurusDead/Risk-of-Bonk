@@ -146,7 +146,7 @@ def pharaofigur(h, haut=GOLD, seed=1):
     return m
 
 
-@modell('Pyramide', 'Große Pyramide', G, 'SG_Pyramide', stufen=2, ao=0.30, note='Begehbar: 60 m breit, 40 m hoch, versetzte Steinlagen, Schriftbänder, Goldmantel, Horusauge, Portalbau mit Kolossen und Obelisken, Halle mit Relieffries und Sternendecke, Schacht; Goldspitze, Flammen und Banner bewegt')
+@modell('Pyramide', 'Große Pyramide', G, 'SG_Pyramide', stufen=2, ao=0.30, misch=.01, note='Begehbar: 60 m breit, 40 m hoch, versetzte Steinlagen, Schriftbänder, Goldmantel, Horusauge, Portalbau mit Kolossen und Obelisken, Halle mit Relieffries und Sternendecke, Schacht; Goldspitze, Flammen und Banner bewegt')
 def pyramide(a):
     if not fern(): a.ausmisten = alles_behalten
     Sb, H, tor, hi, wh = 60., 40., 4.2, 26., 3.9; th = 2 * H / 24; h = Sb / 2; nn = norm(A(0, h / H, 1.)[None])[0]; al = np.degrees(np.arctan2(nn[1], nn[2])); auf = lambda y, d=0.: A(0, y, h - y * h / H) + nn * d; g = rng(9); rh = H / 24
@@ -188,7 +188,7 @@ def pyramide(a):
         for s in (-1, 1): a += wehe(9, 1.8, 1.1, 970 + s).t(s * 17, -.04, h + .3) + wehe(11, 2.0, 1.3, 975 + s).r(0, 90, 0).t(s * (h + .4), -.04, s * 6)
 
 
-@modell('PyramideKlein', 'Begehbare Pyramide', G, 'SG_PyramideKlein', stufen=2, ao=0.30, note='Gebaut für S = 24 m, mit S/24 skaliert: Halle bis 9,4 m mit Relieffries und Sternendecke, Portal mit Flügelsonne, vier Fackeln, glimmende Goldspitze')
+@modell('PyramideKlein', 'Begehbare Pyramide', G, 'SG_PyramideKlein', stufen=2, ao=0.30, misch=.01, note='Gebaut für S = 24 m, mit S/24 skaliert: Halle bis 9,4 m mit Relieffries und Sternendecke, Portal mit Flügelsonne, vier Fackeln, glimmende Goldspitze')
 def pyramide_klein(a):
     if not fern(): a.ausmisten = alles_behalten
     Sb = 24.; H = .62 * Sb; tor, hi, wh = 3., Sb / 2 - 2.6, 2.9; h = Sb / 2; th = 2 * H / 12; rh = H / 12; nn = norm(A(0, h / H, 1.)[None])[0]; al = np.degrees(np.arctan2(nn[1], nn[2])); auf = lambda y, d=0.: A(0, y, h - y * h / H) + nn * d

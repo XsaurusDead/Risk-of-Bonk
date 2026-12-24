@@ -50,7 +50,7 @@ def speerfalle(a):
     a.teil(sum((s.r(0, g.uniform(0, 90), 0).t(-.8 + i * f, 0, -.8 + j * f) for i in range(N_) for j in range(N_)), M()), (0, 0, 0), Motion('starr', bob=.432, bob_c=4))
 
 
-@modell('Pfeilfalle', 'Pfeilfalle', G, 'SG_Pfeilfalle', stufen=2, ao=0.35, note='Wand mit sieben Löwenmäulern, darin die Pfeilspitzen; dahinter glimmt es')
+@modell('Pfeilfalle', 'Pfeilfalle', G, 'SG_Pfeilfalle', stufen=2, ao=0.35, misch=1.0, note='Wand mit sieben Löwenmäulern, darin die Pfeilspitzen; dahinter glimmt es')
 def pfeilfalle(a):
     yo, yu, z = reliefwand(a, 3.62, 3.60, .84, 1150, .44, sockel_=.26, band=.34, feld=.8); h = yo - yu; a += tafel(3.24, h - .10, 'stein', HELLS, bahn=je(voll=.4, pc=.8, q=h)).t(0, yu + .05, z + .002) if nah() else M()
     fe, so, fl, fr = fluegelsonne(2.30, .56, .055, schlangen=S.art == 'voll'); a += (fe + fl + fr + so).t(0, yo - .46, z)
@@ -73,7 +73,7 @@ def becher(h=.4, c=GOLD): return gefaess([(0, 0), (.30, 0), (.32, .04), (.08, .1
 def kette_(P, d=.014, farben=(GOLD, LAPIS, GOLD, KARNEOL)): return (rohr(np.asarray(P, float), d * .30, seg(5, 3, 3), 'metall', GOLD2, 1.0, zu=False) if nah() else M()) + sum((kugel(d * (1.25 if i % 4 == 3 else 1), seg(9, 5, 4), *lack(farben[i % len(farben)])[:1], farben[i % len(farben)], lack(farben[i % len(farben)])[1]).t(*p) for i, p in enumerate(P)), M())
 
 
-@modell('Schatzhaufen', 'Pharaonenschatz', G, 'SG_Schatzhaufen', stufen=2, ao=0.18, note='Hunderte geprägter Münzen, Maske, Kelche, Krone, Kästchen und Perlenketten; die Edelsteine funkeln')
+@modell('Schatzhaufen', 'Pharaonenschatz', G, 'SG_Schatzhaufen', stufen=2, ao=0.18, misch=.5, note='Hunderte geprägter Münzen, Maske, Kelche, Krone, Kästchen und Perlenketten; die Edelsteine funkeln')
 def schatzhaufen(a):
     g = rng(5); ph = g.uniform(0, 6, 3); H = lambda x, z: np.maximum(-.13, .60 * np.maximum(0, 1 - (np.hypot(x / 1.12, z / 1.04)) ** 1.5) ** .9 * (1 + .10 * np.sin(4 * x + ph[0]) * np.cos(4.4 * z + ph[1])) - .035)
     def fn(u, v): w = u * TAU; r = v * (1.13 + .05 * np.sin(3 * w + ph[2])); x, z = np.cos(w) * r, np.sin(w) * r * .95; return np.stack([x, H(x, z) - .10 * v ** 6, z], -1)
@@ -167,7 +167,7 @@ def schluessel(a):
     a.teil(m, (0, .75, 0), Motion('starr', spin=2, bob=.058, bob_c=3))
 
 
-@modell('Salbgefaesse', 'Salbgefäße', G, 'SG_Salbgefaesse', ao=0.12, note='Drei Krüge auf einem Tablett mit Löwenfüßen, aus dem goldenen steigt heilendes Licht')
+@modell('Salbgefaesse', 'Salbgefäße', G, 'SG_Salbgefaesse', ao=0.12, misch=1.2, note='Drei Krüge auf einem Tablett mit Löwenfüßen, aus dem goldenen steigt heilendes Licht')
 def salbgefaesse(a):
     a += block(.90, .040, .47, 1200, LAPIS, .008, 0, 'email', g=.35, lf=True).t(0, .060, 0) + (brett(-.458, .458, .066, .084, -.238, .238, GOLD, .004, 'metall', 1.0) if nah() else M()) + brett(-.43, .43, .074, .088, -.212, .212, LAPIS, .002, 'email', .35); a += sum((fries(.88, .034, 'gold').r(0, 0 if s > 0 else 180, 0).t(0, .058, s * .2365) for s in (-1, 1)), M()) if nah() else M(); a += sum((tatze(.05, .028, GOLD).t(sx * .40, 0, sz * .19) for sx in (-1, 1) for sz in (-1, 1)), M()) if fein_() else sum((brett(sx * .4 - .03, sx * .4 + .03, 0, .05, sz * .19 - .03, sz * .19 + .03, GOLD, 0, 'metall', 1.0) for sx in (-1, 1) for sz in (-1, 1)), M())
     P = [(0, 0), (.050, 0), (.058, .010), (.100, .09), (.108, .15), (.082, .21), (.046, .245), (.044, .275), (.066, .300), (.056, .300)]
@@ -221,7 +221,7 @@ def bastet(a):
     for t_ in a.teile: F0.teil(gr(t_['m']), (np.asarray(t_['pivot']) - [0, .33, 0]) * 1.095 + [0, .33, 0], t_['mo'])
 
 
-@modell('Siegelstein', 'Sonnensiegel', G, 'SG_Siegelstein', stufen=2, ao=0.35, note='Obelisk mit kreisendem Türkisring voller Goldspitzen, darüber schwebt der Sonnenkern')
+@modell('Siegelstein', 'Sonnensiegel', G, 'SG_Siegelstein', stufen=2, ao=0.35, misch=1.3, note='Obelisk mit kreisendem Türkisring voller Goldspitzen, darüber schwebt der Sonnenkern')
 def siegelstein(a):
     a += sockel8(1.30, .80, .58, 29, NACHTS, 8); n8 = 4 / max(S.q, 1e-6); a += dreh([(.0, 1.30), (.56, 1.30), (.56, 1.40), (.50, 1.44), (.36, 2.72), (0, 2.72)], n8, 'stein', HELLS, hart=5, laengs=False).r(0, 45, 0); sp = dreh([(0, 2.70), (.40, 2.70), (.38, 2.76), (0, 3.08)], n8, 'metall', GOLD, 1.0, hart=5, laengs=False).r(0, 45, 0); a += sp; q2 = np.sqrt(.5); rf = lambda y: np.interp(y, [1.44, 2.72], [.50, .36]) * q2; nei = np.degrees(np.arctan2(.14 * q2, 1.28))
     for f in range(4):

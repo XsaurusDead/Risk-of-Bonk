@@ -61,7 +61,7 @@ def reliefwand(a, w, h, d, seed=1, kranz_=0.62, figuren=(('falke', 1), ('schakal
     return hw - 0.10 - band, y0 + 0.10 + band, zf + 0.045
 
 
-@modell('Tempelwand', 'Tempelwand mit Reliefs', G, 'SG_Tempelwand', stufen=2, ao=0.4, note='Horus und Anubis verehren die geflügelte Sonne; zwei Fackeln brennen')
+@modell('Tempelwand', 'Tempelwand mit Reliefs', G, 'SG_Tempelwand', stufen=2, ao=0.4, misch=1.0, note='Horus und Anubis verehren die geflügelte Sonne; zwei Fackeln brennen')
 def tempelwand(a):
     yo, yu, z = reliefwand(a, 7.9, 6.45, 1.20, 100); h = yo - yu
     a += tafel(7.0, h - 0.24, 'stein', HELLS, bahn=je(voll=0.5, pc=1.1, q=h)).t(0, yu + 0.12, z + 0.002) if nah() else M()
@@ -73,7 +73,7 @@ def tempelwand(a):
     a += wehenring(3.98, 0.66, 0.42, 0.30, 12)
 
 
-@modell('Wandrelief', 'Wandrelief mit Horusauge', G, 'SG_Wandrelief', stufen=2, ao=0.4, note='Großes Udjat-Auge über der Flügelsonne, das Auge glimmt')
+@modell('Wandrelief', 'Wandrelief mit Horusauge', G, 'SG_Wandrelief', stufen=2, ao=0.4, misch=1.0, note='Großes Udjat-Auge über der Flügelsonne, das Auge glimmt')
 def wandrelief(a):
     yo, yu, z = reliefwand(a, 4.10, 3.40, 0.44, 140, 0.40, sockel_=0.22, band=0.27, feld=0.8); h = yo - yu; a += tafel(3.62, h - 0.12, 'stein', HELLS, bahn=je(voll=0.4, pc=0.8, q=h)).t(0, yu + 0.06, z + 0.002) if nah() else M()
     fe, so, fl, fr = fluegelsonne(2.10, 0.46, 0.05, schlangen=False); a += (fe + fl + fr + so).t(0, yu + 0.42, z); a += zeichen('auge', 1.0, 0.045, GOLD).t(0, yo - 1.10, z)
@@ -99,7 +99,7 @@ def siegeltuer(a):
     a += block(w - 1.60, 0.10, 0.60, 230, HELLS, 0.02, 2, ohne='-y').t(0, 0.05, 0.62); a += wehenring(2.02, 0.55, 0.30, 0.26, 15)
 
 
-@modell('Grabtor', 'Tor des Pharaonengrabs', G, 'SG_Grabtor', stufen=2, ao=0.4, note='Zwei geböschte Pfeiler, Sturz mit Kranzgesims, drehende Sonnenscheibe')
+@modell('Grabtor', 'Tor des Pharaonengrabs', G, 'SG_Grabtor', stufen=2, ao=0.4, misch=1.0, note='Zwei geböschte Pfeiler, Sturz mit Kranzgesims, drehende Sonnenscheibe')
 def grabtor(a):
     for s in (-1, 1):
         x = s * 2.30; k = quaderwand(1.86, 4.45, 9, 0.80, 300 + s, neig=0.028, cm=ST).t(0, 0, 0.94) + quaderwand(1.86, 4.45, 9, 0.95, 310 + s, neig=0.028, fein=0.3, grob=True).r(0, 180, 0).t(0, 0, -0.94) + sum((quaderwand(1.88, 4.45, 9, 0.90, 320 + s + q, neig=0.0, fein=0.35, grob=True).r(0, q * 90, 0).t(q * 0.93, 0, 0) for q in (-1, 1)), M()); a += k.t(x, 0, 0); a += block(1.98, 0.24, 2.00, 330 + s, ROT, 0.03, 5, ohne='-y').t(x, 0.12, 0)
@@ -111,7 +111,7 @@ def grabtor(a):
     a += wehe(1.5, 0.7, 0.26, 32).t(-2.4, -0.03, 1.15) + wehe(1.2, 0.6, 0.20, 33).t(2.5, -0.03, 1.1)
 
 
-@modell('Kolonnade', 'Kolonnade mit Bannern', G, 'SG_Kolonnade', stufen=2, ao=0.4, note='Vier Papyrussäulen unter bemaltem Gebälk, drei Banner wehen')
+@modell('Kolonnade', 'Kolonnade mit Bannern', G, 'SG_Kolonnade', stufen=2, ao=0.4, misch=.9, note='Vier Papyrussäulen unter bemaltem Gebälk, drei Banner wehen')
 def kolonnade(a):
     for i in range(4): a += saeule(5.50, 0.56, 20 + i, ['papyrus', 'palme', 'palme', 'papyrus'][i]).t(-5.1 + 3.4 * i, 0, 0); a += wehenring(0.68, 0.68, 0.24, 0.13, 24 + i).t(-5.1 + 3.4 * i, 0, 0)
     a += block(11.9, 0.56, 1.10, 360, ST, 0.025, 8, bahn=je(voll=0.4, pc=0.56)).t(0, 5.78, 0)
@@ -159,13 +159,13 @@ def sonnenstein(a):
     a.teil(r.t(0, 1.84, 0), (0, 1.9, 0), dreht(1)); a += dreh([(0.30, 1.72), (0.18, 1.80), (0.12, 2.10), (0.26, 2.42), (0.30, 2.48), (0.22, 2.50), (0, 2.44)], seg(24, 10, 6), 'metall', GOLD, 1.0, laengs=False)
 
 
-@modell('Sonnenscheibe', 'Flügelsonne', G, 'SG_Sonnenscheibe', stufen=2, boden=False, ao=0.2, note='Hängt über Toren; die Flügel heben und senken sich, die Scheibe dreht')
+@modell('Sonnenscheibe', 'Flügelsonne', G, 'SG_Sonnenscheibe', stufen=2, boden=False, ao=0.2, misch=1.0, note='Hängt über Toren; die Flügel heben und senken sich, die Scheibe dreht')
 def sonnenscheibe(a):
     fe, so, fl, fr = fluegelsonne(6.5, 1.72, 0.16, n=17); a += fe; st = so + sum((platte(np.array([(-0.07, 0.68), (0.07, 0.68), (0, 1.02)]), 0.05, 0.012 if S.art == 'voll' else 0, 'metall', GOLD, 1.0).t(0, 0, 0.04).r(0, 0, k * 360 / 16) for k in range(16 if S.art in ('voll', 'pc') else 8)), M()); a.teil(st, (0, 0, 0), dreht(1, (0, 0, 1)))
     for s, m in ((-1, fl), (1, fr)): a.teil(m, (s * 0.60, 0, 0), pendelt(3.5, 3, (0, 0, s)))
 
 
-@modell('Thron', 'Thron des Pharaos', G, 'SG_Thron', stufen=2, ao=0.4, note='Löwenfüße, Goldlehnen mit Pharaonenköpfen, Flügelsonne, drehender Kristall')
+@modell('Thron', 'Thron des Pharaos', G, 'SG_Thron', stufen=2, ao=0.4, misch=.7, note='Löwenfüße, Goldlehnen mit Pharaonenköpfen, Flügelsonne, drehender Kristall')
 def thron(a):
     a += block(3.20, 0.24, 2.55, 400, ROT, 0.03, 6, ohne='-y').t(0, 0.12, 0) + block(2.66, 0.20, 2.05, 401, ST, 0.025, 5, ohne='-y').t(0, 0.34, -0.10); a += fries(2.60, 0.15, 'gold').t(0, 0.34, 0.932) if nah() else M()
     a += block(1.96, 2.62, 0.30, 402, LAPIS, 0.035, 0, 'email', g=0.35, lf=True).t(0, 1.75, -0.98); a += kranz(1.96, 0.30, 0.36, 0.11).t(0, 3.05, -0.98)
@@ -181,7 +181,7 @@ def thron(a):
     a.teil(kristall(0.085, 0.36, 6, 'aqua', '#8ff6e4').t(0, 1.94, -0.62), (0, 1.94, -0.62), Motion('starr', spin=1, bob=0.04, bob_c=3)); a += wehenring(1.62, 1.28, 0.24, 0.13, 41, (0, 40))
 
 
-@modell('Treppe', 'Tempeltreppe', G, 'SG_Treppe', stufen=2, ao=0.4, note='Ausgetretene Stufen, Wangen mit Schrift, Sand auf den Stufen')
+@modell('Treppe', 'Tempeltreppe', G, 'SG_Treppe', stufen=2, ao=0.4, misch=.7, note='Ausgetretene Stufen, Wangen mit Schrift, Sand auf den Stufen')
 def treppe(a):   # führt nach −z hinauf: Fuß bei z = 0.9, Kopf bei z = −5.8, Höhe 3,5
     n = 12; h = 3.40 / n; t = 6.3 / n; g = rng(41)
     for i in range(n):
@@ -201,7 +201,7 @@ def treppe(a):   # führt nach −z hinauf: Fuß bei z = 0.9, Kopf bei z = −5.
     a += wehenring(3.80, 0.02, 0.40, 0.2, 52, (180, 90)).t(0, 0, 0.86) if S.art == 'voll' else M()
 
 
-@modell('Pylon', 'Tempelpylon', G, 'SG_Pylon', stufen=2, ao=0.4, note='Geböschte Tortürme mit Götterreliefs, Schriftbändern, Flaggenmasten und wehenden Wimpeln')
+@modell('Pylon', 'Tempelpylon', G, 'SG_Pylon', stufen=2, ao=0.4, misch=1.0, note='Geböschte Tortürme mit Götterreliefs, Schriftbändern, Flaggenmasten und wehenden Wimpeln')
 def pylon(a):
     ng = 0.045; B, D, HT = 5.2, 3.0, 9.55
     for s in (-1, 1):
@@ -223,7 +223,7 @@ def pylon(a):
     for s in (-1, 1): a += wehe(2.4, 0.9, 0.42, 60 + s).t(s * 4.6, -0.04, 1.75) + (wehenring(B / 2, D / 2, 0.5, 0.34, 63 + s).t(s * 4.4, 0, 0) if nah() else M())
 
 
-@modell('Stufenpyramide', 'Stufenpyramide', G, 'SG_Stufenpyramide', stufen=2, ao=0.45, note='Sechs geböschte Stufen aus Quadern, Prozessionstreppe, Feuer auf der Spitze')
+@modell('Stufenpyramide', 'Stufenpyramide', G, 'SG_Stufenpyramide', stufen=2, ao=0.45, misch=1.0, note='Sechs geböschte Stufen aus Quadern, Prozessionstreppe, Feuer auf der Spitze')
 def stufenpyramide(a):
     n = 6; hs = 1.40; B = [13.7 - i * 2.05 for i in range(n)]
     for i, b in enumerate(B):

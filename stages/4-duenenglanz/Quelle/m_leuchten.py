@@ -42,7 +42,7 @@ def wandfackel(a):
     a += k.t(0, .235, .32); feuer(a, (0, .465, .32), .075, .36, 7, n=je(voll=8, pc=5, q=3, pcf=2, qf=1))
 
 
-@modell('Feuerschale', 'Feuerschale', G, 'SG_Feuerschale', stufen=2, ao=0.3, note='Große Goldschale mit Türkisspitzen auf dunklem Sockel, tanzende Flammen und Funken')
+@modell('Feuerschale', 'Feuerschale', G, 'SG_Feuerschale', stufen=2, ao=0.3, misch=1.3, note='Große Goldschale mit Türkisspitzen auf dunklem Sockel, tanzende Flammen und Funken')
 def feuerschale(a):
     a += sockel8(1.08, .50, .36, 11, NACHTS, 8); n = je(voll=64, pc=36, q=30, pcf=60, qf=50)
     a += gefaess([(0, 1.05), (.28, 1.05), (.34, 1.075), (.36, 1.12), (.56, 1.20), (.72, 1.295), (.765, 1.36), (.755, 1.395), (.70, 1.385), (.60, 1.33), (0, 1.27)], GOLD, n, ((1.255, .085, 'gold'),), 'metall', 1.0, ecken=(1, 2, 7)); a += oben(dreh([(.0, 1.372), (.70, 1.372)], seg(40, 14, 8), 'weiss', '#d8481c', laengs=False).stoff('gluehen'))
@@ -53,7 +53,7 @@ def feuerschale(a):
     feuer(a, (0, 1.37, 0), .50, .92, 9, funken=2, n=je(voll=15, pc=9, q=5, pcf=3, qf=2))
 
 
-@modell('Oellampe', 'Öllampe', G, 'SG_Oellampe', ao=0.12, note='Goldene Lampe mit drei Tüllen, Widderkopf am Griff; Flämmchen flackern')
+@modell('Oellampe', 'Öllampe', G, 'SG_Oellampe', ao=0.12, misch=1.3, note='Goldene Lampe mit drei Tüllen, Widderkopf am Griff; Flämmchen flackern')
 def oellampe(a):
     n = je(voll=48, pc=36, q=33); K = gefaess([(0, 0), (.10, 0), (.115, .012), (.10, .035), (.150, .055), (.195, .100), (.180, .140), (.110, .165), (.055, .172)], GOLD, n, ((.098, .040, 'gold'),) if S.art != 'q' else (), 'metall', 1.0, ecken=(1, 3)).s_(1, 1, .93); a += K.t(-.05, 0, 0); a += dreh([(.055, .168), (.062, .178), (.05, .186), (.028, .190), (.018, .205), (.022, .218), (0, .226)], seg(24, 9, 5), 'email', LAPIS, .35).t(-.05, 0, 0)
     a += sum((zeichen(['ankh', 'auge', 'skarab', 'djed'][i], .035, .003, KARNEOL, 'email', .3).r(-52, 0, 0).t(0, .143, .155).r(0, i * 90, 0).t(-.05, 0, 0) for i in range(4)), M()) if S.art == 'voll' else M()
@@ -65,7 +65,7 @@ def oellampe(a):
     if fein_(): a += skarabaeus(.075, TUERKIS).r(0, -90, 0).t(-.395, .19, 0) + sum((dreh([(.018, -.006), (.026, 0), (.018, .006)], seg(12, 6, 4), 'email', c, .35).r(0, 0, w).t(x, y, 0) for x, y, w, c in ((-.29, .092, 85, LAPIS), (-.375, .245, -20, KARNEOL), (-.30, .305, 75, LAPIS))), M())
 
 
-@modell('Glutbecken', 'Glutbecken', G, 'SZ_Glutbecken', stufen=2, ao=0.3, note='Sechs Skarabäusbeine aus Gold halten die Glutschale, hohe Flammen')
+@modell('Glutbecken', 'Glutbecken', G, 'SZ_Glutbecken', stufen=2, ao=0.3, misch=1.3, note='Sechs Skarabäusbeine aus Gold halten die Glutschale, hohe Flammen')
 def glutbecken(a):
     a += sockel8(1.00, .56, .42, 12, NACHTS, 8); n = je(voll=64, pc=36, q=30, pcf=60, qf=50); a += gefaess([(0, .98), (.30, .98), (.36, 1.02), (.42, 1.12), (.62, 1.24), (.715, 1.35), (.70, 1.38), (.60, 1.35), (0, 1.27)], NACHTS, n, ((1.18, .10, 'gold'), (1.05, .03, GOLD)), 'stein', .15, ecken=(1, 5)); a += dreh([(.70, 1.335), (.745, 1.345), (.755, 1.375), (.735, 1.40), (.69, 1.395)], seg(48, 18, 9), 'metall', GOLD, 1.0) + oben(dreh([(0, 1.368), (.66, 1.368)], seg(40, 14, 8), 'weiss', '#d8481c', laengs=False).stoff('gluehen'))
     for i in range(6 if nah() else 3):
@@ -97,7 +97,7 @@ def schlangenfackel(a):
     feuer(a, (0, 1.43, 0), .15, .84, 17, funken=1, n=je(voll=11, pc=6, q=4, pcf=2, qf=1))
 
 
-@modell('Schreiberpult', 'Schreiberpult', G, 'SZ_Schreiberpult', stufen=2, ao=0.25, note='Tisch des Schreibers: Papyrus, Palette mit Farben, Tuschekrug mit wippender Feder, Öllampe')
+@modell('Schreiberpult', 'Schreiberpult', G, 'SZ_Schreiberpult', stufen=2, ao=0.25, misch=.8, note='Tisch des Schreibers: Papyrus, Palette mit Farben, Tuschekrug mit wippender Feder, Öllampe')
 def schreiberpult(a):
     for sx in (-1, 1):
         for sz in (-1, 1): a += dreh([(0, 0), (.070, 0), (.078, .025), (.050, .06), (.046, .30), (.060, .62), (.078, .74), (.085, .82), (0, .82)], seg(18, 8, 4), 'stein', NACHTS, .12, laengs=False).t(-.10 + sx * .70, 0, sz * .27); a += sum((dreh([(q, y), (q + .008, y + .012), (q, y + .024)], seg(18, 8, 5), 'metall', GOLD, 1.0, laengs=False).t(-.10 + sx * .70, 0, sz * .27) for y, q in ((.06, .049), (.60, .059))), M()) if nah() else M()
@@ -153,7 +153,7 @@ def sonnenzeichen(a):
         so = sum((dreh([(0, .165 * k), (r * .42, .150 * k), (r * .78, .090 * k), (r * .97, .0)], je(voll=16, pc=12, q=8, pcf=6, qf=5) / max(S.q, 1e-6), 'weiss', '#ffb448', hart=5, streu=0) for _ in (0,)), M()).r(90, 0, 0); so.C = np.clip(so.C * (.70 + .50 * np.clip(so.N @ norm(A(.4, .8, .5)), 0, 1))[:, None], 0, 1); a.teil(so.stoff('sonne').t(x, 0, .13), (x, 0, .13), pulst(.035, 3, ph=i / 3))
 
 
-@modell('Gong', 'Tempelgong', G, 'SG_Gong', stufen=2, ao=0.3, note='Gehämmerter Bronzegong mit Sonnenrelief zwischen Papyrussäulen; er schwingt nach')
+@modell('Gong', 'Tempelgong', G, 'SG_Gong', stufen=2, ao=0.3, misch=1.2, note='Gehämmerter Bronzegong mit Sonnenrelief zwischen Papyrussäulen; er schwingt nach')
 def gong(a):
     for s in (-1, 1): a += saeule(2.28, .150, 5, 'papyrus', 40, 8, HELLS, deck=False).t(s * .83, 0, 0)
     a += block(2.08, .18, .36, 940, HOLZ2, .016, 0, 'eiche', lf=True).t(0, 2.37, 0) + kranz(1.98, .26, .19, .06, blatt=.07, rundstab=False).t(0, 2.46, 0); a += sum((fries(1.98, .13, 'gold').r(0, 0 if s > 0 else 180, 0).t(0, 2.37, s * .184) for s in (-1, 1)), M()) if nah() else M()

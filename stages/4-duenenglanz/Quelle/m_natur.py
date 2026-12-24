@@ -109,7 +109,7 @@ def felsstock(H, rx, rz=None, seed=1, lagen=7, ecken=7, profil=None, stufe=0.10,
     """Geschichteter Fels: kantiger Grundriss, feste und weiche Lagen mit Absätzen, Klüfte, gebrochene Kanten; Fuß bei y0, Oberkante H."""
     g = rng(seed); rz = rz or rx; profil = profil or (lambda t: 1 - 0.20 * t ** 1.7); gr = (rx + rz) / 2; w = (np.arange(ecken) + g.uniform(-0.28, 0.28, ecken)) * TAU / ecken + g.uniform(0, 1); d = g.uniform(0.86, 1.02, ecken); di = g.uniform(0.55, 1.6, lagen); ys = y0 + np.r_[0, np.cumsum(di)] / di.sum() * (H - y0); hs = np.where((np.arange(lagen) + int(g.integers(2))) % 2, g.uniform(0.75, 1, lagen), g.uniform(0, 0.5, lagen)); vd = g.uniform(-streck, streck, (lagen, ecken)); vx = g.normal(0, versatz, (lagen, 2)); vx[0] = 0; lg = np.arange(lagen); kl = g.uniform(0, TAU, 9); kt = g.uniform(0.4, 1, (lagen, 9)) * (hs[:, None] > 0.5)
     if S.art not in ('voll', 'pc'):
-        m = {'q': max(2, int(np.ceil(lagen * 0.32))), 'qm': 2, 'pcm': 3, 'pcf': 2 if H < 12 else 4, 'qf': 1 if H < 6 else 2 if H < 12 else 3}[S.art]; gp = np.array_split(lg, m); ys = np.r_[[ys[q[0]] for q in gp], ys[-1]]; hs = np.array([hs[q].max() if i % 2 == 0 else hs[q].min() for i, q in enumerate(gp)]); vd = np.array([vd[q].mean(0) for q in gp]); vx = np.array([vx[q].mean(0) for q in gp]); lagen = m
+        m = {'q': max(2, int(np.ceil(lagen * (0.32 + 0.45 * S.misch)))), 'qm': 2, 'pcm': 3, 'pcf': 2 if H < 12 else 4, 'qf': 1 if H < 6 else 2 if H < 12 else 3}[S.art]; gp = np.array_split(lg, m); ys = np.r_[[ys[q[0]] for q in gp], ys[-1]]; hs = np.array([hs[q].max() if i % 2 == 0 else hs[q].min() for i, q in enumerate(gp)]); vd = np.array([vd[q].mean(0) for q in gp]); vx = np.array([vx[q].mean(0) for q in gp]); lagen = m
     if S.art == 'voll': n = int(nth * fein); th = np.linspace(0, TAU, n + 1)
     else:
         ec = []
@@ -121,7 +121,7 @@ def felsstock(H, rx, rz=None, seed=1, lagen=7, ecken=7, profil=None, stufe=0.10,
         R = (np.maximum(ct / dd, 0) ** 24).sum(1) ** (-1 / 24) if S.art == 'voll' else 1 / np.maximum((ct / dd).max(1), 1e-3)
         s = 1 - stufe * (1 - hs[k]); e = min(0.24 * dy, 0.05 * gr)
         if S.art == 'voll': m = max(1, int(np.ceil(dy / (0.085 * gr * 2)))); rei = [(a, 1.0, -0.6), (a + 0.4 * e, 0.3, 0)] + [(q, 0, 0) for q in np.linspace(a + e, b - e, m + 1)] + [(b - 0.35 * e, 0.3, 0.8), (b, 1.0, 1.0)]
-        elif S.art == 'pc' and fein > 0.55: rei = [(a, 0.4, -0.5), (b - e, 0, 0.1), (b, 1.0, 1.0)]
+        elif S.art == 'pc' and fein > 0.55 or S.misch: rei = [(a, 0.4, -0.5), (b - e, 0, 0.1), (b, 1.0, 1.0)]
         else: rei = [(a, 0.0, -0.4), (b, 0.6, 0.7)]
         for y, f, h in rei: Z.append((y, k, s * (1 - f * e / gr), h, R))
     rows, hell = [], []
