@@ -1,0 +1,290 @@
+[
+ {
+  "nr": 10,
+  "titel": "Four guardians. One dragon. One wand.",
+  "art": "Reel",
+  "wann": "2026-12-25T19:00",
+  "tags": "#gaming #virtualreality #metaquest #vrgaming #fantasy",
+  "punkte": 99,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 24.4,
+   "mb": 16.8,
+   "ton": true,
+   "lufs": -14.3,
+   "spitze": -1.7,
+   "ende_db": -72.2,
+   "bewegung": 3.36
+  }
+ },
+ {
+  "nr": 11,
+  "titel": "Can you guess the spell?",
+  "art": "Reel",
+  "wann": "2026-12-26T19:00",
+  "tags": "#gaming #vr #metaquest #indiegame #quiz",
+  "punkte": 99,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 24.0,
+   "mb": 16.1,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -1.0,
+   "ende_db": -68.3,
+   "bewegung": 3.0
+  }
+ },
+ {
+  "nr": 12,
+  "titel": "The plan vs. what actually happened",
+  "art": "Reel",
+  "wann": "2026-12-27T19:00",
+  "tags": "#gaming #vr #metaquest #vrgaming #coopgames",
+  "punkte": 99,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 20.0,
+   "mb": 13.6,
+   "ton": true,
+   "lufs": -14.5,
+   "spitze": -0.9,
+   "ende_db": -65.9,
+   "bewegung": 10.79
+  }
+ },
+ {
+  "nr": 13,
+  "titel": "Animals I met while playing as a wizard",
+  "art": "Reel",
+  "wann": "2026-12-28T19:00",
+  "tags": "#gaming #virtualreality #metaquest #indiegame #cuteanimals",
+  "punkte": 95,
+  "teile": {
+   "zeit": 95,
+   "hashtags": 100,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 21.4,
+   "mb": 10.9,
+   "ton": true,
+   "lufs": -14.2,
+   "spitze": -2.5,
+   "ende_db": -79.5,
+   "bewegung": 2.05
+  }
+ },
+ {
+  "nr": 2,
+  "titel": "You draw your spells",
+  "art": "Reel",
+  "wann": "2026-12-29T18:00",
+  "tags": "#gaming #virtualreality #metaquest #vrgaming #magic",
+  "punkte": 100,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.5,
+   "mb": 15.9,
+   "ton": true,
+   "lufs": -13.8,
+   "spitze": -1.7,
+   "ende_db": -43.8,
+   "bewegung": 8.0
+  }
+ },
+ {
+  "nr": 3,
+  "titel": "How to throw a fireball",
+  "art": "Karussell",
+  "wann": "2026-12-30T18:00",
+  "tags": "#gaming #vr #metaquest #vrgaming #magic",
+  "punkte": 100,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "bilder": 4
+  }
+ },
+ {
+  "nr": 1,
+  "titel": "Key Art",
+  "art": "Bild",
+  "wann": "2027-01-01T19:00",
+  "tags": "#gaming #virtualreality #metaquest #indiegame #dragon",
+  "punkte": 96,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 100,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)"
+  ],
+  "technik": {
+   "bilder": 1
+  }
+ },
+ {
+  "nr": 4,
+  "titel": "Which rune first?",
+  "art": "Bild",
+  "wann": "2027-01-03T19:00",
+  "tags": "#videogames #vr #metaquest #indiegame #magic",
+  "punkte": 99,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "bilder": 1
+  }
+ },
+ {
+  "nr": 5,
+  "titel": "Who are your three?",
+  "art": "Bild",
+  "wann": "2027-01-05T18:00",
+  "tags": "#gaming #virtualreality #metaquest #vrgaming #coopgames",
+  "punkte": 100,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "bilder": 1
+  }
+ },
+ {
+  "nr": 6,
+  "titel": "Pick your mage",
+  "art": "Karussell",
+  "wann": "2027-01-07T19:00",
+  "tags": "#gaming #virtualreality #metaquest #indiegame #characterdesign",
+  "punkte": 99,
+  "teile": {
+   "zeit": 96,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "bilder": 5
+  }
+ },
+ {
+  "nr": 7,
+  "titel": "Five worlds",
+  "art": "Karussell",
+  "wann": "2027-01-10T19:00",
+  "tags": "#gaming #virtualreality #metaquest #indiegame #gameart",
+  "punkte": 99,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "bilder": 6
+  }
+ },
+ {
+  "nr": 8,
+  "titel": "Not everything here bites",
+  "art": "Bild",
+  "wann": "2027-01-12T18:00",
+  "tags": "#gaming #vr #metaquest #cozygames #penguins",
+  "punkte": 100,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "bilder": 1
+  }
+ },
+ {
+  "nr": 9,
+  "titel": "This one does",
+  "art": "Bild",
+  "wann": "2027-01-13T18:00",
+  "tags": "#videogames #virtualreality #metaquest #vrgaming #dragon",
+  "punkte": 100,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 100,
+   "medien": 100
+  },
+  "hinweise": [],
+  "technik": {
+   "bilder": 1
+  }
+ }
+]

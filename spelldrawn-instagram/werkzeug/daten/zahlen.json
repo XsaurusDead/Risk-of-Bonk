@@ -1,0 +1,4 @@
+{
+ "hinweis": "Echte Zahlen aus Metricool, je Post und Abrufzeit. Füllen mit: python3 analyse.py zahlen <export.json>",
+ "messungen": []
+}

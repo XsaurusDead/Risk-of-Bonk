@@ -1,0 +1,179 @@
+{
+ "stand": "2026-12-24",
+ "hinweis": "Beitragszahlen sind grobe Werte von Hashtag-Seiten aus der Websuche, null = keine Zahl gefunden. stufe: riesig, gross, mittel, nische; ohne Zahl ist die Stufe eine Einschätzung.",
+ "regel": "Instagram: höchstens 5 Hashtags, lieber gezielt als allgemein (Threads-Beitrag vom Dezember 2025, zitiert von BetaNews). Mischung: 1 riesiger, 1 bis 2 mittlere VR-Tags, #metaquest, 1 Thema des Posts.",
+ "quelle_regel": "https://betanews.com/article/instagram-puts-a-limit-on-hashtag-usage",
+ "tags": {
+  "gaming": {
+   "beitraege": 54400000,
+   "stufe": "riesig",
+   "art": "allgemein",
+   "quelle": "https://best-hashtags.com/hashtag/gamevr/"
+  },
+  "gamer": {
+   "beitraege": 49100000,
+   "stufe": "riesig",
+   "art": "allgemein",
+   "quelle": "https://best-hashtags.com/hashtag/gamevr/"
+  },
+  "videogames": {
+   "beitraege": 26400000,
+   "stufe": "riesig",
+   "art": "allgemein",
+   "quelle": "https://best-hashtags.com/hashtag/vrtech/"
+  },
+  "vr": {
+   "beitraege": 3000000,
+   "stufe": "gross",
+   "art": "plattform",
+   "quelle": "https://displaypurposes.com/hashtags/hashtag/vr"
+  },
+  "virtualreality": {
+   "beitraege": 2140000,
+   "stufe": "gross",
+   "art": "plattform",
+   "quelle": "https://best-hashtags.com/hashtag/arvr/"
+  },
+  "metaquest": {
+   "beitraege": null,
+   "stufe": "mittel",
+   "art": "plattform"
+  },
+  "metaquest3": {
+   "beitraege": null,
+   "stufe": "mittel",
+   "art": "plattform"
+  },
+  "vrgaming": {
+   "beitraege": 106000,
+   "stufe": "nische",
+   "art": "plattform",
+   "quelle": "https://best-hashtags.com/hashtag/arvr/"
+  },
+  "vrgames": {
+   "beitraege": 80000,
+   "stufe": "nische",
+   "art": "plattform",
+   "quelle": "https://best-hashtags.com/hashtag/vrgames/"
+  },
+  "indiegame": {
+   "beitraege": 1030000,
+   "stufe": "gross",
+   "art": "genre",
+   "quelle": "https://iqhashtags.com/hashtags/hashtag/indiegame"
+  },
+  "coopgames": {
+   "beitraege": null,
+   "stufe": "nische",
+   "art": "thema",
+   "passt": [
+    "co-op",
+    "friends",
+    "squad",
+    "team"
+   ]
+  },
+  "fantasy": {
+   "beitraege": null,
+   "stufe": "gross",
+   "art": "thema",
+   "passt": [
+    "guardian",
+    "dragon",
+    "world",
+    "mage",
+    "castle"
+   ]
+  },
+  "dragon": {
+   "beitraege": null,
+   "stufe": "gross",
+   "art": "thema",
+   "passt": [
+    "dragon"
+   ]
+  },
+  "wizard": {
+   "beitraege": null,
+   "stufe": "mittel",
+   "art": "thema",
+   "passt": [
+    "wizard",
+    "wand",
+    "mage",
+    "spell"
+   ]
+  },
+  "magic": {
+   "beitraege": null,
+   "stufe": "gross",
+   "art": "thema",
+   "passt": [
+    "magic",
+    "spell",
+    "rune"
+   ]
+  },
+  "quiz": {
+   "beitraege": null,
+   "stufe": "gross",
+   "art": "thema",
+   "passt": [
+    "guess",
+    "quiz"
+   ]
+  },
+  "cuteanimals": {
+   "beitraege": null,
+   "stufe": "gross",
+   "art": "thema",
+   "passt": [
+    "animals",
+    "penguin"
+   ]
+  },
+  "penguins": {
+   "beitraege": null,
+   "stufe": "mittel",
+   "art": "thema",
+   "passt": [
+    "penguin"
+   ]
+  },
+  "cozygames": {
+   "beitraege": null,
+   "stufe": "mittel",
+   "art": "thema",
+   "passt": [
+    "penguin"
+   ]
+  },
+  "characterdesign": {
+   "beitraege": null,
+   "stufe": "gross",
+   "art": "thema",
+   "passt": [
+    "mages",
+    "mage"
+   ]
+  },
+  "gameart": {
+   "beitraege": null,
+   "stufe": "gross",
+   "art": "thema",
+   "passt": [
+    "world",
+    "mages",
+    "dragon"
+   ]
+  },
+  "gamedev": {
+   "beitraege": null,
+   "stufe": "gross",
+   "art": "thema",
+   "passt": [
+    "building"
+   ]
+  }
+ }
+}

@@ -1,0 +1,404 @@
+{
+ "stand": "2026-12-24",
+ "zonen": [
+  {
+   "name": "Westeuropa (UK, Irland, Portugal)",
+   "versatz": -1,
+   "gewicht": 0.15
+  },
+  {
+   "name": "Mitteleuropa (DE, FR, IT, ES, PL, NL …)",
+   "versatz": 0,
+   "gewicht": 0.7
+  },
+  {
+   "name": "Osteuropa (RO, GR, FI, BG, Baltikum, UA)",
+   "versatz": 1,
+   "gewicht": 0.15
+  }
+ ],
+ "zonen_hinweis": "Gewichte sind grob nach Einwohnern geschätzt, kein Messwert.",
+ "feiertage": [
+  "2026-12-25",
+  "2026-12-26",
+  "2027-01-01"
+ ],
+ "metricool_allgemein": {
+  "zeitzone": "Europe/Berlin",
+  "gewicht": 0.3,
+  "hinweis": "Werte aus Metricools Zeitempfehlung. Der Account hat noch keine Follower, es sind also keine eigenen Daten. Was genau gezählt wird, sagt Metricool nicht, daher nur 30 Prozent Gewicht.",
+  "werte": {
+   "1": [
+    508,
+    283,
+    221,
+    203,
+    255,
+    427,
+    878,
+    1874,
+    3127,
+    4646,
+    5528,
+    5117,
+    4994,
+    3663,
+    3537,
+    3825,
+    3792,
+    3988,
+    4206,
+    3533,
+    2455,
+    1463,
+    901,
+    555
+   ],
+   "2": [
+    466,
+    283,
+    165,
+    131,
+    177,
+    369,
+    773,
+    1591,
+    2765,
+    3835,
+    4942,
+    4642,
+    4656,
+    3326,
+    3324,
+    3589,
+    3532,
+    4140,
+    4788,
+    3984,
+    2916,
+    1704,
+    1018,
+    866
+   ],
+   "3": [
+    1121,
+    474,
+    258,
+    177,
+    230,
+    433,
+    1142,
+    2125,
+    3781,
+    5201,
+    6506,
+    6063,
+    5774,
+    4327,
+    4263,
+    4104,
+    4357,
+    4541,
+    4869,
+    3992,
+    3024,
+    1799,
+    963,
+    706
+   ],
+   "4": [
+    556,
+    384,
+    221,
+    174,
+    182,
+    412,
+    1082,
+    1996,
+    3269,
+    4737,
+    6275,
+    5713,
+    5730,
+    4438,
+    4261,
+    4563,
+    4515,
+    4697,
+    5078,
+    4124,
+    3156,
+    1834,
+    1034,
+    688
+   ],
+   "5": [
+    576,
+    401,
+    226,
+    176,
+    247,
+    470,
+    1120,
+    1908,
+    3573,
+    5039,
+    6734,
+    5952,
+    5909,
+    4641,
+    4336,
+    4517,
+    4490,
+    4570,
+    4418,
+    3360,
+    2339,
+    1440,
+    864,
+    546
+   ],
+   "6": [
+    525,
+    289,
+    174,
+    143,
+    144,
+    282,
+    511,
+    957,
+    1656,
+    2430,
+    3409,
+    2816,
+    2822,
+    2010,
+    1910,
+    2009,
+    2091,
+    1938,
+    2393,
+    2028,
+    1376,
+    1031,
+    617,
+    487
+   ],
+   "7": [
+    385,
+    271,
+    161,
+    92,
+    175,
+    228,
+    403,
+    822,
+    1330,
+    1968,
+    2582,
+    2218,
+    2410,
+    1777,
+    1634,
+    1759,
+    1696,
+    1890,
+    2253,
+    2232,
+    1523,
+    1021,
+    597,
+    488
+   ]
+  }
+ },
+ "studien_hinweis": "Aus Suchergebnissen zusammengetragen, die Originalseiten waren aus der Arbeitsumgebung nicht abrufbar.",
+ "studien_format": "fenster: Wochentage (1=Mo), Ortszeit von bis (bis ausgeschlossen), spitze = beste Stunde",
+ "studien": [
+  {
+   "name": "Metricool 2026 (24,4 Mio. Beiträge, weltweit)",
+   "url": "https://metricool.com/best-time-to-post-on-instagram/",
+   "gewicht": 1.0,
+   "fenster": [
+    {
+     "tage": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "von": 18,
+     "bis": 21,
+     "spitze": 20
+    }
+   ]
+  },
+  {
+   "name": "Buffer 2026 (9,6 Mio. Beiträge, Ortszeit des Accounts)",
+   "url": "https://buffer.com/resources/when-is-the-best-time-to-post-on-instagram/",
+   "gewicht": 1.0,
+   "fenster": [
+    {
+     "tage": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "von": 18,
+     "bis": 23
+    },
+    {
+     "tage": [
+      3
+     ],
+     "von": 12,
+     "bis": 13,
+     "spitze": 12
+    },
+    {
+     "tage": [
+      3
+     ],
+     "von": 18,
+     "bis": 19,
+     "spitze": 18
+    },
+    {
+     "tage": [
+      4
+     ],
+     "von": 9,
+     "bis": 10,
+     "spitze": 9
+    },
+    {
+     "tage": [
+      7
+     ],
+     "von": 21,
+     "bis": 23,
+     "spitze": 21
+    }
+   ]
+  },
+  {
+   "name": "Sprout Social 2026 (weltweit)",
+   "url": "https://sproutsocial.com/best-times-to-post/instagram-media",
+   "gewicht": 0.7,
+   "fenster": [
+    {
+     "tage": [
+      1
+     ],
+     "von": 14,
+     "bis": 16
+    },
+    {
+     "tage": [
+      2
+     ],
+     "von": 13,
+     "bis": 19
+    },
+    {
+     "tage": [
+      3
+     ],
+     "von": 12,
+     "bis": 21
+    }
+   ]
+  },
+  {
+   "name": "Iconosquare (nur Reels)",
+   "url": "https://www.iconosquare.com/best-time-to-post-on-instagram",
+   "gewicht": 0.5,
+   "fenster": [
+    {
+     "tage": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "von": 8,
+     "bis": 12
+    },
+    {
+     "tage": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "von": 14,
+     "bis": 16
+    },
+    {
+     "tage": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "von": 18,
+     "bis": 21
+    }
+   ]
+  },
+  {
+   "name": "SocialPilot (Angaben für Mitteleuropa)",
+   "url": "https://www.socialpilot.co/insights/best-time-to-post-reels-on-instagram",
+   "gewicht": 0.3,
+   "fenster": [
+    {
+     "tage": [
+      2
+     ],
+     "von": 7,
+     "bis": 8
+    },
+    {
+     "tage": [
+      3
+     ],
+     "von": 10,
+     "bis": 12
+    },
+    {
+     "tage": [
+      5
+     ],
+     "von": 6,
+     "bis": 7
+    }
+   ]
+  }
+ ],
+ "tage_faktor": {
+  "1": 0.95,
+  "2": 1.0,
+  "3": 1.0,
+  "4": 1.0,
+  "5": 0.95,
+  "6": 0.88,
+  "7": 0.95
+ },
+ "tage_hinweis": "Mittwoch, Dienstag und Donnerstag liegen in Buffer und Metricool vorn, Samstag hinten. Die Abstände sind geschätzt."
+}

@@ -30,9 +30,9 @@ Bald verfügbar
 
 ## Posts
 
-Alle 13 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit. Die vier neuen Reels kommen zuerst.
+Alle 13 Posts sind in Metricool eingeplant, Zeiten in deutscher Zeit und auf das europäische Publikum gelegt. Zuerst die fünf Reels, dann alles andere. Prüfergebnis: `BEWERTUNG.md`.
 
-### 10. Four guardians. One dragon. One wand. (Reel, 2026-12-25, 10:00 Uhr)
+### 10. Four guardians. One dragon. One wand. (Reel, 2026-12-25, 19:00 Uhr)
 
 Dateien: `posts/10_reel-guardians.mp4`, `posts/10_reel-guardians-cover.jpg`
 
@@ -47,12 +47,12 @@ Follow @spelldrawn so you're there on day one.
 
 Which guardian are you NOT fighting alone: I, II, III or IV? 👇
 
-#gaming #gamer #virtualreality #metaquest #fantasy
+#gaming #virtualreality #metaquest #vrgaming #fantasy
 ```
 
 Alternativtext: Epic teaser reel from the VR game Spelldrawn: four dark guardians appear one after another, a dragon spreads its wings, then a wand draws a glowing rune and spells explode. Text: Coming soon.
 
-### 11. Can you guess the spell? (Reel, 2026-12-25, 18:00 Uhr)
+### 11. Can you guess the spell? (Reel, 2026-12-26, 19:00 Uhr)
 
 Dateien: `posts/11_reel-quiz.mp4`, `posts/11_reel-quiz-cover.jpg`
 
@@ -61,16 +61,16 @@ Can you guess the spell before the timer runs out? ⏳
 
 Three runes, one bonus round, zero mercy. Comment your score and your answer for the last one: A or B?
 
-In Spelldrawn you draw every one of these with your own hand, in VR, while something runs at you.
+Spelldrawn is a co-op VR magic game where you draw every one of these with your own hand, while something runs at you.
 
 Coming soon to Meta Quest. Send this to the friend who thinks they're a genius and follow @spelldrawn for round 2. 🪄
 
-#gaming #videogames #vr #metaquest #quiz
+#gaming #vr #metaquest #indiegame #quiz
 ```
 
 Alternativtext: Quiz reel from the VR game Spelldrawn: a wand draws a circle, a square, a spiral and an hourglass, viewers choose between two spell names before the timer runs out.
 
-### 12. The plan vs. what actually happened (Reel, 2026-12-26, 18:00 Uhr)
+### 12. The plan vs. what actually happened (Reel, 2026-12-27, 19:00 Uhr)
 
 Dateien: `posts/12_reel-plan.mp4`, `posts/12_reel-plan-cover.jpg`
 
@@ -83,12 +83,12 @@ Spelldrawn is online co-op magic in VR for up to four players. Coming soon to Me
 
 Tag the friend who opens the chest every single time. 👇 And follow @spelldrawn so your squad is ready for launch.
 
-#gaming #gamer #vr #metaquest #coopgames
+#gaming #vr #metaquest #vrgaming #coopgames
 ```
 
 Alternativtext: Funny co-op reel from the VR game Spelldrawn: four mages make a plan in a mine, one of them opens a chest that turns out to be a monster, and all of them run from a horde of skeletons.
 
-### 13. Animals I met while playing as a wizard (Reel, 2026-12-27, 18:00 Uhr)
+### 13. Animals I met while playing as a wizard (Reel, 2026-12-28, 19:00 Uhr)
 
 Dateien: `posts/13_reel-animals.mp4`, `posts/13_reel-animals-cover.jpg`
 
@@ -101,52 +101,12 @@ They all live in Spelldrawn, a co-op VR magic game for Meta Quest where you draw
 
 Which one would you adopt? Tell us in the comments and follow @spelldrawn to meet them at launch.
 
-#gaming #videogames #virtualreality #metaquest #cuteanimals
+#gaming #virtualreality #metaquest #indiegame #cuteanimals
 ```
 
 Alternativtext: Scrapbook reel from the VR game Spelldrawn with instant photos of penguins, a snow owl, a seal, a mole with a miner's helmet, a lava turtle and a baby phoenix, then a snarling hellhound stamped Do not pet.
 
-### 1. Key Art (Bild, 2026-12-28, 18:00 Uhr)
-
-Dateien: `posts/01_coming-soon.jpg`
-
-```
-Spelldrawn is coming. 🐉
-
-A co-op VR magic game for Meta Quest where you draw your own spells. Trace a rune in the air, aim, let go. Play solo or bring up to three friends. You'll want them for the big one in the back.
-
-Follow @spelldrawn so you don't miss the release.
-
-🇩🇪 Spelldrawn kommt: ein VR-Zauberspiel, in dem du deine Zauber selbst zeichnest. Allein oder mit bis zu drei Freunden.
-
-#gaming #videogames #virtualreality #metaquest #dragon
-```
-
-Alternativtext: Four mages seen from behind face a huge red dragon with spread wings between two lava falls. Text: Spelldrawn, coming soon.
-
-### 3. How to throw a fireball (Karussell, 2026-12-29, 18:00 Uhr)
-
-Dateien: `posts/03_fireball_1.jpg`, `posts/03_fireball_2.jpg`, `posts/03_fireball_3.jpg`, `posts/03_fireball_4.jpg`
-
-```
-How to throw a fireball in VR:
-
-1. Draw a circle
-2. Hold still until the rune locks in
-3. Aim and let go
-
-The wolves would like a word. Save this for launch day. 🔥
-
-Spelldrawn is a co-op magic game for Meta Quest, coming soon.
-
-🇩🇪 Feuerball in drei Schritten: Kreis zeichnen, kurz stillhalten, zielen und loslassen.
-
-#gaming #videogames #vr #metaquest #indiegame
-```
-
-Alternativtext: Four slides showing how to cast a fireball: draw a circle in the air, hold still so the rune locks in, then let go and watch it explode.
-
-### 2. You draw your spells (Reel, 2026-12-30, 18:00 Uhr)
+### 2. You draw your spells (Reel, 2026-12-29, 18:00 Uhr)
 
 Dateien: `posts/02_reel.mp4`, `posts/02_reel-cover.jpg`
 
@@ -161,12 +121,52 @@ Which rune would you learn first?
 
 🇩🇪 Kein Knopf für jeden Zauber: Du zeichnest die Rune, zielst und lässt los. Welche lernst du zuerst?
 
-#gaming #gamer #virtualreality #metaquest #magic
+#gaming #virtualreality #metaquest #vrgaming #magic
 ```
 
 Alternativtext: Gameplay from Spelldrawn: a hand with a wand draws glowing runes in the air that turn into a fireball, meteors, lightning and an ice spear.
 
-### 4. Which rune first? (Bild, 2027-01-01, 18:00 Uhr)
+### 3. How to throw a fireball (Karussell, 2026-12-30, 18:00 Uhr)
+
+Dateien: `posts/03_fireball_1.jpg`, `posts/03_fireball_2.jpg`, `posts/03_fireball_3.jpg`, `posts/03_fireball_4.jpg`
+
+```
+How to throw a fireball in VR:
+
+1. Draw a circle
+2. Hold still until the rune locks in
+3. Aim and let go
+
+The wolves would like a word. Save this for launch day. 🔥 What would you throw it at first?
+
+Spelldrawn is a co-op magic game for Meta Quest, coming soon.
+
+🇩🇪 Feuerball in drei Schritten: Kreis zeichnen, kurz stillhalten, zielen und loslassen.
+
+#gaming #vr #metaquest #vrgaming #magic
+```
+
+Alternativtext: Four slides showing how to cast a fireball: draw a circle in the air, hold still so the rune locks in, then let go and watch it explode.
+
+### 1. Key Art (Bild, 2027-01-01, 19:00 Uhr)
+
+Dateien: `posts/01_coming-soon.jpg`
+
+```
+Spelldrawn is coming. 🐉
+
+A co-op VR magic game for Meta Quest where you draw your own spells. Trace a rune in the air, aim, let go. Play solo or bring up to three friends. You'll want them for the big one in the back.
+
+Who are you bringing? Follow @spelldrawn so you don't miss the release.
+
+🇩🇪 Spelldrawn kommt: ein VR-Zauberspiel, in dem du deine Zauber selbst zeichnest. Allein oder mit bis zu drei Freunden.
+
+#gaming #virtualreality #metaquest #indiegame #dragon
+```
+
+Alternativtext: Four mages seen from behind face a huge red dragon with spread wings between two lava falls. Text: Spelldrawn, coming soon.
+
+### 4. Which rune first? (Bild, 2027-01-03, 19:00 Uhr)
 
 Dateien: `posts/04_which-rune.jpg`
 
@@ -184,12 +184,12 @@ Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
 
 🇩🇪 Mit welcher Rune fängst du an? Schreib A, B, C oder D.
 
-#gaming #virtualreality #metaquest #vrgaming #magic
+#videogames #vr #metaquest #indiegame #magic
 ```
 
 Alternativtext: Four glowing runes on a violet background: circle for Fireball, zigzag for Chain Lightning, heart for Healing Spring, square for Meteor.
 
-### 5. Who are your three? (Bild, 2027-01-03, 18:00 Uhr)
+### 5. Who are your three? (Bild, 2027-01-05, 18:00 Uhr)
 
 Dateien: `posts/05_who-are-your-three.jpg`
 
@@ -204,12 +204,12 @@ Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
 
 🇩🇪 Online-Koop für bis zu vier. Den Sprachchat hörst du umso lauter, je näher ihr euch seid. Wen nimmst du mit?
 
-#gaming #virtualreality #metaquest #gamer #coopgames
+#gaming #virtualreality #metaquest #vrgaming #coopgames
 ```
 
 Alternativtext: Four mages cheer in the snow in front of the lit stairs of a frost castle at night. Text: Who are your three?
 
-### 6. Pick your mage (Karussell, 2027-01-05, 18:00 Uhr)
+### 6. Pick your mage (Karussell, 2027-01-07, 19:00 Uhr)
 
 Dateien: `posts/06_mages_1.jpg`, `posts/06_mages_2.jpg`, `posts/06_mages_3.jpg`, `posts/06_mages_4.jpg`, `posts/06_mages_5.jpg`
 
@@ -221,38 +221,40 @@ Niva, Frost Queen
 Sylva, Forest Keeper
 Vesper, Moon Witch
 
-Who are you picking?
+Who are you picking? Tell us in the comments.
 
 Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
 
 🇩🇪 Vier von zehn Magiern: Kael, Niva, Sylva und Vesper. Wen spielst du?
 
-#gaming #virtualreality #metaquest #characterdesign #gameart
+#gaming #virtualreality #metaquest #indiegame #characterdesign
 ```
 
 Alternativtext: Portraits of four mages from Spelldrawn: Kael in red with a flame, Niva in ice blue with a crown, Sylva in green with antlers, Vesper in violet with a witch hat.
 
-### 7. Five worlds (Karussell, 2027-01-07, 18:00 Uhr)
+### 7. Five worlds (Karussell, 2027-01-10, 19:00 Uhr)
 
 Dateien: `posts/07_worlds_1.jpg`, `posts/07_worlds_2.jpg`, `posts/07_worlds_3.jpg`, `posts/07_worlds_4.jpg`, `posts/07_worlds_5.jpg`, `posts/07_worlds_6.jpg`
 
 ```
-Five worlds, one journey: across the meadows, up to the frost castle, down through the mine, into a buried desert. And then further down.
+Five worlds, one journey.
+
+Across the meadows, up to the frost castle, down through the mine, into a buried desert. And then further down.
 
 The first four are reshuffled on every run.
 
-Where would you go first?
+Where would you go first? Comment your world.
 
 Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
 
 🇩🇪 Fünf Welten, eine Reise. Die ersten vier werden bei jedem Run neu gewürfelt.
 
-#gaming #virtualreality #metaquest #gameart #fantasy
+#gaming #virtualreality #metaquest #indiegame #gameart
 ```
 
 Alternativtext: The five worlds of Spelldrawn: green meadows, a frost castle under northern lights, an abandoned mine, a pyramid in a sunken desert and a gate to a lava world.
 
-### 8. Not everything here bites (Bild, 2027-01-09, 18:00 Uhr)
+### 8. Not everything here bites (Bild, 2027-01-12, 18:00 Uhr)
 
 Dateien: `posts/08_not-everything-bites.jpg`
 
@@ -267,12 +269,12 @@ Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
 
 🇩🇪 Hier beißt nicht alles. Wie soll das kleinste Küken heißen?
 
-#gaming #virtualreality #metaquest #penguins #cozygames
+#gaming #vr #metaquest #cozygames #penguins
 ```
 
 Alternativtext: A penguin and four grey chicks stand in the snow in front of a warm log cabin under green northern lights. Text: Not everything here bites.
 
-### 9. This one does (Bild, 2027-01-10, 18:00 Uhr)
+### 9. This one does (Bild, 2027-01-13, 18:00 Uhr)
 
 Dateien: `posts/09_this-one-does.jpg`
 
@@ -281,16 +283,27 @@ This one does.
 
 (See previous post.)
 
-We won't tell you what waits at the very bottom. Only that you should bring friends.
+We won't tell you what waits at the very bottom. Only that you should bring friends. Who's coming with you?
 
 Spelldrawn is a co-op VR magic game for Meta Quest, coming soon.
 
 🇩🇪 Der hier schon. Mehr verraten wir nicht, nur: Komm besser nicht allein.
 
-#gaming #virtualreality #metaquest #dragon #fantasy
+#videogames #virtualreality #metaquest #vrgaming #dragon
 ```
 
 Alternativtext: Close view of a huge red dragon with golden horns in front of glowing lava. Text: This one does.
+
+## Analyse-Werkzeug
+
+`werkzeug/analyse.py` prüft jeden Post, bevor er online geht, und wertet später die echten Zahlen aus.
+
+- `python3 werkzeug/analyse.py zeiten 2027-01-14 14`: beste Uhrzeiten für Europa ab einem Tag
+- `python3 werkzeug/analyse.py bewerten`: prüft Uhrzeit, Hashtags, Text, Bild und Ton aller Posts, schreibt `BEWERTUNG.md`
+- `python3 werkzeug/analyse.py zahlen export.json`: übernimmt Metricool-Zahlen (Aufrufe, geteilt, gespeichert, Sehdauer)
+- `python3 werkzeug/analyse.py lernen`: vergleicht die Posts miteinander, Schlüsse erst ab sechs Posts
+
+Eigene Zahlen fließen automatisch in die Uhrzeiten ein und zählen mit jedem Post mehr. Braucht Python mit Pillow und ffmpeg. Tests: `python3 -m unittest test_analyse` im Ordner `werkzeug`.
 
 ## Technik
 
