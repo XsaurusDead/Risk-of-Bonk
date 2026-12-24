@@ -78,4 +78,4 @@ if __name__ == '__main__':
     with mp.get_context('fork').Pool(min(int(os.environ.get('PROZ', 2)), len(namen)), maxtasksperchild=1) as p:
         for n, t, z, s in p.imap_unordered(sicher, namen):
             if t is None: print('FEHLER', n, z, flush=True); continue
-            T[n] = t; print(n, f'{s:.0f}s', {k: t[k] for k in ('voll', 'pc', 'q')}, t['bilder'], t['kasten'], {k: round(v, 1) for k, v in z.items()}, flush=True); json.dump(T, open(tab, 'w'), ensure_ascii=False, indent=1)
+            T[n] = t; print(n, f'{s:.0f}s', {k: t[k] for k in ('voll', 'pc', 'q')}, t['bilder'], t['kasten'], {k: round(v, 1) if isinstance(v, (int, float)) else v for k, v in z.items()}, flush=True); json.dump(T, open(tab, 'w'), ensure_ascii=False, indent=1)
