@@ -354,7 +354,9 @@ def gleis(a):
     if S.art != 'q':
         for s in (-1, 1):
             for e in (-1, 1): a += zug(.008, .032, .15, EIS2, f=.002).t(s * SPUR + .016, .115, e * 1.125) + zug(.008, .032, .15, EIS2, f=.002).t(s * SPUR - .016, .115, e * 1.125); a += bolzen([((s * SPUR + .020 * k, .115, e * (1.125 + d)), (k, 0, 0)) for k in (-1, 1) for d in (-.04, .04)], .009, EIS3, 'sechs')
-    for i in range(je(voll=46, pc=8, q=0)): z = g.uniform(-1.12, 1.12); x = g.uniform(-.48, .48); a += brocken_(A_(1, .7, .9) * g.uniform(.022, .042) * je(voll=1, pc=1.4), 6540 + i, 6, [FELS2, KOHLE, NAVY][i % 3], stoff=['stein', 'kohle', 'stein'][i % 3]).r(0, g.uniform(0, 360), 0).t(x, .015, z)
+    for i in range(je(voll=44, pc=38, q=0)):   # Schotterbett: nur in den Lücken zwischen den Schwellen, wo man es sieht
+        z = (-.735, -.245, .245, .735)[i % 4] + g.uniform(-.125, .125); x = g.uniform(-.55, .55); h = g.uniform(.026, .046) * je(voll=1.2, pc=1.25)
+        a += brocken_(A_(1, .72, .9) * h, 6540 + i, 3, [FELS2, KOHLE, FELS2, NAVY][(i // 4 + i) % 4], stoff=['stein', 'kohle', 'stein', 'stein'][(i // 4 + i) % 4]).r(0, g.uniform(0, 360), 0).t(x, h * .42, z)
     if S.art != 'q':   # Rollassel kriecht auf der Schwelle hin und her, lose Steinchen zittern
         a.teil(assel(.034).t(0, .081, -.49), (0, .081, .71), Motion('starr', osc=9, osc_c=1, axis=(0, 1, 0)))
         a.teil(sum((brocken_((r, r * .7, r * .9), 6590 + i, 6, [KOHLE, FELS2][i % 2], stoff=['kohle', 'stein'][i % 2]).t(x, .080 + r * .3, z) for i, (x, z, r) in enumerate(((.13, .02, .022), (.21, -.02, .016), (-.16, .505, .019)))), M()), (.05, .08, .2), Motion('starr', bob=.0035, bob_c=18, osc=.5, osc_c=11, axis=(0, 1, 0)))
@@ -368,7 +370,7 @@ def gleis_bruch(a):
     if fern(): return
     a += sum((stuhl(s * SPUR, z) for s in (-1, 1) for z in (.98, .49, .02)), M()); g = np.random.default_rng(66)
     a += stempel((-.52, .02, -.44), (.10, -.03, -.52), .060, .055, ALTH, 6570, splitter=(0, .26), stoff='altholz'); p = (SPUR + .03, .07, -.76); k = stempel((SPUR + .06, .02, -.78), (SPUR - .46, -.30, -.70), .056, .050, ALTH2, 6571, splitter=(0, .22), stoff='altholz'); a.teil(k, p, pendelt(3.0, 2, (0, 0, 1)))
-    for i in range(je(voll=18, pc=5, q=0)): a += brocken_(A_(1, .7, .9) * g.uniform(.025, .05), 6580 + i, 6, [FELS2, KOHLE][i % 2], stoff=['stein', 'kohle'][i % 2]).r(0, g.uniform(0, 360), 0).t(g.uniform(-.48, .48), .015, g.uniform(-.2, 1.1))
+    for i in range(je(voll=24, pc=20, q=0)): h = g.uniform(.026, .048) * je(voll=1.2, pc=1.25); a += brocken_(A_(1, .72, .9) * h, 6580 + i, 3, [FELS2, KOHLE, FELS2][i % 3], stoff=['stein', 'kohle', 'stein'][i % 3]).r(0, g.uniform(0, 360), 0).t(g.uniform(-.54, .54), h * .42, (.735, .255, 1.12)[i % 3] + g.uniform(-.11, .10))
 
 
 @modell('Drehplatte', 'Drehscheibe', 'Gleise', 'EL_Drehplatte', stufen=2, ao=.2, note='Riffelblech mit gekreuzten Schienen, Messingrand, Rautennabe')
