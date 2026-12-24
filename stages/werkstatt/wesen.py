@@ -325,6 +325,19 @@ class Wesen:
                 m = FG == 1000 + i
                 if p.get('haar') and m.any(): H.append(p['haar'].leicht(neu_[o:o + len(p['m'].P)])); F, FG = F[~m], FG[~m]
                 o += len(p['m'].P)
+        if k and any(p.get('feder') for p in s.teile):   # Federn: Oberseite mit vollem Umriss und wenigen Dreiecken neu verbinden, vereinfacht werden sie zu schmalen Spindeln
+            o = s.nsdf; von = s.vm; X_ = []
+            for i, p in enumerate(s.teile):
+                m = FG == 1000 + i; nu, bd = p.get('feder') or (0, 0)
+                if nu and m.any():
+                    neu_ = {int(von[v]) - o: int(v) for v in np.unique(F[m])}; R_ = [r for r in range(nu) if r != 1 or nu < 4]; f_ = []
+                    for h in ((0, 3 * nu + 3) if bd else (0,)):   # Oberseite, bei Flügeln auch die Unterseite
+                        for a, b in zip(R_, R_[1:]): f_ += [(h + 3 * a, h + 3 * a + 2, h + 3 * b), (h + 3 * a + 2, h + 3 * b + 2, h + 3 * b)]
+                        f_.append((h + 3 * R_[-1], h + 3 * R_[-1] + 2, h + 3 * nu + 1))
+                    if all(v in neu_ for t in f_ for v in t): f_ = np.array([[neu_[v] for v in t] for t in f_]); d_ = (np.cross(s.V[f_[:, 1]] - s.V[f_[:, 0]], s.V[f_[:, 2]] - s.V[f_[:, 0]]) * s.N[f_[:, 0]]).sum(1) < 0; f_[d_] = f_[d_][:, ::-1]; X_.append(f_); F, FG = F[~m], FG[~m]
+                    else: s.zeit['feder?'] = s.zeit.get('feder?', 0) + 1
+                o += len(p['m'].P)
+            if X_: H.append(np.concatenate(X_)); z -= len(H[-1])
         for i, p in enumerate(s.teile):   # Lider und Lidsäume je für sich, sonst laufen sie beim Blinzeln auseinander
             m = FG == 1000 + i
             if p.get('gesicht') and isinstance(p['kn'], str) and p['kn'].startswith('Lid') and m.any(): X = F[m]; F, FG = F[~m], FG[~m]; n = max(24, int(len(X) * (.80, .32)[k])); H.append(vereinfachen(V, *A, X, n) if len(X) > 1.05 * n else X); z -= len(H[-1])

@@ -100,7 +100,16 @@ def augen(w, g, p, r, blick, iris, lidfarbe=None, auf=.62, neig=6, **k):
         w.auge(f'Eye{s}', q, r, b, iris, **{**dict(gross=1.22, pup=.72, platt=.86), **k})
 
 
-def gefieder(w, g, P, D, l, b, c, kn, auf=.16, form='oval', nu=4, tief=.10):
-    """Dachziegelartig liegende Federn: P Punkte (werden auf die Haut gezogen), D Richtung, l Länge, c Farbe je Feder (c0, c1)."""
+def gefieder(w, g, P, D, l, b, c, kn, auf=.16, form='oval', nu=4, tief=.10, zeich=None, leicht=False):
+    """Dachziegelartig liegende Federn: P Punkte (werden auf die Haut gezogen), D Richtung, l Länge, c Farbe je Feder (c0, c1).
+    zeich = (Farbe der Querbinden, Stärke, Farbe des Kiels): gemalte Zeichnung. leicht: eigene Quest-Form je Feder (Umriss bleibt oval; 'beide' = auch von hinten, für Flügel), jede zweite Feder liegt etwas höher, damit sich Nachbarn nicht durchdringen."""
     g.fertig(); P = np.atleast_2d(a3(P)).copy(); D = np.broadcast_to(np.atleast_2d(a3(D)), P.shape); l = np.broadcast_to(l, len(P)).astype(float); b = np.broadcast_to(b, len(P)).astype(float); Q, N = g.drauf(P, 0.004 * w.gr, 14)
-    for i in range(len(P)): n = N[i]; d = D[i] - n * (D[i] @ n); d = norm(norm(d) + n * auf); q = c[i % len(c)] if isinstance(c, list) else c; w.teil(blatt3(Q[i] - n * tief * l[i], d, n, float(l[i]), float(b[i]), q[0], q[1], form, nu, .10, .12, .05, 'weiss', .05), kn(Q[i]) if callable(kn) else kn)
+    for i in range(len(P)):
+        n = N[i]; d = D[i] - n * (D[i] @ n); d = norm(norm(d) + n * auf); q = c[i % len(c)] if isinstance(c, list) else c; fuss = Q[i] - n * (tief - (.045 * (i % 2) if leicht else 0)) * l[i]; mal = None
+        if zeich:
+            quer = norm(np.cross(n, d))
+            def mal(P_, N_, C, fuss=fuss, d=d, quer=quer, l_=l[i], b_=b[i] / 2):
+                x = (P_ - fuss) @ d / l_; y = np.abs((P_ - fuss) @ quer) / b_; band = lambda m, br: np.exp(-((x + .10 * y ** 2 - m) / br) ** 4); fein = .82 + .18 * sin(x * 46 + y * 9)   # Binden leicht gebogen, feine Äste
+                C = C * fein[:, None]; C = misch(C, zeich[0], zeich[1] * np.maximum(band(.50, .060), band(.78, .055)) * np.clip((1.02 - y) / .12, 0, 1)); return misch(C, zeich[2], .48 * np.exp(-(y / .085) ** 2) * (x > .12))
+        w.teil(blatt3(fuss, d, n, float(l[i]), float(b[i]), q[0], q[1], form, nu, .10, .12, .05, 'weiss', .05), kn(Q[i]) if callable(kn) else kn, mal=mal)
+        if leicht: w.teile[-1]['feder'] = (nu, leicht == 'beide')

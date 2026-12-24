@@ -1,0 +1,573 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index 89c4e17..8baa822 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -166,15 +166,18 @@ Shader; ein eigenes Kit gibt es nicht.
+ | `hub_manifest.py` + `kit.py` | baut `v2/assets/hub.glb` (Möbel des Schlosses, zum Teil vereinfacht) |
+ | `mine_kit.py` | baut den Minen-Bausatz der Ebene 2 |
+ | `kit_schonend.mjs` | verkleinert einzelne Bausteine eines GLB schonend und speichert sie als eigenes Kit ohne Bilder |
+-| `fernstufen.mjs` | berechnet die Fernstufen des Schlosses (nach jeder Änderung an den `mondschloss`-Kits neu ausführen) |
++| `fernstufen.mjs` | berechnet die Fernstufen des Schlosses nach festen Regeln (Vorstufe; ausgeliefert ist die Auswahl von `bildstufen.mjs`) |
+ | `stufen.mjs` | berechnet die Fernstufen der Ebenen-Pakete (Morgenhain): zwei kürzere Dreieckslisten je Baustein ohne eigene Fernfassung |
+ | `weitstufe.mjs` | ergänzt die `_fern.bin` um die dritte Stufe für die weite Ferne (nach `stufen.mjs` ausführen) |
+ | `weitdeckel.mjs` | begrenzt die dritte Stufe von Kleinteilen auf das, was ihre Bildgröße hergibt (nach `weitstufe.mjs`; danach `rueckseiten.mjs`). `mondschloss_mobil` hat seine dritte Stufe nur daraus: Schloss-Möbel stehen auch in den Häusern der Ebene 1 |
++| `horizont.mjs` | rechnet aus Weitstufe und Rückseiten die vierte Stufe „Horizont“ (`<kit>_horizont.bin`, ab 60 m, nur Quest, Ebene 1). Nach jeder Änderung an Kit, `_fern.bin` oder `_rueck.bin` als Letztes neu ausführen |
++| `bildstufen.mjs` | wählt die Fernstufen nach dem Bild: rechnet je Teil viele Fassungen, vergleicht sie aus zwölf Richtungen in der Bildgröße der jeweiligen Entfernung mit dem vollen Modell und nimmt die sparsamste ohne sichtbare Lücken. Die Schloss-Listen stammen daraus; danach `rueckseiten.mjs` |
+ | `figurfern.mjs` | hängt an die GLB-Dateien der Magier und des Händlers kürzere Dreieckslisten für die Ferne (`primitive.extras.fern`), nach jeder Änderung an einer Figur neu ausführen: `node figurfern.mjs .011 …_mobil.glb` (Quest), `node figurfern.mjs .005,.011 ….glb` (PC) |
+ | `pflanzenstufen.mjs` | schreibt die Fernlisten nur für die genannten Pflanzen eines Kits neu und lässt alle übrigen stehen: `node pflanzenstufen.mjs <kit>_fern.bin <kit>.glb .35 <Namen>` (PC), `.08` statt `.35` für die Quest; danach `rueckseiten.mjs` |
+ | `einzelstufen.mjs` | schreibt die Fernlisten nur für die genannten Bausteine eines Kits neu, mit fester Zielzahl an Dreiecken: `node einzelstufen.mjs <kit>_fern.bin <kit>.glb Name=Stufe1 …` (mit eigener `_fern`-Fassung) oder `Name=Stufe1,Stufe2,Weit`; danach `rueckseiten.mjs` |
+ | `rueckseiten.mjs` | sucht für ein Kit alle Dreiecke, deren Rückseite ein Spieler im Spiel sehen kann (`<kit>_rueck.bin`). `v2/js/rueckseiten.js` legt dafür beim Laden Gegenstücke an, sonst sähe man durch Kessel, Dächer und Säulenringe hindurch. Nach jeder Änderung an einem Kit und seiner `_fern.bin` neu ausführen, sonst gelten die alten Listen nicht mehr und das Kit bleibt einseitig |
+-| `figurstufe.mjs` | kürzere Dreieckslisten für Figuren mit Skelett, mehrere Figuren in einer Datei |
++| `figurstufe.mjs` | kürzere Dreieckslisten für Figuren mit Skelett, mehrere Figuren in einer Datei. `KLEIN=0.008` hält Körperteile ab dieser Größe (Augen, Ohren, Federn, Stacheln), `ALT=<bisherige Liste>` rechnet nur die genannten Figuren neu |
++| `figurflick.sh` | findet in den leichten Figuren Texturpunkte, die nach dem Vereinfachen eine falsche Körperstelle zeigen, und malt sie richtig nach (`uvflick.mjs`, `uvflick.py`, `uvort.mjs`, `glbecken.mjs`) |
+ | `tools/music/compose.py` | komponiert und rendert die Musik |
+ 
+ ## Bekannte Lücken
+diff --git a/tools/assets/bildstufen.mjs b/tools/assets/bildstufen.mjs
+new file mode 100644
+index 0000000..3a1c0d6
+--- /dev/null
++++ b/tools/assets/bildstufen.mjs
+@@ -0,0 +1,83 @@
++// Fernstufen nach Augenmaß: vereinfacht jedes Teil in vielen Einstellungen, zeichnet jede Fassung aus zwölf Richtungen in der Bildgröße, die sie auf ihre Entfernung
++// in der Brille hat, vergleicht mit dem vollen Modell (Lücken, Umriss, Farbe, verschmierte Textur) und nimmt je Teil und Stufe die sparsamste Fassung, die besteht:
++// kleinstes (Bildfehler + LAMBDA · Dreiecke). Ein Teil wird immer im fertigen Baustein beurteilt: was andere Teile verdecken, darf grob werden.
++// Zwei Schritte:
++//   1. rechnen   MESHOPT=… [TEIL=k/n] node bildstufen.mjs rechne arbeit_k kit.glb Entfernung1,Entfernung2[,Entfernung3]     (n Läufe nebeneinander, k = 0 … n−1)
++//   2. wählen    MESHOPT=… [ALT=…] [LAUT=1] node bildstufen.mjs waehle ziel_fern.bin LAMBDA1,LAMBDA2[,LAMBDA3] arbeit_0 arbeit_1 …     (Sekunden; mit anderem LAMBDA wiederholbar)
++//   LAMBDA: so viele fehlerhafte Bildpunkte ist ein gespartes Dreieck wert (Quest 13,13,18, PC 2 bis 5)
++//   ALT=<bisherige _fern.bin>   beim Rechnen treten die bisherigen Listen mit an, beim Wählen bleiben ihre Einträge und Stufen erhalten, die hier nicht gerechnet wurden
++//   NICHT=<Regex> (beim Wählen, mit ALT) diese Bausteine behalten ihre bisherigen Listen: alles, vor oder in dem das Spiel eigene Flächen zeigt (Schilder, Spiegel, Fenster)
++//   NUR=<Regex> nur diese Bausteine · PXR=1260 Bildpunkte je Radiant
++// Braucht python3 mit Pillow (liest die Farbbilder des Kits). Danach weitdeckel.mjs (falls keine dritte Entfernung) und rueckseiten.mjs neu ausführen.
++import fs from 'fs'; import { execFileSync } from 'child_process'; import { lies, netzteil, vereinfache, schuetze, klumpen, S as MS } from './glb_lesen.mjs';
++const altlesen = (f) => { const B = fs.readFileSync(f), kl = B.readUInt32LE(0), I = new Uint16Array(new Uint8Array(B.subarray(4 + kl)).buffer); return new Map(JSON.parse(B.subarray(4, 4 + kl)).map(e => [e[0] + '|' + e[1], { e, L: [0, 1, 2].map(k => e[5 + 2 * k] && e[4 + 2 * k] >= 0 ? I.subarray(e[4 + 2 * k], e[4 + 2 * k] + e[5 + 2 * k]) : null) }])); };
++const ALT = process.env.ALT ? altlesen(process.env.ALT) : new Map(), schreib = (ziel, kopf, daten) => { const K = Buffer.from(JSON.stringify(kopf)), pad = (4 - K.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(K.length + pad); fs.writeFileSync(ziel, Buffer.concat([H, K, Buffer.alloc(pad, 32), ...daten])); };
++const [was, ziel, kit, ent] = process.argv.slice(2); if (was === 'waehle') { waehle(); process.exit(0); }
++const D = ent.split(',').map(Number), LMAX = 40, NUR = new RegExp(process.env.NUR || '.'), PXR = +(process.env.PXR || 1260), [TK, TN] = (process.env.TEIL || '0/1').split('/').map(Number);
++const G = lies(kit), { J } = G, TB = 512, namen = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
++// ---- Farbbilder als rohe Bildpunkte
++const TEX = new Map(); { const b = fs.readFileSync(kit), n = b.readUInt32LE(12), B = b.subarray(28 + n); const lade = (i) => { if (!TEX.has(i)) { const v = J.bufferViews[J.images[i].bufferView]; TEX.set(i, execFileSync('python3', ['-c', `import sys,io;from PIL import Image;sys.stdout.buffer.write(Image.open(io.BytesIO(sys.stdin.buffer.read())).convert('RGB').resize((${TB},${TB}),Image.BOX).tobytes())`], { input: B.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength), maxBuffer: 1e8 })); } return TEX.get(i); };
++  for (const m of J.materials) { const t = m.pbrMetallicRoughness?.baseColorTexture; if (t) { const q = J.textures[t.index], i = q.extensions?.EXT_texture_webp?.source ?? q.source; if (J.images[i]?.bufferView !== undefined) m.bild = lade(i); } } }
++// ---- Blickrichtungen: rechts, oben, vorn
++const BL = []; for (const [n, h, a0] of [[8, 0.12, 0.2], [3, 0.62, 0.7], [1, -0.4, 2]]) for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2, c = Math.cos(h), v = [Math.sin(a) * c, Math.sin(h), Math.cos(a) * c], r = [Math.cos(a), 0, -Math.sin(a)], o = [v[1] * r[2] - v[2] * r[1], v[2] * r[0] - v[0] * r[2], v[0] * r[1] - v[1] * r[0]]; BL.push([r, o, v]); }
++const LI = [0.45, 0.75, 0.48], HG = [70, 110, 190];   // Licht (dazu eins aus Blickrichtung: verdrehte Eckennormalen fallen im Spiel als dunkle Flecken auf), Hintergrund
++// ---- Dreiecke eines Teils zeichnen: z (Tiefe), f (Farbe je Bildpunkt)
++function zeichne(T, L, [r, o, v], b, z, f) {
++  const { X, W, F, M, n } = T, { w, h, s, u0, v0 } = b, px = T.px ||= new Float32Array(n), py = T.py ||= new Float32Array(n), pz = T.pz ||= new Float32Array(n);
++  if (T.blick !== v) { T.blick = v; T.bs = 0; } if (T.bs !== s) { T.bs = s; for (let i = 0; i < n; i++) { const x = X[i * 3], y = X[i * 3 + 1], q = X[i * 3 + 2]; px[i] = (x * r[0] + y * r[1] + q * r[2] - u0) * s; py[i] = h - (x * o[0] + y * o[1] + q * o[2] - v0) * s; pz[i] = x * v[0] + y * v[1] + q * v[2]; } }
++  const bild = M.bild, g = M.pbrMetallicRoughness?.baseColorFactor || [1, 1, 1], em = M.emissiveFactor || [0, 0, 0], zwei = M.doubleSided;
++  for (let t = 0; t < L.length; t += 3) { const a = L[t], B = L[t + 1], c = L[t + 2], ax = px[a], ay = py[a], bx = px[B], by = py[B], cx = px[c], cy = py[c]; let fl = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (fl >= 0 && !zwei || fl === 0) continue;   // Bildachse zeigt nach unten: Vorderseiten haben negative Fläche
++    const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), x1 = Math.min(w - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), y1 = Math.min(h - 1, Math.floor(Math.max(ay, by, cy) - 0.5)); if (x1 < x0 || y1 < y0) continue; const k = 1 / fl;
++    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const qx = x + 0.5, qy = y + 0.5, wb = ((qx - ax) * (cy - ay) - (cx - ax) * (qy - ay)) * k, wc = ((bx - ax) * (qy - ay) - (qx - ax) * (by - ay)) * k, wa = 1 - wb - wc; if (wa < 0 || wb < 0 || wc < 0) continue;
++      const tz = wa * pz[a] + wb * pz[B] + wc * pz[c], i = y * w + x; if (tz <= z[i]) continue; z[i] = tz;
++      const N = (e) => wa * W[a * 5 + e] + wb * W[B * 5 + e] + wc * W[c * 5 + e]; let nx = N(0), ny = N(1), nz = N(2); const nl = Math.hypot(nx, ny, nz) || 1, li = 0.35 + 0.4 * Math.max(0, (nx * LI[0] + ny * LI[1] + nz * LI[2]) / nl) + 0.35 * Math.max(0, (nx * v[0] + ny * v[1] + nz * v[2]) / nl); let R = 255 * g[0], Q = 255 * g[1], P = 255 * g[2];
++      if (bild) { let tu = N(3), tv = N(4); tu -= Math.floor(tu); tv -= Math.floor(tv); const j = (Math.min(TB - 1, tv * TB | 0) * TB + Math.min(TB - 1, tu * TB | 0)) * 3; R *= bild[j] / 255; Q *= bild[j + 1] / 255; P *= bild[j + 2] / 255; }
++      if (F) { const s2 = (e) => Math.sqrt(Math.max(0, wa * F[a * 3 + e] + wb * F[B * 3 + e] + wc * F[c * 3 + e])); R *= s2(0); Q *= s2(1); P *= s2(2); }
++      f[i * 3] = Math.min(255, R * li + em[0] * 200); f[i * 3 + 1] = Math.min(255, Q * li + em[1] * 200); f[i * 3 + 2] = Math.min(255, P * li + em[2] * 200); } }
++}
++// Unterschied zweier Bilder in Bildpunkten: über 3×3 gemittelt, damit eine um einen Bildpunkt verrückte Kante nicht zählt; Lücken und falsche Flecken zählen voll
++const tmp = [new Float32Array(1), new Float32Array(1)]; let summe = new Float64Array(1);
++function anders(f, g, z, y, w, h) { const n = w * h; if (tmp[0].length < n * 4) { tmp[0] = new Float32Array(n * 4); tmp[1] = new Float32Array(n * 4); } const [A, B] = tmp; let i0 = w, i1 = -1, j0 = h, j1 = -1;
++  for (let j = 0, i = 0; j < h; j++) for (let x = 0; x < w; x++, i++) { const a = z[i] > -1e8, b = y[i] > -1e8; let r = 0; A[i * 4 + 3] = a === b ? 0 : a ? 130 : -90; for (let e = 0; e < 3; e++) r += Math.abs(A[i * 4 + e] = a || b ? (a ? f[i * 3 + e] : HG[e]) - (b ? g[i * 3 + e] : HG[e]) : 0); if (r > 27 || a !== b) { if (x < i0) i0 = x; if (x > i1) i1 = x; if (j < j0) j0 = j; j1 = j; } }
++  if (i1 < 0) return 0; i0 = Math.max(0, i0 - 2); i1 = Math.min(w - 1, i1 + 2); j0 = Math.max(0, j0 - 2); j1 = Math.min(h - 1, j1 + 2);   // nur der Ausschnitt, in dem sich etwas unterscheidet
++  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (let e = 0; e < 4; e++) { const q = (j * w + i) * 4 + e; B[q] = (A[i > i0 ? q - 4 : q] + A[q] + A[i < i1 ? q + 4 : q]) / 3; }
++  // je Bildpunkt 0 … 1,6; zusammenhängende Flecken fallen viel stärker auf als dünne Linien und zählen bis zum Fünffachen (Summenbild über 7×7)
++  const bw = i1 - i0 + 2, bh = j1 - j0 + 2; if (summe.length < bw * bh) summe = new Float64Array(bw * bh); summe.fill(0, 0, bw * bh);
++  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { let d = 0, loch = 0; for (let e = 0; e < 4; e++) { const q = (j * w + i) * 4 + e, x = (B[j > j0 ? q - w * 4 : q] + B[q] + B[j < j1 ? q + w * 4 : q]) / 3; if (e < 3) d += Math.abs(x); else loch = Math.abs(x); }
++    d = Math.min(1.6, Math.max(0, d / 3 - 9) / 70 + Math.max(0, loch - 40) / 50); A[(j * w + i) * 4] = d; const q = (j - j0 + 1) * bw + i - i0 + 1; summe[q] = d + summe[q - 1] + summe[q - bw] - summe[q - bw - 1]; }
++  let s = 0; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = A[(j * w + i) * 4]; if (d < 0.01) continue; const l = Math.max(0, i - i0 - 3), r = Math.min(bw - 1, i - i0 + 4), o = Math.max(0, j - j0 - 3), u = Math.min(bh - 1, j - j0 + 4), m = Math.min(1, (summe[u * bw + r] - summe[o * bw + r] - summe[u * bw + l] + summe[o * bw + l]) / 49 / 0.6); s += d * (1 + 4 * m * m); } return s; }
++// ---- Kandidaten
++function kandidaten(T, d, k) { const z = T.I.length / 3, M = new Map([[z, T.I]]); if (z < 8) return [...M.values()]; const lege = (N) => { if (N && N.length && N.length < T.I.length) { const a = M.get(N.length / 3); M.set(a ? N.length / 3 + M.size / 1e4 : N.length / 3, N); } };
++  const px = d / PXR;   // ein Bildpunkt in Metern
++  for (const [gn, gu, gf] of [[0.02, 0.04, 0.05], [0.02, 0.3, 0.1], [0.05, 1, 0.3], [0.3, 0.1, 0.1]]) for (const m of [0.35, 0.8, 1.6, 3, 5.5]) { const e = m * px, N = vereinfache(T, 1, e, gn, gu, gf); lege(schuetze(T, N, e, gn, gu, gf, 3 * px, false, (3 * px) ** 2)); if (m > 1) lege(schuetze(T, N, e, gn, gu, gf, 9 * px, false, (9 * px) ** 2)); }
++  for (const m of [0.8, 2]) lege(MS.simplifyWithAttributes(T.I, T.Q, 3, T.W, 5, [0.03, 0.03, 0.03, 0.4, 0.4], null, 3, m * px, ['ErrorAbsolute', 'LockBorder'])[0]);   // offene Ränder bleiben stehen: keine Spalten zwischen Ringen und Schäften
++  if (z > 60) for (const q of [0.3, 0.12]) lege(klumpen(T, T.I, z * q, 3 * px, true));
++  return [...M.values()]; }
++const mal = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; }, lage = (q) => { if (q.matrix) return q.matrix; const [x, y, z, w] = q.rotation || [0, 0, 0, 1], s = q.scale || [1, 1, 1], t = q.translation || [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * s[0], 2 * (x * y + z * w) * s[0], 2 * (x * z - y * w) * s[0], 0, 2 * (x * y - z * w) * s[1], (1 - 2 * (x * x + z * z)) * s[1], 2 * (y * z + x * w) * s[1], 0, 2 * (x * z + y * w) * s[2], 2 * (y * z - x * w) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0, t[0], t[1], t[2], 1]; };
++const kopf = [], daten = []; let ab = 0, zaehler = 0, t9 = Date.now();
++for (const top of J.scenes[0].nodes) {
++  const name = J.nodes[top].name; if (!NUR.test(name) || /_(mittel|fern|rand)$/.test(name) || namen.has(name + '_fern') || namen.has(name + '_mittel')) continue; if (zaehler++ % TN !== TK) continue;
++  const L = []; (function geh(i, m) { const q = J.nodes[i], M = i === top ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] : mal(m, lage(q)); if (q.mesh !== undefined) for (const p of J.meshes[q.mesh].primitives) { const T = netzteil(G, p); T.M = J.materials[p.material] || {}; T.X = new Float32Array(T.n * 3); for (let v = 0; v < T.n; v++) for (let e = 0; e < 3; e++) T.X[v * 3 + e] = M[e] * T.P[v * 3] + M[4 + e] * T.P[v * 3 + 1] + M[8 + e] * T.P[v * 3 + 2] + M[12 + e]; L.push(T); } (q.children || []).forEach(c => geh(c, M)); })(top);
++  const front = L.map(() => D.map(() => [])); D.forEach((d, k) => {
++    // Bildausschnitte und Zeichnung des vollen Bausteins je Richtung; je Teil dazu das Bild aller anderen Teile
++    const V = BL.map(b => { let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const T of L) for (const i of T.I) { const x = T.X[i * 3], y = T.X[i * 3 + 1], q = T.X[i * 3 + 2], u = x * b[0][0] + y * b[0][1] + q * b[0][2], v = x * b[1][0] + y * b[1][1] + q * b[1][2]; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
++      const s = Math.min(PXR / d, 460 / Math.max(u1 - u0, v1 - v0, 0.01)), r = 2 / s, w = Math.ceil((u1 - u0 + 2 * r) * s), h = Math.ceil((v1 - v0 + 2 * r) * s), B = { w, h, s, u0: u0 - r, v0: v0 - r }, z = new Float32Array(w * h).fill(-1e9), f = new Float32Array(w * h * 3); for (const T of L) zeichne(T, T.I, b, B, z, f); return { b, B, z, f, z2: new Float32Array(w * h), f2: new Float32Array(w * h * 3), zr: new Float32Array(w * h), fr: new Float32Array(w * h * 3), mal: (PXR / d / s) ** 2 }; });
++    L.forEach((T, i) => { const K = kandidaten(T, d, k), alt = ALT.get(name + '|' + i)?.L[k]; if (alt) K.push(alt); const E = K.map(() => 0);
++      if (K.length > 1) for (const q of V) { q.zr.fill(-1e9); L.forEach((U, j) => { if (j !== i) zeichne(U, U.I, q.b, q.B, q.zr, q.fr); }); K.forEach((N, j) => { if (N === T.I || E[j] === Infinity) return; q.z2.set(q.zr); q.f2.set(q.fr); zeichne(T, N, q.b, q.B, q.z2, q.f2); E[j] = Math.max(E[j], anders(q.f, q.f2, q.z, q.z2, q.B.w, q.B.h) * q.mal); if (N !== alt && E[j] > LMAX * (T.I.length - N.length) / 3) E[j] = Infinity; }); }
++      // nur was bei weniger Dreiecken nicht schon besser ist, die bisherige Liste immer
++      let e = Infinity; const R = K.map((N, j) => [N, E[j], N === alt]).sort((a, b) => a[0].length - b[0].length || a[1] - b[1]); for (const r of R) { if (r[1] < e || r[2]) front[i][k].push(r); e = Math.min(e, r[1]); } }); });
++  L.forEach((T, i) => kopf.push([name, i, T.n, T.I.length, front[i].map(F => F.map(([N, E, a]) => { const o = ab; daten.push(Buffer.from(Uint32Array.from(N).buffer)); ab += N.length; return [o, N.length, Math.round(E * 10) / 10, a ? 1 : 0]; }))]));
++}
++schreib(ziel, { D, kopf }, daten); console.log(zaehler, 'Bausteine gezählt,', kopf.length, 'Teile gerechnet in', Math.round((Date.now() - t9) / 1000), 's');
++
++function waehle() {
++  const LA = process.argv[4].split(',').map(Number), neu = [], daten = [], da = new Set(), SU = LA.map(() => [0, 0, 0, 0, 0]), B1 = new Map(); let ab = 0, voll = 0;
++  for (const f of process.argv.slice(5)) { const B = fs.readFileSync(f), kl = B.readUInt32LE(0), { D, kopf } = JSON.parse(B.subarray(4, 4 + kl)), I = new Uint32Array(new Uint8Array(B.subarray(4 + kl)).buffer);
++    for (const [name, i, n, zahl, F] of kopf) { if (process.env.NICHT && new RegExp(process.env.NICHT).test(name)) continue; voll += zahl / 3; da.add(name + '|' + i); const alt = ALT.get(name + '|' + i), z = B1.get(name) || B1.set(name, [0, ...D.map(() => [0, 0, 0, 0])]).get(name); z[0] += zahl / 3;
++      const W = F.map((R, k) => { const la = LA[k] ?? LA[0]; let b = null; for (const r of R) if (!b || r[2] + la * r[1] / 3 < b[2] + la * b[1] / 3) b = r; const a = R.find(r => r[3]) || [0, zahl, 0]; [a[1] / 3, b[1] / 3, a[2], b[2]].forEach((x, q) => { SU[k][q] += x; z[k + 1][q] += x; }); return I.subarray(b[0], b[0] + b[1]); });
++      for (let k = 1; k < W.length; k++) if (W[k].length > W[k - 1].length) W[k] = W[k - 1]; if (W.length < 3 && alt?.L[2]) W[2] = alt.L[2].length < W[1].length ? alt.L[2] : W[1];
++      if (W.every(x => x.length > zahl * 0.9)) continue; if (n > 65535) throw new Error('zu viele Ecken: ' + name); const e = [name, i, n, zahl], dort = new Map(); for (const N of W) { let o = dort.get(N); if (o === undefined) { o = ab; dort.set(N, o); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; } e.push(o, N.length); } neu.push(e); } }
++  for (const [k, { e, L }] of ALT) if (!da.has(k)) { const q = e.slice(0, 4), dort = new Map(); L.forEach((N, j) => { if (!N) return e.length > 5 + 2 * j && q.push(e[4 + 2 * j], e[5 + 2 * j]); const s = e[4 + 2 * j] + ',' + N.length; let o = dort.get(s); if (o === undefined) { o = ab; dort.set(s, o); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; } q.push(o, N.length); }); neu.push(q); }
++  schreib(ziel, neu, daten); if (process.env.LAUT) for (const [n, z] of B1) console.log(n.padEnd(26), String(Math.round(z[0])).padStart(6), z.slice(1).map(s => `| ${s[0].toFixed(0)} → ${s[1].toFixed(0)} Dreiecke, Fehler ${s[2].toFixed(0)} → ${s[3].toFixed(0)}`).join(' '));
++  console.log(B1.size, 'Bausteine,', Math.round(voll), 'Dreiecke voll ·', SU.map((s, k) => `Stufe ${k + 1}: ${Math.round(s[0])} → ${Math.round(s[1])} Dreiecke, Bildfehler ${Math.round(s[2])} → ${Math.round(s[3])}`).join(' · '), '·', fs.statSync(ziel).size, 'Byte');
++}
+diff --git a/tools/assets/figurflick.sh b/tools/assets/figurflick.sh
+new file mode 100644
+index 0000000..22e60f9
+--- /dev/null
++++ b/tools/assets/figurflick.sh
+@@ -0,0 +1,6 @@
++#!/bin/bash
++# figurflick.sh <pc.glb> <quest_mobil.glb> [<pc.glb> <quest_mobil.glb> …] – prüft, ob jeder Texturpunkt der leichten Figur noch dieselbe Körperstelle zeigt wie am PC,
++# und malt die falschen in der Farbe der richtigen Stelle nach (Netz und Gewichte bleiben gleich). Nach jeder Vereinfachung einer Figur ausführen.
++# Braucht MESHOPT (Ordner von meshoptimizer), python3 mit numpy, scipy und Pillow.
++cd "$(dirname "$0")" && H=$PWD && cd - > /dev/null; Z=$(mktemp -d)
++while [ $# -ge 2 ]; do n=$(basename "$2" _mobil.glb); node "$H/uvflick.mjs" aus "$1" "$2" "$Z/$n" && python3 "$H/uvflick.py" "$Z/$n"; if ls "$Z/$n"/neu_*.webp > /dev/null 2>&1; then node "$H/uvflick.mjs" ein "$2" "$Z/$n/fertig.glb" "$Z/$n" && cp "$Z/$n/fertig.glb" "$2"; fi; shift 2; done
+diff --git a/tools/assets/figurstufe.mjs b/tools/assets/figurstufe.mjs
+index cae6cfe..bb0c974 100644
+--- a/tools/assets/figurstufe.mjs
++++ b/tools/assets/figurstufe.mjs
+@@ -1,14 +1,39 @@
+ // Fernstufe für Figuren mit Skelett: zu jedem Netz eine kürzere Dreiecksliste auf denselben Ecken (Gewichte und Bewegung bleiben gültig).
+ // Datei: Länge des Kopfs, Kopf als JSON [[Datei, Ecken, Indizes, Anfang, Länge], …], danach die Listen (Uint16). Geladen von figurStufen() in assets.js.
+-//   MESHOPT=… node figurstufe.mjs ziel.bin Anteil Fehler datei.glb …     (Fehler in Metern; nach jeder Änderung an den Figuren neu ausführen)
+-import fs from 'fs'; import path from 'path'; import { lies, netzteil, vereinfache } from './glb_lesen.mjs';
+-const [ziel, anteil, fehler, ...dateien] = process.argv.slice(2), kopf = [], daten = []; let ab = 0, vor = 0, nach = 0;
++//   MESHOPT=… [KLEIN=0.012] node figurstufe.mjs ziel.bin Anteil Fehler datei.glb …     (Fehler in Metern; nach jeder Änderung an den Figuren neu ausführen)
++//   KLEIN: eigene Körper ab dieser Größe in Metern bleiben erhalten (Augen, Stacheln, Gepäck), auch wenn das Ziel dadurch überschritten wird
++//   ALT=<bisherige Datei>: nur die angegebenen Figuren neu rechnen, alle anderen Einträge übernehmen
++import fs from 'fs'; import path from 'path'; import { lies, netzteil, vereinfache, schuetze } from './glb_lesen.mjs';
++const KLEIN = +(process.env.KLEIN || 0); const [ziel, anteil, fehler, ...dateien] = process.argv.slice(2), kopf = [], daten = []; let ab = 0, vor = 0, nach = 0;
++// Zusammenhängende Körper des Netzes: Nummer je Ecke, dazu Größe, Mitte und Dreiecke
++function koerper(T) {
++  const V = Uint32Array.from({ length: T.n }, (_, i) => i), f = (i) => { while (V[i] !== i) i = V[i] = V[V[i]]; return i; }, ort = new Map(), K = new Map();
++  for (let v = 0; v < T.n; v++) { const k = T.Q[v * 3] + ',' + T.Q[v * 3 + 1] + ',' + T.Q[v * 3 + 2]; if (ort.has(k)) V[f(v)] = f(ort.get(k)); else ort.set(k, v); } for (let t = 0; t < T.I.length; t += 3) { V[f(T.I[t + 1])] = f(T.I[t]); V[f(T.I[t + 2])] = f(T.I[t]); }
++  for (let t = 0; t < T.I.length; t++) { const k = f(T.I[t]); let e = K.get(k); if (!e) K.set(k, e = { I: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }); e.I.push(T.I[t]); for (let a = 0; a < 3; a++) { const x = T.Q[T.I[t] * 3 + a]; if (x < e.lo[a]) e.lo[a] = x; if (x > e.hi[a]) e.hi[a] = x; } }
++  for (const e of K.values()) { e.g = e.hi.map((x, a) => x - e.lo[a]); e.d = Math.hypot(...e.g); e.m = e.hi.map((x, a) => (x + e.lo[a]) / 2); } return { K, f };
++}
++// Augen sind kleine runde Körper im Kopf: Die Haut rund um sie bleibt stehen, sonst verschwinden sie unter dem vereinfachten Gesicht
++function augenhoehlen(T, { K }) {
++  const A = [...K.values()].filter(e => e.d < 0.11 && e.I.length > 90 && Math.min(...e.g) > Math.max(...e.g) * 0.5 && [...K.values()].some(q => q !== e && Math.abs(q.m[0] + e.m[0]) < 0.004 && Math.abs(q.m[1] - e.m[1]) < 0.004 && Math.abs(q.d - e.d) < 0.004 && Math.abs(e.m[0]) > 0.005)), L = new Uint8Array(T.n);
++  for (let v = 0; v < T.n; v++) for (const e of A) if (Math.hypot(T.Q[v * 3] - e.m[0], T.Q[v * 3 + 1] - e.m[1], T.Q[v * 3 + 2] - e.m[2]) < e.d * 0.62) { L[v] = 1; break; } return A.length ? L : null;
++}
++// Viele gleiche Kleinteile (Stacheln, Haarspitzen): erst jedes für sich vereinfachen, dann gleichmäßig auslichten, bis das Ziel passt; große Körper bleiben ganz
++function duenn(T, M, ziel, { K, f }) {
++  if (M.length / 3 <= ziel) return M; const da = new Map(); for (let t = 0; t < M.length; t += 3) { const k = f(M[t]); (da.get(k) || da.set(k, []).get(k)).push(M[t], M[t + 1], M[t + 2]); }
++  const fl = (L) => { let s = 0; for (let t = 0; t < L.length; t += 3) { const [a, b, c] = [L[t], L[t + 1], L[t + 2]].map(v => T.Q.slice(v * 3, v * 3 + 3)), u = b.map((x, i) => x - a[i]), v = c.map((x, i) => x - a[i]); s += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); } return s; };
++  const klein = [], gross = []; for (const [k, L] of da) (K.get(k).I.length <= 60 ? klein : gross).push(L); if (klein.length < 40) return M;
++  const leicht = klein.map(L => { const d = K.get(f(L[0])).d; for (const g of [0.3, 0.2, 0.12]) { const N = vereinfache({ ...T, I: Uint32Array.from(K.get(f(L[0])).I) }, 1, d * g, 0.0005, 0.001, 0, true); if (N.length && N.length < L.length && fl(N) > fl(K.get(f(L[0])).I) * 0.5) return [...N]; } return L; });
++  const teil = Math.min(1, Math.max(0.5, (ziel - gross.flat().length / 3) / (leicht.flat().length / 3))); return Uint32Array.from([...gross.flat(), ...leicht.filter((_, i) => Math.floor((i + 1) * teil) > Math.floor(i * teil)).flat()]);
++}
+ for (const d of dateien) {
+   const G = lies(d), name = path.basename(d).replace(/(_mobil)?\.glb$/, '');
+   for (const m of G.J.meshes) for (const p of m.primitives) {
+-    const T = netzteil(G, p), z = T.I.length / 3; if (T.n > 65535 || z < 300) continue; const N = vereinfache(T, z * anteil, +fehler, 0.005, 0.01); vor += z; nach += N.length / 3; console.log(name, z, '→', N.length / 3);
++    const T = netzteil(G, p), z = T.I.length / 3; if (T.n > 65535 || z < 300) continue; const KO = KLEIN && koerper(T), zu = KLEIN && augenhoehlen(T, KO); let mehr = 0; if (zu) for (let t = 0; t < T.I.length; t += 3) mehr += zu[T.I[t]] && zu[T.I[t + 1]] && zu[T.I[t + 2]]; let N = vereinfache(T, z * anteil + mehr * 0.6, +fehler, 0.005, 0.01, 0, false, zu || null); if (KLEIN) N = duenn(T, schuetze(T, N, +fehler * 0.4, 0.005, 0.01, 0, KLEIN), z * anteil * 1.6, KO); vor += z; nach += N.length / 3; console.log(name, z, '→', N.length / 3);
+     kopf.push([name, T.n, T.I.length, ab, N.length]); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length;
+   }
+ }
++if (process.env.ALT) { const b = fs.readFileSync(process.env.ALT), n = b.readUInt32LE(0), I = new Uint16Array(new Uint8Array(b.subarray(4 + n)).buffer), neu = new Map(kopf.map((k, i) => [k.slice(0, 3).join(), [k, daten[i]]])), da = new Set(kopf.map(k => k[0])); const K2 = [], D2 = []; ab = 0;
++  for (const k of JSON.parse(b.subarray(4, 4 + n))) { const q = neu.get(k.slice(0, 3).join()); if (!q && da.has(k[0])) continue; neu.delete(k.slice(0, 3).join()); const L = q ? q[1] : Buffer.from(Uint16Array.from(I.subarray(k[3], k[3] + k[4])).buffer); K2.push([k[0], k[1], k[2], ab, L.length / 2]); D2.push(L); ab += L.length / 2; }
++  for (const [k, L] of neu.values()) { K2.push([k[0], k[1], k[2], ab, L.length / 2]); D2.push(L); ab += L.length / 2; } kopf.splice(0, kopf.length, ...K2); daten.splice(0, daten.length, ...D2); }
+ const K = Buffer.from(JSON.stringify(kopf)), pad = (4 - K.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(K.length + pad); fs.writeFileSync(ziel, Buffer.concat([H, K, Buffer.alloc(pad, 32), ...daten]));
+ console.log('zusammen', vor, '→', nach, '·', fs.statSync(ziel).size, 'Byte');
+diff --git a/tools/assets/glb_lesen.mjs b/tools/assets/glb_lesen.mjs
+index a81feb7..8275c9e 100644
+--- a/tools/assets/glb_lesen.mjs
++++ b/tools/assets/glb_lesen.mjs
+@@ -25,9 +25,9 @@ export function netzteil({ les, komma }, p) {
+   return { I, P, Q: P.map(x => Math.round(x * 5000) / 5000), W, F, n };
+ }
+ // gf > 0: auch die Eckfarben zählen (gemalte Muster, die nur in den Ecken stecken: Streifen, Runen, Augenhöhlen)
+-export const vereinfache = ({ I, Q, W, F, n }, ziel, fehler, gn, gu, gf = 0, alles = false) => {
++export const vereinfache = ({ I, Q, W, F, n }, ziel, fehler, gn, gu, gf = 0, alles = false, fest = null) => {   // fest: Uint8Array, diese Ecken bleiben stehen
+   const mit = gf > 0 && F, c = mit ? 8 : 5, G = mit ? new Float32Array(n * 8) : W; if (mit) for (let v = 0; v < n; v++) { for (let e = 0; e < 5; e++) G[v * 8 + e] = W[v * 5 + e]; for (let e = 0; e < 3; e++) G[v * 8 + 5 + e] = F[v * 3 + e]; }
+-  return S.simplifyWithAttributes(I, Q, 3, G, c, mit ? [gn, gn, gn, gu, gu, gf, gf, gf] : [gn, gn, gn, gu, gu], null, Math.min(I.length, Math.max(3, Math.ceil(ziel) * 3)), fehler, alles ? ['ErrorAbsolute'] : ['ErrorAbsolute', 'Prune'])[0];
++  return S.simplifyWithAttributes(I, Q, 3, G, c, mit ? [gn, gn, gn, gu, gu, gf, gf, gf] : [gn, gn, gn, gu, gu], fest, Math.min(I.length, Math.max(3, Math.ceil(ziel) * 3)), fehler, alles ? ['ErrorAbsolute'] : ['ErrorAbsolute', 'Prune'])[0];
+ };
+ // Laub und Bretterwerk bestehen aus vielen einzelnen Formen, die der Vereinfacher nicht verbindet: Ecken in Würfeln der Kante w zusammenfassen, bis das Ziel erreicht ist
+ export function klumpen(T, I, ziel, grenze, bunt = false) {   // bunt: jeden Würfel vertritt die Ecke, deren Farbe dem Mittel am nächsten kommt (sonst die erste)
+diff --git a/tools/assets/glbecken.mjs b/tools/assets/glbecken.mjs
+new file mode 100644
+index 0000000..a51670b
+--- /dev/null
++++ b/tools/assets/glbecken.mjs
+@@ -0,0 +1,11 @@
++// glbecken.mjs: GLB mit Meshopt lesen, Ecken bearbeiten, an Ort und Stelle zurückschreiben (gleiche Eckenzahl, gleiche Dreiecke, gleiche Genauigkeit)
++import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
++const lib = process.env.MESHOPT, load = (n) => import(pathToFileURL(path.resolve(lib, n)).href); const { MeshoptEncoder: E } = await load('meshopt_encoder.module.js'), { MeshoptDecoder: D } = await load('meshopt_decoder.module.js'); await E.ready; await D.ready;
++export function auf(datei) {
++  const b = fs.readFileSync(datei), n = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + n)), BIN = Buffer.from(b.subarray(28 + n)), V = new Map();
++  const sicht = (i) => { if (V.has(i)) return V.get(i); const v = J.bufferViews[i], e = v.extensions?.EXT_meshopt_compression; let u; if (e) { u = new Uint8Array(e.count * e.byteStride); D.decodeGltfBuffer(u, e.count, e.byteStride, new Uint8Array(BIN.subarray(e.byteOffset || 0, (e.byteOffset || 0) + e.byteLength)), e.mode, e.filter); } else u = new Uint8Array(BIN.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)); const q = { u, e, s: e?.byteStride || v.byteStride, neu: false }; V.set(i, q); return q; };
++  return { J, BIN, sicht, acc: (i) => ({ a: J.accessors[i], v: sicht(J.accessors[i].bufferView) }), bild: (i) => { const v = J.bufferViews[J.images[i].bufferView]; return BIN.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); },
++    zu: (ziel, bilder = {}) => { const teile = []; let ab = 0; const lege = (x) => { const p = (4 - ab % 4) % 4; if (p) { teile.push(Buffer.alloc(p)); ab += p; } const o = ab; teile.push(Buffer.from(x)); ab += x.length; return o; }; let roh = 0; const bv = new Map(J.images?.map((im, i) => [im.bufferView, i]) || []);
++      J.bufferViews.forEach((v, i) => { const q = V.get(i), e = v.extensions?.EXT_meshopt_compression; if (e) { let x; if (q?.neu) { let u = q.u; if (e.filter === 'EXPONENTIAL') u = E.encodeFilterExp(new Float32Array(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength)), e.count, e.byteStride, q.bit || 17); else if (e.filter && e.filter !== 'NONE') throw new Error('Filter ' + e.filter); x = E.encodeGltfBuffer(u, e.count, e.byteStride, e.mode); } else x = BIN.subarray(e.byteOffset || 0, (e.byteOffset || 0) + e.byteLength); e.byteOffset = lege(x); e.byteLength = x.length; } else { const x = bilder[bv.get(i)] || (q?.neu ? q.u : BIN.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)); v.byteOffset = lege(x); v.byteLength = x.length; } });
++      J.buffers[0].byteLength = ab; const k0 = Buffer.from(JSON.stringify(J)), k = Buffer.concat([k0, Buffer.alloc((4 - k0.length % 4) % 4, 32)]), dat = Buffer.concat([...teile, Buffer.alloc((4 - ab % 4) % 4)]), h = Buffer.alloc(20), h2 = Buffer.alloc(8); h.write('glTF', 0); h.writeUInt32LE(2, 4); h.writeUInt32LE(28 + k.length + dat.length, 8); h.writeUInt32LE(k.length, 12); h.write('JSON', 16); h2.writeUInt32LE(dat.length, 0); h2.write('BIN\0', 4); fs.writeFileSync(ziel, Buffer.concat([h, k, h2, dat])); } };
++}
+diff --git a/tools/assets/horizont.mjs b/tools/assets/horizont.mjs
+new file mode 100644
+index 0000000..e950b5e
+--- /dev/null
++++ b/tools/assets/horizont.mjs
+@@ -0,0 +1,33 @@
++// Vierte Fernstufe („Horizont“, für die leichten Kits ab rund 60 m): nur noch der Umriss mit seinen Farben. Rechnet auf der dritten Stufe (weitstufe.mjs) samt ihren
++// Rückseiten (rueckseiten.mjs) weiter, also genau auf dem, was das Spiel nach beiden Dateien im Speicher hat. Schreibt eine eigene Datei; <kit>_fern.bin und
++// <kit>_rueck.bin bleiben unberührt. Geladen von horizont() in mondschloss.js, geschaltet mit der vierten Zahl in StaticBatch({ stufen: [a, b, c, d] }).
++//   MESHOPT=… GU=0.15 GF=0.1 node horizont.mjs ziel_horizont.bin kit.glb kit_fern.bin kit_rueck.bin [Anteil = 0.42] [größter Fehler in m = 0.2]
++//   nach jeder Änderung am Kit, seinen Fernstufen oder Rückseiten neu ausführen (passen die Zahlen nicht mehr, übergeht das Spiel den Eintrag)
++import fs from 'fs'; import { lies, netzteil, vereinfache, klumpen, schuetze } from './glb_lesen.mjs';
++const GU = +(process.env.GU || 0.15), GF = +(process.env.GF || 0.1), [ziel, kit, fern, rueck, a = 0.42, f = 0.2] = process.argv.slice(2).map((x, i) => i > 3 ? +x : x), G = lies(kit), { J } = G, namen = new Set(J.scenes[0].nodes.map(i => J.nodes[i].name));
++const datei = (p) => { const M = new Map(); if (!p || !fs.existsSync(p)) return M; const b = fs.readFileSync(p), n = b.readUInt32LE(0), I = new Uint16Array(new Uint8Array(b.subarray(4 + n)).buffer); for (const [name, i, e, z, ...L] of JSON.parse(b.subarray(4, 4 + n))) M.set(name + '|' + i, { e, z, L: [0, 1, 2, 3].map(k => L[k * 2 + 1] && L[k * 2] >= 0 ? I.subarray(L[k * 2], L[k * 2] + L[k * 2 + 1]) : null) }); return M; };
++const F = datei(fern), R = datei(rueck), kopf = [], daten = []; let ab = 0, vor = 0, nach = 0; const aus = [];
++// wie anlegen() in rueckseiten.js: Gegenstücke auf eigenen Ecken mit umgedrehter Lichtrichtung
++function samtRueck(T, S) {
++  const n = T.n, neu = new Int32Array(n).fill(-1), L = []; for (const l of S) if (l) for (const v of l) if (neu[v] < 0) { neu[v] = n + L.length; L.push(v); } if (n + L.length > 65535) return null;
++  const laenger = (A, c, um) => { if (!A) return A; const B = new Float32Array((n + L.length) * c); B.set(A); L.forEach((v, i) => { for (let e = 0; e < c; e++) B[(n + i) * c + e] = A[v * c + e] * (um && e < 3 ? -1 : 1); }); return B; };
++  return { ...T, n: n + L.length, P: laenger(T.P, 3), Q: laenger(T.Q, 3), W: laenger(T.W, 5, true), F: laenger(T.F, 3), dazu: (I, l) => { if (!l) return Uint32Array.from(I); const N = [...I]; for (let i = 0; i < l.length; i += 3) N.push(neu[l[i]], neu[l[i + 2]], neu[l[i + 1]]); return Uint32Array.from(N); } };
++}
++for (const top of J.scenes[0].nodes) {
++  const name = J.nodes[top].name, kurz = name.replace(/_(mittel|fern|rand)$/, ''); if (/_Wolke_|RoofTower/.test(name)) continue;
++  if (name === kurz && (namen.has(kurz + '_fern') || namen.has(kurz + '_mittel'))) continue; if (/_mittel$/.test(name) && namen.has(kurz + '_fern')) continue;   // in der Ferne steht dort die eigene Fassung
++  const L = []; (function geh(i) { const q = J.nodes[i]; if (q.mesh !== undefined) for (const p of J.meshes[q.mesh].primitives) L.push({ ...netzteil(G, p), laub: /Leaves|Grass|Laub/.test(J.materials[p.material]?.name || '') }); (q.children || []).forEach(geh); })(top);
++  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const { P } of L) P.forEach((x, i) => { lo[i % 3] = Math.min(lo[i % 3], x); hi[i % 3] = Math.max(hi[i % 3], x); }); const d = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
++  L.forEach((T0, i) => {
++    const e = F.get(name + '|' + i), r = R.get(name + '|' + i), passt = (q) => q && q.e === T0.n && q.z === T0.I.length, l = passt(e) ? e.L : [null, null, null, null], S = passt(r) ? r.L : [null, null, null, null];
++    let T = T0, dazu = (I) => Uint32Array.from(I); if (S.some(Boolean)) { const X = samtRueck(T0, S); if (X) { T = X; dazu = X.dazu; } }
++    const I = l[2] ? dazu(l[2], S[3]) : l[1] ? dazu(l[1], S[2]) : dazu(T0.I, S[0]), z = I.length / 3, nahZ = dazu(T0.I, S[0]).length; if (z < 14 || T.n > 65535) return;
++    const g = Math.min(f, 0.03 + 0.03 * d), Z = { ...T, I }; let N = vereinfache(Z, z * a, g, 0.01, GU, T.F ? GF : 0);
++    if (!T.laub) N = schuetze(Z, N, g, 0.01, GU, T.F ? GF : 0, 0.3, false, 0.09);   // Körper ab 30 cm bleiben stehen
++    if (N.length > I.length * 0.62) { const M = klumpen(T, I, z * a, T.laub ? g * 1.8 : g * 0.7); if (M.length < N.length * 0.85) N = M; }
++    if (N.length > I.length * 0.8 || !N.length) return; vor += z; nach += N.length / 3; aus.push([name + '|' + i, z, N.length / 3]);
++    kopf.push([name, i, T.n, nahZ, ab, N.length]); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length;
++  });
++}
++const K = Buffer.from(JSON.stringify(kopf)), pad = (4 - K.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(K.length + pad); fs.writeFileSync(ziel, Buffer.concat([H, K, Buffer.alloc(pad, 32), ...daten]));
++console.log(ziel.split('/').pop(), kopf.length, 'Teile, Dreiecke', Math.round(vor), '→', Math.round(nach), '·', fs.statSync(ziel).size, 'Byte'); if (process.env.LAUT) console.log(aus.sort((p, q) => q[1] - q[2] - p[1] + p[2]).slice(0, 40).map(q => `${q[0]} ${q[1]}→${q[2]}`).join(' · '));
+diff --git a/tools/assets/uvflick.mjs b/tools/assets/uvflick.mjs
+new file mode 100644
+index 0000000..2e77a78
+--- /dev/null
++++ b/tools/assets/uvflick.mjs
+@@ -0,0 +1,9 @@
++// Vorarbeit und Einbau für uvflick.py: node uvflick.mjs aus <pc.glb> <quest.glb> <ordner>   |   node uvflick.mjs ein <quest.glb> <ziel.glb> <ordner>
++import fs from 'fs'; import { auf } from './glbecken.mjs'; import { lade } from './uvort.mjs';
++const [, , was, a, b, z] = process.argv;
++const karte = (T, R, tu) => { const { P, U, I } = T; for (let t = 0; t < I.length; t += 3) { const q = [0, 1, 2].map(k => [U[I[t + k] * 2] * R, U[I[t + k] * 2 + 1] * R]), x0 = Math.max(0, Math.floor(Math.min(q[0][0], q[1][0], q[2][0]))), x1 = Math.min(R - 1, Math.ceil(Math.max(q[0][0], q[1][0], q[2][0]))), y0 = Math.max(0, Math.floor(Math.min(q[0][1], q[1][1], q[2][1]))), y1 = Math.min(R - 1, Math.ceil(Math.max(q[0][1], q[1][1], q[2][1]))), D = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]); if (Math.abs(D) < 1e-6) continue; const e1 = [0, 1, 2].map(k => P[I[t + 1] * 3 + k] - P[I[t] * 3 + k]), e2 = [0, 1, 2].map(k => P[I[t + 2] * 3 + k] - P[I[t] * 3 + k]), fl = Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]);
++  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + .5 - q[0][0], Y = y + .5 - q[0][1], bb = (X * (q[2][1] - q[0][1]) - Y * (q[2][0] - q[0][0])) / D, c = (Y * (q[1][0] - q[0][0]) - X * (q[1][1] - q[0][1])) / D; if (bb < 0 || c < 0 || bb + c > 1) continue; const e = 1 - bb - c; tu(y * R + x, [0, 1, 2].map(k => e * P[I[t] * 3 + k] + bb * P[I[t + 1] * 3 + k] + c * P[I[t + 2] * 3 + k]), fl); } } };
++if (was === 'aus') { fs.mkdirSync(z, { recursive: true }); const [pc] = lade(a), [q] = lade(b), G = auf(b), H = auf(a), R = 1024, m = G.J.materials[G.J.meshes[0].primitives[0].material], h = H.J.materials[H.J.meshes[0].primitives[0].material], bi = (g, t) => t ? (g.J.textures[t.index].source ?? g.J.textures[t.index].extensions?.EXT_texture_webp?.source) : undefined;
++  const W = new Float32Array(R * R * 3).fill(NaN); karte(pc, R, (j, p) => { W.set(p, j * 3); }); fs.writeFileSync(z + '/pc.f32', Buffer.from(W.buffer)); const L = []; karte(q, 512, (j, p, fl) => { L.push(j, ...p, fl); }); fs.writeFileSync(z + '/quest.f32', Buffer.from(Float32Array.from(L).buffer));
++  const in_ = { farbe: bi(G, m.pbrMetallicRoughness?.baseColorTexture), glut: bi(G, m.emissiveTexture), relief: bi(G, m.normalTexture) }, pi = { farbe: bi(H, h.pbrMetallicRoughness?.baseColorTexture), glut: bi(H, h.emissiveTexture) }; for (const k of ['farbe', 'glut']) { if (in_[k] !== undefined) fs.writeFileSync(`${z}/q_${k}.bild`, G.bild(in_[k])); if (pi[k] !== undefined) fs.writeFileSync(`${z}/p_${k}.bild`, H.bild(pi[k])); } fs.writeFileSync(z + '/info.json', JSON.stringify({ in: in_, bilder: G.J.images.length, art: G.J.images.map(x => x.mimeType) }));
++} else { const G = auf(a), info = JSON.parse(fs.readFileSync(z + '/info.json')), neu = {}; for (const k of ['farbe', 'glut']) if (fs.existsSync(`${z}/neu_${k}.webp`)) neu[info.in[k]] = fs.readFileSync(`${z}/neu_${k}.webp`); G.zu(b, neu); console.log(b, fs.statSync(a).size, '→', fs.statSync(b).size); }
+diff --git a/tools/assets/uvflick.py b/tools/assets/uvflick.py
+new file mode 100644
+index 0000000..7f87c0d
+--- /dev/null
++++ b/tools/assets/uvflick.py
+@@ -0,0 +1,30 @@
++"""Quest-Texturen flicken: Texturpunkte, an denen ein vereinfachtes Dreieck über seine Insel hinausragt, bekommen die Farbe der richtigen Körperstelle.
++python3 uvflick.py <ordner> …   (Ordner aus uvflick.mjs aus)"""
++import sys,os,json,io,numpy as np
++from PIL import Image; from scipy.spatial import cKDTree; from scipy.ndimage import distance_transform_edt as edt, binary_erosion
++GR=float(os.environ.get('GR','.030'))
++for o in sys.argv[1:]:
++    if not os.path.exists(o+'/pc.f32') or not os.path.exists(o+'/info.json'): print(os.path.basename(o),'keine Daten'); continue
++    muster=any(q_ in o for q_ in ('Scarab','Mummy','TombG','TombW','Jackal','SandGolem','magier'))   # gemusterte Haut: am Inselrand vorsichtiger
++    W=np.fromfile(o+'/pc.f32',np.float32).reshape(1024,1024,3); Q=np.fromfile(o+'/quest.f32',np.float32).reshape(-1,5); m=np.isfinite(W[...,0]); X=W[m]; g=np.linalg.norm(X.max(0)-X.min(0)); d,(i,j)=edt(~m,return_indices=True); D=W[i,j]   # Ränder fortgesetzt
++    er=binary_erosion(m,iterations=3); de,(ti,tj)=edt(~er,return_indices=True); tief=de<=6; YY,XX=np.mgrid[:1024,:1024]; ti=np.where(tief,ti,YY); tj=np.where(tief,tj,XX)   # Farbe aus dem Inneren der Insel, am Rand ist sie schon vermischt
++    k=Q[:,0].astype(np.int64); y,x=k//512,k%512; P=Q[:,1:4]; FL=Q[:,4]; a=np.full(len(k),9.0)
++    ab_=np.stack([np.linalg.norm(D[y*2+dy,x*2+dx]-P,axis=1)/g for dy in (0,1) for dx in (0,1)],1); bs=ab_.argmin(1); a=ab_.min(1); by,bx=y*2+bs//2,x*2+bs%2
++    rand=~(m[y*2,x*2]&m[y*2+1,x*2]&m[y*2,x*2+1]&m[y*2+1,x*2+1]); gut=np.zeros(512*512,bool); gut[k[(a<=GR)&~rand]]=True; s=(a>GR)|rand; konflikt=s&gut[k]; gm=np.zeros(512*512); np.maximum.at(gm,k[(a<=GR)&~rand],FL[(a<=GR)&~rand]); f=s&(~gut[k]|((a>GR)&(FL>4*gm[k]))); bm=np.zeros(512*512); np.maximum.at(bm,k,FL); T=cKDTree(X); wo=np.argwhere(m); out={}
++    if f.any():
++        _,n=T.query(P[f],k=4); ok_=k[f]; nah=a[f]<=GR; I2=i[by[f],bx[f]]; J2=j[by[f],bx[f]]   # am Inselrand: Farbe derselben Insel, sonst der nächsten Körperstelle
++        for was in ('farbe','glut'):
++            if not (os.path.exists(f'{o}/q_{was}.bild') and os.path.exists(f'{o}/p_{was}.bild')): continue
++            q=Image.open(f'{o}/q_{was}.bild').convert('RGB'); p=np.asarray(Image.open(f'{o}/p_{was}.bild').convert('RGB').resize((1024,1024),Image.LANCZOS),np.float32); p0=p; p=p[ti,tj]; A=np.asarray(q.resize((512,512),Image.LANCZOS) if q.width!=512 else q,np.float32).copy(); alt=A.copy(); c=np.where(nah[:,None],p[I2,J2],p[wo[n][...,0],wo[n][...,1]].mean(1)); eig=np.zeros(512*512,bool); eig[ok_[nah&(np.abs(p0[I2,J2]-A.reshape(-1,3)[ok_]).max(1)<=(55 if muster else 30))]]=True; S_=np.zeros((512*512,3)); Z=np.zeros(512*512); np.add.at(S_,ok_,c); np.add.at(Z,ok_,1); neu=Z>0; B=A.reshape(-1,3); C_=np.zeros_like(S_); C_[neu]=S_[neu]/Z[neu,None]; fa_=np.zeros(512*512,bool); fa_[k[f&(a>GR)]]=True; neu&=fa_|(~eig&(np.abs(C_-B).max(1)>(45 if muster else 30))); B[neu]=C_[neu]; neu=neu.reshape(512,512)
++            bel=np.zeros(512*512,bool); bel[k]=True; bel=bel.reshape(512,512); dd,(i2,j2)=edt(~neu,return_indices=True); fm=np.zeros(512*512); np.maximum.at(fm,ok_,FL[f]); r=(dd>0)&(dd<=2.3)&(~bel|((dd<=1.5)&(fm.reshape(512,512)[i2,j2]>4*bm.reshape(512,512)))); A[r]=A[i2[r],j2[r]]   # zwei Punkte Rand für die weiche Abtastung
++            e=np.abs(A-alt).max(2); r|=neu; sicht=int(((e>40)&neu).sum()); n_big=q.width>512 or 'prunk' in o; L=os.path.getsize(f'{o}/q_{was}.bild')
++            if sicht<(60 if n_big else 12)*(q.width/512)**0: continue
++            voll=np.asarray(q,np.float32); n_=q.width   # nur die falschen Punkte ersetzen, in der Auflösung des Bildes
++            if n_!=512: up=lambda X_,art: np.asarray(Image.fromarray(X_).resize((n_,n_),art),np.float32); M_=up((r*255).astype(np.uint8),Image.BILINEAR)[...,None]/255; voll=voll*(1-M_)+np.stack([up(A[...,c_].astype(np.float32),Image.BILINEAR) for c_ in range(3)],2)*M_
++            else: voll=np.where(r[...,None],A,voll)
++            b=Image.fromarray(np.clip(voll+.5,0,255).astype(np.uint8))
++            for qu in (92,90,88,86,84,82):
++                bb=io.BytesIO(); b.save(bb,'WEBP',quality=qu,method=6)
++                if len(bb.getvalue())<1.15*L: break
++            open(f'{o}/neu_{was}.webp','wb').write(bb.getvalue()); out[was]=(sicht,n_,qu,L,len(bb.getvalue()))
++    print(os.path.basename(o),'falsch',int(f.sum()),'Konflikt',int(konflikt.sum()),out,flush=True)
+diff --git a/tools/assets/uvort.mjs b/tools/assets/uvort.mjs
+new file mode 100644
+index 0000000..55ded6d
+--- /dev/null
++++ b/tools/assets/uvort.mjs
+@@ -0,0 +1,16 @@
++// Zeigt jeder Texturpunkt der Quest-Figur noch dieselbe Körperstelle wie auf dem PC? node uvort.mjs <pc.glb> <quest.glb> [<pc> <quest> …]
++import { auf } from './glbecken.mjs'; const LAUT = +process.env.LAUT || 0, R = 1024, MIN = +(process.env.MIN || .045);
++const feld = (G, i) => { const { a, v } = G.acc(i), T = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[a.type], A = new T(v.u.buffer, v.u.byteOffset, v.u.byteLength / T.BYTES_PER_ELEMENT), st = v.s ? v.s / T.BYTES_PER_ELEMENT : n, o = (a.byteOffset || 0) / T.BYTES_PER_ELEMENT, s = a.normalized ? { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 }[a.componentType] : 1, r = new Float32Array(a.count * n); for (let k = 0; k < a.count; k++) for (let e = 0; e < n; e++) r[k * n + e] = A[o + k * st + e] / s; return r; };
++const mal = (A, B) => { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += A[k * 4 + i] * B[j * 4 + k]; return r; };
++export function lade(d) { const G = auf(d), aus = []; for (const m of G.J.meshes) for (const p of m.primitives) { if (p.attributes.TEXCOORD_0 === undefined || p.indices === undefined) continue; const P = feld(G, p.attributes.POSITION), U0 = feld(G, p.attributes.TEXCOORD_0), I = feld(G, p.indices), xf = G.J.materials?.[p.material]?.pbrMetallicRoughness?.baseColorTexture?.extensions?.KHR_texture_transform, U = U0.map((u, i) => u * (xf?.scale?.[i % 2] ?? 1) + (xf?.offset?.[i % 2] ?? 0));
++    // Größe über die Bindematrix der Haut (gepackte Ecken sind verschoben und skaliert)
++    let M = null; const kn = G.J.nodes.findIndex(n => n.mesh !== undefined && G.J.meshes[n.mesh] === m), sk = G.J.nodes[kn]?.skin; if (sk !== undefined) { const ib = feld(G, G.J.skins[sk].inverseBindMatrices), j0 = G.J.skins[sk].joints, el = new Map(); G.J.nodes.forEach((n, i) => (n.children || []).forEach(c => el.set(c, i))); const W = (i) => { let r = lok(G.J.nodes[i]); let q = el.get(i); while (q !== undefined) { r = mal(lok(G.J.nodes[q]), r); q = el.get(q); } return r; }; M = mal(W(j0[0]), [...ib.subarray(0, 16)]); }
++    const n = P.length / 3; if (M) for (let i = 0; i < n; i++) { const [x, y, z] = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; for (let e = 0; e < 3; e++) P[i * 3 + e] = M[e] * x + M[4 + e] * y + M[8 + e] * z + M[12 + e]; } aus.push({ P, U, I }); } return aus; }
++const lok = (n) => { if (n.matrix) return n.matrix; const [x, y, z, w] = n.rotation || [0, 0, 0, 1], s = n.scale || [1, 1, 1], t = n.translation || [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * s[0], 2 * (x * y + z * w) * s[0], 2 * (x * z - y * w) * s[0], 0, 2 * (x * y - z * w) * s[1], (1 - 2 * (x * x + z * z)) * s[1], 2 * (y * z + x * w) * s[1], 0, 2 * (x * z + y * w) * s[2], 2 * (y * z - x * w) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0, ...t, 1]; };
++export function raster(T, tu) { const { P, U, I } = T; for (let t = 0; t < I.length; t += 3) { const q = [0, 1, 2].map(k => [U[I[t + k] * 2] * R, U[I[t + k] * 2 + 1] * R]), x0 = Math.max(0, Math.floor(Math.min(q[0][0], q[1][0], q[2][0]))), x1 = Math.min(R - 1, Math.ceil(Math.max(q[0][0], q[1][0], q[2][0]))), y0 = Math.max(0, Math.floor(Math.min(q[0][1], q[1][1], q[2][1]))), y1 = Math.min(R - 1, Math.ceil(Math.max(q[0][1], q[1][1], q[2][1]))), D = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]); if (Math.abs(D) < 1e-6) continue;
++    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + .5 - q[0][0], Y = y + .5 - q[0][1], b = (X * (q[2][1] - q[0][1]) - Y * (q[2][0] - q[0][0])) / D, c = (Y * (q[1][0] - q[0][0]) - X * (q[1][1] - q[0][1])) / D; if (b < 0 || c < 0 || b + c > 1) continue; const a = 1 - b - c; tu(y * R + x, t / 3, [0, 1, 2].map(e => a * P[I[t] * 3 + e] + b * P[I[t + 1] * 3 + e] + c * P[I[t + 2] * 3 + e]), Math.abs(D) / 2); } } }
++if (process.argv[1].endsWith('uvort.mjs')) { const A = process.argv.slice(2); for (let k = 0; k + 1 < A.length; k += 2) { let pc, qu; try { pc = lade(A[k]); qu = lade(A[k + 1]); } catch (e) { console.log(A[k], e.message); continue; } if (pc.length !== qu.length) { console.log('Teile', A[k + 1], pc.length, qu.length); continue; } let sum = 0, ges = 0; const L = [];
++  pc.forEach((T, i) => { const W = new Float32Array(R * R * 3).fill(NaN); raster(T, (j, t, p) => { W[j * 3] = p[0]; W[j * 3 + 1] = p[1]; W[j * 3 + 2] = p[2]; }); { // Rand der Inseln wie beim Backen nach außen fortsetzen
++      let Z = []; for (let j = 0; j < R * R; j++) if (!isNaN(W[j * 3])) Z.push(j); for (let r = 0; r < 24 && Z.length; r++) { const N = []; for (const j of Z) { const x = j % R, y = (j - x) / R; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = x + a, v = y + b; if (u < 0 || v < 0 || u >= R || v >= R) continue; const k = v * R + u; if (isNaN(W[k * 3])) { W[k * 3] = W[j * 3]; W[k * 3 + 1] = W[j * 3 + 1]; W[k * 3 + 2] = W[j * 3 + 2]; N.push(k); } } } Z = N; } } let lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; for (let j = 0; j < T.P.length; j++) { lo[j % 3] = Math.min(lo[j % 3], T.P[j]); hi[j % 3] = Math.max(hi[j % 3], T.P[j]); } const g = Math.hypot(...hi.map((x, e) => x - lo[e])), Q = qu[i], fl = new Map(); const f3 = (t) => { const [a, b, c] = [0, 1, 2].map(z => Q.I[t * 3 + z]), e1 = [0, 1, 2].map(z => Q.P[b * 3 + z] - Q.P[a * 3 + z]), e2 = [0, 1, 2].map(z => Q.P[c * 3 + z] - Q.P[a * 3 + z]); return Math.hypot(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]) / 2 / g / g; };
++    raster(Q, (j, t, p, d) => { ges++; if (isNaN(W[j * 3])) return; const a = Math.hypot(W[j * 3] - p[0], W[j * 3 + 1] - p[1], W[j * 3 + 2] - p[2]) / g; if (a > MIN) { let q = fl.get(t); if (!q) fl.set(t, q = { n: 0, d, a: 0, p }); q.n++; q.a = Math.max(q.a, a); } }); for (const [t, q] of fl) { const f = f3(t) * Math.min(1, q.n / q.d) * 1e5; sum += f; L.push([f, t, q.n, q.a, q.p]); } });
++  if (sum > .2) console.log(sum.toFixed(1).padStart(7), A[k + 1].replace(/.*assets./, ''), L.length + ' Dreiecke', L.sort((a, b) => b[0] - a[0]).slice(0, LAUT ? 14 : 3).map(x => `#${x[1]} f${x[0].toFixed(1)} n${x[2]} d${x[3].toFixed(2)} @${x[4].map(z => z.toFixed(2))}`).join(' | ')); } }
+diff --git a/v2/js/arenen.js b/v2/js/arenen.js
+index 5e48978..fe13620 100644
+--- a/v2/js/arenen.js
++++ b/v2/js/arenen.js
+@@ -6,7 +6,7 @@ import * as THREE from 'three';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { lib, StaticBatch, instantiate, weltbilder } from './assets.js';
+ import { bild } from './hd.js';
+-import { fernstufen } from './mondschloss.js';
++import { fernstufen, horizont } from './mondschloss.js';
+ import { rueckseiten } from './rueckseiten.js';
+ import { RFT } from './rfmove.js';
+ import { feuer, feuerMesh, feuerDa } from './feuer.js';
+@@ -43,7 +43,7 @@ const GLUTLICHT = `
+   }`;
+ // Boden: R außen, r0 Mittelbild, n Sektoren; glut: Farbe im Kampf · wahl: welche Glut mitwechselt (Anteil der Farbkanäle), schwelle: ab wann · korn: Stärke der Feinzeichnung · satt: Glut dunkler unterlegt und kräftiger gefärbt · facette: leuchtende Flächen je nach Neigung und Blickwinkel heller oder dunkler, damit Kristalle Kanten zeigen
+ const DATEN = {
+-  1: { r0: 4.7, R: 18.7, n: 12, kampf: [1.0, 0.34, 0.06], wahl: [-1.6, 1.6, 0], schwelle: '0.14, 0.5', glut: 1.0, korn: 0.30 },
++  1: { r0: 4.7, R: 18.7, n: 12, kampf: [1.0, 0.34, 0.06], wahl: [-1.6, 1.6, 0], schwelle: '0.14, 0.5', glut: 1.0, korn: 0.30, horizont: true },
+   2: { r0: 6.0, R: 22.6, n: 12, kampf: [0.78, 0.22, 1.0], wahl: [-1.8, 0.7, 0.9], glut: 1.0, korn: 0.20, figuren: true },
+   3: { r0: 5.6, R: 19.5, n: 16, kampf: [1.0, 0.07, 0.015], wahl: [-1.8, 1.2, 0.3], schwelle: '0.2, 0.6', glut: 1.6, korn: 0.26, satt: 0.55, facette: 1, figuren: true },
+   4: { r0: 4.75, R: 27.2, n: 16, kampf: [0.78, 0.085, 0.012], wahl: [-1.8, 0.8, 0.9], glut: 1.15, korn: 0.22, licht: TEMPELLICHT },
+@@ -93,6 +93,7 @@ export async function ladeArena(nr, loadKit, leicht) {
+   await fernstufen(`assets/arena/a${nr}_fern.bin`).catch(e => console.warn('Fernstufen der Arena fehlen, alles bleibt fein:', nr, e));
+   if (d.figuren) await fernstufen(u.replace(/a\d/, '$&_figuren') + '_fern.bin').catch(e => console.warn('Fernstufen der Statuen fehlen:', nr, e));
+   await rueckseiten(`assets/arena/a${nr}_rueck.bin`).catch(e => console.warn('Rückseiten der Arena fehlen:', nr, e));
++  if (leicht && d.horizont) await horizont(`assets/arena/a${nr}_horizont.bin`).catch(e => console.warn('Horizontstufe der Arena fehlt:', nr, e));   // offenes Gelände: die Arena steht oft weit hinten im Bild
+   const m = new THREE.MeshLambertMaterial({ map: f, normalMap: r, emissiveMap: g }); m.normalScale.set(1.25, 1.25); m.name = `AR${nr}_Boden`; AR[nr] = { boden: runenstoff(m, d, true), stoffe, leicht }; return true;
+ }
+ 
+@@ -135,7 +136,8 @@ export function baueArena(L, group, { hoehe, grenzen, verdeckt, hof = 0.3, sicht
+   const A = L.arenaBau; if (!A || !AR[A.nr]) return null; const d = DATEN[A.nr], g = new THREE.Group(), y0 = hoehe(A.x, A.z), hoch = (q) => y0 + 0.03 + (q.yb || 0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), OBEN = new THREE.Vector3(0, 1, 0); g.name = 'arena'; group.add(g); MITTE.value.set(A.x, A.z); BODEN.value = y0 + 0.03;
+   const lage = (q) => q.achsen ? new THREE.Matrix4().makeBasis(new THREE.Vector3(...q.achsen[0]).multiplyScalar(q.sx || 1), new THREE.Vector3().crossVectors(new THREE.Vector3(...q.achsen[1]), new THREE.Vector3(...q.achsen[0])), new THREE.Vector3(...q.achsen[1])).setPosition(q.x, y0 + 0.03 + q.y, q.z) : new THREE.Matrix4().compose(new THREE.Vector3(q.x, y0 + 0.03 + (q.y || 0), q.z), Q.setFromAxisAngle(OBEN, q.rot || 0).clone(), new THREE.Vector3(q.sx || q.s || 1, q.sy || q.s || 1, q.s || 1));
+   const B = new StaticBatch({ stufen: grenzen, cell: zelle, verdeckt }); for (const q of A.teile) if (lib[q.n]) { B.add(q.n, lage(q)); if (lib[q.n + 'Figur']) B.add(q.n + 'Figur', lage(q)); } else console.warn('Arena-Baustein fehlt:', q.n); if (A.nr === 2) for (const q of A.teile) if (q.n === 'AR2_Ritter') B.addGeo(nischenrand(), NISCHE, lage(q)); B.build(g);
+-  if (A.laub?.length) { const W = new StaticBatch({ lod: ['near', 512], stufen: grenzen, verdeckt }), c = new THREE.Vector3(); for (const q of A.laub) { const e = lib[q.n]; if (!e) continue; for (const p of e.parts) if (/Leaves|Laub/.test(p.mat.name)) { p.geo.boundingBox || p.geo.computeBoundingBox(); p.geo.boundingBox.getCenter(c).multiplyScalar(-q.s); M.compose(new THREE.Vector3(q.x, y0 + q.y, q.z), Q.setFromAxisAngle(OBEN, q.rot || 0), new THREE.Vector3(q.s, q.s, q.s)).multiply(new THREE.Matrix4().makeTranslation(c.x / q.s, c.y / q.s, c.z / q.s)); W.addGeo(p.geo, p.mat, M, '', p.stufen); } } W.build(g); }
++  // Krone des Ahnenbaums; ab der zweiten Grenze (später als bei den Steinen, der Baum ist die Landmarke) das ferne Laub derselben Eiche
++  if (A.laub?.length) { const W = new StaticBatch({ lod: ['near', 512], stufen: grenzen && [grenzen[0], grenzen[1] + 17, (grenzen[2] || 1e9) + 18], verdeckt }), c = new THREE.Vector3(); for (const q of A.laub) { const e = lib[q.n], fernlaub = lib[q.n.replace(/_mittel$/, '_fern')]?.parts.find(p => /Leaves|Laub/.test(p.mat.name))?.geo; if (!e) continue; for (const p of e.parts) if (/Leaves|Laub/.test(p.mat.name)) { p.geo.boundingBox || p.geo.computeBoundingBox(); p.geo.boundingBox.getCenter(c).multiplyScalar(-q.s); M.compose(new THREE.Vector3(q.x, y0 + q.y, q.z), Q.setFromAxisAngle(OBEN, q.rot || 0), new THREE.Vector3(q.s, q.s, q.s)).multiply(new THREE.Matrix4().makeTranslation(c.x / q.s, c.y / q.s, c.z / q.s)); W.addGeo(p.geo, p.mat, M, '', p.stufen || (fernlaub && [p.geo, fernlaub])); } } W.build(g); }
+   const netz = (geo) => { const m = new THREE.Mesh(geo, AR[A.nr].boden); m.position.set(A.x, y0 + 0.03, A.z); m.rotation.y = A.rot || 0; m.receiveShadow = true; g.add(m); return m; }, boden = netz(bodennetz(d, !!A.loch)); boden.updateMatrix(); boden.matrixAutoUpdate = false; boden.name = 'arenaboden';
+   // Mitte, die nach dem Sieg einbricht: steht als ein Netz da, beim Einsturz übernehmen die einzelnen Platten
+   let platten = null, sturz = -1, beben = 0; if (A.loch) { const T = scherben(d), halter = netz(new THREE.BufferGeometry()), ganz = []; halter.visible = false; platten = { halter, L: T.map(q => { const m = new THREE.Mesh(q.geo, AR[A.nr].boden); m.position.set(q.piv[0], 0, q.piv[1]); m.name = 'arenaplatte'; halter.add(m); const h = q.geo.clone().translate(q.piv[0], 0, q.piv[1]); ganz.push(h); return { m, q, v: 0, w: [Math.sin(q.spaet * 91) * 1.6, Math.cos(q.spaet * 57) * 1.2] }; }) }; platten.ganz = netz(mergeGeometries(ganz)); platten.ganz.name = 'arenamitte'; platten.ganz.updateMatrix(); platten.ganz.matrixAutoUpdate = false; for (const h of ganz) h.dispose(); }
+diff --git a/v2/js/assets.js b/v2/js/assets.js
+index 877c13d..98e9c1b 100644
+--- a/v2/js/assets.js
++++ b/v2/js/assets.js
+@@ -411,9 +411,9 @@ function farbeOk(a) { let w = FARBEN.get(a); if (!w || w.v !== fassung(a)) { con
+ 
+ // list: [{ geo, matrix, teil, farbe, ohneFarbe }] – farbe: Faktor auf die Eckfarben, ohneFarbe: Eckfarben des Bausteins nicht benutzen. Schreibt gleich in die schlanke Form (siehe schlank() in cells.js); teil.box wächst um jeden Baustein mit
+ const WEISS = [1, 1, 1];
+-// Dreiecksliste eines Teils auf Fernstufe k (0, 1: Fernstufen, 2: Weitstufe); nichts = seine gewöhnliche
+-const fernliste = (geo, fern, k) => k === 2 ? geo.userData.weit || fern?.[1] : fern?.[k];
+-const fernzahl = ({ geo, fern, st = 15 }, k) => st & 2 << k ? (fernliste(geo, fern, k) || geo.index?.array)?.length ?? geo.attributes.position.count : 0;
++// Dreiecksliste eines Teils auf Fernstufe k (0, 1: Fernstufen, 2: Weitstufe, 3: Horizont); nichts = seine gewöhnliche
++const fernliste = (geo, fern, k) => k > 1 ? (k > 2 && geo.userData.horizont) || geo.userData.weit || fern?.[1] : fern?.[k];
++const fernzahl = ({ geo, fern, st = 31 }, k) => st & 2 << k ? (fernliste(geo, fern, k) || geo.index?.array)?.length ?? geo.attributes.position.count : 0;
+ // list.fern: [erste, letzte + 1] der Fernstufen mit eigener Liste
+ function concat(list, mat, withCenter) {
+   let nv = 0, ni = 0, hatN = false, hatU = false, okC = true; const withColor = !!mat.vertexColors;
+@@ -422,11 +422,11 @@ function concat(list, mat, withCenter) {
+   const col = !withColor ? null : okC ? new Uint16Array(nv * 4) : new Float32Array(nv * 3), cen = withCenter ? new Float32Array(nv * 3) : null;
+   const mv = list[0]?.geo.attributes.rfPiv ? { rfPiv: new Float32Array(nv * 3), rfA: new Uint16Array(nv * 4), rfB: new Uint16Array(nv * 4), rfC: new Uint16Array(nv * 4), rfD: new Uint16Array(nv * 4) } : null;
+   const ms = new THREE.Vector3(), mq = new THREE.Quaternion(), mp = new THREE.Vector3(), halb = THREE.DataUtils.toHalfFloat;
+-  const nf = [0, 0, 0]; if (list.fern) for (const q of list) for (let k = list.fern[0]; k < list.fern[1]; k++) nf[k] += fernzahl(q, k);   // Fernstufen: dieselben Ecken, weniger Dreiecke, hinter allen nahen
+-  const idx = nv > 65535 ? new Uint32Array(ni + nf[0] + nf[1] + nf[2]) : new Uint16Array(ni + nf[0] + nf[1] + nf[2]);
++  const nf = [0, 0, 0, 0]; if (list.fern) for (const q of list) for (let k = list.fern[0]; k < list.fern[1]; k++) nf[k] += fernzahl(q, k);   // Fernstufen: dieselben Ecken, weniger Dreiecke, hinter allen nahen
++  const idx = new (nv > 65535 ? Uint32Array : Uint16Array)(ni + nf[0] + nf[1] + nf[2] + nf[3]);
+   const v = new THREE.Vector3(), nm = new THREE.Matrix3(), alle = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+-  let vo = 0, io = 0; const fo = [ni, ni + nf[0], ni + nf[0] + nf[1]];
+-  for (const { geo, matrix, teil, farbe, ohneFarbe, fern, st = 15 } of list) {
++  let vo = 0, io = 0; const fo = [ni, ni + nf[0], ni + nf[0] + nf[1], ni + nf[0] + nf[1] + nf[2]];
++  for (const { geo, matrix, teil, farbe, ohneFarbe, fern, st = 31 } of list) {
+     const G = geo.attributes, c = G.position.count, P = werte(G.position), ps = G.position.itemSize, N = nor && G.normal ? werte(G.normal) : null, ns = G.normal?.itemSize, U = uv && G.uv ? werte(G.uv) : null, us = G.uv?.itemSize, C = col && G.color && !ohneFarbe ? werte(G.color) : null, fs = G.color?.itemSize, e = matrix.elements;
+     if (mv) {
+       // Drehpunkt und Achse in Weltlage, Maßstab für Wege und Höhen. Die Werte sind je Teil gleich: nur bei einem Wechsel neu rechnen
+@@ -496,7 +496,7 @@ export class StaticBatch {
+     if (!this.buckets.has(key)) this.buckets.set(key, { mat, frei: frei ? chunk : null, zellen: new Map() });
+     const z = this.buckets.get(key).zellen; if (!z.has(chunk)) z.set(chunk, []);
+     const M = matrix.clone(); if (!stufen) { z.get(chunk).push({ geo, matrix: M, fern }); return; }
+-    const [a, b] = stufen; z.get(chunk).push({ geo, matrix: M, fern, st: 1 | (a === geo ? 2 : 0) | (b === geo ? 12 : 0) }); if (a && a !== geo) z.get(chunk).push({ geo: a, matrix: M, st: 2 | (b === a ? 12 : 0) }); if (b && b !== a && b !== geo) z.get(chunk).push({ geo: b, matrix: M, st: 12 });
++    const [a, b] = stufen; z.get(chunk).push({ geo, matrix: M, fern, st: 1 | (a === geo ? 2 : 0) | (b === geo ? 28 : 0) }); if (a && a !== geo) z.get(chunk).push({ geo: a, matrix: M, st: 2 | (b === a ? 28 : 0) }); if (b && b !== a && b !== geo) z.get(chunk).push({ geo: b, matrix: M, st: 28 });
+   }
+   build(parent) {
+     const lod = this.opts.lod, eigene = new Map(), werk = new Zellwerk(still(new THREE.Group()), { range: this.opts.range, mehr: this.opts.mehr, stufen: this.opts.stufen, verdeckt: this.opts.verdeckt, ab: lod?.[0] === 'far' ? lod[1] - 1 : lod?.[0] === 'band' ? lod[1][0] - 7 : 0 });
+@@ -516,8 +516,8 @@ export class StaticBatch {
+       const list = [], teile = []; let start = 0;
+       for (const [key, l] of zellen) { let count = 0; const teil = { key, start, count, box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }; for (const q of l) { q.teil = teil; list.push(q); if (!((q.st ?? 7) & 1)) continue; count += q.geo.index ? q.geo.index.count : q.geo.attributes.position.count; } teil.count = count; teile.push(teil); start += count; }
+       if (frei === null && (!lod || this.opts.stufen)) {   // Stufen ohne eigene Liste zeigen auf die davor: kostet keinen Speicher
+-        const F = list.some(q => q.fern || q.st), W = this.opts.stufen?.[2] && list.some(q => q.geo.userData.weit);
+-        if (F || W) { list.fern = [F ? 0 : 2, W ? 3 : 2]; for (const t of teile) t.fern = F ? [0, 0, 0, 0, 0, 0] : [t.start, t.count, t.start, t.count, 0, 0]; for (let k = list.fern[0]; k < list.fern[1]; k++) { for (const q of list) q.teil.fern[k * 2 + 1] += fernzahl(q, k); for (const t of teile) { t.fern[k * 2] = start; start += t.fern[k * 2 + 1]; } } if (!W) for (const t of teile) t.fern.length = 4; }
++        const F = list.some(q => q.fern || q.st), H = this.opts.stufen?.[3] && list.some(q => q.geo.userData.horizont), W = H || (this.opts.stufen?.[2] && list.some(q => q.geo.userData.weit));
++        if (F || W) { list.fern = [F ? 0 : 2, H ? 4 : W ? 3 : 2]; for (const t of teile) t.fern = [...(F ? [0, 0, 0, 0] : [t.start, t.count, t.start, t.count]), 0, 0, ...(H ? [0, 0] : [])]; for (let k = list.fern[0]; k < list.fern[1]; k++) { for (const q of list) q.teil.fern[k * 2 + 1] += fernzahl(q, k); for (const t of teile) { t.fern[k * 2] = start; start += t.fern[k * 2 + 1]; } } if (!W) for (const t of teile) t.fern.length = 4; }
+       }
+       const fm = mats(mat), geo = concat(list, fm, !!lod);
+       if (frei === null) { werk.netz(geo, fm, teile); continue; }
+diff --git a/v2/js/cells.js b/v2/js/cells.js
+index cff6a65..57af36d 100644
+--- a/v2/js/cells.js
++++ b/v2/js/cells.js
+@@ -42,14 +42,14 @@ const sichtbar = (o) => { for (; o; o = o.parent) { if (!o.visible) return false
+ // Shader Ecken verschiebt; opts.verdeckt(cx, cy, cz, B, b): true, wenn die Zelle hinter einer Mauer liegt (das Schloss: Blick durch den Türbogen). parent darf verschoben sein (nicht gedreht).
+ const KEIN_MEHR = { v: 0 };
+ export class Zellwerk {
+-  constructor(parent, opts = {}) { this.parent = parent; this.range = opts.range ?? 1e9; this.mehr = opts.mehr || KEIN_MEHR; this.grenzen = opts.stufen ? [(opts.stufen[0] - 1.5) ** 2, opts.stufen[0] ** 2, (opts.stufen[1] - 2) ** 2, opts.stufen[1] ** 2, ((opts.stufen[2] || 1e9) - 4) ** 2, (opts.stufen[2] || 1e9) ** 2] : [FERN0, FERN1, FERN2, FERN3, Infinity, Infinity]; this.ab = opts.ab ?? 0; this.rand = opts.rand ?? 0; this.verdeckt = opts.verdeckt; this.weit = null; this.keys = new Map(); this.box = []; this.netze = []; this.folge = []; WERKE.add(this); }
++  constructor(parent, opts = {}) { this.parent = parent; this.range = opts.range ?? 1e9; this.mehr = opts.mehr || KEIN_MEHR; this.grenzen = opts.stufen ? [(opts.stufen[0] - 1.5) ** 2, opts.stufen[0] ** 2, (opts.stufen[1] - 2) ** 2, opts.stufen[1] ** 2, ((opts.stufen[2] || 1e9) - 4) ** 2, (opts.stufen[2] || 1e9) ** 2, ((opts.stufen[3] || 1e9) - 6) ** 2, (opts.stufen[3] || 1e9) ** 2] : [FERN0, FERN1, FERN2, FERN3, Infinity, Infinity, Infinity, Infinity]; this.ab = opts.ab ?? 0; this.rand = opts.rand ?? 0; this.verdeckt = opts.verdeckt; this.weit = null; this.keys = new Map(); this.box = []; this.netze = []; this.folge = []; WERKE.add(this); }
+   zelle(key) { let i = this.keys.get(key); if (i === undefined) { i = this.box.length / 6; this.keys.set(key, i); this.box.push(1e9, 1e9, 1e9, -1e9, -1e9, -1e9); } return i; }
+   // teile: [{ key, start, count, box? }] in der Reihenfolge des Netzes (start und count in Indizes oder Ecken)
+   netz(geo, mat, teile) {
+     const mesh = new THREE.Mesh(geo, mat); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.onAfterRender = rest;
+     const I = geo.index?.array, A = geo.attributes.position.array, C = geo.attributes.center?.array, B = this.box, byte = I ? I.BYTES_PER_ELEMENT : 1;
+-    const von = [[], [], [], []], zahl = [[], [], [], []]; let nah = 0; for (const t of teile) {
+-      const c = this.zelle(t.key), b = c * 6; for (let k = 0; k < 4; k++) { const f = k && t.fern, o = f ? Math.min(k * 2 - 2, f.length - 2) : 0; von[k][c] = f ? f[o] : t.start; zahl[k][c] = f ? f[o + 1] : t.count; } nah += t.count; if (t.fern) this.weit ??= true;
++    const von = [[], [], [], [], []], zahl = [[], [], [], [], []]; let nah = 0; for (const t of teile) {
++      const c = this.zelle(t.key), b = c * 6; for (let k = 0; k < 5; k++) { const f = k && t.fern, o = f ? Math.min(k * 2 - 2, f.length - 2) : 0; von[k][c] = f ? f[o] : t.start; zahl[k][c] = f ? f[o + 1] : t.count; } nah += t.count; if (t.fern) this.weit ??= true;
+       if (t.box) { for (let q = 0; q < 3; q++) { if (t.box[q] < B[b + q]) B[b + q] = t.box[q]; if (t.box[q + 3] > B[b + 3 + q]) B[b + 3 + q] = t.box[q + 3]; } continue; }
+       for (let k = t.start; k < t.start + t.count; k++) { const v = (I ? I[k] : k) * 3; for (let q = 0; q < 3; q++) { const w = A[v + q]; if (w < B[b + q]) B[b + q] = w; if (w > B[b + 3 + q]) B[b + 3 + q] = w; }
+         if (C) for (const q of [0, 2]) { const w = C[v + q]; if (w < B[b + q]) B[b + q] = w; if (w > B[b + 3 + q]) B[b + 3 + q] = w; } }
+@@ -61,14 +61,14 @@ export class Zellwerk {
+   ausTeilen(liste, mat) { let start = 0; const teile = liste.map(({ key, geo }) => { const count = geo.attributes.position.count, t = { key, start, count }; start += count; return t; }), m = this.netz(mergeGeometries(liste.map(q => q.geo)), mat, teile); for (const q of liste) q.geo.dispose(); return m; }
+   fertig() { this.box = new Float32Array(this.box); const r = this.rand; if (r) for (let i = 0; i < this.box.length; i++) this.box[i] += i % 6 < 3 ? -r : r; this.dist = new Float32Array(this.box.length / 6); if (this.weit) this.weit = new Uint8Array(this.box.length / 6); return this; }
+   sichten(cx, cz, cy) {
+-    const [F0, F1, F2, F3, F4, F5] = this.grenzen, B = this.box, zu = this.verdeckt, W = this.weit, D = this.dist, S = this.folge, R2 = (this.range + this.mehr.v) ** 2, A2 = this.ab * this.ab; let n = 0;
++    const [F0, F1, F2, F3, F4, F5, F6, F7] = this.grenzen, B = this.box, zu = this.verdeckt, W = this.weit, D = this.dist, S = this.folge, R2 = (this.range + this.mehr.v) ** 2, A2 = this.ab * this.ab; let n = 0;
+     for (let i = 0, b = 0; b < B.length; i++, b += 6) {
+       const x0 = B[b] - cx, x1 = B[b + 3] - cx, z0 = B[b + 2] - cz, z1 = B[b + 5] - cz, dx = x0 > 0 ? x0 : x1 < 0 ? x1 : 0, dz = z0 > 0 ? z0 : z1 < 0 ? z1 : 0, d = dx * dx + dz * dz;
+       if (d > R2) continue;
+       if (A2) { const fx = Math.max(-x0, x1), fz = Math.max(-z0, z1); if (fx * fx + fz * fz < A2) continue; }
+       let da = true; for (let p = 0; p < 24; p += 4) if (P[p] * B[P[p] > 0 ? b + 3 : b] + P[p + 1] * B[P[p + 1] > 0 ? b + 4 : b + 1] + P[p + 2] * B[P[p + 2] > 0 ? b + 5 : b + 2] + P[p + 3] < 0) { da = false; break; }
+       if (!da || zu?.(cx, cy, cz, B, b)) continue;
+-      if (W) W[i] = d > (W[i] > 2 ? F4 : F5) ? 3 : d > (W[i] > 1 ? F2 : F3) ? 2 : d > (W[i] ? F0 : F1) ? 1 : 0;   // Fernstufe mit Spielraum, damit sie an der Grenze nicht flackert
++      if (W) W[i] = d > (W[i] > 3 ? F6 : F7) ? 4 : d > (W[i] > 2 ? F4 : F5) ? 3 : d > (W[i] > 1 ? F2 : F3) ? 2 : d > (W[i] ? F0 : F1) ? 1 : 0;   // Fernstufe mit Spielraum, damit sie an der Grenze nicht flackert
+       // einsortieren: nahe zuerst (verdeckte Flächen dahinter spart sich die Grafikkarte)
+       D[i] = d; let k = n++; while (k > 0 && D[S[k - 1]] > d) { S[k] = S[k - 1]; k--; } S[k] = i;
+     }
+diff --git a/v2/js/hd.js b/v2/js/hd.js
+index 5e48944..ba5560c 100644
+--- a/v2/js/hd.js
++++ b/v2/js/hd.js
+@@ -7,13 +7,14 @@
+ import * as THREE from 'three';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { lib, verdraengt, weltbilder } from './assets.js';
+-import { fernstufen } from './mondschloss.js';
++import { fernstufen, horizont } from './mondschloss.js';
+ import { rueckseiten } from './rueckseiten.js';
+ import { moveMaterial } from './rfmove.js';
+ import { feuerFuer } from './feuer.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ const RUECK = /^(bosswerk|morgenhain|reifkrone|erzherz|duenenglanz|glutthron|lebenswelt)/;   // Kits mit einer Liste sichtbarer Rückseiten (rueckseiten.js)
++const HORIZONT = /^(morgenhain|lebenswelt\/w1)_mobil/, ferner = async (datei) => { if (HORIZONT.test(datei)) await horizont('assets/' + datei + '_horizont.bin').catch(e => console.warn('Horizontstufe fehlt:', datei, e)); };   // leichte Kits mit vierter Stufe (tools/assets/horizont.mjs)
+ const KITS = {};   // Vorsatz -> { geladen, an, leicht }
+ export const kitHD = (pfx) => KITS[pfx] ||= { geladen: false, an: false, leicht: false };
+ export const hatHD = (pfx, name) => kitHD(pfx).an && !!lib[pfx + '_' + name];
+@@ -31,7 +32,7 @@ export const bild = (url) => new Promise((ok) => new THREE.TextureLoader().load(
+ export async function ladeHD(loadKit, datei, pfx, leicht) {
+   const k = kitHD(pfx); if (k.geladen) return true; const u = 'assets/' + datei + (leicht ? '_mobil' : '');
+   try { await loadKit(u + '.glb'); } catch (e) { console.warn('HD-Kit fehlt, es bleibt beim alten Bausatz:', u, e); return false; }
+-  k.geladen = true; k.leicht = leicht; await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', u, e)); if (RUECK.test(datei)) await rueckseiten(u + '_rueck.bin').catch(e => console.warn('Rückseiten fehlen:', u, e)); await feuerFuer(pfx, leicht); return true;
++  k.geladen = true; k.leicht = leicht; await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', u, e)); if (RUECK.test(datei)) await rueckseiten(u + '_rueck.bin').catch(e => console.warn('Rückseiten fehlen:', u, e)); await ferner(datei + (leicht ? '_mobil' : '')); await feuerFuer(pfx, leicht); return true;
+ }
+ 
+ // Zusatzkit ohne Bilder (tools/assets/kit_schonend.mjs): seine Bausteine ersetzen die gleichnamigen des Hauptkits und bekommen dessen Stoffe
+@@ -40,12 +41,12 @@ export async function zusatzHD(loadKit, datei, pfx) {
+   for (const [n, e] of Object.entries(lib)) if (eigen(n)) for (const p of e.parts) if (!stoff.has(key(p))) stoff.set(key(p), p);
+   await loadKit('assets/' + datei + '.glb');
+   for (const [n, e] of Object.entries(lib)) if (eigen(n) && !vor.has(e)) for (const p of e.parts) { let q = stoff.get(key(p)); if (!q) { const w = stoff.get((p.still || p.mat).name + '|' + !p.mov); if (w) { const s = w.still || w.mat; q = { mat: p.mov ? moveMaterial(s) : s, still: s }; } } if (q) { p.mat = q.mat; if (p.still) p.still = q.still || q.mat; } }
+-  await fernstufen('assets/' + datei + '_fern.bin').catch(e => console.warn('Fernstufen fehlen:', datei, e)); if (RUECK.test(datei)) await rueckseiten('assets/' + datei + '_rueck.bin').catch(e => console.warn('Rückseiten fehlen:', datei, e)); await feuerFuer(pfx, kitHD(pfx).leicht);
++  await fernstufen('assets/' + datei + '_fern.bin').catch(e => console.warn('Fernstufen fehlen:', datei, e)); if (RUECK.test(datei)) await rueckseiten('assets/' + datei + '_rueck.bin').catch(e => console.warn('Rückseiten fehlen:', datei, e)); await ferner(datei); await feuerFuer(pfx, kitHD(pfx).leicht);
+ }
+ 
+ // Alle Teile einer Fernfassung mit demselben Stoff als ein Netz
+ const einNetz = (e, mat) => { const l = e.parts.filter(p => p.mat === mat).map(p => p.geo); if (l.length < 2) return l[0] || null; const g = mergeGeometries(l); g.userData.shared = true;
+-  if (l.some(q => q.userData.weit)) { let v = 0; const W = []; for (const q of l) { for (const i of q.userData.weit || q.index.array) W.push(i + v); v += q.attributes.position.count; } if (v < 65536) g.userData.weit = Uint16Array.from(W); } return g; };
++  for (const s of ['weit', 'horizont']) if (l.some(q => q.userData[s])) { let v = 0; const W = []; for (const q of l) { for (const i of q.userData[s] || q.userData.weit || q.index.array) W.push(i + v); v += q.attributes.position.count; } if (v < 65536) g.userData[s] = Uint16Array.from(W); } return g; };
+ export function stufen(e, mittel, fern) {
+   const da = new Set();
+   for (const p of e.parts) { if (da.has(p.mat)) { p.stufen = [mittel ? null : p.geo, null]; continue; } da.add(p.mat); p.stufen = [mittel ? einNetz(mittel, p.mat) : p.geo, einNetz(fern || mittel, p.mat)]; }
+diff --git a/v2/js/mondschloss.js b/v2/js/mondschloss.js
+index ce51109..d9ef086 100644
+--- a/v2/js/mondschloss.js
++++ b/v2/js/mondschloss.js
+@@ -16,6 +16,11 @@ export async function fernstufen(url) {
+   for (const [name, i, ecken, zahl, a1, l1, a2, l2, a3, l3] of JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))) { const U = lib[name]?.luecken, g = U?.includes(i) ? null : lib[name]?.parts[U ? i - U.filter(q => q < i).length : i]?.geo; if (!g || g.attributes.position.count !== ecken || g.index?.count !== zahl) continue;
+     if (a1 >= 0) g.userData.fern = [I.subarray(a1, a1 + l1), I.subarray(a2, a2 + l2)]; if (l3) g.userData.weit = I.subarray(a3, a3 + l3); }   // weit: dritte Stufe (tools/assets/weitstufe.mjs)
+ }
++// Vierte Stufe („Horizont“, tools/assets/horizont.mjs): nur noch der Umriss, für die weite Ferne der Quest-Fassung. Zählt auf den Ecken nach rueckseiten(), also danach laden.
++export async function horizont(url) {
++  const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), I = new Uint16Array(b, 4 + n);
++  for (const [name, i, ecken, zahl, a, l] of JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))) { const U = lib[name]?.luecken, g = U?.includes(i) ? null : lib[name]?.parts[U ? i - U.filter(q => q < i).length : i]?.geo; if (g && g.attributes.position.count === ecken && g.index?.count === zahl) g.userData.horizont = I.subarray(a, a + l); }
++}
+ // Zusatzkits kommen ohne Bilder: ihre Teile bekommen die Stoffe des Hauptkits (gleicher Name, bewegt oder fest)
+ export async function zusatz(loadKit, url) {
+   const vor = new Set(Object.values(lib)), stoff = new Map(), key = (p) => (p.still || p.mat).name + '|' + !!p.mov;
+diff --git a/v2/js/morgenhain.js b/v2/js/morgenhain.js
+index fd4a491..1bf6719 100644
+--- a/v2/js/morgenhain.js
++++ b/v2/js/morgenhain.js
+@@ -13,7 +13,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const MH = { boden: null, relief: null, get an() { return kitHD('MH').an; }, get leicht() { return kitHD('MH').leicht; } };
+ export const hatMH = (name) => hatHD('MH', name);
+ // Umschaltgrenzen in Metern: feste Dinge, Pflanzen und Kleinkram, Bäume, Gras
+-export const GRENZEN = () => MH.leicht ? { fest: [6, 12, 22], klein: [5, 10, 18], baum: 9, gras: 16, feld: 13, weit: [1e4, 1e4, 40] } : { fest: [18, 46, 90], klein: [12, 28, 40], baum: 20, gras: 28, feld: 18, weit: [1e4, 1e4, 110] };   // weit: ferne Bäume, nur die dritte Stufe zählt
++export const GRENZEN = () => MH.leicht ? { fest: [6, 12, 22, 60], klein: [5, 10, 18], baum: 9, gras: 16, feld: 13, weit: [1e4, 1e4, 40, 70] } : { fest: [18, 46, 90], klein: [12, 28, 40], baum: 20, gras: 28, feld: 18, weit: [1e4, 1e4, 110] };   // weit: ferne Bäume, nur die dritte Stufe zählt
+ 
+ // Trankinhalt: Farbton gehört ins Material (der Manatrank färbt es um), die Ecken behalten nur hell und dunkel
+ function inhalt(p) {
+diff --git a/v2/js/vorrat.js b/v2/js/vorrat.js
+index 7c87411..b046db1 100644
+--- a/v2/js/vorrat.js
++++ b/v2/js/vorrat.js
+@@ -58,7 +58,13 @@ export const VORRAT = {
+    'assets/schatzkammer/Strahl_mobil.glb',
+    'assets/schatzkammer/Huelle_Schleier_mobil.glb',
+    'assets/arena/boden1_glut_mobil.webp',
+-   'assets/lebenswelt/w1_mobil_rueck.bin'
++   'assets/lebenswelt/w1_mobil_rueck.bin',
++   'assets/lebenswelt/rueck_mobil.bin',
++   'assets/morgenhain/rueck_mobil.bin',
++   'assets/morgenhain_mobil_horizont.bin',
++   'assets/morgenhain_mobil_plus_horizont.bin',
++   'assets/lebenswelt/w1_mobil_horizont.bin',
++   'assets/arena/a1_horizont.bin'
+   ],
+   2: [
+    'assets/reifkrone_mobil.glb',
+@@ -98,6 +104,7 @@ export const VORRAT = {
+    'assets/wasser/grund.jpg',
+    'assets/schatzkammer/Schluessel_mobil.glb',
+    'assets/arena/a2_fern.bin',
++   'assets/morgenhain/stag_mobil.glb',
+    'assets/reifkrone/figuren_mobil_fern.bin',
+    'assets/spells/eisbrocken/eisbrocken_mobil.glb',
+    'assets/schatzkammer/Huelle_Stein_mobil.glb',
+diff --git a/v2/js/world1.js b/v2/js/world1.js
+index f0fb467..a6a9f29 100644
+--- a/v2/js/world1.js
++++ b/v2/js/world1.js
+@@ -305,7 +305,7 @@ export function buildWorld1(source, scene, Q = 1) {
+   for (const o of L.small) if (keep() && !(nass(o) && !/Pebble|Rock/.test(o.n))) klein.add(o.n, mtx(o.x, H(o.x, o.z) - (/^Plant_7/.test(o.n) ? 0.09 : 0.03), o.z, o.rot, o.s), (HD ? c24 : c36)(o));
+   for (const o of amStamm) klein.add(o.n, o.m, (HD ? c24 : c36)(o));
+   // Supply centers to the existing wind shader without fading bushes inside the map.
+-  const windBushes = new StaticBatch({ lod: ['near', 512], stufen: HD ? [GZ.klein[0], GZ.fest[1], GZ.fest[2]] : undefined, verdeckt }), c12 = (o) => HD ? `${cell(o.x, 12)},${cell(o.z, 12)}` : big(o);
++  const windBushes = new StaticBatch({ lod: ['near', 512], stufen: HD ? [GZ.klein[0], GZ.fest[1], GZ.fest[2], GZ.fest[3]] : undefined, verdeckt }), c12 = (o) => HD ? `${cell(o.x, 12)},${cell(o.z, 12)}` : big(o);
+   for (const o of L.bushes) (o.n.startsWith('RW_') || lib[o.n]?.hd ? windBushes : mid).add(o.n, mtx(o.x, H(o.x, o.z) - 0.1, o.z, o.rot, o.s), c12(o));
+   for (const o of L.rocks) mid.add(o.n, mtx(o.x, low(o.x, o.z, (/Big|Crag|Flint/.test(o.n) ? 2 : 1) * o.s) - 0.15 * o.s, o.z, o.rot, o.s), HD ? ck(o.x, o.z) : big(o));
+   for (const b of [fixed, kram, inside, trees, ...(treesMid ? [treesMid] : []), treesFar, gNear, gFar, deko, klein, windBushes]) b.build(group);
+@@ -328,7 +328,7 @@ export function buildWorld1(source, scene, Q = 1) {
+   { const [x, y, z] = gp(0, -0.6); portal.position.set(x, y + 2.3, z); portal.rotation.y = G.rot; } group.add(portal);
+   // Kleine Einzelteile (jedes ein eigener Zeichenaufruf) nur in der Nähe zeigen
+   const nah = [], nurNah = (o, weit) => { nah.push([o, weit * weit]); return o; };
+-  const arena = baueArena(L, group, { hoehe: H, grenzen: MH.leicht ? [12, 28, 50] : [32, 75], verdeckt, hof: L.variant === 'nacht' ? 0.5 : 0.22 });
++  const arena = baueArena(L, group, { hoehe: H, grenzen: MH.leicht ? [9, 19, 34, 65] : [32, 75], verdeckt, hof: L.variant === 'nacht' ? 0.5 : 0.22 });
+   const fireLight = new THREE.PointLight(0xff8a3a, 0, 22, 1.4); fireLight.position.set(L.fire.x, H(L.fire.x, L.fire.z) + 1.6 + (L.fire.hoch || 0), L.fire.z); group.add(fireLight);
+   if (arena); else if (hatMH('Lagerfeuer')) { const feuer = instantiate('MH_Lagerfeuer'); feuer.position.set(L.fire.x, H(L.fire.x, L.fire.z), L.fire.z); group.add(feuer); feuer.traverse(o => { if (o.isMesh && o.userData.mov) nurNah(o, 60); }); }
+   else { const logs = new THREE.Group(); const lg0 = new THREE.CylinderGeometry(0.1, 0.12, 1.5, 6), lm = lam(0x2a1c12); for (let i = 0; i < 5; i++) { const lg = new THREE.Mesh(lg0, lm); lg.rotation.set(1.1, i * 1.26, 0, 'YXZ'); lg.position.y = 0.45; logs.add(lg); } logs.position.set(L.fire.x, H(L.fire.x, L.fire.z), L.fire.z); group.add(logs); }
