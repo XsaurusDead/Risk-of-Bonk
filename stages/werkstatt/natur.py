@@ -73,9 +73,16 @@ def _naehe(P, B, eigen):
     d = np.linalg.norm((P[:, None] - B[None, :, :3]) / B[None, :, 3:], axis=2); d[np.arange(len(P)), eigen] = 9; return d.min(1) if len(B) > 1 else np.full(len(P), 9.0)
 
 
+def kleinkern():
+    """Kern einer Laubwolke für die ferne Quest-Fassung: 16 Dreiecke, versetzte Vierecke oben und unten."""
+    w = np.arange(4) * TAU / 4; ring = lambda y, r, v: np.stack([np.cos(w + v) * r, 0 * w + y, np.sin(w + v) * r], 1); P = np.vstack([[[0, -1.0, 0]], ring(-0.36, 0.98, 0), ring(0.36, 0.98, TAU / 8), [[0, 1.0, 0]]]); F = []
+    for i in range(4): j = (i + 1) % 4; F += [[0, 1 + i, 1 + j], [1 + i, 5 + i, 1 + j], [1 + j, 5 + i, 5 + j], [5 + i, 9, 5 + j]]
+    return M(P, norm(P), np.zeros((10, 2)), np.ones((10, 3)), None, np.array(F))
+
+
 def krone(B, n, laenge, breite, farben, form='oval', seed=1, kern=True, kernfarbe=None, haengen=0.25, akzent=None, akz=0.0, stoff='blatt', kernstoff='moos', weich=0.72, zottig=0.10, hell=0.0, lage=0.55, grob=0.42, fein=None, mat='laub', kerngr=0.86, beule=0.17):
     """Laub auf den Wolken B: Liste von Netzen, je Wolke eines (für den Wind). n = Blätter der vollen Fassung, farben = [dunkel … hell]."""
-    B = np.atleast_2d(np.asarray(B, float)); g = np.random.default_rng(seed); f = anteil(); N = max(len(B) * 4, int(n * f)); gr = min(3.0, f ** -grob); fl = np.mean(B[:, 3:], 1) ** 2; zahl = np.maximum(3, np.round(N * 1.5 * fl / fl.sum())).astype(int)
+    B = np.atleast_2d(np.asarray(B, float)); g = np.random.default_rng(seed); f = anteil(); N = max(len(B) * 4, int(n * f * je(voll=1, pcf=1.5, q=1, qf=1.12))); gr = min(3.0, f ** -grob); fl = np.mean(B[:, 3:], 1) ** 2; zahl = np.maximum(3, np.round(N * 1.5 * fl / fl.sum())).astype(int)
     y0, y1 = (B[:, 1] - B[:, 4]).min(), (B[:, 1] + B[:, 4]).max(); out = []
     def ton(P, O, nah, streu): L = 0.5 + 0.5 * np.clip(O @ np.array([-0.26, 0.90, 0.34]), -1, 1); h = (P[:, 1] - y0) / max(1e-6, y1 - y0); return 0.04 + hell + lage * L ** 1.15 + 0.26 * h - 0.34 * np.exp(-np.maximum(0, nah - 1) / 0.16) + streu
     for i, b in enumerate(B):
@@ -83,12 +90,17 @@ def krone(B, n, laenge, breite, farben, form='oval', seed=1, kern=True, kernfarb
         if q:
             t = norm(np.cross(O, g.normal(0, 1, (q, 3)))); L = norm(t + O * g.uniform(0.15, 0.95, (q, 1)) - np.array([0, 1.0, 0]) * haengen); Oa = norm(O + t * g.uniform(-0.35, 0.35, (q, 1)) + np.array([0, 0.25, 0])); C = rampe(farben, ton(P, O, nah, g.normal(0, 0.075, q) + 0.13 * tb))
             if akzent and akz > 0: a = g.uniform(0, 1, q) < akz; C[a] = rampe([akzent, akzent], np.zeros(a.sum())) * g.uniform(0.75, 1.15, (a.sum(), 1))
-            la = laenge * gr * g.uniform(0.75, 1.25, q); m = blaetter(P - L * la[:, None] * 0.35, L, Oa, la, la * breite / laenge, C, form, fein, stoff, mat, weich, g, haeng=0.18, licht=O)
+            la = laenge * gr * g.uniform(0.75, 1.25, q) * (1.2 if S.art == 'qf' else 1); m = blaetter(P - L * la[:, None] * 0.35, L, Oa, la, la * breite / laenge, C, form, fein, stoff, mat, weich, g, haeng=0.18, licht=O)
         else: m = M()
         if kern:   # dunkler Kern: man sieht nicht durch die Krone, und in der Ferne trägt er die Form
-            nk = je(voll=20, pc=14, pcm=9, pcf=7, q=9, qm=7, qf=5); kk = kugel(1.0, max(5, int(round(nk / min(1, S.q)))), kernstoff); K = kk.P; w, tk = beulen(K, i * 1.7 + seed, beule)
-            PK = b[:3] + K * b[3:] * ((kerngr if not fern() else 0.97) * w)[:, None]; OK = norm(K / b[3:]); nk_ = _naehe(PK, B, np.full(len(PK), i)); kf = kernfarbe or farben; T = ton(PK, OK, nk_, 0.13 * tk) * (0.55 if not fern() else 0.92) - (0.10 if not fern() else 0)
-            drin = (nk_ < 0.80)[kk.F].all(1); m = m + M(PK, OK, (kk.U * [2.2, 1] if not (fern() or mittel()) else streif('weiss', kk.U[:, 0] * 0, 0.5)), np.clip(rampe(kf, T) * (0.68 if fern() or mittel() else 1), 0, 1), kk.G * 0, kk.F[~drin]).stoff(mat)
+            nk = je(voll=20, pc=14, pcm=9, pcf=6, q=9, qm=7, qf=5); kk = kugel(1.0, max(5, int(round(nk / min(1, S.q)))), kernstoff) if S.art != 'qf' else kleinkern(); K = kk.P; w, tk = beulen(K, i * 1.7 + seed, beule)
+            if fern() or mittel(): zz = lambda k_: np.modf(np.abs(np.sin(np.round(K, 3) @ np.array([12.9898, 78.233, 37.719]) * k_) * 43758.5453))[0] * 2 - 1; w = w * (1 + (0.13 if fern() else 0.07) * zz(1.0)); tk = tk + (1.5 if fern() else 1.0) * zz(1.7)
+            PK = b[:3] + K * b[3:] * ((kerngr if not fern() else 0.91) * w)[:, None]; OK = norm(K / b[3:]); nk_ = _naehe(PK, B, np.full(len(PK), i)); kf = kernfarbe or farben; T = ton(PK, OK, nk_, 0.13 * tk) * (0.55 if not fern() else 0.80) - (0.10 if not fern() else 0.02)
+            drin = (nk_ < 0.80)[kk.F].all(1)
+            if fern() or mittel():   # jede Fläche ein Blattbüschel: eigener Ton, leicht gekippt – kein glatter Ballon
+                F = kk.F[~drin]; F = F[np.linalg.norm(np.cross(PK[F[:, 1]] - PK[F[:, 0]], PK[F[:, 2]] - PK[F[:, 0]]), axis=1) > 1e-9]; q = len(F); fl = norm(np.cross(PK[F[:, 1]] - PK[F[:, 0]], PK[F[:, 2]] - PK[F[:, 0]])); fl *= np.sign((fl * OK[F].mean(1)).sum(1))[:, None]; tf = g.uniform(-0.30, 0.22, q) if fern() else g.normal(0, 0.10, q); ec = np.array([-0.07, 0.10, -0.03])[(np.arange(3)[None] + g.integers(0, 3, (q, 1))) % 3]
+                Tq = (T[F] + tf[:, None] + ec).reshape(-1); m = m + M(PK[F].reshape(-1, 3), norm(OK[F].reshape(-1, 3) + np.repeat(fl, 3, 0) * 0.9), np.tile(streif('weiss', np.zeros(1), 0.5), (3 * q, 1)), np.clip(rampe(kf, Tq) * (0.74 if fern() else 0.68), 0, 1), np.zeros(3 * q), np.arange(3 * q).reshape(-1, 3)).stoff(mat); out.append(m); continue
+            m = m + M(PK, OK, (kk.U * [2.2, 1] if not (fern() or mittel()) else streif('weiss', kk.U[:, 0] * 0, 0.5)), np.clip(rampe(kf, T) * (0.68 if fern() or mittel() else 1), 0, 1), kk.G * 0, kk.F[~drin]).stoff(mat)
         out.append(m)
     return out
 
@@ -142,6 +154,25 @@ def nadelzweig(p, richt, l, br, farben, licht, g, haeng=0.35, paare=9, auf=0.0, 
     out.append((AA, TT, OO, ll, np.full(ax, br * (0.55 if not fern() else 1.35)), rampe(farben, licht + 0.18 * u))); return [np.concatenate([np.atleast_2d(o[k]) if k in (0, 1, 2, 5) else np.atleast_1d(o[k]) for o in out]) for k in range(6)]
 
 
+def fernzweige(L, farben, form, schneeform=None, schneefarbe=None):
+    """Zweige für die Ferne: je Zweig ein gezacktes, hängendes Blatt, auf Wunsch darauf eine schmale Schneedecke. L = [(Ansatz, Richtung, Länge, Breite, Hang, Licht, Schnee?)]"""
+    P, C, F, o = [], [], [], 0
+    def blatt(p, d, l, b, hg, X, hoch, farbe):
+        nonlocal o
+        q = norm(np.array([-d[2], 0, d[0]])); n = len(X); R = []
+        for s, w in X:
+            m = p + d * l * s + np.array([0, -hg * l * s ** 1.7 + hoch, 0])
+            R += [m] if w == 0 else [m + q * b * w - np.array([0, 0.22 * b * w, 0]), m - q * b * w - np.array([0, 0.22 * b * w, 0])]
+        P.append(np.array(R)); C.append(farbe(np.repeat([s for s, w in X], [1 if w == 0 else 2 for s, w in X]))); f = []; a = 0
+        for (s0, w0), (s1, w1) in zip(X[:-1], X[1:]):
+            c = a + (1 if w0 == 0 else 2); f += [[a, a + 1, c]] if w1 == 0 else [[a, c, c + 1]] if w0 == 0 else [[a, a + 1, c + 1], [a, c + 1, c]]; a = c
+        F.append(np.array(f) + o); o += len(R)
+    for p, d, l, b, hg, licht, sn in L:
+        blatt(p, d, l, b, hg, form, 0, lambda s: rampe(farben, np.clip(licht + 0.18 * s - 0.05, 0, 1)))
+        if sn and schneeform: blatt(p, d, l, b, hg, schneeform, 0.05 * l + 0.012, lambda s: rampe(schneefarbe, np.clip(0.92 - 0.16 * s, 0, 1)))
+    return np.concatenate(P), np.concatenate(C), np.concatenate(F)
+
+
 def nadelkrone(h0, h1, R, farben, quirle=20, je_quirl=9, seed=1, haeng=0.42, profil=None, neig=-0.05, achse=None, paare=10, br=0.36, auf=0.0, kern=True, mat='laub', drehen=0.0):
     """Quirle von Zweigen um die Achse zwischen h0 und h1; R = Halbmesser unten. Liefert Netze (untere, mittlere, obere Lage) für den Wind."""
     g = np.random.default_rng(seed); q_ = max(4, int(round(quirle * je(voll=1, pc=0.72, pcm=0.5, pcf=0.34, q=0.5, qm=0.4, qf=0.25)))); z_ = max(4, int(round(je_quirl * je(voll=1, pc=0.8, pcm=0.62, pcf=0.55, q=0.62, qm=0.56, qf=0.5)))); profil = profil or (lambda t: (1 - t) ** 0.85 * (0.94 + 0.06 * np.cos(t * 40)) + 0.04); lagen = [[], [], []]
@@ -150,14 +181,20 @@ def nadelkrone(h0, h1, R, farben, quirle=20, je_quirl=9, seed=1, haeng=0.42, pro
         for k in range(zz):
             w = k * TAU / zz + i * 0.61 + g.uniform(-0.16, 0.16) + drehen * t; l = rr * g.uniform(0.86, 1.10); d = np.array([np.cos(w), neig + 0.55 * t ** 2, np.sin(w)]); licht = 0.10 + 0.36 * t + 0.10 * np.dot(d, [-0.4, 0, 0.5]) + g.normal(0, 0.05)
             lagen[min(2, int(t * 3))].append(nadelzweig(c + d * 0.04, d, l, max(0.10, br * l ** 0.75 * (q_ and (quirle / q_) ** 0.35)), farben, licht, g, haeng * (1 - 0.45 * t), paare, auf))
-    out = []
+    if fern():   # wenige, aber richtig geformte hängende Zweige um einen schmalen Kern
+        K, z = (15, 9) if S.art == 'pcf' else (12, 7); L = []
+        for i in range(K):
+            t = (1 - np.exp((i + 0.2) / K * np.log(0.3))) / 0.7; y = h0 + (h1 - h0) * t; c = np.array([0, y, 0]) if achse is None else np.array([achse(y)[0], y, achse(y)[1]]); rr = R * profil(t); zz = max(4, int(round(z * (0.52 + 0.48 * (1 - t)))))
+            for k in range(zz): w = k * TAU / zz + i * 0.61 + g.uniform(-0.16, 0.16) + drehen * t; d = np.array([np.cos(w), neig + 0.7 * t ** 6, np.sin(w)]); L.append((c + d * 0.04, d, rr * g.uniform(0.9, 1.14), max(0.12, br * 1.7 * rr ** 0.72), haeng * (1 + 0.3 * t), 0.00 + 0.26 * t + 0.10 * np.dot(d, [-0.4, 0, 0.5]) + g.normal(0, 0.05), False))
+        P, C, F = fernzweige(L, farben, ((0, 0), (.34, .50), (.50, .30), (.70, .36), (1, 0)) if S.art == 'pcf' else ((0, 0), (.45, .50), (1, 0))); o_ = np.zeros((len(P), 2)) if achse is None else np.array([achse(y) for y in P[:, 1]]); N = norm(np.c_[P[:, 0] - o_[:, 0], np.full(len(P), 0.45 * R), P[:, 2] - o_[:, 1]]); fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); um = (fn * N[F].sum(1)).sum(1) < 0; F[um] = F[um][:, ::-1]; lagen = [[], [], []]; fernnetz = M(P, N, streif('weiss', P[:, 0] * 0, 0.5), C, None, F).stoff(mat)
+    out = [fernnetz] if fern() else []
     for i, L in enumerate(lagen):
         if not L: continue
         X = [np.concatenate([o[k] for o in L]) for k in range(6)]; P = X[0]; aus = norm(np.c_[P[:, 0] - (0 if achse is None else np.array([achse(y)[0] for y in P[:, 1]])), np.full(len(P), 0.55 * R * 0.6), P[:, 2] - (0 if achse is None else np.array([achse(y)[1] for y in P[:, 1]]))])
         out.append(blaetter(P, X[1], X[2], X[3], X[4], X[5], 'nadel', je(voll=1, pc=0), 'halm', mat, 0.62, g, falz=0.22, haeng=0.16, licht=aus, quer=1.0, verl=(0.62, 1.30)))
     if kern:
-        n = je(voll=16, pc=10, pcm=7, pcf=6, q=7, qm=6, qf=5); k_ = je(voll=9, pc=6, pcm=4, pcf=4, q=4, qm=3, qf=3); t = np.linspace(0, 1, k_ + 1); pr = np.stack([R * np.array([profil(x) for x in t]) * (0.46 if not fern() else 0.62), h0 + (h1 - h0) * t - 0.10 * R * (1 - t)], 1); pr = np.vstack([[0, pr[0, 1] + 0.1], pr, [0, h1 + 0.05]])
-        kk = dreh(pr, n / max(S.q, 1e-6), 'moos', None, hart=180, laengs=False); kk.C = rampe(farben, 0.02 + (0.16 if not fern() else 0.42) * (kk.P[:, 1] - h0) / (h1 - h0) + (0 if not fern() else 0.10))
+        n = je(voll=16, pc=10, pcm=7, pcf=6, q=7, qm=6, qf=5); k_ = je(voll=9, pc=6, pcm=4, pcf=4, q=4, qm=3, qf=3); t = np.linspace(0, 1, k_ + 1); pr = np.stack([R * np.array([profil(x) for x in t]) * (0.46 if not fern() else 0.44), h0 + (h1 - h0) * t - 0.10 * R * (1 - t)], 1); pr = np.vstack([[0, pr[0, 1] + 0.1], pr, [0, h1 + 0.05]])
+        kk = dreh(pr, n / max(S.q, 1e-6), 'moos', None, hart=180, laengs=False); kk.C = rampe(farben, 0.02 + (0.16 if not fern() else 0.24) * (kk.P[:, 1] - h0) / (h1 - h0) + (0 if not fern() else 0.03))
         if achse is not None: q = np.array([achse(y) for y in kk.P[:, 1]]); kk.P[:, 0] += q[:, 0]; kk.P[:, 2] += q[:, 1]
         out[0] = out[0] + kk.stoff(mat)
     return out

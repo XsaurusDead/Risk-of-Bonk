@@ -309,28 +309,37 @@ def _polster(T, seed=1, dicke=0.30, breite=0.86, mat='laub', ab=0.10):
     m = M(PP, N, uv('schnee', (t[None] * l[:, None] + zz[:, :1]).ravel(), (q[None] * 0.5 * 0.08 + 0.04 + zz[:, 1:] * 0).ravel() * np.ones(n * k), 0.0, 0.7), None, None, FF); m.C = rampe(SCHNEE, np.clip(0.90 - 0.62 * np.abs(q[None]) ** 1.5 + 0.10 * t[None] - 0.16 * (t[None] < 0.2) + g.uniform(-0.08, 0.08, (n, 1)), 0, 1)).reshape(-1, 3); return m.stoff(mat)
 
 
-def _stufentanne(h0, h1, R, farben, profil, seed, neig=0.0):
-    """Fassung für die Ferne: gezackte Zweigkränze, oben Schnee, unten Nadelgrün – wenige Dreiecke, gleiche Silhouette."""
-    g = np.random.default_rng(seed); K, z = {'pcf': (7, 9), 'qm': (6, 8), 'qf': (5, 6)}.get(S.art, (6, 8)); P, C, F, o = [], [], [], 0; f = np.array([lin(c) for c in farben])
-    for j in range(K):
-        t0, t1 = j / K, (j + 1) / K; y0, y1 = h0 + (h1 - h0) * t0, h0 + (h1 - h0) * min(1, t1 + 0.35 / K); r = R * profil(t0) * 1.04; n = max(5, int(round(z * (1 - 0.35 * t0)))); w = (np.arange(2 * n) + g.uniform(0, 2)) * np.pi / n; zack = np.where(np.arange(2 * n) % 2 == 0, g.uniform(0.94, 1.1, 2 * n), g.uniform(0.66, 0.76, 2 * n)); tief = np.where(np.arange(2 * n) % 2 == 0, 0.0, 0.30) * (y1 - y0) - 0.10 * r
-        ri = [(r * 0.10 if j < K - 1 else 0.001, y1 + 0 * w, 0.95), (r * zack * 0.70, y0 + (y1 - y0) * 0.36 + 0.5 * tief + 0.10 * r, 0.80), (r * zack * 0.70, y0 + (y1 - y0) * 0.36 + 0.5 * tief + 0.10 * r, None), (r * zack, y0 + tief, None)]
-        for q, (rr, y, sn) in enumerate(ri): P.append(np.stack([np.cos(w) * rr, y + 0 * w, np.sin(w) * rr], 1)); C.append(np.tile(rampe(SCHNEE, sn), (2 * n, 1)) if sn else np.tile(misch(f[0], f[1], 0.5) if q == 2 else misch(f[1], f[2], 0.35 + 0.4 * t0), (2 * n, 1)))
-        i = np.arange(2 * n); k = (i + 1) % (2 * n)
-        for q in (0, 2): a, b = o + q * 2 * n, o + (q + 1) * 2 * n; F += [np.stack([a + i, a + k, b + k], 1), np.stack([a + i, b + k, b + i], 1)] if not (q == 0) else [np.stack([a + i, b + k, b + i], 1)]
-        o += 8 * n
-    P, C, F = np.concatenate(P), np.concatenate(C), np.concatenate(F); N = norm(np.c_[P[:, 0], np.full(len(P), 0.55 * R), P[:, 2]]); fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); um = (fn * N[F].sum(1)).sum(1) < 0; F[um] = F[um][:, ::-1]; return M(P, N, streif('weiss', P[:, 0] * 0, 0.5), C, None, F).stoff('laub')
+def _lagen(n, a=0.25):
+    """Höhen der Zweigkränze (0 unten, 1 oben): zur Spitze hin enger, weil die Zweige dort kürzer sind."""
+    k = 0.70; return (1 - np.exp((np.arange(n) + a) / n * np.log(1 - k))) / k
+
+
+def _stufentanne(h0, h1, R, farben, profil, seed, neig=0.0, haeng=0.42, br=0.40, schnee=0.75):
+    """Fassung für die Ferne: dieselben hängenden Zweige mit Schneedecke wie nah, jeder aus wenigen Dreiecken, um einen dunklen Kern."""
+    g = np.random.default_rng(seed); K, z, form, sf, bk = {'qf': (11, 7, ((0, 0), (.45, .50), (1, 0)), ((.36, .30), (.95, 0)), 1.55)}.get(S.art, (14, 9, ((0, 0), (.32, .50), (.47, .30), (.68, .38), (1, 0)), ((.04, 0), (.42, .33), (.94, 0)), 1.50))
+    if h1 < 4: K = max(5, int(K * 0.75))
+    L = []
+    for i, t in enumerate(_lagen(K)):
+        y = h0 + (h1 - h0) * t; rr = R * profil(t); zz = max(4, int(round(z * (0.52 + 0.48 * (1 - t)))))
+        for k in range(zz):
+            w = k * TAU / zz + i * 0.61 + g.uniform(-0.16, 0.16); l = rr * g.uniform(0.88, 1.12); d = np.array([np.cos(w), neig + 0.85 * t ** 7 - 0.02, np.sin(w)]); L.append((np.array([0, y, 0]) + d * 0.04, d, l, max(0.12, br * bk * l ** 0.72), haeng * (1.12 + 0.35 * t), 0.02 + 0.24 * t + 0.10 * np.dot(d, [-0.4, 0, 0.5]) + g.normal(0, 0.04), g.random() < schnee * (0.85 + 0.3 * t)))
+    l = R * 0.16; L += [(np.array([0, h1 - l, 0]), np.array([np.cos(w) * 0.30, 1.0, np.sin(w) * 0.30]), l, l * 0.7, 0.0, 0.3, True) for w in (0.3, 2.4, 4.5)]
+    P, C, F = fernzweige(L, farben, form, sf, SCHNEE)
+    n, kr = {'qf': (5, 2)}.get(S.art, (6, 3)); t = np.linspace(0, 1, kr + 1); w = np.arange(n) * TAU / n; r = np.array([R * profil(x) * (0.42 - 0.20 * x) for x in t]); r[-1] = 0.02; y = h0 + (h1 - h0) * t * 0.97 - 0.06 * R * (1 - t); Q = np.stack([np.outer(r, np.cos(w)), np.repeat(y[:, None], n, 1), np.outer(r, np.sin(w))], 2).reshape(-1, 3); i = np.arange(n); k = (i + 1) % n
+    fk = np.concatenate([np.concatenate([np.stack([a * n + i, a * n + k, (a + 1) * n + k], 1), np.stack([a * n + i, (a + 1) * n + k, (a + 1) * n + i], 1)][:1 if a == kr - 1 else 2]) if a < kr - 1 else np.stack([a * n + i, a * n + k, (a + 1) * n + i], 1) for a in range(kr)]) + len(P)
+    ck = rampe(farben, np.repeat(0.02 + 0.10 * t, n)); P, C, F = np.concatenate([P, Q]), np.concatenate([C, ck]), np.concatenate([F, fk])
+    N = norm(np.c_[P[:, 0], np.full(len(P), 0.55 * R), P[:, 2]]); fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); um = (fn * N[F].sum(1)).sum(1) < 0; F[um] = F[um][:, ::-1]; return M(P, N, streif('weiss', P[:, 0] * 0, 0.5), C, None, F).stoff('laub')
 
 
 def fichte(a, h0, h1, R, farben, stamm_r, seed, quirle=20, je_q=9, haeng=0.42, br=0.38, schnee=0.75, profil=None, neig=0.0, grad=0.8, paare=13, rc='#8a6a5c', wurzel=0.9, spitze=True, fuss=True):
     """Verschneiter Nadelbaum: Stamm, hängende Zweige aus Nadelbüscheln, auf den Zweigen dicke Schneepolster; Lagen wiegen sich im Wind."""
     g = np.random.default_rng(seed); a += stamm([(0, -0.28, 0), (0, h1 * 0.12, 0), (0.02, h1 * 0.4, 0), (0, h1 * 0.75, 0)], [stamm_r * 1.15, stamm_r, stamm_r * 0.72, stamm_r * 0.28], 14, 'rinde', rc, wurzel, 0.4, 5, seed=seed); profil = profil or (lambda t: (1 - t) ** 0.88 * (0.93 + 0.07 * np.cos(t * 38)) + 0.06 * (1 - t) + 0.02)
-    if S.art in ('pcf', 'qm', 'qf'): a.wiege(_stufentanne(h0 - 0.02 * h1, h1, R, farben, profil, seed), (0, h0, 0), grad, 3, (0.6, 0, 0.8)); return
-    q_ = max(4, int(round(quirle * je(voll=1, pc=0.72, pcm=0.5, q=0.46)))); z_ = max(4, int(round(je_q * je(voll=1, pc=0.78, pcm=0.62, q=0.62)))); lagen = [[], [], []]; pol = [[], [], []]
-    for i in range(q_):
-        t = (i + 0.25) / q_; y = h0 + (h1 - h0) * t ** 0.94; rr = R * profil(t); zz = max(4, int(round(z_ * (0.55 + 0.45 * (1 - t))))); lg = min(2, int(t * 3))
+    if S.art in ('pcf', 'qf'): a.wiege(_stufentanne(h0, h1, R, farben, profil, seed, neig, haeng, br, schnee), (0, h0, 0), grad, 3, (0.6, 0, 0.8)); return
+    q_ = max(4, int(round(quirle * je(voll=1, pc=0.72, pcm=0.5, q=0.5, qm=0.46)))); z_ = max(4, int(round(je_q * je(voll=1, pc=0.78, pcm=0.62, q=0.62, qm=0.56)))); lagen = [[], [], []]; pol = [[], [], []]
+    for i, t in enumerate(_lagen(q_)):
+        y = h0 + (h1 - h0) * t; rr = R * profil(t); zz = max(4, int(round(z_ * (0.55 + 0.45 * (1 - t))))); lg = min(2, int(t * 3))
         for k in range(zz):
-            w = k * TAU / zz + i * 0.61 + g.uniform(-0.16, 0.16); l = rr * g.uniform(0.86, 1.10); d = np.array([np.cos(w), neig + 0.75 * t ** 2.2 - 0.02, np.sin(w)]); b = max(0.10, br * l ** 0.72 * (quirle / q_) ** 0.38); hg = haeng * (1 - 0.55 * t); licht = 0.06 + 0.34 * t + 0.10 * np.dot(d, [-0.4, 0, 0.5]) + g.normal(0, 0.05); p = np.array([0, y, 0]) + d * 0.04; lagen[lg].append(nadelzweig(p, d, l, b, farben, licht, g, hg, paare))
+            w = k * TAU / zz + i * 0.61 + g.uniform(-0.16, 0.16); l = rr * g.uniform(0.86, 1.10); d = np.array([np.cos(w), neig + 0.85 * t ** 7 - 0.02, np.sin(w)]); b = max(0.10, br * l ** 0.72 * (quirle / q_) ** 0.38); hg = haeng * (1 + 0.45 * t); licht = 0.06 + 0.30 * t + 0.10 * np.dot(d, [-0.4, 0, 0.5]) + g.normal(0, 0.05); p = np.array([0, y, 0]) + d * 0.04; lagen[lg].append(nadelzweig(p, d, l, b, farben, licht, g, hg, paare))
             if g.random() < schnee * (0.8 + 0.3 * t): pol[lg].append((p, d, l * g.uniform(0.86, 0.97), b, hg))
     # Wipfeltrieb: aufrechte kleine Zweige um die Spitze
     for k in range(je(voll=7, pc=5, pcm=3, q=3)): w = k * 2.4; d = np.array([np.cos(w) * 0.55, 1.0, np.sin(w) * 0.55]); l = R * 0.13; lagen[2].append(nadelzweig(np.array([0, h1 - R * 0.13, 0]), d, l, br * l ** 0.72 * 1.2, farben, 0.55, g, 0.1, 5)); pol[2].append((np.array([0, h1 - R * 0.13, 0]), d, l * 0.9, br * l ** 0.72 * 1.1, 0.1))
@@ -338,7 +347,7 @@ def fichte(a, h0, h1, R, farben, stamm_r, seed, quirle=20, je_q=9, haeng=0.42, b
         if not L: continue
         X = [np.concatenate([o[k] for o in L]) for k in range(6)]; P = X[0]; aus = norm(np.c_[P[:, 0], np.full(len(P), 0.55 * R * 0.6), P[:, 2]]); m = blaetter(P, X[1], X[2], X[3], X[4], X[5], 'nadel', je(voll=1, pc=0), 'halm', 'laub', 0.62, g, falz=0.22, haeng=0.16, licht=aus, quer=1.0, verl=(0.62, 1.25)) + _polster(pol[i], seed + i)
         if i == 0:   # dunkler Kern
-            n = je(voll=16, pc=9, pcm=6, q=6); t = np.linspace(0, 1, je(voll=9, pc=5, pcm=4, q=4) + 1); pr = np.stack([R * np.array([profil(x) * (0.44 - 0.22 * x) for x in t]), h0 + (h1 - h0) * t * 0.97 - 0.06 * R * (1 - t)], 1); pr = np.vstack([[0, pr[0, 1] + 0.1], pr, [0, h1 - 0.02]]); kk = dreh(pr, n / max(S.q, 1e-6), 'halm', None, hart=180, laengs=False); kk.U = streif('weiss', kk.U[:, 0] * 0, 0.5); kt = (kk.P[:, 1] - h0) / (h1 - h0); kk.C = rampe(farben, 0.04 + 0.20 * kt); m = m + kk.stoff('laub')
+            n = je(voll=16, pc=9, pcm=6, q=6); t = np.linspace(0, 1, je(voll=9, pc=5, pcm=4, q=4) + 1); pr = np.stack([R * np.array([profil(x) * (0.44 - 0.22 * x) for x in t]), h0 + (h1 - h0) * t * 0.97 - 0.06 * R * (1 - t)], 1); pr = np.vstack([[0, pr[0, 1] + 0.1], pr, [0, h1 - 0.02]]); kk = dreh(pr, n / max(S.q, 1e-6), 'halm', None, hart=180, laengs=False); kk.U = streif('weiss', kk.U[:, 0] * 0, 0.5); kt = (kk.P[:, 1] - h0) / (h1 - h0); kk.C = rampe(farben, 0.02 + 0.12 * kt); m = m + kk.stoff('laub')
         a.wiege(m, (0, h0 + (h1 - h0) * i / 3, 0), grad * (0.6 + 0.4 * i), 2 + i, (0.6, 0, 0.8), ph=i * 0.13)
     if fuss and nah(): a += rundhaube(stamm_r * 3.0, stamm_r * 0.7, seed + 9, 0.02, 0.05, 20, 4, spitz=stamm_r * 0.6, e=2.0)
 

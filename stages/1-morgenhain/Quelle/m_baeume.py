@@ -111,16 +111,16 @@ def kiefer5(a): tanne(a, 1.7, 8.45, 2.5, NADEL['kiefer'], 0.25, 151, 19, 9, 0.50
 def haengekiefer(a, h0, h, R, seed, quirle, je_q, r, profil):
     A = [(0, -0.35, 0), (0.05, h * 0.1, 0), (-0.05, h * 0.35, 0.03), (0.05, h * 0.65, 0), (0, h * 0.9, 0)]; a += stamm(A, [r * 1.3, r, r * 0.8, r * 0.5, r * 0.2], 18, 'rinde', '#9a6a4c', 1.1, 0.9, 6, seed=seed, moos='#4f7a3a'); g = np.random.default_rng(seed)
     # lange Äste, an denen Zweigvorhänge herabhängen
-    q_ = max(4, int(quirle * je(voll=1, pc=0.8, pcm=0.6, pcf=0.45, q=0.6, qm=0.5, qf=0.35))); teile_ = [[], [], []]
+    q_ = max(4, int(quirle * je(voll=1, pc=0.8, pcm=0.6, pcf=0.6, q=0.6, qm=0.6, qf=0.5))); teile_ = [[], [], []]
     for i in range(q_):
-        t = (i + 0.4) / q_; y = h0 + (h - h0) * t; z = max(3, int(je_q * je(voll=1, pc=0.85, pcm=0.7, pcf=0.6, q=0.7, qm=0.6, qf=0.55) * (1 - 0.45 * t)))
+        t = (i + 0.4) / q_; y = h0 + (h - h0) * t; z = max(3, int(je_q * je(voll=1, pc=0.85, pcm=0.7, pcf=0.6, q=0.7, qm=0.65, qf=0.6) * (1 - 0.45 * t)))
         for k in range(z):
             w = k * TAU / z + i * 0.9 + g.uniform(-0.2, 0.2); l = R * profil(t) * g.uniform(0.82, 1.08); d = np.array([np.cos(w), 0, np.sin(w)]); p1 = np.array([0, y, 0]) + d * l + np.array([0, -0.10 * l, 0]); pm = np.array([0, y, 0]) + d * l * 0.55 + np.array([0, 0.14 * l, 0]); Q = np.array([[0, y, 0], pm, p1])
             if nah() or mittel(): a += stamm(Q, [r * 0.28 * (1 - 0.6 * t), r * 0.18 * (1 - 0.6 * t), 0.012], 6, 'rinde', '#9a6a4c', rille=0, seg=2, zu=False, dunkel=1.0)
             m_ = max(2, int(9 * je(voll=1, pc=0.6, pcm=0.4, pcf=0.25, q=0.4, qm=0.33, qf=0.22)))
             for j in range(m_):
-                u = 0.25 + 0.75 * (j + g.uniform(0.2, 0.8)) / m_; p = bei(Q, min(1, u)); s = np.array([-d[2], 0, d[0]]) * (1 if j % 2 else -1); rr = norm(d * 0.55 + s * g.uniform(0.2, 0.8) + np.array([0, -0.15, 0])); L = l * g.uniform(0.30, 0.46) * (1.1 if j == m_ - 1 else 1)
-                teile_[min(2, int(t * 3))].append(nadelzweig(p, rr, L, 0.62 * L ** 0.5 * (1 if nah() else 1.5), NADEL['riese'], 0.10 + 0.34 * t + 0.16 * u + g.normal(0, 0.05), g, 1.05, 8, 0.10))
+                u = 0.25 + 0.75 * (j + g.uniform(0.2, 0.8)) / m_; p = bei(Q, min(1, u)); s = np.array([-d[2], 0, d[0]]) * (1 if j % 2 else -1); rr = norm(d * 0.55 + s * g.uniform(0.2, 0.8) + np.array([0, -0.15, 0])); L = l * g.uniform(0.30, 0.46) * (1.1 if j == m_ - 1 else 1) * (1.45 if fern() else 1)
+                teile_[min(2, int(t * 3))].append(nadelzweig(p, rr, L, 0.62 * L ** 0.5 * (1 if nah() else 1.5 if mittel() else 2.1), NADEL['riese'], 0.10 + 0.34 * t + 0.16 * u + g.normal(0, 0.05), g, 1.05, 8, 0.10))
             if j == 0 and nah(): a.holz.append(pm)
     for i, L in enumerate(teile_):
         if not L: continue

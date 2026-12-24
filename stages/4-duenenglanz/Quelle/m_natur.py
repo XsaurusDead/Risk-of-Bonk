@@ -197,13 +197,13 @@ def palmstamm(P, r0=0.27, r1=0.16, seed=1):
 
 
 def wedelfern(L_, seed=1, farben=PALM, mat='laub'):
-    """Wedel für die Ferne: je eine gebogene, gekielte Fläche; die Krone bleibt dicht, statt in einzelne Fiedern zu zerfallen."""
-    g = rng(seed); t = np.array(je(pcf=(0, 0.30, 0.68, 1), qf=(0, 0.45, 1))); b = np.array(je(pcf=(0.03, 0.17, 0.15), qf=(0.05, 0.19))); z = len(t) - 1; P, C, N, U, F = [], [], [], [], []; e = 0
+    """Wedel für die Ferne: Mittelrippe, zu beiden Seiten spitze, hängende Fiederlappen. Der Umriss bleibt gefiedert, die Krone dicht."""
+    g = rng(seed); z = je(pcf=7, qf=5); P, C, N, U, F = [], [], [], [], []; e = 0
     for p, az, heb, l, hg, fv in L_:
-        T_ = np.linspace(0, 1, 17); phi = np.radians(heb) - hg * T_ ** 1.25; d = np.stack([np.cos(az) * np.cos(phi), np.sin(phi), np.sin(az) * np.cos(phi)], 1); X = np.vstack([[0, 0, 0], np.cumsum((d[1:] + d[:-1]) / 2, 0) * l / 16]) + p; X = np.stack([np.interp(t, T_, X[:, j]) for j in range(3)], 1); se = A(-np.sin(az), 0, np.cos(az)); w = b[:, None] * l
-        P += [X[:-1] - se * w - [0, 1, 0] * w * 0.55, X[:-1], X[:-1] + se * w - [0, 1, 0] * w * 0.55, X[-1:]]; r = np.arange(z - 1); a_, m_, c_ = e + r, e + z + r, e + 2 * z + r; s_ = e + 3 * z; k = np.concatenate
-        F += [np.stack([a_, m_, a_ + 1], 1), np.stack([m_, m_ + 1, a_ + 1], 1), np.stack([m_, c_, m_ + 1], 1), np.stack([c_, c_ + 1, m_ + 1], 1), np.array([[e + z - 1, e + 2 * z - 1, s_], [e + 2 * z - 1, e + 3 * z - 1, s_]])]; e += 3 * z + 1
-        N += [np.tile(norm(A(0, 1, 0) + q * se * 0.5), (z, 1)) for q in (-1, 0, 1)] + [np.array([[0, 1.0, 0]])]; tt = k([t[:-1]] * 3 + [[1.0]]); C.append(rampe(farben, 0.16 + fv + 0.44 * tt + g.uniform(-0.05, 0.05)) * k([np.full(z, 0.92), np.full(z, 1.05), np.full(z, 0.80), [1.0]])[:, None]); U.append(streif('blatt', (g.integers(0, 8) + 0.03 + 0.94 * tt) / 8, k([np.full(z, 0.08), np.full(z, 0.5), np.full(z, 0.92), [0.5]])))
+        T_ = np.linspace(0, 1, 17); phi = np.radians(heb) - hg * T_ ** 1.25; d = np.stack([np.cos(az) * np.cos(phi), np.sin(phi), np.sin(az) * np.cos(phi)], 1); X = np.vstack([[0, 0, 0], np.cumsum((d[1:] + d[:-1]) / 2, 0) * l / 16]) + p; bei_ = lambda t: np.stack([np.interp(t, T_, X[:, j]) for j in range(3)], 1); se = A(-np.sin(az), 0, np.cos(az)); t = np.linspace(0.04, 1, z + 1); a0, a1 = t[:-1], t[1:]; w = (l * 0.235 * np.sin(np.clip(0.20 + 0.74 * (a0 + a1) / 2, 0, 1) * np.pi) ** 0.7)[:, None]
+        for sg in (-1, 1):
+            sp = bei_(np.minimum(1, a1 + 0.35 * (a1 - a0))) + se * sg * w * g.uniform(0.9, 1.1, (z, 1)) - A(0, 1, 0) * w * g.uniform(0.45, 0.70, (z, 1)); P.append(np.stack([bei_(a0), bei_(np.minimum(1, a1 + 0.25 * (a1 - a0))), sp], 1).reshape(-1, 3)); N.append(np.repeat(norm(A(0, 1, 0) + se * sg * 0.55)[None], 3 * z, 0)); q = 0.12 + fv + 0.46 * (a0 + a1) / 2 + g.uniform(-0.07, 0.07, z) + 0.05 * sg
+            C.append((rampe(farben, np.stack([q - 0.06, q - 0.02, q + 0.16], 1).reshape(-1)))); U.append(streif('blatt', (np.repeat(g.integers(0, 8, z), 3) + np.tile([0.05, 0.10, 0.95], z)) / 8, np.tile([0.2, 0.8, 0.5], z))); F.append(np.arange(3 * z).reshape(-1, 3) + e); e += 3 * z
     return M(np.vstack(P), np.vstack(N), np.vstack(U), np.clip(np.vstack(C), 0, 1), None, np.vstack(F)).stoff(mat)
 
 
@@ -230,7 +230,7 @@ def datteln(p, az, l, n, seed, farben=('#d8640c', '#ffb43c')):
 
 
 def palme(a, P, seed=1, R=2.75, n=15, r0=0.27, r1=0.16, frucht=3, hub=1.0, dichte=36, pcd=12, hain=False):
-    g = rng(seed); a += palmstamm(P, r0, r1, seed); top = A(*P[-1]); nn = je(voll=n, pc=max(8, int(n * (0.62 if hain else 0.75))), q=max(6, int(n * 0.55)), pcf=6 if hain else 9, qf=6 if hain else 7); L = [[], [], []]
+    g = rng(seed); a += palmstamm(P, r0, r1, seed); top = A(*P[-1]); nn = je(voll=n, pc=max(8, int(n * (0.62 if hain else 0.75))), q=max(6, int(n * 0.55)), pcf=8 if hain else 11, qf=7 if hain else 9); L = [[], [], []]
     for i in range(nn): f = i / nn; heb = 72 - 78 * f ** 0.85 + g.uniform(-6, 6); az = i * 2.399963 + g.uniform(-0.15, 0.15); L[i % 3].append((top + A(np.cos(az) * r1 * 0.5, 0.02 + 0.10 * (1 - f), np.sin(az) * r1 * 0.5), az, heb, R * g.uniform(0.98, 1.16), (1.15 + 0.55 * (1 - f) + g.uniform(-0.1, 0.1)) * hub, 0.10 * (1 - f)))
     M3 = [wedelnetz(q, seed + 5 + i, dichte=dichte, pcd=pcd) for i, q in enumerate(L) if q]
     if S.art in ('voll', 'pc'): d = je(voll=7, pc=3); M3[0] = M3[0] + wedelnetz([(top - A(0, 0.10, 0), i * TAU / d + 0.3, -28 - g.uniform(0, 14), R * 0.62, 0.95, 0.0) for i in range(d)], seed + 9, DUERR, pcd=6 if hain else 10)
@@ -267,17 +267,18 @@ def gras(a, P, h=0.4, seed=1, n=16, farben=SCHILF, br=0.018):
 # ------------------------------------------------------------------ Agave, Papyrus, Lotus
 def agave(s=1.0, seed=1, menge=1.0, blueten=0):
     """Rosette fleischiger, gezähnter Blätter; dazu Blütenstiele mit roten Glocken."""
-    g = rng(seed); n = max(5, int(round(je(voll=24, pc=11, q=7, pcf=9, qf=7) * menge ** 0.5))); nt = je(voll=9, pc=3, q=2, pcf=1, qf=1); f = (np.arange(n) + 0.3) / n; az = np.arange(n) * 2.399963 + g.uniform(-0.15, 0.15, n); heb = np.radians(82 - 62 * f + g.uniform(-5, 5, n)); l = s * (0.62 + 0.24 * np.sin(np.pi * np.clip(f * 0.9 + 0.2, 0, 1))) * g.uniform(0.85, 1.12, n); b = s * 0.075 * (24 / n) ** 0.42 * (0.8 + 0.4 * f); t = np.linspace(0, 1, nt + 1)
+    g = rng(seed); n = max(5, int(round(je(voll=24, pc=19, q=13, pcf=13, qf=10) * menge ** 0.5))); nt = je(voll=9, pc=5, q=3, pcf=2, qf=2); f = (np.arange(n) + 0.3) / n; az = np.arange(n) * 2.399963 + g.uniform(-0.15, 0.15, n); heb = np.radians(82 - 62 * f + g.uniform(-5, 5, n)); l = s * (0.62 + 0.24 * np.sin(np.pi * np.clip(f * 0.9 + 0.2, 0, 1))) * g.uniform(0.85, 1.12, n); b = s * 0.075 * (24 / n) ** 0.42 * (0.8 + 0.4 * f); t = np.linspace(0, 1, nt + 1)
     ph = heb[:, None] - 0.62 * t[None] ** 1.5 * (0.5 + f[:, None]); ra, y = np.cumsum(np.cos(ph), 1), np.cumsum(np.sin(ph), 1); ra, y = (ra - ra[:, :1]) / nt * l[:, None] + 0.035 * s, (y - y[:, :1]) / nt * l[:, None]; d = np.stack([np.cos(az), 0 * az, np.sin(az)], 1)[:, None]; se = np.stack([-np.sin(az), 0 * az, np.cos(az)], 1)[:, None]; X = d * ra[..., None] + A(0, 1, 0) * y[..., None]; O = -d * np.sin(ph)[..., None] + A(0, 1, 0) * np.cos(ph)[..., None]
     w = b[:, None] * np.interp(t, [0, 0.12, 0.45, 0.8, 1], [0.70, 0.62, 1.0, 0.62, 0.02])[None]; W = w[..., None]
     if S.art in ('voll', 'pc'): Q = np.stack([X - se * W + O * W * 0.42, X - O * W * 0.05, X + se * W + O * W * 0.42, X - O * W * 0.48], 2); k = 4; paar = ((0, 1), (1, 2), (2, 3), (3, 0))
-    else: Q = np.stack([X - se * W + O * W * 0.3, X + se * W + O * W * 0.3], 2); k = 2; paar = ((0, 1),)
+    elif nah(): Q = np.stack([X - se * W + O * W * 0.42, X - O * W * 0.10, X + se * W + O * W * 0.42], 2); k = 3; paar = ((0, 1), (1, 2))
+    else: Q = np.stack([X - se * W * 1.25 + O * W * 0.3, X + se * W * 1.25 + O * W * 0.3], 2); k = 2; paar = ((0, 1),)
     i = np.arange(n * (nt + 1) * k).reshape(n, nt + 1, k); F = []
     for j in range(nt):
         for p, q in paar: F += [np.stack([i[:, j, p], i[:, j, q], i[:, j + 1, q]], 1)] + ([np.stack([i[:, j, p], i[:, j + 1, q], i[:, j + 1, p]], 1)] if True else [])
-    F = np.concatenate(F); P = Q.reshape(-1, 3); T = np.broadcast_to(t[None, :, None], Q.shape[:3]); hell = np.broadcast_to(np.array([1.12, 0.86, 1.12, 0.72] if k == 4 else [1.0, 1.0])[None, None], Q.shape[:3]); N = normalen(P, F, None); on = np.repeat(O[:, :, None], k, 2).reshape(-1, 3)
-    if k == 2: N = np.where((N * on).sum(1, keepdims=True) < 0, -N, N); N = norm(N + on * 0.6)
-    C = rampe(AGAVE, 0.10 + 0.66 * T.reshape(-1) + np.repeat(g.normal(0, 0.07, n), (nt + 1) * k)) * hell.reshape(-1, 1); U = streif('blatt', (np.repeat(g.integers(0, 8, n), (nt + 1) * k) + 0.02 + 0.95 * T.reshape(-1)) / 8, np.broadcast_to(np.array([0.05, 0.5, 0.95, 0.4] if k == 4 else [0.05, 0.95])[None, None], Q.shape[:3]).reshape(-1)); m = M(P, N, U, np.clip(C, 0, 1), None, F).stoff('laub')
+    F = np.concatenate(F); P = Q.reshape(-1, 3); T = np.broadcast_to(t[None, :, None], Q.shape[:3]); hell = np.broadcast_to(np.array({4: [1.12, 0.86, 1.12, 0.72], 3: [1.12, 0.80, 1.12], 2: [1.0, 1.0]}[k])[None, None], Q.shape[:3]); N = normalen(P, F, None); on = np.repeat(O[:, :, None], k, 2).reshape(-1, 3)
+    if k < 4: N = np.where((N * on).sum(1, keepdims=True) < 0, -N, N); N = norm(N + on * 0.6)
+    C = rampe(AGAVE, 0.10 + 0.66 * T.reshape(-1) + np.repeat(g.normal(0, 0.07, n), (nt + 1) * k)) * hell.reshape(-1, 1); U = streif('blatt', (np.repeat(g.integers(0, 8, n), (nt + 1) * k) + 0.02 + 0.95 * T.reshape(-1)) / 8, np.broadcast_to(np.array({4: [0.05, 0.5, 0.95, 0.4], 3: [0.05, 0.5, 0.95], 2: [0.05, 0.95]}[k])[None, None], Q.shape[:3]).reshape(-1)); m = M(P, N, U, np.clip(C, 0, 1), None, F).stoff('laub')
     if S.art == 'voll':   # Randdornen
         zP, zD = [], []
         for j in np.linspace(0.12, 0.92, 9):
@@ -285,10 +286,12 @@ def agave(s=1.0, seed=1, menge=1.0, blueten=0):
         m = m + viele(dreh([(0, 0), (0.0055 * s, 0), (0, 0.028 * s)], 4, 'weiss', '#c86a30', laengs=False), np.concatenate(zP), achsen(np.concatenate(zD))).stoff('laub')
     for j in range(blueten if S.art != 'qf' else min(2, blueten)):
         w = j * 2.4 + 0.7; h = s * g.uniform(0.80, 0.98); q = A(np.cos(w), 0, np.sin(w)); e = q * s * (0.20 + 0.10 * j) + A(0, h, 0)
-        if fern(): r_ = 0.035 * s; k_ = A(-q[2], 0, q[0]) * 0.012 * s; f_ = q * 0.03 * s; m = m + M(np.array([f_ - k_, f_ + k_, e]), np.tile(norm(q + A(0, 0.6, 0)), (3, 1)), streif('halm', np.array([0, 0, 0.1]), np.array([0.1, 0.9, 0.5])), np.array([lin('#7a7a30')] * 2 + [lin('#d08a50')]), None, np.array([[0, 1, 2]])).stoff('laub') + dreh([(0, 0), (r_, 0.10 * s), (0, 0.27 * s)], je(pcf=4, qf=3) / S.q, 'bluete', '#ff4a34', hart=60, laengs=False).t(*(e - A(0, 0.20 * s, 0))).stoff('laub'); continue
+        if fern():   # Stiel als ein Dreieck, daran ein paar rote Glocken
+            k_ = A(-q[2], 0, q[0]) * 0.014 * s; f_ = q * 0.03 * s; zb = je(pcf=6, qf=4); y = np.linspace(0.66, 1.0, zb); v = np.arange(zb) * 2.4; D = norm(np.stack([np.cos(v), 0.35 + 0 * v, np.sin(v)], 1)); X_ = f_ + (e - f_) * y[:, None]
+            m = m + M(np.array([f_ - k_, f_ + k_, e]), np.tile(norm(q + A(0, 0.6, 0)), (3, 1)), streif('halm', np.array([0, 0, 0.1]), np.array([0.1, 0.9, 0.5])), np.array([lin('#7a7a30')] * 2 + [lin('#d08a50')]), None, np.array([[0, 1, 2]])).stoff('laub') + blaetter(X_ - D * 0.02 * s, D, norm(np.cross(D, [0.3, 1.0, 0.2])), np.full(zb, 0.145 * s), np.full(zb, 0.100 * s), rampe(['#d8281c', '#ff6a48'], np.linspace(0.1, 0.9, zb)), 'oval', 0, 'bluete', 'laub', 0.4, g); continue
         if nah(): m = m + stiel([q * 0.03 * s, q * 0.10 * s + A(0, h * 0.5, 0), e], 0.012 * s, 0.006 * s, ('#7a7a30', '#d08a50'), 6 if S.art == 'voll' else 3, 3, 'laub')
-        z = je(voll=15, pc=5, q=2, pcf=1, qf=1); y = np.linspace(0.70, 1.0, z) if z > 1 else np.array([1.0]); X_ = np.stack([np.interp(y, [0, 0.5, 1], [0, 0.10 * s, np.linalg.norm(e[[0, 2]])]) * q[k_] if k_ != 1 else y * h for k_ in range(3)], 1); v = np.arange(z) * 2.4; D = np.stack([np.cos(v), 0.7 + 0 * v, np.sin(v)], 1); D[-1] = [0, 1, 0]
-        bl = dreh([(0, 0), (0.016, 0.018), (0.020, 0.050), (0.026, 0.066), (0, 0.055)] if S.art == 'voll' else [(0, 0), (0.030, 0.045), (0, 0.10)], je(voll=7, pc=4, q=3, pcf=3, qf=3) / S.q, 'bluete', '#ff4a34', hart=60, laengs=False).s_(s * je(voll=1, pc=1.25, q=1.7, pcf=2.3, qf=2.3)); m = m + viele(bl, X_, achsen(D), np.linspace(1.15, 0.75, z), rampe(['#ffffff', '#ffc890'], np.linspace(0, 0.8, z))).stoff('laub')
+        z = je(voll=15, pc=9, q=6, pcf=1, qf=1); y = np.linspace(0.66, 1.0, z) if z > 1 else np.array([1.0]); X_ = np.stack([np.interp(y, [0, 0.5, 1], [0, 0.10 * s, np.linalg.norm(e[[0, 2]])]) * q[k_] if k_ != 1 else y * h for k_ in range(3)], 1); v = np.arange(z) * 2.4; D = np.stack([np.cos(v), 0.7 + 0 * v, np.sin(v)], 1); D[-1] = [0, 1, 0]
+        bl = dreh([(0, 0), (0.016, 0.018), (0.020, 0.050), (0.026, 0.066), (0, 0.055)] if S.art == 'voll' else [(0, 0), (0.020, 0.024), (0.034, 0.066), (0, 0.044)] if S.art == 'pc' else [(0, 0), (0.034, 0.060), (0, 0.040)], je(voll=7, pc=5, q=5, pcf=3, qf=3) / S.q, 'bluete', '#ff4a34', hart=60, laengs=False).s_(s * je(voll=1, pc=1.20, q=1.35, pcf=2.3, qf=2.3)); m = m + viele(bl, X_, achsen(D), np.linspace(1.15, 0.75, z), rampe(['#ffffff', '#ffc890'], np.linspace(0, 0.8, z))).stoff('laub')
     return m
 
 
@@ -301,7 +304,7 @@ def wuestenbusch(a):
 @modell('Papyrus', 'Papyrusstaude', G, 'SG_Papyrus', stufen=2, ao=0.4, note='Dreikantige Halme mit fein gestrahlten Dolden, schwankt')
 def papyrus(a): papyrus_(a, (0, 0, 0), 8); an_mass(a, (-0.425, 0, -0.45), (0.46, 2.237, 0.45))
 def papyrus_(a, o, seed=1, n=13, h0=1.35, h1=2.15, R=0.24, stufe=1.0, dolde=0.20, strahlen=64):
-    g = rng(seed); n = max(4, int(n * je(voll=1, pc=0.8, q=0.62, pcf=0.5, qf=0.4) * stufe)); ns = je(voll=strahlen, pc=30 if strahlen > 50 else 18, q=11 if strahlen > 50 else 8, pcf=4, qf=3); L = [M(), M(), M()]
+    g = rng(seed); n = max(4, int(n * je(voll=1, pc=0.85, q=0.70, pcf=0.62, qf=0.5) * stufe)); ns = je(voll=strahlen, pc=46 if strahlen > 50 else 28, q=21 if strahlen > 50 else 15, pcf=11, qf=8); L = [M(), M(), M()]
     for i in range(n):
         w = i * 2.399963; q = R * 0.5 * np.sqrt(i / n); d = A(np.cos(w), 0, np.sin(w)); f = A(*o) + d * q; h = h0 + (h1 - h0) * g.uniform(0, 1) if i else h1; e = f + d * R * (0.35 + 0.75 * i / n) + A(0, h, 0); mi = (f + e) / 2 + d * -0.03 + A(0, 0.05, 0); b = je(voll=0.017, pc=0.020, q=0.026, pcf=0.04, qf=0.05)
         if nah(): m = rohr(spline([f, mi, e], je(voll=4, pc=2, q=1)), lambda t: b * (1.15 - 0.5 * t), 3 if S.art != 'voll' else 6, 'halm', None, zu=False) if S.art != 'q' else rohr([f, mi, e], lambda t: b * (1.15 - 0.4 * t), quer=np.array([(1, 0), (-0.5, 0.87), (-0.5, -0.87)]), stoff='halm', zu=False)
@@ -309,9 +312,8 @@ def papyrus_(a, o, seed=1, n=13, h0=1.35, h1=2.15, R=0.24, stufe=1.0, dolde=0.20
         if nah():   # Fasern laufen einmal glatt über den ganzen Halm: ohne Absätze (sonst sieht er aus wie Bambus)
             hy = np.array([f[1], mi[1], e[1]]); ac = np.stack([np.interp(m.P[:, 1], hy, [f[c], mi[c], e[c]]) for c in (0, 2)], 1); qv = (m.P[:, [0, 2]] - ac) / b; m.U = streif('halm', (i % 8 + 0.04 + 0.92 * np.clip((m.P[:, 1] - f[1]) / h, 0, 1)) / 8, 0.5 + 0.40 * np.clip(qv[:, 0] * 0.8 + qv[:, 1] * 0.6, -1, 1))
         m.C = rampe(SCHILF, 0.16 + 0.55 * (m.P[:, 1] - o[1]) / h1); m = m.stoff('gras')
-        if fern(): r_ = dolde * 1.15; do = dreh([(0.01, -0.12 * r_), (r_, 0.50 * r_), (0, 0.78 * r_)], je(pcf=5, qf=4) / S.q, 'halm', '#ffffff', hart=90, laengs=False).r(0, 40 * i, 0).t(*e); do.C = rampe(SCHILF, np.clip(0.40 + 0.5 * (do.P[:, 1] - e[1]) / r_, 0, 1)); L[i % 3] = L[i % 3] + m + do.stoff('gras'); continue
         v = np.arange(ns) * 2.399963 + i; yy = 1 - (np.arange(ns) + 0.5) / ns * 1.15; r_ = np.sqrt(np.maximum(0, 1 - yy ** 2)); D = np.stack([np.cos(v) * r_, yy, np.sin(v) * r_], 1); la = dolde * g.uniform(0.85, 1.15, ns) * g.uniform(0.85, 1.2)
-        m = m + blaetter(np.repeat(e[None], ns, 0), D, norm(np.cross(D, np.cross([0.1, 1, 0.2], D)) + D * 0.01), la, la * je(voll=0.055, pc=0.080, q=0.17, pcf=0.42, qf=0.6), rampe(SCHILF, 0.45 + 0.4 * D[:, 1] + g.normal(0, 0.06, ns)), 'nadel' if nah() else 'lanze', je(voll=1, pc=0), 'halm', 'gras', 0.5, g, haeng=0.35, quer=1.0, verl=(0.7, 1.3))
+        m = m + blaetter(np.repeat(e[None], ns, 0), D, norm(np.cross(D, np.cross([0.1, 1, 0.2], D)) + D * 0.01), la, la * je(voll=0.055, pc=0.066, q=0.105, pcf=0.24, qf=0.32), rampe(SCHILF, (0.45 if nah() else 0.52) + 0.4 * D[:, 1] + g.normal(0, 0.06, ns)), 'nadel' if nah() else 'lanze', je(voll=1, pc=0), 'halm', 'gras', 0.5, g, haeng=0.35, quer=1.0, verl=(0.7, 1.3))
         if S.art == 'voll' and strahlen > 50:
             u = np.arange(5) * TAU / 5 + i; D2 = np.stack([np.cos(u), 0.25 + 0 * u, np.sin(u)], 1); m = m + blaetter(np.repeat(e[None], 5, 0), D2, norm(A(0, 1, 0) - D2 * 0.2), np.full(5, dolde * 0.8), np.full(5, 0.020), rampe(SCHILF, np.full(5, 0.3)), 'lanze', 2, 'blatt', 'gras', 0.5, g, haeng=0.5)
             m = m + viele(kugel(0.007, 5, 'weiss', '#d8b060'), e + D[::3] * la[::3, None] * 0.97 - A(0, 1, 0) * la[::3, None] * 0.33).stoff('gras')
@@ -388,12 +390,12 @@ def uferstein2(a): ufersteine(a, [(0, 0.1, 0.80, 0.26), (0.24, 0.24, 0.52, 0.42)
 def uferstein3(a): ufersteine(a, [(0, 0, 0.32, 0.6), (0.44, 0.14, 0.24, 0.5), (-0.42, -0.06, 0.27, 0.66), (0.14, -0.34, 0.17, 0.6), (-0.16, 0.36, 0.20, 0.5), (0.82, -0.08, 0.15, 0.6), (-0.86, 0.12, 0.16, 0.5)], 680, 34)
 @modell('Schilfguertel', 'Schilf mit Rohrkolben', G, 'SZ_Oasensee', stufen=2, ao=0.5, note='Vier dichte Büschel mit braunen Kolben und Papyrusdolden, wiegen sich im Wind; stehen im flachen Wasser')
 def schilfguertel(a):
-    for j, (x, z, h) in enumerate(((0, 0, 1.75), (0.52, 0.16, 1.35), (-0.50, -0.10, 1.5), (0.14, -0.40, 1.15))[:je(voll=4, pc=4, q=4, pcf=3, qf=2)]): schilf(a, (x, -0.35, z), 640 + j * 5, 20, h + 0.35)
+    for j, (x, z, h) in enumerate(((0, 0, 1.75), (0.52, 0.16, 1.35), (-0.50, -0.10, 1.5), (0.14, -0.40, 1.15))[:je(voll=4, pc=4, q=4, pcf=4, qf=4)]): schilf(a, (x, -0.35, z), 640 + j * 5, 20, h + 0.35)
     papyrus_(a, (-0.18, -0.35, 0.34), 611, 7, 1.0, 1.95, 0.22, 0.75, 0.19, 34) if nah() else None
 def schilf(a, p, seed, n=16, h=1.5):
     """Rohrkolben: lange Blätter und braune Kolben."""
-    g = rng(seed); z = je(voll=int(n * 1.6), pc=16, q=9, pcf=7, qf=5); w = np.arange(z) * 2.4 + seed; m = halme(np.stack([np.cos(w) * 0.10, 0 * w, np.sin(w) * 0.10], 1) + A(*p), np.stack([np.cos(w), 0 * w, np.sin(w)], 1), h * g.uniform(0.6, 1.0, z), 0.040 * je(voll=1, pc=1.4, q=2.0, pcf=2.6, qf=3.5), SCHILF, 0.32, seed=seed, stoff='blatt')
-    for i in range(je(voll=5, pc=4, q=2, pcf=1, qf=1)): v = i * 2.1 + seed; e = A(*p) + A(np.cos(v) * 0.16, h * g.uniform(0.85, 1.05), np.sin(v) * 0.16); m = m + stiel([A(*p), (A(*p) + e) / 2, e], 0.010, 0.007, ('#5a7a30', '#a8a850'), 5, 2) + dreh(spline([(0, -0.11), (0.026, -0.10), (0.028, 0.08), (0, 0.10)], je(voll=3, pc=1, q=1)), je(voll=9, pc=5, q=4) / S.q, 'samt', '#8a4c24', hart=90).t(*(e - A(0, 0.06, 0))).stoff('gras')
+    g = rng(seed); z = je(voll=int(n * 1.6), pc=20, q=13, pcf=9, qf=6); w = np.arange(z) * 2.4 + seed; m = halme(np.stack([np.cos(w) * 0.10, 0 * w, np.sin(w) * 0.10], 1) + A(*p), np.stack([np.cos(w), 0 * w, np.sin(w)], 1), h * g.uniform(0.6, 1.0, z), 0.040 * je(voll=1, pc=1.25, q=1.55, pcf=2.1, qf=2.7), SCHILF, 0.32, seed=seed, stoff='blatt')
+    for i in range(je(voll=5, pc=4, q=3, pcf=2, qf=1)): v = i * 2.1 + seed; e = A(*p) + A(np.cos(v) * 0.16, h * g.uniform(0.85, 1.05), np.sin(v) * 0.16); m = m + stiel([A(*p), (A(*p) + e) / 2, e], 0.010, 0.007, ('#5a7a30', '#a8a850'), 5, 2) + dreh(spline([(0, -0.11), (0.026, -0.10), (0.028, 0.08), (0, 0.10)], 3) if S.art == 'voll' else [(0, -0.115), (0.023, -0.098), (0.029, -0.02), (0.026, 0.080), (0, 0.100)] if nah() else [(0, -0.12), (0.033, -0.07), (0.033, 0.06), (0, 0.105)], je(voll=9, pc=7, q=6, pcf=4, qf=4) / S.q, 'samt', '#8a4c24', hart=90).t(*(e - A(0, 0.06, 0))).stoff('gras') + (stiel([e + A(0, 0.03, 0), e + A(0, 0.16, 0)], 0.0055, 0.002, ('#a8a850', '#d8c070'), 3, 1) if nah() else M())
     a.wiege(m, tuple(p), 2.0, 3, (np.cos(seed), 0, np.sin(seed)), ph=seed * 0.17 % 1)
 
 
