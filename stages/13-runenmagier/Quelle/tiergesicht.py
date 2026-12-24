@@ -41,9 +41,9 @@ def lidfarbe(C, q, lm, rand='#1c0c10', strich=.0062, fluegel=True, innen='#c86a6
     return C
 
 
-def _strang(q, L):
-    """Abstand zu einer Kette aus Kugeln (x, y, z, r)."""
-    d = np.full(len(q), 9.0)
+def _strang(q, L, breit=1.0):
+    """Abstand zu einer Kette aus Kugeln (x, y, z, r); breit: Querschnitt in x gestreckt."""
+    d = np.full(len(q), 9.0); q = q / np.array([breit, 1, 1])
     for a, b in zip(L[:-1], L[1:]): p, v = V3(*a[:3]), V3(*b[:3]) - V3(*a[:3]); t = np.clip((q - p) @ v / (v @ v), 0, 1); d = np.minimum(d, np.linalg.norm(q - p - np.outer(t, v), axis=1) - a[3] - (b[3] - a[3]) * t)
     return d
 
@@ -57,17 +57,17 @@ def winkelzug(w, g, ecke, weit=(.036, .030, .045)):
     g.wfn = wfn
 
 
-def kiefer(w, J, F, art, fest=1900, stoff=None, glatt=False, spalt=.0024, zunge=True):
+def kiefer(w, J, F, art, fest=1900, stoff=None, glatt=False, spalt=.0024, zunge=True, breit=1.0):
     """Unterkiefer als eigener Körper: untere Hälfte des Strangs J, oben Mundboden mit Zunge. J von hinten nach vorn."""
     H, k = w.H, w.kk; u = w.g('kiefer', art, vox=.0040 * k, k=.012 * k, mass=.55, amp=.3, saum=.12); u.fest = fest; u.fein_teil = True
     if not glatt: u.fein = strichfell(w)
     a, b = V3(*J[0][:3]), V3(*J[-1][:3]); steig = np.degrees(np.arctan2(b[1] - a[1], b[2] - a[2])); h = V3(0, np.cos(np.radians(steig)), -np.sin(np.radians(steig)))
-    u.kette('Kiefer', [H(*q) for q in J], F, k=.012 * k)
-    if not glatt: u.kette('Kiefer', [H(*(V3(*q[:3]) - h * t), q[3] + .0014) for q, t in zip([J[0], J[1], [(x + y) / 2 for x, y in zip(J[1], J[2])]], (.0062, .0058, .0012))], F, k=.006 * k)   # Kinn: steht unten über die Schnittkante der Kehle
+    u.kette('Kiefer', [H(*q) for q in J], F, k=.012 * k, sx=breit)
+    if not glatt: u.kette('Kiefer', [H(*(V3(*q[:3]) - h * t), q[3] + .0014) for q, t in zip([J[0], J[1], [(x + y) / 2 for x, y in zip(J[1], J[2])]], (.0062, .0058, .0012))], F, k=.006 * k, sx=breit)   # Kinn: steht unten über die Schnittkante der Kehle
     m = (a + b) / 2 + h * (.10 + .0035); u.quader('Kiefer', H(*m)[:3], (.2 * k, .10 * k, .3 * k), .001, MUND, (-steig, 0, 0), .003 * k, 1)
     def boden(P, C, N, g): q = (P - w.C0) / k; o = (q - a) @ h; return misch(C, MUND, maske(N @ h, .55, .85) * maske(o, -.006, -.001))
     u.malen.append(boden); w.kieferlage = (a, b, h, steig)
-    if zunge: L = np.linalg.norm(b - a); r = J[-1][3]; w.teil(kugelteil((0, 0, 0), (r * 1.05 * k, .0062 * k, L * .40 * k), '#e2727c', 16, 'weiss').r(-steig, 0, 0).t(*H(*(a * .42 + b * .58 + h * .0040))[:3]), 'Kiefer', lambda P, N, C: C * (1 - .32 * maske(np.abs(P[:, 0] - w.C0[0]) / k, .0030, .0004) + .06 * S3.nz(P, 70, 3, 2))[:, None]); w.teile[-1]['gesicht'] = True
+    if zunge: L = np.linalg.norm(b - a); r = J[-1][3]; w.teil(kugelteil((0, 0, 0), (r * 1.05 * breit ** .5 * k, .0062 * k, L * .40 * k), '#e2727c', 16, 'weiss').r(-steig, 0, 0).t(*H(*(a * .42 + b * .58 + h * .0040))[:3]), 'Kiefer', lambda P, N, C: C * (1 - .32 * maske(np.abs(P[:, 0] - w.C0[0]) / k, .0030, .0004) + .06 * S3.nz(P, 70, 3, 2))[:, None]); w.teile[-1]['gesicht'] = True
     return u
 
 
@@ -75,16 +75,16 @@ def zahn(w, kn, p, d, l, r, c='#fff8ec'):
     H = w.H; p, d = V3(*p), norm(V3(*d)); w.teil(rohr([H(*(p + d * l * t))[:3] for t in (0, .3, .6, .85, 1)], lambda t: r * w.kk * (1 - t ** 1.6 * .93), 8 / S.q, 'weiss', c), kn); w.teile[-1]['gesicht'] = True
 
 
-def schnauze(w, g, F, FH, M_, POL, J, ecke, lippe='#2a1414'):
+def schnauze(w, g, F, FH, M_, POL, J, ecke, lippe='#2a1414', breit=1.0):
     """Oberschnauze M_ (Strang), Lefzenpolster POL (x, y, z, rx, ry, rz), Fuge für den Unterkiefer J, Mundwinkel ecke. Die Lippenlinie kommt nach g.fertig() mit lefzen()."""
     H, k = w.H, w.kk; g.kette('Head', [H(*q) for q in M_], F, k=.045 * k, sy=.92)
     for s in (1, -1): g.ei('Head', H(s * POL[0], POL[1], POL[2]), tuple(x * k for x in POL[3:]), FH, (0, s * 10, 0), .016 * k)
-    a, b = V3(*J[0][:3]), V3(*J[1][:3]); g.kette('Kiefer', [H(*(a + (b - a) * u + V3(0, -.0030 - .0050 * (1 - u), 0)), J[0][3] + (J[1][3] - J[0][3]) * u + .0060 * (1 - u)) for u in (-.55, .1, .55, 1.0)], FH, k=.020 * k)   # Kehle: umschließt den Kieferansatz und geht mit
-    fuge = [(x, y, z, r + .0024) for x, y, z, r in J]; g.kette('Head', [H(*q) for q in fuge], MUND, k=.006 * k, op=1)
-    for s in (1, -1): g.kette('Head', [H(s * (r + .0030), y + .0125, z, .0082) for x, y, z, r in [[J[0][i] + (J[1][i] - J[0][i]) * t for i in range(4)] for t in (.35, .7, 1.0)]] + [H(s * (POL[0] + POL[3] * .55), J[1][1] + .016, POL[2] - .018, .0078)], FH, k=.009 * k)   # Lefze: hängt seitlich über den Unterkiefer bis zum Mundwinkel
+    a, b = V3(*J[0][:3]), V3(*J[1][:3]); g.kette('Kiefer', [H(*(a + (b - a) * u + V3(0, -.0030 - .0050 * (1 - u), 0)), J[0][3] + (J[1][3] - J[0][3]) * u + .0060 * (1 - u)) for u in (-.55, .1, .55, 1.0)], FH, k=.020 * k, sx=1 + (breit - 1) * .7)   # Kehle: umschließt den Kieferansatz und geht mit
+    fuge = [(x, y, z, r + .0024) for x, y, z, r in J]; g.kette('Head', [H(*q) for q in fuge], MUND, k=.006 * k, op=1, sx=breit)
+    for s in (1, -1): g.kette('Head', [H(s * (r * breit + .0030), y + .0125, z, .0082) for x, y, z, r in [[J[0][i] + (J[1][i] - J[0][i]) * t for i in range(4)] for t in (.35, .7, 1.0)]] + [H(s * (POL[0] + POL[3] * .55), J[1][1] + .016, POL[2] - .018, .0078)], FH, k=.009 * k)   # Lefze: hängt seitlich über den Unterkiefer bis zum Mundwinkel
     winkelzug(w, g, ecke); ax = [V3(*q[:3]) for q in J]
     def malen(P, C, N, g_):
-        q = (P - w.C0) / k; d = _strang(q, fuge); mi = np.stack([np.interp(q[:, 2], [a_[2] for a_ in ax], [a_[e_] for a_ in ax]) for e_ in range(3)], 1); innen = maske(((mi - q) * N).sum(1), -.004, .006) * maske(d, .0032, .0016)
+        q = (P - w.C0) / k; d = _strang(q, fuge, breit); mi = np.stack([np.interp(q[:, 2], [a_[2] for a_ in ax], [a_[e_] for a_ in ax]) for e_ in range(3)], 1); innen = maske(((mi - q) * N).sum(1), -.004, .006) * maske(d, .0032, .0016)
         C = misch(C, lippe, .90 * maske(d, .0105, .0040) * maske(q[:, 1], J[0][1] + .006, J[0][1] + .012) * maske(q[:, 2], ecke[2] - .01, ecke[2] + .03) * (1 - innen)); C = misch(C, MUND, innen); return misch(C, '#2a0810', .85 * innen * maske(J[1][2] - q[:, 2], .0, .06))
     return malen
 
@@ -145,9 +145,9 @@ def fuchs(w, F='#ec6a1c', FH='#fff2dc', FD='#4a2018', iris='#f0a81c', ohren=1.0,
     E((0, .038, -.020), (.238, .216, .218), F, k=.05); E((0, -.035, .040), (.205, .140, .165), F, k=.05)
     for s in (1, -1): g.kette('Head', [H(s * .110, -.060, .085, .078), H(s * .190, -.078, .020, .056), H(s * .236, -.096, -.018, .026)], F, k=.04)
     J = [(0, -.0850, .095, .0350), (0, -.0820, .180, .0305), (0, -.0770, .249, .0195)]; ecke = (.104, -.036, .150)
-    lp = schnauze(w, g, F, FH, [(0, .004, .140, .086), (0, -.022, .215, .056), (0, -.030, .284, .0315)], (.0265, -.058, .246, .0345, .0270, .0440), J, ecke)
+    lp = schnauze(w, g, F, FH, [(0, .004, .140, .086), (0, -.022, .215, .056), (0, -.030, .284, .0315)], (.0265, -.058, .246, .0345, .0270, .0440), J, ecke, breit=1.42)
     lm = lidpaar(w, g, F, .097, .020, .147, .0605, 14, 5); ohrpaar(w, g, (.142, .160, -.020), (.142 + .083 * ohren, .160 + .310 * ohren, -.040), .094, F, '#8a3a34', FD, FH); g.fertig(); lefzen(w, g, [(0, -.0640, .306), (.0105, -.0760, .292), (.0265, -.0840, .272), (.0440, -.0800, .245), (.0590, -.0735, .215), (.0750, -.0625, .188), (.0920, -.0480, .165), (.1060, -.0290, .146)], [(0, -.034, .314), (0, -.048, .312), (0, -.0640, .306)], ecke)
-    u = kiefer(w, J, FH, 'fell'); u.fertig(); nase(w, (0, -.0165, .304), 1.0); [zahn(w, 'Head', (s * .0165, -.050, .257), (s * .05, -1, .06), .021, .0036) for s in (1, -1)]; [zahn(w, 'Kiefer', (s * .0130, -.074, .250), (0, 1, .1), .010, .0028) for s in (1, -1)]
+    u = kiefer(w, J, FH, 'fell', breit=1.42); u.fertig(); nase(w, (0, -.0165, .304), 1.0); [zahn(w, 'Head', (s * .0165, -.050, .257), (s * .05, -1, .06), .021, .0036) for s in (1, -1)]; [zahn(w, 'Kiefer', (s * .0130, -.074, .250), (0, 1, .1), .010, .0028) for s in (1, -1)]
     augen(w, H, k, .097, .020, .147, .0605, iris, _farbe(F, .86), 1.0, F, .5, False, schraeg=5.0, dreh_=14, rand='#1c0c10', haut_lider=True); brauen(w, g, H, k, braue or FD, 1.12, 17, .032, False)
     barthaare(w, [((.036, -.050, .268), (.120, -.040 - .012 * j, .262 - .008 * j), (.215, -.030 - .040 * j, .205 - .012 * j)) for j in range(3)])
     # Fellbüschel: Backenbart, Haarschopf
@@ -170,10 +170,10 @@ def schakal(w, F='#3c3450', F2='#6a5a74', iris='#40d8c8', ohr=1.0):
     p = w.p; g = kopfgrund(w, (0, .245, .000), F, 'fell'); H, k = w.H, w.kk; E = lambda q, r, c, **o: g.ei('Head', H(*q), r, c, **o); M_ = p['M']
     E((0, .035, -.015), (.198, .205, .205), F, k=.05); E((0, -.040, .040), (.160, .128, .158), F, k=.05); [E((s * .105, -.052, .075), (.062, .058, .072), F, k=.045) for s in (1, -1)]; g.kette(['Body', 'Head'], [(0, w.P['Head'][1] - .08, 0, .10), (0, w.P['Head'][1] + .06, 0, .11), (0, w.P['Head'][1] + .15, .0, .13)], F, k=.03)
     J = [(0, -.090, .095, .034), (0, -.0855, .220, .0325), (0, -.0820, .342, .0165)]; ecke = (.083, -.046, .150)
-    lp = schnauze(w, g, F, F2, [(0, .004, .140, .078), (0, -.026, .255, .0500), (0, -.040, .372, .0300)], (.0225, -.063, .325, .0290, .0245, .0520), J, ecke, '#0e080e')
+    lp = schnauze(w, g, F, F2, [(0, .004, .140, .078), (0, -.026, .255, .0500), (0, -.040, .372, .0300)], (.0225, -.063, .325, .0290, .0245, .0520), J, ecke, '#0e080e', breit=1.32)
     lm = lidpaar(w, g, F, .090, .020, .134, .0575, 14, 9); ohrpaar(w, g, (.100, .180, -.010), (.100 + .062 * ohr, .180 + .345 * ohr, -.034), .072, F, '#c88a5a', _farbe(F, .6), F2, vorn=.15); g.fertig(); lefzen(w, g, [(0, -.0700, .398), (.0090, -.0800, .384), (.0225, -.0880, .350), (.0350, -.0880, .305), (.0460, -.0850, .255), (.0600, -.0740, .205), (.0760, -.0580, .165), (.0880, -.0390, .143)], [(0, -.046, .403), (0, -.058, .402), (0, -.0700, .398)], ecke, '#0c0810', .0026)
     # Kinn in der Farbe der Kehle, nur die Spitze etwas dunkler
-    u = kiefer(w, J, F, 'fell'); u.malen.insert(0, lambda P, C, N, g_: misch(C, F2, .62 - .22 * maske(((P - w.C0) / k)[:, 2], .325, .355))); u.fertig(); nase(w, (0, -.0290, .394), .92, '#120c12'); [zahn(w, 'Head', (s * .0140, -.060, .344), (s * .05, -1, .06), .019, .0034) for s in (1, -1)]; [zahn(w, 'Kiefer', (s * .0105, -.080, .336), (0, 1, .1), .011, .0026) for s in (1, -1)]
+    u = kiefer(w, J, F, 'fell', breit=1.32); u.malen.insert(0, lambda P, C, N, g_: misch(C, F2, .62 - .22 * maske(((P - w.C0) / k)[:, 2], .325, .355))); u.fertig(); nase(w, (0, -.0290, .394), .92, '#120c12'); [zahn(w, 'Head', (s * .0140, -.060, .344), (s * .05, -1, .06), .019, .0034) for s in (1, -1)]; [zahn(w, 'Kiefer', (s * .0105, -.080, .336), (0, 1, .1), .011, .0026) for s in (1, -1)]
     augen(w, H, k, .090, .020, .134, .0575, iris, _farbe(F, 1.15), 1.0, F, .7, False, schraeg=9.0, dreh_=14, rand=M_, weiss='#fff6e4', haut_lider=True); brauen(w, g, H, k, M_, .80, 8, .024, True, 'metall')
     def malen(P, C, N, g_):
         q = (P - w.C0) / k; x, y, z = q.T; a = np.abs(x); vo = maske(z, .02, .07); C = misch(C, F2, .60 * maske(y + .012 * S3.nz(P, 16, 4, 3), -.052, -.080) * vo); C = C * (1 + .12 * maske(a, .04, .01) * maske(z, .15, .2))[:, None]; C = lidfarbe(C, q, lm, '#0c0810', .0042, False, '#8a4a50'); G = np.zeros(len(P)); lin_ = lambda L, b0, b1: np.max([maske(_strang(q * [1, 1, 0], [(*L[i], 0, b0 + (b1 - b0) * i / (len(L) - 1)), (*L[i + 1], 0, b0 + (b1 - b0) * (i + 1) / (len(L) - 1))]), .0010, -.0010) for i in range(len(L) - 1)], axis=0)
