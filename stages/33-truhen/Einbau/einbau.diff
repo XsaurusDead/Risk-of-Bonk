@@ -15,7 +15,7 @@ index 9355744..8e56860 100644
  
  Eigene Modelle und Bodenbilder, mit `tools/arena/` erzeugt (Blender als Python-Modul, nur eigene Formen und Muster, keine fremden Vorlagen).
 diff --git a/v2/js/view.js b/v2/js/view.js
-index 71e435c..8d77343 100644
+index ebdc335..eb9f8e5 100644
 --- a/v2/js/view.js
 +++ b/v2/js/view.js
 @@ -92,6 +92,13 @@ export function dissolvable(m, geo, saum = null) {   // saum = [Farbe, Stärke]:

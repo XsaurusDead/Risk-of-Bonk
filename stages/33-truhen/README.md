@@ -14,10 +14,10 @@ Maße, Drehpunkt des Deckels, Aufklappen und Goldinhalt sind gleich geblieben. D
 
 ## Einbauen
 
-Der Patch setzt auf `main` bei `09c5b17` auf.
+Der Patch setzt auf `main` bei `ed33427` auf.
 
 1. Den Inhalt von `v2/assets/` nach `v2/assets/` kopieren (12 Dateien, alle ersetzen gleichnamige).
-2. Im Spielordner `git apply Einbau/einbau.diff`: `v2/js/view.js` (Fernstufe der Truhen) und ein Abschnitt in `docs/ASSETS.md`. `v2/js/view.js` liegt auch fertig bei.
+2. Im Spielordner `git apply Einbau/einbau.diff`: `v2/js/view.js` (Fernstufe der Truhen) und ein Abschnitt in `docs/ASSETS.md`. `v2/js/view.js` liegt auch fertig bei, passend zu `ed33427`. Ist `main` schon weiter, bitte nur den Patch nehmen.
 3. **Rückseiten:** Für `morgenhain`, `morgenhain_mobil`, `erzherz`, `erzherz_mobil`, `erzherz_mobil_plus` und `reifkrone_mobil` hat sich nur die Truhe geändert. Beim nächsten Rechnen bitte mitnehmen, die Listen aller anderen Bausteine gelten weiter.
 4. Vor dem Hochladen `node tools/fassung.mjs` ausführen. Neue Dateinamen gibt es nicht, `v2/js/vorrat.js` bleibt.
 
