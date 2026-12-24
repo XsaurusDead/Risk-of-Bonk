@@ -1,0 +1,273 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index 8b42ff7..2669015 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -544,4 +544,6 @@ Runde Formen, Gesichter, Bemalung und Ornamente der Bausteine aller fünf Ebenen
+ 
+ Eigene Modelle und Bodenbilder, mit `tools/arena/` erzeugt (Blender als Python-Modul, nur eigene Formen und Muster, keine fremden Vorlagen).
+ 
++**Statuen (Paket 38, vom Projektinhaber bereitgestellt):** Eisritter (`a2_figuren`), Zwergenkönig und Gesicht des Schmelzofens (`a3_figuren`) und Drachenwächter (`a5_figuren`) liegen in eigenen Dateien mit eigenem Bild, jeweils für PC und Quest. Sie stehen genau dort, wo der Baustein gleichen Namens steht: `AR3_Koenig` ist Nische und Sockel, `AR3_KoenigFigur` der König darauf. Gerechnet werden sie ohne Blender mit `tools/arena/statue.py` und `figuren<Nr>.py`, nur aus eigenen Formen. Wird eine dieser Arenen neu gebacken, danach `bash tools/arena/figuren.sh <Nr>` ausführen, sonst stehen die alten Statuen in den neuen.
++
+ Feinschliff (Paket 37, vom Projektinhaber bereitgestellt): geglättete Leuchtbilder in allen zehn Dateien (`tools/arena/glutnach.py`, nach jedem Backen mit `packe.sh` erneut ausführen), Kristalle mit Kanten und Glanzlichtern (Ebene 3), Lavaströme aus den Drachenmäulern und höhere Rauchdecke (Ebene 5), Farbwechsel zum Bosskampf als Ring von der Mitte nach außen.
+diff --git a/tools/arena/packe.sh b/tools/arena/packe.sh
+index 252f27d..2825aa7 100755
+--- a/tools/arena/packe.sh
++++ b/tools/arena/packe.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# Danach: python3 glutnach.py <Nr> (Leuchtbild glätten), MESHOPT=… node karte.mjs <Nr> (Miniaturen für die Weltenkarte, nicht für Ebene 4) und python3 vorrat.py <Nr>
++# Danach: python3 glutnach.py <Nr> (Leuchtbild glätten), MESHOPT=… node karte.mjs <Nr> (Miniaturen für die Weltenkarte, nicht für Ebene 4) dann bash figuren.sh <Nr> (Arenen 2, 3, 5: alte Statuen heraus) und python3 vorrat.py <Nr>
+ # Fertige Arena ins Spiel legen: packe.sh <Nr> (GLB packen, Bodenbilder als WebP). ZIEL = Ordner aus werk.py/boden.py, MESHOPT/MESHNEU = Pfad zu meshoptimizer 0.22 / ab 1.0
+ set -e; N=$1; ZIEL=${ZIEL:-/tmp/claude-0/s/960853017375/scratchpad/bl/aus}; O=$(cd "$(dirname "$0")/../.." && pwd)/v2/assets/arena; mkdir -p "$O"
+ if [ -z "$NURBODEN" ]; then cp "$ZIEL/a$N.glb" "$ZIEL/a${N}_mobil.glb" "$O/"; node "$(dirname "$0")/../assets/glb_pack.mjs" "$O/a$N.glb" "$O/a${N}_mobil.glb"; node "$(dirname "$0")/stufen.mjs" "$O/a${N}_mobil.glb" "$O/a${N}_fern.bin"; fi
+diff --git a/tools/arena/vorrat.py b/tools/arena/vorrat.py
+index ab3a0a9..51fc167 100644
+--- a/tools/arena/vorrat.py
++++ b/tools/arena/vorrat.py
+@@ -2,7 +2,7 @@
+ import os, re, sys
+ V = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../v2/'); p = V + 'js/vorrat.js'; s = open(p).read()
+ for n in sys.argv[1:]:
+-    for art, dateien in (('leicht', ('a%s_mobil.glb', 'a%s_fern.bin', 'a%s_rueck.bin', 'boden%s_farbe.webp', 'boden%s_relief_mobil.webp', 'boden%s_glut_mobil.webp', 'a%s_karte_mobil.bin')), ('voll', ('a%s.glb', 'a%s_fern.bin', 'a%s_rueck.bin', 'boden%s_farbe.webp', 'boden%s_relief.webp', 'boden%s_glut.webp', 'a%s_karte.bin'))):
++    for art, dateien in (('leicht', ('a%s_mobil.glb', 'a%s_fern.bin', 'a%s_rueck.bin', 'boden%s_farbe.webp', 'boden%s_relief_mobil.webp', 'boden%s_glut_mobil.webp', 'a%s_karte_mobil.bin', 'a%s_figuren_mobil.glb', 'a%s_figuren_mobil_fern.bin')), ('voll', ('a%s.glb', 'a%s_fern.bin', 'a%s_rueck.bin', 'boden%s_farbe.webp', 'boden%s_relief.webp', 'boden%s_glut.webp', 'a%s_karte.bin', 'a%s_figuren.glb', 'a%s_figuren_fern.bin'))):
+         a = s.index(' leicht: {') if art == 'leicht' else re.search(r'^ (?!leicht)\w+: \{', s, re.M).start(); i = s.index(f'\n  {n}: [', a) + 1; j = s.index(']', i)
+         alt = [q for q in re.findall(r"'([^']+)'", s[i:j]) if not re.search(rf'arena/(a|boden){n}[_.]', q)]; neu = sorted(alt + ['assets/arena/' + d % n for d in dateien if os.path.exists(V + 'assets/arena/' + d % n)], key=lambda q: -os.path.getsize(V + q)); s = s[:i] + f'  {n}: [\n' + ',\n'.join(f"   '{q}'" for q in neu) + '\n  ' + s[j:]
+ open(p, 'w').write(s); print('eingetragen:', *sys.argv[1:])
+diff --git a/v2/js/arenen.js b/v2/js/arenen.js
+index 84c5ef4..bf73518 100644
+--- a/v2/js/arenen.js
++++ b/v2/js/arenen.js
+@@ -44,10 +44,10 @@ const GLUTLICHT = `
+ // Boden: R außen, r0 Mittelbild, n Sektoren; glut: Farbe im Kampf · wahl: welche Glut mitwechselt (Anteil der Farbkanäle), schwelle: ab wann · korn: Stärke der Feinzeichnung · satt: Glut dunkler unterlegt und kräftiger gefärbt · facette: leuchtende Flächen je nach Neigung und Blickwinkel heller oder dunkler, damit Kristalle Kanten zeigen
+ const DATEN = {
+   1: { r0: 4.7, R: 18.7, n: 12, kampf: [1.0, 0.34, 0.06], wahl: [-1.6, 1.6, 0], schwelle: '0.14, 0.5', glut: 1.0, korn: 0.30 },
+-  2: { r0: 6.0, R: 22.6, n: 12, kampf: [0.78, 0.22, 1.0], wahl: [-1.8, 0.7, 0.9], glut: 1.0, korn: 0.20 },
+-  3: { r0: 5.6, R: 19.5, n: 16, kampf: [1.0, 0.07, 0.015], wahl: [-1.8, 1.2, 0.3], schwelle: '0.2, 0.6', glut: 1.6, korn: 0.26, satt: 0.55, facette: 1 },
++  2: { r0: 6.0, R: 22.6, n: 12, kampf: [0.78, 0.22, 1.0], wahl: [-1.8, 0.7, 0.9], glut: 1.0, korn: 0.20, figuren: true },
++  3: { r0: 5.6, R: 19.5, n: 16, kampf: [1.0, 0.07, 0.015], wahl: [-1.8, 1.2, 0.3], schwelle: '0.2, 0.6', glut: 1.6, korn: 0.26, satt: 0.55, facette: 1, figuren: true },
+   4: { r0: 4.75, R: 27.2, n: 16, kampf: [0.78, 0.085, 0.012], wahl: [-1.8, 0.8, 0.9], glut: 1.15, korn: 0.22, licht: TEMPELLICHT },
+-  5: { r0: 6.5, R: 30.3, n: 16, kampf: [1.0, 0.15, 0.03], wahl: [0.6, 0.0, 0.0], glut: 0.95, korn: 0.24, satt: 0.75, licht: GLUTLICHT },
++  5: { r0: 6.5, R: 30.3, n: 16, kampf: [1.0, 0.15, 0.03], wahl: [0.6, 0.0, 0.0], glut: 0.95, korn: 0.24, satt: 0.75, licht: GLUTLICHT, figuren: true },
+ };
+ const AR = {}, MITTE = { value: new THREE.Vector2() }, BODEN = { value: 0 };
+ export const KAMPF = { value: 0 }, LICHTTON = { value: new THREE.Color(1, 1, 1) }, WELTLICHT = { value: 1 };   // 0…1 Bosskampf · Färbung des eigenen Lichts je Stimmung · Anteil der Punktlichter und der Sonne draußen
+@@ -87,9 +87,11 @@ function runenstoff(m, d, boden) {
+ export async function ladeArena(nr, loadKit, leicht) {
+   if (AR[nr]) return true; const u = `assets/arena/a${nr}${leicht ? '_mobil' : ''}`, d = DATEN[nr];
+   try { await loadKit(u + '.glb'); } catch (e) { console.warn('Arena-Kit fehlt:', u, e); return false; }
++  if (d.figuren) await loadKit(u.replace(/a\d/, '$&_figuren') + '.glb').catch(e => console.warn('Statuen der Arena fehlen:', nr, e));   // tools/arena/figuren<N>.py: eigenes Bild; „<Baustein>Figur“ steht am Platz des Bausteins
+   const [f, r, g] = await Promise.all(['farbe', 'relief', 'glut'].map(k => bild(`assets/arena/boden${nr}_${k}${leicht && k !== 'farbe' ? '_mobil' : ''}.webp`))); for (const t of [f, g]) if (t) t.colorSpace = THREE.SRGBColorSpace; for (const t of [f, r, g]) if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = leicht ? 4 : 8; }
+   const stoffe = new Set(), P = `AR${nr}_`; for (const [n, e] of Object.entries(lib)) if (n.startsWith(P)) for (const p of e.parts) stoffe.add(p.mat); for (const m of stoffe) runenstoff(m, d, false);
+   await fernstufen(`assets/arena/a${nr}_fern.bin`).catch(e => console.warn('Fernstufen der Arena fehlen, alles bleibt fein:', nr, e));
++  if (d.figuren) await fernstufen(u.replace(/a\d/, '$&_figuren') + '_fern.bin').catch(e => console.warn('Fernstufen der Statuen fehlen:', nr, e));
+   await rueckseiten(`assets/arena/a${nr}_rueck.bin`).catch(e => console.warn('Rückseiten der Arena fehlen:', nr, e));
+   const m = new THREE.MeshLambertMaterial({ map: f, normalMap: r, emissiveMap: g }); m.normalScale.set(1.25, 1.25); m.name = `AR${nr}_Boden`; AR[nr] = { boden: runenstoff(m, d, true), stoffe, leicht }; return true;
+ }
+@@ -128,7 +130,7 @@ function standschatten(l, hoch) {
+ export function baueArena(L, group, { hoehe, grenzen, verdeckt, hof = 0.3, sicht = 1e9, laubstoff = null, zelle = 9 } = {}) {
+   const A = L.arenaBau; if (!A || !AR[A.nr]) return null; const d = DATEN[A.nr], g = new THREE.Group(), y0 = hoehe(A.x, A.z), hoch = (q) => y0 + 0.03 + (q.yb || 0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), OBEN = new THREE.Vector3(0, 1, 0); g.name = 'arena'; group.add(g); MITTE.value.set(A.x, A.z); BODEN.value = y0 + 0.03;
+   const lage = (q) => q.achsen ? new THREE.Matrix4().makeBasis(new THREE.Vector3(...q.achsen[0]).multiplyScalar(q.sx || 1), new THREE.Vector3().crossVectors(new THREE.Vector3(...q.achsen[1]), new THREE.Vector3(...q.achsen[0])), new THREE.Vector3(...q.achsen[1])).setPosition(q.x, y0 + 0.03 + q.y, q.z) : new THREE.Matrix4().compose(new THREE.Vector3(q.x, y0 + 0.03 + (q.y || 0), q.z), Q.setFromAxisAngle(OBEN, q.rot || 0).clone(), new THREE.Vector3(q.sx || q.s || 1, q.sy || q.s || 1, q.s || 1));
+-  const B = new StaticBatch({ stufen: grenzen, cell: zelle, verdeckt }); for (const q of A.teile) if (lib[q.n]) B.add(q.n, lage(q)); else console.warn('Arena-Baustein fehlt:', q.n); B.build(g);
++  const B = new StaticBatch({ stufen: grenzen, cell: zelle, verdeckt }); for (const q of A.teile) if (lib[q.n]) { B.add(q.n, lage(q)); if (lib[q.n + 'Figur']) B.add(q.n + 'Figur', lage(q)); } else console.warn('Arena-Baustein fehlt:', q.n); B.build(g);
+   if (A.laub?.length) { const W = new StaticBatch({ lod: ['near', 512], stufen: grenzen, verdeckt }), c = new THREE.Vector3(); for (const q of A.laub) { const e = lib[q.n]; if (!e) continue; for (const p of e.parts) if (/Leaves|Laub/.test(p.mat.name)) { p.geo.boundingBox || p.geo.computeBoundingBox(); p.geo.boundingBox.getCenter(c).multiplyScalar(-q.s); M.compose(new THREE.Vector3(q.x, y0 + q.y, q.z), Q.setFromAxisAngle(OBEN, q.rot || 0), new THREE.Vector3(q.s, q.s, q.s)).multiply(new THREE.Matrix4().makeTranslation(c.x / q.s, c.y / q.s, c.z / q.s)); W.addGeo(p.geo, p.mat, M, '', p.stufen); } } W.build(g); }
+   const netz = (geo) => { const m = new THREE.Mesh(geo, AR[A.nr].boden); m.position.set(A.x, y0 + 0.03, A.z); m.rotation.y = A.rot || 0; m.receiveShadow = true; g.add(m); return m; }, boden = netz(bodennetz(d, !!A.loch)); boden.updateMatrix(); boden.matrixAutoUpdate = false; boden.name = 'arenaboden';
+   // Mitte, die nach dem Sieg einbricht: steht als ein Netz da, beim Einsturz übernehmen die einzelnen Platten
+diff --git a/v2/js/vorrat.js b/v2/js/vorrat.js
+index 091258c..b760181 100644
+--- a/v2/js/vorrat.js
++++ b/v2/js/vorrat.js
+@@ -77,8 +77,8 @@ export const VORRAT = {
+    'assets/reifkrone_mobil.glb',
+    'assets/bosswerk_mobil.glb',
+    'assets/reifkrone_mobil_plus.glb',
+-   'assets/arena/a2_mobil.glb',
+    'assets/zauberwerk_mobil.glb',
++   'assets/arena/a2_mobil.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/reifkrone/FrostColossus_mobil.glb',
+    'assets/reifkrone_mobil_plus_fern.bin',
+@@ -86,6 +86,7 @@ export const VORRAT = {
+    'assets/reifkrone_mobil_fern.bin',
+    'assets/bosswerk_mobil_fern.bin',
+    'assets/reifkrone/FrostGiant_mobil.glb',
++   'assets/arena/a2_figuren_mobil.glb',
+    'assets/wasser_mobil.glb',
+    'assets/karte_2_mobil.glb',
+    'assets/reifkrone/SnowWraith_mobil.glb',
+@@ -108,8 +109,8 @@ export const VORRAT = {
+    'assets/himmel/decke_1_l_m.jpg',
+    'assets/schatzkammer/Rolle_1_mobil.glb',
+    'assets/wasser/grund.jpg',
+-   'assets/arena/a2_fern.bin',
+    'assets/schatzkammer/Schluessel_mobil.glb',
++   'assets/arena/a2_fern.bin',
+    'assets/morgenhain/stag_mobil.glb',
+    'assets/reifkrone/figuren_mobil_fern.bin',
+    'assets/spells/eisbrocken/eisbrocken_mobil.glb',
+@@ -142,6 +143,7 @@ export const VORRAT = {
+    'assets/reifkrone/Minentor_mobil.glb',
+    'assets/wasser_mobil_fern.bin',
+    'assets/spells/eisstachel/eisstachel_mobil.glb',
++   'assets/arena/a2_figuren_mobil_fern.bin',
+    'assets/schatzkammer/Huelle_Schild_mobil.glb',
+    'assets/schatzkammer/Seele_mobil.glb',
+    'assets/spells/wolfsbiss/wolfsbiss_mobil.glb',
+@@ -166,6 +168,7 @@ export const VORRAT = {
+    'assets/wasser/wellen.jpg',
+    'assets/lebenswelt/w3_mobil.glb',
+    'assets/erzherz/SkeletonCoalMiner_mobil.glb',
++   'assets/arena/a3_figuren_mobil.glb',
+    'assets/bosswerk_mobil_fern.bin',
+    'assets/erzherz/CrystalWidow_mobil.glb',
+    'assets/erzherz_mobil_fern.bin',
+@@ -175,12 +178,12 @@ export const VORRAT = {
+    'assets/erzherz/EH_Fels_Relief_mobil.jpg',
+    'assets/erzherz/LanternWraith_mobil.glb',
+    'assets/erzherz/AmethystScorpion_mobil.glb',
+-   'assets/arena/a3_fern.bin',
+    'assets/wasser/eis.jpg',
+    'assets/erzherz/CryptKnight_mobil.glb',
+    'assets/schatzkammer/Rolle_3_mobil.glb',
+    'assets/zauberwerk_mobil_fern.bin',
+    'assets/arena/boden3_farbe.webp',
++   'assets/arena/a3_fern.bin',
+    'assets/erzherz/EH_Boden_Relief_mobil.jpg',
+    'assets/karte_3_mobil.glb',
+    'assets/schatzkammer/Rolle_2_mobil.glb',
+@@ -209,6 +212,7 @@ export const VORRAT = {
+    'assets/himmel/decke_1_d_m.jpg',
+    'assets/erzherz/lamp_louse_mobil.glb',
+    'assets/arena/a3_karte_mobil.bin',
++   'assets/arena/a3_figuren_mobil_fern.bin',
+    'assets/bosswerk_mobil_rueck.bin',
+    'assets/spells/ehschnappq/ehschnappq.glb',
+    'assets/spells/ehdampfq/ehdampfq.glb',
+@@ -331,14 +335,15 @@ export const VORRAT = {
+    'assets/spells/hoellenatem/hoellenatem.glb',
+    'assets/spells/gt_natter/gt_natter.glb',
+    'assets/spells/hoellenmeteor/hoellenmeteor.glb',
++   'assets/arena/a5_figuren_mobil.glb',
+    'assets/karte_5_mobil.glb',
+    'assets/spells/gt_sonne/gt_sonne.glb',
+    'assets/spells/sturzfeuer/sturzfeuer.glb',
+-   'assets/arena/a5_fern.bin',
+    'assets/spells/gt_faust/gt_faust.glb',
+    'assets/glutthron/MagmaBrute_mobil.glb',
+    'assets/spells/lavaeruption/lavaeruption.glb',
+    'assets/glutthron/GT_Boden_Relief.jpg',
++   'assets/arena/a5_fern.bin',
+    'assets/spells/hoellenglut/hoellenglut.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/spells/feuerkranz/feuerkranz.glb',
+@@ -386,8 +391,9 @@ export const VORRAT = {
+    'assets/schatzkammer/Rolle_0_mobil.glb',
+    'assets/glutthron/ash_kite_mobil.glb',
+    'assets/glutthron/fire_wing_mobil.glb',
+-   'assets/arena/a5_rueck.bin',
++   'assets/arena/a5_figuren_mobil_fern.bin',
+    'assets/spells/phoenixglut/phoenixglut.glb',
++   'assets/arena/a5_rueck.bin',
+    'assets/schatzkammer/Huelle_Schild_mobil.glb',
+    'assets/schatzkammer/Seele_mobil.glb',
+    'assets/arena/boden5_glut_mobil.webp',
+@@ -488,6 +494,7 @@ export const VORRAT = {
+    'assets/lebenswelt/w2.glb',
+    'assets/karte_2.glb',
+    'assets/reifkrone/FrostGiant.glb',
++   'assets/arena/a2_figuren.glb',
+    'assets/wasser/wellen.jpg',
+    'assets/bosswerk_fern.bin',
+    'assets/himmel/wolken_a.jpg',
+@@ -540,8 +547,8 @@ export const VORRAT = {
+    'assets/spells/wolfsbiss/wolfsbiss.glb',
+    'assets/schatzkammer/Huelle_Stein.glb',
+    'assets/wasser/grund.jpg',
+-   'assets/arena/a2_fern.bin',
+    'assets/spells/eisstachel/eisstachel.glb',
++   'assets/arena/a2_fern.bin',
+    'assets/schatzkammer/Seele.glb',
+    'assets/reifkrone/Minentor.glb',
+    'assets/bosswerk_rueck.bin',
+@@ -551,6 +558,7 @@ export const VORRAT = {
+    'assets/schatzkammer/Huelle_Schild.glb',
+    'assets/arena/boden2_glut.webp',
+    'assets/schatzkammer/Huelle_Schleier.glb',
++   'assets/arena/a2_figuren_fern.bin',
+    'assets/reifkrone/Grubenlampe.glb',
+    'assets/schatzkammer/Strahl.glb',
+    'assets/arena/a2_rueck.bin',
+@@ -566,6 +574,7 @@ export const VORRAT = {
+    'assets/arena/a3.glb',
+    'assets/zauberwerk.glb',
+    'assets/erzherz/SkeletonCoalMiner.glb',
++   'assets/arena/a3_figuren.glb',
+    'assets/lebenswelt/w3.glb',
+    'assets/erzherz_plus_fern.bin',
+    'assets/wasser/wellen.jpg',
+@@ -604,12 +613,12 @@ export const VORRAT = {
+    'assets/lebenswelt/hoehlenflatterer.glb',
+    'assets/spells/ehirrlicht/ehirrlicht.glb',
+    'assets/spells/ehdampf/ehdampf.glb',
+-   'assets/arena/a3_fern.bin',
+    'assets/erzherz/figuren_fern.bin',
+    'assets/wasser/eis.jpg',
+    'assets/schatzkammer/Muenzen.glb',
+    'assets/himmel/decke_1_d.jpg',
+    'assets/arena/boden3_farbe.webp',
++   'assets/arena/a3_fern.bin',
+    'assets/erzherz/pit_rat.glb',
+    'assets/schatzkammer/Rolle_0.glb',
+    'assets/erzherz/mine_mouse.glb',
+@@ -619,6 +628,7 @@ export const VORRAT = {
+    'assets/erzherz/geode_snail.glb',
+    'assets/wasser/grund.jpg',
+    'assets/spells/ehstich/ehstich.glb',
++   'assets/arena/a3_figuren_fern.bin',
+    'assets/spells/ehgruftschlag/ehgruftschlag.glb',
+    'assets/schatzkammer/Seele.glb',
+    'assets/bosswerk_rueck.bin',
+@@ -719,8 +729,8 @@ export const VORRAT = {
+   5: [
+    'assets/glutthron.glb',
+    'assets/glutthron_plus.glb',
+-   'assets/arena/a5.glb',
+    'assets/bosswerk.glb',
++   'assets/arena/a5.glb',
+    'assets/zauberwerk.glb',
+    'assets/creatures/AzgorothPhoenix.glb',
+    'assets/glutthron_plus_fern.bin',
+@@ -728,6 +738,7 @@ export const VORRAT = {
+    'assets/karte_5.glb',
+    'assets/glutthron_fern.bin',
+    'assets/creatures/Azgoroth.glb',
++   'assets/arena/a5_figuren.glb',
+    'assets/spells/wiedergeburt/wiedergeburt.glb',
+    'assets/glutthron/GT_Boden_Relief_fein.jpg',
+    'assets/glutthron/EmberKnight.glb',
+@@ -752,9 +763,9 @@ export const VORRAT = {
+    'assets/spells/gt_sonne/gt_sonne.glb',
+    'assets/schatzkammer/Schluessel.glb',
+    'assets/spells/sturzfeuer/sturzfeuer.glb',
+-   'assets/arena/a5_fern.bin',
+    'assets/spells/gt_faust/gt_faust.glb',
+    'assets/spells/lavaeruption/lavaeruption.glb',
++   'assets/arena/a5_fern.bin',
+    'assets/spells/hoellenglut/hoellenglut.glb',
+    'assets/zauberwerk_siegel.webp',
+    'assets/lebenswelt/lavaschildkroete.glb',
+@@ -791,13 +802,14 @@ export const VORRAT = {
+    'assets/glutthron/fire_wing.glb',
+    'assets/schatzkammer/Seele.glb',
+    'assets/bosswerk_rueck.bin',
++   'assets/arena/a5_figuren_fern.bin',
+    'assets/schatzkammer/Huelle_Schild.glb',
+    'assets/arena/boden5_glut.webp',
+    'assets/schatzkammer/Huelle_Schleier.glb',
+    'assets/schatzkammer/Strahl.glb',
+-   'assets/arena/a5_rueck.bin',
+    'assets/spells/phoenixglut/phoenixglut.glb',
+    'assets/lebenswelt/w5_rueck.bin',
++   'assets/arena/a5_rueck.bin',
+    'assets/spells/atembann/atembann.glb',
+    'assets/creatures/rueck.bin',
+    'assets/lebenswelt/rueck.bin',
