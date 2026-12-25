@@ -252,7 +252,7 @@ GEWICHT = dict(zeit=30, hashtags=20, text=25, medien=25)
 
 def bewerte(posts=None, medien=True):
     Z, H, messungen = lade('zeiten.json'), lade('hashtags.json'), lade('zahlen.json')['messungen']
-    P = posts or json.loads((KIT / 'posts.json').read_text())['posts']
+    P = posts or [p for p in json.loads((KIT / 'posts.json').read_text())['posts'] if p.get('status') != 'zurückgezogen']
     aus = []
     for p in P:
         z, hz = pruefe_zeit(Z, p, messungen)
@@ -390,7 +390,7 @@ def main(a):
     if not a or a[0] not in ('zeiten', 'bewerten', 'zahlen', 'lernen'):
         print(__doc__)
         return 1
-    posts = json.loads((KIT / 'posts.json').read_text())['posts']
+    posts = [p for p in json.loads((KIT / 'posts.json').read_text())['posts'] if p.get('status') != 'zurückgezogen']
     speicher = lade('zahlen.json')
     if a[0] == 'zeiten':
         Z = lade('zeiten.json')
