@@ -10,11 +10,13 @@
 
 Alle drei stehen in glasierten Töpfen mit Goldringen und goldenen Sternen oder Monden. Jede Krone, jeder Wedel und jedes Blatt nickt für sich. Standorte, Topfmaße, Kollision und Licht sind unverändert.
 
+**Dazu eine Korrektur für Paket 58:** `assets.js` übernimmt das Glutbild nur für eine feste Liste von Stoffnamen, `FS` fehlte darin. Jetzt leuchten die Noten, Gemmen und das Irrlicht der Fundstücke und die Laternenblüten des Farns.
+
 ## Einbauen
 
 Paket 58 muss schon drin sein.
 
-1. `Einbau/einbau.diff` anwenden (gegen main `42ff25b` mit Paket 58). Es ändert `v2/js/schlossfund.js` und `tools/schlossfund/packe.sh` und legt `tools/schlossfund/zimmer.py` an.
+1. `Einbau/einbau.diff` anwenden (gegen main `42ff25b` mit Paket 58). Es ändert `v2/js/schlossfund.js`, eine Zeile in `v2/js/assets.js` und `tools/schlossfund/packe.sh` und legt `tools/schlossfund/zimmer.py` an.
 2. Den Inhalt von `Einbau/v2/assets/schloss/` kopieren. Die vier Dateien sind roh, bitte wie üblich packen.
 3. `vorrat.js` und die Fassung in `index.html` neu erzeugen.
 
