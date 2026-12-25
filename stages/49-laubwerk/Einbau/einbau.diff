@@ -1,0 +1,470 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index 90cedf4..bb0aad6 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -317,6 +317,12 @@ Pilzhaus, Heißluftballon, Blumenwagen, Bienenkörbe, Vogelscheuche, Vogelhaus,
+ der Ebene 1, für PC und Brille getrennt gebacken. Bauplan je Objekt in `v2/js/wiesenwerk.js`, Quellen in `tools/wiesenwerk/`. Fehlt das Kit, bleiben die
+ Objekte aus `lebenswelt/w1` stehen. `tools/assets/verschmiert.mjs` sucht Fernstufen, auf denen das Farbbild verschmiert.
+ 
++**Laubwerk (Paket 49, vom Projektinhaber bereitgestellt):** `laubwerk.glb`, `laubwerk_mobil.glb` (Bausteine `LW_<Name>`, `_mittel`, `_fern`) mit
++`_fern.bin` (nur Weitstufe) und `_mobil_horizont.bin`: neue Kronen für alle Laubbäume, Nadelbäume, Büsche und Apfelbäume der Ebene 1. Ein geschlossenes,
++weiches Blätterdach mit gemaltem Laub, davor Zweige als echte Form (kein Alpha-Test), Tannen aus Quirlen dachförmiger Nadelzweige um einen dunklen Kern.
++`v2/js/laubwerk.js` tauscht nur das Laub in `MH_<Name>`; Stämme, Äste, Blüten und Äpfel bleiben aus dem Morgenhain-Kit. Fehlt das Kit, bleibt alles beim
++Alten. Der Stoff heißt `LW_Leaves_Krone`: Wind, Frost und Beidseitigkeit greifen über den Namen. Quellen in `tools/laubwerk/`.
++
+ ## Reifkrone (Ebene 2)
+ 
+ Die Modelle des Frostschlosses in High Poly, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 132 Modelle:
+diff --git a/tools/laubwerk/baue.sh b/tools/laubwerk/baue.sh
+new file mode 100644
+index 0000000..f61971f
+--- /dev/null
++++ b/tools/laubwerk/baue.sh
+@@ -0,0 +1,13 @@
++#!/bin/bash
++# Kronen der Bäume und Büsche von Ebene 1 (assets/laubwerk*.glb) neu bauen und ins Spiel legen.
++#   MESHOPT=… bash baue.sh <Arbeitsordner>        braucht Blender als Python-Modul (bpy), numpy, scipy, scikit-image, Pillow; MESHOPT = Pfad zu meshoptimizer 0.22
++# 1. dump.mjs liest die alten Kronen aus dem Morgenhain-Kit und dem Zusatzkit w1 (Lage, Größe und Farbe der Klumpen geben die Form vor)
++# 2. bild.py malt Laub, Blüten und Tannenzweige (2048²) samt Relief, dazu die Umrisse der Zweige (zweige.json)
++# 3. kronen.py baut je Baum nah, _mittel und _fern samt Listen für Weitstufe und Horizont, für PC und Brille
++set -e; H="$(cd "$(dirname "$0")" && pwd)"; A="$H/../../v2/assets"; Z="$1"; mkdir -p "$Z"; R='Oak|Birch|Cherry|CommonTree|TallThick|TwistedTree|Pine|Bloom|Briar|Hedge|Bush|Apfelbaum'
++[ -f "$Z/alt.json" ] || { node "$H/dump.mjs" "$A/morgenhain.glb" "$R" "$Z/a.json"; node "$H/dump.mjs" "$A/lebenswelt/w1.glb" "$R" "$Z/b.json"; python3 -c "import json,sys; a=json.load(open(sys.argv[1])); a.update(json.load(open(sys.argv[2]))); json.dump(a,open(sys.argv[3],'w'))" "$Z/a.json" "$Z/b.json" "$Z/alt.json"; }
++[ -f "$Z/laub.webp" ] || { python3 "$H/bild.py" "$Z"; python3 -c "
++import sys; from PIL import Image; z=sys.argv[1]
++I=Image.open(z+'/laub_farbe.png'); I.save(z+'/laub.webp',quality=88,method=6); I.resize((1024,1024),Image.LANCZOS).save(z+'/laub_mobil.webp',quality=86,method=6); Image.open(z+'/laub_relief.png').resize((1024,1024),Image.LANCZOS).save(z+'/laub_relief.webp',quality=92,method=6)" "$Z"; }
++KIT=pc python3 "$H/kronen.py" "$Z/alt.json" "$Z/zweige.json" "$Z/laubwerk.glb" & KIT=mobil python3 "$H/kronen.py" "$Z/alt.json" "$Z/zweige.json" "$Z/laubwerk_mobil.glb"; wait
++for g in laubwerk laubwerk_mobil; do cp "$Z/$g.glb" "$Z/${g}_fern.bin" "$A/"; node "$H/../assets/glb_pack.mjs" '--ordnung=_(fern|rand)$' "$A/$g.glb"; done; cp "$Z/laubwerk_mobil_horizont.bin" "$A/"; ls -la "$A"/laubwerk*
+diff --git a/tools/laubwerk/bild.py b/tools/laubwerk/bild.py
+new file mode 100644
+index 0000000..dbf7965
+--- /dev/null
++++ b/tools/laubwerk/bild.py
+@@ -0,0 +1,123 @@
++# Laubbild malen: Blätterdach, Blütendach, Zweige, Tannenzweige. Farbe (mal Eckfarbe), Höhe (für das Relief) und Maske der Zweige.
++#   python3 bild.py <Ordner>   -> laub_farbe.png (2048²), laub_hoehe.npy, zweige.json (Umrisse der Zweige in Metern)
++import numpy as np, sys, json; from PIL import Image; from scipy import ndimage as nd
++aus = sys.argv[1]; G = 2048; Q = 1024; SS = 2; M = 341.33          # Bildpunkte je Meter im Endbild
++WARM = np.array([1.05, 1.0, 0.80]); KALT = np.array([0.70, 0.86, 1.02])
++class Blatt:   # Leinwand mit Überabtastung
++    def __init__(s, w, h, grund=0.06):
++        s.w, s.h = w * SS, h * SS; s.C = np.full((s.h, s.w, 3), grund, np.float32); s.H = np.zeros((s.h, s.w), np.float32); s.A = np.zeros((s.h, s.w), np.float32)
++    def feld(s, x, y, w, l, breit, rand):   # Bildpunkte um ein Blatt: Koordinaten längs (0…1) und quer (−1…1)
++        c, n = np.cos(w), np.sin(w); r = rand; e = np.array([[0, -breit], [0, breit], [l, -breit], [l, breit]]); E = np.stack([x + e[:, 0] * c - e[:, 1] * n, y + e[:, 0] * n + e[:, 1] * c], 1)
++        x0, x1 = int(max(0, E[:, 0].min() - r)), int(min(s.w, E[:, 0].max() + r + 1)); y0, y1 = int(max(0, E[:, 1].min() - r)), int(min(s.h, E[:, 1].max() + r + 1))
++        if x1 <= x0 or y1 <= y0: return None
++        Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32); X -= x; Y -= y; return (slice(y0, y1), slice(x0, x1)), (X * c + Y * n) / l, (-X * n + Y * c) / breit
++    def male(s, ort, m, F, hoch):   # m = Deckung 0…1, F = Farbe, hoch = Höhe
++        m3 = m[..., None]; s.C[ort] = s.C[ort] * (1 - m3) + F * m3; s.H[ort] = np.where(m > 0.5, np.maximum(hoch, s.H[ort] * 0.2 + hoch * 0.8), s.H[ort]); s.A[ort] = np.maximum(s.A[ort], m)
++    def schatten(s, x, y, w, l, breit, staerke, dx=5, dy=9):
++        q = s.feld(x + dx * SS, y + dy * SS, w, l, breit * 1.25, 10 * SS)
++        if q is None: return
++        o, u, v = q; d = np.maximum(np.abs(v), np.abs(u - 0.5) * 2); m = np.clip((1.25 - d) / 0.6, 0, 1); m = m * m * (3 - 2 * m) * staerke; s.C[o] *= 1 - m[..., None]
++    def blatt(s, x, y, w, l, hell, zs, rng, breit=0.38, schatten=0.45):   # ein Laubblatt mit Mittelrippe, Seitenadern und hellerer Hälfte
++        b = l * breit; s.schatten(x, y, w, l, b, schatten); krumm = rng.uniform(-0.16, 0.16); q = s.feld(x, y, w, l, b * 1.3, 2)
++        if q is None: return
++        o, u, v = q; v = v * 1.3 - krumm * np.sin(np.clip(u, 0, 1) * np.pi) * 2; uu = np.clip(u, 1e-4, 1 - 1e-4); form = np.sin(np.pi * uu ** 0.72) ** 0.85 * (1 - 0.25 * uu); form = np.where((u <= 0) | (u >= 1), 0, form); form = form * (1 + 0.05 * np.sin(uu * 46))
++        d = (form - np.abs(v)) * b; m = np.clip(d + 0.5, 0, 1) * (form > 0.03); r = np.clip(np.abs(v) / np.maximum(form, 1e-3), 0, 1)
++        ader = np.exp(-((((uu * 6.5 - np.abs(v) * 1.1) % 1) - 0.5) / 0.10) ** 2) * np.clip(1 - r, 0, 1) * 0.16; rippe = np.exp(-(v * b / (1.5 * SS)) ** 2)
++        L = hell * (0.80 + 0.24 * uu) * (1 + 0.13 * np.sign(v) * np.clip(r * 3, 0, 1)) * (1 - 0.26 * r ** 3) + ader * hell + rippe * hell * 0.34 * (1 - 0.6 * uu)
++        t = np.clip((hell - 0.35) / 0.65, 0, 1); T = KALT * (1 - t) + WARM * t; F = L[..., None] * T * (1 + rng.uniform(-0.035, 0.035, 3)); s.male(o, m, F.astype(np.float32), zs + 0.05 * (1 - r) ** 0.7 + 0.03 * uu)
++    def stiel(s, x0, y0, x1, y1, dick, hell, z):
++        l = np.hypot(x1 - x0, y1 - y0); q = s.feld(x0, y0, np.arctan2(y1 - y0, x1 - x0), l, dick, 2)
++        if q is None: return
++        o, u, v = q; m = np.clip((1 - np.abs(v)) * dick + 0.5, 0, 1) * ((u >= 0) & (u <= 1)); F = np.array([0.62, 0.46, 0.34]) * hell * (1 - 0.5 * np.abs(v))[..., None]; s.male(o, m, F.astype(np.float32), z)
++    def bluete(s, x, y, r, hell, z, rng):   # fünf Blütenblätter mit Kerbe, dunklere Mitte, Staubfäden
++        w0 = rng.uniform(0, 7); s.schatten(x - r, y, 0, 2 * r, r, 0.26, 3, 6); fl = rng.uniform(0.62, 1.0); rot = rng.uniform(0, 7)
++        q = s.feld(x - r, y, 0, 2 * r, r, 2)
++        if q is None: return
++        o, u, v = q; X = (u - 0.5) * 2; Y = v; c, n = np.cos(rot), np.sin(rot); X, Y = X * c + Y * n, (-X * n + Y * c) / fl; R = np.hypot(X, Y); W = np.arctan2(Y, X) + w0; k = np.cos(W * 5); f = 0.70 + 0.30 * np.abs(np.cos(W * 2.5)) ** 0.7; f = f - 0.12 * np.exp(-((np.abs(((W * 5 / (2 * np.pi)) % 1) - 0.0)) / 0.05) ** 2)
++        m = np.clip((f - R) * r + 0.5, 0, 1); L = hell * (0.72 + 0.34 * np.clip(R, 0, 1)) * (0.93 + 0.07 * k) - 0.10 * np.exp(-((((W * 5 / (2 * np.pi)) % 1) - 0.5) / 0.06) ** 2) * (R > 0.2)
++        F = np.repeat(L[..., None], 3, -1); mi = np.exp(-(R / 0.20) ** 2)[..., None]; F = F * (1 - mi * np.array([0.10, 0.62, 0.42])); st = (np.abs(R - 0.30) < 0.05) & (np.cos(W * 11) > 0.72); F = np.where(st[..., None], np.array([1.0, 0.86, 0.42]) * hell, F)
++        F = F * np.array([1.0, 0.97, 0.98]); s.male(o, m, F.astype(np.float32), z + 0.05 * (1 - R).clip(0) )
++    def nadeln(s, x0, y0, x1, y1, lang, hell, z, rng, dicht=2.1):   # Tannenzweig: Trieb mit Nadeln zu beiden Seiten
++        l = np.hypot(x1 - x0, y1 - y0); w = np.arctan2(y1 - y0, x1 - x0); n = int(l / SS / dicht); s.stiel(x0, y0, x1, y1, 2.2 * SS, hell * 0.8, z)
++        for t in rng.permutation(n):
++            u = (t + rng.uniform(0, 1)) / n; se = 1 if t % 2 else -1; a = w + se * (0.95 - 0.35 * u) + rng.normal(0, 0.10); g = lang * (1 - 0.45 * u ** 3) * rng.uniform(0.85, 1.1); he = hell * rng.uniform(0.62, 1.12) * (0.8 + 0.3 * u)
++            q = s.feld(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, a, g, 2.4 * SS, 2)
++            if q is None: continue
++            o, uu, v = q; f = np.where((uu < 0) | (uu > 1), 0, np.clip(1.0 - np.clip(uu, 0, 1) ** 3 * 0.9, 0, 1)); m = np.clip((f - np.abs(v)) * 2.4 * SS + 0.5, 0, 1); T = KALT * (1 - np.clip(he, 0, 1)) + WARM * np.clip(he, 0, 1); F = (he * (0.72 + 0.42 * uu) * (1 - 0.35 * v))[..., None] * T; s.male(o, m, F.astype(np.float32), z + 0.02)
++    def fertig(s): return s.C.reshape(s.h // SS, SS, s.w // SS, SS, 3).mean((1, 3)), s.H.reshape(s.h // SS, SS, s.w // SS, SS).mean((1, 3)), s.A.reshape(s.h // SS, SS, s.w // SS, SS).mean((1, 3))
++def zweig(B, x, y, w, l, hell, z, rng, breit=0.38):   # Zweig: Trieb, 7 bis 9 Blätter wechselständig, Spitzenblatt zuletzt; l = Länge samt Spitzenblatt
++    e = lambda t: (x + np.cos(w) * l * t, y + np.sin(w) * l * t); B.stiel(*e(0), *e(0.66), 2.0 * SS, hell * 0.75, z); n = rng.integers(3, 5)
++    for i in range(n):
++        t = 0.04 + 0.52 * i / (n - 1 + 1e-6)
++        for se in ((1, -1) if rng.random() < 0.5 else (-1, 1)): px, py = e(t + 0.05 * (se > 0)); B.blatt(px, py, w + se * (1.12 - 0.40 * i / n + rng.normal(0, 0.10)), l * (0.40 + 0.07 * np.sin(np.pi * (i + 0.6) / n)) * rng.uniform(0.92, 1.08), hell * rng.uniform(0.80, 1.10), z + 0.03 * i, rng, breit)
++    B.blatt(*e(0.56), w + rng.normal(0, 0.12), l * 0.46, hell * 1.12, z + 0.16, rng, breit)
++def dolde(B, x, y, r, hell, z, rng, n=None):   # Blütenbüschel
++    n = n or rng.integers(9, 14); P = [(rng.normal(0, 0.42), rng.normal(0, 0.42)) for _ in range(n)]; P = [p for p in P if np.hypot(*p) < 0.80]; P.sort(key=lambda p: -np.hypot(*p))
++    if rng.random() < 0.5: a = rng.uniform(0, 7); B.blatt(x + np.cos(a) * r * 0.5, y + np.sin(a) * r * 0.5, a, r * 0.75, hell * 0.62, z, rng, 0.36)
++    for i, p in enumerate(P): B.bluete(x + p[0] * r, y + p[1] * r, r * rng.uniform(0.27, 0.34), min(1.12, hell * rng.uniform(0.88, 1.08) * (0.9 + 0.12 * i / n)), z + 0.02 * i, rng)
++def dach(art, w, h, seed):   # geschlossenes Laub: Zweige in Schichten von tief und dunkel nach vorn und hell
++    B = Blatt(w, h, 0.34 if art == 'blueten' else 0.05); rng = np.random.default_rng(seed); f = w * h / (M * M); m = M * SS
++    for k, (dichte, hell, z) in enumerate(((11, 0.20, 0.0), (9, 0.34, 0.25), (7.5, 0.52, 0.5), (6, 0.74, 0.75), (3.6, 0.95, 1.0))):
++        n = int(f * dichte); P = []; V = 0
++        while len(P) < n and V < n * 60:
++            V += 1; p = rng.uniform((-0.1 * m, -0.1 * m), (B.w + 0.1 * m, B.h + 0.1 * m)); 
++            if all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > (0.24 * m) ** 2 for q in P): P.append(p)
++        for p in P:
++            a = rng.uniform(0, 2 * np.pi); l = rng.uniform(0.58, 0.72) * m
++            if art == 'laub': zweig(B, p[0] - np.cos(a) * l / 2, p[1] - np.sin(a) * l / 2, a, l, hell * rng.uniform(0.86, 1.12), z, rng)
++            elif art == 'blueten': dolde(B, p[0], p[1], 0.25 * m, 0.78 + 0.27 * hell, z, rng)
++    return B.fertig()
++def umriss(A, w, h, n):   # Umriss der Zweigmaske mit n Ecken, in Bildpunkten
++    from skimage import measure
++    K = nd.binary_closing(np.pad(A > 0.5, 20), iterations=9)[20:-20, 20:-20]; K = nd.binary_fill_holes(K); K = nd.binary_erosion(K, iterations=1); l, z = nd.label(K); K = l == (np.bincount(l.ravel())[1:].argmax() + 1); C = max(measure.find_contours(np.pad(K, 1).astype(float), 0.5), key=len)[:, ::-1] - 1
++    lo, hi = 0.5, 80
++    for _ in range(30):
++        t = (lo + hi) / 2; P = measure.approximate_polygon(C, t)
++        if len(P) - 1 > n: lo = t
++        else: hi = t
++    return measure.approximate_polygon(C, hi)[:-1]
++def rund(A, n):   # rundes Vieleck um die Blütendolde
++    Y, X = np.nonzero(A > 0.5); m = np.array([X.mean(), Y.mean()]); d = np.stack([X, Y], 1) - m; w = np.arctan2(d[:, 1], d[:, 0]); r = np.hypot(*d.T); P = []
++    for i in range(n): a = 2 * np.pi * (i + 0.5) / n; q = np.abs((w - a + np.pi) % (2 * np.pi) - np.pi) < np.pi / n; P.append(m + np.array([np.cos(a), np.sin(a)]) * np.percentile(r[q], 90) if q.any() else m)
++    return np.array(P)
++def ziehe(A, P, rng, weit=0, runden=700):
++    from PIL import ImageDraw
++    K = A > 0.5
++    if weit: K = nd.binary_closing(np.pad(K, weit + 2), iterations=weit)[weit + 2:-weit - 2, weit + 2:-weit - 2]
++    q = 4; k = K[::q, ::q].astype(np.float32); h, w = k.shape; P = np.array(P) / q; Y, X = np.mgrid[:h, :w]; r = np.hypot((X - w / 2) / (w / 2), (Y - h / 2) / (h / 2)) if not weit else np.zeros((h, w)); g = k * (0.8 + 2.2 * np.clip(r, 0, 1.2) ** 2)   # Blattspitzen zählen mehr: der Umriss soll gezackt sein
++    def einfach(P):   # keine Kante schneidet eine andere
++        n = len(P); kr = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
++        return not any(kr(P[i], P[(i + 1) % n], P[j]) * kr(P[i], P[(i + 1) % n], P[(j + 1) % n]) < 0 and kr(P[j], P[(j + 1) % n], P[i]) * kr(P[j], P[(j + 1) % n], P[(i + 1) % n]) < 0 for i in range(n) for j in range(i + 2, n) if (j + 1) % n != i)
++    def wert(P): im = Image.new('L', (w, h)); ImageDraw.Draw(im).polygon([tuple(x) for x in P], fill=1); m = np.asarray(im) > 0; return (g * m).sum() - 0.95 * ((1 - k) * m).sum()
++    b = wert(P); sch = w * 0.12
++    for i in range(runden):
++        N = P.copy(); j = rng.integers(len(P)); N[j] = np.clip(N[j] + rng.normal(0, sch * (1 - i / runden) + 0.6, 2), 0, (w - 1, h - 1)); v = wert(N)
++        if v > b and einfach(N): P, b = N, v
++    return (P * q).round(1).tolist()
++if __name__ == '__main__':
++    F = np.zeros((G, G, 3), np.float32); H = np.zeros((G, G), np.float32); Z = []
++    c, h, _ = dach('laub', Q, Q, 5); F[:Q, :Q], H[:Q, :Q] = c, h; c, h, _ = dach('blueten', Q, Q, 9); F[:Q, Q:], H[:Q, Q:] = c, h
++    N = 340; rng = np.random.default_rng(3); d = 0.92   # neun Zweige zu 340 Bildpunkten: sechs Laub, drei Blüten
++    for i in range(9):
++        B = Blatt(N, N, 0.0); l = (N - 16) * SS
++        if i < 6: zweig(B, N / 2 * SS, 10 * SS, np.pi / 2, l * 0.97, 0.88, 0, rng, 0.36)
++        else:
++            for t, x in ((0.20, -0.17), (0.24, 0.19), (0.50, -0.16), (0.52, 0.20), (0.78, 0.0)): dolde(B, (N / 2 + x * N) * SS, t * N * SS, 0.27 * N * SS, 0.98, t, rng, 11)
++        c, h, a = B.fertig(); x0, y0 = (i % 3) * N + 2, Q + (i // 3) * N + 2; qx, qy = int(rng.integers(0, Q - N)) + (Q if i > 5 else 0), int(rng.integers(0, Q - N)); c = c + (1 - a[..., None]) * F[qy:qy + N, qx:qx + N] * 0.72   # dahinter das Blätterdach, abgedunkelt
++        F[y0:y0 + N, x0:x0 + N], H[y0:y0 + N, x0:x0 + N] = c, h; Z.append({'art': 'laub' if i < 6 else 'blueten', 'x': x0, 'y': y0, 'n': N, 'ecken': {str(k): ziehe(a, umriss(a, N, N, k), rng) if i < 6 else rund(a, k).round(1).tolist() for k in (4, 5, 6, 8, 11, 16)}})
++    B = Blatt(Q, 280, 0.07)
++    for hell in (0.28, 0.45, 0.66, 0.88):
++        for _ in range(110): a = rng.normal(np.pi / 2, 0.5); x, y = rng.uniform(0, B.w), rng.uniform(-60 * SS, B.h); l = rng.uniform(90, 140) * SS; B.nadeln(x, y, x + np.cos(a) * l, y + np.sin(a) * l, 18 * SS, hell * rng.uniform(0.9, 1.1), hell, rng, 2.4)
++    c, h, _ = B.fertig(); F[Q + 740:Q + 1020, Q:], H[Q + 740:Q + 1020, Q:] = c, h
++    # Tannenzweige: vier lange Zweige zu 1024 × 180 und ein Stück dichtes Nadelkleid darunter
++    for i in range(4):
++        W_, H_ = Q, 180; B = Blatt(W_, H_, 0.0); y = H_ / 2 * SS; n = 23
++        for t in range(n):
++            u = t / n; lg = H_ * 0.56 * (1 - u ** 1.5) ** 0.8 * SS * rng.uniform(0.88, 1.05)
++            for se in (1, -1): a = se * (0.95 - 0.28 * u); x0 = (12 + (W_ - 90) * u) * SS; B.nadeln(x0, y, x0 + np.cos(a) * lg / np.sin(abs(a)) * 0.92, y + np.sin(a) * lg / np.sin(abs(a)) * 0.80, 17 * SS, 0.66 + 0.22 * rng.random(), 0.1, rng)
++        B.nadeln(4 * SS, y, (W_ - 14) * SS, y, 20 * SS, 0.98, 0.3, rng, 1.6); c, h, a = B.fertig(); x0, y0 = Q, Q + i * 184 + 2; c = c + (1 - a[..., None]) * F[Q + 790:Q + 790 + H_, Q:] * 0.62
++        F[y0:y0 + H_, x0:x0 + W_], H[y0:y0 + H_, x0:x0 + W_] = c, h; Z.append({'art': 'tanne', 'x': x0, 'y': y0, 'n': W_, 'h': H_, 'ecken': {str(k): ziehe(a, umriss(a, W_, H_, k), rng, 14, 1200) for k in (4, 6, 9, 14, 22)}})
++    for x0, y0, x1, y1 in ((Q, 0, G, Q), (0, Q + 2 * N, Q, G)): F[y0:y1, x0:x1] = np.clip(F[y0:y1, x0:x1], 0, 1.05) ** 0.62   # Blüten hell: das Rosa kommt aus der Eckfarbe
++    F = np.clip(F, 0, 1.05) / 1.05; h = nd.gaussian_filter(H, 0.7) * 34; gx, gy = nd.sobel(h, 1) / 8, nd.sobel(h, 0) / 8; NN = np.stack([-gx, gy, np.ones_like(gx) * 1.6], -1); NN /= np.linalg.norm(NN, axis=-1, keepdims=True); Image.fromarray(((NN * 0.5 + 0.5) * 255).round().astype(np.uint8)).save(aus + '/laub_relief.png'); lin = lambda s: np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
++    Image.fromarray((F * 255).round().astype(np.uint8)).save(aus + '/laub_farbe.png'); np.save(aus + '/laub_hoehe.npy', H.astype(np.float32)); mi = {'laub': lin(F[:Q, :Q]).mean((0, 1)).tolist(), 'blueten': lin(F[:Q, Q:]).mean((0, 1)).tolist(), 'nadeln': lin(F[Q + 740:Q + 1020, Q:]).mean((0, 1)).tolist()}
++    json.dump({'zweige': Z, 'mittel': mi}, open(aus + '/zweige.json', 'w')); print(mi, [len(z['ecken']['8']) for z in Z if '8' in z['ecken']])
+diff --git a/tools/laubwerk/dump.mjs b/tools/laubwerk/dump.mjs
+new file mode 100644
+index 0000000..e0e2e84
+--- /dev/null
++++ b/tools/laubwerk/dump.mjs
+@@ -0,0 +1,5 @@
++// dump.mjs kit.glb Regex ziel.json : Teile samt Kindern (Lage, Normale, Bild-Ecke, Farbe, Dreiecke, Stoff)
++import fs from 'fs'; import { lies, netzteil } from '../assets/glb_lesen.mjs';
++const [kit, re, ziel] = process.argv.slice(2), G = lies(kit), { J } = G, R = new RegExp(re), out = {};
++for (const i of J.scenes[0].nodes) { const q = J.nodes[i]; if (!R.test(q.name)) continue; const L = []; const g = (k, t, tief) => { const x = J.nodes[k], u = [0, 1, 2].map(e => t[e] + (x.translation?.[e] || 0)); if (x.rotation || x.scale || x.matrix) console.log('Achtung Drehung', q.name, x.name); if (x.mesh !== undefined) for (const p of J.meshes[x.mesh].primitives) { const T = netzteil(G, p); L.push({ m: J.materials[p.material].name, knoten: x.name, mov: x.extras?.mov, t: u, P: [...T.P], W: [...T.W], F: T.F ? [...T.F] : null, I: [...T.I] }); } for (const c of x.children || []) g(c, u, 1); }; g(i, [0, 0, 0], 0); out[q.name] = { extras: q.extras, teile: L }; }
++fs.writeFileSync(ziel, JSON.stringify(out)); console.log(Object.keys(out).length, Object.keys(out).join(' '));
+diff --git a/tools/laubwerk/insel.py b/tools/laubwerk/insel.py
+new file mode 100644
+index 0000000..4e45503
+--- /dev/null
++++ b/tools/laubwerk/insel.py
+@@ -0,0 +1,7 @@
++# Zusammenhangskomponenten: Ecken gleicher Lage gelten als verbunden. -> (Nummer je Dreieck, Zahl)
++import numpy as np
++from scipy.sparse import coo_matrix
++from scipy.sparse.csgraph import connected_components
++def inseln(P, I):
++    _, inv = np.unique(P.round(4), axis=0, return_inverse=True); inv = inv.ravel(); J = inv[I]; n = inv.max() + 1; a = np.concatenate([J[:, 0], J[:, 1]]); b = np.concatenate([J[:, 1], J[:, 2]]); _, l = connected_components(coo_matrix((np.ones(len(a)), (a, b)), (n, n)), directed=False)
++    _, l = np.unique(l[J[:, 0]], return_inverse=True); return l, l.max() + 1
+diff --git a/tools/laubwerk/kronen.py b/tools/laubwerk/kronen.py
+new file mode 100644
+index 0000000..c8eac5a
+--- /dev/null
++++ b/tools/laubwerk/kronen.py
+@@ -0,0 +1,191 @@
++# Kronen der Laubbäume und Büsche neu aufbauen: weiches Blätterdach aus den alten Klumpen, davor Zweige als echte Form.
++#   KIT=pc|mobil python3 kronen.py <alt.json (dump.mjs)> <zweige.json> <ziel.glb>
++import numpy as np, json, sys, os, struct, zlib
++from insel import inseln
++import bpy
++MOBIL = os.environ.get('KIT') == 'mobil'; NUR = os.environ.get('NUR'); alt, zw, ziel = sys.argv[1:4]; D = json.load(open(alt)); Z = json.load(open(zw)); MITTEL = Z['mittel']; Z = Z['zweige']; G, Q, M = 2048, 1024, 341.33
++lin = lambda s: np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
++from PIL import Image; ALTM = np.array([0.4998, 0.4955, 0.4415]); FREI = lin(np.asarray(Image.open(os.path.join(os.path.dirname(zw), 'laub_farbe.png')).convert('RGB')) / 255.0)
++def norm(v): return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
++def kugel(P):   # achsenparalleles Ellipsoid durch die (teils weggeschnittene) Hülle
++    m = P.mean(0); X = P - m; A = np.concatenate([X ** 2, X], 1); w, *_ = np.linalg.lstsq(A, np.ones(len(A)), rcond=None); a, b = w[:3], w[3:]
++    if (a <= 0).any(): c = (P.min(0) + P.max(0)) / 2; return c, (P.max(0) - P.min(0)) / 2
++    c = -b / (2 * a); r = np.sqrt((1 + (a * c * c).sum()) / a); g = (P.max(0) - P.min(0)) / 2
++    return (m + c, r) if (r < 1.6 * g).all() and (r > 0.7 * g).all() else ((P.min(0) + P.max(0)) / 2, g)
++class Feld:   # Abstandsfeld: Ellipsoide und kleine Beulen, weich verschmolzen
++    def __init__(s, E, rng, beule=0.42, zahl=13):
++        s.E = E; K = []
++        for c, r in E:
++            i = np.arange(zahl); y = 1 - 2 * (i + 0.5) / zahl; w = i * 2.39996 + rng.uniform(0, 7); q = np.sqrt(1 - y * y); d = norm(np.stack([q * np.cos(w), y, q * np.sin(w)], 1) + rng.normal(0, 0.16, (zahl, 3)))
++            for v in d: rr = beule * r.min() * rng.uniform(0.75, 1.2); K.append((c + v * (r - rr * 0.62), rr))
++        s.K = K
++    def __call__(s, P, k=0.16, beulen=True):
++        a = np.full(len(P), 1e9)
++        for c, r in s.E: q = (P - c) / r; l = np.linalg.norm(q, axis=1); d = (l - 1) * r.min() if False else l * (l - 1) / np.maximum(np.linalg.norm(q / r, axis=1), 1e-6); h = np.clip(0.5 + 0.5 * (d - a) / k, 0, 1); a = d * (1 - h) + a * h - k * h * (1 - h)
++        if beulen:
++            for c, r in s.K: d = np.linalg.norm(P - c, axis=1) - r; h = np.clip(0.5 + 0.5 * (d - a) / (k * 0.6), 0, 1); a = d * (1 - h) + a * h - 0.6 * k * h * (1 - h)
++        return a
++    def normale(s, P, k=0.5, e=0.05):
++        N = np.zeros_like(P)
++        for i in range(3): d = np.zeros(3); d[i] = e; N[:, i] = s(P + d, k, True) - s(P - d, k, True)
++        return norm(N)
++def huelle(F, schritt, k=0.16, beulen=True):
++    from skimage.measure import marching_cubes
++    lo = np.min([c - r for c, r in F.E], 0) - 0.6; hi = np.max([c + r for c, r in F.E], 0) + 0.6; ax = [np.arange(lo[i], hi[i] + schritt, schritt) for i in range(3)]; X = np.stack(np.meshgrid(*ax, indexing='ij'), -1); W = F(X.reshape(-1, 3), k, beulen).reshape(X.shape[:3])
++    P, I, _, _ = marching_cubes(W, 0, spacing=(schritt,) * 3); P = P + lo; I = I[:, ::-1] if np.einsum('ij,ij->i', np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]), F.normale(P[I].mean(1))).mean() < 0 else I
++    return P, I
++def duenn(P, I, n):   # Blender: Kanten zusammenlegen bis n Dreiecke
++    if len(I) <= n: return P, I
++    m = bpy.data.meshes.new('x'); m.from_pydata(P.tolist(), [], I.tolist()); o = bpy.data.objects.new('x', m); bpy.context.collection.objects.link(o); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = n / len(I); d.use_collapse_triangulate = True
++    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); q = e.to_mesh(); q.calc_loop_triangles(); A = np.array([v.co[:] for v in q.vertices]); B = np.array([t.vertices[:] for t in q.loop_triangles]); e.to_mesh_clear(); bpy.data.objects.remove(o); bpy.data.meshes.remove(m); return A, B
++class Netz:
++    def __init__(s): s.P, s.N, s.U, s.C, s.I, s.n = [], [], [], [], [], 0
++    def dazu(s, P, N, U, C, I): s.P.append(P); s.N.append(N); s.U.append(U); s.C.append(C); s.I.append(np.asarray(I).reshape(-1, 3) + s.n); s.n += len(P)
++    def fertig(s): return [np.concatenate(x) for x in (s.P, s.N, s.U, s.C)] + [np.concatenate(s.I)]
++class Krone:
++    def __init__(s, name, teile, art, seed):
++        s.rng = np.random.default_rng(seed); s.art = art; T = [t for t in teile if 'Laub' in t['m']]; P = np.concatenate([np.array(t['P']).reshape(-1, 3) for t in T]); C = np.concatenate([np.array(t['F']).reshape(-1, 3) for t in T]); I = []; v = 0
++        for t in T: I.append(np.array(t['I']).reshape(-1, 3) + v); v += len(t['P']) // 3
++        I = np.concatenate(I); l, k = inseln(P, I); z = np.bincount(l); gross = 14 if name.endswith('_rand') else 60; s.E = [kugel(np.unique(P[I[l == i]].reshape(-1, 3).round(3), axis=0)) for i in np.where(z >= gross)[0]]; bl = np.unique(I[np.isin(l, np.where(z < gross)[0])]); ke = np.unique(I[np.isin(l, np.where(z >= gross)[0])])
++        s.FP, s.FC = P[bl], C[bl]; s.box = P.min(0), P.max(0); s.kern = C[ke].mean(0); s.blatt = C[bl].mean(0); s.F = Feld(s.E, s.rng); from scipy.spatial import cKDTree; s.baum = cKDTree(s.FP); s.hg = np.percentile(s.FC.mean(1), (12, 92)); s.gr = np.mean([r.mean() for _, r in s.E]); s.mass = 1.0; s.satt = {'blueten': 1.55, 'laub': 1.16, 'tanne': 1.10}[art]
++    def farbe(s, P):   # Farbe der alten Blätter ringsum, geglättet
++        d, i = s.baum.query(P, k=min(60, len(s.FP))); w = 1 / (0.25 + d); F = (s.FC[i] * w[..., None]).sum(1) / w.sum(1)[:, None]; g = F.mean(1, keepdims=True)
++        if s.art == 'blueten': t = np.clip((g - s.hg[0]) / (s.hg[1] - s.hg[0]), 0, 1); return np.array([0.86, 0.26, 0.40]) * (1 - t) + np.array([1.0, 0.60, 0.70]) * t
++        return np.maximum(0.004, g + (F - g) * s.satt)
++    def schatten(s, P, N):   # Nischen, Unterseite, unten in der Krone
++        a = np.clip(s.F(P + N * 0.55 * s.mass, 0.10) / (0.55 * s.mass), 0, 1) * 0.55 + np.clip(s.F(P + N * 1.3 * s.mass, 0.10) / (1.3 * s.mass), 0, 1) * 0.45; h = np.clip((P[:, 1] - s.box[0][1]) / (s.box[1][1] - s.box[0][1]), 0, 1)
++        return (0.56 + 0.44 * a ** 0.8) * (0.80 + 0.34 * h) * (0.90 + 0.10 * np.clip(N[:, 1] * 1.6 + 0.6, 0, 1))
++    def dach(s, X, P, I, hell=1.0, ball=0.28):   # Hülle mit Blätterdach: je Klumpen und Hauptrichtung ein Bildstück an zufälliger Stelle
++        ex, ey = (Q, 0) if s.art == 'blueten' else (0, 0); m = P[I].mean(1); A = np.stack([np.linalg.norm((m - c) / r, axis=1) for c, r in s.E], 1).argmin(1); c = np.array([e[0] for e in s.E]); r = np.array([e[1] for e in s.E]); d = norm(np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]])) + 0.6 * norm((m - c[A]) / r[A]); ach = np.abs(d).argmax(1); vz = d[np.arange(len(d)), ach] > 0; key = A * 6 + ach * 2 + vz
++        N0 = s.F.normale(P, 0.45); mitte = (s.box[0] + s.box[1]) / 2; na = np.array([e[0] for e in s.E])
++        for k in np.unique(key):
++            q = np.where(key == k)[0]; ecke, inv = np.unique(I[q], return_inverse=True); p = P[ecke]; a = ach[q[0]]; e = [i for i in range(3) if i != a]; u = p[:, e] - p[:, e].min(0)
++            if s.rng.random() < 0.5: u = u[:, ::-1]
++            u = u / s.mass * M; g = u.max(0); f = min(1.0, (Q - 16) / g.max()); u = u * f; g = g * f; u = u + s.rng.uniform(0, 1, 2) * (Q - 12 - g) + 6 + np.array([ex, ey]); n = norm(N0[ecke] * (1 - ball) + ball * norm((p - na[A[q[0]]]) / r[A[q[0]]])); F = s.farbe(p) * (s.schatten(p, n) * hell)[:, None] * s.kf; X.dazu(p, n, u / G, F, inv.reshape(-1, 3))
++    def zweige(s, X, n, ecken, laenge, hub=1.0, unten=0.55):   # Zweige über die Hülle verteilen (gleichmäßig), wie Schindeln nach außen und unten
++        P, I = s.dicht; a = P[I]; fl = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1) / 2; nn = norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0])); w = fl * np.where(nn[:, 1] < -0.45, unten, 1.0); t = s.rng.choice(len(I), n * 9, p=w / w.sum()); b = s.rng.dirichlet((1, 1, 1), n * 9); K = (a[t] * b[..., None]).sum(1)
++        wahl = [0]; ab = np.linalg.norm(K - K[0], axis=1)   # der jeweils entfernteste Punkt: gleichmäßig
++        for _ in range(n - 1): j = int(ab.argmax()); wahl.append(j); ab = np.minimum(ab, np.linalg.norm(K - K[j], axis=1))
++        p = K[wahl]; N = s.F.normale(p, 0.35); F = s.farbe(p); sch = s.schatten(p, N); T = [z for z in Z if z['art'] == s.art]; rng = s.rng
++        for i in range(n):
++            z = T[rng.integers(len(T))]; e = np.array(z['ecken'][str(ecken)]); l = laenge * s.mass * rng.uniform(0.82, 1.18); mm = l / z['n']; nr = N[i]; tan = np.array([0, -1.0, 0]) + rng.normal(0, 0.75, 3) + nr * 0.0; tan = norm(tan - nr * (tan @ nr)); he = (rng.uniform(0.30, 0.72) if MOBIL else rng.uniform(0.35, 0.95)) * hub; g = norm(tan * 0.86 + nr * he); f = norm(nr - g * (nr @ g)); se = np.cross(f, g); x = (e[:, 0] - z['n'] / 2) * mm; y = e[:, 1] * mm; yy = y / l
++            q = p[i] - nr * 0.10 * s.mass - g * 0.16 * l + se * x[:, None] + g * y[:, None] + f * (-0.45 * np.abs(x) - 0.22 * l * yy ** 2)[:, None]; n1 = norm(nr * 0.85 + f * 0.25 + se * (x / l * 0.8)[:, None]); hell = rng.uniform(0.86, 1.20); C = F[i] * s.kf * (max(0.5, sch[i]) * hell * (0.80 + 0.36 * yy))[:, None] * (1 + rng.normal(0, 0.035, 3)); u = (e + [z['x'], z['y']]) / G
++            I2 = np.array(ohren(e)); kr = np.cross(q[I2[0][1]] - q[I2[0][0]], q[I2[0][2]] - q[I2[0][0]]); I2 = I2 if kr @ f > 0 else I2[:, ::-1]; X.dazu(q, n1, u, C, I2)
++class Tanne(Krone):   # Nadelbaum: Quirle aus dachförmigen Zweigen, benachbarte teilen sich die Täler (geschlossenes Kleid)
++    def __init__(s, name, teile, seed):
++        s.rng = np.random.default_rng(seed); s.art = 'tanne'; s.satt = 1.10; T = [t for t in teile if 'Laub' in t['m']]; P = np.concatenate([np.array(t['P']).reshape(-1, 3) for t in T]); s.FP, s.FC = P, np.concatenate([np.array(t['F']).reshape(-1, 3) for t in T]); from scipy.spatial import cKDTree; s.baum = cKDTree(P); R = [t for t in teile if 'Rinde' in t['m']]
++        Q = np.concatenate([np.array(t['P']).reshape(-1, 3) for t in R]); I = []; v = 0
++        for t in R: I.append(np.array(t['I']).reshape(-1, 3) + v); v += len(t['P']) // 3
++        I = np.concatenate(I); l, _ = inseln(Q, I); k = np.bincount(l).argmax(); Q = Q[np.unique(I[l == k])]; h = np.linspace(Q[:, 1].min(), Q[:, 1].max(), 7); A = [(y, *Q[np.abs(Q[:, 1] - y) < (h[1] - h[0]) * 0.6][:, [0, 2]].mean(0)) for y in h if (np.abs(Q[:, 1] - y) < (h[1] - h[0]) * 0.6).any()]; s.achse = np.array(A); s.stamm = Q[:, 1].max()
++        ac = s.mitte(P[:, 1]); r = np.hypot(P[:, 0] - ac[:, 0], P[:, 2] - ac[:, 2]); s.y0, s.y1 = P[:, 1].min(), P[:, 1].max(); H = np.linspace(s.y0, s.y1, 13); m = [(0.5 * (a + b), np.percentile(r[(P[:, 1] >= a) & (P[:, 1] < b)], 96)) for a, b in zip(H[:-1], H[1:]) if ((P[:, 1] >= a) & (P[:, 1] < b)).sum() > 3]; m = np.array(m); s.form = np.polyfit(m[:, 0], m[:, 1], 2); s.box = P.min(0), P.max(0)
++    def mitte(s, y): return np.stack([np.interp(y, s.achse[:, 0], s.achse[:, 1]), y, np.interp(y, s.achse[:, 0], s.achse[:, 2])], -1)
++    def radius(s, y): t = (y - s.y0) / (s.y1 - s.y0); return np.maximum(0.06, np.polyval(s.form, y)) * np.clip((1.03 - t) / 0.16, 0, 1) ** 0.7
++    def kleid(s, X, quirle, aeste, fein, zeder=False):   # fein: 0 = zwei Dreiecke je Zweig, 1 = First, 2 = gezackte Ränder
++        rng = s.rng; H = s.y1 - s.y0; streifen = [z for z in Z if z['art'] == 'tanne']; Rm = s.radius(np.linspace(s.y0, s.y1, 9)).max()
++        # dunkler Kern aus dichten Nadeln: verdeckt den Stamm, füllt die Lücken zwischen den Quirlen
++        se, ri = {2: (12, 7), 1: (9, 5), 0: (6, 3)}[fein]; kr = {2: 0.42, 1: 0.47, 0: 0.60}[fein]; P, U, N_, C_, I_ = [], [], [], [], []
++        for r in range(ri):   # jeder Ring ein eigenes Band mit dem ganzen Nadelbild, unten ausgestellt
++            for o in (0, 1):
++                t = (r + o) / ri; y = s.y0 + H * (0.04 + 0.95 * t); R = float(s.radius(y)) * kr * (1.16 if o == 0 else 0.98) * (1 if t < 0.99 else 0.25); m = s.mitte(y)
++                for k in range(se + 1): a = 2 * np.pi * (k % se + 0.5 * (r % 2)) / se; d = np.array([np.cos(a), 0, np.sin(a)]); P.append(m + d * R); U.append((Q + 40 + 940 * k / se, Q + 740 + (250 if o == 0 else 24))); N_.append(d + [0, 0.35, 0]); C_.append(0.62 if o == 0 else 0.34)
++            b = r * 2 * (se + 1)
++            for k in range(se): c = b + k; e_ = c + se + 1; I_ += [(c, e_, c + 1), (c + 1, e_, e_ + 1)]
++        P = np.array(P); X.dazu(P, norm(np.array(N_)), np.array(U) / G, s.farbe(P) * s.kf * np.array(C_)[:, None], I_)
++        for q in range(quirle):
++            t = (q + 0.35) / quirle; t = 1 - (1 - t) ** 1.12; yt = s.y0 + H * t; R = float(s.radius(yt)); if_oben = np.clip((t - 0.62) / 0.38, 0, 1); hang = R * ((0.24 if zeder else 0.42) * (1 - if_oben) - 0.55 * if_oben) + 0.05 * H / quirle; ya = min(yt + hang, s.y1 - 0.04 * H * (1 - t)); n = max(5, int(round(aeste * (0.45 + 0.55 * R / Rm)))); kurz = 0.80 if fein == 2 and q % 2 else 1.0
++            w0 = rng.uniform(0, 7); W = w0 + 2 * np.pi * (np.arange(n) + rng.uniform(-0.16, 0.16, n)) / n; L = R * kurz * rng.uniform(0.86, 1.14, n)
++            m = s.mitte(ya); T = np.concatenate([W, [W[0] + 2 * np.pi]]); tal = (T[:-1] + T[1:]) / 2; LT = np.minimum(L, np.roll(L, -1)) * 0.60
++            def ort(w, l, heb=0.0): u = l / max(R, 1e-3); y = ya + (yt - ya) * u ** 1.25 + 0.10 * R * np.clip(u - 0.72, 0, 1) / 0.28 * (1 - if_oben) + heb * R; return np.array([m[0] + np.cos(w) * l, y, m[2] + np.sin(w) * l])
++            for i in range(n):
++                w, l = W[i], L[i]; wl, wr = tal[i - 1] - (2 * np.pi if i == 0 else 0), tal[i]; ll, lr = LT[i - 1], LT[i]; z = streifen[rng.integers(len(streifen))]; bx, by = z['x'], z['y'] + z['h'] / 2; hb = z['h'] / 2 - 3; hell = rng.uniform(0.84, 1.16)
++                if fein == 2: st = [(0.0, 0, 0.02, 0.5), (0.30, 0.5 * ll / l / 0.60, 0.05, 0.5), (0.42, 0, 0.07, 0), (0.60, 0, 0.06, 0), (0.78, 0, 0.03, 0), (1, 0, 0, 0)]
++                p, uv, hh, seite = [], [], [], []
++                def e(P_, u, v, hl, se): p.append(P_); uv.append((bx + 6 + u * (z['n'] - 14), by + v * hb)); hh.append(hl); seite.append(se); return len(p) - 1
++                a = e(ort(w, 0.03 * R), 0, 0, 0.42, 0); D3 = []; sp = e(ort(w, l), 1, 0, 1.22, 0)
++                if fein == 0: b, c = e(ort(wl, ll), 0.52, -1, 0.72, -1), e(ort(wr, lr), 0.52, 1, 0.72, 1); D3 = [(a, b, sp), (a, sp, c)]
++                elif fein == 1: b, c, f = e(ort(wl, ll), 0.52, -1, 0.66, -1), e(ort(wr, lr), 0.52, 1, 0.66, 1), e(ort(w, l * 0.55, 0.09), 0.55, 0, 1.0, 0); D3 = [(a, b, f), (b, sp, f), (a, f, c), (f, sp, c)]
++                else:   # First mit fünf Stützen, Rand in vier Zacken
++                    F_ = [a] + [e(ort(w, l * u, 0.085 * np.sin(np.pi * min(1, u * 1.15))), u, 0, 0.55 + 0.6 * u, 0) for u in (0.36, 0.58, 0.79)] + [sp]
++                    for se, wt, lt in ((-1, wl, ll), (1, wr, lr)):
++                        def rand(u, br): ww = w + (wt - w) * br; return e(ort(ww, l * u, -0.012), u * 0.94, se * min(1, br * (0.55 + 0.75 * u)), 0.60 + 0.62 * u, se)
++                        g = [e(ort(wt, lt), 0.50, se, 0.62, se), rand(0.80 * rng.uniform(0.94, 1.05), 0.62), rand(0.72, 0.36), rand(0.95 * rng.uniform(0.95, 1.03), 0.30), rand(0.86, 0.13)]
++                        for d in ((F_[0], g[0], F_[1]), (F_[1], g[0], g[2]), (g[0], g[1], g[2]), (F_[1], g[2], F_[2]), (F_[2], g[2], g[4]), (g[2], g[3], g[4]), (F_[2], g[4], F_[3]), (F_[3], g[4], F_[4])): D3.append(d if se < 0 else (d[0], d[2], d[1]))
++                p = np.array(p); rad = np.array([np.cos(w), 0, np.sin(w)]); quer = np.array([-np.sin(w), 0, np.cos(w)]); u_ = np.array([x[0] for x in uv]); u_ = (u_ - u_.min()) / (np.ptp(u_) + 1e-9); N = norm(rad * (0.55 + 0.35 * u_[:, None]) + np.array([0, 0.62 - 0.25 * if_oben, 0]) + quer * (0.38 * np.array(seite))[:, None]); D3 = np.array(D3); kr = np.cross(p[D3[0][1]] - p[D3[0][0]], p[D3[0][2]] - p[D3[0][0]]); D3 = D3 if kr[1] > 0 else D3[:, ::-1]
++                C = s.farbe(p) * s.kf * (np.array(hh) * hell * (0.80 + 0.30 * t))[:, None] * (1 + rng.normal(0, 0.03, 3)); X.dazu(p, N, np.array(uv) / G, C, D3)
++        # Spitze: schmaler Trieb aus drei Flächen
++        z = streifen[0]; m = s.mitte(s.y1); hs = 0.11 * H; b = 0.035 * H; w = rng.uniform(0, 7); p = [m + [0, 0.02 * H, 0]]; uv = [(z['x'] + z['n'] - 12, z['y'] + z['h'] / 2)]
++        for i in range(4): a = w + 2 * np.pi * i / 3; p.append(m + [np.cos(a) * b, -hs, np.sin(a) * b]); uv.append((z['x'] + 560, z['y'] + 20 + i * (z['h'] - 40) / 3))
++        p = np.array(p); N = norm(np.concatenate([[[0, 1, 0]], norm(p[1:] - (m - [0, hs, 0])) + [0, 0.4, 0]])); X.dazu(p, N, np.array(uv) / G, s.farbe(p) * s.kf * np.array([1.2, 1, 1, 1, 1])[:, None], [(0, 2, 1), (0, 3, 2), (0, 4, 3)])
++def ohren(P):   # Vieleck in Dreiecke zerlegen
++    n = len(P); V = list(range(n)); fl = sum(P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1] for i in range(n)); T = []; kr = lambda a, b, c: (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[c][0] - P[a][0]); vz = 1 if fl > 0 else -1
++    while len(V) > 3:
++        best = None
++        for i in range(len(V)):
++            a, b, c = V[i - 1], V[i], V[(i + 1) % len(V)]
++            if kr(a, b, c) * vz <= 1e-6 or any(kr(a, b, j) * vz >= 0 and kr(b, c, j) * vz >= 0 and kr(c, a, j) * vz >= 0 for j in V if j not in (a, b, c)): continue
++            l = [np.linalg.norm(np.subtract(P[x], P[y])) for x, y in ((a, b), (b, c), (c, a))]; g = kr(a, b, c) * vz / max(l) ** 2
++            if best is None or g > best[0]: best = (g, i)
++        i = best[1] if best else 0; T.append((V[i - 1], V[i], V[(i + 1) % len(V)])); V.pop(i)
++    return T + [tuple(V)]
++def schreibe(ziel, B):   # B: {name: {'netz': (P,N,U,C,I)}} -> GLB ohne Bilder (die hängt packe.sh an)
++    J = {'asset': {'version': '2.0', 'generator': 'laubwerk'}, 'scene': 0, 'scenes': [{'nodes': []}], 'nodes': [], 'meshes': [], 'accessors': [], 'bufferViews': [], 'materials': [{'name': 'LW_Leaves_Krone', 'doubleSided': True, 'pbrMetallicRoughness': {'metallicFactor': 0, 'roughnessFactor': 0.9, 'baseColorFactor': [STARK, STARK, STARK, 1], 'baseColorTexture': {'index': 0}}}], 'images': [], 'textures': [{'source': 0}], 'samplers': [{}]}; blob = b''
++    def acc(A, typ, ziel=34962, grenzen=False, normiert=False):
++        nonlocal blob
++        blob += b'\0' * (-len(blob) % 4); J['bufferViews'].append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': A.nbytes, 'target': ziel}); a = {'bufferView': len(J['bufferViews']) - 1, 'componentType': {np.dtype('float32'): 5126, np.dtype('uint16'): 5123, np.dtype('uint32'): 5125}[A.dtype], 'count': len(A), 'type': typ}
++        if grenzen: a['min'], a['max'] = A.min(0).tolist(), A.max(0).tolist()
++        if normiert: a['normalized'] = True
++        blob += A.tobytes(); J['accessors'].append(a); return len(J['accessors']) - 1
++    for n, (P, N, U, C, I) in B.items():
++        C = C / STARK; C = C / np.maximum(1, C.max(1, keepdims=True)); C = np.concatenate([np.clip(C, 0, 1), np.ones((len(C), 1))], 1); pr = {'attributes': {'POSITION': acc(P.astype(np.float32), 'VEC3', grenzen=True), 'NORMAL': acc(N.astype(np.float32), 'VEC3'), 'TEXCOORD_0': acc(U.astype(np.float32), 'VEC2'), 'COLOR_0': acc((C * 65535).round().astype(np.uint16), 'VEC4', normiert=True)}, 'indices': acc(I.ravel().astype(np.uint16 if len(P) < 65536 else np.uint32), 'SCALAR', 34963), 'material': 0}
++        J['meshes'].append({'primitives': [pr]}); J['nodes'].append({'name': n, 'mesh': len(J['meshes']) - 1}); J['scenes'][0]['nodes'].append(len(J['nodes']) - 1)
++    b = open(os.path.join(os.path.dirname(zw), 'laub_mobil.webp' if MOBIL else 'laub.webp'), 'rb').read(); blob += b'\0' * (-len(blob) % 4); J['bufferViews'].append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(b)}); blob += b; J['images'] = [{'name': 'LW_farbe', 'bufferView': len(J['bufferViews']) - 1, 'mimeType': 'image/webp'}]; J['textures'] = [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': 0}}}]; J['extensionsUsed'] = ['EXT_texture_webp']
++    if not MOBIL: b = open(os.path.join(os.path.dirname(zw), 'laub_relief.webp'), 'rb').read(); blob += b'\0' * (-len(blob) % 4); J['bufferViews'].append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': len(b)}); blob += b; J['images'].append({'name': 'LW_relief', 'bufferView': len(J['bufferViews']) - 1, 'mimeType': 'image/webp'}); J['textures'].append({'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': 1}}}); J['materials'][0]['normalTexture'] = {'index': 1}
++    blob += b'\0' * (-len(blob) % 4); J['buffers'] = [{'byteLength': len(blob)}]; js = json.dumps(J).encode(); js += b' ' * (-len(js) % 4); open(ziel, 'wb').write(b'glTF' + struct.pack('<II', 2, 28 + len(js) + len(blob)) + struct.pack('<I', len(js)) + b'JSON' + js + struct.pack('<I', len(blob)) + b'BIN\0' + blob)
++STARK = 2.4   # Helligkeit im Stoff, damit satte Farben nicht an der Grenze der Eckfarben (1,0) hängen bleiben
++# Stufen: (Dreiecke der Hülle, Zweige, Ecken je Zweig, Länge in m)
++STUFEN = {'pc': {'': (2600, 760, 11, 0.95), '_mittel': (800, 330, 6, 1.05), '_fern': (380, 100, 4, 1.25)}, 'mobil': {'': (560, 340, 5, 0.86), '_mittel': (300, 130, 4, 1.00), '_fern': (215, 30, 4, 1.10)}}['mobil' if MOBIL else 'pc']
++BUSCH = {'pc': {'': (900, 420, 8, 0.95), '_mittel': (260, 170, 5, 1.05), '_fern': (110, 60, 4, 1.25)}, 'mobil': {'': (240, 150, 5, 1.0), '_mittel': (130, 66, 4, 1.10), '_fern': (84, 18, 4, 1.20)}}['mobil' if MOBIL else 'pc']
++RAND = (190, 34, 4, 1.1) if MOBIL else (320, 100, 4, 1.2); WEIT = ((165, 0, 4, 1), (100, 0, 4, 1)) if MOBIL else ((270, 30, 4, 1.3), (130, 0, 4, 1)); LISTEN = {}; SATT = 1.16
++BAEUME = 'Oak Birch Cherry CommonTree_2 CommonTree_4 CommonTree_5 Birch_2 TallThick_1 TallThick_3 TwistedTree_1 TwistedTree_2 CommonTree_3_rand CommonTree_5_rand Apfelbaum'.split(); BUESCHE = 'Bloom Briar Hedge Bush_Common_Flowers Bush_Large Bush_Long_2 Bush2x2 BushRound'.split()
++TANNEN = 'Pine Pine_2 Pine_4 Pine_5 GiantPine_1 GiantPine_3 Pine_1_rand Pine_3_rand Pine_5_rand'.split()
++# (Quirle, Zweige je Quirl, Feinheit); Weitstufe und Horizont wie beim Laub angehängt
++TSTUFEN = {'pc': {'': (22, 12, 2), '_mittel': (15, 10, 1), '_fern': (11, 9, 0)}, 'mobil': {'': (17, 10, 1), '_mittel': (13, 9, 0), '_fern': (9, 8, 0)}}['mobil' if MOBIL else 'pc']; TRAND = (9, 7, 0) if MOBIL else (12, 9, 0); TWEIT = ((6, 7, 0), (4, 5, 0)) if MOBIL else ((8, 8, 0), (4, 6, 0))
++STREIFEN = np.concatenate([FREI[z['y'] + 20:z['y'] + z['h'] - 20, z['x'] + 60:z['x'] + 700].reshape(-1, 3) for z in Z if z['art'] == 'tanne']).mean(0)
++def laubbaum(n):
++    B = {}; LISTEN = {}; import time
++    t0 = time.time(); busch = n in BUESCHE; K = Krone(n, D['MH_' + n]['teile'], 'blueten' if n == 'Cherry' else 'laub', zlib.crc32(n.encode())); fl0 = sum(4 * np.pi * r.mean() ** 2 for _, r in K.E) * 0.55; K.mass = 0.50 if busch else (0.80 if 'Birch' in n else 1.0) * np.clip((fl0 / 95) ** 0.25, 0.8, 1.25)
++    if K.mass < 0.99 or busch: K.F = Feld(K.E, K.rng)
++    K.kf = np.full(3, 1.12) if K.art == 'blueten' else ALTM / np.array(MITTEL[K.art]) * float(os.environ.get('HELL', 1.10 if MOBIL else 1.0)) * (0.88 if busch else 1); kf0 = K.kf; K.dicht = huelle(K.F, 0.085 if busch else 0.16); rund = huelle(K.F, 0.085 if busch else 0.16, 0.05, False); viel = 1.0 if busch else np.clip((fl0 / 95) ** 0.5, 0.75, 1.5) / (K.mass ** 1.0); w = ''
++    for st, (h, z, e, l) in ({'': RAND} if n.endswith('_rand') else BUSCH if busch else STUFEN).items():
++        X = Netz(); F = st == '_fern' or n.endswith('_rand'); K.dach(X, *duenn(*(rund if F else K.dicht), int(h * viel)), ball=0.6 if F else 0.28); K.zweige(X, int(z * viel), e, l); vor = len(X.I)
++        if F:   # Weitstufe und Horizont: eigene, noch sparsamere Hüllen auf angehängten Ecken
++            t = [sum(map(len, X.I))]
++            for hh, zz, ee, ll in WEIT: K.dach(X, *duenn(*rund, int(hh * viel * (0.45 if busch else 1))), ball=0.6); zz and K.zweige(X, int(zz * viel), ee, ll); t.append(sum(map(len, X.I)))
++            P, N, U, C, I = X.fertig(); LISTEN['LW_' + n + st] = [I[t[0]:t[1]], I[t[1]:t[2]]]; B['LW_' + n + st] = (P, N, U, C, I[:t[0]]); w += f" {t[0]}+{t[1] - t[0]}+{t[2] - t[1]}"; continue
++        B['LW_' + n + st] = X.fertig(); w += f" {len(B['LW_' + n + st][4])}"
++    zeile = ' '.join(map(str, (n, len(K.E), 'Klumpen', 'Oberfläche %.0f' % fl0, 'Dreiecke', w, 'Farbe max %.2f' % max(b[3].max() for k, b in B.items() if k.startswith('LW_' + n)), '%.1f s' % (time.time() - t0))))
++    return n, B, LISTEN, zeile
++def nadelbaum(n):
++    B = {}; LISTEN = {}
++    rand = n.endswith('_rand'); K = Tanne(n, D['MH_' + n]['teile'], zlib.crc32(n.encode())); K.kf = ALTM / STREIFEN * float(os.environ.get('HELLT', 1.25)); kf0 = K.kf; w = ''; breit = float(np.clip(K.radius(K.y0 + 0.2 * (K.y1 - K.y0)) / 2.0, 1, 1.9)) ** 0.8
++    for st, (q, a, f) in ({'': TRAND} if rand else TSTUFEN).items():
++        X = Netz(); K.kleid(X, q, int(a * breit), f, n == 'GiantPine_3')
++        if st == '_fern' or rand:
++            t = [sum(map(len, X.I))]
++            for qq, aa, ff in TWEIT: K.kleid(X, qq, int(aa * breit), ff, n == 'GiantPine_3'); t.append(sum(map(len, X.I)))
++            P, N, U, C, I = X.fertig(); LISTEN['LW_' + n + st] = [I[t[0]:t[1]], I[t[1]:t[2]]]; B['LW_' + n + st] = (P, N, U, C, I[:t[0]]); w += f" {t[0]}+{t[1] - t[0]}+{t[2] - t[1]}"; continue
++        B['LW_' + n + st] = X.fertig(); w += f" {len(B['LW_' + n + st][4])}"
++    zeile = ' '.join(map(str, (n, 'Radius', K.radius(np.linspace(K.y0, K.y1, 5)).round(2).tolist(), 'Dreiecke', w)))
++    return n, B, LISTEN, zeile
++def einer(n): return nadelbaum(n) if n in TANNEN else laubbaum(n)
++if __name__ == '__main__':
++    from multiprocessing import get_context
++    L = [n for n in BAEUME + BUESCHE + TANNEN if not NUR or n in NUR.split(',')]; B = {}
++    with get_context('fork').Pool(2) as p:
++        for n, b, l, z in p.imap(einer, L, 1): B.update(b); LISTEN.update(l); print(z, flush=True)
++    schreibe(ziel, B); lauf = ziel[:-4]
++    def liste(datei, stufe):   # _fern.bin (Weitstufe an dritter Stelle) und _horizont.bin
++        kopf, dat, ab = [], [], 0
++        for n, L in LISTEN.items(): l = L[stufe].ravel().astype(np.uint16); kopf.append([n, 0, len(B[n][0]), B[n][4].size] + ([-1, 0, -1, 0] if stufe == 0 else []) + [ab, len(l)]); dat.append(l.tobytes()); ab += len(l)
++        k = json.dumps(kopf, separators=(',', ':')).encode(); k += b' ' * (-len(k) % 4); open(datei, 'wb').write(struct.pack('<I', len(k)) + k + b''.join(dat))
++    liste(lauf + '_fern.bin', 0); liste(lauf + '_horizont.bin', 1)
+diff --git a/v2/js/hd.js b/v2/js/hd.js
+index 4d5705a..1ebe22d 100644
+--- a/v2/js/hd.js
++++ b/v2/js/hd.js
+@@ -14,7 +14,7 @@ import { feuerFuer } from './feuer.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ const RUECK = /^(bosswerk|morgenhain|reifkrone|erzherz|duenenglanz|glutthron|lebenswelt)/;   // Kits mit einer Liste sichtbarer Rückseiten (rueckseiten.js)
+-const HORIZONT = /^(morgenhain|dorf|wiesenwerk|lebenswelt\/w1)_mobil/, ferner = async (datei) => { if (HORIZONT.test(datei)) await horizont('assets/' + datei + '_horizont.bin').catch(e => console.warn('Horizontstufe fehlt:', datei, e)); };   // leichte Kits mit vierter Stufe (tools/assets/horizont.mjs)
++const HORIZONT = /^(morgenhain|laubwerk|dorf|wiesenwerk|lebenswelt\/w1)_mobil/, ferner = async (datei) => { if (HORIZONT.test(datei)) await horizont('assets/' + datei + '_horizont.bin').catch(e => console.warn('Horizontstufe fehlt:', datei, e)); };   // leichte Kits mit vierter Stufe (tools/assets/horizont.mjs)
+ const KITS = {};   // Vorsatz -> { geladen, an, leicht }
+ export const kitHD = (pfx) => KITS[pfx] ||= { geladen: false, an: false, leicht: false };
+ export const hatHD = (pfx, name) => kitHD(pfx).an && !!lib[pfx + '_' + name];
+@@ -49,7 +49,8 @@ const einNetz = (e, mat) => { const l = e.parts.filter(p => p.mat === mat).map(p
+   for (const s of ['weit', 'horizont']) if (l.some(q => q.userData[s])) { let v = 0; const W = []; for (const q of l) { for (const i of q.userData[s] || q.userData.weit || q.index.array) W.push(i + v); v += q.attributes.position.count; } if (v < 65536) g.userData[s] = Uint16Array.from(W); } return g; };
+ export function stufen(e, mittel, fern) {
+   const da = new Set();
+-  for (const p of e.parts) { if (da.has(p.mat)) { p.stufen = [mittel ? null : p.geo, null]; continue; } da.add(p.mat); p.stufen = [mittel ? einNetz(mittel, p.mat) : p.geo, einNetz(fern || mittel, p.mat)]; }
++  for (const p of e.parts) { if (e.laubneu && p.geo.userData.weit) { da.add(p.mat); continue; }   // neue Kronen (laubwerk.js): Äpfel, Blüten und Stamm behalten ihre geprüften Listen
++    if (da.has(p.mat)) { p.stufen = [mittel ? null : p.geo, null]; continue; } da.add(p.mat); p.stufen = [mittel ? einNetz(mittel, p.mat) : p.geo, einNetz(fern || mittel, p.mat)]; }
+   // Stoffe, die ein Baustein nur in der Ferne (oder nah nur als bewegtes Teil) hat: ein Dreieck ohne Fläche hält ihnen nah den Platz frei
+   for (const x of [mittel, fern]) for (const p of x?.parts || []) if (!da.has(p.mat)) { da.add(p.mat); const q = { ...p, geo: leer(p.geo) }; q.stufen = [mittel ? einNetz(mittel, p.mat) || q.geo : q.geo, einNetz(fern || mittel, p.mat)]; e.parts.push(q); }
+ }
+diff --git a/v2/js/laubwerk.js b/v2/js/laubwerk.js
+new file mode 100644
+index 0000000..c3966fe
+--- /dev/null
++++ b/v2/js/laubwerk.js
+@@ -0,0 +1,14 @@
++// Kronen der Laubbäume und Büsche im Offenen Grasland (assets/laubwerk.glb und laubwerk_mobil.glb, Bausteine LW_<Name>, Quelle tools/laubwerk/):
++// weiches Blätterdach mit gemaltem Laub, davor Zweige als echte Form. Stämme, Äste und Blüten bleiben die aus dem Morgenhain-Kit.
++// ladeLaub() läuft gleich nach dem Morgenhain und tauscht in MH_<Name>, _mittel und _fern nur das Laub. Fehlt das Kit, bleibt alles beim Alten.
++import * as THREE from 'three';
++import { lib } from './assets.js';
++import { ladeHD } from './hd.js';
++
++export function tauscheLaub() {   // auch nach dem Zusatzkit der Lebendigen Welten (Apfelbaum) noch einmal
++  for (const n of Object.keys(lib)) {
++    if (!n.startsWith('LW_')) continue; const e = lib['MH_' + n.slice(3)]; if (!e || e.laubneu) continue; e.laubneu = true;
++    e.parts = [...e.parts.filter(p => p.mov || !/Leaves/.test(p.mat.name)), ...lib[n].parts]; delete e.luecken; e.box = new THREE.Box3(); for (const p of e.parts) { p.geo.computeBoundingBox(); e.box.union(p.geo.boundingBox); }
++  }
++}
++export async function ladeLaub(loadKit, leicht) { if (await ladeHD(loadKit, 'laubwerk', 'LW', leicht)) tauscheLaub(); }
+diff --git a/v2/js/lebenswelt.js b/v2/js/lebenswelt.js
+index 0c7c7fb..b409359 100644
+--- a/v2/js/lebenswelt.js
++++ b/v2/js/lebenswelt.js
+@@ -3,6 +3,7 @@
+ //   planeWelt(ebene, L)                nach makeLayoutN, vor dem Weltbau: neue Bausteine in die Karte eintragen (mit Kollision)
+ //   belebe(ebene, L, world)            nach dem Weltbau: Tiere und Steppenroller; world.update/reset/dispose werden umhüllt
+ // Fehlt eine Datei, bleibt die Ebene (oder das eine Tier) wie bisher. Tiere sind nur Darstellung: jeder Spieler sieht sie bei sich, die Simulation kennt sie nicht.
++import { tauscheLaub } from './laubwerk.js';
+ import * as THREE from 'three';
+ import { lib, creatures, loadCreature, spawnCreature, figurStufen } from './assets.js';
+ import { kitHD, zusatzHD, stufen } from './hd.js';
+@@ -29,7 +30,7 @@ export async function ladeTiere(ebene, leicht) {
+ }
+ export async function ladeLebenswelt(ebene, { loadKit, light }) {
+   const pfx = PFX[ebene]; if (!pfx) return;
+-  await Promise.all([kitHD(pfx).geladen && !kitHD(pfx).leben ? zusatzHD(loadKit, `lebenswelt/w${ebene}${light ? '_mobil' : ''}`, pfx).then(() => ebene === 1 ? ladeWiese(loadKit, light) : null).then(() => { kitHD(pfx).leben = true; }).catch(e => console.warn('Lebendige Welten fehlen auf Ebene', ebene, e)) : null, ladeTiere(ebene, light)]);
++  await Promise.all([kitHD(pfx).geladen && !kitHD(pfx).leben ? zusatzHD(loadKit, `lebenswelt/w${ebene}${light ? '_mobil' : ''}`, pfx).then(() => ebene === 1 ? (tauscheLaub(), ladeWiese(loadKit, light)) : null).then(() => { kitHD(pfx).leben = true; }).catch(e => console.warn('Lebendige Welten fehlen auf Ebene', ebene, e)) : null, ladeTiere(ebene, light)]);
+ }
+ // Das Schloss: zehn Möbel (w0.glb, Stoffe des Mondschlosses), Katze und Eule. Aufgestellt werden sie in schlossplan.js und schloss.js
+ export async function ladeSchlossleben(loadKit, leicht) {
+diff --git a/v2/js/morgenhain.js b/v2/js/morgenhain.js
+index 16c5687..eb3dfce 100644
+--- a/v2/js/morgenhain.js
++++ b/v2/js/morgenhain.js
+@@ -3,6 +3,7 @@
+ // Kollision und alle Aufrufe bleiben, wie sie sind. Fehlt das Kit, bleibt alles beim alten Bausatz.
+ //   <Name>          nah · <Name>_mittel  ab der ersten Grenze · <Name>_fern  ab der zweiten. Bausteine ohne eigene Fernfassung bringen gröbere
+ //   Dreieckslisten auf denselben Ecken mit (morgenhain_fern.bin, siehe tools/assets/stufen.mjs). StaticBatch wechselt je Zelle, Scatter je Pflanze.
++import { ladeLaub } from './laubwerk.js';
+ import * as THREE from 'three';
+ import { lib, StaticBatch, werte } from './assets.js';
+ import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, ersetze, fuerEbene, bild, lage } from './hd.js';
+@@ -45,6 +46,7 @@ export async function ladeMorgenhain(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'morgenhain', 'MH', leicht) || MH.boden) return;
+   // Bausteine, die näher am vollen Modell gebaut sind (runde Formen, Gesichter, Bemalung), ersetzen gleichnamige aus dem Hauptkit
+   await zusatzHD(loadKit, 'morgenhain' + (leicht ? '_mobil_plus' : '_plus'), 'MH').catch(e => console.warn('Zusatz fehlt:', e));
++  await ladeLaub(loadKit, leicht).catch(e => console.warn('Laubwerk fehlt:', e));
+   hakenlaternen(); laibung();
+   await Promise.all([bild('assets/morgenhain/MH_Boden.jpg').then(t => { MH.boden = t; }), leicht ? null : bild('assets/morgenhain/MH_Boden_Relief.jpg').then(t => { MH.relief = t; })]);
+ }
