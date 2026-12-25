@@ -1,0 +1,379 @@
+diff --git a/v2/js/audio.js b/v2/js/audio.js
+index e20da9b..234d436 100644
+--- a/v2/js/audio.js
++++ b/v2/js/audio.js
+@@ -120,6 +120,22 @@ const SFX = {
+   portalfunke: () => { for (let i = 0; i < 9; i++) tone('sine', 420 * Math.pow(1.122, i), 440 * Math.pow(1.122, i), 0.22, 0.045, i * 0.105); noise(0.95, 0.07, 'bandpass', 1400, 5200, 0, 3); tone('sawtooth', 70, 190, 1.0, 0.035); },
+   portalauf: () => { noise(0.9, 0.42, 'lowpass', 2600, 160); tone('sine', 150, 42, 0.8, 0.34); tone('triangle', 330, 660, 0.7, 0.07, 0.04); [392, 523, 659, 784].forEach((f, i) => tone('sine', f, f, 1.6, 0.05, 0.12 + i * 0.05)); noise(1.6, 0.06, 'bandpass', 700, 1800, 0.25, 1.5); },
+   steinwach: () => { [98, 147, 196, 294].forEach((f, i) => { tone('sine', f, f * 1.01, 1.3, 0.10, i * 0.16); tone('triangle', f * 2, f * 2.02, 0.9, 0.03, i * 0.16); }); noise(1.1, 0.10, 'lowpass', 260, 420, 0.3); tone('sine', 588, 882, 0.8, 0.05, 0.5); },
++  fangeisen: () => { noise(0.05, 0.4, 'highpass', 2600, 5200); [1840, 2630, 3410, 4720].forEach((f, i) => tone('sine', f, f * 0.995, 0.55 - i * 0.09, 0.07 - i * 0.012, 0.004)); tone('triangle', 420, 160, 0.10, 0.22); tone('sine', 110, 52, 0.18, 0.3); noise(0.12, 0.10, 'bandpass', 3200, 1800, 0.09, 4); noise(0.10, 0.07, 'bandpass', 3000, 1700, 0.24, 4); },
++  kette: () => { for (let i = 0; i < 5; i++) { const f = 2200 + Math.random() * 1800; tone('sine', f, f * 0.97, 0.07, 0.03, i * 0.045); noise(0.03, 0.05, 'bandpass', f, f * 0.8, i * 0.045, 6); } tone('sine', 90, 55, 0.12, 0.14); },
++  nestriss: () => { for (let i = 0; i < 4; i++) tone('sawtooth', 176 + i * 13, 236 + i * 17, 0.55, 0.022, i * 0.03); noise(0.20, 0.13, 'bandpass', 1700, 700, 0.36, 2); noise(0.05, 0.18, 'highpass', 1800, 3600, 0.41); },
++  nestplatz: () => { noise(0.22, 0.34, 'lowpass', 1500, 260); for (let i = 0; i < 6; i++) noise(0.05, 0.10, 'bandpass', 900 + Math.random() * 1600, 500, i * 0.045, 2); tone('sine', 120, 60, 0.16, 0.2); for (let i = 0; i < 5; i++) { tone('sawtooth', 190 + i * 11, 250 + i * 19, 1.0, 0.024, 0.08 + i * 0.05); tone('sawtooth', 250 + i * 19, 205 + i * 9, 1.8, 0.020, 1.0 + i * 0.07); } },
++  seebruch: () => { noise(0.07, 0.42, 'highpass', 1500, 3400); tone('sine', 320, 70, 0.28, 0.24); for (let i = 0; i < 9; i++) { const f = 900 + Math.random() * 2600; tone('sine', f, f * 0.7, 0.10, 0.035, 0.03 + i * 0.05); noise(0.04, 0.11, 'bandpass', f, f * 0.6, 0.03 + i * 0.05, 3); } noise(0.8, 0.34, 'lowpass', 1300, 240, 0.12); noise(1.4, 0.10, 'bandpass', 700, 300, 0.4, 1.5); for (let i = 0; i < 6; i++) tone('sine', 260 + Math.random() * 200, 460 + Math.random() * 260, 0.09, 0.04, 0.5 + i * 0.13); },
++  geysirwarn: () => { noise(1.1, 0.16, 'lowpass', 110, 260); for (let i = 0; i < 8; i++) { const f = 180 + Math.random() * 200; tone('sine', f, f * 1.8, 0.08, 0.05, i * 0.13 + Math.random() * 0.05); } },
++  geysir: () => { noise(0.35, 0.36, 'lowpass', 300, 2600); noise(1.7, 0.26, 'bandpass', 1500, 900, 0.10, 0.8); noise(1.6, 0.18, 'lowpass', 420, 160, 0.05); tone('sine', 70, 42, 0.5, 0.26); noise(1.2, 0.10, 'highpass', 3600, 2200, 1.3); },
++  speere: () => { noise(0.06, 0.30, 'highpass', 2200, 5200); for (let i = 0; i < 5; i++) { const f = 2400 + Math.random() * 1900; tone('sine', f, f * 0.985, 0.5, 0.026, i * 0.022); noise(0.03, 0.12, 'bandpass', f, f * 0.7, i * 0.022, 4); } tone('triangle', 260, 90, 0.10, 0.2); for (let i = 0; i < 5; i++) noise(0.03, 0.06, 'bandpass', 900, 600, 0.75 + i * 0.21, 4); },
++  zapfenriss: () => { const f = 1400 + Math.random() * 1600; noise(0.04, 0.20, 'bandpass', f, f * 0.6, 0, 3); tone('sine', f * 1.4, f, 0.09, 0.05); if (Math.random() < 0.6) noise(0.03, 0.12, 'bandpass', f * 1.3, f, 0.07, 4); },
++  zapfenbruch: () => { noise(0.30, 0.45, 'lowpass', 3800, 300); tone('sine', 150, 46, 0.35, 0.32); for (let i = 0; i < 14; i++) { const f = 1700 + Math.random() * 3900; tone('sine', f, f * 0.95, 0.14, 0.034, 0.02 + i * 0.035 + Math.random() * 0.03); } noise(0.7, 0.10, 'highpass', 4200, 2600, 0.12); },
++  sonnenring: (k = 0) => { const f = [523, 659, 784][k % 3]; tone('sine', f, f, 1.4, 0.09); tone('sine', f * 2.76, f * 2.75, 0.7, 0.03); tone('triangle', f / 2, f / 2, 0.9, 0.05); noise(0.12, 0.05, 'highpass', 5000, 3000); },
++  sonnenwach: () => { [131, 196, 262, 330, 392, 523].forEach((f, i) => { tone('triangle', f, f, 2.2, 0.06, i * 0.03); tone('sine', f * 2, f * 2, 1.8, 0.03, i * 0.03); }); noise(1.0, 0.25, 'lowpass', 1800, 200); tone('sine', 90, 45, 0.7, 0.28); },
++  geister: () => { for (let i = 0; i < 5; i++) { const f = 520 + i * 90; tone('sine', f, f * 1.5, 0.7, 0.05, i * 0.12); tone('sine', f * 1.5, f * 0.8, 0.8, 0.04, 0.5 + i * 0.12); } noise(1.6, 0.09, 'bandpass', 500, 1500, 0, 3); tone('sawtooth', 62, 58, 1.4, 0.05); },
++  geisterfroh: () => { [659, 784, 988, 1175, 1319, 1568].forEach((f, i) => tone('sine', f, f * 1.02, 0.6, 0.05, i * 0.16)); noise(2.0, 0.05, 'bandpass', 1500, 4200, 0, 3); },
++  siegelbruch: () => { noise(0.35, 0.10, 'bandpass', 400, 3800, 0, 2); noise(1.2, 0.5, 'lowpass', 3200, 140, 0.02); tone('sine', 120, 34, 0.9, 0.36, 0.02); for (let i = 0; i < 12; i++) { const f = 1500 + Math.random() * 3800; tone('sine', f, f * 0.94, 0.16, 0.035, 0.04 + i * 0.05); } [294, 440, 587, 880].forEach((f, i) => tone('triangle', f, f, 1.5, 0.05, 0.25 + i * 0.07)); },
++  runenschlag: () => { [587, 880, 1175].forEach((f, i) => tone('sine', f, f, 1.1, 0.07, i * 0.06)); tone('sine', 98, 70, 0.5, 0.18); },
+   steintor: () => { noise(0.44, 0.42, 'lowpass', 340, 120); noise(0.36, 0.12, 'bandpass', 900, 600, 0.02, 2); tone('sine', 58, 40, 0.30, 0.34, 0.26); tone('sawtooth', 44, 40, 0.36, 0.05); },
+   ramme: () => { tone('sine', 70, 34, 0.32, 0.5); noise(0.18, 0.34, 'lowpass', 520, 90); noise(0.10, 0.16, 'bandpass', 1500, 700, 0.03, 3); tone('sawtooth', 130, 96, 0.16, 0.03, 0.08); },
+   buy: () => { [784, 1046, 1318].forEach((f, i) => tone('square', f, f, 0.15, 0.07, i * 0.06)); },
+diff --git a/v2/js/tore.js b/v2/js/tore.js
+index 74bf90b..3c4a473 100644
+--- a/v2/js/tore.js
++++ b/v2/js/tore.js
+@@ -171,6 +171,13 @@ void main() { float y = vU.y, st = smoothstep(0.42, 0.95, n1(vU.x * 21.0 + 3.0)
+       const sk = sm(0.35, 1.2, t) * (1 - sm(ende, ende + 2.6, t)); sand.visible = sk > 0.01; D.uK.value = sk; D.uT.value = zeit; const w = t > ende - 0.1 ? (t - ende + 0.1) / 1.2 : (t - 0.12) / 1.0; W.visible = w > 0 && w < 1; W.U.uK.value = klemm(w); } };
+ }
+ 
++// GLSL: Rauschen (h2, n2), Drehung (rot) und Runen: rune(c, n) zeichnet Zeichen Nummer n in die Zelle c (-1..1)
++export const RUNENSCHRIFT = `float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
++float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
++mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
++float str(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, e = b - a; return smoothstep(0.13, 0.05, length(q - e * clamp(dot(q, e) / dot(e, e), 0.0, 1.0))); }
++float rune(vec2 c, float n) { float a = h2(vec2(n, 3.7)), b = h2(vec2(n, 9.1)), s = a < 0.5 ? 1.0 : -1.0; float k = str(c, vec2(0.0, -0.8), vec2(0.0, 0.8)); k = max(k, str(c, vec2(0.0, 0.7 - b * 0.5), vec2(s * 0.52, 0.2 - b * 0.5))); k = max(k, b < 0.6 ? str(c, vec2(0.0, -0.1), vec2(-s * 0.5, 0.45)) : str(c, vec2(0.0, -0.75), vec2(-s * 0.48, -0.25))); return k; }
++`;
+ // ================================================================ Portale (Ebenen 3, 4, 5): zwei Funken laufen am Rahmen hoch und zünden Rune für Rune, oben schlagen sie zusammen, dann reißt die Fläche als Iris auf. Dahinter ein Schlund mit Tiefe (drei Schichten, die beim Hinsehen gegeneinander wandern und nach innen ziehen)
+ // ruhe: Glimmen, solange das Portal zu ist (0 = unsichtbar). farben: [Tiefe, Wirbel, Glanz]
+ export function portalauftritt(eltern, { ort, bodenY = ort.y, dreh = 0, r = 1.7, hoch = 1, farben, ruhe = 0, runen = 14, vor = 0.12, klang = 'portalauf', leicht = false }) {
+@@ -179,12 +186,7 @@ export function portalauftritt(eltern, { ort, bodenY = ort.y, dreh = 0, r = 1.7,
+   const fl = still(new THREE.Mesh(new THREE.PlaneGeometry(2 * R * r, 2 * R * r * hoch), new THREE.ShaderMaterial({ transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, name: 'Portalschlund', defines: { SCHICHT: leicht ? 2 : 3, RUNEN: runen.toFixed(1) }, uniforms: U,
+     vertexShader: `varying vec2 vU; varying vec3 vD; void main() { vU = (uv * 2.0 - 1.0) * ${R.toFixed(2)}; vec3 a = (inverse(modelViewMatrix) * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vD = position - a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+     fragmentShader: `uniform float uT, uO, uZ, uB, uH; uniform vec3 uA, uC, uE; varying vec2 vU; varying vec3 vD;
+-float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+-float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+-mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+-float str(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, e = b - a; return smoothstep(0.13, 0.05, length(q - e * clamp(dot(q, e) / dot(e, e), 0.0, 1.0))); }
+-float rune(vec2 c, float n) { float a = h2(vec2(n, 3.7)), b = h2(vec2(n, 9.1)), s = a < 0.5 ? 1.0 : -1.0; float k = str(c, vec2(0.0, -0.8), vec2(0.0, 0.8)); k = max(k, str(c, vec2(0.0, 0.7 - b * 0.5), vec2(s * 0.52, 0.2 - b * 0.5))); k = max(k, b < 0.6 ? str(c, vec2(0.0, -0.1), vec2(-s * 0.5, 0.45)) : str(c, vec2(0.0, -0.75), vec2(-s * 0.48, -0.25))); return k; }
+-void main() { float d = length(vU), a = atan(vU.x, vU.y), hoehe = 1.0 - abs(a) / 3.14159; vec2 blick = vD.xy / max(0.25, abs(vD.z));
++${RUNENSCHRIFT}void main() { float d = length(vU), a = atan(vU.x, vU.y), hoehe = 1.0 - abs(a) / 3.14159; vec2 blick = vD.xy / max(0.25, abs(vD.z));
+   float rauh = n2(vec2(a * 4.0, uT * 1.3)) * 0.6 + n2(vec2(a * 13.0, uT * 2.4 + 7.0)) * 0.4, kante = uO * (1.0 + 0.02 * sin(uT * 2.0 + a * 5.0)) - (rauh - 0.35) * 0.55 * uO * (1.0 - smoothstep(0.55, 1.0, uO)), offen = smoothstep(kante, kante - 0.05, d) * step(0.001, uO);
+   vec3 col = vec3(0.0); float hell = 0.0;
+   for (int i = 0; i < SCHICHT; i++) { float f = fract(uT * 0.11 + float(i) / float(SCHICHT)), g = sin(f * 3.14159); vec2 q = vU + blick * (0.16 + 0.5 * (1.0 - f)); float rr = length(q); q = rot(rr * 3.4 - uT * 0.55 + float(i) * 2.1) * q * mix(6.5, 1.6, f); float n = n2(q + float(i) * 17.0) * 0.62 + n2(q * 2.7 + 5.0) * 0.38, faden = pow(1.0 - abs(2.0 * n - 1.0), 5.0); hell += g * (n * 0.55 + faden * 0.75); }
+@@ -215,3 +217,4 @@ export function aufstieg(o, { tiefe, dauer = 3.2, rucke = 4, breite = 2.6, tief
+       if (fx && k < 1 && Math.random() < dt * (leicht ? 20 : 45)) { const oben = o.position.y - y0 + hoehe; if (oben > 0.4) { _p.set(pm() * breite, Math.random() * oben, pm() * tief * 0.6).applyQuaternion(o.quaternion).add(_v.set(x0, y0, z0)); fx.emit(_p, 1, staub, { speed: 0.3, life: 1.0, gravity: 6, drag: 0.4 }); } }
+       const w = t > dauer ? (t - dauer) / 1.2 : (t / dauer * rucke) % 1; W.visible = w < 1; W.U.uK.value = klemm(w); } };
+ }
++export { V, klemm, sm, zz, pm, LICHT, still, welle, rissEis, zufallsv };
+diff --git a/v2/js/world1.js b/v2/js/world1.js
+index 4f36736..ff6e989 100644
+--- a/v2/js/world1.js
++++ b/v2/js/world1.js
+@@ -14,6 +14,8 @@ import { prepareCozy1, buildCozy1, houseParts, winMat } from './cozy1.js';
+ import { softPoints } from './dunst.js';
+ import { sfx } from './audio.js';
+ import { haintor } from './tore.js';
++import { waldschrein } from './ziele.js';
++import { fangeisen, wespennester } from './fallen.js';
+ import { FLOOR2, imHaus } from './layout1.js';
+ import { MH, hatMH, GRENZEN, lage, wiesenboden, wolken, schwarm, grobHalm } from './morgenhain.js';
+ import { RFT, moveMaterial } from './rfmove.js';
+@@ -268,6 +270,7 @@ export function buildWorld1(source, scene, Q = 1) {
+   const lanternGlow = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xffc070, size: 1.5, map: GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); group.add(lanternGlow);
+   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(L.shrineLights.flatMap(p => [p.x, H(p.x, p.z) + p.y, p.z]), 3));
+   const shrineGlow = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x7affc8, size: 1.3, map: GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); group.add(shrineGlow);
++  const geister = waldschrein(group, { mitte: { x: L.shrine.x, y: H(L.shrine.x, L.shrine.z), z: L.shrine.z }, truhe: L.shrineChest, laternen: L.shrineLights.map(p => ({ x: p.x, y: H(p.x, p.z) + p.y, z: p.z })), leicht: Q < 1 });   // Waldgeister und Bannkreis (ziele.js)
+ 
+   // ---- Bewuchs: Bäume, Büsche und Felsen sind immer zu sehen (keine Sichtgrenze); nur Gras und Kleinpflanzen laufen in der Ferne weich aus
+   // Bäume in zwei Detailstufen, je Baum umgeschaltet: bis TREE Meter das volle Modell (als Instanz, Laub wiegt sich im Wind),
+@@ -358,7 +361,8 @@ export function buildWorld1(source, scene, Q = 1) {
+   const bB = new THREE.Matrix4(), bR = new THREE.Matrix4(), bW = new THREE.Matrix4(), bS = new THREE.Matrix4().makeScale(0.7, 0.7, 0.7), bFlip = new THREE.Matrix4().makeScale(-1, 1, 1);
+ 
+   // ---- Fallen: Fangeisen (offen, schnappen zu), Trittplatten der Pfeilfallen, Wespennester, Sumpflöcher
+-  const trapM = (L.traps || []).map(t => onSlope(H, t.x, t.z, t.rot || 0, 1.35, 0.6, -0.01)), trapAuf = instanzen(group, 'BearTrapOpen', trapM), trapZu = instanzen(group, 'BearTrapClosed', trapM, false), trapSt = trapM.map(() => ({ zu: false, da: true })), schnapp = (i, zu, da = trapSt[i].da) => { trapSt[i].zu = zu; trapSt[i].da = da; trapAuf.zeige(i, da && !zu); trapZu.zeige(i, da && zu); };
++  const trapM = (L.traps || []).map(t => onSlope(H, t.x, t.z, t.rot || 0, 1.35, 0.6, -0.01)), trapAuf = instanzen(group, 'BearTrapOpen', trapM), trapZu = instanzen(group, 'BearTrapClosed', trapM, false), trapSt = trapM.map(() => ({ zu: 0, da: true })), schnapp = (i, zu, da = trapSt[i].da) => { trapSt[i].zu = zu; trapSt[i].da = da; trapAuf.zeige(i, da && zu === 0); trapZu.zeige(i, da && zu === 1); };   // zu: 0 offen, 1 zu, 2 schnappt gerade (fallen.js)
++  const eisen = fangeisen(group, trapM, (i, zu) => zu === undefined ? trapSt[i].zu : schnapp(i, zu), { leicht: Q < 1 });
+   const slabMat = lam(0x7a7468), runeMat = new THREE.MeshBasicMaterial({ color: 0xff7040, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+   const plates = (L.arrows || []).map((a) => { const g = new THREE.Group(), y = H(a.x, a.z); g.position.set(a.x, y, a.z); g.rotation.y = a.rot;
+     const slab = hatMH('Trittplatte') ? instantiate('MH_Trittplatte') : new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 1.3), slabMat); slab.position.y = 0.04; g.add(slab); if (hatMH('Trittplatte')) g.add(instantiate('MH_Trittplatte_Rahmen'));
+@@ -377,8 +381,9 @@ export function buildWorld1(source, scene, Q = 1) {
+   };
+   const nestMat = new THREE.MeshLambertMaterial({ vertexColors: true }), nests = (L.nests || []).map((n) => { const geo = new THREE.SphereGeometry(0.34, 10, 10).scale(1, 1.45, 1), P = geo.attributes.position, col = [];
+       for (let i = 0; i < P.count; i++) { const k = 0.5 + 0.5 * Math.sin(P.getY(i) * 26); col.push(0.42 + 0.28 * k, 0.3 + 0.2 * k, 0.12 + 0.06 * k); } geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+-      const g = new THREE.Group(), a = ast(n), hd = hatMH('Wespennest'), y0 = a ? a[1] - 1 : H(n.x, n.z) + n.y; g.position.set(a ? a[0] : n.x, y0, a ? a[2] : n.z); nurNah(g, 70); if (hd) { g.add(instantiate('MH_Wespennest')); group.add(g); return { g, y0, n, st: 0, v: 0 }; } const body = new THREE.Mesh(geo, nestMat); g.add(body); const hole = new THREE.Mesh(new THREE.CircleGeometry(0.07, 8), new THREE.MeshBasicMaterial({ color: 0x120c06 })); hole.position.set(0, -0.15, 0.33); g.add(hole);
++      const g = new THREE.Group(), a = ast(n), hd = hatMH('Wespennest'), y0 = a ? a[1] - 1 : H(n.x, n.z) + n.y; g.position.set(a ? a[0] : n.x, y0, a ? a[2] : n.z); nurNah(g, 70); if (hd) { g.add(instantiate('MH_Wespennest')); group.add(g); return { g, y0, n, st: 0, v: 0, hd }; } const body = new THREE.Mesh(geo, nestMat); g.add(body); const hole = new THREE.Mesh(new THREE.CircleGeometry(0.07, 8), new THREE.MeshBasicMaterial({ color: 0x120c06 })); hole.position.set(0, -0.15, 0.33); g.add(hole);
+       const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.6, 4), lam(0x3a2a18)); rope.position.y = 0.75; g.add(rope); group.add(g); return { g, y0, n, st: 0, v: 0 }; });
++  const nester = wespennester(group, nests, { hoehe: H, leicht: Q < 1 });   // reißen ab, platzen, der Schwarm steigt auf
+   const bogMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 } }, polygonOffset: true, polygonOffsetFactor: -2,
+     vertexShader: 'varying vec2 vU; void main(){ vU = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+     fragmentShader: `uniform float t; varying vec2 vU; void main(){ float d = length(vU) * 2.0; float w = sin(vU.x * 31.0 + t * 0.7) * sin(vU.y * 27.0 - t * 0.5);
+@@ -386,7 +391,7 @@ export function buildWorld1(source, scene, Q = 1) {
+       c += vec3(0.4, 0.35, 0.2) * bub; gl_FragColor = vec4(c, smoothstep(1.0, 0.8, d) * 0.92); }` });
+   const sumpf = hatWasser() && L.bogs?.length ? moor(group, L.bogs, gelaendeH, { hemi, sonne: sun }) : null;
+   if (!sumpf) for (const b of L.bogs || []) { const m = new THREE.Mesh(new THREE.CircleGeometry(b.r, 24).rotateX(-Math.PI / 2), bogMat); m.position.set(b.x, H(b.x, b.z) + 0.04, b.z); group.add(m); }
+-  const resetTraps = () => { trapM.forEach((m, i) => schnapp(i, false)); for (const n of nests) { n.st = 0; n.v = 0; n.g.position.y = n.y0; n.g.rotation.set(0, 0, 0); } };
++  const resetTraps = () => { trapM.forEach((m, i) => schnapp(i, 0)); eisen.zu(); nester?.zu(); if (!nester) for (const n of nests) { n.st = 0; n.v = 0; n.g.position.y = n.y0; n.g.rotation.set(0, 0, 0); } };
+   const mood = buildMood1(L, prep, { group, scene, Q, H, zelt, sky, clouds, birds: vogel?.gruppe || birdMesh, hemi, sun, ground, groundMat, lanternGlow });
+   const cozy = buildCozy1(L, cozyPrep, { group, H, Q });
+   const lampK = cozyPrep.C.lamp; lanternGlow.material.opacity = 0.35 + 0.65 * lampK;
+@@ -399,14 +404,14 @@ export function buildWorld1(source, scene, Q = 1) {
+     setGateOpen(v) { gateTarget = v ? 1 : 0; if (v) hain.auf(); else hain.zu(); },
+     // Ereignisse der Ebene: Schrein (1 = Prüfung läuft, 2 = bestanden)
+     trapFx(ev) { const p = plates[ev.i]; if (p) { p.t = 0; sfx('locked'); } },
+-    onObj(ev) { if (ev.k === 'fangeisen') { if (trapM[ev.i]) schnapp(ev.i, true); return; } if (ev.k === 'nest') { const n = nests[ev.i]; if (n && !n.st) { n.st = 1; n.v = 0; sfx('fizzle'); } return; } if (ev.k === 'schrein') { shrineState = ev.st; shrineGlow.material.color.set(ev.st === 1 ? 0xff5a3a : ev.st === 2 ? 0xffd870 : 0x7affc8); } },
+-    reset() { resetTraps(); gateTarget = 0; gateOpen = 0; hain.zu(); shrineState = 0; shrineGlow.material.color.set(0x7affc8); },
++    onObj(ev) { if (ev.k === 'fangeisen') { if (trapM[ev.i] && trapSt[ev.i].zu === 0) eisen.schnapp(ev.i); return; } if (ev.k === 'nest') { const n = nests[ev.i]; if (n && !n.st) { n.st = 1; n.v = 0; if (nester) nester.los(n); else sfx('fizzle'); } return; } if (ev.k === 'schrein') { shrineState = ev.st; geister.stand(ev.st); shrineGlow.material.color.set(ev.st === 1 ? 0xff5a3a : ev.st === 2 ? 0xffd870 : 0x7affc8); } },
++    reset() { resetTraps(); gateTarget = 0; gateOpen = 0; hain.zu(); shrineState = 0; geister.zu(); shrineGlow.material.color.set(0x7affc8); },
+     update(dt, t, camPos, fx) {
+       RFT.value = t; stuben.update(t); WIND.value = t * mood.windSpeed; FOLIAGE.value = mood.foliage; FROST.value = 0; waterMat.uniforms.t.value = t;
+       arena?.update(dt, t, camPos); mood.update(dt, t, camPos, fx); cozy.update(dt, t, camPos, mood.windSpeed);
+       bogMat.uniforms.t.value = t; see?.update(dt, t, camPos, fx); fische?.update(dt, t, camPos); enten?.update(dt, t, camPos); libellen?.update(dt, t, camPos); sumpf?.update(t);
+       for (const p of plates) { if (p.t < 0) continue; p.t += dt; p.slab.position.y = 0.04 - 0.05 * Math.max(0, Math.min(1, p.t / 0.08)) * Math.max(0, Math.min(1, (1.4 - p.t) / 0.4)); if (p.t > 1.5) p.t = -1; }
+-      for (const n of nests) { if (n.st === 0) { n.g.rotation.z = Math.sin(t * 1.3 + n.n.x) * 0.06; continue; } if (n.st === 1) { n.v -= 9.8 * dt; n.g.position.y += n.v * dt; n.g.rotation.z += dt * 2; const gy = H(n.g.position.x, n.g.position.z) + 0.3; if (n.g.position.y <= gy) { n.g.position.y = gy; n.st = 2; n.g.rotation.z = 1.4; if (fx) fx.emit(tmp.set(n.g.position.x, gy, n.g.position.z), 18, 0x8a6a3a, { speed: 1.6, life: 0.6, gravity: 4 }); } } }
++      eisen.update(dt, t, camPos, fx); if (nester) nester.update(dt, t, camPos, fx); else for (const n of nests) { if (n.st === 0) { n.g.rotation.z = Math.sin(t * 1.3 + n.n.x) * 0.06; continue; } if (n.st === 1) { n.v -= 9.8 * dt; n.g.position.y += n.v * dt; n.g.rotation.z += dt * 2; const gy = H(n.g.position.x, n.g.position.z) + 0.3; if (n.g.position.y <= gy) { n.g.position.y = gy; n.st = 2; n.g.rotation.z = 1.4; if (fx) fx.emit(tmp.set(n.g.position.x, gy, n.g.position.z), 18, 0x8a6a3a, { speed: 1.6, life: 0.6, gravity: 4 }); } } }
+       if (HD) for (let i = 0; i < trapM.length; i++) { const e = trapM[i].elements; schnapp(i, trapSt[i].zu, (e[12] - camPos.x) ** 2 + (e[14] - camPos.z) ** 2 < 2500); }
+       for (const [o, w] of nah) { const p = o.parent === group ? o.position : L.fire; o.visible = (p.x - camPos.x) ** 2 + (p.z - camPos.z) ** 2 < w; }
+       sky.position.copy(camPos).setY(0);
+@@ -426,7 +431,7 @@ export function buildWorld1(source, scene, Q = 1) {
+       // unten schmal und dicht, oben breit und dünn; alle Wölkchen ziehen denselben Bogen
+       for (let i = 0; i < SMOKE; i++) { const k = (t * 0.045 + i / SMOKE) % 1; sP.setXYZ(i, L.fire.x + Math.sin(k * 6 - t * 0.12) * k * 2.6 + k * k * 11 + Math.sin(i * 2.4) * k * 1.2, fireY + 2 + k * 46, L.fire.z + Math.cos(k * 5 - t * 0.1) * k * 2.2 + Math.cos(i * 1.7) * k * 1.2); sA.setX(i, 0.62 * Math.min(1, k * 9) * Math.pow(1 - k, 1.3)); sS.setX(i, 0.3 + k * 1.5); }
+       sP.needsUpdate = sA.needsUpdate = sS.needsUpdate = true;
+-      lanternGlow.material.size = (1.1 + 0.8 * lampK) + Math.sin(t * 9) * 0.06; shrineGlow.material.size = 1.3 + Math.sin(t * (shrineState === 1 ? 14 : 5)) * 0.15;
++      lanternGlow.material.size = (1.1 + 0.8 * lampK) + Math.sin(t * 9) * 0.06; geister.update(dt, t, camPos, fx); shrineGlow.material.size = 1.3 + Math.sin(t * (shrineState === 1 ? 14 : 5)) * 0.15;
+       // Schwebende Pollen und Lichtpunkte nahe beim Spieler
+       if (fx && Math.random() < dt * 5) { const a = Math.random() * 6.283, d = 3 + Math.random() * 11; tmp.set(camPos.x + Math.cos(a) * d, 0, camPos.z + Math.sin(a) * d); tmp.y = H(tmp.x, tmp.z) + 0.4 + Math.random() * 1.8; fx.emit(tmp, 1, 0xfff4c0, { speed: 0.18, life: 3.2, gravity: -0.04 }); }
+     },
+diff --git a/v2/js/world2.js b/v2/js/world2.js
+index d86401d..8fa2f2d 100644
+--- a/v2/js/world2.js
++++ b/v2/js/world2.js
+@@ -19,6 +19,8 @@ import { RK, GRENZEN2, hatRK, schneeboden, bergkette } from './reifkrone.js';
+ import { iceMaterial, Merger, stairParts, gateBarrier, mtx, mtxS } from './ice2.js';
+ import { sfx } from './audio.js';
+ import { eissperre, minentor, schlossherz } from './tore.js';
++import { frostsiegel } from './ziele.js';
++import { geysire, duennesEis, eiszapfen } from './fallen.js';
+ import { makeGround } from './stand.js';
+ import { Spuren, neigung } from './spuren.js';
+ import { lichthoefe } from './lichthof.js';
+@@ -189,6 +191,7 @@ export function buildWorld2(L, scene, Q = 1) {
+     licht: lichtAus(group), sonnenGlanz: 0.7, schaum: 0.5, hub: 0.8, himmel: [MD.fog[0], new THREE.Color(MD.fog[0]).multiplyScalar(0.6).getHex()], farben: { tief: [0.02, 0.18, 0.25], flach: [0.18, 0.54, 0.66], grund: [0.22, 0.30, 0.42], klar: 0.55 } }) : null;
+   const eis = loch ? L.thin.map((q, i) => { const g = new THREE.Group(); g.visible = false; group.add(g); const art = schollen(), n = 7; treibend(g, loch, Array.from({ length: n }, (_, k) => { const a = k * 2.4 + i, d = q.r * Math.sqrt((k + 0.4) / n) * 0.78; return { n: art[(k + i) % 4], x: q.x + Math.cos(a) * d, z: q.z + Math.sin(a) * d, rot: k * 2.1 + i, s: 0.55 + 0.35 * ((k * 5 + i) % 4) / 3 }; }), lake.y + 0.1); return g; }) : [];
+   const lochAuf = (i, an) => { if (!loch) return; loch.oeffnen(i, an ? 1 : 0); if (eis[i]) eis[i].visible = an; const q = L.thin[i]; if (an) for (let k = 0; k < 4; k++) loch.ring(q.x + (k - 1.5) * 0.25, q.z + (k % 2 - 0.5) * 0.5, 0.5); }; L.thin.forEach((q, i) => lochAuf(i, false)); for (let i = L.thin.length; i < 8; i++) loch?.oeffnen(i, 0);
++  const bruch = duennesEis(group, L.thin.map(q => ({ x: q.x, y: lake.y + 0.1, z: q.z, rot: q.rot, s: q.r * 2 / 3.8, r: q.r })), { ring: (x, z, k) => loch?.ring(x, z, k), treib: (i, k) => { if (eis[i]) { eis[i].visible = k > 0.01; eis[i].position.y = -0.7 * (1 - k); } }, leicht: Q < 1, hell: MD.night || MD.eclipse ? 0.62 : 0.95 });
+   const eisfisch = loch && hatWA('Eisfisch') ? new Springfisch(group, loch, 'Eisfisch', lake.y + 0.1, () => L.thin.filter((q, i) => eis[i].visible), 2.4) : null;
+ 
+   // ================================================================ Feste Bausteine (Raureif; Frost nur auf den eigenen Teilen aus Eis und Stein)
+@@ -266,7 +269,7 @@ export function buildWorld2(L, scene, Q = 1) {
+   }
+   const fires = L.fires.map(f => ({ ...f, y: H(f.x, f.z) }));
+   // Eisgeysire: Krater fest, die Fontäne hebt sich im Takt des Spiels (Ereignisse vom Host)
+-  const geysers = L.geysers.map(gy => { const y = H(gy.x, gy.z), m = instantiate('RF_Geysir', { still: true }); m.position.set(gy.x, y - 0.05, gy.z); m.rotation.y = gy.rot || 0; group.add(m); const f = moverGroup(m, 'fontaene'); if (f) f.scale.set(0.02, 0.02, 0.02); return { ...gy, y, m, f, st: 0, t: 0 }; });
++  const geysers = L.geysers.map(gy => { const y = H(gy.x, gy.z), m = instantiate('RF_Geysir', { still: true }); m.position.set(gy.x, y - 0.05, gy.z); m.rotation.y = gy.rot || 0; group.add(m); const f = moverGroup(m, 'fontaene'); if (f) f.visible = false; return { ...gy, y, m }; }), quell = geysire(group, geysers, { leicht: Q < 1, hell: MD.night || MD.eclipse ? 0.62 : 0.95 });   // Fontäne, Tropfen, Dunst (fallen.js)
+ 
+   // ================================================================ Gletscherspalte: Eiswände, leuchtende Tiefe, Raureif-Brücken
+   { const cr = L.crevasse, ux = cr.ux, uz = cr.uz, nx = cr.nx, nz = cr.nz, cuts = cr.bridges.map(b => [b * cr.len - 1.9, b * cr.len + 1.9]);
+@@ -300,10 +303,9 @@ export function buildWorld2(L, scene, Q = 1) {
+         void main(){ float d = length(vU) * 2.0, a = atan(vU.y, vU.x) / 6.2832 + 0.5; float ring = smoothstep(0.03, 0.0, abs(d - 0.96)), fill = step(a, p) * ring * 1.8;
+           float pulse = 0.45 + 0.35 * sin(t * 3.0); gl_FragColor = vec4(c * (ring * 0.3 * (0.4 + on * pulse) + fill), 1.0); }` });
+     const ring = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 11.4).rotateX(-Math.PI / 2), ringMat); ring.position.y = 0.1; g2.add(ring);
+-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 60, 12, 1, true).translate(0, 30, 0), new THREE.MeshBasicMaterial({ color: MD.rune, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); g2.add(beam);
+     addGlow(s.x, y + 3.6, s.z, MD.rune, 0.9); srcL.push({ x: s.x, y: y + 3.2, z: s.z, c: MD.rune, k: 5 });
+-    return { s, g: g2, model, broken, ringMat, beam, st: 0 };
+-  });
++    return { s, g: g2, model, broken, rot: s.rot, ringMat, st: 0 };
++  }), bann = frostsiegel(seals, { farbe: MD.rune, hoehe: H, leicht: Q < 1 });   // Aufladen, Bersten, Säule, Komet zum Schlosstor (ziele.js)
+ 
+   // ================================================================ Schloss: Eissperre im Torbau, schwebender Torschlüssel, Herz des Schlosses, Portal
+   const barrier = gateBarrier(C); group.add(barrier.group);
+@@ -361,16 +363,15 @@ export function buildWorld2(L, scene, Q = 1) {
+   const fireLight = new THREE.PointLight(0xff8a3a, 0, 14, 1.4); group.add(fireLight);
+   const heartLight = new THREE.PointLight(LC.heart, 0, 28, 1.3); heartLight.position.set(C.heart.x, C.h + 2.8, C.heart.z); group.add(heartLight);
+   // Fallende Eiszapfen in der Höhle (Raureif-Eiszapfen, Ursprung an der Decke)
+-  const drops = (L.drops || []).map((d) => { const m = instantiate('RF_Eiszapfen'); m.scale.setScalar(d.s); const y0 = H(d.x, d.z) + d.y; m.position.set(d.x, y0, d.z); group.add(m); return { d, m, y0, st: 0, v: 0 }; });
++  const drops = (L.drops || []).map((d) => { const m = instantiate('RF_Eiszapfen'); m.scale.setScalar(d.s); const y0 = H(d.x, d.z) + d.y; m.position.set(d.x, y0, d.z); group.add(m); return { x: d.x, z: d.z, s: d.s, y0, m }; }), zapfen = eiszapfen(group, drops, { hoehe: H, leicht: Q < 1, hell: MD.night || MD.eclipse ? 0.62 : 0.95 });
+   let barrierK = 1, portalOpen = 0, shimmer = 0, assignT = 0, emitAcc = 0, heartGone = 0, keyGone = 0;
+   const tmp = V();
+   const resetAll = () => {
+-    for (const s of seals) { s.st = 0; s.model.visible = true; s.broken.visible = false; s.ringMat.uniforms.p.value = 0; s.ringMat.uniforms.on.value = 0; s.beam.material.opacity = 0; }
++    for (const s of seals) { s.st = 0; s.model.visible = true; s.broken.visible = false; s.ringMat.uniforms.p.value = 0; s.ringMat.uniforms.on.value = 0; } bann.zu();
+     barrierK = 1; openSperre(false); barrier.gate.visible = !sperre; barrier.gate.scale.set(1, 1, 1); barrier.barrierMat.opacity = 0.72; for (const rn of barrier.runes) rn.material.color.set(0x8aa0b8);
+     key.visible = true; key.scale.setScalar(1.5); key.position.y = C.h + 1.0; keyGone = 0; heart.visible = true; heart.scale.setScalar(1); heartGone = 0; herz?.zu(); if (L.heartCol) L.heartCol.off = false;
+     if (mine) { mine.open = 0; mine.t = 0; mine.bruch?.zu(); mine.crust.visible = !mine.tor; mine.crust.material.opacity = 0.55; mine.glowS.material.opacity = 0; mine.light.intensity = 0; for (const q of mine.planks) { q.m.visible = true; q.m.position.copy(q.p0); q.m.rotation.set(0, 0, q.r0); q.v.set(0, 0, 0); } }
+-    for (const d of drops) { d.st = 0; d.v = 0; d.m.position.y = d.y0; d.m.rotation.set(0, 0, 0); d.m.visible = true; }
+-    for (const u of iceMat.uniforms.thin.value) if (u.w > 0.5) u.w = 0; L.thin.forEach((q, i) => lochAuf(i, false)); eisfisch?.aus(); for (const p of thinPlates) p.visible = true; for (const gy of geysers) { gy.st = 0; gy.t = 0; if (gy.f) gy.f.scale.setScalar(0.02); }
++    for (const u of iceMat.uniforms.thin.value) if (u.w > 0.5) u.w = 0; L.thin.forEach((q, i) => lochAuf(i, false)); eisfisch?.aus(); for (const p of thinPlates) p.visible = true; bruch.zu(); quell.zu(); zapfen.zu();
+   };
+ 
+   return {
+@@ -378,12 +379,12 @@ export function buildWorld2(L, scene, Q = 1) {
+     dispose() { disposeGroup(group); },
+     reset: resetAll,
+     onObj(ev) {
+-      if (ev.k === 'siegel') { const s = seals[ev.i]; if (!s) return; if (ev.st === 1) { s.st = 1; s.ringMat.uniforms.on.value = 1; s.ringMat.uniforms.p.value = ev.p ?? 0; }
+-        else if (ev.st === 2 && s.st !== 2) { s.st = 2; s.model.visible = false; s.broken.visible = true; s.ringMat.uniforms.p.value = 1; s.burst = 1; const rn = barrier.runes[ev.n - 1]; if (rn) rn.material.color.set(MD.rune); sfx('explode'); } return; }
++      if (ev.k === 'siegel') { const s = seals[ev.i]; if (!s) return; if (ev.st === 1) { s.st = 1; s.ringMat.uniforms.on.value = 1; s.ringMat.uniforms.p.value = ev.p ?? 0; bann.laden(ev.i, ev.p ?? 0); }
++        else if (ev.st === 2 && s.st !== 2) { s.st = 2; s.ringMat.uniforms.p.value = 1; const rn = barrier.runes[ev.n - 1]; bann.brechen(ev.i, rn ? rn.getWorldPosition(new THREE.Vector3()) : null, () => rn?.material.color.set(MD.rune)); } return; }
+       if (ev.k === 'frosttor') { openSperre(true); barrierK = 0.999; keyGone = 0.001; for (const rn of barrier.runes) rn.material.color.set(MD.rune); sfx('explode'); return; }
+-      if (ev.k === 'eisbruch') { const u = iceMat.uniforms.thin.value[ev.i]; if (u) u.w = 1; lochAuf(ev.i, true); if (thinPlates[ev.i]) thinPlates[ev.i].visible = false; sfx('fizzle'); return; }
+-      if (ev.k === 'geysir') { const gy = geysers[ev.i]; if (gy) { gy.st = ev.st; gy.t = 0; } return; }
+-      if (ev.k === 'zapfen') { const d = drops[ev.i]; if (!d) return; if (ev.st === 1 && d.st === 0) d.st = 1; else if (ev.st === 2 && d.st < 2) { d.st = 2; d.v = 0; } return; }
++      if (ev.k === 'eisbruch') { const u = iceMat.uniforms.thin.value[ev.i]; if (u) u.w = 1; lochAuf(ev.i, true); if (thinPlates[ev.i]) thinPlates[ev.i].visible = false; bruch.brich(ev.i); return; }
++      if (ev.k === 'geysir') { if (ev.st === 1) quell.warnen(ev.i); else quell.los(ev.i); return; }
++      if (ev.k === 'zapfen') { if (ev.st === 1) zapfen.warnen(ev.i); else zapfen.los(ev.i); return; }
+       if (ev.k === 'f3portal') { if (herz) herz.auf(); else heartGone = 0.001; if (L.heartCol) L.heartCol.off = true; return; }
+       if (ev.k === 'f3mine' && mine && !mine.open) { mine.open = 1; mine.t = 0; mine.bruch?.auf(); for (const q of mine.planks) q.v.set((Math.random() - 0.5) * 3, 2 + Math.random() * 2.5, 3 + Math.random() * 3); sfx('explode'); return; }
+     },
+@@ -395,8 +396,7 @@ export function buildWorld2(L, scene, Q = 1) {
+       for (const m of fluegel) m.rotation.z -= dt * (MD.storm ? 1.5 : 0.55);
+       glows.material.size = 1.4 + Math.sin(t * 5) * 0.05;
+       // Siegel: Ring füllt sich, gebrochen = Lichtsäule über dem gespaltenen Obelisken
+-      for (const s of seals) { s.ringMat.uniforms.t.value = t; if (s.st === 2) { s.beam.material.opacity = Math.min(0.55, s.beam.material.opacity + dt * 0.8) * (0.85 + Math.sin(t * 2.4) * 0.15); if (s.burst && fx) { s.burst = 0; fx.emit(tmp.set(s.s.x, H(s.s.x, s.s.z) + 2.5, s.s.z), 80, MD.rune, { speed: 6, life: 1.2, gravity: 1 }); } }
+-        else if (s.st === 1 && fx && Math.random() < dt * 20) { const a = Math.random() * 6.283; fx.emit(tmp.set(s.s.x + Math.cos(a) * 5.2, H(s.s.x, s.s.z) + 0.2, s.s.z + Math.sin(a) * 5.2), 1, MD.rune, { speed: 1, life: 1, gravity: -2 }); } }
++      for (const s of seals) s.ringMat.uniforms.t.value = t; bann.update(dt, t, fx);
+       // Eissperre bricht, der Torschlüssel steigt auf und zerspringt in Funken
+       eisbruch?.update(dt, t, fx); if (eisbruch) barrierK = Math.max(0, barrierK - (barrierK < 1 ? dt : 0)); else if (barrierK < 1 && barrierK > 0) { barrierK = Math.max(0, barrierK - dt * 0.8); barrier.gate.scale.set(1, barrierK, 1); barrier.barrierMat.opacity = 0.72 * barrierK; if (fx && Math.random() < dt * 40) fx.emit(tmp.set(C.x + (Math.random() - 0.5) * 3.4, C.h + Math.random() * 5 * barrierK, C.gate.z + 0.4), 2, 0xc8f4ff, { speed: 3, life: 0.9, gravity: 6 }); if (barrierK <= 0) barrier.gate.visible = false; }
+       else if (barrierK === 1) { shimmer += dt; barrier.barrierMat.userData.rimK.value = 1.2 + Math.sin(shimmer * 2.2) * 0.3; }
+@@ -408,14 +408,7 @@ export function buildWorld2(L, scene, Q = 1) {
+       if (mine && mine.open) { mine.t += dt; for (const q of mine.planks) { if (!q.m.visible) continue; q.v.y -= 9.8 * dt; q.m.position.addScaledVector(q.v, dt); q.m.rotation.x += dt * 4; if (q.m.position.y < -0.5) q.m.visible = false; }
+         mine.crust.material.opacity = Math.max(0, 0.55 - mine.t * 1.2); mine.crust.visible = mine.crust.material.opacity > 0; mine.bruch?.update(dt, t, fx); const warm = mine.bruch ? mine.bruch.warm : Math.min(1, mine.t * 0.6); mine.glowS.material.opacity = (mine.bruch ? 0 : 0.85) * Math.min(1.1, warm) * (0.85 + Math.sin(t * 7) * 0.08); mine.light.intensity = Math.min(1.5, warm) * (7 + Math.sin(t * 9) * 1.2);
+         if (fx && !mine.bruch && mine.t < 0.5 && Math.random() < 0.8) fx.emit(tmp.set(L.mine.x, H(L.mine.x, L.mine.z) + 1 + Math.random() * 1.6, L.mine.z), 9, Math.random() < 0.6 ? 0xd8f4ff : 0x7ad0ff, { speed: 5, life: 1.0, gravity: 6 }); }
+-      // Geysire: Warnung (Blubbern, Fontäne zuckt), dann Ausbruch
+-      for (const gy of geysers) { gy.t += dt; if (!gy.f) continue;
+-        if (gy.st === 1) { gy.f.scale.setScalar(0.08 + 0.05 * Math.abs(Math.sin(gy.t * 14))); if (fx && Math.random() < dt * 22) fx.emit(tmp.set(gy.x + (Math.random() - 0.5) * 0.6, gy.y + 0.4, gy.z + (Math.random() - 0.5) * 0.6), 1, 0xe8f8ff, { speed: 1.5, life: 0.5, gravity: 3 }); }
+-        else if (gy.st === 2) { const k = Math.min(1, gy.t / 0.25) * Math.max(0, 1 - Math.max(0, gy.t - 1.4) / 0.8); gy.f.scale.set(Math.max(0.02, 1.05 * k), Math.max(0.02, k), Math.max(0.02, 1.05 * k)); if (fx && k > 0.2 && Math.random() < dt * 40) fx.emit(tmp.set(gy.x, gy.y + Math.random() * 5.5 * k, gy.z), 2, 0xf0faff, { speed: 2.5, life: 1.0, gravity: -1, spread: 1 }); if (gy.t > 2.3) { gy.st = 0; gy.f.scale.setScalar(0.02); } }
+-        else gy.f.scale.setScalar(0.02); }
+-      // Fallende Eiszapfen
+-      for (const d of drops) { if (d.st === 1) { d.m.rotation.z = Math.sin(t * 40) * 0.05; if (fx && Math.random() < dt * 10) fx.emit(tmp.set(d.d.x, d.y0 - 2.6 * d.d.s, d.d.z), 1, 0xe0f4ff, { speed: 0.2, life: 0.6, gravity: 5 }); }
+-        else if (d.st === 2 && d.m.visible) { d.v -= 16 * dt; d.m.position.y += d.v * dt; const gy = H(d.d.x, d.d.z) + 3.0 * d.d.s; if (d.m.position.y <= gy) { d.m.visible = false; d.st = 3; if (fx) fx.emit(tmp.set(d.d.x, gy - 2.8 * d.d.s, d.d.z), 40, 0xd8f4ff, { speed: 3.5, life: 0.7, gravity: 6 }); sfx('explode'); } } }
++      quell.update(dt, t, camPos); bruch.update(dt, t, camPos, fx); zapfen.update(dt, t, camPos, fx);
+       // Lagerfeuer: Licht und Glut
+       let bf = null, bd = 1e9; for (const f of fires) { const dd = Math.hypot(f.x - camPos.x, f.z - camPos.z); if (dd < bd) { bd = dd; bf = f; } }
+       if (bf && bd < 45) { fireLight.position.set(bf.x, bf.y + 1.3, bf.z); fireLight.intensity = (14 + Math.sin(t * 11) * 3 + Math.sin(t * 23) * 2) * Math.max(0.7, MD.lights); if (fx) { emitAcc += dt * 16; while (emitAcc > 1) { emitAcc--; fx.emit(tmp.set(bf.x + (Math.random() - 0.5) * 0.4, bf.y + 0.7, bf.z + (Math.random() - 0.5) * 0.4), 1, Math.random() < 0.5 ? 0xff7a20 : 0xffc040, { speed: 0.6, life: 0.8, gravity: -2.4, spread: 0.6 }); } } } else fireLight.intensity = 0;
+diff --git a/v2/js/world3.js b/v2/js/world3.js
+index b967e8c..82968e5 100644
+--- a/v2/js/world3.js
++++ b/v2/js/world3.js
+@@ -23,6 +23,7 @@ import { rauchen, EH, hatEH, lichtfeld, grubenzeit, grubenlicht, sichtfeld, fels
+ import { dampfstrahl, bruchwolke } from './erzkampf.js';
+ import { instantiate } from './assets.js';
+ import { portalauftritt } from './tore.js';
++import { steinschlag, tropfsteine } from './fallen.js';
+ import { RFT } from './rfmove.js';
+ import { Spuren } from './spuren.js';
+ import { baueArena, arenaDa, arenaStoffe } from './arenen.js';
+@@ -782,9 +783,9 @@ export function buildWorld3(L, scene, Q = 1) {
+   let now = 0;
+   const vol = (x, z, reach = 26) => Math.max(0, 1 - Math.hypot(cam.x - x, cam.z - z) / reach);
+   // Steinschlag (Wächter und Druckplatten): Brocken fallen von der Firste
+-  const rocks = [];
+   const rockGeo = lib.Fels_2?.parts[0].geo, rockMat = lib.Fels_2?.hd === 'EH' ? lib.Fels_2.parts[0].mat : S.rockDyn;
+-  function rockfall(x, z, delay) { if (!rockGeo) return; const m = new THREE.Mesh(rockGeo, rockMat); const y0 = Math.min(8, L.ceilAt(x, z) - 0.6); m.position.set(x, y0, z); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); m.scale.setScalar(0.8 + Math.random() * 0.5); m.visible = false; group.add(m); rocks.push({ m, t: 0, delay, y0 }); }
++  const schlag = rockGeo ? steinschlag(group, { geo: rockGeo, mat: rockMat, boden: (x, z) => L.groundAt(x, z), decke: (x, z) => Math.min(8, L.ceilAt(x, z) - 0.6), leicht: EH.leicht, klang: (x, z) => mineSfx('krach', vol(x, z, 26) * 0.7) }) : null;   // Brocken zerspringen am Boden (fallen.js)
++  const rockfall = (x, z, delay) => schlag?.los(x, z, delay);
+   // Druckplatten: glimmende Rune über der Platte, nach dem Auslösen bleibt Schutt liegen
+   const plateFx = new Map();
+   L.plates.forEach((q, i) => {
+@@ -837,7 +838,7 @@ export function buildWorld3(L, scene, Q = 1) {
+   }
+   function reset() {
+     resetDrops();
+-    portalOpen = portalTarget = 0; portal.zu(); for (const q of spaene) q.m.visible = false; for (const q of rocks) group.remove(q.m); rocks.length = 0;
++    portalOpen = portalTarget = 0; portal.zu(); for (const q of spaene) q.m.visible = false; schlag?.zu();
+     L.resetHazards();
+     for (const c of covers.values()) { c.st = 0; c.t = 0; for (const k of c.planks) { k.m.visible = true; k.m.position.copy(k.home); k.m.rotation.copy(k.rot); k.vy = 0; } }
+     for (const f of plateFx.values()) { f.st = 0; f.rune.visible = true; f.rune.scale.setScalar(1); f.rubble.visible = false; }
+@@ -864,8 +865,9 @@ export function buildWorld3(L, scene, Q = 1) {
+   const drops = (L.drops || []).map((d) => { const m = hatEH('Tropfsteinfalle') ? instantiate('EH_Tropfsteinfalle') : new THREE.Mesh(dropGeo, S.rockDyn); m.scale.set(d.s, Math.min(d.s, (d.y - 2.0) / 1.7), d.s); m.position.set(d.x, d.y, d.z); group.add(m);   // breit und gedrungen: die Spitze lauert über den Köpfen, nicht mitten im Gang
+     const crack = new THREE.Mesh(rissGeo, new THREE.MeshBasicMaterial({ color: 0x120d0a, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })); crack.position.set(d.x, d.y - 0.02, d.z); crack.scale.setScalar(d.s); group.add(crack);
+     return { d, m, st: 0, t: 0, v: 0 }; });
+-  const resetDrops = () => { for (const r of drops) { r.st = 0; r.t = 0; r.v = 0; r.m.position.y = r.d.y; r.m.rotation.set(0, 0, 0); r.m.visible = true; } };
+-  const dropObj = (ev) => { const r = drops[ev.i]; if (!r) return; if (ev.st === 1 && r.st === 0) { r.st = 1; r.t = 0; mineSfx('knarren', vol(r.d.x, r.d.z, 18)); } else if (ev.st === 2) { if (r.st < 2) { r.st = 2; r.v = 0; } } };
++  const resetDrops = () => { for (const r of drops) { r.st = 0; r.t = 0; r.v = 0; r.m.position.y = r.d.y; r.m.rotation.set(0, 0, 0); r.m.visible = true; } zapfen?.zu(); };
++  const zapfen = hatEH('Tropfsteinfalle') ? tropfsteine(group, drops.map(r => ({ m: r.m, x: r.d.x, z: r.d.z, y0: r.d.y, s: r.d.s })), { hoehe: (x, z) => L.groundAt(x, z), leicht: EH.leicht, hell: 0.8, klang: (n, d) => mineSfx(n === 'zapfenbruch' ? 'krach' : 'knarren', vol(d.x, d.z, n === 'zapfenbruch' ? 26 : 18)) }) : null;
++  const dropObj = (ev) => { const r = drops[ev.i]; if (!r) return; if (zapfen) { if (ev.st === 1) zapfen.warnen(ev.i); else if (ev.st === 2) zapfen.los(ev.i); return; } if (ev.st === 1 && r.st === 0) { r.st = 1; r.t = 0; mineSfx('knarren', vol(r.d.x, r.d.z, 18)); } else if (ev.st === 2) { if (r.st < 2) { r.st = 2; r.v = 0; } } };
+ 
+   let dustAcc = 0, dripT = 0, mistAcc = 0, falling = false;
+   return {
+@@ -888,14 +890,14 @@ export function buildWorld3(L, scene, Q = 1) {
+       if (lavaMat) { lavaMat.uniforms.t.value = t; if (fx && !W && Math.random() < dt * 6) { const a = Math.random() * 6.283, d = 1 + Math.random() * 7; tmp.set(camPos.x + Math.cos(a) * d, 0.2 + Math.random() * 2.5, camPos.z + Math.sin(a) * d); fx.emit(tmp, 1, Math.random() < 0.6 ? 0xff7a20 : 0xffc040, { speed: 0.3, life: 2.2, gravity: -0.35, spread: 1 }); } }
+       { const nowS = (Date.now() + (L.uhr || 0)) / 1000; for (const p of pend) { const q = p.q, th = Math.sin(nowS * 6.2832 / q.per + q.ph) * q.amp; p.swing.rotation.z = th;
+           if (Math.sign(th) !== Math.sign(p.last) && Math.hypot(q.x - camPos.x, q.z - camPos.z) < 14) mineSfx('zisch', vol(q.x, q.z, 14) * 0.6); p.last = th; } }
+-      for (const r of drops) { if (r.st === 1) { r.t += dt; r.m.rotation.z = Math.sin(t * 40) * 0.03 * Math.min(1, r.t * 2); if (fx && Math.random() < dt * 14) fx.emit(tmp.set(r.d.x, r.d.y - 0.1, r.d.z), 1, 0x9a8f80, { speed: 0.2, life: 0.7, gravity: 4 }); }
++      if (zapfen) zapfen.update(dt, t, camPos, fx); else for (const r of drops) { if (r.st === 1) { r.t += dt; r.m.rotation.z = Math.sin(t * 40) * 0.03 * Math.min(1, r.t * 2); if (fx && Math.random() < dt * 14) fx.emit(tmp.set(r.d.x, r.d.y - 0.1, r.d.z), 1, 0x9a8f80, { speed: 0.2, life: 0.7, gravity: 4 }); }
+         else if (r.st === 2 && r.m.visible) { r.v -= 14 * dt; r.m.position.y += r.v * dt; if (r.m.position.y - 1.6 * r.m.scale.y <= 0) { r.m.position.y = 0.2; r.m.rotation.set(1.45, 0, 0.3); r.st = 3; if (fx) fx.emit(tmp.set(r.d.x, 0.3, r.d.z), 30, 0x8a8478, { speed: 3, life: 0.7, gravity: 5 }); mineSfx('krach', vol(r.d.x, r.d.z, 26)); } } }
+       if (W) { W.lichter([myLamp, cartLight]); W.update(dt, t, camPos); } nimmLuft(null); if (mist) { mist.material.uniforms.t.value = t; mist.material.uniforms.cam.value.copy(camPos); }
+       if (shaftMat) { shaftMat.uniforms.t.value = t; if (fx) for (const s of shaftDust) if (Math.hypot(s.x - camPos.x, s.z - camPos.z) < 16 && Math.random() < dt * 6) fx.emit(tmp.set(s.x + (Math.random() - 0.5) * s.r * 1.6, 0.3 + Math.random() * (s.y - 0.6), s.z + (Math.random() - 0.5) * s.r * 1.6), 1, 0xfff0c8, { speed: 0.04, life: 3.2, gravity: 0.03, drag: 0.6 }); }
+       if (L.variant === 'zerfall' && fx && !W && Math.random() < dt * 4) { const a = Math.random() * 6.283, d = 1 + Math.random() * 6; tmp.set(camPos.x + Math.cos(a) * d, 0.5 + Math.random() * 2.4, camPos.z + Math.sin(a) * d); fx.emit(tmp, 1, 0xb8b0a0, { speed: 0.05, life: 3.5, gravity: 0.04, spread: 1 }); }   // Staub in der Luft
+       glows.material.size = VC.glow + Math.sin(t * 9) * 0.05 + Math.sin(t * 23) * 0.04;
+       portal.update(dt, t, fx); portalOpen = portal.offen; portalLight.intensity = 2 + portalOpen * 5 + portal.U.uB.value * 9 + Math.sin(t * 2.1) * 0.3;
+-      for (let i = rocks.length - 1; i >= 0; i--) { const q = rocks[i]; q.t += dt; const fall = 0.45, k = (q.t - (q.delay - fall)) / fall; if (k > 0) { q.m.visible = true; q.m.position.y = Math.max(0.3, q.y0 * (1 - Math.min(1, k) ** 2)); q.m.rotation.x += dt * 5; } if (q.t > q.delay + 1.6) { group.remove(q.m); rocks.splice(i, 1); } else if (q.t > q.delay + 0.9) q.m.scale.multiplyScalar(Math.max(0, 1 - dt * 3)); }
++      schlag?.update(dt, t, camPos, fx);
+       // Sturz in eine Schlucht: Windgeräusch für den, der fällt
+       { const down = L.groundAt(camPos.x, camPos.z) < -1; if (down && !falling) mineSfx('sturz', 1); falling = down; }
+       // Druckplatten
+diff --git a/v2/js/world4.js b/v2/js/world4.js
+index 16e5249..5dee435 100644
+--- a/v2/js/world4.js
++++ b/v2/js/world4.js
+@@ -29,6 +29,8 @@ import { baueArena, arenaDa, WELTLICHT } from './arenen.js';
+ import { baueSonnenhalle, hohlePyramide } from './sonnenhalle.js';
+ import { sfx } from './audio.js';
+ import { sonnentor, portalauftritt, aufstieg } from './tore.js';
++import { sonnensteine } from './ziele.js';
++import { speere } from './fallen.js';
+ import { DG, SANDTON, hatDG, GRENZEN, feinstruktur, deckenbuckel, torweg } from './duenenglanz.js';   // hochaufgelöste Fassung aller Bausteine (tritt in lib an die Stelle von SG_ und SZ_)
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+@@ -230,11 +232,13 @@ export function buildWorld4(L, scene, Q = 1) {
+     const p = L.pyramids.find(y => y.id === q.pyr), y = p.y;
+     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffc040, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.35 })); halo.position.set(q.x, y + 3.0, q.z); halo.scale.setScalar(2.2); group.add(halo);
+     srcL.push({ x: q.x, y: y + 3.0, z: q.z, c: 0xffc040, k: 5 });
+-    relics.push({ q, halo, st: 0, p: 0 });
++    relics.push({ q, halo, y, st: 0, p: 0 });
+   }
++  const ringe = sonnensteine(group, relics.map(o => ({ x: o.q.x, y: o.y + 3.0, z: o.q.z, boden: o.y })), { leicht: DG.leicht });   // Himmelsringe, Sonnenkranz, Säule (ziele.js)
+ 
+   // ================================================================ Bausteine aus der Karte (Sonnengrab und Kiesel)
+   const LIEGT = /_(Duene|Sandhaufen|Geroell|Knochen|Treibsand|Teppich|Sonnenkreis|Wuestenrose|Riesengerippe|Oase)$/;   // Flaches und Liegendes folgt dem Hang
++  const spitzen = [];
+   for (const s2 of L.statics) {
+     if (!lib[s2.n]) continue;
+     const e = Math.min(footR(s2.n, s2.s) * 0.7, 4); let y = s2.y ?? low(s2.x, s2.z, e) + (s2.dy || 0);
+@@ -242,8 +246,10 @@ export function buildWorld4(L, scene, Q = 1) {
+     // Felswände am Hang so tief setzen, dass auch die talseitige Kante im Sand steht
+     if (HD && s2.y == null && s2.n.endsWith('_Hoehlenwand')) { const c = Math.cos(s2.rot || 0), w = Math.sin(s2.rot || 0); y = Math.min(y, Math.max(y - 5, Math.min(...[-1, -0.5, 0, 0.5, 1].map(u => H(s2.x + (u * 5.4 * c + 1.7 * w) * s2.s, s2.z + (1.7 * c - u * 5.4 * w) * s2.s))) - 0.15)); }
+     const m = s2.y == null && LIEGT.test(s2.n) ? onSlope(s2.x, s2.z, s2.rot || 0, s2.s, Math.min(e, 3), s2.dy || 0) : M4(s2.x, y, s2.z, s2.rot || 0, s2.s, s2.sy || 1, s2.rx || 0);
++    if (s2.n === 'SG_Speerfalle' && HD) { spitzen.push({ x: s2.x, z: s2.z, r: 1.1, M: m.clone() }); continue; }   // stoßen einzeln zu (fallen.js)
+     if (s2.room === 'gross') hall.add(s2.n, m, 'halle'); else if (s2.room) rooms.add(s2.n, m, 'raum_' + s2.room); else if (s2.deko) deko.add(s2.n, m, `${cell(s2.x, 14)},${cell(s2.z, 14)}`); else fixed.add(s2.n, m, ck(s2.x, s2.z));
+   }
++  const stoesser = speere(group, spitzen, { leicht: DG.leicht });
+   // Hallenböden: Schatten unter Möbeln und am Fuß der Wände, dazu Spuren nackter Füße im Staub (eigener Zufall)
+   { const da = (x, z) => L.pyramids.find(p => { const [a, b] = p.toL(x, z); return Math.abs(a) < p.hi && Math.abs(b) < p.hi; }), S = new Spuren({ hoehe: (x, z) => { const p = da(x, z) || L.pyramids.reduce((a, b) => Math.hypot(a.x - x, a.z - z) - a.S / 2 < Math.hypot(b.x - x, b.z - z) - b.S / 2 ? a : b); return p.y + 0.04 * p.sc + 0.022; }, seed: L.seed ^ 0x2c91, ton: 0x6e4a34, kraft: 0.8, rand: 0, weit: 34, frei: (x, z) => !!da(x, z) && !L.col.resolve({ x, z }, 0.3) }), q = S.r;
+     const OHNE = /Laeufer|Sonnenkreis|Sandfall|Sandhaufen|Wurzelhang|Sonnenscheibe|Knochen|Speerfalle|Lotus$|Druckplatte|Pfeilfalle|Papyrus/, dinge = L.statics.filter(o => o.y != null && !OHNE.test(o.n) && lib[o.n]).concat(L.chests.map(c => ({ n: 'DG_Truhe', x: c.x, z: c.z, rot: c.rot, s: 1 })));
+@@ -290,7 +296,7 @@ export function buildWorld4(L, scene, Q = 1) {
+   const tmp = V(), sealY = seal.position.y;
+   const resetAll = () => {
+     gateK = 0; openGate(false); erwacht?.zu(); gateSlab.position.y = gateY; gateSlab.visible = true; seal.position.y = sealY; seal.visible = true; for (const s of suns) sunOn(s, false); signGlow(0);
+-    for (const o of relics) { o.st = 0; o.p = 0; o.halo.material.opacity = 0.35; }
++    for (const o of relics) { o.st = 0; o.p = 0; o.halo.material.opacity = 0.35; } ringe.zu(); stoesser.zu();
+     holeT = -1; arena?.heil(); floorG.visible = true; for (const l of tiles) { l.g.visible = true; l.g.position.copy(l.p0); l.g.rotation.set(0, 0, 0); l.v = 0; }
+     portal.visible = false; portalLight.intensity = 0; sonnenAuf.zu(); sonnenGlut.zu(); sunPortal.visible = false; for (const c of G.portal.pfosten) c.off = true;
+   };
+@@ -300,7 +306,7 @@ export function buildWorld4(L, scene, Q = 1) {
+     dispose() { disposeGroup(group); },
+     reset: resetAll,
+     onObj(ev) {
+-      if (ev.k === 'w4relikt') { const o = relics[ev.i]; if (!o) return; if (ev.st === 1) { o.st = 1; o.p = ev.p ?? 0; } else if (ev.st === 2 && o.st !== 2) { o.st = 2; o.p = 1; o.burst = 1; sunOn(suns[(ev.n || 1) - 1], true); } return; }
++      if (ev.k === 'w4relikt') { const o = relics[ev.i]; if (!o) return; if (ev.st === 1) { o.st = 1; o.p = ev.p ?? 0; ringe.laden(ev.i, o.p); } else if (ev.st === 2 && o.st !== 2) { o.st = 2; o.p = 1; o.burst = 1; ringe.wecken(ev.i); sunOn(suns[(ev.n || 1) - 1], true); } return; }
+       if (ev.k === 'w4tor') { gateK = 0.001; openGate(true); erwacht?.auf(); for (const s of suns) sunOn(s, true); signGlow(1); if (!erwacht) sfx('explode'); return; }
+       if (ev.k === 'w4beben') { arena?.beben(1.7); bebenT = 1.7; return; }
+       if (ev.k === 'w4einsturz') { holeT = 0; arena?.einsturz(); portal.visible = true; sunPortal.visible = true; return; }
+@@ -314,8 +320,8 @@ export function buildWorld4(L, scene, Q = 1) {
+       stadt?.update(dt, t, camPos, fx); waterMat.uniforms.t.value = t; see?.update(dt, t, camPos, fx); fische?.update(dt, t, camPos); if (gate) gate.mixer.update(dt); glows.material.size = 1.3 + Math.sin(t * 5) * 0.05;
+       for (const d of deco) if (d.isPoints) d.material.opacity = 0.75 + Math.sin(t * 0.7) * 0.2;
+       // Sonnensteine: der Lichtkranz wächst beim Aufladen; erweckt sprüht er Funken
+-      for (const o of relics) { const k = o.st === 2 ? 1 : o.p; o.halo.material.opacity = 0.35 + k * 0.6 + (o.st === 1 ? Math.sin(t * 8) * 0.1 : 0); o.halo.scale.setScalar(2.2 + k * 3);
+-        if (o.burst && fx) { o.burst = 0; fx.emit(tmp.copy(o.halo.position), 80, 0xffd060, { speed: 6, life: 1.2, gravity: 1 }); } }
++      for (const o of relics) { const k = o.st === 2 ? 1 : o.p; o.halo.material.opacity = 0.35 + k * 0.15; o.halo.scale.setScalar(2.2 + k * 1.6);
++        } ringe.update(dt, t, camPos, fx); stoesser.update(dt, t, camPos, fx);
+       // Tor der großen Pyramide und Siegelstein sinken in den Boden
+       erwacht?.update(dt, t, fx); if (!erwacht && gateK > 0 && gateK < 1) { gateK = Math.min(1, gateK + dt * 0.35); if (torHD) { const q = Math.min(1, gateK * 3) * (1 - gateK); gateSlab.position.y = gateY - torweg(gateK); const [x, z] = G.toW(Math.sin(t * 61) * 0.014 * q, G.S / 2 + 0.1); gateSlab.position.x = x; gateSlab.position.z = z; } else if (!gate) gateSlab.position.y = gateY - gateK * 5.6; seal.position.y = sealY - gateK * 3.8; if (fx && Math.random() < dt * 30) { const [x, z] = G.toW((Math.random() - 0.5) * G.door, G.S / 2 + 1.5); fx.emit(tmp.set(x, G.y + 0.3, z), 2, 0xd8b880, { speed: 1.5, life: 0.9, gravity: 2 }); } if (gateK >= 1) { gateSlab.visible = false; seal.visible = false; } }
+       if (bebenT > 0) { bebenT -= dt; if (fx && Math.random() < 0.7) { const a = Math.random() * 6.283, d = hole.r * (0.3 + 0.75 * Math.random()); fx.emit(tmp.set(hole.x + Math.cos(a) * d, G.y + 0.1, hole.z + Math.sin(a) * d), 2, 0xe0b878, { speed: 1.6, life: 0.8, gravity: 3 }); } }
