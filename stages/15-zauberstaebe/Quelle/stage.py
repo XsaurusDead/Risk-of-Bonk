@@ -2,6 +2,7 @@
 Gebaut wird im achtfachen Maßstab entlang +y (Spitze y = 2.544, Griffende y = -0.736); der oberste Knoten jeder Datei dreht und
 verkleinert auf die echte Größe (Spitze bei z = -0.318, Griffende bei z = +0.092)."""
 import os, sys
+QN = dict.fromkeys('Drachenhorn Wurzelholz Urholz Eisbruch Sternenholz Lehrling Jadekobra Elfenbein Mondweber Feuerschwinge Knochen Flutkrone'.split(), 1.7)   # Quest: diese Stäbe feiner unterteilen, sonst sehen Krallen, Ranken und Käfige geknickt aus
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HIER, '..', '..', 'werkstatt'))
 import grund, muster
 PFX = 'ZS'; NAME = 'zauberstaebe'; TITEL = 'Zauberstäbe'; ZIEL = os.path.abspath(os.path.join(HIER, '..')); MASS = 1 / 8

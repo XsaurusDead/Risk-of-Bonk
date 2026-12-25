@@ -156,7 +156,7 @@ class Stab:
 def eins(job):
     n, art = job; t = time.time()
     try:
-        e = REG[n]; S.art = art; S.q = {'voll': 1.0, 'pc': .86, 'q': .36 * getattr(stage, 'QF', 1)}[art]; S.spar = False; S.rng = np.random.default_rng(zlib.crc32(n.encode())); a = Stab(n, e['de'], e['farbe'], e['art'], e['note']); e['fn'](a); a.fertig({'voll': 40, 'pc': 28}.get(art, 20))
+        e = REG[n]; S.art = art; S.q = {'voll': 1.0, 'pc': .86, 'q': .36 * getattr(stage, 'QF', 1) * getattr(stage, 'QN', {}).get(n, 1)}[art]; S.spar = False; S.rng = np.random.default_rng(zlib.crc32(n.encode())); a = Stab(n, e['de'], e['farbe'], e['art'], e['note']); e['fn'](a); a.fertig({'voll': 40, 'pc': 28}.get(art, 20))
         pf = f"{HIER}/../Modelle/{PFX}_{n}.glb" if art == 'voll' else f"{BAU}/kit/{n}{'_mobil' if art == 'q' else ''}.glb"; kb = a.schreiben(pf) / 1024; lo, hi = a.box()
         return n, art, dict(tri=a.tris(), kb=round(kb), min=[round(float(x), 3) for x in lo], max=[round(float(x), 3) for x in hi], knochen=len(a.K), stoffe=len({MATS[k] for q in a.netze for k in np.unique(q[0].K)})), time.time() - t
     except Exception as x: import traceback; z = traceback.extract_tb(x.__traceback__); return n, art, None, ' < '.join(f'{os.path.basename(q.filename)}:{q.lineno}' for q in z[::-1][:5]) + ' ' + repr(x)[:200]
