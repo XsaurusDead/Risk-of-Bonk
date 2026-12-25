@@ -1,0 +1,605 @@
+diff --git a/tools/schlossfund/fund.py b/tools/schlossfund/fund.py
+new file mode 100644
+index 0000000..0fb0b77
+--- /dev/null
++++ b/tools/schlossfund/fund.py
+@@ -0,0 +1,229 @@
++# Bausatz „Fundstücke des Schlosses“ (FS_…): Harfe, Standuhr, Grammophon (hier), Teeservice, Aquarium, Alraunen, Schaukelstuhl, Blumenampel (fund2.py).
++#   python3 fund.py schau|zahl|back   NUR=FS_Name,…   MOBIL=1 = Fassung für die Brille   ZIEL=Ordner
++# Maße, Ursprung und Drehpunkte sind die der alten Stücke (assets/lebenswelt/w0.glb); im Spiel setzt v2/js/schlossfund.js sie zusammen und bewegt die Teile. Schauseite -y (im Spiel +z).
++import sys, os; sys.path.insert(0, os.environ.get('GLUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'glutwerk'))
++from glutstoffe import *
++ANFANG = lambda n, saat, **k: Bau('FS_' + n, saat, **k)
++_st0 = fein.stufe; fein.stufe = lambda pc=1.0, mobil=0.5: _st0(pc, min(1.0, mobil * 1.4)); _tq = tauQ; tauQ = lambda p, q: q + round((p - q) * .75) if Q and type(q) is int and type(p) is int and q > 1 else _tq(p, q)   # die Schlossräume haben auf der Brille viel Luft (höchstens 200k Dreiecke): feiner als in den Ebenen
++RX = pi / 2; RUND = lambda x, z, y=0.0: T(x, y, z, 0, RX)   # Ebene x/y -> x/z, schaut nach vorn (-y)
++
++import stoffe as _st
++for f in ('eiche', 'eiche_q', 'schnitz', 'samt', 'papier'): getattr(_st, f)()
++
++# ---- Bilder
++def striche(x, y, S_, b): return np.max([glatt01((b - np.abs(np.hypot(x - x0 - (x1 - x0) * np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / max(1e-9, (x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1), y - y0 - (y1 - y0) * np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / max(1e-9, (x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)))) / (b * 0.5)) for x0, y0, x1, y1 in S_], axis=0)
++def feld_(n): y, x = np.mgrid[0:n, 0:n]; return (x + 0.5) / n * 2 - 1, 1 - (y + 0.5) / n * 2
++def leg_(F, m, c): m = np.clip(m, 0, 1)[..., None]; return F * (1 - m) + farb(c) * m
++def sternform(x, y, r, n=5, w0=0.0, t=0.42): w = np.arctan2(x, y) + w0; k = np.abs(((w * n / tau) % 1) * 2 - 1); return glatt01((r * (t + (1 - t) * k ** 1.7) - np.hypot(x, y)) / (0.10 * r) + 0.5)
++def zifferbild(n=1024):   # Emaille mit römischen Ziffern, Minutenring, Strahlenkranz
++    x, y = feld_(n); r, w = np.hypot(x, y), np.arctan2(x, y); F = rampe_([(0, 'fffaec'), (0.7, 'fbeccb'), (1, 'd8b684')], np.clip(r ** 2.2 + 0.25 * (rausch2(n, n, 5, 5, 3) - 0.5), 0, 1)); F = leg_(F, glatt01((0.012 - np.abs(r - 0.95)) / 0.006), 'b07a20'); F = leg_(F, glatt01((0.006 - np.abs(r - 0.865)) / 0.004), '2a2450')
++    m = np.abs(((w * 60 / tau + 0.5) % 1) - 0.5) * tau / 60 * r; f5 = np.abs(((w * 12 / tau + 0.5) % 1) - 0.5) * tau / 12 * r; F = leg_(F, glatt01((0.005 - m) / 0.004) * (r > 0.865) * (r < 0.915), '2a2450'); F = leg_(F, glatt01((0.013 - f5) / 0.005) * (r > 0.865) * (r < 0.930), '8c1c30')
++    F = leg_(F, glatt01((0.02 + 0.10 * np.abs(((w * 24 / tau) % 1) * 2 - 1) - np.abs(r - 0.46) * 1.0) / 0.01) * (r > 0.42), 'e8b850'); F = leg_(F, glatt01((0.008 - np.abs(r - 0.42)) / 0.004), 'a86c18')
++    for i, z in enumerate(('XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI')):
++        a = tau * i / 12; X = x * math.cos(a) - y * math.sin(a); Y = x * math.sin(a) + y * math.cos(a) - 0.725; b = {'I': 0.045, 'V': 0.085, 'X': 0.085}; p = -sum(b[c] for c in z) / 2; duenn, dick = [], []
++        for c in z:
++            q = p + b[c] / 2; h = 0.082; d = 0.030
++            if c == 'I': dick.append((q, -h, q, h))
++            elif c == 'V': dick.append((q - d, h, q, -h)); duenn.append((q + d, h, q, -h))
++            else: dick.append((q - d, h, q + d, -h)); duenn.append((q + d, h, q - d, -h))
++            p += b[c]
++        duenn += [(-sum(b[c] for c in z) / 2 + 0.004, s * h, sum(b[c] for c in z) / 2 - 0.004, s * h) for s in (-1, 1)]; nah = (np.abs(X) < 0.22) & (np.abs(Y) < 0.13); F = leg_(F, np.where(nah, np.maximum(striche(X, Y, dick, 0.013), striche(X, Y, duenn, 0.006)), 0), '221a48')
++    return np.clip(F, 0, 1), 0.2 * r
++def mondbild(n=512):   # Nachthimmel mit Mond, Sternen und Wölkchen; dazu leuchtet er
++    x, y = feld_(n); r = np.hypot(x, y); F = rampe_([(0, '3c58c8'), (0.6, '1c2c84'), (1, '0c1448')], np.clip(r + 0.4 * (rausch2(n, n, 4, 4, 3) - 0.5), 0, 1)); G = np.zeros((n, n, 3)); q = np.random.default_rng(4)
++    for i in range(46): w, d = q.uniform(0, tau), 0.93 * q.uniform(0.1, 1) ** 0.5; s = sternform(x - d * math.cos(w), y - d * math.sin(w), q.uniform(0.012, 0.045), 4, 0, 0.25); F = leg_(F, s, 'fff2b8'); G = np.maximum(G, s[..., None] * farb('ffd870'))
++    m = glatt01((0.27 - np.hypot(x - 0.52, y)) / 0.02); F = leg_(F, m, 'ffeeb4'); F = leg_(F, m * glatt01((0.06 - np.hypot(x - 0.44, y - 0.08)) / 0.03), 'e8c878'); F = leg_(F, m * glatt01((0.045 - np.hypot(x - 0.62, y + 0.07)) / 0.03), 'e8c878'); G = np.maximum(G, m[..., None] * farb('d8a840')); s = glatt01((0.24 - np.hypot(x + 0.5, y)) / 0.015) * (1 - glatt01((0.22 - np.hypot(x + 0.40, y - 0.02)) / 0.015)); F = leg_(F, s, 'ffe08c'); G = np.maximum(G, s[..., None] * farb('c89030'))
++    return np.clip(F, 0, 1), G * 0.75, 0.2 * m
++def plattenbild(n=1024):   # Schallplatte: Rillen, Glanzkeile, Etikett mit Stern
++    x, y = feld_(n); r, w = np.hypot(x, y), np.arctan2(y, x); gl = np.clip(np.cos(2 * w + 0.6), 0, 1) ** 6; ri = 0.5 + 0.5 * np.sin(r * tau * 46); pause = np.min([np.abs(r - q) for q in (0.44, 0.58, 0.73, 0.88)], axis=0) < 0.008; F = rampe_([(0, '0c0914'), (0.5, '2c2540'), (1, '8c7cb8')], np.clip(0.12 + 0.22 * ri * (~pause) + 0.45 * gl * (0.6 + 0.4 * ri), 0, 1)); H = ri * (~pause) * (r > 0.36)
++    F = leg_(F, glatt01((0.35 - r) / 0.006), 'c02c48'); F = leg_(F, glatt01((0.010 - np.abs(r - 0.325)) / 0.005), 'ffd478'); F = leg_(F, glatt01((0.005 - np.abs(r - 0.215)) / 0.004), 'ffd478'); F = leg_(F, sternform(x, y, 0.17, 5), 'ffd478')
++    k = np.abs(((w * 26 / tau) % 1) - 0.5); F = leg_(F, glatt01((0.018 - np.abs(r - 0.27)) / 0.004) * (k < 0.30) * (np.abs(((w * 3 / tau) % 1) - 0.5) < 0.40), 'ffe8b0'); return np.clip(F, 0, 1), H
++def trichterbild(innen, n=1024, h=512, k=9):   # Blütentrichter: u rundum (k Blätter), v vom Grund zum Rand
++    y, x = np.mgrid[0:h, 0:n]; v, u = 1 - y / h, x / n; t = np.abs(((u * k) % 1) * 2 - 1); L = [(0, '2c0c4c'), (0.35, '7c2488'), (0.62, 'd84c90'), (0.84, 'ffa890'), (1, 'ffecc0')] if innen else [(0, 'c88c28'), (0.16, 'e8b848'), (0.24, '6c1c58'), (0.6, 'a42c70'), (0.88, 'e06888'), (1, 'ffc8a0')]
++    ad = sum(glatt01((0.010 - np.abs(t - 0.14 - 0.17 * i * (0.35 + 0.65 * v))) / 0.012) for i in range(5)) * glatt01((v - 0.28) / 0.2); F = rampe_(L, np.clip(v + 0.10 * (1 - t) * v + 0.10 * (rausch2(h, n, 6, 30, 3) - 0.5), 0, 1)); F = leg_(F, 0.45 * np.clip(ad, 0, 1), 'fff0c8' if innen else 'ffd070'); F = leg_(F, glatt01((0.030 - np.minimum(t, 1)) / 0.02) * (v > 0.25), 'f0c050' if not innen else '8c2c70')
++    if not innen: F = leg_(F, glatt01((0.35 * (1 - np.abs(t - 0.5) * 2) - np.abs(v - 0.44) * 4) / 0.03) * 0.9, 'f0c050')
++    return np.clip(F, 0, 1), np.clip(ad, 0, 1) * 0.5
++def sternwand(n=512):   # Rückwand der Uhr: Nachtblau mit goldenen Sternen und Ranken
++    y, x = np.mgrid[0:n, 0:n] / n; F = rampe_([(0, '141c48'), (1, '2c3c84')], np.clip(rausch2(n, n, 5, 9, 4), 0, 1)); H = np.zeros((n, n))
++    for i in range(6):
++        for j in range(12): cx, cy = (i + 0.5 * (j % 2) + 0.25) / 6, (j + 0.5) / 12; s = sternform((x - cx) * 1.0, (y - cy) * 2.6, 0.045 if (i + j) % 3 else 0.075, 5 if (i + j) % 3 else 6); F = leg_(F, s, 'f0c45c'); H = np.maximum(H, s)
++    return F, H
++def porzellanbild(farbe, dunkel_, n=1024):   # Porzellan, v = Höhe: Blütenranke zwischen Goldbändern
++    y, x = np.mgrid[0:n, 0:n] / n; v = 1 - y; F = np.ones((n, n, 1)) * farb('fbf8f4') * (0.97 + 0.05 * rausch2(n, n, 4, 4, 2)[..., None]); band = lambda a, b: glatt01((b - np.abs(v - a)) / 0.004); W = 0.5 + 0.085 * np.sin(x * tau * 4); F = leg_(F, glatt01((0.010 - np.abs(v - W)) / 0.004) * 0.9, '3c8c5c')
++    for i in range(8):   # Blätter und Blüten auf der Ranke
++        cx = (i + 0.5) / 8; hoch = 0.5 + 0.085 * math.sin(cx * tau * 4)
++        for s in (-1, 1): X = ((x - cx - s * 0.036 + 0.5) % 1 - 0.5) * 1.0; Y = v - hoch - s * 0.055; P_, Q_ = X * 0.75 + Y * 0.66 * s, -X * 0.66 * s + Y * 0.75; F = leg_(F, glatt01((1 - np.hypot(P_ / 0.036, Q_ / 0.014)) / 0.2), '4ca068')
++    for i in range(4):
++        for cx, cy, r in (((i + 0.25) / 4, 0.585, 0.082), ((i + 0.75) / 4, 0.415, 0.066)):
++            X, Y = ((x - cx + 0.5) % 1 - 0.5), v - cy; w = np.arctan2(Y, X); d = np.hypot(X, Y); bl = r * (0.72 + 0.28 * np.abs(np.cos(w * 2.5))); F = leg_(F, glatt01((bl - d) / 0.006), farbe); F = leg_(F, glatt01((bl * 0.62 - d) / 0.02) * 0.6, dunkel_); F = leg_(F, glatt01((0.006 - np.abs(np.sin(w * 2.5)) * d * 0.4) / 0.004) * (d < bl) * (d > 0.02) * 0.5, dunkel_); F = leg_(F, glatt01((r * 0.24 - d) / 0.005), 'ffd850')
++    for a, b in ((0.955, 0.030), (0.865, 0.007), (0.055, 0.028), (0.140, 0.007)): F = leg_(F, band(a, b), 'e0ac3c')
++    k = np.abs(((x * 24) % 1) * 2 - 1); F = leg_(F, glatt01((0.020 * (1 - k) - np.abs(v - 0.905) * 0.9) / 0.004), farbe); F = leg_(F, glatt01((0.020 * (1 - k) - np.abs(v - 0.100) * 0.9) / 0.004), farbe); return np.clip(F, 0, 1), 0.15 * band(0.955, 0.03)
++KI_ = dict(kante=('ffffff', 0.35), kantenweite=0.005, fuge=('4c2c1c', 0.6), fugenweite=0.08, relief=0.25)
++bildstoff('ziffer', zifferbild(), 0.1, kante=('ffffff', 0.1), fuge=('5c3c18', 0.6), fugenweite=0.03, relief=0.2); bildg('mondsch', mondbild(), 0.2, kante=('ffffff', 0), fuge=('04082c', 0.6), fugenweite=0.02, relief=0.2); bildstoff('vinyl', plattenbild(), 0.35, kante=('ffffff', 0), fuge=('04020a', 0.5), fugenweite=0.03, relief=0.5)
++bildstoff('kelch_i', trichterbild(True), 0.4, kante=('fff4d8', 0.35), kantenweite=0.006, fuge=('1c0430', 0.7), fugenweite=0.16, relief=0.4); bildstoff('kelch_a', trichterbild(False), 0.4, kante=('ffe8b0', 0.45), kantenweite=0.008, fuge=('1c0420', 0.7), fugenweite=0.10, relief=0.5); bildstoff('sternw', sternwand(), 0.4, kante=('ffffff', 0), fuge=('04061c', 0.8), fugenweite=0.20, relief=0.4)
++for n_, f_, d_ in (('porz_b', '4c78d8', '1c3890'), ('porz_r', 'e86088', 'a81c4c'), ('porz_v', '9468dc', '4c2494')): bildstoff(n_, porzellanbild(f_, d_), 0.2, **KI_)
++stoff('porz', [(0, 'f4ece0'), (1, 'ffffff')], 2.0, stueck=0.04, kante=('ffffff', 0.4), kantenweite=0.004, fuge=('5c3c28', 0.6), fugenweite=0.05, relief=0.1)
++stoff('perlmutt', [(0, 'c8b8dc'), (0.35, 'f8e8f0'), (0.65, 'd8f0ec'), (1, 'fff8e8')], 7.0, stueck=0.3, kante=('ffffff', 0.6), kantenweite=0.005, fuge=('30203c', 0.7), fugenweite=0.04, relief=0.1)
++stoff('saite', [(0, 'e8c060'), (1, 'fff0b0')], 2.0, stueck=0.1, kante=('ffffff', 0), fuge=('805010', 0.3), relief=0.0, glut=('5c3c08', '8c6018')); stoff('saite_b', [(0, '60d8f8'), (1, 'd0fcff')], 2.0, stueck=0.1, kante=('ffffff', 0), fuge=('1060a0', 0.2), relief=0.0, glut=('30a8d8', '80f0ff'))
++for n_, a_, b_ in (('note_t', '30d8d0', 'c0fff4'), ('note_l', 'a858f8', 'ecc8ff'), ('note_g', 'f0a830', 'fff0b0')): stoff(n_, [(0, a_), (1, b_)], 6.0, stueck=0.1, kante=('ffffff', 0.4), kantenweite=0.004, fuge=(a_, 0.2), fugenweite=0.03, relief=0.0, glut=(a_, b_))
++stoff('nuss_d', [(0, '2c120a'), (0.45, '58281a'), (0.8, '84442a'), (1, 'b0683c')], 1.6, streck=(2.4, 2.4, 0.26), stueck=0.25, koerner=0.35, kante=('e8a468', 0.6), kantenweite=0.012, fuge=('0c0402', 0.88), fugenweite=0.24, relief=0.4, tiefe=0.012, ader=('200c06', 0.05, 0.55, 1.5)); stoff('nuss_q', [(0, '2c120a'), (0.45, '58281a'), (0.8, '84442a'), (1, 'b0683c')], 1.6, streck=(0.26, 2.4, 2.4), stueck=0.25, koerner=0.35, kante=('e8a468', 0.6), kantenweite=0.012, fuge=('0c0402', 0.88), fugenweite=0.24, relief=0.4, tiefe=0.012, ader=('200c06', 0.05, 0.55, 1.5))
++stoff('nuss_h', [(0, '6c3818'), (0.45, 'a4602c'), (0.8, 'cc8c4c'), (1, 'e8b878')], 1.6, streck=(2.4, 2.4, 0.26), stueck=0.25, koerner=0.35, kante=('ffd8a0', 0.6), kantenweite=0.010, fuge=('240c04', 0.85), fugenweite=0.22, relief=0.4, tiefe=0.012, ader=('4c2410', 0.04, 0.5, 1.5)); stoff('blaustahl', [(0, '141848'), (0.5, '28348c'), (1, '6c80dc')], 3.0, stueck=0.1, kante=('c0d0ff', 0.7), kantenweite=0.004, fuge=('02040c', 0.7), fugenweite=0.03, relief=0.1)
++SCHARF.update(ziffer=1.5, mondsch=1.6, vinyl=1.35, kelch_i=0.9, kelch_a=0.8, sternw=0.7, porz_b=2.0, porz_r=2.0, porz_v=2.0, porz=1.2, perlmutt=1.4, nuss_d=0.8, nuss_q=0.8, nuss_h=0.8, saite=0.5, saite_b=0.5)
++
++# ---- Formen
++def bildscheibe(a, r, mat, L, n=None, k=1): flaeche(a, lambda u, v: (r * (1 - v) * math.cos(tau * u), r * (1 - v) * math.sin(tau * u), 0), fein.genau(n or tauQ(56, 20)), k, mat, L, 0.5, ringu=True, uv=lambda u, v: (0.5 + 0.4985 * (1 - v) * math.cos(tau * u), 0.5 + 0.4985 * (1 - v) * math.sin(tau * u)))   # runde Scheibe mit Bild, schaut nach +z von L
++def drehbild(a, p, mat, L=None, n=None, rep=1, kante=None, zu=0.5):   # gedrehter Körper mit umlaufendem Bild (v = Weglänge längs des Profils)
++    l = [0.0]; [l.append(l[-1] + math.hypot(b[0] - c[0], b[1] - c[1])) for b, c in zip(p, p[1:])]; m = len(p) - 1; k = kante or (lambda w: 1)
++    flaeche(a, lambda u, v: (lambda i: (p[i][0] * k(tau * u) * math.cos(tau * u), p[i][0] * k(tau * u) * math.sin(tau * u), p[i][1]))(min(m, round(v * m))), fein.genau(n or tauQ(36, 14)), fein.genau(m), mat, L, zu, ringu=True, uv=lambda u, v: (u * rep, 0.004 + 0.992 * l[min(m, round(v * m))] / l[-1]))
++def gesims(a, b, t, z, prof, mat, L=None, offen=False, deckel=False):   # Leiste rund um einen Kasten b × t auf der Höhe z: prof = [(Vorsprung, Höhe), …] von unten nach oben; offen = ohne Rückseite; deckel = oben zu
++    P = rundung(prof, 58, False, 10) if PC and len(prof) > 2 else prof; bm = bmesh.new(); E = [(b / 2, t / 2), (-b / 2, t / 2), (-b / 2, -t / 2), (b / 2, -t / 2)]; S_ = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
++    for i in range(4):
++        if offen and i == 0: continue
++        j = (i + 1) % 4; X = [(bm.verts.new((E[i][0] + S_[i][0] * d, E[i][1] + S_[i][1] * d, z + h)), bm.verts.new((E[j][0] + S_[j][0] * d, E[j][1] + S_[j][1] * d, z + h))) for d, h in P]; [bm.faces.new((A[0], A[1], B_[1], B_[0])) for A, B_ in zip(X, X[1:])]
++    if deckel: d, h = P[-1]; bm.faces.new([bm.verts.new((E[i][0] + S_[i][0] * d, E[i][1] + S_[i][1] * d, z + h)) for i in range(4)])
++    a.nimm(bm, mat, L)
++KEHLE = lambda b, h: [(0, 0), (b * 0.25, h * 0.04), (b * 0.42, h * 0.22), (b * 0.50, h * 0.42), (b * 0.78, h * 0.55), (b, h * 0.66), (b, h * 0.92), (b * 0.86, h), (-0.01, h)] if PC else [(0, 0), (b * 0.45, h * 0.30), (b, h * 0.62), (b, h), (-0.01, h)]
++def pl(a, P, d, mat, L=None, fase=0.0, unten=False):   # flaches Stück aus dem Umriss [(x, z), …], schaut nach vorn, d dick
++    s = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(P, P[1:] + P[:1])); a.platte(P if s > 0 else P[::-1], 0, d, mat, (L or M1) @ T(0, 0, 0, 0, RX), fase=fase if PC else 0, unten=unten)
++def kasten(a, gr, mat, L=None, **k): a.quader(gr, mat, (L or M1) @ T(0, 0, -gr[2] / 2), **k)   # Quader um seine Mitte
++def feldchen(a, x0, x1, z0, z1, y, mat, holz, br, vor, rand=.012, zu=.5):   # kleines Füllungsfeld: Rahmen vor der Fläche y, darin ein gewölbter Spiegel (feld() ist für große Wände gemacht)
++    P = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)][::-1]; pr = [(0, y + .004), (0, y - vor * .55), (-br * .10, y - vor * .86), (-br * .28, y - vor), (-br * .50, y - vor * .92), (-br * .66, y - vor * .62), (-br * .88, y - vor * .46), (-br, y - vor * .10), (-br, y + .004)] if PC else [(0, y + .004), (0, y - vor * .8), (-br * .4, y - vor), (-br, y - vor * .2), (-br, y + .004)]
++    a.leiste(P, pr, holz, zu_=True); b, h = x1 - x0 - 2 * (br + rand), z1 - z0 - 2 * (br + rand); g = min(b, h); d = vor * .8; a.quader((b, d * 2, h), mat, T((x0 + x1) / 2, y, z0 + br + rand), fase=min(d * .9, .010), seg=3, grav=dict(b=g, h=g, z=(h - g) / 2), zu=zu)
++def medaillon(a, x, y, z, r, mat):   # wie medaille(), in der Stärke zum Halbmesser passend
++    L = RUND(x, z, y); a.dreh([(r, 0), (0, .0004)], mat, tauQ(32, 12), L); a.dreh([(r * .90, 0), (r * .93, r * .16), (r * 1.02, r * .26), (r * 1.13, r * .20), (r * 1.20, r * .06), (r * 1.20, -r * .1)][::-1], 'gold', tauQ(36, 14), L); PC and perlen(a, [(x + r * 1.27 * math.cos(tau * i / 24), y - r * .03, z + r * 1.27 * math.sin(tau * i / 24)) for i in range(24)], r * .095)
++def mondsichel(a, L, r, d, mat='gold', hinten=True):   # Sichel mit Grat, offen nach rechts; L in der Ebene x/z, d = Höhe des Grats
++    a0, c = .72, .40; e = (math.cos(a0) - c, math.sin(a0)); ri = math.hypot(*e); b0 = math.atan2(e[1], e[0]); au = lambda u: a0 + (tau - 2 * a0) * u; in_ = lambda u: b0 + (tau - 2 * b0) * u
++    for q in ((-1, 1) if hinten else (-1,)):
++        def F(u, v): x0, z0, x1, z1 = math.cos(au(u)), math.sin(au(u)), c + ri * math.cos(in_(u)), ri * math.sin(in_(u)); br = math.hypot(x1 - x0, z1 - z0); return (r * (x0 + (x1 - x0) * v), q * d * (1 - abs(2 * v - 1) ** 1.6) * min(1, br * 2.2) + q * .0008, r * (z0 + (z1 - z0) * v))
++        flaeche(a, F, fein.genau(tauQ(26, 11)), fein.genau(tauQ(6, 2)), mat, L, .5, um=q > 0)
++def sternchen(a, L, r, d, mat='gold', n=5, t=0.42):   # erhabener Stern
++    k = 2 * n; b = bmesh.new(); m = b.verts.new((0, -d, 0)); R = [b.verts.new(((r if i % 2 == 0 else r * t) * math.sin(tau * i / k), 0, (r if i % 2 == 0 else r * t) * math.cos(tau * i / k))) for i in range(k)]; [b.faces.new((R[(i + 1) % k], R[i], m)) for i in range(k)]; a.nimm(b, mat, L, None, False)
++def note(a, mat, art=1, s=1.0):   # Achtelnote, Doppelnote, Notenschlüssel; schwebt im Raum, Mitte im Ursprung
++    if art == 3:
++        P = [(0.012, -0.004), (0.004, 0.010), (-0.012, 0.008), (-0.018, -0.008), (-0.008, -0.024), (0.012, -0.024), (0.024, -0.006), (0.016, 0.020), (-0.006, 0.040), (-0.004, 0.066), (0.010, 0.074), (0.012, 0.056), (0.004, 0.020), (-0.004, -0.030), (-0.006, -0.054), (-0.018, -0.060), (-0.024, -0.050)]; Q_ = kurve([(x * s, 0, z * s) for x, z in P], tauQ(4, 2)); a.rohr(Q_, [0.0030 * s, 0.0042 * s, 0.0046 * s, 0.0036 * s, 0.0044 * s, 0.0036 * s, 0.0046 * s, 0.0034 * s, 0.0040 * s, 0.0030 * s], mat, tauQ(8, 5)); kugel(a, 0.0075 * s, mat, T(-0.022 * s, 0, -0.050 * s), tauQ(9, 6), (1, 0.8, 1), tauQ(6, 4)); return
++    K_ = [(-0.018, -0.032)] if art == 1 else [(-0.032, -0.034), (0.020, -0.026)]
++    for x, z in K_: kugel(a, 0.0155 * s, mat, T(x * s, 0, z * s, 0, 0, -0.42), tauQ(14, 8), (1.25, 0.72, 0.86), tauQ(9, 5)); a.rohr([((x + 0.0165) * s, 0, (z + 0.004) * s), ((x + 0.0165) * s, 0, (z + 0.078) * s)], 0.0029 * s, mat, tauQ(7, 4), spitz=False)
++    if art == 1: x, z = K_[0]; Q_ = kurve([((x + 0.0165) * s, 0, (z + 0.076) * s), ((x + 0.030) * s, 0, (z + 0.056) * s), ((x + 0.046) * s, 0, (z + 0.040) * s), ((x + 0.040) * s, 0, (z + 0.018) * s)], tauQ(5, 2)); a.rohr(Q_, [0.0075 * s, 0.0070 * s, 0.0045 * s, 0.0012 * s], mat, tauQ(7, 4), flach=0.55)
++    else: (x, z), (x1, z1) = K_; a.leiste([((x + 0.014) * s, (z + 0.077) * s), ((x1 + 0.019) * s, (z1 + 0.077) * s)], [(0.006 * s, -0.004 * s), (-0.006 * s, -0.004 * s), (-0.006 * s, 0.004 * s), (0.006 * s, 0.004 * s)], mat)
++def saeulchen(a, x, y, z0, z1, r, mat='gold', L=None, wulst=True):   # gekehlte Ecksäule mit Fuß und Kapitell
++    h = z1 - z0; a.dreh([(r * 1.45, z0), (r * 1.5, z0 + r * 0.5), (r * 1.15, z0 + r * 0.8), (r * 1.25, z0 + r * 1.2), (r, z0 + r * 1.7)], mat, tauQ(18, 8), (L or M1) @ T(x, y, 0)); a.dreh([(r, z0 + r * 1.6), (r * 0.98, z0 + h * 0.4), (r * 0.90, z1 - r * 1.9)], mat, tauQ(24, 8), (L or M1) @ T(x, y, 0), kante=(lambda w: 1 - 0.13 * abs(math.cos(w * 4))) if PC else None); a.dreh([(r * 0.90, z1 - r * 2.0), (r * 1.25, z1 - r * 1.6), (r * 1.0, z1 - r * 1.2), (r * 1.55, z1 - r * 0.5), (r * 1.55, z1)], mat, tauQ(18, 8), (L or M1) @ T(x, y, 0))
++def tatzen(a, B, r, h, l, mat='gold'): [tatze(a, w, r, h, l, mat, T(x, y, 0), r * 0.75) for x, y, w in B]
++
++# ================================================================ Harfe: geflügelte Säule, geschwungener Hals, Schallkörper mit Goldrosetten; die Saiten schwingen
++KH = [V((-.16, 0, .115)), V((.02, 0, .50)), V((.20, 0, .90)), V((.36, 0, 1.24))]; HH = [V((.375, 0, 1.235)), V((.30, 0, 1.37)), V((.16, 0, 1.385)), V((.0, 0, 1.345)), V((-.16, 0, 1.43)), V((-.295, 0, 1.585))]
++import fein as _f
++def auf(P, x):   # Höhe der Linie P an der Stelle x
++    Q_ = _f._kurve(P, 8); return next((p.lerp(q, (x - p.x) / (q.x - p.x)).z for p, q in zip(Q_, Q_[1:]) if min(p.x, q.x) <= x <= max(p.x, q.x) and abs(q.x - p.x) > 1e-9), Q_[0].z)
++NS = tauQ(24, 15); SAITEN = [(-.125 + .435 * (i + .5) / NS) for i in range(NS)]; REGE = (-0.105, -0.032, 0.041, 0.114, 0.187, 0.26)   # Plätze der schwingenden Saiten, in PC- und Brillenfassung gleich
++def saite(a, x, mat, d=.0023, L=None): p = V((x, 0, auf(KH, x) + .045)); e = V((x - .012, 0, auf(HH, x - .012) - .012)); L = L or M1; a.rohr([L @ p, L @ e], d if PC else .0027, mat, tauQ(6, 4), spitz=False); return (p + e) / 2
++fein.stufe(1.0, 0.62); a = ANFANG('Harfe', 1, winkel=48); FU = -.09
++gesims(a, .47, .255, .030, [(.0, 0), (.040, .004), (.045, .014), (.045, .032), (.030, .042), (.018, .054), (0, .058)] if PC else [(.02, 0), (.045, .012), (.045, .036), (0, .058)], 'nuss_q', T(FU, 0, 0)); kasten(a, (.47, .255, .10), 'nuss_h', T(FU, 0, .055), fase=.008); gesims(a, .47, .255, .125, [(.0, 0), (.012, .006), (.016, .016), (.010, .028), (-.01, .032)] if PC else [(0, 0), (.016, .014), (-.01, .032)], 'gold', T(FU, 0, 0)); kasten(a, (.47, .255, .046), 'nuss_q', T(FU, 0, .133), fase=.004)
++for q_ in (0, pi): a.lage = T(FU, 0, 0, q_) @ T(0, -.128, 0); feldchen(a, -.215, .215, .066, .122, 0, 'nuss_d', 'gold', .009, .007, .006); a.lage = M.Identity(4)
++tatzen(a, [(FU + sx * .235, sy * .115, math.atan2(sy, sx)) for sx in (-1, 1) for sy in (-1, 1)], .024, .045, .070)
++# Schallkörper: hinten rund, vorn die flache Decke mit Saitenleiste
++KL = _f._kurve(KH, tauQ(6, 3)); rk = lambda t: .080 - .030 * t
++def schnitt(t, w, vor=0.0): i = min(len(KL) - 2, int(t * (len(KL) - 1))); f = t * (len(KL) - 1) - i; p = KL[i].lerp(KL[i + 1], f); d = (KL[i + 1] - KL[i]).normalized(); n = V((-d.z, 0, d.x)); r = rk(t) + vor; c, s = math.cos(w), math.sin(w); return p + n * (r * c * (.42 if c > 0 else 1.0)) + V((0, 1, 0)) * (r * s)
++flaeche(a, lambda u, v: schnitt(v, tau * u), fein.genau(tauQ(30, 12)), fein.genau(tauQ(16, 6)), 'nuss_h', None, .4, ringu=True)
++b_ = lambda t, q, h=0.0: (lambda i: (lambda d, p: p + V((-d.z, 0, d.x)) * (rk(t) * .42 + h) + V((0, 1, 0)) * q)((KL[i + 1] - KL[i]).normalized(), KL[i].lerp(KL[i + 1], t * (len(KL) - 1) - i)))(min(len(KL) - 2, int(t * (len(KL) - 1))))
++for s in (-1, 1): a.rohr([b_(t, s * (rk(t) * .80), -.004) for t in (i / tauQ(12, 5) for i in range(tauQ(13, 6)))], .0050, 'gold', tauQ(8, 4), spitz=False)
++flaeche(a, lambda u, v: b_(.03 + .95 * v, (.5 - u) * .022, .010 * (1 - (2 * u - 1) ** 4)), fein.genau(tauQ(6, 2)), fein.genau(tauQ(12, 4)), 'eiche', None, .5, um=True)
++for s in (-1, 1):   # Rosetten an den Seiten
++    for t in tauQ((.14, .34, .54, .74, .92), (.2, .55, .88)): p = schnitt(t, s * pi / 2 * 1.02, .001); L = T(p.x, p.y, p.z, 0 if s < 0 else pi); r = .034 - .014 * t; niete(a, (0, 0, 0), r * .42, 'ed_a', L @ T(0, -.004, 0), .7, 10); [blattwerk(a, (0, 0, 0), r, r * .62, 'gold', L @ M.Rotation(tau * i / 6 + .3, 4, 'Y') @ T(0, -.001, r * .25), .35) for i in range(6)] if PC else sternchen(a, L, r * 1.3, .010, 'gold', 6)
++a.dreh([(.052, -.028), (.058, -.010), (.050, .012), (.030, .026), (0, .030)], 'gold', tauQ(24, 10), T(.372, 0, 1.248, 0, 0, .42))
++# Säule mit Kehlen, Blattkranz und Flügeln
++SX = -.30; a.dreh([(.050, .150), (.054, .162), (.044, .176), (.048, .192), (.040, .206), (.034, .216)], 'gold', tauQ(28, 11), T(SX, 0, 0)); [blattwerk(a, (0, -.030, 0), .115, .046, 'gold', T(SX, 0, .205, tau * i / 7), .45) for i in range(tauQ(7, 4))]
++a.dreh([(.033, .210), (.036, .420), (.034, .760), (.029, 1.100), (.026, 1.360)], 'perlmutt', tauQ(48, 12), T(SX, 0, 0), kante=(lambda w: 1 - .10 * abs(math.cos(w * 6)) ** .7) if PC else None); [a.dreh([(.031, z - .012), (.043, z - .006), (.046, z), (.043, z + .006), (.031, z + .012)], 'gold', tauQ(26, 10), T(SX, 0, 0)) for z in (.60, 1.02)]
++if PC: a.rohr([(SX + .0385 * math.cos(w), .0385 * math.sin(w), .24 + .33 * w / (tau * 1.5)) for w in (tau * 1.5 * i / 40 for i in range(41))], .0042, 'gold', 7); [blattwerk(a, (0, 0, 0), .040, .024, 'gold', T(SX + .040 * math.cos(w), .040 * math.sin(w), .24 + .33 * w / (tau * 1.5), w + pi / 2 + .0) @ T(0, -.002, 0), .5) for w in (.9 + 1.55 * i for i in range(6))]
++a.dreh([(.027, 1.345), (.040, 1.356), (.034, 1.372), (.030, 1.390), (.038, 1.440), (.056, 1.492), (.060, 1.505), (.052, 1.520), (.034, 1.532)], 'gold', tauQ(28, 11), T(SX, 0, 0)); [blattwerk(a, (0, -.030, 0), .115, .048, 'gold', T(SX, 0, 1.385, tau * i / 7), .75) for i in range(tauQ(7, 4))]
++for s in (-1, 1):   # Flügel: Federn fächern nach links oben auf
++    for i in range(tauQ(8, 5)): t = i / tauQ(7, 4); w = -1.95 + 1.62 * t; l = .125 + .115 * math.sin(pi * (.22 + .60 * t)); a.lage = T(SX - .012, s * .034, 1.462) @ M.Rotation(w, 4, 'Y'); flaeche(a, lambda u, v: ((u - .5) * .040 * math.sin(pi * min(1, .10 + .90 * (1 - v ** 2.2) ** .9)) * (.55 + .45 * min(1, v * 4)), s * (.006 + .030 * v - .010 * (2 * u - 1) ** 2 - .0035 * i * v), l * v), fein.genau(tauQ(6, 2)), fein.genau(tauQ(9, 4)), 'feder_w', None, .4 + .06 * (i % 3), um=False, uv=lambda u, v: (u, .02 + .96 * v)); a.lage = M.Identity(4)
++# Hals: S-Schwung mit Wirbeln
++HL = _f._kurve(HH, tauQ(7, 3)); nh = len(HL) - 1
++def hals(u, v): i = min(nh - 1, int(v * nh)); f = v * nh - i; p = HL[i].lerp(HL[i + 1], f); d = (HL[min(nh, i + 1)] - HL[max(0, i - 1 if f < .5 else i)]).normalized(); n = V((-d.z, 0, d.x)); w = tau * u; r = .047 - .010 * math.sin(pi * v); c, s = math.cos(w), math.sin(w); k = (abs(c) ** 4 + abs(s) ** 4) ** -.25; return p + n * (r * c * k) + V((0, 1, 0)) * (r * .62 * s * k)
++flaeche(a, hals, fein.genau(tauQ(24, 8)), fein.genau(nh), 'nuss_h', None, .4, ringu=True, um=True)
++for s in (-1, 1): a.rohr([(hals(0, v) + hals(.5, v)) / 2 + V((0, s * .031, .010)) for v in (.04 + .90 * i / tauQ(16, 6) for i in range(tauQ(17, 7)))], .0045, 'gold', tauQ(7, 4), spitz=False)
++for i, x in enumerate(SAITEN[::1] if PC else SAITEN[::2]): z = auf(HH, x - .012); a.dreh([(.0062, -.041), (.0062, .036), (.0078, .038), (.0078, .043), (0, .045)], 'gold', tauQ(9, 5), T(x - .012, 0, z - .004, 0, RX), hart=True, eckig=True); PC and kasten(a, (.004, .016, .013), 'gstahl', T(x - .012, -.050, z - .004, 0, 0, a.r.uniform(-.6, .6)), fase=.0015)
++for s in (-1, 1): schnecke(a, -.325, s * .018, 1.655, .072, -1, 'gold', .0165, 1.6); niete(a, (-.325 - .0, -.030, 1.655), .020, 'ed_a', T(0, 0, 0) if s < 0 else T(-.65, 0, 0, pi), .8, 14)
++a.rohr(kurve([(-.285, 0, 1.560), (-.262, 0, 1.600), (-.250, 0, 1.650)], 4), [.034, .026, .012], 'gold', tauQ(14, 7)); mondsichel(a, T(-.110, 0, 1.560, 0, 0, .35), .088, .013, 'gold'); a.rohr([(-.115, 0, 1.40), (-.112, 0, 1.478)], [.010, .006], 'gold', tauQ(9, 5)); PC and [sternchen(a, T(-.082, -.004 * s, 1.562, 0 if s > 0 else pi), .026, .008, 'ed_a', 5) for s in (-1, 1)]
++for i, x in enumerate(SAITEN):
++    if min(abs(x - q) for q in REGE) > .0088: saite(a, x, 'saite_b' if i % 7 == 3 else 'saite')
++SAITENORT = []
++for i, x in enumerate(REGE):
++    fein.stufe(1.0, 1.0); a = ANFANG(f'Saite_{i + 1}', 2 + i, haengt=1.0); p = (V((x, 0, auf(KH, x) + .045)) + V((x - .012, 0, auf(HH, x - .012) - .012))) / 2; saite(a, x, 'saite_b' if i % 3 == 1 else 'saite', .0025, T(-p.x, 0, -p.z)); SAITENORT.append((round(p.x, 4), round(p.z, 4)))
++print('Saiten', SAITENORT)
++for i, (m_, n_) in enumerate((('note_t', 1), ('note_l', 2), ('note_g', 3))): fein.stufe(1.0, .8); a = ANFANG(f'Note_{i + 1}', 10 + i, haengt=1.2); note(a, m_, n_, 1.05 if n_ < 3 else 1.0)
++
++# ================================================================ Standuhr: gekehlte Säulen, offener Kasten mit Sternenwand, Eulengesicht, Schwanenhals mit Mond
++fein.stufe(1.0, 0.62); a = ANFANG('Standuhr', 20, winkel=48)
++tatzen(a, [(sx * .255, sy * .150, math.atan2(sy, sx)) for sx in (-1, 1) for sy in (-1, 1)], .030, .050, .080)
++gesims(a, .54, .32, .030, [(.036, 0), (.044, .008), (.044, .040), (.030, .052), (.022, .070), (.006, .082), (0, .100)] if PC else [(.04, 0), (.044, .040), (0, .100)], 'nuss_q'); kasten(a, (.54, .32, .40), 'nuss_d', T(0, 0, .280), fase=.006); gesims(a, .54, .32, .470, KEHLE(.034, .046), 'nuss_q', deckel=True)
++a.lage = T(0, -.160, 0); feldchen(a, -.225, .225, .150, .450, 0, 'schnitz', 'gold', .022, .014); a.lage = T(0, 0, 0, pi / 2) @ T(0, -.270, 0); feldchen(a, -.125, .125, .150, .450, 0, 'nuss_h', 'nuss_d', .020, .012); a.lage = T(0, 0, 0, -pi / 2) @ T(0, -.270, 0); feldchen(a, -.125, .125, .150, .450, 0, 'nuss_h', 'nuss_d', .020, .012); a.lage = M.Identity(4)
++medaillon(a, 0, -.173, .300, .062, 'sternw'); mondsichel(a, T(.004, -.1738, .300, 0, 0, .3), .038, .009, hinten=False); [saeulchen(a, sx * .262, -.152, .118, .470, .017) for sx in (-1, 1)]
++# Kasten: Seiten mit Rautengitter, vorn offen
++kasten(a, (.40, .018, 1.00), 'nuss_d', T(0, .128, 1.00), fase=0); flaeche(a, lambda u, v: ((u - .5) * .36, .118, .505 + .99 * v), 1, 1, 'sternw', None, .5, uv=lambda u, v: (u * .9, v * 1.25))
++for s in (-1, 1):
++    kasten(a, (.036, .262, 1.00), 'nuss_d', T(s * .200, .006, 1.00), fase=.004); a.lage = T(0, 0, 0, s * pi / 2) @ T(0, -.218, 0); feldchen(a, -.105 - s * .006, .105 - s * .006, .56, .98, 0, 'schnitz', 'nuss_h', .018, .012); feldchen(a, -.105 - s * .006, .105 - s * .006, 1.02, 1.44, 0, 'schnitz', 'nuss_h', .018, .012); a.lage = M.Identity(4); saeulchen(a, s * .206, -.134, .508, 1.492, .021); [a.dreh([(.020, z - .010), (.030, z - .004), (.030, z + .004), (.020, z + .010)], 'gold', tauQ(20, 8), T(s * .206, -.134, 0)) for z in tauQ((.84, 1.0, 1.16), (1.0,))]
++    kasten(a, (.012, .012, .97), 'gold', T(s * .176, -.118, 1.0), fase=.003)
++# Eulengesicht unter dem Kranz
++OW = [(-.172, .118), (.172, .118), (.172, .040), (.120, -.020), (.060, -.052), (0, -.066), (-.060, -.052), (-.120, -.020), (-.172, .040)]; pl(a, [(x, z + 1.390) for x, z in OW], .020, 'nuss_h', T(0, -.110, 0), .005, True)
++for s in (-1, 1):
++    for j, (r_, n_) in enumerate(((.082, 13), (.064, 10)) if PC else ((.080, 7),)): [blattwerk(a, (0, 0, 0), .040 - .006 * j, .026, ('nuss_d', 'nuss_h')[j], T(s * .046 + (r_ - .034) * math.sin(w) * 1.0, -.131 - .004 * j, 1.435 + (r_ - .034) * math.cos(w)) @ M.Rotation(w, 4, 'Y'), .5) for w in (tau * i / n_ + .2 for i in range(n_))]
++    a.dreh([(.043, 0), (.044, .006), (.038, .013), (.032, .012), (.030, .006)], 'gold', tauQ(32, 14), T(s * .046, -.132, 1.435, 0, RX)); kugel(a, .031, 'kreide', T(s * .046, -.136, 1.435), tauQ(22, 10), (1, .42, 1), tauQ(12, 6)); blattwerk(a, (0, 0, 0), .098, .030, 'nuss_d', T(s * .012, -.146, 1.470) @ M.Rotation(s * 1.15, 4, 'Y'), .6)
++a.dreh([(0, .020), (.013, .012), (.015, 0), (.010, -.020), (0, -.042)], 'gold', tauQ(14, 7), T(0, -.146, 1.425), streck=.8)
++# Haube
++gesims(a, .42, .265, 1.478, [(0, 0), (.012, .010), (.040, .030), (.070, .044), (.090, .050), (.090, .074), (.075, .080), (-.01, .080)] if PC else [(0, 0), (.09, .046), (.09, .074), (-.01, .08)], 'nuss_q', deckel=True); kasten(a, (.54, .30, .56), 'nuss_d', T(0, .005, 1.832), fase=.006)
++z0 = -.158; kasten(a, (.46, .016, .46), 'eiche', T(0, z0 + .012, 1.830), fase=.003); a.leiste([(-.236, -.236 + 1.83), (.236, -.236 + 1.83), (.236, .236 + 1.83), (-.236, .236 + 1.83)][::-1], [(.012, z0 + .014), (.012, z0 - .004), (.004, z0 - .012), (-.006, z0 - .010), (-.012, z0), (-.012, z0 + .014)], 'gold', zu_=True)
++bildscheibe(a, .216, 'ziffer', RUND(0, 1.83, z0 - .012), tauQ(72, 28)); a.dreh([(.212, 0), (.214, .014), (.222, .021), (.232, .017), (.236, .006), (.236, -.014)][::-1], 'gold', tauQ(72, 28), RUND(0, 1.83, z0 - .008)); PC and perlen(a, [(.226 * math.sin(tau * i / 60), z0 - .028, 1.83 + .226 * math.cos(tau * i / 60)) for i in range(60)], .0046)
++for sx in (-1, 1):
++    for sz in (-1, 1): L = T(sx * .222, z0 - .001, 1.83 + sz * .222) @ M.Rotation(-sx * (pi / 4 if sz < 0 else 3 * pi / 4), 4, 'Y'); [blattwerk(a, (0, 0, 0), l, .040, 'gold', L @ M.Rotation(w, 4, 'Y'), .4) for w, l in tauQ(((0, .072), (.62, .066), (-.62, .066)), ((0, .072),))]; niete(a, (0, -.002, .010), .013, 'ed_l', L, .7, 10)
++for s in (-1, 1): saeulchen(a, s * .266, -.140, 1.558, 2.096, .019); a.lage = T(0, 0, 0, s * pi / 2) @ T(0, -.270, 0); feldchen(a, -.115 - s * .005, .115 - s * .005, 1.60, 2.06, 0, 'schnitz', 'nuss_h', .022, .012); a.lage = M.Identity(4)
++gesims(a, .55, .31, 2.092, KEHLE(.044, .056), 'nuss_q', deckel=True)
++# Schwanenhals mit Voluten, dazwischen der Mond auf einem Sockel
++for s in (-1, 1):
++    P = [(s * x, z) for x, z in ((.300, 2.146), (.300, 2.172), (.235, 2.190), (.165, 2.222), (.112, 2.268), (.080, 2.306), (.055, 2.300), (.060, 2.262), (.070, 2.225), (.058, 2.190), (.052, 2.146))]; P = [(p.x, p.z) for p in _f._kurve([V((x, 0, z)) for x, z in P[1:9]], 4)] if PC else P[1:9]; P = [(s * .300, 2.146)] + P + [(s * .052, 2.146)]; pl(a, P, .250, 'nuss_d', T(0, .125, 0), .004, True)
++    a.rohr([(x, -.128, z + .004) for x, z in P[1:-3 if PC else -2]], .0085, 'gold', tauQ(9, 5), spitz=False); schnecke(a, s * .083, -.130, 2.268, .030, -s, 'gold', .0095, 1.4); [blattwerk(a, (0, 0, 0), l, .036, 'gold', T(x, -.128, z) @ M.Rotation(-s * w, 4, 'Y'), .4) for x, z, w, l in ((s * .262, 2.150, -.95, .115), (s * .150, 2.150, -.1, .062))]
++    a.dreh([(.026, 2.146), (.028, 2.156), (.016, 2.166), (.013, 2.180), (.024, 2.200), (.027, 2.216), (.018, 2.234), (.008, 2.244), (.010, 2.254), (.004, 2.272), (0, 2.286)], 'gold', tauQ(18, 8), T(s * .285, -.120, 0)); a.dreh([(.022, 2.146), (.024, 2.156), (.013, 2.170), (.022, 2.200), (.014, 2.232), (0, 2.262)], 'gold', tauQ(16, 7), T(s * .285, .125, 0))
++kasten(a, (.090, .230, .110), 'nuss_h', T(0, .0, 2.200), fase=.006); a.dreh([(.040, 2.250), (.046, 2.258), (.030, 2.270), (.016, 2.284), (.012, 2.300), (.018, 2.312), (.010, 2.322)], 'gold', tauQ(20, 9), T(0, -.020, 0)); mondsichel(a, T(.004, -.020, 2.385, 0, 0, .30), .072, .012); kugel(a, .024, 'ed_a', T(.034, -.020, 2.383), tauQ(18, 9), k=tauQ(11, 6)); medaillon(a, 0, -.1155, 2.200, .031, 'sternw')
++niete(a, (0, z0 - .054, 1.83), .013, 'gold', None, .8, 12)
++fein.stufe(1.0, .8); a = ANFANG('Mondscheibe', 21, haengt=1.8, vorn=True); bildscheibe(a, .086, 'mondsch', T(0, 0, 0, 0, RX) @ T(0, 0, .0), tauQ(40, 18)); a.dreh([(.084, -.004), (.085, .003), (.090, .004), (.091, -.004)][::-1], 'gold', tauQ(40, 18), T(0, 0, 0, 0, RX))
++def zeiger(a, l, b):   # gebläuter Zeiger mit Ring und Mondspitze
++    pl(a, [(-.0050, -.030), (.0050, -.030), (.0062, l * .60), (-.0062, l * .60)], .0045, 'blaustahl', None, .001); a.dreh([(b * .52, 0), (b * .52, .005), (b, .005), (b, 0)], 'blaustahl', tauQ(24, 11), RUND(0, l * .60 + b * .85), hart=True); pl(a, [(-.009, l * .60 + b * 1.75), (0, l * .60 + b * 1.60), (.009, l * .60 + b * 1.75), (.0035, l * .86), (0, l), (-.0035, l * .86)], .0045, 'blaustahl', None, .001); a.dreh([(.013, 0), (.013, .006), (.008, .008)], 'gold', tauQ(18, 9), RUND(0, 0)); pl(a, [(-.010, -.040), (.010, -.040), (.004, -.024), (-.004, -.024)], .0045, 'blaustahl', None, .001)
++fein.stufe(1.0, .8); a = ANFANG('Zeiger_gross', 22, haengt=1.8, vorn=True); zeiger(a, .172, .017); a = ANFANG('Zeiger_klein', 23, haengt=1.8, vorn=True); zeiger(a, .118, .021)
++fein.stufe(1.0, .7); a = ANFANG('Pendel', 24, haengt=1.4, vorn=True); a.rohr([(0, 0, .0), (0, 0, -.635)], .0058, 'gold', tauQ(9, 5), spitz=False); [a.rohr([(s * .016, 0, -.10), (s * .016, 0, -.585)], .0038, 'gstahl', tauQ(7, 4), spitz=False) for s in (-1, 1)]; [kasten(a, (.050, .010, .012), 'gold', T(0, 0, z), fase=.002) for z in (-.10, -.34, -.585)]
++a.dreh([(0, .016), (.040, .014), (.076, .007), (.088, 0), (.076, -.007), (.040, -.014), (0, -.016)][::-1], 'gold', tauQ(48, 20), RUND(0, -.70)); a.dreh([(.080, .003), (.086, .008), (.092, .003), (.092, -.003), (.086, -.008), (.080, -.003)][::-1], 'gold', tauQ(48, 20), RUND(0, -.70)); bildscheibe(a, .058, 'mondsch', RUND(0, -.70, -.0150), tauQ(32, 14)); a.dreh([(.056, .013), (.058, .019), (.064, .017), (.066, .010)][::-1], 'gold', tauQ(36, 14), RUND(0, -.70)); niete(a, (0, -.006, -.800), .011, 'gold', None, .8, 10)
++fein.stufe(1.0, .7); a = ANFANG('Uhrgewicht', 25, haengt=1.2); kettenglieder(a, (0, 0, .265), .27, .0062, .0017) if PC else a.rohr([(0, 0, .265), (0, 0, 0)], .0030, 'gold', 4, spitz=False); a.dreh([(0, -.166), (.007, -.162), (.012, -.150), (.020, -.146), (.024, -.138), (.024, -.128), (.0215, -.124), (.0215, -.016), (.024, -.012), (.024, -.002), (.014, .006), (.006, .012), (0, .014)], 'gold', tauQ(26, 11)); [a.dreh([(.0214, z - .003), (.0236, z), (.0214, z + .003)], 'ed_l', tauQ(24, 10)) for z in tauQ((-.045, -.095), (-.07,))]
++fein.stufe(1.0, .8); a = ANFANG('Eulenaugen', 26, haengt=1.45, vorn=True); [(kugel(a, .0165, 'ed_g', T(s * .046, -.004, 0), tauQ(16, 8), (1, .30, 1), tauQ(8, 5)), kugel(a, .0095, 'auge', T(s * .046, -.0070, 0), tauQ(14, 7), (1, .35, 1), tauQ(7, 4)), kugel(a, .0028, 'kreide', T(s * .046 + .0035, -.0106, .004), 6, (1, .4, 1), 4)) for s in (-1, 1)]
++
++# ================================================================ Grammophon: Kasten mit Schnitzfeldern, Blütentrichter, Platte mit Rillen
++fein.stufe(1.0, 0.65); a = ANFANG('Grammophon', 30, winkel=48)
++gesims(a, .36, .36, .012, [(.024, 0), (.031, .006), (.031, .022), (.020, .030), (.010, .036), (0, .044)] if PC else [(.03, 0), (.031, .020), (0, .044)], 'nuss_q'); kasten(a, (.36, .36, .125), 'nuss_d', T(0, 0, .098), fase=.005); gesims(a, .36, .36, .148, [(0, 0), (.010, .004), (.022, .016), (.028, .022), (.028, .034), (.022, .040), (-.01, .040)] if PC else [(0, 0), (.028, .020), (.028, .036), (-.01, .040)], 'nuss_q', deckel=True)
++tatzen(a, [(sx * .180, sy * .180, math.atan2(sy, sx)) for sx in (-1, 1) for sy in (-1, 1)], .018, .030, .045)
++for i in range(4): a.lage = T(0, 0, 0, i * pi / 2) @ T(0, -.180, 0); feldchen(a, -.150, .150, .060, .142, 0, 'schnitz', 'gold', .010, .008); medaillon(a, 0, -.0068, .101, .027, 'sternw'); sternchen(a, T(0, -.0072, .101), .019, .006, 'gold', 5); a.lage = M.Identity(4); saeulchen(a, .172 * (1 if i in (0, 1) else -1), .172 * (1 if i in (1, 2) else -1), .056, .150, .010)
++a.dreh([(.178, .186), (.182, .190), (.180, .196), (.172, .197), (.168, .191), (0, .190)], 'gold', tauQ(56, 22), T(-.01, -.02, 0)); a.dreh([(.020, .188), (.021, .240), (.026, .244), (.026, .258), (.016, .264), (0, .265)], 'gold', tauQ(18, 9), T(.14, .14, 0)); kasten(a, (.030, .012, .012), 'gold', T(.165, -.165, .196), fase=.002); kugel(a, .009, 'ed_a', T(.165, -.165, .204), tauQ(12, 7), k=6)
++a.rohr(kurve([(.14, .150, .188), (.152, .168, .30), (.115, .172, .44), (.045, .140, .535), (-.02, .10, .54)], tauQ(7, 3)), [.015, .0165, .019, .022, .025], 'gold', tauQ(16, 7), spitz=False); a.dreh([(.028, .184), (.030, .190), (.024, .198), (.020, .212), (.015, .220)], 'gold', tauQ(20, 9), T(.14, .150, 0)); [a.dreh([(r_, -.008), (r_ + .006, -.004), (r_ + .006, .004), (r_, .008)], 'gold', tauQ(20, 8), M.Translation(V(p)) @ V(d).to_track_quat('Z', 'Y').to_matrix().to_4x4()) for p, d, r_ in (((.151, .167, .30), (.0, .1, 1), .0165), ((.112, .171, .445), (-.45, -.15, .8), .0185))]
++a.dreh([(.012, 0), (.015, .004), (.012, .010)], 'gold', tauQ(14, 7), T(.182, -.05, .10, 0, 0, pi / 2))
++fein.stufe(1.0, .8); a = ANFANG('Schallplatte', 31, haengt=.9); bildscheibe(a, .1680, 'vinyl', T(0, 0, .0045), tauQ(72, 30)); a.dreh([(.150, -.004), (.168, -.002), (.170, .0015), (.168, .0045)], 'dunkel', tauQ(72, 30)); a.dreh([(.0065, .003), (.0065, .010), (.004, .014), (0, .015)], 'gold', tauQ(12, 7))
++fein.stufe(1.0, .60); a = ANFANG('Trichter', 32, beidseitig=False, haengt=.6); D_ = V((-.42, -.80, .46)).normalized(); L = D_.to_track_quat('Z', 'Y').to_matrix().to_4x4(); nb = 9
++pr = _f._kurve([V((r, 0, z)) for r, z in ((.022, 0), (.031, .07), (.052, .15), (.098, .225), (.172, .280), (.232, .300), (.262, .288))], tauQ(3, 1)); mt = len(pr) - 1
++def horn_(u, v, dick=0.0): p = pr[min(mt, round(v * mt))]; w = tau * u; t = p.z / .30; q = min(1, (p.x / .262)) ** 2.2; k = 1 + .105 * (abs(math.cos(nb * w / 2)) ** .8 * 1.35 - .8) * q; return ((p.x - dick) * k * math.cos(w), (p.x - dick) * k * math.sin(w), p.z + dick * .8 - .020 * q * abs(math.cos(nb * w / 2)))
++nu_ = tauQ(108, 36); flaeche(a, lambda u, v: horn_(u, v), fein.genau(nu_), fein.genau(mt), 'kelch_a', L, .5, ringu=True, uv=lambda u, v: (u, .004 + .992 * v)); flaeche(a, lambda u, v: horn_(u, v, .0035), fein.genau(nu_), fein.genau(mt), 'kelch_i', L, .5, ringu=True, um=True, uv=lambda u, v: (u, .004 + .992 * v))
++a.rohr([horn_(i / nu_, 1, .0018) for i in range(nu_ + 1)], .0040, 'gold', tauQ(7, 4), L, spitz=False); a.dreh([(.022, -.010), (.030, -.006), (.032, .004), (.026, .014), (.030, .022), (.026, .030)], 'gold', tauQ(20, 9), L); PC and [a.rohr([horn_((i + .5) / nb, v / 10, -.0008) for v in range(2, 11)], .0028, 'gold', 6, L) for i in range(nb)]
++fein.stufe(1.0, .7); a = ANFANG('Tonarm', 33, haengt=.9); a.rohr(kurve([(0, 0, 0), (-.010, -.12, .017), (-.055, -.215, .010), (-.070, -.232, -.023)], tauQ(6, 3)), [.0085, .0070, .0070, .0060], 'gold', tauQ(12, 6), spitz=False); a.dreh([(0, -.013), (.017, -.011), (.020, -.004), (.020, .006), (.016, .011), (0, .013)], 'gold', tauQ(24, 10), T(-.070, -.234, -.023, 0, 0, pi / 2)); bildscheibe(a, .013, 'perlmutt', T(-.0835, -.234, -.023, 0, 0, -pi / 2), tauQ(20, 9)); a.rohr([(-.070, -.238, -.040), (-.072, -.241, -.047)], .0015, 'gstahl', 5) if PC else None; kugel(a, .017, 'gold', M1, tauQ(18, 8), k=tauQ(10, 6)); a.dreh([(.013, 0), (.016, .004), (.016, .030), (.010, .036), (0, .037)], 'gold', tauQ(16, 8), T(0, .0, 0, 0, -RX))
++fein.stufe(1.0, .7); a = ANFANG('Kurbel', 34, haengt=.9); a.rohr(kurve([(-.012, 0, 0), (.036, 0, 0), (.046, 0, .010), (.046, 0, .052), (.054, 0, .060), (.092, 0, .060)], tauQ(4, 2)), .0062, 'gold', tauQ(10, 6), spitz=False); a.dreh([(.007, .060), (.012, .064), (.015, .076), (.012, .092), (.015, .108), (.011, .120), (0, .122)], 'nuss_h', tauQ(18, 8), T(0, 0, .060, 0, 0, pi / 2)); a.dreh([(.0095, -.004), (.0105, 0), (.0095, .004)], 'gold', tauQ(14, 7), T(.012, 0, 0, 0, 0, pi / 2))
++
++exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fund2.py'), encoding='utf8').read())
++import teilen; _back = _st.backe; _st.backe = lambda *a, **k: (teilen.folgen(BAUTEN), _back(*a, **k))[1]   # vor dem Backen: gleiche Stücke teilen sich ihren Bildplatz
++teilen.FERN = [(r'FS_(Teetasse|Teekanne|Note_|Mondscheibe|Eulenaugen|Schallplatte|Fisch_)', 1.35), (r'FS_(Zeiger|Pendel|Uhrgewicht|Trichter|Tonarm|Kurbel|Teeservice|Strick|Nadel)', 1.15), (r'FS_', 1.0)]
++# Zusammenbau wie im Spiel für ein Probebild: P=Harfe,Standuhr,… python3 fund.py probe
++G_ = lambda x=0, y=0, z=0, rot=0, s=1: T(x, -z, y, rot, 0, 0, s)
++BAU = dict(Harfe=[('Harfe',)] + [(f'Saite_{i + 1}', x, z, 0) for i, (x, z) in enumerate(SAITENORT)] + [('Note_1', -.02, 1.02, .16), ('Note_2', .16, 1.30, .14), ('Note_3', -.2, 1.35, .1), ('Note_1', .06, 1.66, .08)],
++    Standuhr=[('Standuhr',), ('Mondscheibe', 0, 1.83, .172), ('Zeiger_gross', 0, 1.83, .192), ('Zeiger_klein', 0, 1.83, .186), ('Pendel', 0, 1.47, .03), ('Uhrgewicht', -.115, 1.12, -.03), ('Uhrgewicht', .115, 1.2, -.03), ('Eulenaugen', 0, 1.435, .149)],
++    Grammophon=[('Grammophon',), ('Schallplatte', -.01, .196, .02), ('Trichter', -.02, .54, -.10), ('Tonarm', .14, .262, -.14), ('Kurbel', .195, .10, .05), ('Note_2', -.22, .86, .24), ('Note_1', -.34, 1.02, .34), ('Note_3', -.1, 1.06, .30)], **BAU2)
++def probe_():
++    W_ = os.environ.get('P', 'Harfe').split(','); b = {n: 1.2 for n in BAU}; n = len(W_); wi = float(os.environ.get('W', '0.35')); ab = float(os.environ.get('AB', '3.2')); hz = float(os.environ.get('HZ', '1.0')); br = float(os.environ.get('BR', '1.3'))
++    def szene():
++        for i, w in enumerate(W_):
++            for t in BAU[w]: stelle('FS_' + t[0], T((i - (n - 1) / 2) * br, 0, 0, wi) @ G_(*t[1:]))
++    probe(os.environ.get('BILD_', 'probe.jpg'), szene, (0, -ab, hz + ab * .16), (0, 0, hz), int(os.environ.get('B', '1500')), int(os.environ.get('H', '1000')), 24, float(os.environ.get('MM', '40')))
++if sys.argv[1:] == ['probe']: _w = {'FS_' + t[0] for w in os.environ.get('P', 'Harfe').split(',') for t in BAU[w]}; BAUTEN[:] = [b for b in BAUTEN if b.name in _w]
++if __name__ == '__main__': fertig('FS', 'fs', 2048 if Q else 4096, probe_=probe_)
+diff --git a/tools/schlossfund/fund2.py b/tools/schlossfund/fund2.py
+new file mode 100644
+index 0000000..bb8bbfd
+--- /dev/null
++++ b/tools/schlossfund/fund2.py
+@@ -0,0 +1,265 @@
++# Zweiter Teil der Fundstücke des Schlosses: Teeservice, Aquarium, Alraunen, Schaukelstuhl, Blumenampel (wird von fund.py eingelesen)
++
++# ---- Bilder
++import ast; _q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'firnwerk', 'firnstoffe.py'), encoding='utf8').read()
++for _k in ast.parse(_q).body:   # Strickmuster und Fischschuppen von den Fundstücken des Frostschlosses
++    if isinstance(_k, ast.FunctionDef) and _k.name in ('strickbild', 'schuppenbild'): exec(ast.get_source_segment(_q, _k))
++def fischbild(L, bauch, streifen=(), sf='ffffff', rand_='1c1424', n=384, k=12):   # Fischhaut: u vom Maul zum Schwanz, v vom Bauch zum Rücken; streifen = [(Mitte, halbe Breite), …]
++    F, H = schuppenbild(L, bauch, n, k); y, x = np.mgrid[0:n, 0:n] / n; w = 0.018 * np.sin(y * tau * 1.5)
++    for m, b in streifen: d = np.abs(x - m - w); F = leg_(F, glatt01((b + 0.018 - d) / 0.008), rand_); F = leg_(F, glatt01((b - d) / 0.008), sf)
++    return np.clip(F, 0, 1), H
++def wasserwand(n=768, h=512):   # Rückwand des Beckens: Lichtstrahlen in der Tiefe, Umrisse von Tang und Felsen
++    y, x = np.mgrid[0:h, 0:n]; v, u = 1 - y / h, x / n; s = u + 0.35 * (1 - v) * (u - 0.4); st = np.clip(np.sin(s * 23 + 1.2 * np.sin(s * 9)) * 0.5 + 0.5, 0, 1) ** 2 * glatt01((v - 0.12) / 0.7); F = rampe_([(0, '08204c'), (0.35, '10488c'), (0.7, '2090c4'), (1, '7ce8ec')], np.clip(v * 0.86 + 0.20 * st * v + 0.12 * (rausch2(h, n, 5, 7, 4) - 0.5), 0, 1)); q = np.random.default_rng(5)
++    for tiefe, c in ((0.30, '104878'), (0.18, '0a2c54')):
++        F = leg_(F, glatt01((tiefe * (0.35 + 0.65 * (0.5 + 0.5 * np.sin(u * 13 + tiefe * 40)) * (0.6 + 0.4 * np.sin(u * 5.1 + 2))) - v) / 0.02), c)
++        for i in range(9): cx = q.uniform(0, 1); hh = tiefe * q.uniform(1.2, 2.4); F = leg_(F, glatt01((0.010 * (1.1 - v / hh) - np.abs(u - cx - 0.018 * np.sin(v * 26 + i))) / 0.004) * (v < hh), c)
++    for i in range(40): cx, cy, r = q.uniform(0, 1), q.uniform(0.15, 0.95), q.uniform(0.003, 0.009); d = np.hypot(u - cx, (v - cy) * h / n); F = leg_(F, 0.6 * glatt01((0.0025 - np.abs(d - r)) / 0.002), 'd0fcff')
++    return np.clip(F, 0, 1), np.clip(F, 0, 1) * (0.22 + 0.30 * st[..., None] * v[..., None]), 0 * v
++def spiegelbild(n=512):   # Wasserspiegel des Beckens: Lichtnetz
++    y, x = np.mgrid[0:n, 0:n] / n; W = np.minimum(np.abs(rausch2(n, n, 7, 7, 3) - 0.5), np.abs(rausch2(n, n, 11, 11, 6) - 0.5)); m = np.clip(1 - W * 16, 0, 1) ** 1.5; F = rampe_([(0, '2c98c0'), (0.5, '70dce4'), (1, 'f0ffff')], np.clip(0.30 + 0.70 * m, 0, 1)); return F, F * (0.16 + 0.5 * m[..., None]), m
++def tablettbild(n=1024):   # graviertes Goldtablett: gebürsteter Glanz, Rosette, Rankenkranz
++    x, y = feld_(n); r, w = np.hypot(x, y), np.arctan2(y, x); gl = np.clip(np.cos(w * 2 - .9), 0, 1) ** 3 + .5 * np.clip(np.cos(w * 2 + 1.4), 0, 1) ** 6; F = rampe_([(0, 'a87820'), (0.45, 'd8a844'), (0.8, 'f4d484'), (1, 'fff8d8')], np.clip(.30 + .45 * gl * (.35 + .65 * r) + .10 * np.sin(r * 310) * .5 + .14 * (rausch2(n, n, 5, 5, 3) - .5), 0, 1)); m = np.zeros((n, n)); li = lambda d, b: glatt01((b - np.abs(d)) / .003)
++    for k, r0, r1 in ((12, .06, .34), (12, .10, .27)): t = np.abs(((w * k / tau + (.5 if r0 > .08 else 0)) % 1) * 2 - 1); h = r0 + (r1 - r0) * np.sqrt(np.clip(1 - t ** 1.6, 0, 1)); m = np.maximum(m, li(r - h, .005) * (r > .05))
++    for q, b in ((.05, .005), (.37, .006), (.40, .003), (.80, .003), (.83, .006), (.955, .005)): m = np.maximum(m, li(r - q, b))
++    W = .60 + .085 * np.sin(w * 8); m = np.maximum(m, li(r - W, .0055) * (r > .4))
++    for i in range(16): cw = tau * (i + .5) / 16 + .0; rr = .60 - .075 * np.sin(cw * 8 + 0) * 1.0; cx, cy = rr * math.cos(cw), rr * math.sin(cw); d = np.hypot(x - cx, y - cy); a_ = np.arctan2(y - cy, x - cx); m = np.maximum(m, li(d - .052 * (.70 + .30 * np.abs(np.cos(a_ * 2.5))), .004)); m = np.maximum(m, glatt01((.012 - d) / .004))
++    k = np.abs(((w * 60 / tau) % 1) * 2 - 1); m = np.maximum(m, li((r - .875) - .030 * k, .004) * (r > .85)); return np.clip(leg_(F, .82 * m, '6c4008'), 0, 1), 1 - m
++def deckenbild(nx=5, ny=7, k=192):   # Häkeldecke aus bunten Quadraten
++    C = ['e8842c', '3c9c64', 'c8407c', '2c94a8', 'e8b83c', '7c58c8']; B = np.zeros((ny * k, nx * k, 3)); H = np.zeros((ny * k, nx * k)); y, x = np.mgrid[0:k, 0:k] / k * 2 - 1; r, m, w = np.hypot(x, y), np.maximum(np.abs(x), np.abs(y)), np.arctan2(y, x)
++    for i in range(ny):
++        for j in range(nx):
++            c1, c2, c3 = C[(i * 2 + j * 3) % 6], C[(i * 2 + j * 3 + 2) % 6], C[(i + j * 5 + 4) % 6]; F = np.ones((k, k, 3)) * farb('fbf0dc'); F = leg_(F, glatt01((0.84 - m) / 0.02), c1); F = leg_(F, glatt01((0.62 - m) / 0.02), 'fbf0dc'); F = leg_(F, glatt01((0.50 * (0.80 + 0.20 * np.abs(np.cos(w * 4))) - r) / 0.03), c2); F = leg_(F, glatt01((0.26 * (0.8 + 0.2 * np.abs(np.cos(w * 3))) - r) / 0.03), c3); F = leg_(F, glatt01((0.09 - r) / 0.03), 'ffe070')
++            ring_ = 0.5 + 0.5 * np.cos(m * 38); masche = 0.5 + 0.5 * np.cos(np.where(np.abs(x) > np.abs(y), y, x) * 40 + np.floor(m * 6) * pi); hh = ring_ * 0.5 + masche * 0.5; B[i * k:(i + 1) * k, j * k:(j + 1) * k] = F * (0.74 + 0.30 * hh[..., None]); H[i * k:(i + 1) * k, j * k:(j + 1) * k] = hh
++    return np.clip(B, 0, 1), H
++def alraunblatt(L, n=192):   # runzliges Blatt mit heller Mittelader
++    y, x = np.mgrid[0:n, 0:n] / n; v, s = 1 - y, np.abs(x - 0.5) * 2; ad = np.clip(1 - np.abs(((v * 7 - s * 2.4) % 1) - 0.5) * 9, 0, 1) * (s < 0.92); mi = np.clip(1 - s * 14, 0, 1); beul = 0.5 + 0.5 * np.sin((v * 7 - s * 2.4) * tau + pi) * np.cos(s * 5); F = rampe_(L, np.clip(0.22 + 0.45 * v + 0.22 * beul + 0.14 * (rausch2(n, n, 6, 6, 3) - 0.5), 0, 1)); F = leg_(F, 0.55 * ad, 'c8e890'); F = leg_(F, 0.85 * mi, 'dcf4a4'); return F, 0.6 * beul + 0.4 * mi
++FI5 = dict(kante=('ffffff', 0.30), kantenweite=0.004, fuge=('081428', 0.6), fugenweite=0.03, relief=0.4)
++bildstoff('fi_1', fischbild([(0, 'ffa848'), (0.5, 'f87820'), (1, 'd84c10')], 'ffc070', ((0.26, 0.045), (0.55, 0.055), (0.86, 0.030))), **FI5); bildstoff('fi_2', fischbild([(0, '58a8f8'), (0.5, '2868e0'), (1, '1838a0')], '78c8ff', ((0.80, 0.09),), 'ffd840'), **FI5); bildstoff('fi_3', fischbild([(0, 'ffb8d8'), (0.5, 'f868a8'), (1, 'b82c78')], 'ffe8f4', ((0.42, 0.03), (0.60, 0.02)), 'ffe8f8', 'a82068'), **FI5)
++bildstoff('fi_4', fischbild([(0, 'fff08c'), (0.5, 'f8d030'), (1, 'd89c10')], 'fffcd8', ((0.22, 0.035), (0.50, 0.035), (0.78, 0.035)), '2c2848', '2c2848'), **FI5); bildstoff('fi_5', fischbild([(0, '80f0d0'), (0.5, '30b898'), (1, '107868')], 'e0fff4', ((0.46, 0.11),), '4860d8', '18407c'), **FI5)
++bildstoff('tablett', tablettbild(), 0.5, kante=('fff4c8', 0.5), kantenweite=0.006, fuge=('3c2006', 0.7), fugenweite=0.06, relief=0.5); bildg('wasserw', wasserwand(), 0.1, kante=('ffffff', 0), fuge=('04143c', 0.7), fugenweite=0.10, relief=0.1); bildg('wasserf', spiegelbild(), 0.3, kante=('ffffff', 0), fuge=('04143c', 0.2), fugenweite=0.03, relief=0.3); bildstoff('decke_h', deckenbild(), 0.9, kante=('ffffff', 0.15), fuge=('2c140c', 0.7), fugenweite=0.05, relief=0.9)
++for n_, L_ in (('fs_bl', [(0, '144c2c'), (0.4, '2c7c3c'), (0.75, '68b04c'), (1, 'b0dc70')]), ('fs_bl2', [(0, '14504c'), (0.4, '2c8468'), (0.75, '64b88c'), (1, 'b8ecc0')])): bildstoff(n_, alraunblatt(L_), 0.6, kante=('f0ffc8', 0.35), kantenweite=0.005, fuge=('04200c', 0.75), fugenweite=0.10, relief=0.6)
++for n_, L_ in (('bt_p', [(0, 'fff0a0'), (0.25, 'ff9cc4'), (0.7, 'f05094'), (1, 'ffb8d8')]), ('bt_o', [(0, 'c84810'), (0.3, 'ffa028'), (0.8, 'ffd048'), (1, 'fff4b0')]), ('bt_v', [(0, 'fff4d0'), (0.28, 'b890f8'), (0.75, '7848d8'), (1, 'd8c0ff')])): bildstoff(n_, blattbild(L_), fuge=('30082c', 0.5), fugenweite=0.05, relief=0.3, tiefe=0.003, kante=('ffffff', 0.25), kantenweite=0.004)
++stoff('wurzel', [(0, '8c5430'), (0.35, 'c08454'), (0.7, 'e4b480'), (1, 'f8dcac')], 3.0, streck=(1, 1, 5.0), stueck=0.05, kante=('fff0c8', 0.45), kantenweite=0.010, fuge=('381408', 0.85), fugenweite=0.10, relief=0.9, tiefe=0.010, ader=('6c3818', 0.05, 0.6, 3.0)); stoff('wange', [(0, 'f07860'), (1, 'ffb098')], 4.0, relief=0.2, fuge=('8c3820', 0.4), fugenweite=0.03); stoff('mund', [(0, '4c0c14'), (1, '8c2028')], 4.0, relief=0.1)
++GL_ = dict(stueck=0.05, koerner=0.15, kante=('fff0d0', 0.55), kantenweite=0.008, fuge=('0c0c14', 0.8), fugenweite=0.14, relief=0.25, tiefe=0.006)
++for n_, r_, g_f in (('gl_t', ('0c5c64', '1c9498', '70d8cc'), 'c8fff4'), ('gl_r', ('8c2c18', 'd05c34', 'f8a070'), 'ffe0c8'), ('gl_v', ('3c1c78', '7044b8', 'b48cec'), 'e8d8ff'), ('gl_b', ('143078', '2c5cc0', '80b0f4'), 'd8e8ff')): stoff(n_, [(0, r_[0]), (0.5, r_[1]), (1, r_[2])], 2.6, glanz=(g_f, 0.42, r_[0]), ader=(r_[0], 0.05, 0.35, 2.0), **GL_)
++stoff('warm', [(0, 'f0a058'), (0.5, 'ffc884'), (1, 'ffeec8')], 1.6, relief=0.2, kante=('ffffff', 0), fuge=('c05818', 0.35), fugenweite=0.05, glut=('c86c20', 'ffc470')); bildstoff('strick_w', strickbild('c0a890', 'fffaf0'), kante=('ffffff', 0.2), fuge=('4c3828', 0.75), fugenweite=0.05, relief=0.8)
++stoff('wolle_l', [(0, '7c3ca0'), (0.5, 'b068d0'), (1, 'e0b0f4')], 14.0, stueck=0.1, kante=('fce8ff', 0.4), kantenweite=0.004, fuge=('280838', 0.85), fugenweite=0.03, relief=1.0, tiefe=0.006); bildstoff('strick_l', strickbild('7c3ca0', 'dca8f0'), kante=('f8e0ff', 0.2), fuge=('280838', 0.8), fugenweite=0.05, relief=0.9)
++stoff('samt_r', [(0, '6c0c20'), (0.5, 'a81c38'), (1, 'e05868')], 5.0, stueck=0.06, kante=('ffb0b0', 0.45), kantenweite=0.012, fuge=('20020a', 0.85), fugenweite=0.12, relief=0.5, tiefe=0.006); stoff('samt_b', [(0, '142c70'), (0.5, '2850b0'), (1, '6c98e8')], 5.0, stueck=0.06, kante=('c0d8ff', 0.45), kantenweite=0.012, fuge=('040a24', 0.85), fugenweite=0.12, relief=0.5, tiefe=0.006)
++stoff('kies', [(0, 'b08c5c'), (0.4, 'dcbc84'), (0.8, 'f4e0b0'), (1, 'ffffff')], 14.0, stueck=0.1, koerner=0.9, kante=('ffffff', 0.2), fuge=('4c3014', 0.8), fugenweite=0.10, relief=1.2, tiefe=0.012); stoff('schlossst', [(0, '7c70a8'), (0.45, 'b0a4d4'), (0.8, 'd8d0ec'), (1, 'f8f4ff')], 5.0, stueck=0.15, kante=('ffffff', 0.6), kantenweite=0.005, fuge=('201840', 0.85), fugenweite=0.05, relief=0.8, tiefe=0.006, ader=('6c60a0', 0.04, 0.5, 2.5)); stoff('schlossd', [(0, '24407c'), (0.5, '3c68c0'), (1, '8cb8f8')], 6.0, stueck=0.15, kante=('d8ecff', 0.6), kantenweite=0.004, fuge=('081030', 0.85), fugenweite=0.04, relief=0.8, tiefe=0.005)
++for n_, a_, b_, c_ in (('kor_r', 'a81c40', 'f85878', 'ffc0c8'), ('kor_o', 'b84c08', 'ff9430', 'ffe0a0'), ('kor_v', '5c1c98', 'a858e8', 'ecc8ff')): stoff(n_, [(0, a_), (0.5, b_), (1, c_)], 12.0, stueck=0.1, koerner=0.6, kante=('ffffff', 0.5), kantenweite=0.004, fuge=(a_, 0.7), fugenweite=0.04, relief=0.8, tiefe=0.005)
++stoff('keks', [(0, '8c4c1c'), (0.5, 'd08c44'), (1, 'f4c47c')], 9.0, stueck=0.2, koerner=0.6, kante=('ffe4b0', 0.4), kantenweite=0.004, fuge=('381404', 0.8), fugenweite=0.03, relief=0.9, tiefe=0.004); stoff('keks_d', [(0, '34160c'), (0.5, '643018'), (1, '9c5c34')], 9.0, stueck=0.2, koerner=0.5, kante=('e0a878', 0.4), kantenweite=0.004, fuge=('100402', 0.8), fugenweite=0.03, relief=0.9, tiefe=0.004); stoff('teesp', [(0, '8c3c0c'), (0.6, 'd0701c'), (1, 'f8b860')], 5.0, kante=('ffffff', 0), fuge=('3c1404', 0.7), fugenweite=0.02, relief=0.05, glanz=('ffe0a0', 0.4, '8c3c0c'))
++SCHARF.update(tablett=1.0, fi_1=2.2, fi_2=2.2, fi_3=2.2, fi_4=2.2, fi_5=2.2, wasserw=0.45, wasserf=0.35, decke_h=1.1, fs_bl=0.8, fs_bl2=0.8, bt_p=0.8, bt_o=0.8, bt_v=0.8, wurzel=1.3, wange=0.8, mund=0.8, gl_t=1.0, gl_r=1.0, gl_v=1.0, gl_b=0.8, wolle_l=1.2, strick_l=1.5, samt_r=0.7, samt_b=0.7, kies=0.7, schlossst=1.3, schlossd=1.0, keks=1.2, keks_d=1.2, teesp=0.8)
++
++# ---- Formen
++def laub_(a, p, d, l, b, mat, haeng=.35, nk=None, nq=None, falte=.18, welle=.0, hoch=V((0, 0, 1))):   # Blatt von p in Richtung d: Mittelrippe gefaltet, Spitze hängt, Rand gewellt
++    p, d = V(p), V(d).normalized(); q = d.cross(hoch); q = V((1, 0, 0)) if q.length < 1e-3 else q.normalized(); n = q.cross(d).normalized(); ph = a.r.uniform(0, 6); nk, nq = nk or tauQ(7, 3), nq or tauQ(4, 2)
++    def F(u, v): s = 2 * u - 1; br = b * .5 * math.sin(pi * min(1, .06 + .94 * v ** .82)) ** .85; return p + d * (l * (v - .12 * haeng * v * v)) + q * (s * br) + n * (abs(s) * br * falte * 2 - .4 * falte * b * v + welle * b * math.sin(v * 15 + ph + s) * abs(s)) + V((0, 0, -1)) * (haeng * l * v * v * .62)
++    flaeche(a, F, fein.genau(nq), fein.genau(nk), mat, None, a.r.random(), um=False, uv=lambda u, v: (u, .01 + .98 * v))
++def bluete_(a, p, d, r, mat, n=6, ringe=2): kbluete(a, p, d, r, mat, n, ringe, 1.0, 'staub', .62)
++def polsterk(a, r, h, mat, L, n=None): kugel(a, 1.0, mat, L @ M.Diagonal((r, r, h, 1)), n)
++
++# ================================================================ Teeservice: bemaltes Porzellan mit Goldrand auf einem Silbertablett; Kanne schwebt und schenkt ein
++fein.stufe(1.0, 0.62); a = ANFANG('Teeservice', 40, winkel=48)
++a.dreh([(0, .010), (.196, .010), (.2145, .0135), (.232, .024), (.246, .034), (.254, .034), (.257, .029), (.250, .022), (.236, .010), (.218, .001), (.0, .0)][::-1], 'gold', tauQ(84, 30)); PC and perlen(a, [(.2505 * math.cos(tau * i / 84), .2505 * math.sin(tau * i / 84), .036) for i in range(84)], .0034); bildscheibe(a, .212, 'tablett', T(0, 0, .0133), tauQ(72, 26)); a.dreh([(.209, .0125), (.212, .0152), (.216, .0142)], 'gold', tauQ(72, 26))
++for s in (-1, 1): a.rohr(kurve([(s * .240, -.055, .030), (s * .272, -.052, .040), (s * .292, -.026, .048), (s * .296, 0, .050), (s * .292, .026, .048), (s * .272, .052, .040), (s * .240, .055, .030)], tauQ(5, 2)), [.0055, .0062, .0075, .0085, .0075, .0062, .0055], 'gold', tauQ(12, 6)); PC and [blattwerk(a, (0, 0, 0), .036, .018, 'gold', T(s * .244, y, .035, s * pi / 2 + 0) @ M.Rotation(-.9, 4, 'X'), .5) for y in (-.055, .055)]
++TASSEN = [(.092, .015, 'porz_b'), (.02, -.135, 'porz_r'), (-.125, -.110, 'porz_v')]
++for x, y, m_ in TASSEN: a.dreh([(0, .0100), (.024, .0100), (.028, .0125), (.046, .0165), (.0620, .0245), (.0628, .0260), (.0610, .0262), (.046, .0195), (.027, .0155), (.0, .0150)], 'porz', tauQ(40, 15), T(x, y, 0)); a.dreh([(.0600, .0258), (.0615, .0272), (.0632, .0265), (.0628, .0245)][::-1], 'gold', tauQ(40, 15), T(x, y, 0)); a.dreh([(.036, .0175), (.0365, .0186), (.043, .0200), (.0435, .0190)][::-1], {'porz_b': 'gl_b', 'porz_r': 'wange', 'porz_v': 'gl_v'}[m_], tauQ(36, 14), T(x, y, 0))
++# Keksteller
++GX, GY = -.02, .150; a.dreh([(0, .0100), (.040, .0100), (.046, .014), (.066, .021), (.0725, .0275), (.0715, .0290), (.064, .0245), (.044, .0180), (0, .0165)], 'porz', tauQ(44, 16), T(GX, GY, 0), kante=(lambda w: 1 + .025 * math.cos(12 * w)) if PC else None); a.dreh([(.0695, .0278), (.0715, .0302), (.0742, .0290), (.0732, .0270)][::-1], 'gold', tauQ(44, 16), T(GX, GY, 0), kante=(lambda w: 1 + .025 * math.cos(12 * w)) if PC else None)
++KEKS = [(0, 0, 0, .3), (.036, .006, 0, 0), (-.012, .036, 0, 1.0), (-.034, -.012, 0, 2.0), (.012, -.036, 0, 3.0), (.016, .012, 1, .5), (-.016, .006, 1, 1.7), (.002, -.016, 1, 2.9)] if PC else [(.024, .010, 0, 0), (-.020, .020, 0, 1.0), (-.006, -.026, 0, 2.0), (0, 0, 1, .5)]
++for i, (x, y, e, w) in enumerate(KEKS):
++    L = T(GX + x, GY + y, .0165 + .0085 * e, w, .06 * math.sin(i * 2), .06 * math.cos(i * 3)); art = i % 3; m_ = ('keks', 'keks_d', 'keks')[art]; a.dreh([(0, 0), (.0185, .0004), (.0200, .0035), (.0185, .0070), (.010, .0085), (0, .0088)], m_, tauQ(26, 11), L, kante=(lambda q: 1 + (.05 if art else .02) * math.cos(9 * q)) if PC else None)
++    if art == 0: [kugel(a, .0024, 'keks_d', L @ T(.0115 * math.cos(q) * k, .0115 * math.sin(q) * k, .0085), 6, (1, 1, .7), 4) for q, k in tauQ(((0, 1), (1.3, .7), (2.4, 1), (3.6, .8), (4.7, 1.1), (5.6, .5)), ())]
++    elif art == 2: a.dreh([(.0075, .0082), (.0085, .0105), (.0050, .0125), (0, .0130)], 'frucht', tauQ(16, 8), L)
++    else: PC and [a.rohr([L @ V((x_, -.013, .0085)), L @ V((x_ + .004, 0, .0098)), L @ V((x_, .013, .0085))], .0014, 'porz', 5) for x_ in (-.008, 0, .008)]
++# Zuckerdose mit Würfeln und Zange
++ZX, ZY = .150, -.085; drehbild(a, [(q.x, q.z) for q in _f._kurve([V((r, 0, z)) for r, z in ((.018, .010), (.020, .013), (.031, .024), (.0335, .036), (.0290, .047), (.0305, .052))], 2)] if PC else [(.018, .010), (.031, .024), (.033, .037), (.030, .052)], 'porz_v', T(ZX, ZY, 0), tauQ(36, 14), 1); a.dreh([(.0305, .052), (.0290, .0525), (.0275, .046), (.0300, .036), (0, .030)], 'porz', tauQ(32, 12), T(ZX, ZY, 0), innen=True); a.dreh([(.0285, .0515), (.0300, .0545), (.0320, .0520), (.0305, .0500)][::-1], 'gold', tauQ(36, 14), T(ZX, ZY, 0))
++for i in range(tauQ(9, 4)): w = i * 2.4; r = .017 * math.sqrt(i / 9); kasten(a, (.0115, .0115, .0115), 'kreide', T(ZX + r * math.cos(w), ZY + r * math.sin(w), .0465 + .0045 * ((i * 5) % 3), i * 1.3, .25 * math.sin(i), .25 * math.cos(i * 2)), fase=.0012)
++if PC: [a.rohr(kurve([(ZX - .002, ZY + s * .003, .056), (ZX + .022, ZY + s * .009, .070), (ZX + .052, ZY + s * .006, .078), (ZX + .062, ZY, .079)], 4), [.0014, .0020, .0020, .0022], 'gold', 7) for s in (-1, 1)]
++# Zitronenscheiben am Rand der mittleren Tasse
++if PC: [(a.dreh([(0, -.0016), (.0125, -.0016), (.0135, 0), (.0125, .0016), (0, .0016)], 'sahne', 26, L_), a.dreh([(.0118, -.0020), (.0140, 0), (.0118, .0020)], 'orange', 26, L_), [kasten(a, (.0013, .0100, .0040), 'orange', L_ @ T(0, 0, 0, q) @ T(0, .006, 0), fase=0) for q in (tau * i / 7 for i in range(7))]) for L_ in (T(.072, -.140, .0275, .4, .15), T(.082, -.118, .0290, 1.4, -.1, .2))]
++def tasse(a, m_):   # Ursprung: Mitte der Untertasse in Bodenhöhe der Tasse
++    P = [(.0165, -.006), (.0185, -.0035), (.0170, -.0005), (.0240, .0060), (.0330, .0200), (.0372, .0340), (.0400, .0480)] if PC else [(.0175, -.006), (.0175, -.0005), (.0320, .0180), (.0400, .0480)]; P = P[:3] + [(q.x, q.z) for q in _f._kurve([V((r, 0, z)) for r, z in P[2:]], 2)[1:]] if PC else P; KR_ = (lambda w: 1 + .022 * math.cos(8 * w)) if PC else None
++    drehbild(a, P, m_, None, tauQ(48, 16), 1, KR_); a.dreh([(.0400, .0480), (.0388, .0482), (.0350, .0360)], 'porz', tauQ(48, 16), None, kante=KR_, innen=True, hart=True); a.dreh([(.0355, .0375), (0, .0375)], 'teesp', tauQ(36, 14), None); a.dreh([(.0384, .0476), (.0394, .0496), (.0408, .0482), (.0398, .0464)][::-1], 'gold', tauQ(48, 16), None, kante=KR_)
++    a.rohr(kurve([(.0375, 0, .0400), (.0520, 0, .0440), (.0600, 0, .0330), (.0520, 0, .0180), (.0315, 0, .0150)], tauQ(5, 2)), [.0030, .0034, .0036, .0032, .0028], 'gold', tauQ(9, 5), spitz=False); PC and kugel(a, .0036, 'gold', T(.0575, 0, .0440), 9, k=5)
++for i, (x, y, m_) in enumerate(TASSEN): fein.stufe(1.0, .8); a = ANFANG(f'Teetasse_{i + 1}', 41 + i, haengt=.9); tasse(a, m_)
++fein.stufe(1.0, .7); a = ANFANG('Teekanne', 45, haengt=.9, winkel=50); K0 = M.Rotation(.35, 4, 'Y') @ T(0, 0, -.060)   # Ursprung in der Mitte der Kanne; sie steht im Spiel schräg
++drehbild(a, [(q.x, q.z) for q in _f._kurve([V((r, 0, z)) for r, z in ((.034, 0), (.050, .010), (.074, .038), (.0795, .062), (.0700, .092), (.0480, .114), (.0400, .121))], tauQ(3, 1))], 'porz_r', K0, tauQ(56, 20), 2, (lambda w: 1 + .012 * math.cos(16 * w)) if PC else None)
++a.dreh([(.0, -.006), (.030, -.006), (.038, -.003), (.037, .002), (.033, .004)], 'gold', tauQ(36, 14), K0); a.dreh([(.0395, .119), (.0425, .122), (.0410, .126), (.0380, .127)], 'gold', tauQ(36, 14), K0); drehbild(a, [(.0395, .126), (.0370, .134), (.0260, .143), (.0100, .148), (.0060, .1485)], 'porz_r', K0, tauQ(36, 14), 1); a.dreh([(.0070, .147), (.0095, .150), (.0050, .154), (.0085, .160), (.0105, .166), (.0070, .173), (0, .175)], 'gold', tauQ(18, 9), K0); PC and [blattwerk(a, (0, 0, 0), .018, .010, 'gold', K0 @ T(.006 * math.sin(w), -.006 * math.cos(w), .149, w) @ M.Rotation(1.25, 4, 'X'), .5) for w in (tau * i / 6 for i in range(6))]
++a.rohr(kurve([K0 @ V(p) for p in ((.062, 0, .036), (.096, 0, .046), (.112, 0, .078), (.120, 0, .108), (.142, 0, .124))], tauQ(6, 2)), [.0185, .0155, .0115, .0090, .0078], 'porz', tauQ(18, 8), spitz=False); a.dreh([(.0075, -.004), (.0100, 0), (.0085, .004), (.0055, .003), (.0050, -.004)], 'gold', tauQ(18, 8), K0 @ T(.1435, 0, .1250, 0, 0, .92)); PC and [blattwerk(a, (0, 0, 0), l, .026, 'gold', K0 @ T(.0705, 0, .0315, -pi / 2) @ T(0, -.012 * s, 0) @ M.Rotation(.9 * s, 4, 'X'), .4) for l, s in ((.050, -1), (.040, 1))]
++a.rohr(kurve([K0 @ V(p) for p in ((-.056, 0, .104), (-.092, 0, .124), (-.124, 0, .104), (-.122, 0, .066), (-.094, 0, .036), (-.072, 0, .040))], tauQ(6, 2)), [.0060, .0068, .0072, .0066, .0056, .0045], 'gold', tauQ(12, 6), spitz=False); PC and [blattwerk(a, (0, 0, 0), .030, .016, 'gold', K0 @ T(-.112, 0, .118, pi / 2) @ M.Rotation(.8, 4, 'X'), .8), schnecke(a, -.104, 0, .030, .010, 1, 'gold', .0036, 1.2, K0)]
++fein.stufe(1.0, .8); a = ANFANG('Teestrahl', 46, haengt=1.0); a.rohr(kurve([(.0010, 0, .0850), (.0040, 0, .055), (.0045, 0, .010), (.0060, 0, -.075)], tauQ(5, 2)), [.0052, .0044, .0036, .0044], 'teesp', tauQ(9, 5), spitz=False)
++fein.stufe(1.0, .8); a = ANFANG('Teeloeffel', 47, haengt=1.0); a.rohr(kurve([(.004, 0, -.012), (.011, 0, .014), (.020, 0, .044), (.023, 0, .062)], tauQ(4, 2)), [.0017, .0019, .0026, .0034] if PC else [.0028, .0030], 'gold', tauQ(8, 4), flach=.6); kugel(a, .0062, 'ed_a', T(.0235, 0, .066), tauQ(12, 7), k=tauQ(7, 4))
++
++# ================================================================ Aquarium: Schrank mit Schnitztüren, Goldgestell, Korallengarten mit Schlösschen; die Fische ziehen ihre Kreise
++fein.stufe(1.0, 0.62); a = ANFANG('Aquarium', 50, winkel=46); B_, T_, H_, Y_ = 1.10, .46, .56, .72
++gesims(a, B_, T_, .010, [(.036, 0), (.044, .008), (.044, .040), (.030, .054), (.018, .070), (0, .090)] if PC else [(.044, 0), (.044, .040), (0, .090)], 'nuss_q'); kasten(a, (B_, T_, .550), 'nuss_d', T(0, 0, .363), fase=.006); gesims(a, B_, T_, .628, [(0, 0), (.008, .012), (.028, .034), (.044, .046), (.044, .078), (.034, .090), (-.02, .092)] if PC else [(0, 0), (.044, .044), (.044, .084), (-.02, .092)], 'nuss_q', deckel=True)
++for s in (-1, 1):   # zwei Türen mit Welle und Muschel
++    a.lage = T(0, -.230, 0); feldchen(a, *sorted((s * .020, s * .500)), .125, .605, 0, 'schnitz', 'gold', .030, .016, zu=.62); a.lage = M.Identity(4); L = T(s * .260, -.238, .335); L = T(s * .260, -.244, .365); [blattwerk(a, (0, 0, 0), .058, .030, 'gold', L @ M.Rotation(tau * i / tauQ(8, 5), 4, 'Y'), .35) for i in range(tauQ(8, 5))]; niete(a, (0, -.004, 0), .021, 'ed_a', L, .8, 14)
++    a.dreh([(.010, 0), (.011, .010), (.007, .016), (.016, .026), (.017, .034), (.010, .042), (0, .044)], 'gold', tauQ(18, 8), RUND(s * .052, .365, -.244)); a.dreh([(.018, 0), (.020, .003), (.013, .006)], 'gold', tauQ(20, 8), RUND(s * .052, .365, -.244)); a.lage = T(0, 0, 0, s * pi / 2) @ T(0, -.550, 0); feldchen(a, -.190, .190, .125, .605, 0, 'nuss_h', 'nuss_d', .030, .014, zu=.45); a.lage = M.Identity(4)
++    saeulchen(a, s * .528, -.206, .100, .630, .020)
++tatzen(a, [(sx * .535, sy * .215, math.atan2(sy, sx)) for sx in (-1, 1) for sy in (-1, 1)], .024, .030, .070)
++for sx in (-1, 1):
++    for sy in (-1, 1): saeulchen(a, sx * B_ / 2, sy * T_ / 2, Y_, Y_ + H_ + .004, .0125); a.dreh([(.016, 0), (.020, .006), (.013, .014), (.018, .026), (.019, .034), (.012, .046), (.004, .056), (0, .066)], 'gold', tauQ(18, 8), T(sx * B_ / 2, sy * T_ / 2, Y_ + H_ + .002))
++for z, h in ((Y_ + .010, .024), (Y_ + H_ - .008, .026)):   # Rahmen
++    for s in (-1, 1): kasten(a, (B_, .024, h), 'gold', T(0, s * T_ / 2, z), fase=.005); kasten(a, (.024, T_, h), 'gold', T(s * B_ / 2, 0, z), fase=.005)
++PC and perlen(a, [(-.525 + 1.05 * i / 50, -T_ / 2 - .013, Y_ + H_ - .008) for i in range(51)], .0050)
++[blattwerk(a, (0, 0, 0), .070, .040, 'gold', T(s * .535, -.243, Y_ + H_ - .030) @ M.Rotation(pi - s * .75, 4, 'Y'), .5) for s in (-1, 1)]
++# Kies in Wellen, Rückwand
++kh = lambda x, y: Y_ + .046 + .014 * math.sin(x * 7 + 1) * math.cos(y * 9) + .012 * (y / .22) + .006 * noise.noise(V((x * 14, y * 14, 1)))
++flaeche(a, lambda u, v: ((u - .5) * (B_ - .02), (v - .5) * (T_ - .02), kh((u - .5) * (B_ - .02), (v - .5) * (T_ - .02))), fein.genau(tauQ(34, 12)), fein.genau(tauQ(14, 5)), 'kies', None, .5)
++for s in (-1, 1): flaeche(a, lambda u, v: ((u - .5) * (B_ - .02), s * (T_ / 2 - .010), Y_ + .020 + v * (kh((u - .5) * (B_ - .02), s * (T_ / 2 - .010)) - Y_ - .020)), fein.genau(tauQ(34, 12)), 1, 'kies', None, .5, um=s > 0); flaeche(a, lambda u, v: (s * (B_ / 2 - .010), (u - .5) * (T_ - .02), Y_ + .020 + v * (kh(s * (B_ / 2 - .010), (u - .5) * (T_ - .02)) - Y_ - .020)), fein.genau(tauQ(14, 5)), 1, 'kies', None, .5, um=s < 0)
++flaeche(a, lambda u, v: ((u - .5) * (B_ - .02), T_ / 2 - .014, Y_ + .02 + v * (H_ - .05)), 1, 1, 'wasserw', None, .5, uv=lambda u, v: (u, .01 + .98 * v)); kasten(a, (B_ - .01, .008, H_ - .02), 'nuss_q', T(0, T_ / 2 - .006, Y_ + H_ / 2), fase=0)
++# Schlösschen auf einem Felsen
++X_, Y0 = -.26, .035; SZ = Y_ + .055; fb = [(-.10, .02, .075), (.06, .05, .085), (.02, -.03, .070), (-.03, .06, .080), (.12, .01, .055)]; [stueck(a, lambda: kugel(a, r, 'gfels_a', T(X_ + x, Y0 + y, SZ - .012, a.r.uniform(0, 6)), tauQ(14, 7), (1.1, .8, .62), tauQ(8, 4))) for x, y, r in fb]
++def turm(x, y, h, r, z=0.0, tor=False):
++    L = T(X_ + x, Y0 + y, SZ + .018 + z); a.dreh([(r * 1.16, -.03), (r * 1.10, .006), (r, .012), (r * .94, h)], 'schlossst', tauQ(26, 10), L); a.dreh([(r * .94, h - .002), (r * 1.22, h + .014), (r * 1.22, h + .024), (r * 1.0, h + .024)], 'schlossst', tauQ(26, 10), L)
++    a.dreh([(r * 1.36, h + .020), (r * 1.05, h + .034), (r * .62, h + .034 + r * 1.1), (r * .20, h + .034 + r * 2.3), (0, h + .034 + r * 2.8)], 'schlossd', tauQ(24, 9), L); kugel(a, r * .15, 'gold', L @ T(0, 0, h + .036 + r * 2.85), tauQ(9, 6), k=tauQ(6, 4)); PC and [kasten(a, (r * .30, r * .22, .012), 'schlossst', L @ T(r * 1.13 * math.cos(w), r * 1.13 * math.sin(w), h + .028, w + RX), fase=.002) for w in (tau * i / 8 for i in range(8))]
++    for z_, w in ([(h * .70, 0), (h * .36, .7), (h * .52, -.8)] if h > .15 else [(h * .62, 0)])[:tauQ(3, 1)]: b = r * .24; pl(a, [(-b, -b * 1.4), (b, -b * 1.4), (b, b * .8), (0, b * 1.9), (-b, b * .8)], .006, 'warm', L @ T(0, 0, z_, w) @ T(0, -r * .955, 0)); PC and a.rohr([L @ T(0, 0, z_, w) @ V((x_, -r * .955 - .006, zz)) for x_, zz in ((-b * 1.25, -b * 1.5), (-b * 1.25, b * .8), (0, b * 2.2), (b * 1.25, b * .8), (b * 1.25, -b * 1.5))], .0022, 'schlossst', 5, spitz=False)
++turm(0, .015, .235, .046); turm(-.098, .005, .150, .034); turm(.100, .020, .180, .034); turm(.040, -.045, .095, .026); turm(-.045, -.040, .070, .024)
++for (x, y), (x1, y1), h in (((-.098, .005), (0, .015), .080), ((0, .015), (.100, .020), .090), ((-.045, -.040), (.040, -.045), .050)):
++    c = V(((x + x1) / 2, (y + y1) / 2)); l = math.hypot(x1 - x, y1 - y); w = math.atan2(y1 - y, x1 - x); kasten(a, (l, .020, h + .03), 'schlossst', T(X_ + c.x, Y0 + c.y, SZ + h / 2, w), fase=.002); PC and [kasten(a, (.012, .024, .012), 'schlossst', T(X_ + c.x, Y0 + c.y, SZ + h + .020, w) @ T((q - 1.5) * .019, 0, 0), fase=.0015) for q in range(4)]
++pl(a, [(-.014, -.02), (.014, -.02), (.014, .014), (0, .028), (-.014, .014)], .004, 'nuss_h', T(X_ - .003, Y0 - .0535, SZ + .010)); PC and a.rohr([(X_ - .003 + x, Y0 - .0575, SZ + .010 + z) for x, z in ((-.017, -.02), (-.017, .015), (0, .033), (.017, .015), (.017, -.02))], .0032, 'schlossst', 6, spitz=False)
++drin = lambda p, r=0: V((max(-.522 + r, min(.522 - r, p[0])), max(-.205 + r, min(.185 - r, p[1])), p[2]))   # bleibt innerhalb der Scheiben
++def koralle(x, y, h, mat, saat, arme=5):   # verzweigte Koralle
++    g = random.Random(saat); z = kh(x, y) - .01
++    def ast(p, d, l, r, e):
++        d = d.normalized(); m = p + d * l * .5 + V((g.uniform(-1, 1), g.uniform(-1, 1), 0)) * l * .10; q = p + d * l; m, q = drin(m, r), drin(q, r); a.rohr(kurve([p, m, q], tauQ(2, 1)), [r, r * .86, r * .74], mat, tauQ(8, 4), spitz=False); kugel(a, r * .82, mat, T(*q), tauQ(8, 5), k=tauQ(5, 3)) if PC or e == 0 else None
++        if e: [ast(q, d + V((math.cos(w), math.sin(w), .15)) * .75, l * .72, r * .74, e - 1) for w in (g.uniform(0, 6) + tau * i / 2 for i in range(2))]
++    for i in range(arme): w = tau * i / arme + g.uniform(-.3, .3); ast(V((x, y, z)), V((math.cos(w) * .55, math.sin(w) * .45, 1)), h * g.uniform(.36, .5), h * .075, tauQ(2, 1))
++koralle(.20, .090, .20, 'kor_r', 1, tauQ(5, 3)); koralle(.420, .110, .23, 'kor_o', 2, tauQ(5, 3)); koralle(.06, -.110, .11, 'kor_v', 3, tauQ(5, 3)); koralle(-.455, -.095, .13, 'kor_o', 5, tauQ(4, 0))
++def faecher_(x, y, r, mat):   # Fächerkoralle
++    z = kh(x, y); [a.rohr(kurve([(x, y, z - .01), (x + r * .5 * math.sin(w), y + .01 * math.sin(w * 3), z + r * .5 * math.cos(w)), (x + r * math.sin(w * 1.12), y + .015 * math.cos(w * 5), z + r * math.cos(w * 1.12))], tauQ(3, 1)), [.0055, .0042, .0022] if PC else [.007, .005], mat, tauQ(6, 4)) for w in (-1.0 + 2.0 * i / tauQ(10, 5) for i in range(tauQ(11, 6)))]; PC and [a.rohr([(x + q * math.sin(w), y, z + q * math.cos(w)) for w in (-.95 + 1.9 * i / 12 for i in range(13))], .0020, mat, 5, spitz=False) for q in (r * .45, r * .66, r * .86)]
++faecher_(.345, .150, .20, 'kor_v'); faecher_(-.375, .150, .16, 'kor_r')
++for x, y, n_, l, m_ in ((-.465, .040, 7, .30, 'fs_bl'), (.100, .150, 7, .34, 'fs_bl2'), (.500, -.020, 6, .26, 'fs_bl')):   # stehender Tang
++    for i in range(tauQ(n_, 3)): w = i * 2.4; h = l * a.r.uniform(.7, 1.05); ph = a.r.uniform(0, 6); x0, y0 = x + .018 * math.cos(w), y + .018 * math.sin(w); flaeche(a, lambda u, v: (x0 + (u - .5) * .020 * math.sin(pi * (.12 + .86 * v)) ** .7 * math.cos(w * .5) + .024 * v * math.sin(v * 7 + ph), y0 + (u - .5) * .020 * math.sin(w * .5) + .014 * v * math.cos(v * 6 + ph), kh(x0, y0) - .01 + h * v), 2, fein.genau(tauQ(12, 5)), m_, None, a.r.random(), uv=lambda u, v: (u, .02 + .96 * v))
++def muschel(x, y, r, w, mat):   # Jakobsmuschel mit Perle
++    for k in (0, 1): L = T(x, y, kh(x, y) + r * .25, w) @ M.Rotation(.12 if k == 0 else -.95, 4, 'X'); flaeche(a, lambda u, v: (r * v * math.sin((u - .5) * 2.7), -r * v * math.cos((u - .5) * 2.7) + r * .5, (1 if k else -1) * (r * .34 * math.sin(pi * min(1, v * .9 + .02)) ** .8 - .035 * r * abs(math.cos(u * 9 * pi)) * v)), fein.genau(tauQ(27, 9)), fein.genau(tauQ(6, 3)), mat, L, .5, um=k == 0); flaeche(a, lambda u, v: (r * v * math.sin((u - .5) * 2.7), -r * v * math.cos((u - .5) * 2.7) + r * .5, (1 if k else -1) * (r * .30 * math.sin(pi * min(1, v * .9 + .02)) ** .8)), fein.genau(tauQ(18, 7)), fein.genau(tauQ(5, 2)), 'perlmutt', L, .5, um=k == 1)
++    kugel(a, r * .22, 'perlmutt', T(x, y, kh(x, y) + r * .36, w) @ T(0, 0, 0), tauQ(14, 8), k=tauQ(8, 5))
++muschel(.165, -.135, .042, .35, 'kor_o'); PC and muschel(-.42, -.150, .028, -.5, 'kor_r')
++def seestern(x, y, r, w, mat): L = T(x, y, kh(x, y) + .003, w); [a.rohr([(0, 0, .004), (r * .5 * math.cos(q), r * .5 * math.sin(q), .003), (r * math.cos(q), r * math.sin(q), 0)], [r * .26, r * .19, r * .06], mat, tauQ(8, 5), L, flach=.7) for q in (tau * i / 5 for i in range(5))]
++seestern(-.06, -.150, .036, .4, 'kor_o'); seestern(.46, -.140, .030, 1.1, 'kor_v'); PC and [stueck(a, lambda: kugel(a, a.r.uniform(.007, .016), ('gfels_a', 'perlmutt', 'gfels_w')[i % 3], T(x, y, kh(x, y) + .002, a.r.uniform(0, 6)), 10, (1.2, .9, .6), 6)) for i, (x, y) in enumerate((a.r.uniform(-.52, .52), a.r.uniform(-.20, .08)) for _ in range(34))]
++# Truhe
++L = T(.31, -.095, kh(.31, -.095) - .006, -.25, -.06); kasten(a, (.120, .074, .050), 'nuss_h', L @ T(0, 0, .025), fase=.003); [kasten(a, (.010, .078, .054), 'gold', L @ T(s * .045, 0, .026), fase=.002) for s in (-1, 1)]; kasten(a, (.022, .006, .020), 'gold', L @ T(0, -.039, .042), fase=.002); flaeche(a, lambda u, v: ((v - .5) * .120, .036 - .037 * (1 - math.cos(pi * u)), .034 * math.sin(pi * u)), fein.genau(tauQ(10, 5)), 1, 'nuss_h', L @ T(0, .036, .050) @ M.Rotation(-1.05, 4, 'X') @ T(0, -.036, 0), .4, um=False); flaeche(a, lambda u, v: ((v - .5) * .116, .036 - .037 * (1 - math.cos(pi * u)), .030 * math.sin(pi * u)), fein.genau(tauQ(8, 4)), 1, 'nuss_d', L @ T(0, .036, .050) @ M.Rotation(-1.05, 4, 'X') @ T(0, -.036, 0), .4, um=True)
++for i in range(tauQ(34, 10)): w = i * 2.4; r = math.sqrt(i / 34); a.dreh([(.0085, -.0012), (.0085, .0012), (0, .0014)], 'gold', tauQ(10, 6), L @ T(.046 * r * math.cos(w), .028 * r * math.sin(w), .052 + .010 * (1 - r * r), w, .5 * math.sin(i * 2), .5 * math.cos(i * 3)), hart=True, eckig=True)
++for x, y, m_ in ((-.022, -.010, 'ed_l'), (.020, .008, 'ed_a'), (.004, -.018, 'ed_f')): niete(a, (0, 0, 0), .0085, m_, L @ T(x, y, .064) @ T(0, 0, 0, 0, -RX), 1.0, 6)
++fein.stufe(1.0, 1.0); a = ANFANG('Wasserspiegel', 51, haengt=1.2, beidseitig=True); flaeche(a, lambda u, v: ((u - .5) * (B_ - .022), (v - .5) * (T_ - .022), .0045 * math.sin(u * 19) * math.sin(v * 9)), fein.genau(tauQ(26, 9)), fein.genau(tauQ(11, 4)), 'wasserf', None, .5, uv=lambda u, v: (u, v * .45))
++def fisch_(a, l, mat, hoch=1.0, flosse=1.0, schwanz=1.0, kinn=0.0):   # Fisch, Mitte im Ursprung, schaut nach +x; Flossen als dünne gewölbte Flächen
++    rz = lambda t: l * .29 * hoch * max(.0, math.sin(pi * min(1, t * .86 + .055)) ** .80 * (1 - .42 * t ** 1.6)); X = lambda t: l * (.5 - .84 * t)
++    flaeche(a, lambda u, v: (X(v), rz(v) * .52 * math.cos(tau * u), rz(v) * (math.sin(tau * u) + kinn)), fein.genau(tauQ(26, 9)), fein.genau(tauQ(22, 8)), mat, None, None, ringu=True, um=True, uv=lambda u, v: (v * .98, .5 + .48 * math.sin(tau * u))); kugel(a, l * .012, 'mund', T(l * .497, 0, -l * .004), tauQ(8, 5), (.5, 1.2, .7), 4)
++    def fl_(P0, P1, n_, w_, uvx): [flaeche(a, lambda u, v: (lambda p, q: (p.x + (q.x - p.x) * v, (p.y + (q.y - p.y) * v) + w_ * l * math.sin(u * n_ * pi) * v + .0012 * s_, p.z + (q.z - p.z) * v))(V(P0(u)), V(P1(u))), fein.genau(tauQ(12, 5)), fein.genau(tauQ(4, 2)), mat, None, None, um=(s_ > 0), uv=lambda u, v: (uvx + .10 * v, .55 + .42 * u)) for s_ in (-1, 1)]
++    fl_(lambda u: (X(.96) + .01 * l, 0, l * .055 * (u - .5) * 2), lambda u: (X(1) - l * schwanz * (.17 + .17 * abs(2 * u - 1) ** 1.3), 0, l * .26 * schwanz * (u - .5) * 2), 5, .008, .88); fl_(lambda u: (X(.16 + .62 * u), 0, rz(.16 + .62 * u) * (.94 + kinn)), lambda u: (X(.22 + .72 * u), 0, rz(.16 + .62 * u) * (1 + kinn) + l * .15 * flosse * math.sin(pi * (.14 + .80 * u)) ** .7), 7, .006, .30); fl_(lambda u: (X(.52 + .34 * u), 0, rz(.52 + .34 * u) * (-.93 + kinn)), lambda u: (X(.60 + .40 * u), 0, rz(.52 + .34 * u) * (-1 + kinn) - l * .11 * flosse * math.sin(pi * (.2 + .7 * u))), 5, .006, .60)
++    for s in (-1, 1): L = T(X(.36), s * rz(.36) * .50, -rz(.36) * .22, 0, 0, 0); [flaeche(a, lambda u, v: (-l * .20 * flosse * v, s * (l * .075 * v + .0008 * q), l * .13 * flosse * (u - .55) * (.30 + .70 * v)), fein.genau(tauQ(6, 2)), fein.genau(tauQ(4, 2)), mat, L, None, um=(q > 0) != (s > 0), uv=lambda u, v: (.62 + .05 * v, .6 + .3 * u)) for q in (-1, 1)]; kugel(a, l * .050, 'kreide', T(X(.155), s * rz(.155) * .46, rz(.155) * .26), tauQ(14, 8), (1, .55, 1), tauQ(8, 5)); kugel(a, l * .032, 'auge', T(X(.150), s * (rz(.155) * .46 + l * .013), rz(.155) * .27), tauQ(12, 7), (1, .55, 1), tauQ(7, 4)); PC and kugel(a, l * .010, 'kreide', T(X(.138), s * (rz(.155) * .46 + l * .030), rz(.155) * .27 + l * .012), 6, k=4)
++for i, (l, h_, fl, sw) in enumerate(((.185, 1.0, 1.0, .85), (.160, 1.25, .75, .8), (.140, .90, 1.7, 1.35), (.120, 1.45, 1.5, .7), (.105, .75, 1.0, 1.0))): fein.stufe(1.0, .75); a = ANFANG(f'Fisch_{i + 1}', 52 + i, haengt=1.1); fisch_(a, l, f'fi_{i + 1}', h_, fl, sw)
++for i, (m_, h_) in enumerate((('fs_bl', .40), ('fs_bl2', .34))):   # Wasserpflanze, wiegt sich
++    fein.stufe(1.0, .8); a = ANFANG(f'Wasserpflanze_{i + 1}', 58 + i, beidseitig=True, haengt=.8); P = kurve([(0, 0, 0), (.012, 0, h_ * .35), (-.010, .006, h_ * .7), (.008, 0, h_)], 5); a.rohr(P, [.0032, .0028, .0022, .0014], m_, tauQ(6, 4)) if PC else a.rohr([P[0], P[len(P) // 2], P[-1]], .0032, m_, 4); nb_ = tauQ(13, 7)
++    for k in range(nb_): t = .08 + .92 * k / (nb_ - 1); p = P[min(len(P) - 1, round(t * (len(P) - 1)))]; [laub_(a, p, (s, .35 * math.sin(k * 2.1), .75 + .5 * t), .095 * (1.1 - .45 * t), .026, m_, .18, tauQ(5, 2), tauQ(2, 2), .1) for s in ((-1, 1) if PC else ((-1) ** k,))]
++
++# ================================================================ Alraunen: drei Töpfe, drei Gesichter
++AL = [(0, -.04, .13, .20, 'gl_t', 1.0, 0), (.27, .05, .11, .17, 'gl_r', .82, -.42), (-.26, .03, .11, .16, 'gl_v', .86, .38)]
++fein.stufe(1.0, .62); a = ANFANG('Alraunen', 60, winkel=46)
++for i, (x, y, r, h, m_, s, _) in enumerate(AL):
++    L = T(x, y, 0); a.dreh([(0, .0), (r * .98, .0), (r * 1.06, .010), (r * 1.08, .022), (r * 1.02, .024), (r * .96, .014), (0, .012)], m_, tauQ(48, 18), L); a.dreh([(r * .66, .012), (r * .72, .018), (r * .70, .030), (r * .80, h * .30), (r * .93, h * .62), (r * .96, h * .80)], m_, tauQ(48, 18), L, kante=[(lambda w: 1 + .010 * math.cos(24 * w)), None, (lambda w: 1 + .012 * math.cos(12 * w))][i] if PC else None); a.dreh([(r * .96, h * .79), (r * 1.05, h * .82), (r * 1.09, h * .87), (r * 1.09, h * .97), (r * 1.05, h * 1.01), (r * .97, h * 1.01), (r * .93, h * .97), (r * .90, h * .86)], m_, tauQ(48, 18), L)
++    a.dreh([(r * .955, h * .745), (r * .985, h * .760), (r * .985, h * .775), (r * .965, h * .790)], 'gold', tauQ(48, 18), L); PC and a.dreh([(r * .735, h * .20), (r * .775, h * .215), (r * .795, h * .235), (r * .775, h * .250)], 'gold', 48, L)
++    for k in range(tauQ(8, 5)):   # Zier: Monde, Sterne, Blattfries
++        q = T(x, y, h * .50, tau * k / tauQ(8, 5) + .2) @ T(0, -r * .895, 0, 0, -.16); sternchen(a, q, .021, .006, 'gold', 5) if i == 0 else mondsichel(a, q @ T(0, .002, 0, 0, 0, .4), .021, .006, 'gold', False) if i == 1 else blattwerk(a, (0, .002, -.022), .046, .026, 'gold', q, .15)
++    flaeche(a, lambda u, v: ((1 - v) * r * .92 * math.cos(tau * u), (1 - v) * r * .92 * math.sin(tau * u), h * .90 + .018 * (1 - (1 - v) ** 2) + .008 * noise.noise(V((8 * (1 - v) * math.cos(tau * u) + i * 5, 8 * (1 - v) * math.sin(tau * u), 2)))), fein.genau(tauQ(32, 12)), fein.genau(tauQ(8, 3)), 'erde', L, .5, ringu=True)
++    for k in range(tauQ(15, 5)): w = k * 2.4 + i; q = r * (.50 + .36 * ((k * .618) % 1)); stueck(a, lambda: kugel(a, a.r.uniform(.007, .014), ('gfels_w', 'gmoos', 'gfels')[k % 3], L @ T(q * math.cos(w), q * math.sin(w), h * .915, k * 1.3), tauQ(9, 6), (1.2, 1, .7), tauQ(6, 4)))
++    if i != 1:   # Pilzchen am Rand
++        for w, g in tauQ(((.9, .030), (1.25, .022), (3.6, .026)), ((.9, .032),)): q = L @ T(r * .74 * math.cos(w), r * .74 * math.sin(w), h * .91); a.rohr([q @ V((0, 0, -.005)), q @ V((.002, 0, g * .8))], g * .13, 'stiel', tauQ(8, 5)); a.dreh([(g * .10, g * .66), (g * .52, g * .70), (g * .55, g * .80), (g * .36, g * 1.10), (0, g * 1.24)], ('hut_r', 'hut_v')[i > 0], tauQ(18, 8), q)
++def alraun(a, i):   # Wurzelkerl: Ursprung in der Mitte der Erde
++    s = AL[i][5]; ph = i * 2.1; LK = T(0, 0, 0)
++    def koerper(u, v):   # Rübe mit Kopf: v von unten nach oben
++        w = tau * u; r = .070 * math.sin(pi * min(1, .16 + .84 * v) ** 1.0) ** .62 * (1.02 + .12 * math.sin(v * pi * 1.05)); r = max(r, .004); z = -.022 + .176 * v; rn = 1 + .035 * math.sin(v * 34 + .8 * math.sin(w * 2 + ph)) + .05 * noise.noise(V((2.4 * math.cos(w), 2.4 * math.sin(w), v * 3 + ph))); vorn = max(0, -math.sin(w)); rn -= .055 * vorn ** 3 * math.exp(-((z - .098) / .016) ** 2); return (r * rn * math.cos(w) * s, r * rn * math.sin(w) * .93 * s, z * s)
++    flaeche(a, koerper, fein.genau(tauQ(36, 14)), fein.genau(tauQ(26, 9)), 'wurzel', LK, .5, ringu=True)
++    vorn = lambda x, z, d=0.0: V((x * s, -math.sqrt(max(0, (.0745 * (1.0 if z < .105 else 1 - (z - .105) * 4)) ** 2 - (x * .95) ** 2)) * .93 * s - d, z * s))
++    for q in (-1, 1):
++        p = vorn(q * .027, .092)
++        if i == 1: a.rohr(kurve([vorn(q * (.027 + .015 * math.cos(t)), .092 - .009 * math.sin(t), .0015) for t in (0, pi / 3, 2 * pi / 3, pi)], tauQ(4, 1)), .0026, 'mund', tauQ(7, 4)); PC and [a.rohr([vorn(q * (.027 + .015 * math.cos(t)), .092 - .009 * math.sin(t), .0015), vorn(q * (.027 + .021 * math.cos(t)), .092 - .015 * math.sin(t), .004)], [.0014, .0006], 'mund', 5) for t in (.5, 1.2, 1.9, 2.6)]
++        else: kugel(a, .0165 * s, 'kreide', T(*p), tauQ(18, 9), (1, .5, 1.18), tauQ(10, 6)); kugel(a, .0108 * s, 'auge', T(p.x - q * .001, p.y - .0056 * s, p.z + (.002 if i == 0 else -.001)), tauQ(16, 8), (1, .5, 1.2), tauQ(8, 5)); kugel(a, .0034 * s, 'kreide', T(p.x + .0035 * s, p.y - .0108 * s, p.z + .006 * s), 7, (1, .4, 1), 4); PC and kugel(a, .0017 * s, 'kreide', T(p.x - .0035 * s, p.y - .0106 * s, p.z - .004 * s), 6, (1, .4, 1), 4)
++        a.rohr(kurve([vorn(q * .012, .1125 + .003 * (i == 2), .0008), vorn(q * .028, .1185 - .004 * (i == 2), .0015), vorn(q * .044, .111, .0008)], tauQ(3, 1)), [.0016, .0032, .0012], 'nuss_d', tauQ(6, 4)); w_ = vorn(q * .047, .066, -.002); kugel(a, .0115 * s, 'wange', T(*w_) @ M.Rotation(q * .75, 4, 'Z'), tauQ(12, 7), (1.1, .28, .72), tauQ(7, 4))
++    p = vorn(0, .074, -.0015); kugel(a, .0080 * s, 'wurzel', T(*p), tauQ(12, 7), (.95, .9, .8), tauQ(7, 4))
++    if i == 1: p = vorn(0, .052, .0005); kugel(a, .0110 * s, 'mund', T(*p), tauQ(16, 8), (.85, .42, 1.15), tauQ(8, 5)); kugel(a, .0060 * s, 'wange', T(p.x, p.y - .0012, p.z - .0050 * s), 8, (1, .6, .7), 5)   # gähnt
++    else: a.rohr(kurve([vorn(x, .058 - .0075 * math.cos(x / .019 * pi / 2) + (.002 if i == 2 else 0) * (x > 0), .0012) for x in (-.019, -.010, 0, .010, .019)], tauQ(3, 1)), [.0014, .0026, .0030, .0026, .0014], 'mund', tauQ(7, 4)); PC and i == 2 and kasten(a, (.0048, .003, .0052), 'kreide', T(*vorn(.004, .0495, .0022)), fase=.0008)
++    for q in (-1, 1):   # Ärmchen mit Wurzelfingern
++        hoch_ = (.050, .115, .078)[i] if q > 0 else (.070, .100, .042)[i]; e = V((q * .116, -.040, .052 + hoch_)); a.rohr(kurve([V((q * .056, -.004, .048)) * s, V((q * .088, -.016, .044 + hoch_ * .25)) * s, V((q * .108, -.032, .050 + hoch_ * .62)) * s, e * s], tauQ(5, 2)), [.0165 * s, .0125 * s, .0095 * s, .0082 * s], 'wurzel', tauQ(12, 6)); kugel(a, .0100 * s, 'wurzel', T(*(e * s)), tauQ(10, 6), k=tauQ(6, 4))
++        for k in range(tauQ(4, 2)): w = -.75 + .5 * k if PC else -.5 + 1.0 * k; d = V((math.sin(w) + q * .25, -.30, math.cos(w))).normalized(); a.rohr([e * s, (e + d * .016) * s, (e + d * .031 + V((0, -.004, 0))) * s], [.0046 * s, .0036 * s, .0014 * s], 'wurzel', tauQ(7, 4))
++    if PC: [a.rohr(kurve([V((.062 * math.cos(w), .058 * math.sin(w), z)) * s, V((.078 * math.cos(w + .15), .074 * math.sin(w + .15), z - .010)) * s, V((.090 * math.cos(w + .1), .086 * math.sin(w + .1), z - .004)) * s], 2), [.0032 * s, .0022 * s, .0006 * s], 'wurzel', 5) for w, z in ((.3, .030), (1.1, .070), (1.9, .040), (2.7, .085), (3.4, .025), (5.9, .035))]
++    n_ = tauQ(16, 8); zk = .146
++    for k in range(n_): t = k / (n_ - 1); w = k * 2.39996 + i; e = .95 - .72 * t; laub_(a, V((.014 * math.cos(w), .014 * math.sin(w), zk)) * s, (math.cos(w) * e, math.sin(w) * e, .42 + 1.05 * t), (.205 - .055 * t) * s * a.r.uniform(.9, 1.08), .078 * s, ('fs_bl', 'fs_bl2')[k % 3 == 1], .62 - .40 * t, tauQ(8, 4), tauQ(4, 2), .16, .035)
++    for k, (w, z) in enumerate(((-1.2, .240), (.9, .228), (3.0, .232))[:3 if i == 0 else 1 if i == 1 else 2]): p = V((.030 * math.cos(w), .030 * math.sin(w), z)) * s; a.rohr([V((0, 0, zk)) * s, p], .0026 * s, 'stengel', tauQ(6, 4)); bluete_(a, p, (.45 * math.cos(w), .45 * math.sin(w) - .25, 1), .036 * s, 'bt_v', tauQ(6, 5), tauQ(2, 1))
++    if i == 1: [kugel(a, .0115 * s, 'frucht', T(.040 * math.cos(w) * s, .040 * math.sin(w) * s, .166 * s), tauQ(14, 8), k=tauQ(8, 5)) for w in (.4, 2.5, 4.4)]
++for i in range(3): fein.stufe(1.0, .72); a = ANFANG(f'Alraun_{i + 1}', 61 + i, beidseitig=True, haengt=.95, winkel=55); a.lage = T(0, 0, 0, AL[i][6]); alraun(a, i); a.lage = M.Identity(4)
++
++# ================================================================ Schaukelstuhl: gedrechselte Sprossen, Samtpolster, Häkeldecke; die Nadeln stricken von selbst
++fein.stufe(1.0, 0.66); a = ANFANG('Schaukelstuhl', 70, winkel=48, haengt=0.55); a.lage = T(0, 0, -.55)   # Ursprung = Drehpunkt (0, .55, 0)
++ku = lambda t: (.52 - 1.02 * t, .045 + .16 * (2 * t - 1) ** 2)
++def holz(P, r, mat='nuss_d', n=None, je=4): a.rohr(kurve([V(p) for p in P], tauQ(je, 2)), r, mat, n or tauQ(12, 6), None, a.r.uniform(.40, .58), spitz=False)
++def sprosse(p, q, r, mat='nuss_h', mitte=.5, dick=1.45, n=None, ringe_=True):   # gedrechselter Stab von p nach q
++    p, q = V(p), V(q); l = (q - p).length; L = M.Translation(p) @ (q - p).to_track_quat('Z', 'Y').to_matrix().to_4x4(); m = l * mitte; e = r * 1.4; P = [(r * .80, 0), (r * .92, l * .12)] + ([(r * .92, m - e * 3.2), (r * 1.25, m - e * 2.8), (r * .95, m - e * 2.3)] if PC and ringe_ else []) + [(r * dick, m - e * .5), (r * dick, m + e * .5)] + ([(r * .95, m + e * 2.3), (r * 1.25, m + e * 2.8), (r * .92, m + e * 3.2)] if PC and ringe_ else []) + [(r * .92, l * .88), (r * .80, l)]; a.dreh(P, mat, n or tauQ(14, 6), L, a.r.uniform(.40, .58))
++for s in (-1, 1):
++    K_ = [(s * .27, *ku(i / tauQ(30, 11))) for i in range(tauQ(31, 12))]; b_k = [(-.022, -.012), (.022, -.012), (.022, .012), (-.022, .012)]
++    # Kufe: hochkant, an den Enden eingerollt
++    def KU(u, v): i = min(len(K_) - 2, int(v * (len(K_) - 1))); f = v * (len(K_) - 1) - i; p = V(K_[i]).lerp(V(K_[i + 1]), f); w = tau * u + pi / 4; c, s_ = math.cos(w), math.sin(w); k = (abs(c) ** 6 + abs(s_) ** 6) ** (-1 / 6); d = (V(K_[i + 1]) - V(K_[i])).normalized(); n_ = V((0, -d.z, d.y)); n_ = n_ if n_.z > 0 else -n_; return p + V((1, 0, 0)) * (.0155 * c * k) + n_ * (.0225 * s_ * k)
++    flaeche(a, KU, fein.genau(tauQ(16, 6)), fein.genau(len(K_) - 1), 'nuss_d', None, .4, ringu=True, um=True)
++    for t, r in ((0, .030), (1, .026)): y, z = ku(t); a.dreh([(0, -.021), (r * .7, -.021), (r, -.014), (r, .014), (r * .7, .021), (0, .021)], 'nuss_d', tauQ(22, 10), T(s * .27, y, z, 0, 0, RX)); PC and [niete(a, (0, 0, 0), .012, 'gold', T(s * .27 + q * .020, y, z, q * pi / 2), .7, 12) for q in (-1, 1)]
++    sprosse((s * .27, -.22, .078), (s * .252, -.235, .420), .0185, 'nuss_h', .55); sprosse((s * .252, -.235, .430), (s * .272, -.250, .652), .0170, 'nuss_h', .5)   # Vorderbein und Armlehnenstütze
++    holz([(s * .27, .235, .070), (s * .245, .225, .43), (s * .235, .300, .82), (s * .225, .395, 1.195)], [.0205, .0215, .0200, .0165], 'nuss_h', tauQ(14, 7)); [a.dreh([(.0205, -.008), (.0265, 0), (.0205, .008)], 'gold', tauQ(18, 8), T(x * s, y, z, 0, -.2)) for x, y, z in ((.243, .238, .500), (.231, .345, 1.005))]
++    a.dreh([(.018, -.012), (.022, -.004), (.014, .006), (.024, .020), (.026, .030), (.016, .044), (.006, .054), (0, .062)], 'gold', tauQ(20, 9), T(s * .2235, .402, 1.205, 0, -.25))
++    P_ = [V(p) for p in ((s * .238, .272, .668), (s * .290, .120, .690), (s * .300, -.060, .690), (s * .287, -.230, .676), (s * .280, -.305, .652), (s * .278, -.330, .622))]; PL = _f._kurve(P_, tauQ(5, 2)); br = lambda t: .020 + .018 * math.sin(pi * min(1, .12 + .84 * t)) ** 1.2
++    def ARM(u, v): i = min(len(PL) - 2, int(v * (len(PL) - 1))); f = v * (len(PL) - 1) - i; p = PL[i].lerp(PL[i + 1], f); d = (PL[i + 1] - PL[i]).normalized(); q = d.cross(V((0, 0, 1))).normalized(); n_ = q.cross(d); w = tau * u; c, s_ = math.cos(w), math.sin(w); k = (abs(c) ** 3.4 + abs(s_) ** 3.4) ** (-1 / 3.4); return p + q * (br(v) * c * k) + n_ * (.0125 * s_ * k)
++    flaeche(a, ARM, fein.genau(tauQ(20, 8)), fein.genau(len(PL) - 1), 'nuss_d', None, .4, ringu=True, um=False); a.dreh([(0, -.024), (.012, -.023), (.0175, -.016), (.0175, .016), (.012, .023), (0, .024)], 'nuss_d', tauQ(18, 8), T(s * .278, -.322, .628, 0, 0, RX))
++    for y in (-.13, .02, .15): sprosse((s * (.262 if y < .1 else .255), y, .445), (s * (.292 if y < .1 else .282), y - .008, .684), .0085, 'nuss_h', .5, 1.5, tauQ(10, 5), False) if PC or y < .1 else None
++sprosse((-.262, -.228, .235), (.262, -.228, .235), .0125, 'nuss_h', .5, 1.7); sprosse((-.250, .232, .260), (.250, .232, .260), .0115, 'nuss_h', .5, 1.5); PC and [sprosse((s * .262, -.222, .270), (s * .250, .226, .290), .0100, 'nuss_h', .5, 1.5, 12) for s in (-1, 1)]
++kasten(a, (.520, .480, .036), 'nuss_q', T(0, -.005, .432), fase=.012); PC and [a.rohr([(s * .20 * 1.0, -.2465, .430), (0, -.2495, .430)], .003, 'gold', 5) for s in (-1, 1)]
++# Lehne: Sprossen und geschnitztes Kopfbrett
++holz([(-.236, .276, .640), (0, .290, .640), (.236, .276, .640)], .0145, 'nuss_h', tauQ(12, 6)); nl = tauQ(7, 5)
++for i in range(nl): x = -.168 + .336 * i / (nl - 1); sprosse((x, .284 - abs(x) * .03, .645), (x * 1.0, .388, 1.120), .0095, 'nuss_h', .45, 1.5, tauQ(11, 5))
++def KB(u, v, vorn=1): x = (u - .5) * .470; b = 1.095 + (1 - (2 * u - 1) ** 2) * .012; o = 1.165 + .075 * (1 - abs(2 * u - 1) ** 2.2) + .016 * math.cos(tau * (u - .5) * 3) * (abs(u - .5) < .34); z = b + (o - b) * v; return (x, .372 + .30 * (z - 1.10) - .018 * (1 - (2 * u - 1) ** 2) - vorn * .0125, z)
++flaeche(a, lambda u, v: KB(u, v, 1), fein.genau(tauQ(30, 10)), fein.genau(tauQ(5, 2)), 'nuss_q', None, .4); flaeche(a, lambda u, v: KB(u, v, -1), fein.genau(tauQ(30, 10)), fein.genau(tauQ(5, 2)), 'nuss_q', None, .4, um=True); flaeche(a, lambda u, v: KB(u, 1, 1 - 2 * v), fein.genau(tauQ(30, 10)), 1, 'nuss_q', None, .4); flaeche(a, lambda u, v: KB(u, 0, 2 * v - 1), fein.genau(tauQ(30, 10)), 1, 'nuss_q', None, .4)
++a.rohr([V(KB(.03 + .94 * i / tauQ(24, 9), .93, 1.05)) for i in range(tauQ(25, 10))], .0040, 'gold', tauQ(7, 4)); mondsichel(a, T(0, .362, 1.172, 0, -.29, .3), .034, .007, hinten=False); [(schnecke(a, s * .115, 0, 0, .026, -s, 'gold', .0065, 1.4, T(0, .371, 1.160, 0, -.29)), blattwerk(a, (0, 0, 0), .070, .030, 'gold', T(s * .145, .371, 1.150, 0, -.29) @ M.Rotation(s * 1.35, 4, 'Y'), .3)) for s in (-1, 1)]
++polster(a, .470, .440, .085, 'samt_r', T(0, -.010, .446), .30, .42, .0070, 'gold', ((-.42, -.42), (.42, -.42), (-.42, .42), (.42, .42), (0, 0)) if PC else ((0, 0),), tauQ(20, 9), .006, PC); polster(a, .390, .330, .090, 'samt_b', T(0, .285, .515, 0, 1.33 + .0), .34, .42, .0065, 'gold', ((0, 0),), tauQ(18, 8), .006, PC)
++[quaste(a, (s * .226, -.224, .492), .075, 'gold') for s in tauQ((-1, 1), ())]
++# Häkeldecke über Kopfbrett und Lehne, mit Fransen
++def DE(u, v, d=0.0):   # v = 0: vorderer Saum, 0.30: Kamm, 1: hinterer Saum
++    x = (.5 - u) * .395 * -1; f = .010 * math.sin(u * 21 + 1) + .006 * math.sin(u * 43)
++    if v < .30: t = (.30 - v) / .30; return (x * (1 - .04 * t), .368 - .030 * min(1, t * 5) ** .5 - .070 * t - f * t - d, 1.262 - .33 * t - .012 * (1 - abs(2 * u - 1)) * 0 + d * (1 - min(1, t * 6)) - .020 * abs(2 * u - 1) ** 2 + .004 * math.sin(u * 17))
++    t = (v - .30) / .70; return (x * (1 + .02 * t), .392 + .038 * min(1, t * 6) ** .5 + .030 * t + f * t * 1.4 + d, 1.262 - .62 * t + d * (1 - min(1, t * 6)) - .020 * abs(2 * u - 1) ** 2 + .004 * math.sin(u * 17))
++nu_, nv_ = tauQ(26, 8), tauQ(40, 12); [flaeche(a, lambda u, v: DE(u, v, d_), fein.genau(nu_), fein.genau(nv_), 'decke_h', None, .5, um=um_, uv=lambda u, v: (u, v)) for d_, um_ in ((.0045, False), (-.0045, True))]
++for v_, r_ in ((0, -1), (1, 1)):
++    for k in range(tauQ(20, 7)): p = V(DE((k + .5) / tauQ(20, 7), v_)); g = a.r.uniform(-.006, .006); a.rohr([p + V((0, 0, .004)), p + V((g * .4, 0, -.022)), p + V((g, r_ * .004, -.048))], [.0034, .0042, .0060] if PC else [.006, .012], 'strick_w', tauQ(6, 4), spitz=False)
++a.lage = M.Identity(4)
++fein.stufe(1.0, .8); a = ANFANG('Wollknaeuel', 71, haengt=.075); kugel(a, .066, 'wolle_l', M1, tauQ(28, 12), k=tauQ(16, 8))
++for i in range(tauQ(20, 7)):   # Fadenlagen: Großkreise in Bündeln
++    A_ = V((a.r.gauss(0, 1), a.r.gauss(0, 1), a.r.gauss(0, 1))).normalized(); U_ = A_.orthogonal().normalized(); W_ = A_.cross(U_)
++    for k in range(tauQ(4, 1)): h = (k - 1.5) * .0072 if PC else 0; r = math.sqrt(.0705 ** 2 - h * h); a.rohr([A_ * h + (U_ * math.cos(tau * j / tauQ(26, 12)) + W_ * math.sin(tau * j / tauQ(26, 12))) * (r + .0012 * math.sin(3 * tau * j / tauQ(26, 12) + i)) for j in range(tauQ(26, 12) + 1)], tauQ(.0040, .0085), 'wolle_l', tauQ(5, 4), spitz=False, zu=a.r.uniform(.2, .8))
++fein.stufe(1.0, .8); a = ANFANG('Strickzeug', 72, beidseitig=True, haengt=.60)   # Ursprung (0, .60, .27): hängt an den Nadeln
++flaeche(a, lambda u, v: ((u - .5) * (.165 + .010 * math.sin(v * 5)), .012 * math.sin(v * 3.2) * -2 - .008 * math.sin(u * 15 + v * 3) * (.3 + v) - .05 * v ** 3, .008 - .200 * v + .010 * math.sin(u * 9) * v), fein.genau(tauQ(22, 8)), fein.genau(tauQ(18, 6)), 'strick_l', None, .5, uv=lambda u, v: (u * 7, v * 8.5)); PC and [a.dreh([(.0060, -.0024), (.0082, 0), (.0060, .0024)], 'wolle_l', 9, T((k - 7.5) * .0098, 0, .010, 0, 0, RX)) for k in range(16)]
++for k, s in enumerate((-1, 1)): fein.stufe(1.0, .9); a = ANFANG(f'Stricknadel_{k + 1}', 73 + k, haengt=.6); a.rohr([(s * .172, -.045, .108), (-s * .045, .006, -.012), (-s * .062, .010, -.021)], [.0046, .0046, .0014], 'nuss_h', tauQ(9, 5)); a.dreh([(.0050, -.004), (.0095, 0), (.0105, .006), (.006, .012), (0, .013)], ('ed_a', 'ed_l')[k], tauQ(16, 8), T(s * .172, -.045, .108, 0, 0, s * 1.05))
++fein.stufe(1.0, .8); a = ANFANG('Wollfaden', 75); a.rohr(kurve([V((.392, -.235, .012)), V((.340, -.340, .006)), V((.210, -.330, .006)), V((.120, -.385, .020)), V((.095, -.330, .300)), V((.070, -.270, .590))], tauQ(8, 3)), tauQ(.0036, .0046), 'wolle_l', tauQ(6, 4), spitz=False)
++
++# ================================================================ Blumenampel: Makramee, glasierte Schale, Blüten und Ranken
++HA = .62; fein.stufe(1.0, .53); a = ANFANG('Blumenampel', 80, beidseitig=False, haengt=2.6, winkel=48)
++a.dreh([(.013, -.004), (.018, -.008), (.022, 0), (.018, .008), (.013, .004)], 'gold', tauQ(24, 10), T(0, 0, -.012, 0, RX)); a.dreh([(0, -.036), (.010, -.040), (.013, -.052), (.010, -.064), (0, -.068)][::-1], 'gold', tauQ(16, 8))
++for i in range(3):
++    w = i * tau / 3 + .5; c, s = math.cos(w), math.sin(w); kordel(a, [V((c * .006, s * .006, -.060)).lerp(V((c * .162, s * .162, -HA + .020)), t / 12) for t in range(13)], .0066, 'seil', None, .030); [kugel(a, r_, m_, T(c * q, s * q, z), tauQ(16, 8), k=tauQ(9, 5)) for q, z, r_, m_ in ((.050, -.215, .013, 'gl_b'), (.056, -.238, .009, 'gold'), (.104, -.408, .012, 'ed_a'))[:tauQ(3, 2)]]; kordel(a, [(c * .162, s * .162, -HA + .022), (c * .166, s * .166, -HA - .030), (c * .118, s * .118, -HA - .092), (c * .020, s * .020, -HA - .158)], .0062, 'seil', None, .030)
++a.dreh([(0, -HA - .150), (.040, -HA - .148), (.090, -HA - .118), (.130, -HA - .070), (.150, -HA - .020), (.156, -HA + .004)], 'gl_b', tauQ(56, 20)); a.dreh([(.154, -HA + .000), (.166, -HA + .010), (.170, -HA + .018), (.166, -HA + .027), (.156, -HA + .028), (.147, -HA + .016), (.143, -HA - .004)], 'gold', tauQ(56, 20)); a.dreh([(.136, -HA - .058), (.1445, -HA - .044), (.1435, -HA - .036), (.1405, -HA - .030)], 'gold', tauQ(56, 20)) if PC else None
++[sternchen(a, T(0, 0, -HA - .062, tau * i / tauQ(9, 6)) @ T(0, -.1335, 0, 0, .62), .020, .006, 'gold', 5) for i in range(tauQ(9, 6))]; quaste(a, (0, 0, -HA - .150), .115, 'seil'); a.dreh([(0, -HA - .168), (.012, -HA - .164), (.016, -HA - .154), (.012, -HA - .145)], 'gold', tauQ(18, 8))
++flaeche(a, lambda u, v: ((1 - v) * .147 * math.cos(tau * u), (1 - v) * .147 * math.sin(tau * u), -HA + .004 + .020 * (1 - (1 - v) ** 2)), fein.genau(tauQ(28, 12)), fein.genau(tauQ(4, 2)), 'gmoos', None, .5, ringu=True)
++fein.stufe(1.0, .7); a = ANFANG('Ampelgruen', 81, beidseitig=True, haengt=2.0, weit=.12)   # Laub und Blüten in der Schale; hängt am selben Ursprung
++n_ = tauQ(44, 17)
++for i in range(n_): w = i * 2.39996; t = i / n_; r = .118 * math.sqrt(1 - t); laub_(a, (r * math.cos(w), r * math.sin(w), -HA + .016), (math.cos(w) * (1.1 - .8 * t), math.sin(w) * (1.1 - .8 * t), .35 + 1.0 * t), a.r.uniform(.105, .165), tauQ(.052, .070), ('fs_bl', 'fs_bl2')[i % 3 == 1], .50 - .25 * t, tauQ(6, 3), tauQ(4, 2), .18, .03)
++BL_ = [((math.cos(k * 2.4) * (.045 + .078 * ((k * .37) % 1)), math.sin(k * 2.4) * (.045 + .078 * ((k * .37) % 1)), -HA + .070 + .085 * (1 - ((k * .37) % 1)) + .020 * ((k * .618) % 1)), k) for k in range(tauQ(13, 6))]
++for p, k in BL_: a.rohr(kurve([V((p[0] * .5, p[1] * .5, -HA + .01)), V((p[0] * .7, p[1] * .7, -HA + .07)), V(p)], tauQ(3, 1)), .0022, 'stengel', tauQ(5, 3)); bluete_(a, p, (p[0] * 14, p[1] * 14, .55), (.036, .032, .038)[k % 3], ('bt_p', 'bt_o', 'bt_v')[k % 3], tauQ((7, 6, 6)[k % 3], 5), tauQ(2, 1))
++for i, (l, bl) in enumerate(((.42, 'bt_p'), (.34, 'bt_v'), (.50, 'bt_o'))):   # Ranken: Ursprung am Schalenrand, hängen nach +x hinaus und hinab
++    fein.stufe(1.0, .75); a = ANFANG(f'Ampelranke_{i + 1}', 82 + i, beidseitig=True, haengt=2.0, weit=.12); P = kurve([(-.020, 0, -.010), (.034, 0, .012), (.058, .006, -.050), (.050, -.012, -l * .45), (.062, .010, -l * .75), (.046, 0, -l)], tauQ(6, 3)); a.rohr(P, [.0034, .0032, .0030, .0026, .0020, .0014], 'stengel', tauQ(6, 3)); k_ = tauQ(17, 8)
++    for k in range(k_): t = .12 + .86 * k / (k_ - 1); p = P[min(len(P) - 1, round(t * (len(P) - 1)))]; s = (-1) ** k; laub_(a, p, (.45, s * .95, -.35 - .3 * t), .066 * (1.12 - .45 * t), tauQ(.040, .046) * (1.1 - .4 * t), ('fs_bl', 'fs_bl2')[(k + i) % 3 == 1], .30, tauQ(5, 2), tauQ(4, 2), .16, .02)
++    for t, g in tauQ(((1.0, .036), (.62, .030), (.36, .026)), ((1.0, .038),)): p = P[round(t * (len(P) - 1))]; bluete_(a, p + V((.006, 0, 0)), (1, .2 - .4 * t, .25), g, bl, tauQ(6, 5), tauQ(2, 1))
++fein.stufe(1.0, 1.0); a = ANFANG('Irrlicht', 86, haengt=2.0); kugel(a, .0150, 'note_t', M1, tauQ(18, 9), k=tauQ(10, 6)); PC and [a.dreh([(.0225, -.0012), (.0240, 0), (.0225, .0012)], 'note_g', 26, T(0, 0, 0, 0, q, .4)) for q in (.4, 1.6)]
++
++TAS = lambda i: (TASSEN[i][0], .016, -TASSEN[i][1]); KR5 = [(-.05, .95, .02, .186, -1), (.16, 1.05, .02, .124, 1), (0, .90, .02, .17, -1), (.22, 1.14, .02, .161, -1), (-.12, .92, .02, .087, 1)]
++RANK = [(i * tau / 7, (1, 2, 3, 1, 2, 3, 1)[i], (1, .95, .92, .82, 1.05, 1.0, .9)[i]) for i in range(7)]
++BAU2 = dict(Teeservice=[('Teeservice',)] + [(f'Teetasse_{i + 1}', *TAS(i), -i * 1.22) for i in range(3)] + [('Teekanne', -.075, .235, -.04), ('Teestrahl', .080, .160, -.03), ('Teeloeffel', .020, .060, .135)],
++    Aquarium=[('Aquarium',), ('Wasserspiegel', 0, 1.225, 0), *[(f'Fisch_{i + 1}', x, y, z + r, 0 if d > 0 else pi) for i, (x, y, z, r, d) in enumerate(KR5)], ('Wasserpflanze_1', -.40, .765, .02), ('Wasserpflanze_2', .16, .765, -.13), ('Wasserpflanze_1', .47, .765, -.06, 1.2, .8)],
++    Alraunen=[('Alraunen',)] + [(f'Alraun_{i + 1}', x, h * .92, -y) for i, (x, y, r, h, _, s, _) in enumerate(AL)], Schaukelstuhl=[('Schaukelstuhl', 0, .55, 0), ('Wollknaeuel', .42, .075, .22), ('Strickzeug', 0, .60, .27), ('Stricknadel_1', 0, .60, .27), ('Stricknadel_2', 0, .60, .27), ('Wollfaden',)],
++    Blumenampel=[('Blumenampel', 0, 1.6, 0), ('Ampelgruen', 0, 1.6, 0), ('Irrlicht', .06, 1.22, 0)] + [(f'Ampelranke_{n}', .150 * math.cos(w), 1.6 - HA + .022, -.150 * math.sin(w), w, s) for w, n, s in RANK])
+diff --git a/tools/schlossfund/packe.sh b/tools/schlossfund/packe.sh
+new file mode 100644
+index 0000000..4b4cd11
+--- /dev/null
++++ b/tools/schlossfund/packe.sh
+@@ -0,0 +1,10 @@
++#!/bin/bash
++# Fundstücke des Schlosses (assets/schloss/fs*.glb) bauen und ins Spiel legen.
++#   Backen:   ZIEL=<Ordner PC> python3 fund.py back        und        MOBIL=1 ZIEL=<Ordner Brille> python3 fund.py back        (Blender als Python-Modul bpy)
++#   Packen:   MESHOPT=… MESHNEU=… bash packe.sh <Ordner PC> <Ordner Brille>          MESHOPT/MESHNEU = Pfad zu meshoptimizer 0.22 / ab 1.0
++# Danach bildgeprüfte Fernlisten: tools/assets/bildstufen.mjs, Entfernungen des Schlosses (Brille 6, 10 m · PC 9, 15 m), siehe Kopf der Datei
++set -e; W="$(cd "$(dirname "$0")/.." && pwd)"; O="$W/../v2/assets/schloss"
++for q in "$1|fs|2048" "$2|fs_mobil|1024"; do IFS='|' read -r Z N G <<< "$q"; [ -f "$Z/$N.glb" ] || continue
++  cp --remove-destination "$Z/$N.glb" "$O/$N.glb"; python3 -I "$W/schloss/glutrand.py" "$O/$N.glb" "$Z/FS_glut.png"; python3 -I "$W/wiesenwerk/halbiere.py" "$O/$N.glb"; python3 -I "$W/schloss/relief.py" "$O/$N.glb" "$Z/FS_relief.png" $G 96
++  if [ $N = fs ]; then node "$W/assets/glb_pack.mjs" "$O/$N.glb"; else node "$W/assets/glb_pack.mjs" "$O/$N.glb" "$O/$N.glb"; fi; node "$W/arena/stufen.mjs" "$O/$N.glb" "$O/${N}_fern.bin"
++done; ls -la "$O"/fs*
+diff --git a/v2/js/lebenswelt.js b/v2/js/lebenswelt.js
+index 8c426f2..98fd422 100644
+--- a/v2/js/lebenswelt.js
++++ b/v2/js/lebenswelt.js
+@@ -17,6 +17,7 @@ import { ladeWueste } from './wuestenwerk.js';
+ import { ladeGrube } from './grubenwerk.js';
+ import { ladeFirn } from './firnwerk.js';
+ import { ladeGlut } from './glutwerk.js';
++import { ladeFund } from './schlossfund.js';
+ import { makeRng } from './rng.js';
+ import { raucher } from './dunst.js';
+ import { hinten, takt, knochenVon } from './scenegraph.js';
+@@ -40,7 +41,7 @@ export async function ladeLebenswelt(ebene, { loadKit, light }) {
+ // Das Schloss: zehn Möbel (w0.glb, Stoffe des Mondschlosses), Katze und Eule. Aufgestellt werden sie in schlossplan.js und schloss.js
+ export async function ladeSchlossleben(loadKit, leicht) {
+   if (!hat('Sessel')) return; const vor = new Set(Object.keys(lib)), u = 'assets/lebenswelt/w0' + (leicht ? '_mobil' : '');
+-  await Promise.all([ladeTiere(0, leicht), zusatz(loadKit, u + '.glb').then(() => fernstufen(u + '_fern.bin').catch(() => {})).then(() => rueckseiten(u + '_rueck.bin').catch(() => {})).then(() => { for (const n of Object.keys(lib)) if (n.startsWith('MO_') && !vor.has(n) && lib[n + '_fern']) stufen(lib[n], null, lib[n + '_fern']); }).then(() => feuerFuer('MO', leicht)).catch(e => console.warn('Neue Möbel fürs Schloss fehlen', e))]);
++  await Promise.all([ladeTiere(0, leicht), zusatz(loadKit, u + '.glb').then(() => fernstufen(u + '_fern.bin').catch(() => {})).then(() => rueckseiten(u + '_rueck.bin').catch(() => {})).then(() => { for (const n of Object.keys(lib)) if (n.startsWith('MO_') && !vor.has(n) && lib[n + '_fern']) stufen(lib[n], null, lib[n + '_fern']); }).then(() => feuerFuer('MO', leicht)).then(() => ladeFund(loadKit, leicht)).catch(e => console.warn('Neue Möbel fürs Schloss fehlen', e))]);
+ }
+ export const planeWelt = (ebene, L) => { const pfx = PFX[ebene]; return kitHD(pfx).leben ? planeLeben(ebene, L, (n) => !!lib[pfx + '_' + n]) : {}; };
+ 
+diff --git a/v2/js/schlossfund.js b/v2/js/schlossfund.js
+new file mode 100644
+index 0000000..b2b7143
+--- /dev/null
++++ b/v2/js/schlossfund.js
+@@ -0,0 +1,43 @@
++// Fundstücke des Schlosses: Harfe, Standuhr, Grammophon, Teeservice, Aquarium, Alraunen, Schaukelstuhl und Blumenampel (assets/schloss/fs.glb und fs_mobil.glb,
++// Bausteine FS_<Name>, Quelle tools/schlossfund/). ladeFund() läuft nach dem Zusatzkit assets/lebenswelt/w0: dort heißen die Objekte MO_<Name>. Ihre festen und
++// bewegten Teile werden durch die neuen ersetzt, die Luftblasen im Aquarium bleiben. Aufstellung (schlossplan.js), Kollision, Lichter und Anfassen (schlossdinge.js)
++// gelten weiter. Fehlt das Kit, bleibt alles beim Alten.
++import { lib } from './assets.js';
++import { fernstufen } from './mondschloss.js';
++import { ersetze, starr } from './wiesenwerk.js';
++
++const T = Math.PI * 2, NICHTS = () => false, BLASEN = (p) => p.mov?.bew === 'dampf';
++const pulst = (von, bis, sy, hz, takt = 0) => [0, 0, 1, 0, 0, 0, 0, 0, von, bis, sy, hz, 0, takt];
++// Saiten der Harfe: Mitte x, y (SAITENORT in tools/schlossfund/fund.py); Noten: Baustein, Ort, Umdrehungen, Hub, Hub je Sekunde
++const SAITEN = [[-0.111, 0.8314], [-0.038, 0.889], [0.035, 0.9624], [0.108, 1.0554], [0.181, 1.1454], [0.254, 1.2245]];
++const noten = (L) => L.map(([n, x, y, z, spin, hub, hz, t]) => ['Note_' + n, x, y, z, 0, 1, [spin, 0, 1, 0, 0, 0, hub, hz, 0.86, 1.14, 1, 0.25, 0, t]]);
++// Fische: Mitte x, y, Halbmesser der Bahn, Richtung, Umdrehungen in 12 s, Hub je Sekunde, Takt
++const FISCHE = [[-0.05, 0.95, 0.186, -1, 2, 0.25, 0], [0.16, 1.05, 0.124, 1, 3, 0.33333, 0.3], [0, 0.90, 0.17, -1, 2, 0.25, 0.55], [0.22, 1.14, 0.161, -1, 3, 0.33333, 0.75], [-0.12, 0.92, 0.087, 1, 2, 0.25, 0.1]];
++const RANKEN = [[1, 1], [2, 0.95], [3, 0.92], [1, 0.82], [2, 1.05], [3, 1.0], [1, 0.9]], TASSEN = [[0.092, -0.015], [0.02, 0.135], [-0.125, 0.11]], TANG = [[1, -0.40, 0.02, 0, 1], [2, 0.16, -0.13, 0, 1], [1, 0.47, -0.06, 1.2, 0.8]];
++// Einschenken: Kanne und Strahl laufen nach derselben Uhr (15. Wert) um denselben Punkt. Kippt die Kanne nach vorn, wächst der Strahl von der Tülle bis in die Tasse; hebt sie sich, reißt er ab.
++const GIESSEN = { ort: [-0.075, 0.25, -0.04], kanne: [...starr(0, [0, 0, 1], -0.12, 0.125, 0.006, 0.25, 0), 1], strahl: [0, 0, 1, 0, 0, 0, 0, 0, 0.98, 1.02, 50, 0.125, 0, 0, 1] };
++const BAU = {
++  Harfe: { bleibt: NICHTS, teile: [['Harfe'], ...SAITEN.map(([x, y], i) => [`Saite_${i + 1}`, x, y, 0, 0, 1, starr(0, [0, 0, 1], 0.012, 1.6 + (i * 7 % 6) * 0.09, 0, 0, i * 0.31 % 1)]), ...noten([[1, -0.02, 1.02, 0.16, 0.5236, 0.10, 0.16667, 0], [2, 0.16, 1.30, 0.14, 1.0472, 0.13, 0.25, 0.3], [3, -0.20, 1.35, 0.10, 0.5236, 0.16, 0.33333, 0.6], [1, 0.06, 1.66, 0.08, 1.0472, 0.10, 0.25, 0.8]])] },
++  Standuhr: { bleibt: NICHTS, teile: [['Standuhr'], ['Mondscheibe', 0, 1.83, 0.172, 0, 1, starr(-0.5236, [0, 0, 1])], ['Zeiger_klein', 0, 1.83, 0.186, 0, 1, starr(-0.5236, [0, 0, 1])], ['Zeiger_gross', 0, 1.83, 0.192, 0, 1, starr(-2.0944, [0, 0, 1])],
++    ['Pendel', 0, 1.47, 0.03, 0, 1, starr(0, [0, 0, 1], 0.13963, 0.5)], ...[-1, 1].map(s => ['Uhrgewicht', s * 0.115, 1.16 + 0.04 * s, -0.03, 0, 1, starr(0, [0, 1, 0], 0, 0, 0.07 * s, 0.08333)]), ['Eulenaugen', 0, 1.435, 0.149, 0, 1, starr(0, [0, 0, 1], 0.10472, 0.5), [0, 1.52, 0.16]]] },
++  Grammophon: { bleibt: NICHTS, teile: [['Grammophon'], ['Schallplatte', -0.01, 0.196, 0.02, 0, 1, starr(-Math.PI, [0, 1, 0])], ['Trichter', -0.02, 0.54, -0.10, 0, 1, pulst(0.978, 1.024, 1, 0.66667)], ['Tonarm', 0.14, 0.262, -0.14, 0, 1, starr(0, [0, 0.95783, 0.28735], 0.022, 0.5)], ['Kurbel', 0.195, 0.10, 0.05, 0, 1, starr(2.0944, [1, 0, 0])],
++    ...noten([[2, -0.22, 0.86, 0.24, 0.5236, 0.10, 0.16667, 0], [1, -0.34, 1.02, 0.34, 1.0472, 0.13, 0.25, 0.3], [3, -0.10, 1.06, 0.30, 0.5236, 0.16, 0.33333, 0.6]])] },
++  Teeservice: { bleibt: NICHTS, teile: [['Teeservice'], ...TASSEN.map(([x, z], i) => [`Teetasse_${i + 1}`, x, 0.022, z, -i * 1.22, 1, starr(0, [0.92848, 0, 0.37139], 0.05, 0.25 + i / 12, 0.004, 0.25 + i / 12, i * 0.3), [x, 0.018, z]]), ['Teekanne', -0.075, 0.235, -0.04, 0, 1, GIESSEN.kanne, GIESSEN.ort],
++    ['Teestrahl', 0.080, 0.1917, -0.03, 0, [1, 0.556, 1], GIESSEN.strahl, GIESSEN.ort], ['Teeloeffel', 0.020, 0.060, 0.135, 0, 1, starr(Math.PI, [0, 1, 0])]] },
++  Aquarium: { bleibt: BLASEN, teile: [['Aquarium'], ['Wasserspiegel', 0, 1.225, 0, 0, 1, starr(0, [0, 0, 1], 0.00873, 0.33333, 0.002, 0.41667)], ...FISCHE.map(([x, y, r, d, n, hz, t], i) => [`Fisch_${i + 1}`, x, y, 0.02 + r, d > 0 ? 0 : Math.PI, 1, starr(d * T * n / 12, [0, 1, 0], 0, 0, 0.018, hz, t), [x, y, 0.02]]),
++    ...TANG.map(([n, x, z, rot, s], i) => [`Wasserpflanze_${n}`, x, 0.765, z, rot, s, starr(0, [0.28735, 0, 0.95783], 0.105, i % 2 ? 0.33333 : 0.25, 0, 0, i * 0.23)])] },
++  Alraunen: { bleibt: NICHTS, teile: [['Alraunen'], ...[[0, 0.184, 0.04, 0.12217, 0.25, 0.010], [0.27, 0.1564, -0.05, 0.06981, 0.08333, 0.004], [-0.26, 0.1472, -0.03, 0.15, 0.41667, 0.012]].map(([x, y, z, osc, hz, hub], i) => [`Alraun_${i + 1}`, x, y, z, 0, 1, [0, 0.33035, 0, 0.94386, osc, hz, hub, hz, 0.98, 1.02, 0.05, hz, 0, i * 0.27]])] },
++  Schaukelstuhl: { bleibt: NICHTS, teile: [['Schaukelstuhl', 0, 0.55, 0, 0, 1, starr(0, [1, 0, 0], 0.08727, 0.33333)], ['Wollfaden'], ['Wollknaeuel', 0.42, 0.075, 0.22, 0, 1, starr(0, [0, 0.19612, 0.98058], 0.45379, 0.16667)], ['Strickzeug', 0, 0.60, 0.27, 0, 1, starr(0, [0, 0, 1], 0.05236, 0.5)],
++    ...[1, 2].map(k => [`Stricknadel_${k}`, 0, 0.60, 0.27, 0, 1, starr(0, [0, 0.37139, 0.92848], 0.15708, 1, 0, 0, k === 2 ? 0.25 : 0)])] },
++  Blumenampel: { bleibt: NICHTS, teile: [['Blumenampel', 0, 0, 0, 0, 1, starr(0, [0.92848, 0, 0.37139], 0.04363, 0.16667)], ['Ampelgruen', 0, 0, 0, 0, 1, starr(0, [0.92848, 0, 0.37139], 0.04363, 0.16667)], ['Irrlicht', 0.06, -0.38, 0, 0, 1, starr(T * 3 / 12, [0.19612, 0.98058, 0], 0, 0, 0.04, 0.33333), [0, -0.38, 0]],
++    ...RANKEN.map(([n, s], i) => { const w = i * T / 7; return [`Ampelranke_${n}`, 0.150 * Math.cos(w), -0.598, 0.150 * Math.sin(w), -w, s, starr(0, [Math.sin(w), 0, -Math.cos(w)], 0.075, i % 2 ? 0.25 : 0.16667, 0, 0, i * 0.17 % 1)]; })] },
++};
++let NEU = false;
++export async function ladeFund(loadKit, leicht) {
++  if (NEU || !lib.MO_Harfe) return; const u = 'assets/schloss/fs' + (leicht ? '_mobil' : '');
++  try { await loadKit(u + '.glb'); } catch (e) { console.warn('Bausatz fehlt, die alten Fundstücke bleiben:', e.message); return; }
++  NEU = true; await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', e));
++  const M = new Set(); for (const n in lib) if (n.startsWith('FS_')) for (const p of lib[n].parts) M.add(p.mat);
++  for (const m of M) { if (m.emissiveMap) { m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 1; } else m.emissive.set(0); if (m.normalMap) m.normalScale.set(1.6, 1.6 * Math.sign(m.normalScale.y || 1)); }
++  ersetze(BAU, 'MO', 'FS', (m) => m);
++}
+diff --git a/v2/js/wiesenwerk.js b/v2/js/wiesenwerk.js
+index e8a7442..288c232 100644
+--- a/v2/js/wiesenwerk.js
++++ b/v2/js/wiesenwerk.js
+@@ -53,7 +53,7 @@ export function ersetze(tabelle, alt, kurz, glanzstoff) {
+   for (const [name, { bleibt, teile }] of Object.entries(tabelle)) {
+     const e = lib[`${alt}_${name}`]; if (!e || teile.some(([n]) => !lib[`${kurz}_${n}`])) continue; const gruppen = new Map();
+     teile.forEach(([n, x = 0, y = 0, z = 0, rot = 0, s = 1, mov, piv, art = 'starr', stoff], i) => { for (const p of lib[`${kurz}_${n}`].parts) {
+-      const M = x || y || z || rot || s !== 1 ? new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), dreh(rot), new THREE.Vector3(s, s, s)) : null, still = stoff ? glanzstoff(p.mat) : p.mat, g = setze(p.geo, M);
++      const M = x || y || z || rot || s !== 1 ? new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), dreh(rot), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s)) : null, still = stoff ? glanzstoff(p.mat) : p.mat, g = setze(p.geo, M);
+       let info = null; if (mov) { info = moveInfo(`${kurz}_${name}_Teil${i}`, art, piv || [x, y, z], g.boundingBox, mov); moveGeo(g, info); } const key = still.uuid + '|' + !!mov, n = g.attributes.position.count; let q = gruppen.get(key); if (!q || q.n + n > 65535) { gruppen.set(q ? key + '|' + gruppen.size : key, q || { still, info, L: [], n: 0 }); gruppen.set(key, q = { still, info, L: [], n: 0 }); } q.L.push(g); q.n += n; } });   // höchstens 65535 Ecken je Netz
+     const neu = [...gruppen.values()].filter(q => q.L.length).map(({ still, info, L }) => info ? { geo: verbinde(L), mat: moveMaterial(still), still, mov: info, node: info.name } : { geo: verbinde(L), mat: still });
+     e.parts = [...neu, ...e.parts.filter(p => bleibt(p))]; delete e.luecken; e.box = new THREE.Box3(); for (const p of e.parts) { p.geo.computeBoundingBox(); e.box.union(p.geo.boundingBox); }
