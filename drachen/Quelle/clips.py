@@ -450,7 +450,7 @@ def ausgebreitet(st=1.0, tief=0.0):
 
 def ballen(st=1.0):
     """In der Luft eng zusammengezogen, Schwingen um den Leib: sammelt Kraft."""
-    h = ph_schweben(0, 0); h.hd = A3(-30, 0, 0); h.r = A3(20, 0, 0); h.h = A3(0, .5, 0); h.k = A3(0, -1.5, -1.25); h.kd = A3(48, 0, 0); h.hals = A3(26, 0); h.eng = .45; h.fluegel(26, -52, 0, .42, 1, 6, -14); h.hw = A3(0, -30, .3, 0); h.fuss('F', (-.2, .75, .15), 60, 50, 1); h.fuss('H', (-.1, .75, .35), 40, 50, 1); h.s = A3(20, 0, 5, 0); h.s2 = A3(4, 0); h.lid = .5; h.brust = .1; h.frei = 9; return h
+    h = ph_schweben(0, 0); h.hd = A3(-30, 0, 0); h.r = A3(20, 0, 0); h.h = A3(0, .5, 0); h.k = A3(0, -1.5, -1.25); h.kd = A3(48, 0, 0); h.hals = A3(26, 0); h.eng = .45; h.fluegel(26, -52, 0, .42, 1, 6, -14); h.hw = A3(0, -30, .3, 0); h.fuss('F', (-.2, .75, .15), 60, 50, 1); h.fuss('H', (-.1, .75, .35), 40, 50, 1); h.s = A3(20, 0, 5, 0); h.s2 = A3(4, 0); h.lid = .5; h.brust = .1; h.frei = 9; h.hul = .92; return h
 
 
 def ph_speit(h, auf=44):
@@ -540,14 +540,14 @@ def sow(t, D=5.6):
 
 def firering(t):
     """Anflug bis 1,08, dann vier Ringe: 1,92, 2,64, 3,36, 4,08; jedes Mal zusammenziehen und aufreißen."""
-    an = reise(1.0, .85); b = ballen(); b.fluegel(30, -30, 0, .30, 1, 6, -8); b.hd = A3(-36, 0, 0); a = ausgebreitet(1.0); a.maul = 40; a.h = A3(0, 1.0, 0); kf = [(0, an), (.95, an, 'l'), (1.45, b, 'w'), (1.70, b)]
+    an = reise(1.0, .85); b = ballen(); b.hul = .42; b.fluegel(30, -30, 0, .30, 1, 6, -8); b.hd = A3(-36, 0, 0); a = ausgebreitet(1.0); a.maul = 40; a.h = A3(0, 1.0, 0); kf = [(0, an), (.95, an, 'l'), (1.45, b, 'w'), (1.70, b)]
     for i, z in enumerate((1.92, 2.64, 3.36, 4.08)): kf += [(z, a, 1.7), (z + .16, a)] + ([(z + .50, b, 'w')] if i < 3 else [])
     f = luft(.8, .9); return folge(t, *kf, (4.8, f), (5.4, f, 'l'))
 
 
 def spin(t):
     """Feuerrad: dreht sich 0,72–1,8 zweimal um die Hochachse, Schweif wird zum Kreis."""
-    f = luft(.8, .8); b = ballen(.8); r_ = ausgebreitet(.35); r_.hd = A3(-14, 0, -8); r_.fluegel(8, 2, 0, .04, 1, 6, 0); r_.s = A3(-6, -26, 0, -5); r_.s2 = A3(0, -6); r_.k = A3(-.5, .1, -.6); r_.kd = A3(4, -34, 0); r_.maul = 34; r_.wind = 4; h = folge(t, (0, f), (.52, b, 'a'), (.66, b), (.84, r_, 1.5), (1.72, r_), (2.3, f)); k = max(0, min(1, (t - .60) / 1.25)); h.dreh = -720 * (k * k * (3 - 2 * k) if k < 1 else 1) - 14 * bogen(t, (.2, 0), (.5, -1), (.62, -1), (.75, 0)); h.achse = 0; return h
+    f = luft(.8, .8); b = ballen(.8); b.hul = .5; r_ = ausgebreitet(.35); r_.hd = A3(-14, 0, -8); r_.fluegel(8, 2, 0, .04, 1, 6, 0); r_.s = A3(-6, -26, 0, -5); r_.s2 = A3(0, -6); r_.k = A3(-.5, .1, -.6); r_.kd = A3(4, -34, 0); r_.maul = 34; r_.wind = 4; h = folge(t, (0, f), (.52, b, 'a'), (.66, b), (.84, r_, 1.5), (1.72, r_), (2.3, f)); k = max(0, min(1, (t - .60) / 1.25)); h.dreh = -720 * (k * k * (3 - 2 * k) if k < 1 else 1) - 14 * bogen(t, (.2, 0), (.5, -1), (.62, -1), (.75, 0)); h.achse = 0; return h
 
 
 def nova(t, D=6.0, an_=1.08, bum=4.08):
@@ -579,7 +579,7 @@ def deathfinal(t):
 
 def spiritcall(t):
     """Ruft die Geister (1,08): Kopf in den Himmel, Schwingen heben sich langsam, bis 3,4 lösen sie sich."""
-    f = luft(.8, .8); a = ballen(.7); b = ausgebreitet(1.4); b.kd = A3(-52, 0, 0); b.k = A3(0, 1.3, -2.3); b.maul = 48; h = folge(t, (0, f), (.70, a, 'a'), (.86, a), (1.10, b, 1.6), (3.4, b), (4.2, f), (4.6, f, 'l')); z = bogen(t, (1.0, 0), (1.15, 1), (3.3, 1), (3.6, 0)); w = t * .8 * TAU; h.k = h.k + A3(.25 * sin(w), .06 * sin(2 * w), 0) * z; h.kd = h.kd + A3(0, 12 * sin(w), 8 * sin(w)) * z
+    f = luft(.8, .8); a = ballen(.7); a.hul = .7; b = ausgebreitet(1.4); b.kd = A3(-52, 0, 0); b.k = A3(0, 1.3, -2.3); b.maul = 48; h = folge(t, (0, f), (.70, a, 'a'), (.86, a), (1.10, b, 1.6), (3.4, b), (4.2, f), (4.6, f, 'l')); z = bogen(t, (1.0, 0), (1.15, 1), (3.3, 1), (3.6, 0)); w = t * .8 * TAU; h.k = h.k + A3(.25 * sin(w), .06 * sin(2 * w), 0) * z; h.kd = h.kd + A3(0, 12 * sin(w), 8 * sin(w)) * z
     for s, sg in (('L', 1), ('R', -1)): h.w[s] = h.w[s] + A3(8 * sin(w * 1.5 + sg * .5), 0, 0, 0, 0, 0, 5 * sin(w * 1.5 - .6)) * z
     schrei_z(h, t, z * .6); return krone_auf(h, bogen(t, (.7, 0), (1.1, 1), (3.4, 1), (4.4, .2)))
 
@@ -614,7 +614,7 @@ def helixdive(t):
 
 
 def ei(st=1.0):
-    h = ballen(st); h.hd = A3(-8, 0, 0); h.r = A3(30, 0, 0); h.h = A3(0, .2, 0); h.k = A3(0, -2.6, -1.75); h.kd = A3(74, 0, 0); h.eng = .34; h.fluegel(34, -30, 0, .62, 2.4, -30, -18); h.hw = A3(16, -20, .35, 0); h.fuss('F', (-.15, .95, -.1), 70, 60, 1); h.fuss('H', (-.1, 1.15, .45), 40, 60, 1); h.s = A3(-14, 0, -15, 0); h.s2 = A3(-19, 0); h.lid = 1; h.maul = 0; h.frei = 9; h.x['PlumeC1'] = A3(-14, 0, 0); return h
+    h = ballen(st); h.hd = A3(-8, 0, 0); h.r = A3(30, 0, 0); h.h = A3(0, .2, 0); h.k = A3(0, -2.6, -1.75); h.kd = A3(74, 0, 0); h.eng = .34; h.fluegel(34, -30, 0, .62, 2.4, -30, -18); h.hw = A3(16, -20, .35, 0); h.fuss('F', (-.15, .95, -.1), 70, 60, 1); h.fuss('H', (-.1, 1.15, .45), 40, 60, 1); h.s = A3(-14, 0, -15, 0); h.s2 = A3(-19, 0); h.lid = 1; h.maul = 0; h.frei = 9; h.x['PlumeC1'] = A3(-14, 0, 0); h.hul = 1; return h
 
 
 def sunegg(t): h = folge(t, (0, luft(.8, .8)), (.38, ausgebreitet(1.2), 'a'), (.50, ausgebreitet(1.2)), (1.2, ei(), 'w')); return h

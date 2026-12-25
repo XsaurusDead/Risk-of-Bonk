@@ -52,6 +52,7 @@ class Haltung:
         self.am = {q: 0.0 for q in ('FL', 'FR', 'HL', 'HR')}    # 0: Fuß steht im Raum, 1: hängt am Rumpf
         self.w = {'L': np.array([20.0, 0, 0, .55, 1, 0, 0]), 'R': np.array([20.0, 0, 0, .55, 1, 0, 0])}   # Flügel: hoch, zurück, Verwindung, gefaltet 0..1, gespreizt 0..1, Neigung (vorn hoch), Biegung der Finger
         self.hw = np.zeros(4)                                   # zweites Schwingenpaar (Phönix): Zugabe zu hoch, zurück, gefaltet; Stärke der Mitbewegung - 1
+        self.hul = 0.0                                          # 0..1: Schwingen legen sich wie eine Schale um den Körper
         self.x = {}                                             # Zusatzknochen: Name -> (Neigung, Drehung, Rollen) oder Maß
         self.rolle = 0.0                                        # ganzer Drache um seine Längsachse gerollt (Grad), Achse durch Brust und Hüfte
         self.dreh = 0.0; self.achse = -.6                       # ganzer Drache um eine senkrechte Achse bei z = achse gedreht (Grad)
@@ -74,7 +75,7 @@ class Haltung:
         """Mischung: k = 0 diese Haltung, 1 die andere."""
         n = Haltung(); m = lambda a, b: np.asarray(a, float) * (1 - k) + np.asarray(b, float) * k
         for a in ('h', 'hd', 'r', 'k', 'kd', 'hals', 'zunge', 's', 's2', 'hw'): setattr(n, a, m(getattr(self, a), getattr(o, a)))
-        for a in ('kf', 'maul', 'lid', 'kehle', 'brust', 'frei', 'wind', 'dreh', 'rolle', 'achse', 'eng', 'straff'): setattr(n, a, float(m(getattr(self, a), getattr(o, a))))
+        for a in ('kf', 'maul', 'lid', 'kehle', 'brust', 'frei', 'wind', 'hul', 'dreh', 'rolle', 'achse', 'eng', 'straff'): setattr(n, a, float(m(getattr(self, a), getattr(o, a))))
         for q in n.f: n.f[q] = m(self.f[q], o.f[q]); n.am[q] = float(m(self.am[q], o.am[q]))
         for s in 'LR': n.w[s] = m(self.w[s], o.w[s])
         for b in set(self.x) | set(o.x): n.x[b] = m(self.x.get(b, (0, 0, 0)), o.x.get(b, (0, 0, 0)))
@@ -143,10 +144,16 @@ class Rig:
 
     def fluegel(self, h, s, sg, setz, X, W, bieg=None):
         ho, zu, dr, fa, sp, ne, bi = h.w[s]; q = self.fal; hu = norm((self.S['WingFore' + s] - self.S['Wing' + s])); c = self.I['Chest']; g = weich(fa); R = RX(ne) @ RZ(sg * ho) @ RY(sg * zu) @ achsdreh(hu, -sg * dr) @ RY(sg * q['schulter'] * g)
-        setz('Wing' + s, R); setz('WingFore' + s, RY(sg * q['ellbogen'] * g)); setz('WingHand' + s, RY(sg * q['hand'] * g) @ RX(0)); eng = 1 - (1 - g) * sp
+        u = weich(h.hul); wf, wh = RY(sg * q['ellbogen'] * g), RY(sg * q['hand'] * g)
+        if u > 0:   # Hülle: Fläche hochkant (Federspitzen nach unten), Arm und Hand krümmen sich nach vorn um den Leib
+            R = teil(R, RY(sg * -18) @ RZ(sg * -10) @ RX(-101), u); wf = teil(wf, RZ(sg * -70) @ RX(-6), u); wh = teil(wh, RZ(sg * -66) @ RX(-10), u)
+        setz('Wing' + s, R); setz('WingFore' + s, wf); setz('WingHand' + s, wh); eng = (1 - (1 - g) * sp) * (1 - u) + .34 * u; bi = bi * (1 - u) - 16 * u
         if 'PlumeA' + s in self.I:   # Phönix: Armschwingen drehen sich beim Falten gegen den Arm, das hintere Paar folgt dem vorderen verzögert
-            setz('PlumeA' + s, RY(sg * -34 * g)); setz('PlumeB' + s, RY(sg * 36 * g)); v = self.nachzug.get(s); v = h.w[s] if v is None else v; f2 = weich(min(1, v[3] * 1.12 + h.hw[2])); st = 1 + h.hw[3]
-            if 'PlumeW1' + s in self.I: setz('PlumeW1' + s, RX(v[5] * .6) @ RZ(sg * (v[0] * .72 * st + h.hw[0] - 14 * f2)) @ RY(sg * (v[1] * .7 + h.hw[1] + 30 * f2))); setz('PlumeW2' + s, RZ(sg * v[0] * .08) @ RY(sg * -40 * f2)); setz('PlumeW3' + s, RZ(sg * v[0] * .14) @ RY(sg * 74 * f2))
+            setz('PlumeA' + s, RY(sg * -34 * g * (1 - u))); setz('PlumeB' + s, RY(sg * 36 * g * (1 - u))); v = self.nachzug.get(s); v = h.w[s] if v is None else v; f2 = weich(min(1, v[3] * 1.12 + h.hw[2])); st = 1 + h.hw[3]
+            if 'PlumeW1' + s in self.I:
+                W1, W2, W3 = RX(v[5] * .6) @ RZ(sg * (v[0] * .72 * st + h.hw[0] - 14 * f2)) @ RY(sg * (v[1] * .7 + h.hw[1] + 30 * f2)), RZ(sg * v[0] * .08) @ RY(sg * -40 * f2), RZ(sg * v[0] * .14) @ RY(sg * 74 * f2)
+                if u > 0: W1, W2, W3 = teil(W1, RY(sg * -4) @ RZ(sg * -20) @ RX(-98), u), teil(W2, RZ(sg * -52), u), teil(W3, RZ(sg * -58), u)
+                setz('PlumeW1' + s, W1); setz('PlumeW2' + s, W2); setz('PlumeW3' + s, W3)
         for k in range(self.nf):
             a, b = self.sp[k]; d1 = norm((b - a) * [sg, 1, 1]); ax = np.cross(np.array([0, 1.0, 0]), d1) * -1; e = bieg[k] if bieg is not None else 0; w = RY(sg * q['finger'][k] * eng); setz(f'Finger{k + 1}{s}', w @ achsdreh(ax, (bi * .35 + e * .45))); setz(f'Finger{k + 1}b{s}', achsdreh(ax, bi + e))
 
@@ -161,6 +168,13 @@ class Rig:
             if l > ges: hi = m
             else: lo = m
         a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; z = np.r_[0, np.cumsum(self.hl)] / ges * a[-1]; return np.stack([np.interp(z, a, C[:, k]) for k in range(3)], 1)
+
+
+def teil(A, B, u):
+    """Drehung zwischen A und B (0..1) auf kürzestem Weg."""
+    D = A.T @ B; w = np.arccos(np.clip((np.trace(D) - 1) / 2, -1, 1))
+    if w < 1e-4: return A
+    a = np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]); return A @ achsdreh(norm(a), np.degrees(w) * u)
 
 
 def ss_(i, n): x = min(1.0, max(0.0, (i - n * .35) / (n * .3))); return x * x * (3 - 2 * x)
