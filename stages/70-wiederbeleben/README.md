@@ -29,6 +29,6 @@ Vier Plätze mit je fünf kleinen Netzen, die mit der Ebene entstehen und mit vo
 ## Geprüft
 
 - Mit zwei erfundenen Mitspielern in einem Browser. Die Hostlogik in `main.js` lief dabei echt und hat den Gefallenen nach drei Sekunden aufgeweckt.
-- Brille: Ebene 1 (man selbst gefallen) und Ebene 4 (Seele streift umher). PC: Ebene 2 und 3. Ohne Fehler, ohne fehlende Datei.
+- Brille: Ebene 1 (man selbst gefallen), Ebene 2 (Helfer geht mittendrin weg) und Ebene 4 (Seele streift umher). PC: Ebene 2 und 3. Ohne Fehler, ohne fehlende Datei.
 - Auf main `b88643e` mit Paket 69 angewendet: Ergebnis gleich der geprüften Fassung.
-- Nicht geprüft: zwei echte Geräte über das Netz, die Sicht eines Mitspielers, der nicht Host ist, der Abbruch mitten im Beleben, VR-Turbo, echte Quest.
+- Nicht geprüft: zwei echte Geräte über das Netz, die Sicht eines Mitspielers, der nicht Host ist, VR-Turbo, echte Quest.
