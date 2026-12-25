@@ -1,0 +1,60 @@
+diff --git a/v2/js/level2.js b/v2/js/level2.js
+index 802e0b0..6e5df12 100644
+--- a/v2/js/level2.js
++++ b/v2/js/level2.js
+@@ -90,14 +90,14 @@ export const script2 = {
+       if (sim.camps[a.id] || sim.bosskampf(a.x, a.z)) continue;
+       const pl = players.find(p => Math.hypot(p.head.x - a.x, p.head.z - a.z) < a.r); if (!pl) continue;
+       sim.camps[a.id] = 1;
+-      sim.scaleMobs(a.mobs).forEach((k, i) => { const ang = i * 2.4 + sim.rng() * 1.5, e = sim.spawn(k, a.x + Math.cos(ang) * 6, a.z + Math.sin(ang) * 6, { camp: a.id, home: { x: a.x, z: a.z } }); e.st = 1; e.target = pl; e.tgtT = 4; sim.io.emit({ t: 'fx', k: 'boom', x: r2(e.x), y: r2(L.heightAt(e.x, e.z) + 0.4), z: r2(e.z), r: 1.3, el: 'eis' }); });
++      sim.scaleMobs(a.mobs).forEach((k, i) => { const ang = i * 2.4 + sim.rng() * 1.5, e = sim.spawn(k, a.x + Math.cos(ang) * 6, a.z + Math.sin(ang) * 6, { camp: a.id, home: { x: a.x, z: a.z } }); e.st = 1; e.target = pl; e.tgtT = 4; });
+       sim.io.emit({ t: 'fx', k: 'howl', x: r2(a.x), z: r2(a.z) }); sim.io.emit({ t: 'fx', k: 'f3howl', x: r2(a.x), z: r2(a.z) }); sim.io.emit({ t: 'ann', l: ['Aus dem Schnee!'], d: 2 });
+     }
+     // ---- Frostsiegel: Prüfung im Runenkreis
+     L.seals.forEach((s, i) => {
+       const q = S.seals[i]; if (q.st === 2) return;
+       const inside = players.filter(p => Math.hypot(p.head.x - s.x, p.head.z - s.z) < 5.4);
+-      const wave = (mobs) => sim.scaleMobs(mobs).forEach((k, j) => { const a = j / mobs.length * 6.283 + sim.rng(), e = sim.spawn(k, s.x + Math.cos(a) * 9, s.z + Math.sin(a) * 9, { camp: s.id, home: { x: s.x, z: s.z } }); e.st = 1; e.target = inside[0] || players[0]; e.tgtT = 4; sim.io.emit({ t: 'fx', k: 'boom', x: r2(e.x), y: r2(L.heightAt(e.x, e.z) + 0.5), z: r2(e.z), r: 1.4, el: 'eis' }); });
++      const wave = (mobs) => sim.scaleMobs(mobs).forEach((k, j) => { const a = j / mobs.length * 6.283 + sim.rng(), e = sim.spawn(k, s.x + Math.cos(a) * 9, s.z + Math.sin(a) * 9, { camp: s.id, home: { x: s.x, z: s.z } }); e.st = 1; e.target = inside[0] || players[0]; e.tgtT = 4; });
+       if (q.st === 0) {
+         const am = players.filter(p => Math.hypot(p.head.x - s.x, p.head.z - s.z) < 4); if (!am.length) return;
+         if (sim.bosskampf(s.x, s.z)) { for (const p of am) if ((S.hintT['b' + p.id] || 0) < sim.time) { S.hintT['b' + p.id] = sim.time + 9; sim.io.sendTo(p.id, { t: 'hint', m: 'Das Siegel schweigt, solange der Frostriese kämpft. Besiegt ihn zuerst.' }); } return; }
+diff --git a/v2/js/view.js b/v2/js/view.js
+index da45fd3..52b8516 100644
+--- a/v2/js/view.js
++++ b/v2/js/view.js
+@@ -8,6 +8,7 @@ import { RuneBridge } from './rune-bridge.js';
+ import { GLOW, makeTextSprite } from './fx.js';
+ import { hatMH } from './morgenhain.js';
+ import { PROJ_STYLE, spellFx, boomFx } from './spellfx.js';
++import { Auftritte } from './auftritt.js';
+ import { spawnCreature, instantiate, lib, creatures } from './assets.js';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { ENEMY_KEYS, ENEMIES, PROJ, PROJ_KEYS, PICK_KEYS } from './sim.js';
+@@ -143,7 +144,7 @@ export class View {
+     // Schatten unter allen Gegnern in einem Aufruf
+     const sch = this.schatten = new THREE.InstancedMesh(SHADOW.geo, SHADOW.mat, 160); sch.instanceMatrix.array.fill(0); sch.instanceMatrix.setUsage(THREE.DynamicDrawUsage); sch.count = 0; sch.renderOrder = 1; sch.frustumCulled = false; sch.matrixAutoUpdate = false; this.scene.add(sch);
+     this.barGeo = BAR; this.rayGeo = RAY;
+-    this.buildChests();
++    this.buildChests(); this.auftritte = new Auftritte(this);
+   }
+ 
+   buildChests() {
+@@ -234,7 +235,7 @@ export class View {
+     if (def.boss) this.bossId = id;
+     if (v.spawnClip) this.play(v, v.spawnClip, 0, true); else this.play(v, look.idle, 0);
+     this.scene.add(root);
+-    this.enemies.set(id, v);
++    this.enemies.set(id, v); this.auftritte.neu(v);   // wer mitten im Spiel dazukommt, bricht aus dem Boden oder verdichtet sich aus Laub und Schnee (auftritt.js)
+     return v;
+   }
+ 
+@@ -601,7 +602,7 @@ export class View {
+       if (v.marker?.visible) v.marker.scale.setScalar(0.5 + Math.sin(this.time * 6 + id) * 0.08);
+       if (!v.dead && (v.burn || v.poison || v.rooted) && Math.random() < dt * 14) { const p = v.root.position.clone(); p.y += v.burn || v.poison ? v.def.hc : 0.2; fx.emit(p, 1, v.burn ? (Math.random() < 0.5 ? 0xff7a20 : 0xffc040) : v.poison ? 0x9aff3a : 0x5fc04a, { speed: 0.6, life: 0.6, gravity: v.burn ? -2.5 : -1, jitter: v.def.radius }); }
+     }
+-    this.updateSchatten();
++    this.auftritte.update(dt); this.updateSchatten();
+     for (const v of [...this.projs.values(), ...this.predicted.values()]) {
+       v.vy -= v.g * dt; v.sx += v.vx * dt; v.sy += v.vy * dt; v.sz += v.vz * dt;
+       const kk = Math.min(1, dt * 20); v.x += (v.sx - v.x) * kk; v.y += (v.sy - v.y) * kk; v.z += (v.sz - v.z) * kk;
