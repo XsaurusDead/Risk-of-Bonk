@@ -1,4 +1,22 @@
 {
  "hinweis": "Echte Zahlen aus Metricool, je Post und Abrufzeit. Füllen mit: python3 analyse.py zahlen <export.json>",
- "messungen": []
+ "messungen": [
+  {
+   "nr": 17,
+   "art": "Reel",
+   "wann": "2026-12-24T17:00",
+   "tags": "#gaming #virtualreality #metaquest #indiegame #fantasy",
+   "abruf": "2026-12-25T18:21",
+   "reichweite": 58.0,
+   "geteilt": 0.0,
+   "sehdauer": 8.738,
+   "kommentare": 0.0,
+   "dauer": null,
+   "uebersprungen": 68.4,
+   "aufrufe": 68.0,
+   "likes": 3.0,
+   "gespeichert": 0.0,
+   "leistung": 1.9339619747409063
+  }
+ ]
 }
