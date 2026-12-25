@@ -1,0 +1,90 @@
+diff --git a/v2/js/arenen.js b/v2/js/arenen.js
+index 2e5e119..0baabeb 100644
+--- a/v2/js/arenen.js
++++ b/v2/js/arenen.js
+@@ -50,6 +50,7 @@ const DATEN = {
+   5: { r0: 6.5, R: 30.3, n: 16, kampf: [1.0, 0.15, 0.03], wahl: [0.6, 0.0, 0.0], glut: 0.95, korn: 0.24, satt: 0.75, licht: GLUTLICHT, figuren: true, horizont: true },
+ };
+ const AR = {}, MITTE = { value: new THREE.Vector2() }, BODEN = { value: 0 };
++export const WELLE = { value: new THREE.Vector3() };   // Glutwelle durch die Runen: Radius, Stärke, Breite (ausbruch.js)
+ export const KAMPF = { value: 0 }, LICHTTON = { value: new THREE.Color(1, 1, 1) }, WELTLICHT = { value: 1 };   // 0…1 Bosskampf · Färbung des eigenen Lichts je Stimmung · Anteil der Punktlichter und der Sonne draußen
+ let ziel = 0, KORN = null;
+ export const arenaDa = (nr) => !!AR[nr];
+@@ -64,11 +65,11 @@ function kornbild() {   // Feinzeichnung für Stein aus der Nähe: kachelbares R
+ }
+ // Lambert-Stoff um Runenpuls und Feinzeichnung erweitern
+ function runenstoff(m, d, boden) {
+-  m.emissive.set(0xffffff); m.emissiveIntensity = d.glut; m.userData.shared = true; m.userData.arena = true; const eigen = { uKampf: KAMPF, uMitte: MITTE, uZeit: RFT, uKorn: { value: kornbild() }, uBoden: BODEN, uTon: LICHTTON, uWelt: WELTLICHT, uFarbe: { value: new THREE.Color(...d.kampf) }, uWahl: { value: new THREE.Vector3(...d.wahl) }, uStark: { value: d.korn } };
++  m.emissive.set(0xffffff); m.emissiveIntensity = d.glut; m.userData.shared = true; m.userData.arena = true; const eigen = { uKampf: KAMPF, uWelle: WELLE, uMitte: MITTE, uZeit: RFT, uKorn: { value: kornbild() }, uBoden: BODEN, uTon: LICHTTON, uWelt: WELTLICHT, uFarbe: { value: new THREE.Color(...d.kampf) }, uWahl: { value: new THREE.Vector3(...d.wahl) }, uStark: { value: d.korn } };
+   m.onBeforeCompile = (s) => {
+     Object.assign(s.uniforms, eigen);
+     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vArW, vArN;').replace('#include <project_vertex>', '#include <project_vertex>\nvArW = (modelMatrix * vec4(transformed, 1.0)).xyz; vArN = mat3(modelMatrix) * objectNormal;');
+-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vArW, vArN; uniform sampler2D uKorn; uniform vec2 uMitte; uniform float uKampf, uZeit, uStark; uniform vec3 uFarbe, uWahl;')
++    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vArW, vArN; uniform sampler2D uKorn; uniform vec2 uMitte; uniform float uKampf, uZeit, uStark; uniform vec3 uFarbe, uWahl, uWelle;')
+       .replace('#include <map_fragment>', `#include <map_fragment>
+         { vec3 an = abs(vArN); vec2 ku = ${boden ? 'vArW.xz' : 'an.y > an.x && an.y > an.z ? vArW.xz : an.x > an.z ? vArW.zy : vArW.xy'}; diffuseColor.rgb *= 1.0 + (texture2D(uKorn, ku * 0.71).g - 0.5) * uStark * 2.0 + (texture2D(uKorn, ku * 0.173).g - 0.5) * uStark; }`)
+       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+@@ -77,7 +78,8 @@ function runenstoff(m, d, boden) {
+           float puls = 0.52 + 0.16 * sin(uZeit * 1.3 + ab * 0.2) + w * mix(0.45, 0.9, uKampf);
+           float hell = max(totalEmissiveRadiance.r, max(totalEmissiveRadiance.g, totalEmissiveRadiance.b)), an = smoothstep(${d.schwelle || '0.35, 0.8'}, dot(totalEmissiveRadiance / max(hell, 1e-4), uWahl)) * smoothstep(0.012, 0.07, hell);${d.satt ? ` diffuseColor.rgb *= 1.0 - 0.85 * smoothstep(0.05, 0.5, hell); totalEmissiveRadiance *= mix(vec3(1.0), totalEmissiveRadiance / max(hell, 1e-4), ${d.satt.toFixed(2)});` : ''} diffuseColor.rgb = mix(diffuseColor.rgb, uFarbe * (0.08 + 0.75 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), an * kl * 0.9); totalEmissiveRadiance = mix(totalEmissiveRadiance, uFarbe * hell * 1.15, an * kl) * mix(1.0, puls * (1.0 - 0.88 * verlosch), an);${d.facette ? `
+           vec3 fv = normalize(vViewPosition), fw = inverseTransformDirection(normal, viewMatrix); float fr = 1.0 - abs(dot(normal, fv)), fl = 0.5 + 0.5 * dot(fw, vec3(0.36, 0.80, 0.48)), gl = pow(max(dot(normal, normalize(fv + vec3(0.25, 0.75, 0.35))), 0.0), 60.0);
+-          float fm = smoothstep(0.05, 0.35, hell); totalEmissiveRadiance *= mix(1.0, 0.32 + 0.66 * fl * fl + 0.55 * fr * fr, fm); totalEmissiveRadiance += (0.25 + totalEmissiveRadiance) * gl * 0.9 * fm;` : ''} }`);
++          float fm = smoothstep(0.05, 0.35, hell); totalEmissiveRadiance *= mix(1.0, 0.32 + 0.66 * fl * fl + 0.55 * fr * fr, fm); totalEmissiveRadiance += (0.25 + totalEmissiveRadiance) * gl * 0.9 * fm;` : ''}
++          float wd = (ab - uWelle.x) / max(uWelle.z, 0.1), wk = uWelle.y * (exp(-wd * wd) + (wd < 0.0 ? 0.35 * exp(wd * 0.45) : 0.0)); totalEmissiveRadiance += (totalEmissiveRadiance * 0.7 + vec3(1.0, 0.46, 0.10) * smoothstep(0.02, 0.3, hell) * 0.75 + diffuseColor.rgb * vec3(0.45, 0.15, 0.03)) * wk; }`);
+     if (d.licht) s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform float uBoden, uWelt; uniform vec3 uTon;${d.licht}\nvoid main() {`).replace('#include <aomap_fragment>', `#include <aomap_fragment>
+         reflectedLight.indirectDiffuse *= 0.12; reflectedLight.directDiffuse *= uWelt; reflectedLight.indirectDiffuse += diffuseColor.rgb * uTon * arenalicht(vArW - vec3(uMitte.x, uBoden, uMitte.y), inverseTransformDirection(normal, viewMatrix), uKampf, uZeit);`);
+   };
+diff --git a/v2/js/glutthron.js b/v2/js/glutthron.js
+index ea87d12..6cf159e 100644
+--- a/v2/js/glutthron.js
++++ b/v2/js/glutthron.js
+@@ -18,6 +18,7 @@ import { sichtfeld } from './erzherz.js';
+ import { baueArena, arenaDa, LICHTTON, WELTLICHT } from './arenen.js';
+ import { baueStadt5, festungDa } from './stadt5.js';
+ import { portalauftritt, aufstieg } from './tore.js';
++import { lavaausbruch } from './ausbruch.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const GT = { boden: null, relief: null, fels: null, feld: null, get an() { return kitHD('GT').an; }, get da() { return kitHD('GT').geladen; }, get leicht() { return kitHD('GT').leicht; } };
+@@ -404,15 +405,17 @@ export function baueGlutthron(L, scene, Q = 1) {
+   const wetter = hatHimmel(['dunst']) ? new Wetter(group, { leicht: istLeicht(), karte: false, wind: [0.5, 0.25], sonne: [0, -1, 0] }) : null, LUFT5 = { sonne: [0, -1, 0], glut: 0.16, farbe: [1.0, 0.34, 0.08], schaerfe: 1.3 };
+   wetter?.glut({ n: 260, hoehe: 13, tempo: 1.1 }).staub({ n: 260, farbe: [0.40, 0.31, 0.30], hell: 0.3, asche: true, groesse: 0.011, hoehe: 9, dichte: 0.85 }).schwaden({ n: 44, farbe: [0.46, 0.17, 0.09], dichte: 0.44, hoehe: 1.9, breite: 5, B: 56, y: 0.05, licht: 0.4 }).decke({ y: 35, sack: 7, R: 72, farbe: [0.20, 0.10, 0.10], hell: [1.0, 0.36, 0.10], glut: 0.75, dichte: 0.80, mass: 0.0080, zug: [0.010, 0.005], dreht: 0.010 });
+   // ---- Laufzeit
++  const arenaBau = Array.isArray(L.arenaBau) ? L.arenaBau : L.arenaBau?.teile || [];   // Fontänen, Runenwelle und Augenfeuer beim Stufenwechsel (ausbruch.js); die Augen gehören zum Riesenschädel der Arena
++  const ausbruch = lavaausbruch(group, { R: PLAT_R, y: LAVA_Y, leicht: !fein, frei: (x, z) => !L.walk(x, z, 3) && !imFall(x, z, 4) && !imBau(x, z, 2) && !arenaBau.some(o => Math.hypot(o.x - x, o.z - z) < 3.4), augen: arenaDa(5) ? [-1, 1].map(s => ({ x: s * 6.7, y: 12.7, z: -40.2, r: 1.45 })) : [] });
+   let heatT = 1, exitOn = 0, exitTarget = 0, emit = 0; const tmp = V(), zeige = (an) => { exit.visible = an; if (eigen) eigen.visible = an; }, heb = () => { if (!eigen) return; eigen.position.set(exit.position.x - L.exit.x, exit.position.y, exit.position.z - L.exit.z); eigen.updateMatrix(); eigen.updateMatrixWorld(true); };
+   const world = {
+     group, fog: new THREE.Fog(fogColor.getHex(), 38, 205), background: new THREE.Color(0x2a0d07), falls,
+-    reset() { heatT = 1; U.heat.value = 1; exitOn = exitTarget = 0; heim.zu(); heimAuf.zu(); zeige(false); },
++    reset() { ausbruch.zu(); heatT = 1; U.heat.value = 1; exitOn = exitTarget = 0; heim.zu(); heimAuf.zu(); zeige(false); },
+     dispose() { disposeGroup(group); },
+-    onObj(ev) { if (ev.k === 'l3portal') { exitTarget = 1; zeige(true); heimAuf.auf(); heb(); } else if (ev.k === 'l3phase') heatT = 1 + ev.p * 0.55; },
++    onObj(ev) { if (ev.k === 'l3portal') { ausbruch.ende(); exitTarget = 1; zeige(true); heimAuf.auf(); heb(); } else if (ev.k === 'l3phase') { heatT = 1 + ev.p * 0.55; if (ev.p > 0) ausbruch.los(ev.p); else ausbruch.ende(); } },
+     update(dt, t, camPos, fx) {
+       nimmLuft(wetter ? { ...LUFT5, glut: 0.16 + (U.heat.value - 1) * 0.14 } : null, t); wetter?.update(dt, t, camPos);
+-      FROST.value = 0; RFT.value = t; halle.visible = sicht.halle(camPos.x, camPos.z); U.heat.value += (heatT - U.heat.value) * Math.min(1, dt * 0.8);
++      FROST.value = 0; RFT.value = t; halle.visible = sicht.halle(camPos.x, camPos.z); U.heat.value += (heatT + ausbruch.puls * 0.7 - U.heat.value) * Math.min(1, dt * (ausbruch.puls > 0 ? 2.4 : 0.8)); ausbruch.update(dt, t);
+       if (exitTarget) { if (heimAuf.k < 1 || !heim.an || exitOn < 1) { heimAuf.update(dt, t, fx); heb(); } if (heimAuf.k >= 1) heim.auf(); heim.update(dt, t, fx); } exitOn = Math.min(1, heim.offen); exitGlow.material.opacity = exitOn * (0.26 + Math.sin(t * 3) * 0.06);
+       krone?.update(dt, t, camPos); if (burg) { burg.gruppe.visible = halle.visible || camPos.z < 100; burg.update(dt, t, camPos, fx); } glowBig.material.opacity = 0.26 + Math.sin(t * 1.7) * 0.04 + (U.heat.value - 1) * 0.12; flameGlow.material.size = 1.9 + Math.sin(t * 13) * 0.12 + Math.sin(t * 31) * 0.06; core.intensity = 6 + U.heat.value * 3 + Math.sin(t * 2.3) * 1.2;
+       if (!fx) return; emit += dt * 14 * Q; let n = Math.floor(emit); emit -= n;
+diff --git a/v2/js/level1.js b/v2/js/level1.js
+index 79f14e0..0977c47 100644
+--- a/v2/js/level1.js
++++ b/v2/js/level1.js
+@@ -10,6 +10,7 @@ import { disposeGroup, figurStufen, lib } from './assets.js';
+ import { ladeHimmel, bilderFuer } from './himmel.js';
+ import { ladeWasser, ladeWasserleben } from './wasser.js';
+ import { registerFx, registerLooks } from './view.js';
++import { wuchtAnmelden } from './wucht.js';
+ import { registerEnemies } from './sim.js';
+ import { MINI, MINI_LOOKS, ladeMini, lagerDeko } from './minibosse.js';
+ import { FAUNA, loadFauna, addFauna } from './fauna.js';
+@@ -117,7 +118,7 @@ export const script1 = {
+ 
+ // ---------------------------------------------------------------- Anbindung (gleiche Form für alle Ebenen, siehe levels.js)
+ export const meta = { id: 1, ambient: 'wiese' };
+-export function register() { registerFx('pfeilplatte', (view, ev) => view.world.trapFx?.(ev)); registerEnemies({ keiler: MINI.keiler }); registerLooks({ keiler: MINI_LOOKS.keiler }); }   // die übrigen Gegner der Ebene 1 stehen direkt in sim.js und view.js
++export function register() { wuchtAnmelden(registerFx); registerFx('pfeilplatte', (view, ev) => view.world.trapFx?.(ev)); registerEnemies({ keiler: MINI.keiler }); registerLooks({ keiler: MINI_LOOKS.keiler }); }   // die übrigen Gegner der Ebene 1 stehen direkt in sim.js und view.js
+ let LEICHT = false;
+ const FILES = { spider: 'BrambleSpider', rat: 'SporeDuelist', wasp: 'GroveSpirit', snake: 'ThornScout', wolf: 'BriarWolf', orc: 'ForestGiant', frog: 'frog', stag: 'stag', deer: 'deer', fox: 'fox' };   // Schlüssel in der Simulation -> Modelldatei
+ export async function load({ loadKit, loadCreature, light }) {
