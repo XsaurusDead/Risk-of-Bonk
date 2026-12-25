@@ -375,8 +375,8 @@ LAVA = dict(Idle=(idle, 6, 1), Walk=(walk, 1.15, 1), Move=(move, .9, 1), Attack=
             TailSpear=(tailspear, 2.2, 0), LavaVomit=(lavavomit, 2.6, 0), Inhale=(inhale, 3.2, 0), RingBreath=(ringbreath, 3.6, 0), DiveLava=(divelava, 1.5, 0), EmergeLava=(emergelava, 1.8, 0), Cataclysm=(cataclysm, 5.0, 0), Fly=(fly, 2.5, 1), Hover=(hover, 1.6, 1), FlyTurnL=(kurve(1), 1.2, 1), FlyTurnR=(kurve(-1), 1.2, 1), Glide=(gleiten, 1.5, 1), SkyFall=(skyfall, 3.6, 0), Land=(land, 1.7, 0))
 # ================================================================ Phönix: Boden
 def stolz(ph=0):
-    """Grundhaltung des Phönix: Hals aufgerichtet, Schwingen angelegt, Schweif schwebt hinter ihm."""
-    h = Haltung(); h.fluegel(40, 12, 0, .80, .4, -20, 2); h.hw = A3(6, 0, .04, 0); h.k = A3(0, .02, -.16); h.hals = A3(6, 0); h.s = A3(4, 0, .4, 0); h.s2 = A3(.8, 0); h.maul = 2; h.x['PlumeC1'] = A3(4, 0, 0); return h
+    """Grundhaltung des Phönix: Hals im stolzen Bogen, Schwingen halb gespreizt wie ein Mantel, Schweif schwebt hinter ihm."""
+    h = Haltung(); h.fluegel(38, -20, 0, .30, .95, -20, 4); h.hw = A3(-10, -8, -.30, 0); h.k = A3(0, -.42, -.04); h.hals = A3(24, 0); h.s = A3(4, 0, .4, 0); h.s2 = A3(.8, 0); h.maul = 2; h.x['PlumeC1'] = A3(4, 0, 0); return h
 
 
 def krone_auf(h, k):
@@ -392,7 +392,7 @@ def ph_idle(t):
 
 
 def ph_gang(f0):
-    def f(t): h = f0(t); d = stolz(); h.fluegel(falt=.80); h.hw = d.hw; h.k = h.k + A3(0, .10, -.12); h.s = h.s + A3(5, 0, 1.4, 0); h.s2 = h.s2 * .5; krone_auf(h, .15); return h
+    def f(t): h = f0(t); d = stolz(); h.fluegel(falt=.62); h.hw = d.hw; h.k = h.k + A3(0, .10, -.12); h.s = h.s + A3(5, 0, 1.4, 0); h.s2 = h.s2 * .5; krone_auf(h, .15); return h
     return f
 
 

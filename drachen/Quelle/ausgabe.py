@@ -23,4 +23,4 @@ def schreiben(wer, art, ziel, clips=()):
 
 
 if __name__ == '__main__':
-    clips = [] if 'ohne' in sys.argv else importlib.import_module('clips').alle(sys.argv[1], sys.argv[2]); schreiben(*sys.argv[1:4], clips)
+    clips = [] if 'ohne' in sys.argv else importlib.import_module('clips').alle(sys.argv[1], sys.argv[2], [x[4:] for x in sys.argv if x.startswith('nur=')][0].split(',') if any(x.startswith('nur=') for x in sys.argv) else None); schreiben(*sys.argv[1:4], clips)
