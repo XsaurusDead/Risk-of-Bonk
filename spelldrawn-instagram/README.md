@@ -118,6 +118,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest #vrgames #characterdesign
 ```
 
+### Boss 1 of 5 (2026-12-28, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n05_boss-1.mp4`, `posts/n05_boss-1-cover.jpg`
+
+```
+He was sleeping. Then you walked in.
+
+Boss 1 of 5. Four more to go.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest #vrgames #fantasy
+```
+
 ### Find the cat (2026-12-29, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n45_find-cat.mp4`, `posts/n45_find-cat-cover.jpg`

@@ -187,6 +187,39 @@
   }
  },
  {
+  "nr": 105,
+  "titel": "Boss 1 of 5",
+  "art": "Reel",
+  "wann": "2026-12-28T19:00",
+  "tags": "#gamer #vr #metaquest #vrgames #fantasy",
+  "punkte": 87,
+  "teile": {
+   "zeit": 95,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.7,
+   "mb": 17.0,
+   "ton": true,
+   "lufs": -14.5,
+   "spitze": -2.5,
+   "ende_db": -39.6,
+   "bewegung": 3.39
+  }
+ },
+ {
   "nr": 145,
   "titel": "Find the cat",
   "art": "Reel",
