@@ -21,6 +21,6 @@ Clips, Dauern, Trefferzeitpunkte und Knochen sind unverändert.
 
 ## Geprüft
 
-- Im Spiel ohne Fehler: Ebene 1 auf dem PC, Ebenen 1, 4 und 5 in der Brillen-Fassung, mit allen gewöhnlichen Gegnern der Ebenen 4 und 5.
+- Im Spiel ohne Fehler: Brillen-Fassung der Ebenen 1 bis 5 und Ebene 1 auf dem PC, je mit fünf bis sechs Gegnerarten vor dem Spieler (Ebene 1 auf der Brille nur mit Waldtieren).
 - Rechenzeit im Testaufbau: rund 0,01 bis 0,03 ms mehr je Figur und Bild. Auf der Brille wirkt die Schicht bis 15 m, auf dem PC bis 28 m.
-- Nicht auf einer echten Quest getestet. Ebenen 2 und 3 nur im Testaufbau (Frostritter), nicht im Spiel.
+- Nicht auf einer echten Quest getestet.
