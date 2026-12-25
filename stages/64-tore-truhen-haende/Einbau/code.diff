@@ -1,0 +1,607 @@
+diff --git a/v2/js/audio.js b/v2/js/audio.js
+index 8920717..e20da9b 100644
+--- a/v2/js/audio.js
++++ b/v2/js/audio.js
+@@ -106,7 +106,22 @@ const SFX = {
+   buzz: () => { const f = 170 + Math.random() * 50; for (let i = 0; i < 3; i++) tone('sawtooth', f + (i % 2) * 26, f + 14 - (i % 2) * 20, 0.1, 0.022, i * 0.08); noise(0.3, 0.03, 'bandpass', 900, 700, 0, 4); },   // Käferschwarm
+   spawn: () => { noise(0.6, 0.15, 'bandpass', 200, 900, 0, 4); },
+   portal: () => { tone('sine', 200, 800, 1.2, 0.2); noise(1.2, 0.15, 'bandpass', 400, 2000, 0, 5); },
+-  chest: () => { tone('triangle', 330, 330, 0.15, 0.15); [523, 659, 784].forEach((f, i) => tone('triangle', f, f, 0.4, 0.1, 0.15 + i * 0.07)); },
++  // Truhe: Riegel klackt, Deckel knarrt und schlägt an, Dreiklang mit Glitzern, dazu prasseln Münzen (zeitgleich mit truhen.js)
++  chest: () => { noise(0.05, 0.16, 'bandpass', 1900, 900, 0, 4); tone('sine', 150, 80, 0.10, 0.16, 0.09); for (let i = 0; i < 4; i++) tone('sawtooth', 120 + i * 26 + Math.random() * 16, 150 + i * 30, 0.045, 0.016, 0.12 + i * 0.045); noise(0.12, 0.16, 'lowpass', 620, 130, 0.36);
++    tone('triangle', 330, 330, 0.15, 0.12, 0.10); [523, 659, 784, 1046].forEach((f, i) => { tone('triangle', f, f, 0.5, 0.09, 0.18 + i * 0.07); tone('sine', f * 2, f * 2, 0.7, 0.025, 0.22 + i * 0.07); });
++    for (let i = 0; i < 13; i++) { const t = 0.62 + i * 0.075 + Math.random() * 0.07, f = 2900 + Math.random() * 2300; tone('sine', f, f * 0.985, 0.09, 0.022 * (1 - i / 17), t); tone('sine', f * 1.51, f * 1.5, 0.05, 0.011, t); } },
++  // Tore und Sperren (zeitgleich mit tore.js): Querbretter bersten, Bohlen schlagen auf, Eis reißt, zerspringt und klirrt, etwas rammt gegen die Barrikade
++  torbruch: () => { noise(0.10, 0.5, 'bandpass', 1300, 500, 0, 1.2); noise(0.45, 0.34, 'lowpass', 900, 120); tone('sine', 92, 40, 0.35, 0.34); for (let i = 0; i < 6; i++) noise(0.05, 0.20, 'bandpass', 1700 - i * 160, 700, 0.05 + i * 0.05 + Math.random() * 0.03, 3); for (let i = 0; i < 9; i++) tone('sawtooth', 74 + i * 9 + Math.random() * 14, 84 + i * 10, 0.13, 0.024, 0.34 + i * 0.12); noise(1.3, 0.10, 'lowpass', 420, 240, 0.34); },
++  brett: () => { const f = 170 + Math.random() * 90; tone('triangle', f, f * 0.7, 0.09, 0.16); noise(0.07, 0.20, 'bandpass', 700 + Math.random() * 300, 380, 0, 2); tone('triangle', f * 1.3, f, 0.06, 0.07, 0.11); },
++  eisriss: () => { for (let i = 0; i < 5; i++) { const t = i * 0.055 + Math.random() * 0.04; noise(0.035, 0.24, 'bandpass', 2600 + Math.random() * 2600, 1600, t, 5); tone('sine', 900 + Math.random() * 1200, 260, 0.05, 0.07, t); } tone('sine', 190, 120, 0.3, 0.08); },
++  eisbruch: () => { noise(0.14, 0.55, 'highpass', 2400, 1500); noise(0.8, 0.30, 'bandpass', 3600, 1200, 0.02, 1.2); tone('sine', 84, 34, 0.5, 0.38); for (let i = 0; i < 16; i++) { const t = 0.05 + i * 0.055 + Math.random() * 0.05, f = 2100 + Math.random() * 3600; tone('sine', f, f * 0.97, 0.16, 0.034 * (1 - i / 20), t); tone('sine', f * 1.47, f * 1.45, 0.09, 0.016, t); } },
++  eissplitter: () => { for (let i = 0; i < 3; i++) { const f = 2400 + Math.random() * 3000, t = i * 0.04; tone('sine', f, f * 0.96, 0.12, 0.028, t); } noise(0.05, 0.06, 'highpass', 3000, 2200); },
++  herzschlag: () => { tone('sine', 62, 36, 0.20, 0.5); tone('sine', 50, 30, 0.22, 0.34, 0.17); tone('triangle', 392, 370, 0.30, 0.05); tone('sine', 1176, 1100, 0.35, 0.03, 0.02); },
++  portalfunke: () => { for (let i = 0; i < 9; i++) tone('sine', 420 * Math.pow(1.122, i), 440 * Math.pow(1.122, i), 0.22, 0.045, i * 0.105); noise(0.95, 0.07, 'bandpass', 1400, 5200, 0, 3); tone('sawtooth', 70, 190, 1.0, 0.035); },
++  portalauf: () => { noise(0.9, 0.42, 'lowpass', 2600, 160); tone('sine', 150, 42, 0.8, 0.34); tone('triangle', 330, 660, 0.7, 0.07, 0.04); [392, 523, 659, 784].forEach((f, i) => tone('sine', f, f, 1.6, 0.05, 0.12 + i * 0.05)); noise(1.6, 0.06, 'bandpass', 700, 1800, 0.25, 1.5); },
++  steinwach: () => { [98, 147, 196, 294].forEach((f, i) => { tone('sine', f, f * 1.01, 1.3, 0.10, i * 0.16); tone('triangle', f * 2, f * 2.02, 0.9, 0.03, i * 0.16); }); noise(1.1, 0.10, 'lowpass', 260, 420, 0.3); tone('sine', 588, 882, 0.8, 0.05, 0.5); },
++  steintor: () => { noise(0.44, 0.42, 'lowpass', 340, 120); noise(0.36, 0.12, 'bandpass', 900, 600, 0.02, 2); tone('sine', 58, 40, 0.30, 0.34, 0.26); tone('sawtooth', 44, 40, 0.36, 0.05); },
++  ramme: () => { tone('sine', 70, 34, 0.32, 0.5); noise(0.18, 0.34, 'lowpass', 520, 90); noise(0.10, 0.16, 'bandpass', 1500, 700, 0.03, 3); tone('sawtooth', 130, 96, 0.16, 0.03, 0.08); },
+   buy: () => { [784, 1046, 1318].forEach((f, i) => tone('square', f, f, 0.15, 0.07, i * 0.06)); },
+   deny: () => { tone('square', 160, 120, 0.25, 0.1); },
+   ambush: () => { noise(0.9, 0.25, 'bandpass', 180, 90, 0, 6); tone('sawtooth', 70, 55, 0.9, 0.12); tone('sawtooth', 104, 80, 0.7, 0.06, 0.1); },
+diff --git a/v2/js/glutthron.js b/v2/js/glutthron.js
+index 75f0dad..ea87d12 100644
+--- a/v2/js/glutthron.js
++++ b/v2/js/glutthron.js
+@@ -17,6 +17,7 @@ import { LAVA_Y, PLAT_R, WALL_R } from './layout5.js';
+ import { sichtfeld } from './erzherz.js';
+ import { baueArena, arenaDa, LICHTTON, WELTLICHT } from './arenen.js';
+ import { baueStadt5, festungDa } from './stadt5.js';
++import { portalauftritt, aufstieg } from './tore.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const GT = { boden: null, relief: null, fels: null, feld: null, get an() { return kitHD('GT').an; }, get da() { return kitHD('GT').geladen; }, get leicht() { return kitHD('GT').leicht; } };
+@@ -350,7 +351,8 @@ export function baueGlutthron(L, scene, Q = 1) {
+       vec3 c = mix(c1 * 0.35, c2, clamp(a * 0.9 + arm * 0.35 - 0.25, 0.0, 1.0)); c += c3 * pow(clamp(b * 0.75 + arm * 0.35, 0.0, 1.0), 4.0) * 0.8 + c3 * exp(-d * 5.0) * 0.8 + c2 * smoothstep(0.62, 0.95, d) * 0.9; float al = smoothstep(1.0, 0.90, d + (a - 0.5) * 0.10) * (0.80 + 0.2 * a) * on; gl_FragColor = vec4(c, al); }` });
+   fest('Ankunft', L.arrival.x, y0, L.arrival.z, Math.PI); const ad = new THREE.Mesh(new THREE.CircleGeometry(1, 48), portal(0x2a1260, 0x7a4cf0, 0xe0ccff)); ad.scale.set(1.86, 2.3, 1); ad.position.set(L.arrival.x, y0 + 2.25, L.arrival.z - 0.05); ad.rotation.y = Math.PI; ad.material.uniforms.on.value = 0.72; ad.renderOrder = 5; group.add(ad); licht.push({ x: L.arrival.x, y: y0 + 2.2, z: L.arrival.z - 1.2, r: 6.5, c: [0.55, 0.30, 1.1] });
+   const ey = Math.atan2(-L.exit.x, -L.exit.z); setze(A, 'Heimkehr', L.exit.x, 0, L.exit.z, ey, 1, 'exit'); const exit = new THREE.Group(); exit.position.set(L.exit.x, 0, L.exit.z); exit.rotation.y = ey; group.add(exit);
+-  const exitDisc = new THREE.Mesh(new THREE.CircleGeometry(1, 48), portal(0x0e4a40, 0x3cd8b0, 0xd8fff2)); exitDisc.scale.set(1.84, 2.25, 1); exitDisc.position.y = 2.2; exitDisc.renderOrder = 5; exit.add(exitDisc); const exitGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0x7affd0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.55 })); exitGlow.scale.setScalar(7); exitGlow.position.y = 2.2; exit.add(exitGlow);
++  const heim = portalauftritt(exit, { ort: V(0, 2.2, 0), bodenY: 2.2, r: 1.80, hoch: 1.22, farben: [0x01201c, 0x18a084, 0xb4ffe6], runen: 18, vor: 0.55, leicht: istLeicht() }), heimAuf = aufstieg(exit, { tiefe: 5.6, dauer: 2.8, rucke: 4, breite: 2.3, farbe: 0xff7a30, staub: 0xff8a40, leicht: istLeicht() }); heimAuf.zu();   // Bogen steigt aus dem Fels, dann zündet das Portal (tore.js)
++  const exitGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0x7affd0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.55 })); exitGlow.scale.setScalar(7); exitGlow.position.y = 2.2; exit.add(exitGlow);
+ 
+   // ---- Einrichtung (Plätze wie bisher)
+   const sockel = (key, x, y, z, yaw, s, rad, B = F) => { setze(A, 'Sockel', x, y, z, yaw, V(rad, 1, rad)); setze(B, key, x, y, z, yaw, s); };
+@@ -402,16 +404,16 @@ export function baueGlutthron(L, scene, Q = 1) {
+   const wetter = hatHimmel(['dunst']) ? new Wetter(group, { leicht: istLeicht(), karte: false, wind: [0.5, 0.25], sonne: [0, -1, 0] }) : null, LUFT5 = { sonne: [0, -1, 0], glut: 0.16, farbe: [1.0, 0.34, 0.08], schaerfe: 1.3 };
+   wetter?.glut({ n: 260, hoehe: 13, tempo: 1.1 }).staub({ n: 260, farbe: [0.40, 0.31, 0.30], hell: 0.3, asche: true, groesse: 0.011, hoehe: 9, dichte: 0.85 }).schwaden({ n: 44, farbe: [0.46, 0.17, 0.09], dichte: 0.44, hoehe: 1.9, breite: 5, B: 56, y: 0.05, licht: 0.4 }).decke({ y: 35, sack: 7, R: 72, farbe: [0.20, 0.10, 0.10], hell: [1.0, 0.36, 0.10], glut: 0.75, dichte: 0.80, mass: 0.0080, zug: [0.010, 0.005], dreht: 0.010 });
+   // ---- Laufzeit
+-  let heatT = 1, exitOn = 0, exitTarget = 0, emit = 0; const tmp = V(), zeige = (an) => { exit.visible = an; if (eigen) eigen.visible = an; };
++  let heatT = 1, exitOn = 0, exitTarget = 0, emit = 0; const tmp = V(), zeige = (an) => { exit.visible = an; if (eigen) eigen.visible = an; }, heb = () => { if (!eigen) return; eigen.position.set(exit.position.x - L.exit.x, exit.position.y, exit.position.z - L.exit.z); eigen.updateMatrix(); eigen.updateMatrixWorld(true); };
+   const world = {
+     group, fog: new THREE.Fog(fogColor.getHex(), 38, 205), background: new THREE.Color(0x2a0d07), falls,
+-    reset() { heatT = 1; U.heat.value = 1; exitOn = exitTarget = 0; zeige(false); },
++    reset() { heatT = 1; U.heat.value = 1; exitOn = exitTarget = 0; heim.zu(); heimAuf.zu(); zeige(false); },
+     dispose() { disposeGroup(group); },
+-    onObj(ev) { if (ev.k === 'l3portal') { exitTarget = 1; zeige(true); } else if (ev.k === 'l3phase') heatT = 1 + ev.p * 0.55; },
++    onObj(ev) { if (ev.k === 'l3portal') { exitTarget = 1; zeige(true); heimAuf.auf(); heb(); } else if (ev.k === 'l3phase') heatT = 1 + ev.p * 0.55; },
+     update(dt, t, camPos, fx) {
+       nimmLuft(wetter ? { ...LUFT5, glut: 0.16 + (U.heat.value - 1) * 0.14 } : null, t); wetter?.update(dt, t, camPos);
+       FROST.value = 0; RFT.value = t; halle.visible = sicht.halle(camPos.x, camPos.z); U.heat.value += (heatT - U.heat.value) * Math.min(1, dt * 0.8);
+-      exitOn += (exitTarget - exitOn) * Math.min(1, dt * 1.5); exitDisc.material.uniforms.on.value = exitOn; exitGlow.material.opacity = exitOn * (0.45 + Math.sin(t * 3) * 0.1);
++      if (exitTarget) { if (heimAuf.k < 1 || !heim.an || exitOn < 1) { heimAuf.update(dt, t, fx); heb(); } if (heimAuf.k >= 1) heim.auf(); heim.update(dt, t, fx); } exitOn = Math.min(1, heim.offen); exitGlow.material.opacity = exitOn * (0.26 + Math.sin(t * 3) * 0.06);
+       krone?.update(dt, t, camPos); if (burg) { burg.gruppe.visible = halle.visible || camPos.z < 100; burg.update(dt, t, camPos, fx); } glowBig.material.opacity = 0.26 + Math.sin(t * 1.7) * 0.04 + (U.heat.value - 1) * 0.12; flameGlow.material.size = 1.9 + Math.sin(t * 13) * 0.12 + Math.sin(t * 31) * 0.06; core.intensity = 6 + U.heat.value * 3 + Math.sin(t * 2.3) * 1.2;
+       if (!fx) return; emit += dt * 14 * Q; let n = Math.floor(emit); emit -= n;
+       while (n-- > 0) { const p = L.pools[Math.floor(Math.random() * L.pools.length)]; if (Math.random() < 0.6 && Math.hypot(p.x - camPos.x, p.z - camPos.z) < 28) { const a = Math.random() * 6.283, d = Math.random() * p.r * 0.85; fx.emit(tmp.set(p.x + Math.cos(a) * d, 0.1, p.z + Math.sin(a) * d), 2, Math.random() < 0.5 ? 0xff7a20 : 0xffc050, { speed: 1.1, life: 0.9, gravity: 2.4, spread: 0.6, dir: V(0, 1.4, 0) }); } }
+diff --git a/v2/js/haende.js b/v2/js/haende.js
+index 0028e1b..8d9ce5b 100644
+--- a/v2/js/haende.js
++++ b/v2/js/haende.js
+@@ -36,33 +36,64 @@ function schlank(g) {
+   for (let i = 0; i < P.count; i++) { const y = P.getY(i), x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z); if (y > -1.95) continue; const m = 0.425 + 0.02 * THREE.MathUtils.smoothstep(y, -2.3, -1.95); if (r > m) { P.setX(i, x * m / r); P.setZ(i, z * m / r); } }
+ }
+ 
++// Finger mit Eigenleben: Jedes Glied folgt der Haltung an einer Feder, der kleine Finger träge, der Zeigefinger flink. So greift die Hand nacheinander zu, federt nach,
++// schwingt bei schnellen Bewegungen mit und zuckt beim Zaubern zurück. [Feder in 1/s, Anteil am Rückstoß]
++const FINGER = { Zeige: [27, -0.45], Mittel: [24, 0.5], Ring: [21, 0.8], Klein: [18, 1], Daumen: [23, 0.55] }, GLIED = [0.55, 1, 0.7], GRAD = Math.PI / 180, f1 = V(), f2 = V(), f3 = V(), q2 = new THREE.Quaternion();
++const bogen = (q, out) => { const l = Math.hypot(q.x, q.y, q.z); return l < 1e-6 ? out.set(0, 0, 0) : out.set(q.x, q.y, q.z).multiplyScalar(2 * Math.atan2(q.w < 0 ? -l : l, Math.abs(q.w)) / l); };   // Drehung -> Drehvektor
++
+ export class Hand extends THREE.Group {
+   constructor(seite) {
+     super(); this.seite = seite; this.u = { ...werte(0x6ab0ff), uTuch: { value: new THREE.Color(0x3a4a8a) }, uZier: { value: new THREE.Color(0xc8a050) } }; this.knochen = {}; this.akt = {}; this.name_ = 'Ruhe'; this.traeg = V(); this.alt = null;
+     this.bereit = Promise.all([lader.loadAsync(`assets/schatzkammer/Hand_${seite}${LEICHT ? '_mobil' : ''}.glb`), ladeStoffe()]).then(([g, [map, rel]]) => {
+       const s = this.modell = g.scene, a = kleidstoff(map, rel, this.u), b = licht(this.u); s.traverse(o => { if (o.isMesh) { const li = /Licht/.test(o.material.name); if (!li) schlank(o.geometry); o.material = li ? b : a; o.frustumCulled = false; if (li) o.renderOrder = 6; } if (o.isBone) this.knochen[o.name] = o; });
+       s.rotation.x = Math.PI / 2; this.mixer = new THREE.AnimationMixer(s); this.gew = {}; for (const c of g.animations) { const k = this.akt[c.name] = this.mixer.clipAction(c), an = c.name === this.name_ ? 1 : 0; k.play(); k.setEffectiveWeight(an); this.gew[c.name] = an; }
+-      this.add(s); this.fertig = true; return true;
++      this.glieder(); this.add(s); this.fertig = true; return true;
+     }).catch(e => { console.warn('Hand fehlt, es geht ohne weiter:', e?.message || e); return false; });
+   }
+-  haltung(n) { this.name_ = n; }
++  // Beugeachse jedes Glieds aus der Ruhelage (Finger +y, Handfläche +z, Daumen rechts +x, links -x)
++  glieder() {
++    const K = this.knochen, li = (K.Daumen1?.position.x ?? 1) < 0 ? -1 : 1; this.glied = []; this.druck = { zeige: 0, griff: 0, zeigeAb: 0, daumenAb: 0, sinn: false };
++    for (const n in FINGER) { const L = [1, 2, 3].map(i => K[n + i]); if (L.some(b => !b)) continue; const innen = n === 'Daumen' ? V(-0.62 * li, 0.10, 0.78) : V(0, 0, 1); L.forEach((b, i) => { const hin = (L[i + 1] || b).position.clone().normalize(); this.glied.push({ b, n, i, hin, achse: hin.clone().cross(innen).normalize(), w: V(), q: null }); }); }
++  }
++  heb(k = 1) { this.hebt = Math.max(this.hebt || 0, k); }   // der Daumen gibt den Buchdeckel oder die Seite frei und legt sich wieder auf
++  haltung(n) { if (n === this.name_) return; this.name_ = n; if (this.akt[n] && this.gew[n] < 0.05) this.akt[n].time = 0; }   // jede Haltung beginnt ruhig, die Fingerspiele kommen später
++  // Tasten des Controllers: Auslöser und Griff beugen die Finger stufenlos. Meldet er Berührung, streckt sich der Zeigefinger, sobald er den Auslöser verlässt, und der Daumen hebt sich
++  tasten(gp) {
++    const D = this.druck; if (!D) return; const b = gp?.buttons; if (!b?.length) { D.zeige = D.griff = D.zeigeAb = D.daumenAb = 0; return; }
++    D.zeige = b[0]?.value || 0; D.griff = b[1]?.value || 0; if (b[0]?.touched && !b[0].pressed) D.sinn = true; let da = false; for (let i = 3; i < b.length; i++) if (b[i]?.touched || b[i]?.pressed) da = true; D.zeigeAb = D.sinn && !b[0]?.touched ? 1 : 0; D.daumenAb = D.sinn && !da ? 1 : 0;
++  }
++  // nach den Clips: Ziel je Glied, dazu Tasten, Zauber und Trägheit, dann die Feder
++  federn(dt) {
++    const G = this.gew, frei = Math.max(0, 1 - (G.Stab || 0) - (G.Flasche || 0) - (G.Faust || 0) - (G.Zwicken || 0)), stab = G.Stab || 0, ruhe = G.Ruhe || 0, heb = (G.Buch || 0) * Math.min(1, (this.hebt = Math.max(0, (this.hebt || 0) - dt * 1.5)) * 2.4), D = this.druck, la = this.u.uLade.value, zit = Math.sin((this.zt = (this.zt || 0) + dt) * 58) * la * la; let S = dt > 0.02 ? 2 : 1; const h = dt / S;
++    for (const g of this.glied) {
++      const [fe] = FINGER[g.n], zeige = g.n === 'Zeige', daumen = g.n === 'Daumen', k = GLIED[g.i]; let x = 0;
++      if (stab > 0.01) x += stab * (zeige ? (g.i === 1 ? 0 : -7 * la) + 13 * D.zeige * k : 3.2 * la * k + 0.9 * zit * (g.i ? 1 : 0.4));
++      if (ruhe > 0.01) x += ruhe * (-32 * la * k + (zeige ? 58 * D.zeige - 20 * D.zeigeAb * (1 - D.zeige) : daumen ? 12 * D.griff - 16 * D.daumenAb : 62 * D.griff) * k);
++      if (heb > 0.01) x += daumen ? -24 * heb * (g.i ? 0.7 : 1) : zeige ? -5 * heb * k : 0;
++      q2.copy(g.b.quaternion); if (x) q2.multiply(qz.setFromAxisAngle(g.achse, x * GRAD)); if (!g.q) g.q = q2.clone();
++      const w0 = fe * (1.25 - 0.25 * frei), c = 2 * (0.95 - 0.40 * frei) * w0;
++      if (this.ruck && frei > 0.05) { f2.copy(g.hin).cross(this.ruck).multiplyScalar(-4.2 * frei * k * h * S); g.w.add(f2); }
++      for (let s = 0; s < S; s++) { bogen(qz.copy(g.q).invert().premultiply(q2), f1); g.w.addScaledVector(f1, w0 * w0 * h).multiplyScalar(1 / (1 + c * h)).clampLength(0, 40); const l = g.w.length() * h; if (l > 1e-7) g.q.premultiply(qz.setFromAxisAngle(f3.copy(g.w).multiplyScalar(h / l), l)).normalize(); }
++      if (g.q.angleTo(q2) > 1.2) { g.q.rotateTowards(q2, g.q.angleTo(q2) - 1.2); g.w.multiplyScalar(0.5); } g.b.quaternion.copy(g.q);
++    }
++  }
+   kleid(stoff, zier) { this.u.uTuch.value.set(stoff); this.u.uZier.value.set(zier); }
+   // stufe: 0 Ruhe, 1 Zeichnen, 2 eingerastet; farbe: Farbe des Zaubers oder null (dann Grundfarbe des Stabs)
+   zauber(dt, stufe, farbe, grund) { const u = this.u, k = Math.min(1, dt * 7); u.uLade.value += (stufe * 0.5 - u.uLade.value) * k; u.uStoss.value *= Math.exp(-dt * 6); u.uMisch.value += (1 - u.uMisch.value) * k; const f = farbe ?? grund; if (f != null) satt(u.uFarbe.value, f); }
+   // Ende des Ärmels am Ellbogen (Welt)
+   ellbogen(out) { return this.fertig && this.knochen.Arm ? this.knochen.Arm.localToWorld(out.set(0, -2.32, 0)) : null; }
+-  stoss(k = 1) { this.u.uStoss.value = Math.max(this.u.uStoss.value, k); }
++  stoss(k = 1) { this.u.uStoss.value = Math.max(this.u.uStoss.value, k); if (this.glied) for (const g of this.glied) g.w.addScaledVector(g.achse, -11 * k * FINGER[g.n][1] * GLIED[g.i]); }   // Finger springen kurz auf und fassen nach
+   // ellbogen(Handgelenk, Richtung der Hand): liefert den Ellbogen dazu (alles Welt, siehe Leib.ellbogen), oder null
+   update(dt, ellbogen = null) {
+-    if (!this.fertig || !this.visible) { this.alt = null; return; } dt = Math.min(dt, 0.05); const k = 1 - Math.exp(-dt * 13), K = this.knochen;
++    if (!this.fertig || !this.visible) { this.alt = null; this.ruck = null; return; } dt = Math.min(dt, 0.05); const k = 1 - Math.exp(-dt * 20), K = this.knochen;
+     for (const n in this.akt) { const g = this.gew[n] += ((n === this.name_ ? 1 : 0) - this.gew[n]) * k; this.akt[n].setEffectiveWeight(g < 0.004 ? 0 : g); }
+-    this.mixer.update(dt); if (K.Stein) K.Stein.rotation.z += dt * (0.5 + 6 * this.u.uLade.value + 9 * this.u.uStoss.value);
++    this.mixer.update(dt); if (this.glied && dt > 0) this.federn(dt); if (K.Stein) K.Stein.rotation.z += dt * (0.5 + 6 * this.u.uLade.value + 9 * this.u.uStoss.value);
+     this.updateWorldMatrix(true, false); this.matrixWorld.decompose(v1, q1, v3); q1.invert();
+     // Unterarm: zeigt zum Ellbogen. Ab 45 Grad gibt das Handgelenk weich nach und bleibt unter 72; zeigt die Hand zur eigenen Schulter, läuft er gerade durch
+     if (ellbogen && K.Arm) { qz.copy(q1).invert(); v2.copy(ellbogen(v1, v3.set(0, 1, 0).applyQuaternion(qz))).sub(v1).applyQuaternion(q1).normalize(); const w = Math.acos(THREE.MathUtils.clamp(-v2.y, -1, 1)), m = (w < 0.785 ? w : 0.785 + 0.47 * (1 - Math.exp((0.785 - w) / 0.47))) * THREE.MathUtils.smoothstep(Math.PI - w, 0, 0.6);
+       v2.y = 0; if (v2.lengthSq() > 1e-8) v2.normalize().multiplyScalar(Math.sin(m)); v2.y = -Math.cos(m); K.Arm.quaternion.setFromUnitVectors(UNTEN, v2); }
+     // Der Saum schwingt der Bewegung nach
+-    if (this.alt) { v2.copy(v1).sub(this.alt).divideScalar(Math.max(dt, 0.004)).clampLength(0, 5); this.traeg.lerp(v2, Math.min(1, dt * 9)); } else this.alt = V(); this.alt.copy(v1); v2.copy(this.traeg).applyQuaternion(q1);
++    if (this.alt) { v2.copy(v1).sub(this.alt).divideScalar(Math.max(dt, 0.004)).clampLength(0, 5); v3.copy(v2).sub(this.tempo ||= v2.clone()).divideScalar(Math.max(dt, 0.004)).clampLength(0, 28).applyQuaternion(q1); this.tempo.copy(v2); (this.ruck ||= V()).lerp(v3, Math.min(1, dt * 30)); this.traeg.lerp(v2, Math.min(1, dt * 9)); } else { this.alt = V(); this.tempo = null; } this.alt.copy(v1); v2.copy(this.traeg).applyQuaternion(q1);
+     if (K.Saum1) { this.saum ||= K.Saum1.position.clone(); v3.copy(UNTEN).applyQuaternion(q1).applyQuaternion(qz.copy(K.Arm.quaternion).invert()); v3.y = 0; K.Saum1.position.copy(this.saum).addScaledVector(v3, 0.05); }
+     for (const [n, f] of [['Saum1', 0.10], ['Saum2', 0.07]]) if (K[n]) K[n].quaternion.multiply(qz.setFromEuler(E.set(THREE.MathUtils.clamp(v2.z * f, -0.3, 0.3), 0, THREE.MathUtils.clamp(-v2.x * f, -0.3, 0.3))));
+   }
+diff --git a/v2/js/herzblatt.js b/v2/js/herzblatt.js
+index 1758835..2eab41a 100644
+--- a/v2/js/herzblatt.js
++++ b/v2/js/herzblatt.js
+@@ -112,15 +112,15 @@ function mountKodex(rig, equipped, spells, runes, { leicht = false, info = null,
+     // Brille: am linken Griff · Browser: in der linken Hand unten links im Bild, aufgeschlagen hebt sie es ins Blickfeld
+     const vr = rig.mode === 'vr', ort = vr ? rig.left.grip : rig.camera, active = visible && !!ort && (!vr || rig.left.active); if (active && book.root.parent !== ort) ort.add(book.root); book.root.visible = active;
+     if (!active) { if (book.progress) { book.p = 0; book.zeit = 0; } war = false; return vr; }
+-    const offen = held && !blocked; if (offen !== war) { war = offen; klang(offen ? 'buchauf' : 'buchzu'); }
++    const offen = held && !blocked; if (offen !== war) { war = offen; klang(offen ? 'buchauf' : 'buchzu'); rig.handL?.heb?.(1); }
+     Object.assign(S, s, stats?.()); if (offen || book.progress) { if ((zeit -= dt) <= 0) { zeit = 0.1; book.setSpells(equipped(), spells, runes, { cd, werte }); if (info && (book.ziel === 1 || book.kap === 1)) { book.setInfo(info()); book.texte(); } } } else zeit = 0;
+     book.update(dt, offen, S); const k = THREE.MathUtils.smoothstep(book.progress, 0.05, 0.75); if (vr) { book.root.scale.setScalar(0.62 + 0.32 * k); book.root.position.set(0.004, 0.072 + 0.030 * k, -0.030 - 0.034 * k); book.root.rotation.set(-1.03, 0, 0); }
+     else { const B = Math.min(1, rig.camera.aspect / 1.5), m = (a, b) => a + (b - a) * k; book.root.scale.setScalar(m(0.80, 0.92)); book.root.position.set(m(-0.27, -0.225) * B, m(-0.17, -0.055), m(-0.47, -0.43)); book.root.rotation.set(m(-0.62, -0.20), m(0.42, 0.20), m(0.10, 0.02)); }
+-    const r = offen && vr ? book.beruehre(rig.tip) : null; if (r) { klang(r === 'blatt' ? 'blatt' : 'hover'); rig.pulse?.('right', r === 'blatt' ? 0.5 : 0.18, r === 'blatt' ? 40 : 18); if (r === 'blatt') { zeit = 0; if (info && book.ziel === 1) { book.setInfo(info()); book.texte(); } } } return true;
++    const r = offen && vr ? book.beruehre(rig.tip) : null; if (r) { if (r === 'blatt') rig.handL?.heb?.(0.7); klang(r === 'blatt' ? 'blatt' : 'hover'); rig.pulse?.('right', r === 'blatt' ? 0.5 : 0.18, r === 'blatt' ? 40 : 18); if (r === 'blatt') { zeit = 0; if (info && book.ziel === 1) { book.setInfo(info()); book.texte(); } } } return true;
+   },
+   zu() { book.p = 0; book.zeit = 0; war = false; },   // Ebenenwechsel hinter der Schwarzblende: sofort zu
+   // Browser: Mausrad blättert zum vorigen oder nächsten Kapitel
+-  blaettern(v) { if (book.p < 0.8 || !book.waehle(Math.max(0, Math.min(2, book.ziel + v)))) return; klang('blatt'); zeit = 0; if (info && book.ziel === 1) { book.setInfo(info()); book.texte(); } } };
++  blaettern(v) { if (book.p < 0.8 || !book.waehle(Math.max(0, Math.min(2, book.ziel + v)))) return; rig.handL?.heb?.(0.7); klang('blatt'); zeit = 0; if (info && book.ziel === 1) { book.setInfo(info()); book.texte(); } } };
+ }
+ // Das Buch sitzt über dem linken Griff. Einheiten in Metern bzw. Radiant.
+ export function mountHerzblatt(rig,equipped,spells,runes,mehr) {
+diff --git a/v2/js/kodex.js b/v2/js/kodex.js
+index 244f4a2..ee62dbf 100644
+--- a/v2/js/kodex.js
++++ b/v2/js/kodex.js
+@@ -122,13 +122,13 @@ const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Vector3
+ 
+ export class Kodex {
+   constructor({ fremd = false, leicht = false } = {}) {
+-    this.fremd = fremd; this.leicht = leicht; this.root = new THREE.Group(); this.root.name = 'Runenkodex'; const I = this.innen = new THREE.Group(); this.root.add(I); this.p = 0; this.t = Math.random() * 30; this.kap = 0; this.ziel = 0; this.f = -1; this.zeit = 0; this.dreh = [0, 0]; this.nah = -1; this.reiter = [0, 0, 0]; this.pegel = [0, 1, 2].map(() => ({ x: 0, v: 0 })); this.kipp = { x: 0, v: 0 }; this.unruhe = 0; this.alt = new THREE.Vector3(); this.wohin = new THREE.Vector3(); this.herz = 0; this.stoss = 0; this.hp = null; this.trank = [0, 0, 0, 0, 0, 0]; this.band = { x: 0, v: 0 }; this.funke = 0;
++    this.fremd = fremd; this.leicht = leicht; this.root = new THREE.Group(); this.root.name = 'Runenkodex'; const I = this.innen = new THREE.Group(); this.root.add(I); this.p = 0; this.t = Math.random() * 30; this.kap = 0; this.ziel = 0; this.f = -1; this.zeit = 0; this.dreh = [0, 0]; this.nah = -1; this.reiter = [0, 0, 0]; this.pegel = [0, 1, 2].map(() => ({ x: 0, v: 0 })); this.kipp = { x: 0, v: 0 }; this.unruhe = 0; this.alt = new THREE.Vector3(); this.wohin = new THREE.Vector3(); this.herz = 0; this.stoss = 0; this.hp = null; this.trank = [0, 0, 0, 0, 0, 0]; this.band = { x: 0, v: 0 }; this.funke = 0; this.deckel = { x: 0, v: 0 };
+     this.W = new WerkStueck('Buch', { welt: true, karte: true, teil: (i, n, t, o) => this.teilBuch(n, o) }); this.Bw = new WerkStueck('Buchwerk', { welt: true, karte: true, teil: (i, n, t, o) => this.teilWerk(n, o) }); I.add(this.W.mesh, this.Bw.mesh); const s = werkStueck('Buchwerk'); this.Bw.U.uStand.value.w = (s.o - s.u) / (s.r * 2); this.Bw.mesh.position.set(0.076, -0.006, seiteZ(0.076) + 0.0004); this.Bw.mesh.visible = false;
+     const gem = gemein(); gem.uWelt.value = 1; this.Me = new Satz('Medaillon', 2, 6, gem, false, 0, true); I.add(this.Me.mesh); this.Me.mesh.frustumCulled = false; if (this.Me.schein) this.Me.schein.frustumCulled = false;
+-    // Seiten: links und rechts liegend, eine blätternde mit Text, fünf leere für das Aufschlagen
++    // Seiten: links und rechts liegend, eine blätternde mit Text, sieben leere für das Aufschlagen
+     const P = papier(), stoff = (viele) => SEITENSTOFF({ uP: { value: new THREE.Vector2() }, uFalz: { value: new THREE.Vector2(0, -0.0106) }, uPapier: { value: P }, uVorn: { value: LEER }, uHinten: { value: LEER }, uUm: gem.uUm, uT: gem.uT, uZeigV: { value: 2 }, uZeigH: { value: 2 }, uHell: { value: 1 } }, viele), netz = (m) => { const q = new THREE.Mesh(seitenNetz(), m); q.frustumCulled = false; q.raycast = () => {}; return q; };
+     this.L = netz(stoff()); this.L.material.uniforms.uP.value.x = Math.PI; this.R = netz(stoff()); this.B = netz(stoff()); this.B.visible = false; this.gL = new THREE.Group(); this.gL.matrixAutoUpdate = false; this.gL.add(this.L); I.add(this.gL, this.R, this.B);
+-    const F = new THREE.InstancedBufferGeometry(); F.setIndex(seitenNetz().index); F.setAttribute('position', seitenNetz().attributes.position); this.aP = new THREE.InstancedBufferAttribute(new Float32Array(10), 2).setUsage(THREE.DynamicDrawUsage); F.setAttribute('aP', this.aP); F.instanceCount = 5; F.boundingSphere = seitenNetz().boundingSphere; this.F = new THREE.Mesh(F, stoff(true)); this.F.frustumCulled = false; this.F.raycast = () => {}; this.F.visible = false; I.add(this.F); this.fan = [0, 0, 0, 0, 0];
++    const F = new THREE.InstancedBufferGeometry(); F.setIndex(seitenNetz().index); F.setAttribute('position', seitenNetz().attributes.position); this.aP = new THREE.InstancedBufferAttribute(new Float32Array(14), 2).setUsage(THREE.DynamicDrawUsage); F.setAttribute('aP', this.aP); F.instanceCount = 7; F.boundingSphere = seitenNetz().boundingSphere; this.F = new THREE.Mesh(F, stoff(true)); this.F.frustumCulled = false; this.F.raycast = () => {}; this.F.visible = false; I.add(this.F); this.fan = [0, 0, 0, 0, 0, 0, 0];
+     this.RU = { uOrt: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uStat: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 1, 1, 0)) }, uFarbe: { value: Array.from({ length: 6 }, () => new THREE.Vector3(1, 1, 1)) }, uT: gem.uT }; this.Ru = new THREE.Mesh(runenNetz([0, 0, 0, 0, 0, 0]), RUNENSTOFF(this.RU)); this.Ru.frustumCulled = false; this.Ru.raycast = () => {}; this.Ru.visible = false; I.add(this.Ru);
+     this.Z = new Ziffern(20); this.Z.m.raycast = () => {}; this.Bw.mesh.add(this.Z.m); this.Zc = new Ziffern(36); this.Zc.m.raycast = () => {}; this.Zc.m.frustumCulled = false; I.add(this.Zc.m); this.St = feenstaub(leicht ? 16 : 34); this.St.raycast = () => {}; I.add(this.St);
+     this.T = [[null, null], [null, null], [null, null]]; this.liste = []; this.cdMax = [1, 1, 1, 1, 1, 1]; this.cdAlt = [0, 0, 0, 0, 0, 0]; this.blitz = [0, 0, 0, 0, 0, 0]; this.info = null; this.welt = null; this.weltL = null; this.sig = ''; this.stelle();
+@@ -175,17 +175,19 @@ export class Kodex {
+   // stats: hp maxHp stamina maxStamina mana maxMana potions manaPotions coins
+   update(dt, offen, s) {
+     dt = Math.min(dt, 0.05); this.t += dt; const vor = this.p, p = this.p = klemm(this.p + (offen ? dt / 1.15 : -dt / 0.75)); if (!offen && this.f >= 0) this.f = Math.min(1, this.f + dt * 3);
+-    const auf = sm(0.12, 0.64, p), T = this.t; this.zu_ = 1 - auf; this.innen.position.x = -0.086 * (1 - auf); const ks = (x) => 1.95 * schwung(x); this.kl1 = ks((p - 0.0) / 0.20); this.kl2 = ks((p - 0.05) / 0.20); this.wirbel = Math.sin(Math.min(1, p * 2) * Math.PI) * 0.9 + p * 2; if (vor === 0 && p > 0) { this.funke = 1; this.texte(true); } if (offen && p < 1) this.funke = Math.max(this.funke, sm(0.1, 0.4, p)); this.funke = Math.max(0, this.funke - dt * 0.7);
++    const T = this.t, soll = sm(0.12, 0.64, p), dk = this.deckel; if (Math.abs(soll - dk.x) > 0.7) { dk.x = soll; dk.v = 0; } feder(dk, soll, 260, 16, dt);   // Der Einband hat Gewicht: Er läuft beim Aufschlagen etwas über, klappt zu und prallt einmal leicht zurück
++    if (dk.x < 0 || (!p && dk.x < 0.002)) { dk.v = dk.v < -0.5 ? -dk.v * 0.22 : 0; dk.x = Math.max(0, dk.x); } const auf = Math.min(1.03, dk.x); this.zu_ = 1 - auf; this.innen.position.x = -0.086 * (1 - auf); const ks = (x) => 1.95 * schwung(x); this.kl1 = ks((p - 0.0) / 0.20); this.kl2 = ks((p - 0.05) / 0.20); this.wirbel = Math.sin(Math.min(1, p * 2) * Math.PI) * 0.9 + p * 2; if (vor === 0 && p > 0) { this.funke = 1; this.texte(true); } if (offen && p < 1) this.funke = Math.max(this.funke, sm(0.1, 0.4, p)); this.funke = Math.max(0, this.funke - dt * 0.7);
+     // Handbewegung: Flüssigkeit schwappt, Bändchen schwingt nach
+     const E = this.innen.matrixWorld.elements; _v.set(E[0], E[1], E[2]).normalize(); _w.set(E[12], E[13], E[14]); if (!this.alt.lengthSq()) this.alt.copy(_w); const v = HOCH.copy(_w).sub(this.alt).divideScalar(Math.max(dt, 0.004)); this.alt.copy(_w); if (v.lengthSq() > 25) v.setScalar(0); const quer = v.dot(_v), tempo = Math.min(4, v.length()); feder(this.kipp, klemm(-_v.y * 1.2 - quer * 0.35, -1, 1), 55, 3.2, dt); feder(this.band, klemm(-_v.y * 0.7 - quer * 0.8, -0.9, 0.9), 40, 2.6, dt); this.unruhe += (Math.min(0.34, tempo * 0.09) - this.unruhe) * Math.min(1, dt * 2.4);
+     for (let i = 0; i < 3; i++) this.reiter[i] += (((i === this.ziel ? 0.8 : 0) + (i === this.nah ? 0.6 : 0)) * auf - this.reiter[i]) * Math.min(1, dt * 10);
+-    // Seiten beim Auf- und Zuschlagen: fünf Blätter fallen nacheinander, gebogen von ihrer Geschwindigkeit
+-    const ri = offen ? 1 : -1; let fliegt = false; for (let i = 0; i < 5; i++) { const w = Math.min(auf, sm(0.24 + i * 0.075, 0.70 + i * 0.07, p)) * Math.PI, dv = (w - this.fan[i]) / Math.max(dt, 0.004); this.fan[i] = w; const b = klemm(-dv * 0.12, -1.25, 1.25), da = w > 0.004 && w < Math.PI - 0.004; if (da) fliegt = true; this.aP.setXY(i, da ? w : ri > 0 ? 0 : Math.PI, da ? b * Math.sin(w) : 0); if (!da) this.aP.setX(i, w < 1 ? -0.012 : Math.PI + 0.012); }
+-    this.F.visible = fliegt; this.aP.needsUpdate = fliegt; const fx = XG * (1 - auf) * 0.6; this.F.material.uniforms.uFalz.value.set(fx, -0.0106 + 0.008 * (1 - auf)); this.L.visible = this.R.visible = p > 0.10;
++    // Seiten beim Auf- und Zuschlagen: sieben Blätter fallen nacheinander, jedes anders gebogen von seiner Geschwindigkeit
++    const ri = offen ? 1 : -1; let fliegt = false; for (let i = 0; i < 7; i++) { const w = klemm(Math.min(auf, sm(0.20 + i * 0.055, 0.62 + i * 0.058 + (i % 3) * 0.012, p))) * Math.PI, dv = (w - this.fan[i]) / Math.max(dt, 0.004); this.fan[i] = w; const b = klemm(-dv * (0.10 + 0.022 * ((i * 3) % 4)), -1.45, 1.45), da = w > 0.004 && w < Math.PI - 0.004; if (da) fliegt = true; this.aP.setXY(i, da ? w : ri > 0 ? 0 : Math.PI, da ? b * Math.sin(w) : 0); if (!da) this.aP.setX(i, w < 1 ? -0.012 : Math.PI + 0.012); }
++    this.F.visible = fliegt; this.aP.needsUpdate = fliegt; { const luft = (0.030 + 0.022 * Math.sin(T * 1.25) + 0.012 * Math.sin(T * 2.9 + 1)) * auf + klemm(this.unruhe * 0.32, 0, 0.11); this.R.material.uniforms.uP.value.y = luft + klemm(this.band.v * 0.012, 0, 0.07); this.L.material.uniforms.uP.value.y = -(0.8 * luft + klemm(-this.band.v * 0.012, 0, 0.07)); }   // offene Seiten atmen, bei Handbewegungen heben sich ihre Ränder
++    const fx = XG * (1 - auf) * 0.6; this.F.material.uniforms.uFalz.value.set(fx, -0.0106 + 0.008 * (1 - auf)); this.L.visible = this.R.visible = p > 0.10;
+     // Kapitel: Aufbauten einklappen, blättern, neue aufklappen
+     const bereit = p > 0.80 && this.f < 0 && this.kap === this.ziel; if (bereit) this.zeit = Math.min(30, this.zeit + dt); else this.zeit = Math.max(0, Math.min(this.zeit, 1.1) - dt * 4.5);
+     if (this.f < 0 && this.kap !== this.ziel && this.zeit <= 0) { this.f = 0; this.fAlt = this.kap > this.ziel ? Math.PI : 0; this.schrift = 0; } const U = this.B.material.uniforms, UL = this.L.material.uniforms, UR = this.R.material.uniforms, tx = (k, s) => this.T[k][s]?.t || LEER, ka = this.kap, kz = this.ziel, vorw = kz > ka;
+-    if (this.f >= 0) { this.f = Math.min(1, this.f + dt / 0.72); const w0 = sm(0, 1, this.f), w = (vorw ? w0 : 1 - w0) * Math.PI, dv = (w - this.fAlt) / Math.max(dt, 0.004); this.fAlt = w; this.schrift = 1.35 * sm(0.45, 1, this.f) * 0.35; this.B.visible = true; U.uP.value.set(w, klemm(-dv * 0.13, -1.2, 1.2) * Math.sin(w)); const z = this.schrift;
++    if (this.f >= 0) { this.f = Math.min(1, this.f + dt / 0.86); const w0 = 0.35 * sm(0.04, 0.94, this.f) + 0.65 * sm(0.16, 0.90, this.f), ecke = Math.sin(Math.PI * klemm(this.f / 0.42)) ** 2 * 0.95, w = (vorw ? w0 : 1 - w0) * Math.PI, dv = (w - this.fAlt) / Math.max(dt, 0.004); this.fAlt = w; this.schrift = 1.35 * sm(0.45, 1, this.f) * 0.35; this.B.visible = true; U.uP.value.set(w, klemm(-dv * 0.15, -1.35, 1.35) * Math.sin(w) + (vorw ? 1 : -1) * ecke); const z = this.schrift;   // erst hebt sich die Ecke, dann folgt das Blatt und biegt sich im Flug
+       UL.uHinten.value = tx(vorw ? ka : kz, 0); UL.uZeigH.value = vorw ? 2 : z; UR.uVorn.value = tx(vorw ? kz : ka, 1); UR.uZeigV.value = vorw ? z : 2; U.uVorn.value = tx(vorw ? ka : kz, 1); U.uZeigV.value = vorw ? 2 : z; U.uHinten.value = tx(vorw ? kz : ka, 0); U.uZeigH.value = vorw ? z : 2; if (this.f >= 1) { this.f = -1; this.kap = kz; this.B.visible = false; } }
+     if (this.f < 0) { if (p > 0.8) this.schrift = Math.min(2, (this.schrift ?? 0) + dt * 1.5); if (p < 0.3) this.schrift = 0; UL.uHinten.value = tx(this.kap, 0); UR.uVorn.value = tx(this.kap, 1); UL.uZeigH.value = UR.uZeigV.value = this.schrift; }
+     const z = this.zeit, zauber = this.kap !== 1 && z > 0, werk = this.kap === 0 && z > 0;
+diff --git a/v2/js/rig.js b/v2/js/rig.js
+index 858d76d..03c6089 100644
+--- a/v2/js/rig.js
++++ b/v2/js/rig.js
+@@ -90,10 +90,10 @@ export class Rig {
+   // Hände bewegen. links: Haltung der linken Hand, dazu wahlweise ihre Lage { p, q } im Raum ihres Trägers (sonst am Griff)
+   belebeHaende(dt, stufe, farbe, links = 'Ruhe', lage = null) {
+     const ell = (i) => this.leib ? (gelenk, hin) => this.leib.ellbogen(i, gelenk, hin, dt, this.elle) : null;
+-    this.handR.zauber(dt, stufe, farbe, this.wandBase); this.handR.update(dt, ell(0));
++    this.handR.zauber(dt, stufe, farbe, this.wandBase); this.handR.tasten(this.mode === 'vr' ? this.right.source?.gamepad : null); this.handR.update(dt, ell(0));
+     const L = this.handL, vr = this.mode === 'vr', ort = vr ? this.left.grip : this.camera; if (!ort || vr && !this.left.active) { L.visible = false; return; }
+     if (L.parent !== ort) { ort.add(L); L.position.copy((lage || LINKS[this.mode]).p); L.quaternion.copy((lage || LINKS[this.mode]).q); } L.visible = this.wand.visible;
+-    const z = lage || LINKS[this.mode], k = 1 - Math.exp(-dt * 12); L.position.lerp(vr || lage ? z.p : this.linksZiel.p.copy(z.p).add(this.schwung.l), k); L.quaternion.slerp(z.q, k); L.haltung(links); L.zauber(dt, stufe * 0.4, farbe, this.wandBase); L.update(dt, ell(1));
++    const z = lage || LINKS[this.mode], k = 1 - Math.exp(-dt * 12); L.position.lerp(vr || lage ? z.p : this.linksZiel.p.copy(z.p).add(this.schwung.l), k); L.quaternion.slerp(z.q, k); L.haltung(links); L.tasten(vr ? this.left.source?.gamepad : null); L.zauber(dt, stufe * 0.4, farbe, this.wandBase); L.update(dt, ell(1));
+   }
+ 
+   // Browser: die Hände leben. Sie atmen, schwingen beim Laufen gegenläufig, ziehen beim Umsehen leicht nach, folgen beim Zeichnen der Maus und stoßen beim Zaubern nach vorn
+diff --git a/v2/js/schlosstueren.js b/v2/js/schlosstueren.js
+index 9b974fe..1c12e84 100644
+--- a/v2/js/schlosstueren.js
++++ b/v2/js/schlosstueren.js
+@@ -1,51 +1,95 @@
+ // Türen des Schlosses: Flügel und Blätter schwingen auf, sobald jemand davorsteht (alle Spieler zählen), und fallen hinter dem Letzten wieder zu.
+-// Ablauf: Rune leuchtet auf, der Griff dreht sich, das Blatt löst sich mit einem Ruck, schwingt über das Ziel hinaus und federt zurück. Beim Zufallen klackt es ins Schloss.
++// Ablauf: Der Ringgriff hebt sich, die Runenscheibe dreht sich wie ein Schloss und leuchtet auf, Licht dringt durch den Spalt; dann schwingen die Flügel kurz nacheinander auf, laufen über das Ziel hinaus und
++// pendeln ein, der Ring klopft nach. Beim Zufallen nehmen sie Fahrt auf, schlagen an, prallen ein wenig zurück, und die Scheibe verriegelt. Türkränze schwingen mit.
+ import * as THREE from 'three';
+ import { lib } from './assets.js';
+ import { raumstoff, belichte, istRaumstoff } from './schlossraum.js';
+-import { GLOW } from './fx.js';
+ import { MO } from './mondschloss.js';
+ 
+-const AUF = 0.95, ZU = 1.25;   // Sekunden zum Öffnen und Schließen
+-const weich = (t) => t * t * (3 - 2 * t);
+-// Kurve beim Öffnen: kurzes Zögern, Schwung, leichtes Überschwingen
+-const schwung = (t) => t <= 0 ? 0 : t >= 1 ? 1 : (() => { const k = Math.max(0, (t - 0.10) / 0.90), e = 1 - (1 - k) ** 3; return e + Math.sin(k * Math.PI) * 0.055 * k; })();
++const VOR = 0.17, klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = klemm((x - a) / (b - a)); return x * x * (3 - 2 * x); };   // VOR: Sekunden, in denen Griff und Scheibe sich vor dem Aufschwingen regen
++
++// ---- Ringgriffe und Runenscheibe stecken im Netz des Blatts. Zusammenhängende Stücke suchen und nach Lage und Größe zuordnen: 1/2 Ring vorn/hinten, 3 Scheibe
++const TEILUNG = new WeakMap();
++function teilung(g) {
++  if (TEILUNG.has(g)) return TEILUNG.get(g); const P = g.attributes.position, n = P.count, el = new Int32Array(n), I = g.index.array, ort_ = new Map(), wurzel = (i) => { while (el[i] !== i) i = el[i] = el[el[i]]; return i; };
++  for (let i = 0; i < n; i++) { el[i] = i; const k = `${Math.round(P.getX(i) * 5000)},${Math.round(P.getY(i) * 5000)},${Math.round(P.getZ(i) * 5000)}`; if (ort_.has(k)) el[i] = ort_.get(k); else ort_.set(k, i); }
++  for (let i = 0; i < I.length; i += 3) { const a = wurzel(I[i]); el[wurzel(I[i + 1])] = a; el[wurzel(I[i + 2])] = a; } const K = new Map(); for (let i = 0; i < n; i++) { const w = wurzel(i); let b = K.get(w); if (!b) K.set(w, b = new THREE.Box3()); b.expandByPoint(ort.fromBufferAttribute(P, i)); }
++  const art = new Map(), ring = [null, null], mitte = new THREE.Box3(), d = new THREE.Vector3(), c = new THREE.Vector3(); for (const [w, b] of K) { b.getSize(d); b.getCenter(c); if (d.x > 0.09 && d.x < 0.16 && d.y > 0.09 && d.y < 0.16 && d.z < 0.045 && Math.abs(c.z) > 0.07 && c.y > 1.0 && c.y < 1.35) { const s = c.z > 0 ? 0 : 1; art.set(w, 1 + s); ring[s] = new THREE.Vector3(c.x, b.max.y - 0.008, c.z); } }
++  for (const [w, b] of K) if (!art.has(w)) { b.getSize(d); b.getCenter(c); if (Math.abs(c.z) > 0.04 && b.min.y > 1.36 && b.max.y < 1.84 && d.x < 0.44 && d.y < 0.44 && Math.min(Math.abs(b.min.z), Math.abs(b.max.z)) > 0.015 && Math.abs(c.z) + d.z / 2 < 0.09) { if (d.x > 0.28 && Math.abs(d.x - d.y) < 0.03) { art.set(w, 3); mitte.union(b); } } }
++  if (!mitte.isEmpty()) { const m = mitte.getCenter(new THREE.Vector3()); for (const [w, b] of K) if (!art.has(w)) { b.getSize(d); b.getCenter(c); if (d.x < 0.05 && d.y < 0.05 && Math.abs(c.z) > 0.04 && Math.hypot(c.x - m.x, c.y - m.y) < 0.215) art.set(w, 3); } mitte.m = m; }
++  const v = new Uint8Array(n); for (let i = 0; i < n; i++) v[i] = art.get(wurzel(i)) || 0; const r = { v, ring, scheibe: mitte.m || null, hat: art.size > 0 }; TEILUNG.set(g, r); return r;
++}
+ 
+-// Fernstufen: alle Listen hintereinander in einem Index, vor dem Zeichnen wird je nach Abstand der passende Abschnitt gewählt
+ const auge = new THREE.Vector3(), ort = new THREE.Vector3();
++// Fernstufen: alle Listen hintereinander in einem Index, vor dem Zeichnen wird je nach Abstand der passende Abschnitt gewählt
++
+ function mitStufen(m, fern) {
+   const g = m.geometry; if (!fern?.length || !g.index) return; const L = [g.index.array, ...fern.filter(l => l?.length)], von = []; let n = 0; for (const l of L) { von.push([n, l.length]); n += l.length; }
+   const I = new Uint16Array(n); L.forEach((l, i) => I.set(l, von[i][0])); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(...von[0]); const D = MO.leicht ? [6, 10] : [9, 15];
+   m.onBeforeRender = (r, s, cam) => { const d = auge.setFromMatrixPosition(cam.matrixWorld).distanceTo(ort.setFromMatrixPosition(m.matrixWorld)), k = Math.min(von.length - 1, d > D[1] ? 2 : d > D[0] ? 1 : 0); g.setDrawRange(...von[k]); };
+ }
+ 
++// ---- Licht: Runenkreis über der Scheibe (beide Seiten) und Schein im Spalt
++const LICHT = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false, side: THREE.DoubleSide };
++const KREIS = (U) => new THREE.ShaderMaterial({ ...LICHT, name: 'Tuerrune', uniforms: U, vertexShader: 'varying vec2 vU; void main() { vU = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy * 0.34, position.z, 1.0); }',
++  fragmentShader: `uniform float uA, uK, uW, uT; uniform vec3 uF; varying vec2 vU;
++float band(float d, float b) { return exp(-d * d / (b * b)); }
++void main() { float r = length(vU), a = atan(vU.y, vU.x), bogen = smoothstep(uK * 6.6, uK * 6.6 - 0.35, mod(a + 1.5708, 6.2832)), z = band(r - 0.500, 0.018) * bogen + band(r - 0.640, 0.012) * bogen * 0.8;
++  float st = band(r - 0.570, 0.040) * smoothstep(0.25, 0.45, abs(fract((a + uW) * 1.9099) - 0.5) * 2.0) * step(0.4, fract(sin(floor((a + uW) * 1.9099) * 12.9) * 43.7)) * bogen; vec2 p = vU; float dr = 9.0; for (int i = 0; i < 3; i++) { float w = float(i) * 2.0944 - uW * 1.5; vec2 n = vec2(cos(w), sin(w)); dr = min(dr, abs(dot(p, n) - 0.20) + max(0.0, r - 0.40) * 4.0); }
++  float welle = band(r - (0.45 + 0.75 * uK * uK), 0.05) * uK * (1.0 - uK) * 2.6, strahl = pow(0.5 + 0.5 * cos(a * 9.0 + uW * 2.0 + sin(uT * 2.0)), 6.0) * smoothstep(1.0, 0.45, r) * smoothstep(0.40, 0.55, r) * 0.30, hof = exp(-r * r * 5.0) * 0.28;
++  gl_FragColor = vec4(mix(uF, vec3(1.0), 0.30 * (z + band(dr, 0.016))) * (z + st * 0.8 + band(dr, 0.016) * 0.9 * step(0.2, uK) + welle + strahl * uK + hof) * uA, 1.0); }` });
++const SPALT = (U) => new THREE.ShaderMaterial({ ...LICHT, name: 'Tuerspalt', uniforms: U, vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
++  fragmentShader: 'uniform float uS, uB, uT; uniform vec3 uF; varying vec2 vU; void main() { float x = abs(vU.x - 0.5) * 2.0, y = vU.y, kern = exp(-x * x * 900.0 / (1.0 + uB * 90.0)), hof = exp(-x * 5.0) * 0.30, st = 0.65 + 0.35 * sin(y * 31.0 + uT * 2.1 + 3.0 * sin(y * 11.0 - uT)); gl_FragColor = vec4(mix(uF, vec3(1.0, 0.96, 0.88), 0.45 * kern) * (kern + hof * st) * smoothstep(0.0, 0.10, y) * smoothstep(1.0, 0.80, y) * smoothstep(1.0, 0.6, x) * uS, 1.0); }' });
++
+ export function macheTueren(liste, lichtFuer, group) {
++  const kreisNetz = new THREE.BufferGeometry(); kreisNetz.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0.076, 1, -1, 0.076, 1, 1, 0.076, -1, 1, 0.076, -1, -1, -0.076, 1, -1, -0.076, 1, 1, -0.076, -1, 1, -0.076], 3)); kreisNetz.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6]);
+   const T = liste.map((d) => {
+-    const root = new THREE.Group(); root.position.set(d.x, d.y, d.z); root.rotation.y = d.ry; root.name = 'tuer_' + d.id; group.add(root);
+-    const e = lib['SB_' + d.art], fluegel = [];
+-    for (const s of d.art === 'Fluegel' ? [-1, 1] : [-1]) {
+-      const g = new THREE.Group(); g.position.x = s * d.halb * (d.art === 'Blatt' ? 0.992 : 0.995); if (s > 0) g.scale.x = -1; root.add(g); g.updateWorldMatrix(true, false);
+-      for (const p of e?.parts || []) { const geo = p.geo.clone(), mat = raumstoff(p.mat); if (istRaumstoff(mat)) { const [lampen, raum] = lichtFuer(d); belichte(geo, lampen, raum, null, g.matrixWorld); } geo.userData = {}; const m = new THREE.Mesh(geo, mat); mitStufen(m, p.geo.userData.fern); g.add(m); }
+-      fluegel.push({ g, s });
++    const root = new THREE.Group(); root.position.set(d.x, d.y, d.z); root.rotation.y = d.ry; root.name = 'tuer_' + d.id; group.add(root); const zwei = d.art === 'Fluegel', hoehe = zwei ? 2.7 : 2.2, farbe = new THREE.Color(d.farbe || 0x8ad0ff), U = { uA: { value: 0 }, uK: { value: 0 }, uW: { value: 0 }, uT: { value: 0 }, uF: { value: farbe }, uS: { value: 0 }, uB: { value: 0 } };
++    const e = lib['SB_' + d.art], fluegel = [], kreis = KREIS(U);
++    for (const s of zwei ? [-1, 1] : [-1]) {
++      const g = new THREE.Group(); g.position.x = s * d.halb * (d.art === 'Blatt' ? 0.992 : 0.995); if (s > 0) g.scale.x = -1; root.add(g); g.updateWorldMatrix(true, false); const f = { g, s, a: 0, v: 0, warte: s > 0 ? 0.075 : 0, netze: [], ringe: [], scheibe: null, r: [{ a: 0, v: 0 }, { a: 0, v: 0 }], kranz: { a: 0, v: 0 }, teil: false }, S = {};
++      for (const p of e?.parts || []) {
++        const geo = p.geo.clone(), mat = raumstoff(p.mat); if (istRaumstoff(mat)) { const [lampen, raum] = lichtFuer(d); belichte(geo, lampen, raum, null, g.matrixWorld); } geo.userData = {}; const m = new THREE.Mesh(geo, mat), tl = p.geo.index ? teilung(p.geo) : null; mitStufen(m, p.geo.userData.fern); g.add(m);
++        // bewegliche Teile: gleiche Ecken, eigene Dreieckslisten. In Ruhe zeichnet das Blatt alles in einem Stück
++        if (tl?.hat) { const I = p.geo.index.array, L = [[], [], [], []]; for (let i = 0; i < I.length; i += 3) { const k = tl.v[I[i]]; L[k === tl.v[I[i + 1]] && k === tl.v[I[i + 2]] ? k : 0].push(I[i], I[i + 1], I[i + 2]); }
++          const netz = (l) => { const n = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) n.setAttribute(k, a); n.setIndex(l); n.boundingSphere = geo.boundingSphere || (geo.computeBoundingSphere(), geo.boundingSphere); return new THREE.Mesh(n, mat); }, rest = netz(L[0]); rest.visible = false; g.add(rest); f.netze.push([m, rest]);
++          const teil = (k, o) => { if (!L[k].length || !o) return null; const q = S[k] ||= (() => { const z = new THREE.Group(); z.position.copy(o); z.visible = false; g.add(z); return z; })(), n = netz(L[k]); n.position.copy(o).negate(); q.add(n); return q; }; for (const k of [0, 1]) if (tl.ring[k]) { const q = teil(1 + k, tl.ring[k]); if (q) f.ringe[k] = q; } if (tl.scheibe) f.scheibe = teil(3, tl.scheibe) || f.scheibe; f.mitte ||= tl.scheibe; }
++      }
++      f.licht = new THREE.Mesh(kreisNetz, kreis); f.licht.position.set(f.mitte?.x ?? (zwei ? 0.47 : 0.595), f.mitte?.y ?? 1.6, 0); f.licht.visible = false; f.licht.renderOrder = 3; f.licht.raycast = () => {}; g.add(f.licht); fluegel.push(f);
+     }
+-    const rune = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: d.farbe || 0x8ad0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 })); rune.position.set(0, d.art === 'Fluegel' ? 1.55 : 1.6, 0.09); rune.scale.setScalar(0.9); root.add(rune);
+-    return { ...d, root, fluegel, rune, offen: 0, t: 0, ziel: 0, glanz: 0, halt: 0, riegel: false };
++    const spalt = new THREE.Mesh(new THREE.PlaneGeometry(1.5, hoehe).translate(0, hoehe / 2 + 0.03, 0), SPALT(U)); spalt.position.x = zwei ? 0 : d.halb * 0.96; spalt.visible = false; spalt.renderOrder = 3; spalt.raycast = () => {}; root.add(spalt);
++    return { ...d, root, fluegel, U, spalt, weit: zwei ? 1.62 : 1.92, offen: 0, t: 0, ziel: 0, glanz: 0, halt: 0, riegel: false, uhr: 9, schloss: 0, wach: false, laut: true, zeit: Math.random() * 20 };
+   });
+   const lok = new THREE.Vector3();
+   return {
+     liste: T,
+     // Tür von Hand anstoßen (Zeiger und Abzug): bleibt ein paar Sekunden offen, auch wenn niemand davorsteht
+     stosse(id) { const t = T.find(q => q.id === id); if (t) t.halt = 6; return t; },
+-    setze(id, k) { const t = T.find(q => q.id === id); if (t) { t.t = t.offen = t.ziel = k; this.lege(t); } },
+-    lege(t) { const w = (t.ziel ? schwung(t.t) : weich(t.t)) * (t.art === 'Fluegel' ? 1.62 : 1.92); t.offen = t.t; for (const f of t.fluegel) f.g.rotation.y = -f.s * w; },
++    setze(id, k) { const t = T.find(q => q.id === id); if (t) { t.ziel = k; t.t = t.offen = k; t.schloss = k; t.uhr = 9; for (const f of t.fluegel) { f.a = k * t.weit; f.v = 0; } this.lege(t); } },
++    lege(t) { for (const f of t.fluegel) { f.g.rotation.y = -f.s * f.a; if (f.scheibe) f.scheibe.rotation.z = t.scheibenW || 0; f.ringe.forEach((q, k) => { q.rotation.x = (k ? 1 : -1) * f.r[k].a; }); } },
++    // Beginnt oder endet eine Bewegung: bewegliche Teile einzeln zeigen oder wieder das ganze Blatt in einem Stück
++    wecke(t, an) { if (t.wach === an) return; t.wach = an; for (const f of t.fluegel) { for (const [ganz, rest] of f.netze) { ganz.visible = !an; rest.visible = an; } for (const q of [...f.ringe, f.scheibe]) if (q) q.visible = an; } },
+     // leute: Fußpunkte aller Spieler [{ x, y, z }]
+     update(dt, leute, ton) {
++      dt = Math.min(dt, 0.05); const h = dt / 3;
+       for (const t of T) {
+         let nah = 1e9; for (const p of leute) { if (Math.abs(p.y - t.y) > 2.2) continue; lok.set(p.x - t.x, 0, p.z - t.z); const c = Math.cos(t.ry), s = Math.sin(t.ry), u = c * lok.x - s * lok.z, v = s * lok.x + c * lok.z, z = v < -t.tief ? v + t.tief : v > 0 ? v : 0; nah = Math.min(nah, Math.hypot(Math.max(0, Math.abs(u) - 0.5) * 1.15, z)); }
+-        t.halt = Math.max(0, t.halt - dt); const war = t.ziel; t.ziel = nah < (war ? 2.7 : 1.95) || t.halt > 0 ? 1 : 0;
+-        if (t.ziel !== war) { if (t.ziel) { t.t = Math.min(t.t, 0.999); ton?.('tuerAuf', t); } }
+-        const vor = t.t; t.t = Math.max(0, Math.min(1, t.t + (t.ziel ? dt / AUF : -dt / ZU))); if (t.t !== vor) this.lege(t); if (vor > 0 && t.t === 0) ton?.('tuerZu', t);
+-        const g = t.ziel && t.t < 1 ? 1 : nah < 3.2 ? 0.35 : 0; t.glanz += (g - t.glanz) * Math.min(1, dt * 6); t.rune.material.opacity = t.glanz * 0.55 * (1 - t.t); t.rune.visible = t.rune.material.opacity > 0.01;
++        t.halt = Math.max(0, t.halt - dt); t.zeit += dt; const war = t.ziel; t.ziel = nah < (war ? 2.7 : 1.95) || t.halt > 0 ? 1 : 0; if (t.ziel !== war) { t.uhr = 0; t.laut = false; if (t.ziel) ton?.('tuerAuf', t); } t.uhr += dt;
++        const g = t.ziel && t.uhr < 0.9 ? 1 : nah < 3.4 ? 0.34 + 0.08 * Math.sin(t.zeit * 2.2) : 0; t.glanz += (g - t.glanz) * Math.min(1, dt * (g > t.glanz ? 14 : 3.2)); const U = t.U, zu = t.fluegel.every(f => f.a === 0 && f.v === 0), ruht = zu && !t.ziel && t.schloss <= 0.001 && t.fluegel.every(f => f.r.every(r => r.a === 0 && r.v === 0));
++        U.uT.value = t.zeit; U.uA.value = t.glanz * 0.95; for (const f of t.fluegel) f.licht.visible = t.glanz > 0.01; if (ruht && !t.wach) { t.t = t.offen = 0; U.uK.value = 0.30 * klemm(t.glanz / 0.34); U.uW.value = t.zeit * 0.25; t.spalt.visible = false; continue; }
++        this.wecke(t, true); t.schloss += ((t.ziel ? 1 : zu ? 0 : 0.6) - t.schloss) * Math.min(1, dt * (t.ziel ? 13 : 9)); if (!t.ziel && t.schloss < 0.004) t.schloss = 0; const k = t.schloss; t.scheibenW = -2.0944 * (k + 0.10 * Math.sin(k * Math.PI)); U.uK.value = t.ziel ? klemm(t.uhr / 0.42) : 0.30 * klemm(t.glanz / 0.34); U.uW.value = t.zeit * 0.25 + k * 2.0944;
++        let am = 0; for (const f of t.fluegel) {
++          const a0 = f.a, los = t.ziel && t.uhr > VOR + f.warte, fall = !t.ziel && t.uhr > f.warte; let acc = 0;
++          for (let n = 0; n < 3; n++) { const v0 = f.v; if (los) { if (f.a === 0 && f.v === 0) f.v = 0.9; f.v += ((t.weit - f.a) * 27 - f.v * 6.6) * h; } else if (fall && (f.a > 0 || f.v !== 0)) f.v += (-Math.min(f.a, 1.1) * 15 - f.v * (f.a > 0.5 ? 2.4 : 3.6) - 0.7) * h; f.a += f.v * h;
++            if (f.a <= 0 && f.v < 0) { const w = -f.v; f.a = 0; f.v = !t.ziel && w > 0.5 ? w * 0.17 : 0; for (const r of f.r) r.v += w * 5.5; f.kranz.v += w * 3; } acc += f.v - v0; }
++          if (t.ziel && !los && t.uhr > 0.09) f.a = Math.max(f.a, 0.006 * Math.sin((t.uhr - 0.09) * 60) * (1 - f.warte));   // das Schloss gibt nach: ein kleiner Ruck
++          am = Math.max(am, f.a); const zug = klemm(acc / Math.max(dt, 0.004), -60, 60);
++          // Ringgriffe: beim Öffnen angehoben, danach Pendel, die am Beschlag aufschlagen
++          f.r.forEach((r, k2) => { const heben = t.ziel && t.uhr < VOR + 0.05 && a0 < 0.05; for (let n = 0; n < 3; n++) { r.v += (heben ? (1.15 - r.a) * 420 - r.v * 30 : -95 * Math.sin(r.a) - r.v * 1.6 + (k2 ? -1 : 1) * zug * 1.3 - 4) * h; r.a += r.v * h; if (r.a <= 0) { r.a = 0; r.v = r.v < -1.2 ? -r.v * 0.36 : 0; } if (r.a > 1.5) { r.a = 1.5; r.v *= -0.3; } } });
++          const K = f.kranz; K.v += (-60 * K.a - K.v * 3.2 + zug * 0.35) * dt; K.a = Math.max(-0.02, K.a + K.v * dt); for (const o of f.g.children) if (o.userData.haengt) o.rotation.x = -K.a;
++        }
++        t.t = t.offen = am <= 0.0065 ? 0 : klemm(am / t.weit, 0.006, 1); this.lege(t); if (!t.ziel && !t.laut && t.uhr > 0.12 && am > 0.05) { t.laut = true; ton?.('tuerZu', t); }
++        const sp = t.ziel ? sm(0.05, 0.20, t.uhr) * (1 - sm(0.06, 0.50, am)) : sm(0.55, 0.06, am) * klemm(am * 14) * 0.6; U.uS.value = sp; U.uB.value = am; t.spalt.visible = sp > 0.01; if (zu && !t.ziel && ruht) this.wecke(t, false);
+       }
+     },
+   };
+diff --git a/v2/js/winterfest.js b/v2/js/winterfest.js
+index 7f63341..a612f14 100644
+--- a/v2/js/winterfest.js
++++ b/v2/js/winterfest.js
+@@ -71,7 +71,7 @@ vec3 transformed = vec3(q.x * uMass.x, uMass.y + y * uMass.z, q.y * uMass.x) + v
+   const schnee = flocken(leicht ? 380 : 900, SU, { size: 0.12, opacity: 0.9 }), innen = flocken(leicht ? 40 : 70, KU, { size: 0.010, opacity: 1 }); schnee.name = 'schnee'; innen.name = 'kugelschnee'; b.g.add(schnee); kugel.add(innen);
+   neu({ id: 'schneekugel', raum: 'halle', p: kp, r: 0.22, hoch: 0.30, weite: 3.0, text: 'Schneekugel schütteln', geteilt: true, tu() { wackel = 1; sturm = 1; ton('schneekugel', kp); sag(lose(KUGEL), V(kp.x, kp.y + 0.55, kp.z), { dauer: 4.5, id: 'kugel' }); } });
+   // ================================================================ Kränze an den Zimmertüren und eine Mütze für den alten Drachen
+-  for (const t of h.tueren.liste) if (t.platz !== undefined && t.fluegel[0]) { const k = new THREE.Group(); t.fluegel[0].g.add(k); stueck(B.flur, 'WI_Kranz', ort(t.halb * 0.99, 1.66, 0.075), { elter: k }); }
++  for (const t of h.tueren.liste) if (t.platz !== undefined && t.fluegel[0]) { const k = new THREE.Group(); k.position.set(t.halb * 0.99, 1.94, 0.075); k.userData.haengt = true; t.fluegel[0].g.add(k); stueck(B.flur, 'WI_Kranz', ort(0, -0.28, 0), { elter: k }); }   // haengt: der Kranz schwingt mit dem Türblatt (schlosstueren.js)
+   { const kopf = B.museum.g.getObjectByName('SD_Schaedel'); if (kopf) { const m = new THREE.Group(); m.position.set(0.03, 0.16, 0.12); m.rotation.set(-0.12, 0.25, -0.30); m.scale.setScalar(1.12); kopf.add(m); stueck(B.museum, 'WI_Muetze', ort(0, 0, 0), { elter: m }); } }
+ 
+   bew.push((dt, t) => {
+diff --git a/v2/js/world1.js b/v2/js/world1.js
+index a713e81..4f36736 100644
+--- a/v2/js/world1.js
++++ b/v2/js/world1.js
+@@ -13,6 +13,7 @@ import { prepareMood1, buildMood1 } from './mood1.js';
+ import { prepareCozy1, buildCozy1, houseParts, winMat } from './cozy1.js';
+ import { softPoints } from './dunst.js';
+ import { sfx } from './audio.js';
++import { haintor } from './tore.js';
+ import { FLOOR2, imHaus } from './layout1.js';
+ import { MH, hatMH, GRENZEN, lage, wiesenboden, wolken, schwarm, grobHalm } from './morgenhain.js';
+ import { RFT, moveMaterial } from './rfmove.js';
+@@ -390,16 +391,16 @@ export function buildWorld1(source, scene, Q = 1) {
+   const cozy = buildCozy1(L, cozyPrep, { group, H, Q });
+   const lampK = cozyPrep.C.lamp; lanternGlow.material.opacity = 0.35 + 0.65 * lampK;
+   let gateOpen = 0, gateTarget = 0, emitAcc = 0, shrineState = 0;
+-  const gateY = gate.position.y;
++  const hain = haintor(gate, { boden: H, leicht: MH.leicht });
+   const tmp = new THREE.Vector3();
+   return {
+     group, ground, mood, foliage: MD.fol,
+     sunDir: L.variant === 'nacht' || L.variant === 'gewitter' ? null : new THREE.Vector3(...(MD.dir || [L.sun.x, L.sun.y, L.sun.z])).normalize(), sunOccluders: [],
+-    setGateOpen(v) { gateTarget = v ? 1 : 0; },
++    setGateOpen(v) { gateTarget = v ? 1 : 0; if (v) hain.auf(); else hain.zu(); },
+     // Ereignisse der Ebene: Schrein (1 = Prüfung läuft, 2 = bestanden)
+     trapFx(ev) { const p = plates[ev.i]; if (p) { p.t = 0; sfx('locked'); } },
+     onObj(ev) { if (ev.k === 'fangeisen') { if (trapM[ev.i]) schnapp(ev.i, true); return; } if (ev.k === 'nest') { const n = nests[ev.i]; if (n && !n.st) { n.st = 1; n.v = 0; sfx('fizzle'); } return; } if (ev.k === 'schrein') { shrineState = ev.st; shrineGlow.material.color.set(ev.st === 1 ? 0xff5a3a : ev.st === 2 ? 0xffd870 : 0x7affc8); } },
+-    reset() { resetTraps(); gateTarget = 0; gateOpen = 0; shrineState = 0; shrineGlow.material.color.set(0x7affc8); },
++    reset() { resetTraps(); gateTarget = 0; gateOpen = 0; hain.zu(); shrineState = 0; shrineGlow.material.color.set(0x7affc8); },
+     update(dt, t, camPos, fx) {
+       RFT.value = t; stuben.update(t); WIND.value = t * mood.windSpeed; FOLIAGE.value = mood.foliage; FROST.value = 0; waterMat.uniforms.t.value = t;
+       arena?.update(dt, t, camPos); mood.update(dt, t, camPos, fx); cozy.update(dt, t, camPos, mood.windSpeed);
+@@ -416,8 +417,8 @@ export function buildWorld1(source, scene, Q = 1) {
+         birdMesh.setMatrixAt(i * 2 + 1, bW.multiplyMatrices(bB, bR.makeRotationZ(-fl)).multiply(bFlip)); }
+       if (vogel) vogel.fertig(); else birdMesh.instanceMatrix.needsUpdate = true;
+       // Tor
+-      gateOpen += (gateTarget - gateOpen) * Math.min(1, dt * 1.2);
+-      gate.position.y = gateY - gateOpen * 5.2; lock.material.opacity = (1 - gateOpen) * (0.7 + Math.sin(t * 3) * 0.3); portalU.open.value = gateOpen; portalU.t.value = t; if (fx && gateOpen > 0.5 && Math.random() < dt * 14) { const [qx, qz] = G.toW((Math.random() - 0.5) * 2.8, -0.8); fx.emit(tmp.set(qx, H(G.x, G.z) + 0.4 + Math.random() * 3.6, qz), 1, 0xd8f4ff, { speed: 0.6, life: 1.6, gravity: 0.4, jitter: 0.3 }); }
++      hain.update(dt, t, fx); gateOpen += ((gateTarget ? hain.offen : 0) - gateOpen) * Math.min(1, dt * 5);
++      lock.material.opacity = (gateTarget ? 0 : 1) * (0.7 + Math.sin(t * 3) * 0.3); portalU.open.value = gateOpen; portalU.t.value = t; if (fx && gateOpen > 0.5 && Math.random() < dt * 14) { const [qx, qz] = G.toW((Math.random() - 0.5) * 2.8, -0.8); fx.emit(tmp.set(qx, H(G.x, G.z) + 0.4 + Math.random() * 3.6, qz), 1, 0xd8f4ff, { speed: 0.6, life: 1.6, gravity: 0.4, jitter: 0.3 }); }
+       // Lagerfeuer nur in der Nähe, die Rauchsäule immer
+       const fd = Math.hypot(camPos.x - L.fire.x, camPos.z - L.fire.z);
+       fireLight.intensity = fd < 60 ? 26 + Math.sin(t * 11) * 4 + Math.sin(t * 23) * 3 : 0;
+diff --git a/v2/js/world2.js b/v2/js/world2.js
+index 1eeb579..d86401d 100644
+--- a/v2/js/world2.js
++++ b/v2/js/world2.js
+@@ -18,6 +18,7 @@ import { buildMood2 } from './mood2.js';
+ import { RK, GRENZEN2, hatRK, schneeboden, bergkette } from './reifkrone.js';
+ import { iceMaterial, Merger, stairParts, gateBarrier, mtx, mtxS } from './ice2.js';
+ import { sfx } from './audio.js';
++import { eissperre, minentor, schlossherz } from './tore.js';
+ import { makeGround } from './stand.js';
+ import { Spuren, neigung } from './spuren.js';
+ import { lichthoefe } from './lichthof.js';
+@@ -308,9 +309,9 @@ export function buildWorld2(L, scene, Q = 1) {
+   const barrier = gateBarrier(C); group.add(barrier.group);
+   // Eissperre aus Nordlicht (Clip „Open“ zieht die Eisspieße ein); die drei Runen davor zeigen die gebrochenen Siegel
+   const sperre = anim('NZ_Eissperre'); if (sperre) { sperre.root.position.set(C.x, C.h - 0.05, C.gate.z + 0.25); sperre.root.scale.set(1.02, 1.2, 1); group.add(sperre.root); barrier.gate.visible = false; for (const rn of barrier.runes) rn.position.z += 0.22; }
+-  const openSperre = (on) => { if (!sperre) return; const a = sperre.actions.Open; if (!a) return; if (on) { a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play(); } else { a.stop(); sperre.mixer.update(0); } };
+   const key = instantiate('RF_Schluessel'); key.position.set(C.x, C.h + 1.0, C.gate.z + 2.4); key.scale.setScalar(1.5); group.add(key);
+-  const heart = instantiate('RF_Herzkristall'); heart.position.set(C.heart.x, C.h, C.heart.z); group.add(heart);
++  const eisbruch = sperre ? eissperre(sperre.root, { gruppe: group, ort: sperre.root.position, skala: sperre.root.scale, runen: barrier.runes, schluessel: () => instantiate('RF_Schluessel', { still: true }), schluesselOrt: key.position, leicht: Q < 1 }) : null, openSperre = (on) => { if (on) { eisbruch?.auf(); if (eisbruch) key.visible = false; } else eisbruch?.zu(); };   // Risse, Schlüssel, Bersten (tore.js)
++  const heart = instantiate('RF_Herzkristall'); heart.position.set(C.heart.x, C.h, C.heart.z); group.add(heart); const herz = heart.children.length ? schlossherz(heart, { leicht: Q < 1 }) : null;
+   // Ankunft: das Raureif-Portal hinter dem Startpunkt (aus dem Grasland kommt man hier heraus)
+   const portal = instantiate('RF_Portal'); { const sy = L.start.yaw, px = L.start.x + Math.sin(sy) * 3.2, pz = L.start.z + Math.cos(sy) * 3.2; portal.position.set(px, H(px, pz) - 0.1, pz); portal.rotation.y = sy; } group.add(portal);
+   // Mineneingang in der aufgebrochenen Hofmauer: dunkler Stollen, Bretter und Eiskruste davor; nach dem Sieg über Hrimgar bricht er auf
+@@ -327,7 +328,7 @@ export function buildWorld2(L, scene, Q = 1) {
+     for (const q of M.lamps || []) { const l = anim('NZ_Grubenlampe'); if (!l) break; l.root.position.set(q.x, H(q.x, q.z) + 3.62, q.z); group.add(l.root); l.actions.Idle?.play(); }
+     const glowS = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xff9a40, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })); glowS.position.set(0, 1.6, -1.2); glowS.scale.setScalar(3.2); g.add(glowS);
+     const light = new THREE.PointLight(0xff9a50, 0, 12, 1.4); light.position.set(0, 1.8, -0.6); g.add(light);
+-    return { g, planks, crust, glowS, light, tor, eis, open: 0, t: 0 }; })();
++    return { g, planks, crust, glowS, light, tor, eis, bruch: tor ? minentor(tor, eis, { gruppe: g, leicht: Q < 1 }) : null, open: 0, t: 0 }; })();
+   // Hofboden: Nordlicht-Hof (34 m, Schneeflocken-Ring) – ohne ihn helle Platten im Kreis (in der Mitte liegen die Mosaikplatten)
+   const arena = baueArena(L, group, { hoehe: () => C.h, verdeckt, grenzen: HD && !RK.leicht ? [22, 48] : [11, 26, 48, 90], hof: MD.glow < 0.9 ? 0.16 : MD.glow < 1.2 ? 0.28 : 0.45 });
+   if (arena); else if (lib.NZ_Hof) fixed.add('NZ_Hof', mtx(C.x, C.h + 0.02, C.z, 0, (C.r + 0.2) / 17), 'schloss');
+@@ -366,8 +367,8 @@ export function buildWorld2(L, scene, Q = 1) {
+   const resetAll = () => {
+     for (const s of seals) { s.st = 0; s.model.visible = true; s.broken.visible = false; s.ringMat.uniforms.p.value = 0; s.ringMat.uniforms.on.value = 0; s.beam.material.opacity = 0; }
+     barrierK = 1; openSperre(false); barrier.gate.visible = !sperre; barrier.gate.scale.set(1, 1, 1); barrier.barrierMat.opacity = 0.72; for (const rn of barrier.runes) rn.material.color.set(0x8aa0b8);
+-    key.visible = true; key.scale.setScalar(1.5); key.position.y = C.h + 1.0; keyGone = 0; heart.visible = true; heart.scale.setScalar(1); heartGone = 0; if (L.heartCol) L.heartCol.off = false;
+-    if (mine) { mine.open = 0; mine.t = 0; for (const o of mine.eis) o.visible = true; if (mine.tor) { mine.tor.actions.Break?.stop(); mine.tor.mixer.update(0); } mine.crust.visible = !mine.tor; mine.crust.material.opacity = 0.55; mine.glowS.material.opacity = 0; mine.light.intensity = 0; for (const q of mine.planks) { q.m.visible = true; q.m.position.copy(q.p0); q.m.rotation.set(0, 0, q.r0); q.v.set(0, 0, 0); } }
++    key.visible = true; key.scale.setScalar(1.5); key.position.y = C.h + 1.0; keyGone = 0; heart.visible = true; heart.scale.setScalar(1); heartGone = 0; herz?.zu(); if (L.heartCol) L.heartCol.off = false;
++    if (mine) { mine.open = 0; mine.t = 0; mine.bruch?.zu(); mine.crust.visible = !mine.tor; mine.crust.material.opacity = 0.55; mine.glowS.material.opacity = 0; mine.light.intensity = 0; for (const q of mine.planks) { q.m.visible = true; q.m.position.copy(q.p0); q.m.rotation.set(0, 0, q.r0); q.v.set(0, 0, 0); } }
+     for (const d of drops) { d.st = 0; d.v = 0; d.m.position.y = d.y0; d.m.rotation.set(0, 0, 0); d.m.visible = true; }
+     for (const u of iceMat.uniforms.thin.value) if (u.w > 0.5) u.w = 0; L.thin.forEach((q, i) => lochAuf(i, false)); eisfisch?.aus(); for (const p of thinPlates) p.visible = true; for (const gy of geysers) { gy.st = 0; gy.t = 0; if (gy.f) gy.f.scale.setScalar(0.02); }
+   };
+@@ -383,8 +384,8 @@ export function buildWorld2(L, scene, Q = 1) {
+       if (ev.k === 'eisbruch') { const u = iceMat.uniforms.thin.value[ev.i]; if (u) u.w = 1; lochAuf(ev.i, true); if (thinPlates[ev.i]) thinPlates[ev.i].visible = false; sfx('fizzle'); return; }
+       if (ev.k === 'geysir') { const gy = geysers[ev.i]; if (gy) { gy.st = ev.st; gy.t = 0; } return; }
+       if (ev.k === 'zapfen') { const d = drops[ev.i]; if (!d) return; if (ev.st === 1 && d.st === 0) d.st = 1; else if (ev.st === 2 && d.st < 2) { d.st = 2; d.v = 0; } return; }
+-      if (ev.k === 'f3portal') { heartGone = 0.001; if (L.heartCol) L.heartCol.off = true; return; }
+-      if (ev.k === 'f3mine' && mine && !mine.open) { mine.open = 1; mine.t = 0; for (const o of mine.eis) o.visible = false; if (mine.tor?.actions.Break) { const a = mine.tor.actions.Break; a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play(); } for (const q of mine.planks) q.v.set((Math.random() - 0.5) * 3, 2 + Math.random() * 2.5, 3 + Math.random() * 3); sfx('explode'); return; }
++      if (ev.k === 'f3portal') { if (herz) herz.auf(); else heartGone = 0.001; if (L.heartCol) L.heartCol.off = true; return; }
++      if (ev.k === 'f3mine' && mine && !mine.open) { mine.open = 1; mine.t = 0; mine.bruch?.auf(); for (const q of mine.planks) q.v.set((Math.random() - 0.5) * 3, 2 + Math.random() * 2.5, 3 + Math.random() * 3); sfx('explode'); return; }
+     },
+     update(dt, t, camPos, fx) {
+       for (const m of mixers) m.update(dt);
+@@ -397,16 +398,16 @@ export function buildWorld2(L, scene, Q = 1) {
+       for (const s of seals) { s.ringMat.uniforms.t.value = t; if (s.st === 2) { s.beam.material.opacity = Math.min(0.55, s.beam.material.opacity + dt * 0.8) * (0.85 + Math.sin(t * 2.4) * 0.15); if (s.burst && fx) { s.burst = 0; fx.emit(tmp.set(s.s.x, H(s.s.x, s.s.z) + 2.5, s.s.z), 80, MD.rune, { speed: 6, life: 1.2, gravity: 1 }); } }
+         else if (s.st === 1 && fx && Math.random() < dt * 20) { const a = Math.random() * 6.283; fx.emit(tmp.set(s.s.x + Math.cos(a) * 5.2, H(s.s.x, s.s.z) + 0.2, s.s.z + Math.sin(a) * 5.2), 1, MD.rune, { speed: 1, life: 1, gravity: -2 }); } }
+       // Eissperre bricht, der Torschlüssel steigt auf und zerspringt in Funken
+-      if (barrierK < 1 && barrierK > 0) { barrierK = Math.max(0, barrierK - dt * 0.8); barrier.gate.scale.set(1, barrierK, 1); barrier.barrierMat.opacity = 0.72 * barrierK; if (fx && Math.random() < dt * 40) fx.emit(tmp.set(C.x + (Math.random() - 0.5) * 3.4, C.h + Math.random() * 5 * barrierK, C.gate.z + 0.4), 2, 0xc8f4ff, { speed: 3, life: 0.9, gravity: 6 }); if (barrierK <= 0) barrier.gate.visible = false; }
++      eisbruch?.update(dt, t, fx); if (eisbruch) barrierK = Math.max(0, barrierK - (barrierK < 1 ? dt : 0)); else if (barrierK < 1 && barrierK > 0) { barrierK = Math.max(0, barrierK - dt * 0.8); barrier.gate.scale.set(1, barrierK, 1); barrier.barrierMat.opacity = 0.72 * barrierK; if (fx && Math.random() < dt * 40) fx.emit(tmp.set(C.x + (Math.random() - 0.5) * 3.4, C.h + Math.random() * 5 * barrierK, C.gate.z + 0.4), 2, 0xc8f4ff, { speed: 3, life: 0.9, gravity: 6 }); if (barrierK <= 0) barrier.gate.visible = false; }
+       else if (barrierK === 1) { shimmer += dt; barrier.barrierMat.userData.rimK.value = 1.2 + Math.sin(shimmer * 2.2) * 0.3; }
+       if (keyGone > 0 && key.visible) { keyGone += dt; key.scale.setScalar(1.5 * Math.max(0.01, 1 - keyGone * 1.5)); key.position.y = C.h + 1.0 + keyGone * 1.5; if (keyGone > 0.66) { key.visible = false; if (fx) fx.emit(tmp.copy(key.position), 60, 0xffd870, { speed: 4, life: 1.0, gravity: 1 }); } }
+       // Herz des Schlosses: pocht (Licht), nach dem Sieg zerspringt es und das Portal öffnet sich an seiner Stelle
+-      heartLight.intensity = heart.visible ? (6 + Math.sin(t * 3.1) * 1.5) * MD.lights : 0;
++      herz?.update(dt, t, fx); heartLight.intensity = heart.visible || herz?.licht > 0.02 ? (6 + Math.sin(t * 3.1) * 1.5) * MD.lights * (herz ? herz.licht : 1) : 0;
+       if (heartGone > 0 && heart.visible) { heartGone += dt; heart.scale.setScalar(Math.max(0.01, 1 - heartGone * 1.4)); if (fx && Math.random() < dt * 50) fx.emit(tmp.set(C.heart.x, C.h + 2.6, C.heart.z), 3, 0x9fefff, { speed: 5, life: 0.9, gravity: 1 }); if (heartGone > 0.7) heart.visible = false; }
+       // Mineneingang bricht auf: Bretter fliegen, die Eiskruste zerspringt, drinnen glimmt warmes Licht
+       if (mine && mine.open) { mine.t += dt; for (const q of mine.planks) { if (!q.m.visible) continue; q.v.y -= 9.8 * dt; q.m.position.addScaledVector(q.v, dt); q.m.rotation.x += dt * 4; if (q.m.position.y < -0.5) q.m.visible = false; }
+-        mine.crust.material.opacity = Math.max(0, 0.55 - mine.t * 1.2); mine.crust.visible = mine.crust.material.opacity > 0; mine.glowS.material.opacity = Math.min(0.85, mine.t * 0.6) * (0.85 + Math.sin(t * 7) * 0.08); mine.light.intensity = Math.min(1, mine.t * 0.6) * (7 + Math.sin(t * 9) * 1.2);
+-        if (fx && mine.t < 0.5 && Math.random() < 0.8) fx.emit(tmp.set(L.mine.x, H(L.mine.x, L.mine.z) + 1 + Math.random() * 1.6, L.mine.z), 9, Math.random() < 0.6 ? 0xd8f4ff : 0x7ad0ff, { speed: 5, life: 1.0, gravity: 6 }); }
++        mine.crust.material.opacity = Math.max(0, 0.55 - mine.t * 1.2); mine.crust.visible = mine.crust.material.opacity > 0; mine.bruch?.update(dt, t, fx); const warm = mine.bruch ? mine.bruch.warm : Math.min(1, mine.t * 0.6); mine.glowS.material.opacity = (mine.bruch ? 0 : 0.85) * Math.min(1.1, warm) * (0.85 + Math.sin(t * 7) * 0.08); mine.light.intensity = Math.min(1.5, warm) * (7 + Math.sin(t * 9) * 1.2);
++        if (fx && !mine.bruch && mine.t < 0.5 && Math.random() < 0.8) fx.emit(tmp.set(L.mine.x, H(L.mine.x, L.mine.z) + 1 + Math.random() * 1.6, L.mine.z), 9, Math.random() < 0.6 ? 0xd8f4ff : 0x7ad0ff, { speed: 5, life: 1.0, gravity: 6 }); }
+       // Geysire: Warnung (Blubbern, Fontäne zuckt), dann Ausbruch
+       for (const gy of geysers) { gy.t += dt; if (!gy.f) continue;
+         if (gy.st === 1) { gy.f.scale.setScalar(0.08 + 0.05 * Math.abs(Math.sin(gy.t * 14))); if (fx && Math.random() < dt * 22) fx.emit(tmp.set(gy.x + (Math.random() - 0.5) * 0.6, gy.y + 0.4, gy.z + (Math.random() - 0.5) * 0.6), 1, 0xe8f8ff, { speed: 1.5, life: 0.5, gravity: 3 }); }
+diff --git a/v2/js/world3.js b/v2/js/world3.js
+index be48975..b967e8c 100644
+--- a/v2/js/world3.js
++++ b/v2/js/world3.js
+@@ -22,6 +22,7 @@ import { lader } from './lader.js';
+ import { rauchen, EH, hatEH, lichtfeld, grubenzeit, grubenlicht, sichtfeld, felsschale, spielart, kammern, tuerstock, verzug, balken, grubenbatch, anDenFels, haengt } from './erzherz.js';
+ import { dampfstrahl, bruchwolke } from './erzkampf.js';
+ import { instantiate } from './assets.js';
++import { portalauftritt } from './tore.js';
+ import { RFT } from './rfmove.js';
+ import { Spuren } from './spuren.js';
+ import { baueArena, arenaDa, arenaStoffe } from './arenen.js';
+@@ -773,13 +774,7 @@ export function buildWorld3(L, scene, Q = 1) {
+   // Durchgang zur versunkenen Wüste: glimmt rot, nach dem Sieg lodert er orange
+   const portalLight = new THREE.PointLight(0xff5a20, 2, 26, 1.0); portalLight.position.set(L.portal.x, 2.4, L.portal.z + 2.5); group.add(portalLight);
+   const cartLight = new THREE.PointLight(0xff9a50, 0, 11, 1.3); group.add(cartLight);
+-  const portalMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, uniforms: { t: { value: 0 }, open: { value: 0 } },
+-    vertexShader: 'varying vec2 vU; void main(){ vU = uv - 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+-    fragmentShader: `uniform float t; uniform float open; varying vec2 vU; void main(){ float d = length(vU) * 2.0; float a = atan(vU.y, vU.x);
+-      float sw = sin(a * 3.0 + d * 9.0 - t * 2.2) * 0.5 + 0.5; vec3 c = mix(vec3(0.35,0.04,0.02), vec3(1.0,0.42,0.12), sw * (1.0 - d * 0.6));
+-      c = mix(c, vec3(1.0,0.78,0.35), smoothstep(0.55, 0.0, d) * open * 0.6);
+-      float al = smoothstep(1.0, 0.82, d) * mix(0.18, 0.95, open); gl_FragColor = vec4(c, al); }` });
+-  const portal = new THREE.Mesh(new THREE.CircleGeometry(1.78, 28), portalMat); portal.position.set(L.portal.x, 1.12, L.portal.z + 0.05); group.add(portal);
++  const portal = portalauftritt(group, { ort: new THREE.Vector3(L.portal.x, 1.12, L.portal.z + 0.05), bodenY: 1.12, r: 1.78, farben: [0x2a0402, 0xe0480e, 0xffc060], ruhe: 0.34, runen: 18, vor: 0.55, leicht: EH.leicht });   // Funken, Runenkranz, Iris, Schlund (tore.js)
+   let portalOpen = 0, portalTarget = 0;
+ 
+   // ================================================================ Fallen: bewegliche Teile
+@@ -835,14 +830,14 @@ export function buildWorld3(L, scene, Q = 1) {
+   }
+   function onObj(ev) {
+     if (ev.k === 'tropf') { dropObj(ev); return; }
+-    if (ev.k === 'portal') portalTarget = 1;
++    if (ev.k === 'portal') { portalTarget = 1; portal.auf(); }
+     else if (ev.k === 'einbruch') { const c = covers.get(ev.id); L.setPit(ev.id, true); if (c && c.st < 2) { c.st = 2; c.t = 0; c.eh = bruchwolke(c.p.cx, c.p.cz, Math.min(c.p.x1 - c.p.x0, c.p.z1 - c.p.z0) / 2 + 0.3); splittern(c.p.cx, c.p.cz, c.p.x1 - c.p.x0, c.p.z1 - c.p.z0); mineSfx('bersten', vol(c.p.cx, c.p.cz, 22)); } }
+     else if (ev.k === 'falle') { const f = plateFx.get(ev.id); if (!f || f.st) return; f.st = 1; f.t = 0; f.d = ev.d ?? 1.3; mineSfx('klick', vol(f.q.x, f.q.z, 16)); for (let k = 0; k < 5; k++) { const a = k * 1.26 + f.q.x, d = k ? 0.9 + (k % 2) * 0.7 : 0; rockfall(f.q.x + Math.cos(a) * d, f.q.z + Math.sin(a) * d, f.d + k * 0.05); } }
+     else if (ev.k === 'lore_ende') { const f = cartFx.find(q => q.c.id === ev.id); if (!f || f.st === 4) return; const moving = f.st > 0; cartWreck(f); if (moving) mineSfx('krach', vol(f.stop.x, f.stop.z, 30)); f.burst = moving; }
+   }
+   function reset() {
+     resetDrops();
+-    portalOpen = portalTarget = 0; for (const q of spaene) q.m.visible = false; for (const q of rocks) group.remove(q.m); rocks.length = 0;
++    portalOpen = portalTarget = 0; portal.zu(); for (const q of spaene) q.m.visible = false; for (const q of rocks) group.remove(q.m); rocks.length = 0;
+     L.resetHazards();
+     for (const c of covers.values()) { c.st = 0; c.t = 0; for (const k of c.planks) { k.m.visible = true; k.m.position.copy(k.home); k.m.rotation.copy(k.rot); k.vy = 0; } }
+     for (const f of plateFx.values()) { f.st = 0; f.rune.visible = true; f.rune.scale.setScalar(1); f.rubble.visible = false; }
+@@ -899,8 +894,7 @@ export function buildWorld3(L, scene, Q = 1) {
+       if (shaftMat) { shaftMat.uniforms.t.value = t; if (fx) for (const s of shaftDust) if (Math.hypot(s.x - camPos.x, s.z - camPos.z) < 16 && Math.random() < dt * 6) fx.emit(tmp.set(s.x + (Math.random() - 0.5) * s.r * 1.6, 0.3 + Math.random() * (s.y - 0.6), s.z + (Math.random() - 0.5) * s.r * 1.6), 1, 0xfff0c8, { speed: 0.04, life: 3.2, gravity: 0.03, drag: 0.6 }); }
+       if (L.variant === 'zerfall' && fx && !W && Math.random() < dt * 4) { const a = Math.random() * 6.283, d = 1 + Math.random() * 6; tmp.set(camPos.x + Math.cos(a) * d, 0.5 + Math.random() * 2.4, camPos.z + Math.sin(a) * d); fx.emit(tmp, 1, 0xb8b0a0, { speed: 0.05, life: 3.5, gravity: 0.04, spread: 1 }); }   // Staub in der Luft
+       glows.material.size = VC.glow + Math.sin(t * 9) * 0.05 + Math.sin(t * 23) * 0.04;
+-      portalOpen += (portalTarget - portalOpen) * Math.min(1, dt * 1.5);
+-      portalMat.uniforms.t.value = t; portalMat.uniforms.open.value = portalOpen; portalLight.intensity = 2 + portalOpen * 5 + Math.sin(t * 2.1) * 0.3;
++      portal.update(dt, t, fx); portalOpen = portal.offen; portalLight.intensity = 2 + portalOpen * 5 + portal.U.uB.value * 9 + Math.sin(t * 2.1) * 0.3;
+       for (let i = rocks.length - 1; i >= 0; i--) { const q = rocks[i]; q.t += dt; const fall = 0.45, k = (q.t - (q.delay - fall)) / fall; if (k > 0) { q.m.visible = true; q.m.position.y = Math.max(0.3, q.y0 * (1 - Math.min(1, k) ** 2)); q.m.rotation.x += dt * 5; } if (q.t > q.delay + 1.6) { group.remove(q.m); rocks.splice(i, 1); } else if (q.t > q.delay + 0.9) q.m.scale.multiplyScalar(Math.max(0, 1 - dt * 3)); }
+       // Sturz in eine Schlucht: Windgeräusch für den, der fällt
+       { const down = L.groundAt(camPos.x, camPos.z) < -1; if (down && !falling) mineSfx('sturz', 1); falling = down; }
+diff --git a/v2/js/world4.js b/v2/js/world4.js
+index df2d75f..16e5249 100644
+--- a/v2/js/world4.js
++++ b/v2/js/world4.js
+@@ -28,6 +28,7 @@ import { laeufer, kammersicht } from './kammerwerk.js';
+ import { baueArena, arenaDa, WELTLICHT } from './arenen.js';
+ import { baueSonnenhalle, hohlePyramide } from './sonnenhalle.js';
+ import { sfx } from './audio.js';
++import { sonnentor, portalauftritt, aufstieg } from './tore.js';
+ import { DG, SANDTON, hatDG, GRENZEN, feinstruktur, deckenbuckel, torweg } from './duenenglanz.js';   // hochaufgelöste Fassung aller Bausteine (tritt in lib an die Stelle von SG_ und SZ_)
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+@@ -207,7 +208,7 @@ export function buildWorld4(L, scene, Q = 1) {
+       : new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0x6a5a40, side: THREE.DoubleSide, fog: false }));
+     m.position.set(x, G.y + 4.05, z); if (sign) m.scale.setScalar(1.7); else m.rotation.y = G.rot; group.add(m); return m; });
+   const sunOn = (s, on) => { if (!s) return; if (s.isSprite) s.material.opacity = on ? 0.95 : 0; else s.material.color.set(on ? 0xffd860 : 0x6a5a40); };
+-  signGlow(0);
++  signGlow(0); const erwacht = torHD ? sonnentor(gateSlab, seal, suns, { leicht: DG.leicht }) : null;   // Auge, Goldlinien, Absenken in Rucken, Sand (tore.js)
+   // Einsturz: Bodenplatte über dem Schacht (zwölf Kacheln fallen einzeln), unten das rote Portal, dazu das Sonnenportal
+   const hole = G.hole, floorG = TEMPEL ? new THREE.Group() : instantiate('SG_Einsturzboden', { still: true }); floorG.position.set(hole.x, G.y + 0.03, hole.z); if (!TEMPEL) group.add(floorG);
+   // Sonnentempel: Bausteine, Boden, Feuer; Decke, Barke, Lichtkegel und Sandfälle. Von außen sichtbar erst, wenn das Tor offen steht
+@@ -219,6 +220,8 @@ export function buildWorld4(L, scene, Q = 1) {
+   const portal = instantiate('SG_Hoellenportal'); portal.position.set(hole.x, G.y - 15.62, hole.z); portal.visible = false; group.add(portal);
+   const portalLight = new THREE.PointLight(0xff4a18, 0, 18, 1.4); portalLight.position.set(hole.x, G.y - 11, hole.z); group.add(portalLight);   // leuchtet den Schacht aus, die Halle nur schwach
+   const sunPortal = instantiate('SG_Portal'); sunPortal.position.set(G.portal.x, G.y - 5.4, G.portal.z); sunPortal.rotation.y = G.portal.rot; sunPortal.visible = false; group.add(sunPortal);
++  if (torHD) for (const m of sunPortal.children.filter(m => m.userData.mov && !/Teil0$|Sonne_1$/.test(m.name) && m.geometry.boundingBox?.max.y < 4.2)) m.visible = false;   // die flache Spirale weicht dem Schlund aus tore.js
++  sunPortal.position.y = G.y; const sonnenAuf = aufstieg(sunPortal, { tiefe: 5.4, dauer: 3.4, rucke: 5, breite: 2.7, leicht: DG.leicht }), sonnenGlut = portalauftritt(sunPortal, { ort: new THREE.Vector3(0, 2.32, -0.05), bodenY: 2.32, r: 1.46, vor: 0.4, farben: [0x3a0e02, 0xff8a1c, 0xffe28a], leicht: DG.leicht }); sonnenAuf.zu();
+   // Ankunft: rot glühender Durchgang hinter dem Start (aus der Mine kommt man hier heraus)
+   { const A = L.arrival, y = H(A.x, A.z); fixed.add('SG_Ankunft', M4(A.x, y - 0.05, A.z, A.rot), ck(A.x, A.z)); if (!feuerDa()) addGlow(A.x, y + 2.4, A.z, 0xff5a20, 1.2); srcL.push({ x: A.x, y: y + 2.4, z: A.z, c: 0xff5a20, k: 6 }); }
+ 
+@@ -286,10 +289,10 @@ export function buildWorld4(L, scene, Q = 1) {
+   const nebel0 = [scene.fog.near, scene.fog.far]; let gateK = 0, holeT = -1, bebenT = 0, assignT = 0, emitAcc = 0;
+   const tmp = V(), sealY = seal.position.y;
+   const resetAll = () => {
+-    gateK = 0; openGate(false); gateSlab.position.y = gateY; gateSlab.visible = true; seal.position.y = sealY; seal.visible = true; for (const s of suns) sunOn(s, false); signGlow(0);
++    gateK = 0; openGate(false); erwacht?.zu(); gateSlab.position.y = gateY; gateSlab.visible = true; seal.position.y = sealY; seal.visible = true; for (const s of suns) sunOn(s, false); signGlow(0);
+     for (const o of relics) { o.st = 0; o.p = 0; o.halo.material.opacity = 0.35; }
+     holeT = -1; arena?.heil(); floorG.visible = true; for (const l of tiles) { l.g.visible = true; l.g.position.copy(l.p0); l.g.rotation.set(0, 0, 0); l.v = 0; }
+-    portal.visible = false; portalLight.intensity = 0; sunPortal.visible = false; sunPortal.position.y = G.y - 5.4; for (const c of G.portal.pfosten) c.off = true;
++    portal.visible = false; portalLight.intensity = 0; sonnenAuf.zu(); sonnenGlut.zu(); sunPortal.visible = false; for (const c of G.portal.pfosten) c.off = true;
+   };
+ 
+   return {
+@@ -298,7 +301,7 @@ export function buildWorld4(L, scene, Q = 1) {
+     reset: resetAll,
+     onObj(ev) {
+       if (ev.k === 'w4relikt') { const o = relics[ev.i]; if (!o) return; if (ev.st === 1) { o.st = 1; o.p = ev.p ?? 0; } else if (ev.st === 2 && o.st !== 2) { o.st = 2; o.p = 1; o.burst = 1; sunOn(suns[(ev.n || 1) - 1], true); } return; }
+-      if (ev.k === 'w4tor') { gateK = 0.001; openGate(true); for (const s of suns) sunOn(s, true); signGlow(1); sfx('explode'); return; }
++      if (ev.k === 'w4tor') { gateK = 0.001; openGate(true); erwacht?.auf(); for (const s of suns) sunOn(s, true); signGlow(1); if (!erwacht) sfx('explode'); return; }
+       if (ev.k === 'w4beben') { arena?.beben(1.7); bebenT = 1.7; return; }
+       if (ev.k === 'w4einsturz') { holeT = 0; arena?.einsturz(); portal.visible = true; sunPortal.visible = true; return; }
+     },
+@@ -314,13 +317,13 @@ export function buildWorld4(L, scene, Q = 1) {
+       for (const o of relics) { const k = o.st === 2 ? 1 : o.p; o.halo.material.opacity = 0.35 + k * 0.6 + (o.st === 1 ? Math.sin(t * 8) * 0.1 : 0); o.halo.scale.setScalar(2.2 + k * 3);
+         if (o.burst && fx) { o.burst = 0; fx.emit(tmp.copy(o.halo.position), 80, 0xffd060, { speed: 6, life: 1.2, gravity: 1 }); } }
+       // Tor der großen Pyramide und Siegelstein sinken in den Boden
+-      if (gateK > 0 && gateK < 1) { gateK = Math.min(1, gateK + dt * 0.35); if (torHD) { const q = Math.min(1, gateK * 3) * (1 - gateK); gateSlab.position.y = gateY - torweg(gateK); const [x, z] = G.toW(Math.sin(t * 61) * 0.014 * q, G.S / 2 + 0.1); gateSlab.position.x = x; gateSlab.position.z = z; } else if (!gate) gateSlab.position.y = gateY - gateK * 5.6; seal.position.y = sealY - gateK * 3.8; if (fx && Math.random() < dt * 30) { const [x, z] = G.toW((Math.random() - 0.5) * G.door, G.S / 2 + 1.5); fx.emit(tmp.set(x, G.y + 0.3, z), 2, 0xd8b880, { speed: 1.5, life: 0.9, gravity: 2 }); } if (gateK >= 1) { gateSlab.visible = false; seal.visible = false; } }
++      erwacht?.update(dt, t, fx); if (!erwacht && gateK > 0 && gateK < 1) { gateK = Math.min(1, gateK + dt * 0.35); if (torHD) { const q = Math.min(1, gateK * 3) * (1 - gateK); gateSlab.position.y = gateY - torweg(gateK); const [x, z] = G.toW(Math.sin(t * 61) * 0.014 * q, G.S / 2 + 0.1); gateSlab.position.x = x; gateSlab.position.z = z; } else if (!gate) gateSlab.position.y = gateY - gateK * 5.6; seal.position.y = sealY - gateK * 3.8; if (fx && Math.random() < dt * 30) { const [x, z] = G.toW((Math.random() - 0.5) * G.door, G.S / 2 + 1.5); fx.emit(tmp.set(x, G.y + 0.3, z), 2, 0xd8b880, { speed: 1.5, life: 0.9, gravity: 2 }); } if (gateK >= 1) { gateSlab.visible = false; seal.visible = false; } }
+       if (bebenT > 0) { bebenT -= dt; if (fx && Math.random() < 0.7) { const a = Math.random() * 6.283, d = hole.r * (0.3 + 0.75 * Math.random()); fx.emit(tmp.set(hole.x + Math.cos(a) * d, G.y + 0.1, hole.z + Math.sin(a) * d), 2, 0xe0b878, { speed: 1.6, life: 0.8, gravity: 3 }); } }
+       // Einsturz: die zwölf Kacheln kippen und fallen, das Portal glüht auf, das Sonnenportal steigt aus dem Boden
+       if (holeT >= 0) { holeT += dt; for (const l of tiles) { if (!l.g.visible || holeT < l.d) continue; l.v -= 9.8 * dt; l.g.position.y += l.v * dt; l.g.rotation.x += dt * l.w; l.g.rotation.z += dt * l.w * 0.6; if (l.g.position.y < -15) l.g.visible = false; }
+         if (fx && holeT < 1.6 && Math.random() < 0.8) { const a = Math.random() * 6.283; fx.emit(tmp.set(hole.x + Math.cos(a) * hole.r, G.y + 0.2, hole.z + Math.sin(a) * hole.r), 3, 0xd0b080, { speed: 2, life: 1, gravity: 4 }); }
+         portalLight.intensity = Math.min(1, holeT * 0.5) * (9 + Math.sin(t * 6) * 1.5);
+-        if (holeT > 1.5) { for (const c of G.portal.pfosten) c.off = false; const k = Math.min(1, (holeT - 1.5) / 4); sunPortal.position.y = G.y - 5.4 + 5.4 * (1 - (1 - k) ** 3); if (fx && k < 1 && Math.random() < 0.5) fx.emit(tmp.set(G.portal.x + (Math.random() - 0.5) * 5, G.y + 0.2, G.portal.z + (Math.random() - 0.5) * 1.5), 2, 0xd8b880, { speed: 1.5, life: 0.9, gravity: 2 }); } }
++        if (holeT > 1.5) { for (const c of G.portal.pfosten) c.off = false; sonnenAuf.auf(); sonnenAuf.update(dt, t, fx); if (sonnenAuf.k >= 1) sonnenGlut.auf(); sonnenGlut.update(dt, t, fx); } }
+       // Lagerfeuer: Licht und Glut
+       let bf = null, bd = 1e9; for (const f of fires) { const dd = Math.hypot(f.x - camPos.x, f.z - camPos.z); if (dd < bd) { bd = dd; bf = f; } }
+       if (bf && bd < 45) { fireLight.position.set(bf.x, bf.y + 1.3, bf.z); fireLight.intensity = 14 + Math.sin(t * 11) * 3 + Math.sin(t * 23) * 2; if (fx) { emitAcc += dt * 18; while (emitAcc > 1) { emitAcc--; fx.emit(tmp.set(bf.x + (Math.random() - 0.5) * 0.4, bf.y + 0.5, bf.z + (Math.random() - 0.5) * 0.4), 1, Math.random() < 0.5 ? 0xff7a20 : 0xffc040, { speed: 0.6, life: 0.8, gravity: -2.4, spread: 0.6 }); } } } else fireLight.intensity = 0;
