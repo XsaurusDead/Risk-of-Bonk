@@ -1,0 +1,306 @@
+diff --git a/v2/js/arenen.js b/v2/js/arenen.js
+index d7f53ed..2e5e119 100644
+--- a/v2/js/arenen.js
++++ b/v2/js/arenen.js
+@@ -122,7 +122,7 @@ function scherben(d) {
+       const am = (a0 + a1) / 2, rm = r0 ? (r0 + r1) / 2 : r1 * 0.55, px = Math.cos(am) * rm, py = Math.sin(am) * rm, P = [], N = [], U = [], I = [], pu = (x, y, h, nx, ny, nz) => { P.push(x - px, h, py - y); N.push(nx, ny, nz); U.push(0.75 + x * q, 0.75 + y * q); return P.length / 3 - 1; }, m = R.length;
+       for (const oben of [1, 0]) { const o = P.length / 3; for (const [x, y] of R) pu(oben ? x : px + (x - px) * 0.86, oben ? y : py + (y - py) * 0.86, oben ? 0 : -dick, 0, oben ? 1 : -1, 0); const dr = (a, b, c) => oben ? I.push(o + a, o + b, o + c) : I.push(o + a, o + c, o + b); if (r0) for (let k = 0; k < S; k++) { dr(k, k + 1, m - 2 - k); dr(k, m - 2 - k, m - 1 - k); } else for (let k = 0; k < S; k++) dr(m - 1, k, k + 1); }
+       for (let k = 0; k < m; k++) { const [x, y] = R[k], [u, v] = R[(k + 1) % m], l = Math.hypot(u - x, v - y) || 1, nx = (v - y) / l, nz = (u - x) / l, f = (a, b) => [px + (a - px) * 0.86, py + (b - py) * 0.86], [x2, y2] = f(x, y), [u2, v2] = f(u, v), o = pu(x, y, 0, nx, 0, nz); pu(u, v, 0, nx, 0, nz); pu(u2, v2, -dick, nx, 0, nz); pu(x2, y2, -dick, nx, 0, nz); I.push(o, o + 2, o + 1, o, o + 3, o + 2); }
+-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); L.push({ geo: g, piv: [px, -py], spaet: 0.05 + zu() * 0.55 + r0 * 0.05 });
++      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); L.push({ geo: g, piv: [px, -py], spaet: 0.05 + zu() * 0.55 + r0 * 0.05, kanten: R.slice(0, -1).map((e, k) => [[e[0], -e[1]], [R[k + 1][0], -R[k + 1][1]]]) });
+     } }
+   return L;
+ }
+@@ -134,7 +134,7 @@ function standschatten(l, hoch) {
+ }
+ 
+ // Arena in die Welt setzen. hoehe(x, z): Geländehöhe · grenzen: Entfernungen der gröberen Fassungen · hof: Kraft der Lichtkreise unter den Feuern
+-export function baueArena(L, group, { hoehe, grenzen, verdeckt, hof = 0.3, sicht = 1e9, laubstoff = null, zelle = 9 } = {}) {
++export function baueArena(L, group, { hoehe, grenzen, verdeckt, hof = 0.3, sicht = 1e9, laubstoff = null, zelle = 9, sturzbild = null } = {}) {
+   const A = L.arenaBau; if (!A || !AR[A.nr]) return null; const d = DATEN[A.nr], g = new THREE.Group(), y0 = hoehe(A.x, A.z), hoch = (q) => y0 + 0.03 + (q.yb || 0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), OBEN = new THREE.Vector3(0, 1, 0); g.name = 'arena'; group.add(g); MITTE.value.set(A.x, A.z); BODEN.value = y0 + 0.03;
+   const lage = (q) => q.achsen ? new THREE.Matrix4().makeBasis(new THREE.Vector3(...q.achsen[0]).multiplyScalar(q.sx || 1), new THREE.Vector3().crossVectors(new THREE.Vector3(...q.achsen[1]), new THREE.Vector3(...q.achsen[0])), new THREE.Vector3(...q.achsen[1])).setPosition(q.x, y0 + 0.03 + q.y, q.z) : new THREE.Matrix4().compose(new THREE.Vector3(q.x, y0 + 0.03 + (q.y || 0), q.z), Q.setFromAxisAngle(OBEN, q.rot || 0).clone(), new THREE.Vector3(q.sx || q.s || 1, q.sy || q.s || 1, q.s || 1));
+   const B = new StaticBatch({ stufen: grenzen, cell: zelle, verdeckt }); for (const q of A.teile) if (lib[q.n]) { B.add(q.n, lage(q)); if (lib[q.n + 'Figur']) B.add(q.n + 'Figur', lage(q)); } else console.warn('Arena-Baustein fehlt:', q.n); if (A.nr === 2) for (const q of A.teile) if (q.n === 'AR2_Ritter') B.addGeo(nischenrand(), NISCHE, lage(q)); B.build(g);
+@@ -142,14 +142,14 @@ export function baueArena(L, group, { hoehe, grenzen, verdeckt, hof = 0.3, sicht
+   if (A.laub?.length) { const W = new StaticBatch({ lod: ['near', 512], stufen: grenzen && [grenzen[0], grenzen[1] + 17, (grenzen[2] || 1e9) + 18], verdeckt }), c = new THREE.Vector3(); for (const q of A.laub) { const e = lib[q.n], fernlaub = lib[q.n.replace(/_mittel$/, '_fern')]?.parts.find(p => /Leaves|Laub/.test(p.mat.name))?.geo; if (!e) continue; for (const p of e.parts) if (/Leaves|Laub/.test(p.mat.name)) { p.geo.boundingBox || p.geo.computeBoundingBox(); p.geo.boundingBox.getCenter(c).multiplyScalar(-q.s); M.compose(new THREE.Vector3(q.x, y0 + q.y, q.z), Q.setFromAxisAngle(OBEN, q.rot || 0), new THREE.Vector3(q.s, q.s, q.s)).multiply(new THREE.Matrix4().makeTranslation(c.x / q.s, c.y / q.s, c.z / q.s)); W.addGeo(p.geo, p.mat, M, '', p.stufen || (fernlaub && [p.geo, fernlaub])); } } W.build(g); }
+   const netz = (geo) => { const m = new THREE.Mesh(geo, AR[A.nr].boden); m.position.set(A.x, y0 + 0.03, A.z); m.rotation.y = A.rot || 0; m.receiveShadow = true; g.add(m); return m; }, boden = netz(bodennetz(d, !!A.loch)); boden.updateMatrix(); boden.matrixAutoUpdate = false; boden.name = 'arenaboden';
+   // Mitte, die nach dem Sieg einbricht: steht als ein Netz da, beim Einsturz übernehmen die einzelnen Platten
+-  let platten = null, sturz = -1, beben = 0; if (A.loch) { const T = scherben(d), halter = netz(new THREE.BufferGeometry()), ganz = []; halter.visible = false; platten = { halter, L: T.map(q => { const m = new THREE.Mesh(q.geo, AR[A.nr].boden); m.position.set(q.piv[0], 0, q.piv[1]); m.name = 'arenaplatte'; halter.add(m); const h = q.geo.clone().translate(q.piv[0], 0, q.piv[1]); ganz.push(h); return { m, q, v: 0, w: [Math.sin(q.spaet * 91) * 1.6, Math.cos(q.spaet * 57) * 1.2] }; }) }; platten.ganz = netz(mergeGeometries(ganz)); platten.ganz.name = 'arenamitte'; platten.ganz.updateMatrix(); platten.ganz.matrixAutoUpdate = false; for (const h of ganz) h.dispose(); }
++  let platten = null, sturz = -1, beben = 0; if (A.loch) { const T = scherben(d), halter = netz(new THREE.BufferGeometry()), ganz = []; halter.visible = false; platten = { halter, L: T.map(q => { const m = new THREE.Mesh(q.geo, AR[A.nr].boden); m.position.set(q.piv[0], 0, q.piv[1]); m.name = 'arenaplatte'; halter.add(m); const h = q.geo.clone().translate(q.piv[0], 0, q.piv[1]); ganz.push(h); return { m, q, v: 0, w: [Math.sin(q.spaet * 91) * 1.6, Math.cos(q.spaet * 57) * 1.2] }; }) }; if (sturzbild) { platten.bild = sturzbild(halter, T, AR[A.nr].boden, d.r0); halter.visible = true; for (const l of platten.L) l.m.visible = false; } platten.ganz = netz(mergeGeometries(ganz)); platten.ganz.name = 'arenamitte'; platten.ganz.updateMatrix(); platten.ganz.matrixAutoUpdate = false; for (const h of ganz) h.dispose(); }
+   if (A.schatten?.length) g.add(standschatten(A.schatten, hoch));
+   let flammen = null; if (A.feuer?.length && feuerDa()) { flammen = feuerMesh(A.feuer.flatMap(f => feuer({ x: f.x, y: y0 + 0.03 + f.y, z: f.z, bx: f.b, h: f.h, ton: f.ton, funken: f.funken }))); flammen.name = 'arenafeuer'; g.add(flammen); }
+   if (hof && A.feuer?.length) lichthoefe(g, A.feuer.map(f => ({ x: f.x, z: f.z, r: f.hof || 5, c: f.farbe || 0xff9a40, k: 1, feuer: 1 })), { hoehe: () => y0 + 0.03, kraft: hof });
+   return { gruppe: g, boden, update(dt, t, cam) { KAMPF.value += (ziel - KAMPF.value) * Math.min(1, dt * 1.4); const w = Math.hypot(cam.x - A.x, cam.z - A.z); g.visible = w < sicht; if (flammen) flammen.visible = w < 95;
+       if (beben > 0) { beben -= dt; const m = platten.ganz, k = Math.max(0, beben) > 0 ? 0.035 : 0; m.position.y = y0 + 0.03 - k * Math.abs(Math.sin(beben * 47)); m.rotation.x = k * 0.10 * Math.sin(beben * 39); m.rotation.z = k * 0.10 * Math.sin(beben * 53); m.updateMatrix(); }
+       if (sturz >= 0) { sturz += dt; let da = false; for (const l of platten.L) { if (sturz < l.q.spaet) { da = true; continue; } if (l.m.position.y < -16) { l.m.visible = false; continue; } da = true; l.v -= 9.8 * dt; l.m.position.y += l.v * dt; l.m.rotation.x += l.w[0] * dt; l.m.rotation.z += l.w[1] * dt; } if (!da) { platten.halter.visible = false; sturz = -1; } } },
+-    beben(d) { if (platten) beben = d; },
+-    einsturz() { if (!platten) return; beben = 0; platten.ganz.visible = false; platten.halter.visible = true; sturz = 0; },
+-    heil() { if (!platten) return; sturz = -1; beben = 0; platten.ganz.position.y = y0 + 0.03; platten.ganz.rotation.x = platten.ganz.rotation.z = 0; platten.ganz.updateMatrix(); platten.ganz.visible = true; platten.halter.visible = false; for (const l of platten.L) { l.v = 0; l.m.visible = true; l.m.position.set(l.q.piv[0], 0, l.q.piv[1]); l.m.rotation.set(0, 0, 0); } } };
++    beben(d) { if (platten) { beben = d; platten.bild?.beben(d); } }, bruchreif() { platten?.bild?.vor(); }, sturzlauf(dt, t, fx) { platten?.bild?.update(dt, t, fx); },
++    einsturz() { if (!platten) return; beben = 0; platten.ganz.visible = false; platten.halter.visible = true; if (platten.bild) platten.bild.los(); else sturz = 0; },
++    heil() { if (!platten) return; sturz = -1; beben = 0; platten.ganz.position.y = y0 + 0.03; platten.ganz.rotation.x = platten.ganz.rotation.z = 0; platten.ganz.updateMatrix(); platten.ganz.visible = true; if (platten.bild) { platten.bild.zu(); return; } platten.halter.visible = false; for (const l of platten.L) { l.v = 0; l.m.visible = true; l.m.position.set(l.q.piv[0], 0, l.q.piv[1]); l.m.rotation.set(0, 0, 0); } } };
+ }
+diff --git a/v2/js/duenenglanz.js b/v2/js/duenenglanz.js
+index 375388a..c963137 100644
+--- a/v2/js/duenenglanz.js
++++ b/v2/js/duenenglanz.js
+@@ -66,7 +66,9 @@ function sandstreifen() {
+   if (umgezogen) return; umgezogen = true; const fertig = new Set();
+   for (const n in lib) if (SANDIG.test(n) || /^DG_Treibsand/.test(n)) for (const p of lib[n].parts) {
+     const U = p.geo.attributes.uv, C = p.geo.attributes.color, I = p.geo.index; if (!U || !C || !I || fertig.has(U) || p.mat.name !== 'DG_Atlas') continue; fertig.add(U);
+-    if (/Treibsand/.test(n)) { const P = p.geo.attributes.position; let innen = 9; for (let i = 0; i < P.count; i++) innen = Math.min(innen, Math.hypot(P.getX(i), P.getZ(i))); if (innen > 2) { for (let i = 0; i < P.count; i++) { const v = U.getY(i), k = v < 0.3425 || v > 0.3925 ? 1 : 0.9 - 0.18 * Math.min(1, Math.abs(Math.hypot(P.getX(i), P.getZ(i)) - 2.3) / 0.3); C.setXYZ(i, C.getX(i) * k, C.getY(i) * k, C.getZ(i) * k); } C.needsUpdate = true; continue; }   // der aufgeworfene Rand nimmt die Farbe des Sandes ringsum an
++    if (/Treibsand/.test(n)) { const P = p.geo.attributes.position; let innen = 9; for (let i = 0; i < P.count; i++) innen = Math.min(innen, Math.hypot(P.getX(i), P.getZ(i))); if (innen > 2) { for (let i = 0; i < P.count; i++) { const v = U.getY(i), k = v < 0.3425 || v > 0.3925 ? 1 : 0.9 - 0.18 * Math.min(1, Math.abs(Math.hypot(P.getX(i), P.getZ(i)) - 2.3) / 0.3); C.setXYZ(i, C.getX(i) * k, C.getY(i) * k, C.getZ(i) * k); } C.needsUpdate = true; continue; }
++      { let a = 9, b = -9; const S = []; for (let i = 0; i < U.count; i++) { const v = U.getY(i); if (v < 0.3425 || v > 0.3925 || P.getY(i) > 0.1 || p.geo.attributes.normal && p.geo.attributes.normal.getY(i) < 0.6) continue; S.push(i); a = Math.min(a, U.getX(i)); b = Math.max(b, U.getX(i)); } for (const i of S) { const w = Math.atan2(P.getZ(i), P.getX(i)) / (Math.PI * 2) + 0.5; U.setX(i, a + (b - a) * Math.abs(2 * w - 1)); } }   // das Muster läuft einmal hin und zurück um den Strudel, sonst dreht sich eine gerade Naht mit
++      // der aufgeworfene Rand nimmt die Farbe des Sandes ringsum an
+       for (let i = 0; i < U.count; i++) { const v = U.getY(i); if (v < 0.3425 || v > 0.3925) continue; const q = [C.getX(i) * HELL[0] / GRAU[0], C.getY(i) * HELL[1] / GRAU[1], C.getZ(i) * HELL[2] / GRAU[2]], k = 1 / Math.max(1, ...q); U.setY(i, v + 0.21875); C.setXYZ(i, q[0] * k, q[1] * k, q[2] * k); } U.needsUpdate = C.needsUpdate = true; continue; }   // Gefahr: hebt sich vom Boden ab
+     // Das Riesengerippe steckt im echten Boden: sein eigener Sandsockel stünde als hellerer Fladen mit eckigem Rand darauf, die Rippen reichen 0,2 m unter die Oberfläche
+     if (/Riesengerippe/.test(n)) { const P = p.geo.attributes.position, flach = (i) => { const v = U.getY(i); return v > 0.3425 && v < 0.3925 && P.getY(i) < 0.5; }, rest = []; for (let t = 0; t < I.count; t += 3) { const q = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (!q.every(flach)) rest.push(...q); } if (rest.length && rest.length < I.count) p.geo.setIndex(rest); continue; }
+diff --git a/v2/js/level4.js b/v2/js/level4.js
+index e59fe00..94f36f3 100644
+--- a/v2/js/level4.js
++++ b/v2/js/level4.js
+@@ -282,7 +282,7 @@ export function register() {
+     sfx('buzz');
+   });
+   // Pfeile schießen aus der Pfeilwand quer durch den Gang
+-  registerFx('f4pfeil', (view, ev) => {
++  registerFx('f4pfeil', (view, ev) => { view.world.trapFx?.(ev);   // die Druckplatte sinkt ein (world4.js)
+     const y = view.L.heightAt(ev.x, ev.z), c = Math.cos(ev.a), s = Math.sin(ev.a), side = ev.s;   // lokale x-Achse der Pyramide: (c, -s)
+     for (let i = 0; i < 3; i++) { const h = 0.9 + i * 0.5, u0 = side * 1.8, u1 = -side * 1.8, A = V(ev.x + c * u0, y + h, ev.z - s * u0), B = V(ev.x + c * u1, y + h, ev.z - s * u1);
+       const f = rf(view, 'pfeilfalle', 'flight', { at: A.clone(), dir: B.clone().sub(A), life: 0.32 + i * 0.04, end: () => rf(view, 'pfeilfalle', 'impact', { at: B }) });
+diff --git a/v2/js/world1.js b/v2/js/world1.js
+index 48b55eb..aa58984 100644
+--- a/v2/js/world1.js
++++ b/v2/js/world1.js
+@@ -15,7 +15,7 @@ import { softPoints } from './dunst.js';
+ import { sfx } from './audio.js';
+ import { haintor } from './tore.js';
+ import { waldschrein } from './ziele.js';
+-import { fangeisen, wespennester } from './fallen.js';
++import { fangeisen, wespennester, pfeilfallen } from './fallen.js';
+ import { FLOOR2, imHaus } from './layout1.js';
+ import { MH, hatMH, GRENZEN, lage, wiesenboden, wolken, schwarm, grobHalm } from './morgenhain.js';
+ import { RFT, moveMaterial } from './rfmove.js';
+@@ -366,9 +366,9 @@ export function buildWorld1(source, scene, Q = 1) {
+   const slabMat = lam(0x7a7468), runeMat = new THREE.MeshBasicMaterial({ color: 0xff7040, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+   const plates = (L.arrows || []).map((a) => { const g = new THREE.Group(), y = H(a.x, a.z); g.position.set(a.x, y, a.z); g.rotation.y = a.rot;
+     const slab = hatMH('Trittplatte') ? instantiate('MH_Trittplatte') : new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 1.3), slabMat); slab.position.y = 0.04; g.add(slab); if (hatMH('Trittplatte')) g.add(instantiate('MH_Trittplatte_Rahmen'));
+-    const rune = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 4).rotateX(-Math.PI / 2), runeMat); if (HD) { rune.position.y = 0.108; slab.add(rune); } else { rune.position.y = 0.105; g.add(rune); } group.add(nurNah(g, 60));
++    const rm = runeMat.clone(), rune = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 4).rotateX(-Math.PI / 2), rm); if (HD) { rune.position.y = 0.108; slab.add(rune); } else { rune.position.y = 0.105; g.add(rune); } group.add(nurNah(g, 60));
+     const slit = hatMH('Pfeilschlitz') ? instantiate('MH_Pfeilschlitz') : new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.06), new THREE.MeshBasicMaterial({ color: 0x0a0806 })); const sy = H(a.sx, a.sz) + 1.15, dx = a.x - a.sx, dz = a.z - a.sz, l = Math.hypot(dx, dz) || 1; slit.position.set(a.sx + dx / l * 0.17, sy, a.sz + dz / l * 0.17); slit.rotation.y = Math.atan2(dx, dz); group.add(nurNah(slit, 40));
+-    return { g, slab, t: -1 }; });
++    return { g, slab, slit, rm, a }; }), pfalle = pfeilfallen(group, plates.map(p => ({ x: p.a.x, z: p.a.z, sx: p.a.sx, sz: p.a.sz, platte: p.slab, rune: p.rm, schlitz: p.slit })), { hoehe: H, leicht: Q < 1, pfeil: hatMH('Fallenpfeil') ? () => { const q = instantiate('MH_Fallenpfeil'); q.scale.set(1.4, 1.4, 0.55); return q; } : null });   // Runenspur, Rückstoß, Nachladen (fallen.js)
+   // Aufhängung eines Wespennests: ein Ast seines Baums seitlich vom Stamm, unter dem das Nest frei hängt (das Seil endet 1 m über der Mitte)
+   const ast = (n) => {
+     const q = n.tree, teile = (lib[q.n]?.parts || []).filter(p => !/leaf|leaves|crown|laub/i.test(p.mat.name)), c = Math.cos(q.rot) * q.s, s = Math.sin(q.rot) * q.s, y0 = H(q.x, q.z) - 0.32, holz = [];
+@@ -403,14 +403,14 @@ export function buildWorld1(source, scene, Q = 1) {
+     sunDir: L.variant === 'nacht' || L.variant === 'gewitter' ? null : new THREE.Vector3(...(MD.dir || [L.sun.x, L.sun.y, L.sun.z])).normalize(), sunOccluders: [],
+     setGateOpen(v) { gateTarget = v ? 1 : 0; if (v) hain.auf(); else hain.zu(); },
+     // Ereignisse der Ebene: Schrein (1 = Prüfung läuft, 2 = bestanden)
+-    trapFx(ev) { const p = plates[ev.i]; if (p) { p.t = 0; sfx('locked'); } },
++    trapFx(ev) { if (plates[ev.i]) { pfalle.los(ev.i); sfx('locked'); } },
+     onObj(ev) { if (ev.k === 'fangeisen') { if (trapM[ev.i] && trapSt[ev.i].zu === 0) eisen.schnapp(ev.i); return; } if (ev.k === 'nest') { const n = nests[ev.i]; if (n && !n.st) { n.st = 1; n.v = 0; if (nester) nester.los(n); else sfx('fizzle'); } return; } if (ev.k === 'schrein') { shrineState = ev.st; geister.stand(ev.st); shrineGlow.material.color.set(ev.st === 1 ? 0xff5a3a : ev.st === 2 ? 0xffd870 : 0x7affc8); } },
+-    reset() { resetTraps(); gateTarget = 0; gateOpen = 0; hain.zu(); shrineState = 0; geister.zu(); shrineGlow.material.color.set(0x7affc8); },
++    reset() { pfalle.zu(); resetTraps(); gateTarget = 0; gateOpen = 0; hain.zu(); shrineState = 0; geister.zu(); shrineGlow.material.color.set(0x7affc8); },
+     update(dt, t, camPos, fx) {
+       RFT.value = t; stuben.update(t); WIND.value = t * mood.windSpeed; FOLIAGE.value = mood.foliage; FROST.value = 0; waterMat.uniforms.t.value = t;
+       arena?.update(dt, t, camPos); mood.update(dt, t, camPos, fx); cozy.update(dt, t, camPos, mood.windSpeed);
+       bogMat.uniforms.t.value = t; see?.update(dt, t, camPos, fx); fische?.update(dt, t, camPos); enten?.update(dt, t, camPos); libellen?.update(dt, t, camPos); sumpf?.update(t);
+-      for (const p of plates) { if (p.t < 0) continue; p.t += dt; p.slab.position.y = 0.04 - 0.05 * Math.max(0, Math.min(1, p.t / 0.08)) * Math.max(0, Math.min(1, (1.4 - p.t) / 0.4)); if (p.t > 1.5) p.t = -1; }
++      pfalle.update(dt, camPos, fx);
+       eisen.update(dt, t, camPos, fx); if (nester) nester.update(dt, t, camPos, fx); else for (const n of nests) { if (n.st === 0) { n.g.rotation.z = Math.sin(t * 1.3 + n.n.x) * 0.06; continue; } if (n.st === 1) { n.v -= 9.8 * dt; n.g.position.y += n.v * dt; n.g.rotation.z += dt * 2; const gy = H(n.g.position.x, n.g.position.z) + 0.3; if (n.g.position.y <= gy) { n.g.position.y = gy; n.st = 2; n.g.rotation.z = 1.4; if (fx) fx.emit(tmp.set(n.g.position.x, gy, n.g.position.z), 18, 0x8a6a3a, { speed: 1.6, life: 0.6, gravity: 4 }); } } }
+       if (HD) for (let i = 0; i < trapM.length; i++) { const e = trapM[i].elements; schnapp(i, trapSt[i].zu, (e[12] - camPos.x) ** 2 + (e[14] - camPos.z) ** 2 < 2500); }
+       for (const [o, w] of nah) { const p = o.parent === group ? o.position : L.fire; o.visible = (p.x - camPos.x) ** 2 + (p.z - camPos.z) ** 2 < w; }
+diff --git a/v2/js/world3.js b/v2/js/world3.js
+index 82968e5..b4f4121 100644
+--- a/v2/js/world3.js
++++ b/v2/js/world3.js
+@@ -20,7 +20,8 @@ import { PIT_FALL } from './layout3.js';
+ import { mineSfx } from './mine_sfx.js';
+ import { lader } from './lader.js';
+ import { rauchen, EH, hatEH, lichtfeld, grubenzeit, grubenlicht, sichtfeld, felsschale, spielart, kammern, tuerstock, verzug, balken, grubenbatch, anDenFels, haengt } from './erzherz.js';
+-import { dampfstrahl, bruchwolke } from './erzkampf.js';
++import { dampfstrahl } from './erzkampf.js';
++import { schachtbohlen, lorenbruch, beilwind } from './einsturz.js';
+ import { instantiate } from './assets.js';
+ import { portalauftritt } from './tore.js';
+ import { steinschlag, tropfsteine } from './fallen.js';
+@@ -810,18 +811,19 @@ export function buildWorld3(L, scene, Q = 1) {
+   const cartFx = L.carts.map((c) => {
+     const b = { pos: [], nor: [], col: [], bake: [] }, amb = [0.3, 0.27, 0.25];
+     for (const name of ['Lore', 'Lore_Ladung']) for (const p of (lib[name]?.hd ? [] : lib[name]?.parts || [])) flatInto(b, p.geo, p.mat, M4(), amb, 1);
+-    const g = new THREE.Group(), hd = hatEH('Lore') && hatEH('Lore_Ladung'), raeder = []; if (hd) { const lo = instantiate('EH_Lore', { still: true }), la = instantiate('EH_Lore_Ladung', { still: true }); g.add(lo, la); lo.traverse(o => { if (o.isMesh && o.userData.mov && Math.abs(o.userData.mov.ax.x) > 0.9 && o.userData.mov.piv.y < 0.35) raeder.push(o); }); for (const o of raeder) { const pv = new THREE.Group(); pv.position.copy(o.userData.mov.piv); o.position.sub(pv.position); lo.add(pv); pv.add(o); o.userData.achse = pv; } }
++    let ladung = null; const g = new THREE.Group(), hd = hatEH('Lore') && hatEH('Lore_Ladung'), raeder = []; if (hd) { const lo = instantiate('EH_Lore', { still: true }), la = ladung = instantiate('EH_Lore_Ladung', { still: true }); g.add(lo, la); lo.traverse(o => { if (o.isMesh && o.userData.mov && Math.abs(o.userData.mov.ax.x) > 0.9 && o.userData.mov.piv.y < 0.35) raeder.push(o); }); for (const o of raeder) { const pv = new THREE.Group(); pv.position.copy(o.userData.mov.piv); o.position.sub(pv.position); lo.add(pv); pv.add(o); o.userData.achse = pv; } }
+     else g.add(new THREE.Mesh(flatGeo(b), S.flat));
+     const lampS = new THREE.Sprite(S.spark); lampS.position.set(0, .716, -.87); lampS.scale.setScalar(0.01); g.add(lampS);
+     const yaw = c.horiz ? (c.ux > 0 ? -Math.PI / 2 : Math.PI / 2) : (c.uz > 0 ? Math.PI : 0); // Nase (−z des Bausteins) in Fahrtrichtung
+     group.add(g);
+     const stop = V(c.x1 + (c.horiz ? 0 : 1.1), 0.42, c.z1 + (c.horiz ? 1.1 : 0));
+-    const fxc = { c, g, lampS, yaw, raeder, stop, st: 0, t: 0, w: 1, v: 5, s: 0, acc: 0 };
++    const fxc = { c, g, lampS, yaw, raeder, stop, ladung: hd ? ladung : null, st: 0, t: 0, w: 1, v: 5, s: 0, acc: 0 };
+     return fxc;
+   });
+   const cartPark = (f) => { f.st = 0; f.t = 0; f.s = 0; f.g.position.set(f.c.x0, .15, f.c.z0); f.g.rotation.set(0, f.yaw, 0); f.lampS.scale.setScalar(0.01); for (const k of f.c.stop) k.off = true; };
+   const cartWreck = (f) => { f.st = 4; f.g.position.copy(f.stop); f.g.rotation.set(0, f.yaw + 0.5, f.c.horiz ? -1.35 : 1.35, 'YXZ'); f.lampS.scale.setScalar(0.01); for (const k of f.c.stop) k.off = false; };
+   cartFx.forEach(cartPark);
++  const bohlen = schachtbohlen(group, covers, { tiefe: DEPTH, leicht: EH.leicht, klang: (n, x, z, k) => mineSfx('krach', vol(x, z, 18) * 0.45 * k) }), unfall = lorenbruch(group, cartFx, { leicht: EH.leicht, frei: (q, r) => (L.colFor ? L.colFor(0) : L.col).resolve(q, r), klang: (n, x, z, k) => mineSfx(n === 'krach' ? 'krach' : 'klick', vol(x, z, n === 'krach' ? 30 : 14) * k) });   // Bohlen brechen, Loren verunglücken (einsturz.js)
+ 
+   // Ereignisse der Fallen vom Spielleiter (level2.js reicht sie durch)
+   function hazard(ev) {
+@@ -832,9 +834,9 @@ export function buildWorld3(L, scene, Q = 1) {
+   function onObj(ev) {
+     if (ev.k === 'tropf') { dropObj(ev); return; }
+     if (ev.k === 'portal') { portalTarget = 1; portal.auf(); }
+-    else if (ev.k === 'einbruch') { const c = covers.get(ev.id); L.setPit(ev.id, true); if (c && c.st < 2) { c.st = 2; c.t = 0; c.eh = bruchwolke(c.p.cx, c.p.cz, Math.min(c.p.x1 - c.p.x0, c.p.z1 - c.p.z0) / 2 + 0.3); splittern(c.p.cx, c.p.cz, c.p.x1 - c.p.x0, c.p.z1 - c.p.z0); mineSfx('bersten', vol(c.p.cx, c.p.cz, 22)); } }
++    else if (ev.k === 'einbruch') { const c = covers.get(ev.id); L.setPit(ev.id, true); if (c && c.st < 2) { c.st = 2; c.t = 0; bohlen.los(ev.id); splittern(c.p.cx, c.p.cz, c.p.x1 - c.p.x0, c.p.z1 - c.p.z0); mineSfx('bersten', vol(c.p.cx, c.p.cz, 22)); } }
+     else if (ev.k === 'falle') { const f = plateFx.get(ev.id); if (!f || f.st) return; f.st = 1; f.t = 0; f.d = ev.d ?? 1.3; mineSfx('klick', vol(f.q.x, f.q.z, 16)); for (let k = 0; k < 5; k++) { const a = k * 1.26 + f.q.x, d = k ? 0.9 + (k % 2) * 0.7 : 0; rockfall(f.q.x + Math.cos(a) * d, f.q.z + Math.sin(a) * d, f.d + k * 0.05); } }
+-    else if (ev.k === 'lore_ende') { const f = cartFx.find(q => q.c.id === ev.id); if (!f || f.st === 4) return; const moving = f.st > 0; cartWreck(f); if (moving) mineSfx('krach', vol(f.stop.x, f.stop.z, 30)); f.burst = moving; }
++    else if (ev.k === 'lore_ende') { const f = cartFx.find(q => q.c.id === ev.id); if (!f || f.st === 4) return; if (!f.st) { cartWreck(f); return; } for (const k of f.c.stop) k.off = false; if (f.st < 3) { f.st = 3; f.t = 0; unfall.springt(f); } }
+   }
+   function reset() {
+     resetDrops();
+@@ -843,7 +845,7 @@ export function buildWorld3(L, scene, Q = 1) {
+     for (const c of covers.values()) { c.st = 0; c.t = 0; for (const k of c.planks) { k.m.visible = true; k.m.position.copy(k.home); k.m.rotation.copy(k.rot); k.vy = 0; } }
+     for (const f of plateFx.values()) { f.st = 0; f.rune.visible = true; f.rune.scale.setScalar(1); f.rubble.visible = false; }
+     for (const f of ventFx) { f.t = -1; f.mesh.visible = false; }
+-    cartFx.forEach(cartPark); cartLight.intensity = 0;
++    bohlen.zu(); unfall.zu(); cartFx.forEach(cartPark); cartLight.intensity = 0;
+   }
+ 
+   // ---- Pendelbeile und lose Tropfsteine (bewegliche Teile; die Uhrzeit bestimmt den Takt, damit alle Geräte dasselbe sehen)
+@@ -857,6 +859,7 @@ export function buildWorld3(L, scene, Q = 1) {
+     const edge = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.012, 3, 24, Math.PI * 0.8).rotateZ(Math.PI * 1.1), edgeMat); edge.position.y = -q.len + 0.62; swing.add(edge);
+     const beam = new THREE.Mesh(new THREE.BoxGeometry(q.w + 0.6, 0.22, 0.24), beamMat); beam.rotation.y = Math.PI / 2; pivot.add(beam);
+     return { q, swing, last: 0 }; });
++  const wind = pend.length && hatEH('Pendelbeil') ? beilwind(pend, { leicht: EH.leicht }) : null;
+   // Risse im Deckenfels rund um einen lockeren Tropfstein: gezackte, spitz auslaufende Sprünge mit Abzweigen
+   const rissGeo = (() => { const p = []; const sprung = (x, z, a, l, w, tiefe) => { const n = 5; for (let i = 0; i < n; i++) { const k0 = i / n, k1 = (i + 1) / n, b = a + Math.sin(i * 12.9 + a * 7.7) * 0.55, x1 = x + Math.cos(b) * l / n, z1 = z + Math.sin(b) * l / n, w0 = w * (1 - k0), w1 = w * (1 - k1), nx = -Math.sin(b), nz = Math.cos(b);
+       p.push(x - nx * w0, 0, z - nz * w0, x + nx * w0, 0, z + nz * w0, x1 + nx * w1, 0, z1 + nz * w1, x - nx * w0, 0, z - nz * w0, x1 + nx * w1, 0, z1 + nz * w1, x1 - nx * w1, 0, z1 - nz * w1); if (tiefe && i === 2) sprung(x1, z1, b + (Math.sin(a * 5) > 0 ? 0.8 : -0.8), l * 0.45, w * 0.55, 0); x = x1; z = z1; } };
+@@ -889,7 +892,7 @@ export function buildWorld3(L, scene, Q = 1) {
+         q.v.y -= 9.8 * dt; o.addScaledVector(q.v, dt); q.m.rotation.x += q.w.x * dt; q.m.rotation.y += q.w.y * dt; q.m.rotation.z += q.w.z * dt; const b = L.groundAt(o.x, o.z) + 0.05; if (o.y < b && q.v.y < 0) { o.y = b; if (q.v.y < -2) { q.v.multiplyScalar(0.35); q.v.y *= -1; q.w.multiplyScalar(0.4); } else { q.liegt = true; q.m.rotation.set(0, q.m.rotation.y, 0); } } }
+       if (lavaMat) { lavaMat.uniforms.t.value = t; if (fx && !W && Math.random() < dt * 6) { const a = Math.random() * 6.283, d = 1 + Math.random() * 7; tmp.set(camPos.x + Math.cos(a) * d, 0.2 + Math.random() * 2.5, camPos.z + Math.sin(a) * d); fx.emit(tmp, 1, Math.random() < 0.6 ? 0xff7a20 : 0xffc040, { speed: 0.3, life: 2.2, gravity: -0.35, spread: 1 }); } }
+       { const nowS = (Date.now() + (L.uhr || 0)) / 1000; for (const p of pend) { const q = p.q, th = Math.sin(nowS * 6.2832 / q.per + q.ph) * q.amp; p.swing.rotation.z = th;
+-          if (Math.sign(th) !== Math.sign(p.last) && Math.hypot(q.x - camPos.x, q.z - camPos.z) < 14) mineSfx('zisch', vol(q.x, q.z, 14) * 0.6); p.last = th; } }
++          if (Math.sign(th) !== Math.sign(p.last) && Math.hypot(q.x - camPos.x, q.z - camPos.z) < 14) mineSfx('zisch', vol(q.x, q.z, 14) * 0.6); p.last = th; } wind?.update(dt, t, camPos, fx); }
+       if (zapfen) zapfen.update(dt, t, camPos, fx); else for (const r of drops) { if (r.st === 1) { r.t += dt; r.m.rotation.z = Math.sin(t * 40) * 0.03 * Math.min(1, r.t * 2); if (fx && Math.random() < dt * 14) fx.emit(tmp.set(r.d.x, r.d.y - 0.1, r.d.z), 1, 0x9a8f80, { speed: 0.2, life: 0.7, gravity: 4 }); }
+         else if (r.st === 2 && r.m.visible) { r.v -= 14 * dt; r.m.position.y += r.v * dt; if (r.m.position.y - 1.6 * r.m.scale.y <= 0) { r.m.position.y = 0.2; r.m.rotation.set(1.45, 0, 0.3); r.st = 3; if (fx) fx.emit(tmp.set(r.d.x, 0.3, r.d.z), 30, 0x8a8478, { speed: 3, life: 0.7, gravity: 5 }); mineSfx('krach', vol(r.d.x, r.d.z, 26)); } } }
+       if (W) { W.lichter([myLamp, cartLight]); W.update(dt, t, camPos); } nimmLuft(null); if (mist) { mist.material.uniforms.t.value = t; mist.material.uniforms.cam.value.copy(camPos); }
+@@ -904,15 +907,7 @@ export function buildWorld3(L, scene, Q = 1) {
+       S.rune.opacity = 0.5 + Math.sin(t * 3.2) * 0.25;
+       for (const f of plateFx.values()) { if (!f.st) continue; f.t += dt; if (f.st === 1) { f.rune.scale.setScalar(1 + f.t * 5); if (f.t > 0.35) f.rune.visible = false; if (f.t > f.d + 0.1) { f.st = 2; f.rubble.visible = true; } } }
+       // Bohlen über dem Schacht: erst knarren und wackeln sie, dann brechen sie weg
+-      for (const c of covers.values()) {
+-        if (c.st === 1) { c.t += dt; for (const k of c.planks) { k.m.rotation.z = k.rot.z + Math.sin(t * 38 + k.delay * 30) * 0.035; k.m.position.y = k.home.y + Math.sin(t * 31 + k.delay * 50) * 0.012; } if (fx && Math.random() < dt * 30) fx.emit(tmp.set(c.p.x0 + Math.random() * (c.p.x1 - c.p.x0), 0.1, c.p.z0 + Math.random() * (c.p.z1 - c.p.z0)), 2, 0xa89878, { speed: 0.6, life: 0.7, gravity: 1.5 }); }
+-        else if (c.st === 2) {
+-          if (c.t === 0 && fx) for (let k = 0; k < 14; k++) fx.emit(tmp.set(c.p.x0 + Math.random() * (c.p.x1 - c.p.x0), 0.2, c.p.z0 + Math.random() * (c.p.z1 - c.p.z0)), 5, k % 2 ? 0xa89878 : 0x6a5a48, { speed: 1.8, life: 0.9, gravity: 4 });
+-          c.t += dt; let any = false;
+-          for (const k of c.planks) { if (!k.m.visible) continue; any = true; if (c.t < k.delay) continue; k.vy -= 11 * dt; k.m.position.y += k.vy * dt; k.m.rotation.x += k.w.x * dt; k.m.rotation.y += k.w.y * dt; k.m.rotation.z += k.w.z * dt; if (k.m.position.y < -DEPTH - 0.5) k.m.visible = false; }
+-          if (!any) c.st = 3;
+-        }
+-      }
++      bohlen.update(dt, t, camPos, fx); unfall.update(dt, camPos);
+       // Dampf
+       for (const f of ventFx) {
+         if (f.t < 0) continue; f.t += dt;
+@@ -930,15 +925,14 @@ export function buildWorld3(L, scene, Q = 1) {
+         const c = f.c; f.g.visible = Math.hypot(camPos.x - f.g.position.x, camPos.z - f.g.position.z) < range + 4;
+         if (f.st === 1 || f.st === 2) {
+           f.t += dt;
+-          if (f.st === 1) { f.g.rotation.z = Math.sin(t * 46) * 0.03 * Math.min(1, f.t / f.w); if (f.t >= f.w) { f.st = 2; f.g.rotation.z = 0; } }
+-          else { f.s = Math.min(c.len, (f.t - f.w) * f.v); f.g.position.set(c.x0 + c.ux * f.s, .15 + Math.abs(Math.sin(t * 31)) * 0.015, c.z0 + c.uz * f.s); f.g.rotation.z = Math.sin(t * 27) * 0.02; for (const o of f.raeder) o.userData.achse.rotation.x = -f.s / 0.15; if (f.s >= c.len) { f.st = 3; f.t = 0; } }
++          if (f.st === 1) { const e = Math.min(1, f.t / f.w); f.g.rotation.z = Math.sin(t * 46) * 0.03 * e; f.g.position.y = .15 + Math.max(0, Math.sin(t * 21)) ** 6 * 0.03 * e; if (f.t >= f.w) { f.st = 2; f.g.rotation.z = 0; } }
++          else { f.s = Math.min(c.len, (f.t - f.w) * f.v); const stoss = (d) => { const u = ((f.s + d) % 1.6) / 1.6; return Math.sin(Math.min(1, u * 3.2) * Math.PI) * Math.exp(-u * 2); }, vo = stoss(0.42), hi = stoss(-0.42 + 1.6); f.g.position.set(c.x0 + c.ux * f.s, .15 + (vo + hi) * 0.014, c.z0 + c.uz * f.s); f.g.rotation.set((vo - hi) * 0.035, f.yaw, Math.sin(f.s * 1.9) * 0.035 + Math.sin(t * 27) * 0.012, 'YXZ'); if (f.ladung) f.ladung.position.y = (vo + hi) * 0.012; for (const o of f.raeder) o.userData.achse.rotation.x = -f.s / 0.15; if (f.s >= c.len) { f.st = 3; f.t = 0; unfall.springt(f); } }
+           const glow = Math.min(1, f.t / 0.5) * (0.85 + Math.sin(t * 40) * 0.15); f.lampS.scale.setScalar(0.9 * glow + 0.01); cl = 7 * glow; cartLight.position.set(f.g.position.x + c.ux * .94, .94, f.g.position.z + c.uz * .94);
+           if (fx && f.g.visible) { f.acc += dt * (f.st === 2 ? 60 : 14); while (f.acc > 1) { f.acc--; fx.emit(tmp.set(f.g.position.x + (Math.random() - 0.5) * 0.7, 0.12, f.g.position.z + (Math.random() - 0.5) * 0.7), 1, Math.random() < 0.6 ? 0xffb040 : 0xff6a20, { speed: 2.2, dir: tmp2.set(-c.ux, 0.5, -c.uz), spread: 0.7, life: 0.35, gravity: 5 }); } }
+         } else if (f.st === 3) { // springt aus dem Gleis und kippt gegen den Stoß (bis das Ende vom Spielleiter bestätigt ist)
+-          f.t += dt; const k = Math.min(1, f.t / 0.3); f.g.position.lerpVectors(tmp.set(c.x1, .15, c.z1), f.stop, k); f.g.position.y += Math.sin(k * Math.PI) * 0.35; f.g.rotation.set(0, f.yaw + 0.5 * k, (c.horiz ? -1.35 : 1.35) * k, 'YXZ'); cl = 7 * (1 - k);
+-          if (f.t > 1.2) { cartWreck(f); f.burst = true; mineSfx('krach', vol(f.stop.x, f.stop.z, 30)); }
++          f.t += dt; cl = 7 * Math.max(0, 1 - f.t / 0.4); f.lampS.scale.setScalar(0.9 * Math.max(0, 1 - f.t / 0.5) + 0.01); if (unfall.lauf(f, dt, fx)) cartWreck(f);
+         }
+-        if (f.burst && fx) { f.burst = false; bruchwolke(f.stop.x, f.stop.z, 1.5, true); splittern(f.stop.x, f.stop.z, 0.8, 0.8, 0.7); fx.emit(tmp.copy(f.stop).setY(0.6), 50, 0x8a8478, { speed: 4, life: 0.8, gravity: 4 }); fx.emit(tmp, 30, 0xffa040, { speed: 5, life: 0.4, gravity: 6 }); fx.emit(tmp, 24, 0x15161c, { speed: 3, life: 1.0, gravity: 7 }); }
++        if (f.burst && fx) { f.burst = false; splittern(f.stop.x, f.stop.z, 0.8, 0.8, 0.7); fx.emit(tmp.copy(f.stop).setY(0.6), 50, 0x8a8478, { speed: 4, life: 0.8, gravity: 4 }); fx.emit(tmp, 30, 0xffa040, { speed: 5, life: 0.4, gravity: 6 }); fx.emit(tmp, 24, 0x15161c, { speed: 3, life: 1.0, gravity: 7 }); }
+       }
+       cartLight.intensity += (cl - cartLight.intensity) * Math.min(1, dt * 12);
+       if (!fx) return;
+diff --git a/v2/js/world4.js b/v2/js/world4.js
+index b8f3055..b512ef9 100644
+--- a/v2/js/world4.js
++++ b/v2/js/world4.js
+@@ -30,7 +30,9 @@ import { baueSonnenhalle, hohlePyramide } from './sonnenhalle.js';
+ import { sfx } from './audio.js';
+ import { sonnentor, portalauftritt, aufstieg } from './tore.js';
+ import { sonnensteine } from './ziele.js';
+-import { speere } from './fallen.js';
++import { speere, druckplatten } from './fallen.js';
++import { sternensturz } from './einsturz.js';
++import { mineSfx } from './mine_sfx.js';
+ import { DG, SANDTON, hatDG, GRENZEN, feinstruktur, deckenbuckel, torweg } from './duenenglanz.js';   // hochaufgelöste Fassung aller Bausteine (tritt in lib an die Stelle von SG_ und SZ_)
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+@@ -216,7 +218,7 @@ export function buildWorld4(L, scene, Q = 1) {
+   // Sonnentempel: Bausteine, Boden, Feuer; Decke, Barke, Lichtkegel und Sandfälle. Von außen sichtbar erst, wenn das Tor offen steht
+   const zuHalle = () => !L.gateCol.off, inTempel = (cx, cy, cz) => Math.max(Math.abs(cx - G.x), Math.abs(cz - G.z)) < G.hi && cy > G.y - 1, HB = [G.x - 27, G.y, G.z - 27, G.x + 27, G.y + 12, G.z + 27];
+   const nichtDa = (cx, cy, cz, B, b) => !inTempel(cx, cy, cz) && zuHalle() || sicht.drinnen(cx, cy, cz, B, b);
+-  const arena = TEMPEL ? baueArena(L, group, { hoehe: () => G.y, verdeckt: nichtDa, grenzen: DG.leicht ? [10, 22, 44] : [24, 60], hof: 0 }) : null;
++  const arena = TEMPEL ? baueArena(L, group, { hoehe: () => G.y, verdeckt: nichtDa, grenzen: DG.leicht ? [10, 22, 44] : [24, 60], hof: 0, sturzbild: (p, L, m, r0) => sternensturz(p, L, m, { r0, leicht: DG.leicht, klang: (k) => mineSfx('krach', k) }) }) : null;
+   const halle = TEMPEL ? baueSonnenhalle(L.arenaBau, group, G.y + 0.03, { leicht: DG.leicht, sichtbar: (x, y, z) => !nichtDa(x, y, z, HB, 0), ton: MD.halle || [1, 1, 1] }) : null;
+   const tiles = []; for (const m of [...floorG.children]) { const mv = m.userData.mov; if (!mv) continue; const pv = new THREE.Group(); pv.position.copy(mv.piv); m.position.sub(mv.piv); pv.add(m); floorG.add(pv); tiles.push({ g: pv, v: 0, w: (r() - 0.5) * 3, d: m.name.endsWith('Teil12') ? 0.05 : 0.15 + r() * 0.55, p0: mv.piv.clone() }); }
+   const portal = instantiate('SG_Hoellenportal'); portal.position.set(hole.x, G.y - 15.62, hole.z); portal.visible = false; group.add(portal);
+@@ -238,7 +240,7 @@ export function buildWorld4(L, scene, Q = 1) {
+ 
+   // ================================================================ Bausteine aus der Karte (Sonnengrab und Kiesel)
+   const LIEGT = /_(Duene|Sandhaufen|Geroell|Knochen|Treibsand|Teppich|Sonnenkreis|Wuestenrose|Riesengerippe|Oase)$/;   // Flaches und Liegendes folgt dem Hang
+-  const spitzen = [];
++  const spitzen = [], drucktafeln = [];
+   for (const s2 of L.statics) {
+     if (!lib[s2.n]) continue;
+     const e = Math.min(footR(s2.n, s2.s) * 0.7, 4); let y = s2.y ?? low(s2.x, s2.z, e) + (s2.dy || 0);
+@@ -246,10 +248,11 @@ export function buildWorld4(L, scene, Q = 1) {
+     // Felswände am Hang so tief setzen, dass auch die talseitige Kante im Sand steht
+     if (HD && s2.y == null && s2.n.endsWith('_Hoehlenwand')) { const c = Math.cos(s2.rot || 0), w = Math.sin(s2.rot || 0); y = Math.min(y, Math.max(y - 5, Math.min(...[-1, -0.5, 0, 0.5, 1].map(u => H(s2.x + (u * 5.4 * c + 1.7 * w) * s2.s, s2.z + (1.7 * c - u * 5.4 * w) * s2.s))) - 0.15)); }
+     const m = s2.y == null && LIEGT.test(s2.n) ? onSlope(s2.x, s2.z, s2.rot || 0, s2.s, Math.min(e, 3), s2.dy || 0) : M4(s2.x, y, s2.z, s2.rot || 0, s2.s, s2.sy || 1, s2.rx || 0);
++    if (s2.n === 'SG_Druckplatte' && HD) { const q = L.plates.find(p => Math.hypot(p.x - s2.x, p.z - s2.z) < 0.05); if (q) { drucktafeln.push({ x: q.x, z: q.z, rot: G.rot, seite: q.side, M: m.clone() }); continue; } }   // sinken beim Betreten ein (fallen.js)
+     if (s2.n === 'SG_Speerfalle' && HD) { spitzen.push({ x: s2.x, z: s2.z, r: 1.1, M: m.clone() }); continue; }   // stoßen einzeln zu (fallen.js)
+     if (s2.room === 'gross') hall.add(s2.n, m, 'halle'); else if (s2.room) rooms.add(s2.n, m, 'raum_' + s2.room); else if (s2.deko) deko.add(s2.n, m, `${cell(s2.x, 14)},${cell(s2.z, 14)}`); else fixed.add(s2.n, m, ck(s2.x, s2.z));
+   }
+-  const stoesser = speere(group, spitzen, { leicht: DG.leicht });
++  const stoesser = speere(group, spitzen, { leicht: DG.leicht }), tafeln = druckplatten(group, drucktafeln, { leicht: DG.leicht });
+   // Hallenböden: Schatten unter Möbeln und am Fuß der Wände, dazu Spuren nackter Füße im Staub (eigener Zufall)
+   { const da = (x, z) => L.pyramids.find(p => { const [a, b] = p.toL(x, z); return Math.abs(a) < p.hi && Math.abs(b) < p.hi; }), S = new Spuren({ hoehe: (x, z) => { const p = da(x, z) || L.pyramids.reduce((a, b) => Math.hypot(a.x - x, a.z - z) - a.S / 2 < Math.hypot(b.x - x, b.z - z) - b.S / 2 ? a : b); return p.y + 0.04 * p.sc + 0.022; }, seed: L.seed ^ 0x2c91, ton: 0x6e4a34, kraft: 0.8, rand: 0, weit: 34, frei: (x, z) => !!da(x, z) && !L.col.resolve({ x, z }, 0.3) }), q = S.r;
+     const OHNE = /Laeufer|Sonnenkreis|Sandfall|Sandhaufen|Wurzelhang|Sonnenscheibe|Knochen|Speerfalle|Lotus$|Druckplatte|Pfeilfalle|Papyrus/, dinge = L.statics.filter(o => o.y != null && !OHNE.test(o.n) && lib[o.n]).concat(L.chests.map(c => ({ n: 'DG_Truhe', x: c.x, z: c.z, rot: c.rot, s: 1 })));
+@@ -296,7 +299,7 @@ export function buildWorld4(L, scene, Q = 1) {
+   const tmp = V(), sealY = seal.position.y;
+   const resetAll = () => {
+     gateK = 0; openGate(false); erwacht?.zu(); gateSlab.position.y = gateY; gateSlab.visible = true; seal.position.y = sealY; seal.visible = true; for (const s of suns) sunOn(s, false); signGlow(0);
+-    for (const o of relics) { o.st = 0; o.p = 0; o.halo.material.opacity = 0.35; } ringe.zu(); stoesser.zu();
++    for (const o of relics) { o.st = 0; o.p = 0; o.halo.material.opacity = 0.35; } ringe.zu(); stoesser.zu(); tafeln.zu();
+     holeT = -1; arena?.heil(); floorG.visible = true; for (const l of tiles) { l.g.visible = true; l.g.position.copy(l.p0); l.g.rotation.set(0, 0, 0); l.v = 0; }
+     portal.visible = false; portalLight.intensity = 0; sonnenAuf.zu(); sonnenGlut.zu(); sunPortal.visible = false; for (const c of G.portal.pfosten) c.off = true;
+   };
+@@ -305,9 +308,10 @@ export function buildWorld4(L, scene, Q = 1) {
+     group, fog: scene.fog, background: scene.background, sunDir: null, sunOccluders: [], foliage: 0,
+     dispose() { disposeGroup(group); },
+     reset: resetAll,
++    trapFx(ev) { tafeln.los(ev.x, ev.z); },
+     onObj(ev) {
+       if (ev.k === 'w4relikt') { const o = relics[ev.i]; if (!o) return; if (ev.st === 1) { o.st = 1; o.p = ev.p ?? 0; ringe.laden(ev.i, o.p); } else if (ev.st === 2 && o.st !== 2) { o.st = 2; o.p = 1; o.burst = 1; ringe.wecken(ev.i); sunOn(suns[(ev.n || 1) - 1], true); } return; }
+-      if (ev.k === 'w4tor') { gateK = 0.001; openGate(true); erwacht?.auf(); for (const s of suns) sunOn(s, true); signGlow(1); if (!erwacht) sfx('explode'); return; }
++      if (ev.k === 'w4tor') { arena?.bruchreif(); gateK = 0.001; openGate(true); erwacht?.auf(); for (const s of suns) sunOn(s, true); signGlow(1); if (!erwacht) sfx('explode'); return; }
+       if (ev.k === 'w4beben') { arena?.beben(1.7); bebenT = 1.7; return; }
+       if (ev.k === 'w4einsturz') { holeT = 0; arena?.einsturz(); portal.visible = true; sunPortal.visible = true; return; }
+     },
+@@ -315,13 +319,13 @@ export function buildWorld4(L, scene, Q = 1) {
+       FROST.value = 0; FOLIAGE.value = 0; WIND.value = t * (MD.storm ? 2.2 : 1); RFT.value = t * (MD.storm ? 1.4 : 1);
+       mood.wetter?.lichter(pool); mood.update(dt, t, camPos);
+       // Im Tempel gilt das eigene Licht der Halle: Sonne, Himmelsschein und Nebel der Höhle treten am Tor weich zurück
+-      if (halle) { const m = Math.max(Math.abs(camPos.x - G.x), camPos.z - G.z, G.z - camPos.z), k = Math.max(0, Math.min(1, (28.5 - m) / 4)), w = k * k * (3 - 2 * k); arena.update(dt, t, camPos); halle.update(dt, t, camPos); arena.gruppe.visible = halle.gruppe.visible;
++      if (halle) { const m = Math.max(Math.abs(camPos.x - G.x), camPos.z - G.z, G.z - camPos.z), k = Math.max(0, Math.min(1, (28.5 - m) / 4)), w = k * k * (3 - 2 * k); arena.update(dt, t, camPos); arena.sturzlauf(dt, t, fx); halle.update(dt, t, camPos); arena.gruppe.visible = halle.gruppe.visible;
+         WELTLICHT.value = 0.25 + 0.75 * w; mood.hemi.intensity = MD.hemi[2] * (1 - 0.42 * w); mood.sun.intensity = MD.sun[1] * (1 - 0.72 * w); const f = 1 + 3 * w; scene.fog.near = nebel0[0] * f; scene.fog.far = nebel0[1] * f; }
+       stadt?.update(dt, t, camPos, fx); waterMat.uniforms.t.value = t; see?.update(dt, t, camPos, fx); fische?.update(dt, t, camPos); if (gate) gate.mixer.update(dt); glows.material.size = 1.3 + Math.sin(t * 5) * 0.05;
+       for (const d of deco) if (d.isPoints) d.material.opacity = 0.75 + Math.sin(t * 0.7) * 0.2;
+       // Sonnensteine: der Lichtkranz wächst beim Aufladen; erweckt sprüht er Funken
+       for (const o of relics) { const k = o.st === 2 ? 1 : o.p; o.halo.material.opacity = 0.35 + k * 0.15; o.halo.scale.setScalar(2.2 + k * 1.6);
+-        } ringe.update(dt, t, camPos, fx); stoesser.update(dt, t, camPos, fx, andere);
++        } ringe.update(dt, t, camPos, fx); stoesser.update(dt, t, camPos, fx, andere); tafeln.update(dt, camPos, fx);
+       // Tor der großen Pyramide und Siegelstein sinken in den Boden
+       erwacht?.update(dt, t, fx); if (!erwacht && gateK > 0 && gateK < 1) { gateK = Math.min(1, gateK + dt * 0.35); if (torHD) { const q = Math.min(1, gateK * 3) * (1 - gateK); gateSlab.position.y = gateY - torweg(gateK); const [x, z] = G.toW(Math.sin(t * 61) * 0.014 * q, G.S / 2 + 0.1); gateSlab.position.x = x; gateSlab.position.z = z; } else if (!gate) gateSlab.position.y = gateY - gateK * 5.6; seal.position.y = sealY - gateK * 3.8; if (fx && Math.random() < dt * 30) { const [x, z] = G.toW((Math.random() - 0.5) * G.door, G.S / 2 + 1.5); fx.emit(tmp.set(x, G.y + 0.3, z), 2, 0xd8b880, { speed: 1.5, life: 0.9, gravity: 2 }); } if (gateK >= 1) { gateSlab.visible = false; seal.visible = false; } }
+       if (bebenT > 0) { bebenT -= dt; if (fx && Math.random() < 0.7) { const a = Math.random() * 6.283, d = hole.r * (0.3 + 0.75 * Math.random()); fx.emit(tmp.set(hole.x + Math.cos(a) * d, G.y + 0.1, hole.z + Math.sin(a) * d), 2, 0xe0b878, { speed: 1.6, life: 0.8, gravity: 3 }); } }

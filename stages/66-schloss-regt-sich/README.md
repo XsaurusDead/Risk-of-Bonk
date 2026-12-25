@@ -25,7 +25,7 @@ Die Abläufe hängen an den vorhandenen Reaktionen in `schlossdinge.js`. Was dor
 ## Einbauen (gegen main `4724e2a`, nach Paket 65)
 
 1. `Einbau/code.diff` anwenden: `schloss.js`, `schlossdinge.js`.
-2. `Einbau/v2/js/` kopieren: `schlossregung.js` ist neu und muss in den Vorrat. `fallen.js` ersetzt die Fassung aus Paket 65 (einziger Unterschied: `schwarm` wird exportiert).
+2. `Einbau/v2/js/` kopieren: `schlossregung.js` ist neu und muss in den Vorrat. `fallen.js` entspricht jetzt dem Stand von main `8d61368` (mit dem Speer-Auslöser für Mitspieler), einziger Unterschied: `schwarm` wird exportiert.
 3. `vorrat.js` und die Fassung in `index.html` neu erzeugen.
 
 Keine Modelle, keine Texturen. `schlossregung.js` braucht `bruch.js`, `tore.js` (Paket 64) sowie `ziele.js` und `fallen.js` (Paket 65).
