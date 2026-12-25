@@ -91,6 +91,39 @@
   }
  },
  {
+  "nr": 122,
+  "titel": "The castle comes with a cat",
+  "art": "Reel",
+  "wann": "2026-12-27T10:00",
+  "tags": "#gamer #virtualreality #metaquest3 #vrgaming #cozygames",
+  "punkte": 75,
+  "teile": {
+   "zeit": 47,
+   "hashtags": 90,
+   "text": 85,
+   "medien": 85
+  },
+  "hinweise": [
+   "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
+   "Thementag fehlt oder passt nicht zum Text: cozygames",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "Lautheit -15.8 LUFS statt etwa -14"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 10.0,
+   "mb": 13.3,
+   "ton": true,
+   "lufs": -15.8,
+   "spitze": -1.6,
+   "ende_db": -55.4,
+   "bewegung": 3.79
+  }
+ },
+ {
   "nr": 104,
   "titel": "Maybe we made it too strong",
   "art": "Reel",

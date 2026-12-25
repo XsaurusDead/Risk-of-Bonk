@@ -76,6 +76,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #vr #metaquest #vrgaming #fantasy
 ```
 
+### The castle comes with a cat (2026-12-27, 10:00 Uhr, eingeplant)
+
+Dateien: `posts/n22_cat.mp4`, `posts/n22_cat-cover.jpg`
+
+```
+Very important feature.
+
+Name suggestions?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #virtualreality #metaquest3 #vrgaming #cozygames
+```
+
 ### Maybe we made it too strong (2026-12-27, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n04_tornado.mp4`, `posts/n04_tornado-cover.jpg`
