@@ -1,0 +1,157 @@
+diff --git a/tools/assets/bildstufen.mjs b/tools/assets/bildstufen.mjs
+index 021f75f..011b811 100644
+--- a/tools/assets/bildstufen.mjs
++++ b/tools/assets/bildstufen.mjs
+@@ -8,6 +8,7 @@
+ //   ALT=<bisherige _fern.bin>   beim Rechnen treten die bisherigen Listen mit an, beim Wählen bleiben ihre Einträge und Stufen erhalten, die hier nicht gerechnet wurden
+ //   MEHR=a.bin,b.bin           (beim Rechnen) weitere Listen in derselben Bauart treten mit an, z. B. aus tools/arena/stufen.mjs mit anderen STUFEN
+ //   NICHT=<Regex> (beim Wählen, mit ALT) diese Bausteine behalten ihre bisherigen Listen: alles, vor oder in dem das Spiel eigene Flächen zeigt (Schilder, Spiegel, Fenster)
++//   EIGEN=1 auch Bausteine, die schon ein eigenes grobes Netz <Name>_fern haben (hd.js nimmt dann die gerechneten Listen, sobald alle drei Stufen da sind)
+ //   NUR=<Regex> nur diese Bausteine · PXR=1260 Bildpunkte je Radiant
+ // Braucht python3 mit Pillow (liest die Farbbilder des Kits). Danach weitdeckel.mjs (falls keine dritte Entfernung) und rueckseiten.mjs neu ausführen.
+ import fs from 'fs'; import { execFileSync } from 'child_process'; import { lies, netzteil, vereinfache, schuetze, klumpen, S as MS } from './glb_lesen.mjs';
+@@ -57,7 +58,7 @@ function kandidaten(T, d, k) { const z = T.I.length / 3, M = new Map([[z, T.I]])
+ const mal = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; }, lage = (q) => { if (q.matrix) return q.matrix; const [x, y, z, w] = q.rotation || [0, 0, 0, 1], s = q.scale || [1, 1, 1], t = q.translation || [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * s[0], 2 * (x * y + z * w) * s[0], 2 * (x * z - y * w) * s[0], 0, 2 * (x * y - z * w) * s[1], (1 - 2 * (x * x + z * z)) * s[1], 2 * (y * z + x * w) * s[1], 0, 2 * (x * z + y * w) * s[2], 2 * (y * z - x * w) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0, t[0], t[1], t[2], 1]; };
+ const kopf = [], daten = []; let ab = 0, zaehler = 0, t9 = Date.now();
+ for (const top of J.scenes[0].nodes) {
+-  const name = J.nodes[top].name; if (!NUR.test(name) || /_(mittel|fern|rand)$/.test(name) || namen.has(name + '_fern') || namen.has(name + '_mittel')) continue; if (zaehler++ % TN !== TK) continue;
++  const name = J.nodes[top].name; if (!NUR.test(name) || /_(mittel|fern|rand)$/.test(name) || (!process.env.EIGEN && (namen.has(name + '_fern') || namen.has(name + '_mittel')))) continue; if (zaehler++ % TN !== TK) continue;
+   const L = []; (function geh(i, m) { const q = J.nodes[i], M = i === top ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] : mal(m, lage(q)); if (q.mesh !== undefined) for (const p of J.meshes[q.mesh].primitives) { const T = netzteil(G, p); T.M = J.materials[p.material] || {}; T.X = new Float32Array(T.n * 3); for (let v = 0; v < T.n; v++) for (let e = 0; e < 3; e++) T.X[v * 3 + e] = M[e] * T.P[v * 3] + M[4 + e] * T.P[v * 3 + 1] + M[8 + e] * T.P[v * 3 + 2] + M[12 + e]; L.push(T); } (q.children || []).forEach(c => geh(c, M)); })(top);
+   const front = L.map(() => D.map(() => [])); D.forEach((d, k) => {
+     // Bildausschnitte und Zeichnung des vollen Bausteins je Richtung; je Teil dazu das Bild aller anderen Teile
+diff --git a/v2/js/arenen.js b/v2/js/arenen.js
+index 18c6692..30adff9 100644
+--- a/v2/js/arenen.js
++++ b/v2/js/arenen.js
+@@ -91,7 +91,7 @@ export async function ladeArena(nr, loadKit, leicht) {
+   if (d.figuren) await loadKit(u.replace(/a\d/, '$&_figuren') + '.glb').catch(e => console.warn('Statuen der Arena fehlen:', nr, e));   // tools/arena/figuren<N>.py: eigenes Bild; „<Baustein>Figur“ steht am Platz des Bausteins
+   const [f, r, g] = await Promise.all(['farbe', 'relief', 'glut'].map(k => bild(`assets/arena/boden${nr}_${k}${leicht && k !== 'farbe' ? '_mobil' : ''}.webp`))); for (const t of [f, g]) if (t) t.colorSpace = THREE.SRGBColorSpace; for (const t of [f, r, g]) if (t) { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = leicht ? 4 : 8; }
+   const stoffe = new Set(), P = `AR${nr}_`; for (const [n, e] of Object.entries(lib)) if (n.startsWith(P)) for (const p of e.parts) stoffe.add(p.mat); for (const m of stoffe) runenstoff(m, d, false);
+-  await fernstufen(`assets/arena/a${nr}_fern.bin`).catch(e => console.warn('Fernstufen der Arena fehlen, alles bleibt fein:', nr, e));
++  await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen der Arena fehlen, alles bleibt fein:', nr, e));
+   for (const k of d.extra || []) await fernstufen(`assets/arena/a${nr}_${k}_fern.bin`).catch(e => console.warn('Fernstufen des Zusatzstücks fehlen:', nr, k, e));
+   if (d.figuren) await fernstufen(u.replace(/a\d/, '$&_figuren') + '_fern.bin').catch(e => console.warn('Fernstufen der Statuen fehlen:', nr, e));
+   await rueckseiten(`assets/arena/a${nr}_rueck.bin`).catch(e => console.warn('Rückseiten der Arena fehlen:', nr, e));
+diff --git a/v2/js/assets.js b/v2/js/assets.js
+index 98e9c1b..61368eb 100644
+--- a/v2/js/assets.js
++++ b/v2/js/assets.js
+@@ -29,7 +29,7 @@ export function toLambert(m, geo) {
+   if (m.normalMap) { p.normalMap = m.normalMap; p.normalScale = m.normalScale.clone().multiplyScalar(0.9);   // Vorzeichen des Laders behalten (glTF: Grün zeigt im Bild nach oben), sonst liegt das Relief kopfüber im Licht
+     m.normalMap.anisotropy = 4; } // Relief für Mauerwerk, Holz, Rinde, Fels
+   if (m.flatShading || (geo && !geo.attributes.normal)) p.flatShading = true;
+-  if (m.emissiveMap && /^(AR\d|SM$|SB$)/.test(m.name)) p.emissiveMap = m.emissiveMap;   // Glutbild der Kampfarenen (arenen.js)
++  if (m.emissiveMap && /^(AR\d|SM$|SB$|NH$)/.test(m.name)) p.emissiveMap = m.emissiveMap;   // Glutbild der Kampfarenen (arenen.js)
+   const out = new THREE.MeshLambertMaterial(p);
+   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.01) { out.emissive.copy(m.emissive); out.emissiveIntensity = Math.min(1.5, m.emissiveIntensity ?? 1); }
+   if (m.map && (m.transparent || m.alphaTest > 0 || ALPHA.test(m.name))) { out.alphaTest = 0.45; out.side = THREE.DoubleSide; }
+@@ -465,9 +465,12 @@ function concat(list, mat, withCenter) {
+ 
+ // Viele feste Bausteine -> ein Netz je Material, darin nach Zellen sortiert (siehe cells.js).
+ // chunk ist der Name der Zelle: kleine Zellen lassen mehr weg, was außerhalb des Blickfelds liegt. opts.range: Sichtweite in Metern,
+-// opts.cell: Zellen zusätzlich automatisch nach Lage in Felder dieser Größe teilen,
++// opts.cell: Zellen zusätzlich automatisch nach Lage in Felder dieser Größe teilen (mit opts.stufen höchstens FEINZELLE),
+ // opts.frei: Zellen (Regex), die eigene Netze behalten sollen (build gibt sie als { key, group } zurück).
+ const MITTE = new THREE.Vector3();
++// Fernstufen schalten nach dem Rand der Zelle: In großen Zellen (ein Haus samt Hof, 22-m-Felder) blieb alles fein, solange nur eine Ecke nah war. Netze mit Fernstufen
++// teilen deshalb immer in Felder von höchstens 4 m; Zeichenaufrufe kostet das keine, weil jedes Netz seine Zellen in einem Aufruf zeichnet (cells.js).
++const FEINZELLE = 4;
+ // Schlichte Stoffe, die sich nur in der Farbe unterscheiden (Banner, Beschläge, einfarbige Möbel), teilen sich beim Zusammenfassen einen Stoff mit
+ // weißer Grundfarbe; die Farbe wandert in die Ecken. Wer eigene Shader, Leuchten oder userData hat, bleibt für sich (die Welt ändert ihn vielleicht);
+ // userData.sippe erlaubt es Stoffen mit demselben Shader-Zusatz.
+@@ -491,7 +494,7 @@ export class StaticBatch {
+   // stufen: [Netz ab der ersten, Netz ab der zweiten Grenze] mit demselben Stoff (null = dort nichts): eigene Fernfassungen eines Bausteins, je Zelle umgeschaltet
+   addGeo(geo, mat, matrix, chunk = '', stufen = null) {
+     const roh = geo; if (!this.opts.roh) [geo, mat] = schlicht(geo, mat); const fern = geo === roh ? geo.userData.fern : null;   // Fernstufe: gröbere Dreiecke auf denselben Ecken
+-    const frei = this.opts.frei?.test(chunk), g = this.opts.cell; if (g && !frei) { if (!geo.boundingBox) geo.computeBoundingBox(); geo.boundingBox.getCenter(MITTE).applyMatrix4(matrix); chunk += `|${Math.floor(MITTE.x / g)},${Math.floor(MITTE.z / g)}`; }
++    const frei = this.opts.frei?.test(chunk), g = this.opts.stufen ? Math.min(FEINZELLE, this.opts.cell ?? FEINZELLE) : this.opts.cell; if (g && !frei) { if (!geo.boundingBox) geo.computeBoundingBox(); geo.boundingBox.getCenter(MITTE).applyMatrix4(matrix); chunk += `|${Math.floor(MITTE.x / g)},${Math.floor(MITTE.z / g)}`; }
+     const key = (frei ? chunk : '') + '|' + mat.uuid;
+     if (!this.buckets.has(key)) this.buckets.set(key, { mat, frei: frei ? chunk : null, zellen: new Map() });
+     const z = this.buckets.get(key).zellen; if (!z.has(chunk)) z.set(chunk, []);
+diff --git a/v2/js/duenenglanz.js b/v2/js/duenenglanz.js
+index 61c5988..3a2c691 100644
+--- a/v2/js/duenenglanz.js
++++ b/v2/js/duenenglanz.js
+@@ -14,7 +14,7 @@ import { beckenstoff } from './wasser.js';
+ export const DG = { sand: null, fels: null, sandR: null, felsR: null, get an() { return kitHD('DG').an; }, get da() { return kitHD('DG').geladen; }, get leicht() { return kitHD('DG').leicht; } };
+ export const hatDG = (name) => hatHD('DG', name);
+ // Umschaltgrenzen in Metern: Bauten und feste Dinge, Kleinkram, Innenräume, Schmuck der Höhlendecke
+-export const GRENZEN = () => DG.leicht ? { fest: [24, 60], klein: [14, 30], raum: [16, 38], decke: [30, 60] } : { fest: [19, 58], klein: [14, 34], raum: [16, 36], decke: [42, 85] };
++export const GRENZEN = () => DG.leicht ? { fest: [28, 68], klein: [17, 36], raum: [19, 42], decke: [30, 60] } : { fest: [19, 58], klein: [14, 34], raum: [16, 36], decke: [42, 85] };
+ 
+ export async function ladeDuenenglanz(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'duenenglanz', 'DG', leicht) || DG.sand) return;
+diff --git a/v2/js/erzherz.js b/v2/js/erzherz.js
+index 86042d5..1093564 100644
+--- a/v2/js/erzherz.js
++++ b/v2/js/erzherz.js
+@@ -13,7 +13,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const EH = { fels: null, felsR: null, boden: null, bodenR: null, get an() { return kitHD('EH').an; }, get leicht() { return kitHD('EH').leicht; } };
+ export const hatEH = (name) => hatHD('EH', name);
+ // Umschaltgrenzen in Metern: enge Strecken, viele Kleinteile, daher deutlich kürzer als auf der Wiese
+-export const GRENZEN_EH = () => EH.leicht ? [9, 19] : [16, 36];
++export const GRENZEN_EH = () => EH.leicht ? [12, 24] : [16, 36];
+ // Diese Bausteine der alten Bausätze braucht die Mine: sind alle im neuen Kit, werden die alten gar nicht erst geladen
+ const NAMEN = ['Fels_1', 'Fels_2', 'Fels_3', 'Geroell', 'Kohlehaufen', 'Erzader', 'Stalagmit', 'Stalaktit', 'Kristall', 'Felssaeule', 'Felswand', 'Leuchtpilz', 'Knochen', 'Skull', 'Portalbogen', 'Geode', 'Strecke', 'Gleis', 'Gleis_Bruch', 'Drehplatte', 'Druckplatte', 'Prellbock',
+   'Lore', 'Lore_Ladung', 'Schubkarre', 'Dampfwinde', 'Bohrer', 'Dampfrohr', 'Foerderkorb', 'Grubenlampe', 'Grubenlampe_Gruen', 'Feuerkorb', 'Kette', 'Seilrolle', 'Leiter', 'Holzstapel', 'Balkenschutt', 'Barrel', 'BucketWooden_1', 'CrateWooden', 'Kerzen', 'Helm', 'Vesper', 'Vermessung', 'Proben', 'Marken', 'Werkzeug', 'Warnschild', 'Wegweiser'];
+diff --git a/v2/js/glutthron.js b/v2/js/glutthron.js
+index 1c96247..90b8002 100644
+--- a/v2/js/glutthron.js
++++ b/v2/js/glutthron.js
+@@ -21,7 +21,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const GT = { boden: null, relief: null, fels: null, feld: null, get an() { return kitHD('GT').an; }, get da() { return kitHD('GT').geladen; }, get leicht() { return kitHD('GT').leicht; } };
+ const U = { t: RFT, heat: { value: 1 }, licht: { value: null }, richt: { value: null }, feld: { value: null }, fels: { value: null } };
+ // Umschaltgrenzen in Metern: Kleinteile und Ränder, große Bauten, Hallenwand
+-const GRENZEN = () => GT.leicht ? { fest: [5, 15, 30], gross: [11, 27, 46], wand: [9, 34, 60] } : { fest: [7.5, 21], gross: [18, 48], wand: [12, 52] };
++const GRENZEN = () => GT.leicht ? { fest: [5, 13, 25], gross: [11, 25, 42], wand: [9, 34, 60] } : { fest: [7.5, 21], gross: [18, 48], wand: [12, 52] };
+ 
+ export async function ladeGlutthron(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'glutthron', 'GT', leicht) || GT.feld) return;
+diff --git a/v2/js/hd.js b/v2/js/hd.js
+index ba5560c..a0f979b 100644
+--- a/v2/js/hd.js
++++ b/v2/js/hd.js
+@@ -53,6 +53,8 @@ export function stufen(e, mittel, fern) {
+   // Stoffe, die ein Baustein nur in der Ferne (oder nah nur als bewegtes Teil) hat: ein Dreieck ohne Fläche hält ihnen nah den Platz frei
+   for (const x of [mittel, fern]) for (const p of x?.parts || []) if (!da.has(p.mat)) { da.add(p.mat); const q = { ...p, geo: leer(p.geo) }; q.stufen = [mittel ? einNetz(mittel, p.mat) || q.geo : q.geo, einNetz(fern || mittel, p.mat)]; e.parts.push(q); }
+ }
++// Bildgeprüfte Listen bis zur dritten Stufe (tools/assets/bildstufen.mjs mit EIGEN=1) sehen besser aus als das alte, sehr grobe _fern-Netz und gehen ihm vor
++const gerechnet = (e) => e.parts.every(p => p.geo.userData.weit || p.geo.index?.count < 100) && e.parts.some(p => p.geo.userData.weit);
+ const leer = (geo) => { const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, new THREE.BufferAttribute(new a.array.constructor(a.itemSize * 3), a.itemSize, a.normalized)); g.setIndex([0, 1, 2]); g.userData.shared = true; return g; };
+ // ---- Einsetzen: je Ebene. main.js ruft vor jedem Weltbau setzeHD(id): erst kommt überall wieder der alte Bausatz in lib, dann treten die Kits
+ // dieser Ebene an dessen Stelle (sonst stünden z. B. in der Frostebene die Sommerbäume der Wiese). Eine Ebene meldet sich mit fuerEbene(id, fn) an.
+@@ -69,7 +71,7 @@ export function tauscheHD(pfx, ziel = (kurz) => kurz) {
+   if (!k.fertig) {   // einmal je Kit: Laub-Shader und Fernstufen
+     k.fertig = true; const stoffe = new Set(); for (const n of alle) { lib[n].hd = pfx; for (const p of lib[n].parts) { stoffe.add(p.mat); if (p.still) stoffe.add(p.still); } }
+     for (const m of stoffe) if (/Leaves|Grass/.test(m.name)) blattstoff(m);
+-    for (const n of alle) if (!/_(mittel|fern)$/.test(n)) { const m = lib[n + '_mittel'], f = lib[n + '_fern']; if (m || f) stufen(lib[n], m, f); }
++    for (const n of alle) if (!/_(mittel|fern)$/.test(n)) { const m = lib[n + '_mittel'], f = lib[n + '_fern']; if ((m || f) && !gerechnet(lib[n])) stufen(lib[n], m, f); }
+   }
+   for (const n of alle) {
+     const kurz = n.slice(p0.length); if (/_(mittel|fern)$/.test(kurz)) continue; const m = lib[n + '_mittel'], f = lib[n + '_fern'];
+diff --git a/v2/js/morgenhain.js b/v2/js/morgenhain.js
+index 1bf6719..16c5687 100644
+--- a/v2/js/morgenhain.js
++++ b/v2/js/morgenhain.js
+@@ -13,7 +13,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const MH = { boden: null, relief: null, get an() { return kitHD('MH').an; }, get leicht() { return kitHD('MH').leicht; } };
+ export const hatMH = (name) => hatHD('MH', name);
+ // Umschaltgrenzen in Metern: feste Dinge, Pflanzen und Kleinkram, Bäume, Gras
+-export const GRENZEN = () => MH.leicht ? { fest: [6, 12, 22, 60], klein: [5, 10, 18], baum: 9, gras: 16, feld: 13, weit: [1e4, 1e4, 40, 70] } : { fest: [18, 46, 90], klein: [12, 28, 40], baum: 20, gras: 28, feld: 18, weit: [1e4, 1e4, 110] };   // weit: ferne Bäume, nur die dritte Stufe zählt
++export const GRENZEN = () => MH.leicht ? { fest: [8, 15, 26, 60], klein: [7, 13, 22], baum: 9, gras: 16, feld: 13, weit: [1e4, 1e4, 40, 70] } : { fest: [18, 46, 90], klein: [12, 28, 40], baum: 20, gras: 28, feld: 18, weit: [1e4, 1e4, 110] };   // weit: ferne Bäume, nur die dritte Stufe zählt
+ 
+ // Trankinhalt: Farbton gehört ins Material (der Manatrank färbt es um), die Ecken behalten nur hell und dunkel
+ function inhalt(p) {
+diff --git a/v2/js/reifkrone.js b/v2/js/reifkrone.js
+index ee3a6c9..20cc181 100644
+--- a/v2/js/reifkrone.js
++++ b/v2/js/reifkrone.js
+@@ -17,7 +17,7 @@ const NZ = ['Eissperre', 'Geroell', 'Gipfel', 'Gleis', 'Grubenlampe', 'Hof', 'Ho
+ // Kit vollständig? Dann lädt die Ebene die alten Bausätze gar nicht erst
+ export const reifkroneDa = () => kitHD('RK').geladen && ['Mauer', 'Turm', 'Hof', 'See', 'Siegel', 'Tunnel'].every(n => lib['RK_' + n]);
+ // Umschaltgrenzen in Metern: feste Dinge, Kleinkram und Pflanzen, Bäume
+-export const GRENZEN2 = () => RK.leicht ? { fest: [9, 24, 40], klein: [6, 14, 26], baum: 10, wald: 34 } : { fest: [15, 40, 72], klein: [11, 26, 48], baum: 21, wald: 56 };
++export const GRENZEN2 = () => RK.leicht ? { fest: [11, 28, 46], klein: [8, 17, 30], baum: 10, wald: 34 } : { fest: [15, 40, 72], klein: [11, 26, 48], baum: 21, wald: 56 };
+ 
+ // Eis: helle Lichtkante gegen den Himmel und ein zweiter, mit dem Blick verschobener Blick in die Textur – Risse und Blasen liegen dadurch tiefer
+ function eisstoff(m) {
