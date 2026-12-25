@@ -57,5 +57,101 @@
    "ende_db": -43.6,
    "bewegung": 4.28
   }
+ },
+ {
+  "nr": 104,
+  "titel": "Maybe we made it too strong",
+  "art": "Reel",
+  "wann": "2026-12-27T19:00",
+  "tags": "#gaming #vr #metaquest3 #vrgames #magic",
+  "punkte": 89,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 100,
+   "text": 70,
+   "medien": 90
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "Tonspitze -0.4 dB, Gefahr von Verzerrung"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 11.7,
+   "mb": 18.4,
+   "ton": true,
+   "lufs": -13.1,
+   "spitze": -0.4,
+   "ende_db": -41.4,
+   "bewegung": 10.23
+  }
+ },
+ {
+  "nr": 126,
+  "titel": "Pick your main",
+  "art": "Reel",
+  "wann": "2026-12-28T14:00",
+  "tags": "#videogames #virtualreality #metaquest #vrgames #characterdesign",
+  "punkte": 85,
+  "teile": {
+   "zeit": 61,
+   "hashtags": 100,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 15.0,
+   "mb": 17.9,
+   "ton": true,
+   "lufs": -13.6,
+   "spitze": -1.6,
+   "ende_db": -46.9,
+   "bewegung": 18.23
+  }
+ },
+ {
+  "nr": 103,
+  "titel": "It jumps",
+  "art": "Reel",
+  "wann": "2027-01-04T14:00",
+  "tags": "#gaming #virtualreality #metaquest3 #vrgaming #magic",
+  "punkte": 78,
+  "teile": {
+   "zeit": 61,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 11.0,
+   "mb": 17.3,
+   "ton": true,
+   "lufs": -13.1,
+   "spitze": -0.5,
+   "ende_db": -45.1,
+   "bewegung": 7.59
+  }
  }
 ]

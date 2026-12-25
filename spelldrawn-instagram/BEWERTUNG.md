@@ -6,11 +6,23 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 |---|---|--:|--:|--:|--:|--:|
 | Do 24.12. 17:00 | You can walk this road alone (Reel) | **99** | 97 | 100 | 100 | 100 |
 | Sa 26.12. 10:00 | One rune did this (Reel) | **80** | 47 | 85 | 100 | 100 |
+| So 27.12. 19:00 | Maybe we made it too strong (Reel) | **89** | 98 | 70 | 90 | 100 |
+| Mo 28.12. 14:00 | Pick your main (Reel) | **85** | 61 | 85 | 100 | 100 |
+| Mo 04.01. 14:00 | It jumps (Reel) | **78** | 61 | 60 | 100 | 100 |
 
 ## Hinweise
 
 - One rune did this: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
 - One rune did this: keine Aufforderung (comment, tag, send, save, follow)
+- Maybe we made it too strong: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Maybe we made it too strong: keine Aufforderung (comment, tag, send, save, follow)
+- Maybe we made it too strong: Tonspitze -0.4 dB, Gefahr von Verzerrung
+- Pick your main: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
+- Pick your main: keine Aufforderung (comment, tag, send, save, follow)
+- It jumps: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
+- It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- It jumps: keine Aufforderung (comment, tag, send, save, follow)
+- It jumps: keine Frage, auf die man antworten kann
 
 ## Grundlage der Uhrzeiten
 

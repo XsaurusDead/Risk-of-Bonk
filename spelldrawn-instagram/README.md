@@ -62,6 +62,46 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest #vrgaming #magic
 ```
 
+### Maybe we made it too strong (2026-12-27, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n04_tornado.mp4`, `posts/n04_tornado-cover.jpg`
+
+```
+We keep saying we will tone it down.
+
+Nerf it or leave it?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest3 #vrgames #magic
+```
+
+### Pick your main (2026-12-28, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n26_pick-main.mp4`, `posts/n26_pick-main-cover.jpg`
+
+```
+Ten mages. You get one.
+
+Who is it?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest #vrgames #characterdesign
+```
+
+### It jumps (2027-01-04, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n03_chain-lightning.mp4`, `posts/n03_chain-lightning-cover.jpg`
+
+```
+Draw a Z. Watch it jump.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest3 #vrgaming #magic
+```
+
 ### Zurückgezogen
 
 Diese älteren Posts sind nicht mehr eingeplant, die Dateien liegen noch in `posts/`: Can you guess the spell?, The plan vs. what actually happened, Animals I met while playing as a wizard, You draw your spells, Weather forecast for wizards, How to throw a fireball, New Year's resolutions, wizard edition, Key Art, The 4 friends in every co-op game, Which rune first?, Who are your three?, Four guardians. One dragon. One wand., Pick your mage, Five worlds, Not everything here bites, This one does.
