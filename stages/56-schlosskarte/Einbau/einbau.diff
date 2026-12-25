@@ -1,0 +1,178 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index 48032bd..207f133 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -223,8 +223,8 @@ vom Projektinhaber bereitgestellt.
+ ## Schloss-Bausätze (`v2/assets/schloss/`)
+ 
+ Eigene Modelle für das Magierschloss, mit Blender-Skripten in `tools/schloss/` erzeugt (`stoffe.py` Stoffe, `bau.py` Räume, `halle.py` Bibliothek,
+-`moebel.py` Einrichtung, `sammlung.py` Museum und Schlafzimmer, `winter.py` Festschmuck, `uebung.py` Übungssaal, `packe.sh` packt und legt sie ab): `hb` (Halle), `sb` (Räume und Türen),
+-`sm` (Möbel), `sd` (Drachenskelett, Fundstücke, Rundbank, Lampen, Mobiles, Stofftiere, Ritterrüstung, Besen, Staubwedel, Kassenbuch, Strickzeug), `wi` (Festschmuck, nur in der Festzeit geladen), `ue` (Strohpuppe, Schiefertafel, Bannkreis, Banner der sechs Elemente, Stabkübel), je als PC- und `_mobil`-Fassung mit
++`moebel.py` Einrichtung, `sammlung.py` Museum und Schlafzimmer, `winter.py` Festschmuck, `uebung.py` Übungssaal, `karte.py` Ständer und Wandrahmen der Schlosskarte, `packe.sh` packt und legt sie ab): `hb` (Halle), `sb` (Räume und Türen),
++`sm` (Möbel), `sd` (Drachenskelett, Fundstücke, Rundbank, Lampen, Mobiles, Stofftiere, Ritterrüstung, Besen, Staubwedel, Kassenbuch, Strickzeug), `wi` (Festschmuck, nur in der Festzeit geladen), `ue` (Strohpuppe, Schiefertafel, Bannkreis, Banner der sechs Elemente, Stabkübel), `ka` (Schlosskarte: Ständer, Rahmen, Kompassnadel), je als PC- und `_mobil`-Fassung mit
+ Fernstufen (`_fern.bin`; auch die Türflügel nutzen sie, siehe `mitStufen` in `schlosstueren.js`). `buehne_1` bis `buehne_5` sind Rundbilder der Ebenen für das Museum, aus dem Spiel selbst aufgenommen.
+ 
+ Feine Formen (gedrechselte Profile, geheftete Polster, Stoff mit Falten, Flechtwerk, Nieten) stehen in `fein.py`. Dieselben Baupläne ergeben zwei Netze: ohne Angabe die Fassung für
+diff --git a/tools/schloss/karte.py b/tools/schloss/karte.py
+new file mode 100644
+index 0000000..190d458
+--- /dev/null
++++ b/tools/schloss/karte.py
+@@ -0,0 +1,93 @@
++# Bausatz „Karte“ (KA_…): Ständer und Wandrahmen der Schlosskarte (v2/js/schlosskarte.js). Schauseite nach -y; die Karte (1,5 × 0,903 m) liegt in der Ebene y = 0 und wird vom Spiel gezeichnet.
++# KA_Staender: Ursprung auf dem Boden, Kartenmitte in 1,55 m Höhe. KA_Rahmen: Ursprung in der Kartenmitte. KA_Nadel: Kompassnadel, dreht das Spiel um ihre Mitte.
++import fein
++from fein import *
++PC = not fein.MOBIL
++FEINHEIT = dict(Staender=(0.85, 0.45), Rahmen=(0.85, 0.45), Nadel=(1.0, 0.6))
++_bau_init = Bau.__init__
++def bau_init(s, name, *a, **k): fein.TOL = 0.0006; fein.stufe(*FEINHEIT[name[3:]]); _bau_init(s, name, *a, **k)
++Bau.__init__ = bau_init
++for f in (eiche, eiche_q, schnitz, gold, eisen, samt, papier, dunkel, wappen): f()
++stoff('emailblau', [(0, '122a68'), (0.5, '1e4496'), (1, '3a6cc8')], 3.0, stueck=0.1, kante=('a0c0ff', 0.4), kantenweite=0.006, fuge=('040a20', 0.7), relief=0.3, tiefe=0.004)
++stoff('emailrot', [(0, '7c0c18'), (0.5, 'b81c28'), (1, 'e04838')], 3.0, stueck=0.1, kante=('ffc0b0', 0.4), kantenweite=0.006, fuge=('240408', 0.7), relief=0.3, tiefe=0.004)
++stoff('elfenbein', [(0, 'c0a478'), (0.5, 'e4d0a8'), (1, 'fff4d8')], 3.0, stueck=0.1, kante=('ffffff', 0.4), kantenweite=0.006, fuge=('4a3418', 0.6), relief=0.3, tiefe=0.004)
++BX, HZ, Z0, KRONE = 0.75, 0.75 * 1300 / 2160, 1.55, 0.162   # halbe Karte, Höhe der Mitte im Ständer, Kompass über der Oberkante der Karte
++def rechteck(b, h): return [(-b, -h), (b, -h), (b, h), (-b, h)][::-1]
++def stern(a, L, r0, r1, d, mat, n=4, mat2=None):   # erhabener Stern; mit mat2 zweifarbig wie eine Windrose
++    k = 2 * n; W_ = lambda i: r0 if i % 2 == 0 else r1; P = [V((W_(i) * math.sin(tau * i / k), 0, W_(i) * math.cos(tau * i / k))) for i in range(k)]
++    for m_, teil_ in ((mat, 0), (mat2 or mat, 1)):
++        b = bmesh.new()
++        for i in range(k):
++            if i % 2 != teil_: continue
++            b.faces.new([b.verts.new(p) for p in (P[(i + 1) % k], P[i], V((0, -d, 0)))])
++        a.nimm(b, m_, L, None, False)
++def rahmen(a, lage):   # a.lage gilt für alles, was folgt; L ist die Lage darin
++    a.lage = lage; L = M.Identity(4)
++    a.leiste(rechteck(BX, HZ), rundung([(0.004, 0.024), (0.004, -0.014), (0.014, -0.022), (0.022, -0.036), (0.036, -0.043), (0.050, -0.038), (0.058, -0.027), (0.068, -0.025), (0.076, -0.033), (0.086, -0.031), (0.092, -0.018), (0.092, 0.024)], 58, True, 22), 'eiche', zu_=True)
++    a.leiste(rechteck(BX, HZ), [(-0.012, 0.004), (-0.012, -0.008), (-0.007, -0.017), (0.002, -0.021), (0.010, -0.017), (0.012, -0.008), (0.012, 0.004)], 'gold', zu_=True)
++    a.leiste(rechteck(BX + 0.063, HZ + 0.063), [(-0.006, -0.020), (-0.005, -0.030), (0.0, -0.034), (0.005, -0.030), (0.006, -0.020)], 'gold', zu_=True)
++    if PC:   # Perlen in der Kehle
++        S = 0.030; b_, h_ = BX + 0.063, HZ + 0.063; nx, nz = round(2 * b_ / S), round(2 * h_ / S)
++        perlen(a, [(-b_ + 2 * b_ * i / nx, -0.034, s * h_) for i in range(3, nx - 2) for s in (-1, 1)] + [(s * b_, -0.034, -h_ + 2 * h_ * i / nz) for i in range(3, nz - 2) for s in (-1, 1)], 0.0062)
++    for sx in (-1, 1):
++        for sz in (-1, 1):   # Ecken: Rosette mit zwei Akanthusblättern und Voluten
++            x, z = sx * (BX + 0.046), sz * (HZ + 0.046); medaille(a, x, -0.040, z, 0.036, 'emailblau', PC); stern(a, L @ T(x, -0.042, z), 0.030, 0.010, 0.010, 'gold', 4)
++            blattwerk(a, (0, 0, 0), 0.150, 0.066, 'gold', L @ T(x - sx * 0.040, -0.044, z) @ M.Rotation(-sx * pi / 2, 4, 'Y'), 0.35)
++            blattwerk(a, (0, 0, 0), 0.130, 0.060, 'gold', L @ T(x, -0.044, z - sz * 0.040) @ M.Rotation(pi if sz > 0 else 0, 4, 'Y'), 0.35)
++    # Bekrönung: Kompass zwischen Voluten
++    zk = HZ + KRONE
++    a.scheibe(kreis(0.082, 0, zk, 40), -0.014, 'elfenbein'); a.leiste(kreis(0.082, 0, zk, 48), rundung([(0.016, 0.022), (0.020, -0.010), (0.014, -0.030), (0.004, -0.036), (-0.006, -0.030), (-0.010, -0.014), (-0.010, 0.004)], 70, True, 24), 'gold', zu_=True)
++    a.scheibe(kreis(0.090, 0, zk, 40)[::-1], 0.022, 'eiche'); stern(a, L @ T(0, -0.0145, zk) @ M.Rotation(pi / 4, 4, 'Y'), 0.052, 0.014, 0.005, 'gold', 4); stern(a, L @ T(0, -0.0150, zk), 0.068, 0.015, 0.008, 'emailblau', 4, 'gold')
++    if PC: perlen(a, [(0.101 * math.cos(tau * i / 36), -0.026, zk + 0.101 * math.sin(tau * i / 36)) for i in range(36)], 0.0058)
++    for i in range(4): w = tau * i / 4; c, s = math.cos(w), math.sin(w); a.dreh([(0.013, 0), (0.014, 0.010), (0.008, 0.018), (0.012, 0.026), (0.0085, 0.036), (0, 0.044)], 'gold', 10, L @ T(0.096 * c, -0.012, zk + 0.096 * s) @ M.Rotation(pi / 2 - w, 4, 'Y')) if i != 3 else None
++    for sx in (-1, 1):
++        a.rohr(kurve([(sx * 0.44, -0.016, HZ + 0.092), (sx * 0.34, -0.018, HZ + 0.104), (sx * 0.24, -0.020, HZ + 0.142), (sx * 0.16, -0.020, HZ + 0.150), (sx * 0.095, -0.016, HZ + 0.116)], 7), [0.008, 0.013, 0.016, 0.014, 0.010], 'gold', 10); schnecke(a, sx * 0.455, -0.016, HZ + 0.118, 0.030, sx, 'gold', 0.0095, 1.4); schnecke(a, sx * 0.215, -0.020, HZ + 0.180, 0.030, -sx, 'gold', 0.0095, 1.4)
++        blattwerk(a, (0, 0, 0), 0.115, 0.060, 'gold', L @ T(sx * 0.300, -0.022, HZ + 0.108) @ M.Rotation(sx * 0.55, 4, 'Y'), 0.5)
++    a.lage = M.Identity(4)
++
++# ================================================================ Wandrahmen (Flur des Schlafturms)
++a = Bau('KA_Rahmen', 3, haengt=1.7); rahmen(a, M.Identity(4))
++for sx in (-1, 1): a.rohr(kurve([(sx * 0.70, -0.030, -HZ - 0.090), (sx * 0.70, -0.034, -HZ - 0.120)], 2), [0.004, 0.004], 'samt', 6); quaste(a, (sx * 0.70, -0.034, -HZ - 0.118), 0.11, 'samt')
++a.leiste([(-0.60, -HZ - 0.092), (0.60, -HZ - 0.092)], [(0.0, 0.020), (0.0, -0.022), (-0.010, -0.026), (-0.020, -0.016), (-0.020, 0.020)], 'eiche_q'); medaille(a, 0, -0.026, -HZ - 0.102, 0.040, 'emailrot', PC); stern(a, T(0, -0.028, -HZ - 0.102), 0.033, 0.011, 0.010, 'gold', 4)
++for sx in (-1, 1): schnecke(a, sx * 0.105, -0.022, -HZ - 0.112, 0.026, -sx, 'gold', 0.008, 1.4); blattwerk(a, (0, 0, 0), 0.120, 0.054, 'gold', T(sx * 0.13, -0.024, -HZ - 0.112) @ M.Rotation(sx * pi / 2, 4, 'Y'), 0.35)
++
++# ================================================================ Ständer (Bibliothek, neben dem Globus): man geht auch dahinter vorbei
++a = Bau('KA_Staender', 4); L = T(0, 0, Z0); rahmen(a, L); PX = BX + 0.142
++a.quader((2 * BX + 0.120, 0.016, 2 * HZ + 0.120), 'eiche_q', T(0, 0.026, Z0 - HZ - 0.060), fase=0.005)   # Rückwand mit drei Füllungen
++a.lage = T(0, 0.052, Z0, pi)
++for i in range(3): x = (i - 1) * 0.520; feld(a, x - 0.250, x + 0.250, -HZ - 0.030, HZ + 0.030, 0.0, 'schnitz', 'eiche', 0.045, 0.026)
++a.lage = M.Identity(4)
++for sx in (-1, 1):   # gedrechselte Pfosten auf je drei Klauen
++    x = sx * PX; a.dreh([(0.030, 0.150), (0.044, 0.160), (0.052, 0.185), (0.050, 0.225), (0.036, 0.250), (0.030, 0.275), (0.034, 0.330), (0.042, 0.400), (0.043, 0.460), (0.034, 0.540), (0.027, 0.580), (0.027, 0.620)], 'eiche', 24, T(x, 0, 0))
++    a.dreh([(0.027, 0.615), (0.037, 0.622), (0.041, 0.636), (0.037, 0.650), (0.027, 0.657)], 'gold', 24, T(x, 0, 0)); a.dreh([(0.026, 0.655), (0.031, 0.760), (0.033, 0.900), (0.030, 1.020), (0.025, 1.060)], 'eiche', 24, T(x, 0, 0), kante=(lambda w: 1 - 0.07 * abs(math.cos(w * 6))) if PC else None)
++    a.dreh([(0.025, 1.055), (0.036, 1.062), (0.040, 1.076), (0.036, 1.090), (0.025, 1.097)], 'gold', 24, T(x, 0, 0)); a.dreh([(0.025, 1.095), (0.029, 1.200), (0.030, 1.550), (0.029, 1.900), (0.025, 1.990)], 'eiche', 24, T(x, 0, 0))
++    a.dreh([(0.025, 1.985), (0.038, 1.992), (0.042, 2.006), (0.036, 2.020), (0.026, 2.028), (0.024, 2.046), (0.034, 2.060), (0.046, 2.082), (0.050, 2.108), (0.044, 2.134), (0.028, 2.150), (0.018, 2.158), (0.016, 2.170), (0.021, 2.180), (0.014, 2.196), (0.006, 2.222), (0, 2.246)], 'gold', 24, T(x, 0, 0))
++    a.dreh([(0.0505, 2.098), (0.0535, 2.108), (0.0505, 2.118)], 'emailblau', 24, T(x, 0, 0), hart=True); a.dreh([(0.040, 0.146), (0.056, 0.152), (0.058, 0.164), (0.046, 0.172)], 'gold', 24, T(x, 0, 0)); a.dreh([(0, 0.105), (0.020, 0.110), (0.034, 0.128), (0.036, 0.150)], 'gold', 20, T(x, 0, 0))
++    for w in (pi / 2, -pi / 2, 0 if sx > 0 else pi): tatze(a, w, 0.036, 0.205, 0.205, 'eiche', T(x, 0, 0), 0.026)
++    for z in (Z0 - 0.33, Z0 + 0.33): a.dreh([(0.021, 0), (0.023, 0.006), (0.014, 0.012), (0.012, 0.030), (0.018, 0.040), (0.018, 0.052)], 'gold', 14, T(sx * (PX - 0.026), 0, z, 0, 0, -sx * pi / 2)); a.dreh([(0.031, -0.014), (0.036, -0.007), (0.036, 0.007), (0.031, 0.014)], 'gold', 20, T(x, 0, z))
++    a.rohr(kurve([(sx * (PX + 0.030), -0.004, 1.985), (sx * (PX + 0.052), -0.010, 1.950), (sx * (PX + 0.050), -0.012, 1.905)], 4), [0.0045, 0.0045, 0.0045], 'samt', 6); quaste(a, (sx * (PX + 0.050), -0.012, 1.905), 0.13, 'samt')
++# Steg zwischen den Pfosten: gedrechselt, in der Mitte ein Wappen zwischen Voluten
++a.dreh([(0.018, -PX + 0.03), (0.024, -0.74), (0.026, -0.60), (0.020, -0.40), (0.026, -0.24), (0.020, -0.12), (0.020, 0.12), (0.026, 0.24), (0.020, 0.40), (0.026, 0.60), (0.024, 0.74), (0.018, PX - 0.03)], 'eiche_q', 18, T(0, 0, 0.440, 0, 0, pi / 2))
++for x in (-0.60, -0.24, 0.24, 0.60): a.dreh([(0.022, -0.012), (0.032, -0.006), (0.034, 0), (0.032, 0.006), (0.022, 0.012)], 'gold', 18, T(x, 0, 0.440, 0, 0, pi / 2))
++for q_ in (0, pi):   # vorn und hinten gleich
++    a.lage = T(0, 0, 0, q_); medaille(a, 0, -0.026, 0.440, 0.066, 'wappen', PC)
++    for sx in (-1, 1): schnecke(a, sx * 0.140, -0.012, 0.478, 0.036, -sx, 'gold', 0.0105, 1.5); schnecke(a, sx * 0.140, -0.012, 0.402, 0.030, -sx, 'gold', 0.0095, 1.5)
++a.lage = M.Identity(4)
++for sz, l in ((1, 0.13), (-1, 0.10)): [blattwerk(a, (0, 0, 0), l, 0.075, 'gold', T(0, 0, 0.440 + sz * 0.070, q_) @ M.Rotation(0 if sz > 0 else pi, 4, 'Y'), 0.45) for q_ in (0, pi)]
++# Ablage unter der Karte: zwei Schriftrollen mit Band und ein kleiner Zirkel
++zb = Z0 - HZ - 0.118; a.quader((1.36, 0.150, 0.022), 'eiche_q', T(0, -0.070, zb), fase=0.007); a.rohr([(-0.675, -0.146, zb + 0.026), (0.675, -0.146, zb + 0.026)], [0.007, 0.007], 'gold', 8)
++for sx in (-1, 1): a.rohr(kurve([(sx * 0.56, -0.132, zb + 0.002), (sx * 0.56, -0.100, zb - 0.050), (sx * 0.56, -0.040, zb - 0.075), (sx * 0.56, 0.006, zb - 0.062)], 5), [0.009, 0.012, 0.011, 0.008], 'gold', 8)
++for x, y, l, r, dw, bn in ((-0.40, -0.060, 0.36, 0.021, 0.04, 'emailrot'), (-0.36, -0.104, 0.30, 0.017, -0.05, 'emailblau')):
++    R = T(x, y, zb + 0.022 + r, dw, 0, pi / 2); a.dreh([(0, -l / 2 + 0.012), (r * 0.45, -l / 2 + 0.010), (r * 0.55, -l / 2 + 0.002), (r * 0.8, -l / 2 + 0.006), (r * 0.98, -l / 2), (r, -l / 2 + 0.004), (r * 0.97, 0), (r, l / 2 - 0.004), (r * 0.98, l / 2), (r * 0.8, l / 2 - 0.006), (r * 0.55, l / 2 - 0.002), (r * 0.45, l / 2 - 0.010), (0, l / 2 - 0.012)], 'papier', 18, R); a.dreh([(r * 0.95, -0.010), (r + 0.003, -0.009), (r + 0.003, 0.009), (r * 0.95, 0.010)], bn, 18, R); niete(a, (0, 0, 0), 0.010, bn, R @ T(0, -r - 0.002, 0), 0.8, 10)
++Q = T(0.36, -0.080, zb + 0.026, 0.35); a.dreh([(0.048, 0), (0.052, 0.004), (0.052, 0.016), (0.046, 0.022), (0.040, 0.022), (0.038, 0.014), (0, 0.014)], 'gold', 28, Q); stern(a, Q @ T(0, 0, 0.0145) @ M.Rotation(-pi / 2, 4, 'X'), 0.034, 0.008, 0.004, 'emailblau', 4, 'elfenbein')
++P0 = V((0.52, -0.080, zb + 0.110)); a.dreh([(0, -0.010), (0.009, -0.006), (0.011, 0), (0.009, 0.008), (0.004, 0.014), (0.004, 0.026), (0, 0.030)], 'gold', 12, T(*P0)); [a.rohr([tuple(P0 + V((0, 0, -0.004))), (0.52 + s * 0.050, -0.080 + s * 0.012, zb + 0.026)], [0.0048, 0.0018], 'gold', 7) for s in (-1, 1)]
++
++# ================================================================ Kompassnadel: Mitte im Ursprung, Spitze nach oben
++a = Bau('KA_Nadel', 5, haengt=2.2)
++for s, m_ in ((1, 'emailrot'), (-1, 'eisen')):
++    b = bmesh.new(); sp, l_, r_, v_ = b.verts.new((0, -0.002, s * 0.070)), b.verts.new((-0.0095, 0, 0)), b.verts.new((0.0095, 0, 0)), b.verts.new((0, -0.006, 0)); [b.faces.new(f if s > 0 else f[::-1]) for f in ((l_, v_, sp), (v_, r_, sp))]; a.nimm(b, m_, None, None, False)
++a.dreh([(0.0125, 0), (0.0130, 0.004), (0.0085, 0.009), (0, 0.011)], 'gold', 14, T(0, 0, 0, 0, pi / 2))
++def probe_():
++    def szene(): stelle('KA_Staender', -1.05, 0, 0.25); stelle('KA_Staender', 1.15, 0.2, pi + 0.35); stelle('KA_Rahmen', 0, 2.2, 0, 1.9); stelle('KA_Nadel', -1.05, -0.1, 0.25, Z0 + HZ + KRONE)
++    probe('ka_probe.jpg', szene, (0.0, -4.6, 1.75), (0, 0, 1.25), 1500, 900, 24, 34)
++if __name__ == '__main__': fertig('KA', 'ka', 2048 if PC else 1024, probe_=probe_)
+diff --git a/v2/js/schloss.js b/v2/js/schloss.js
+index 5d90b2d..97bd92f 100644
+--- a/v2/js/schloss.js
++++ b/v2/js/schloss.js
+@@ -33,10 +33,10 @@ import { A, SEG, EC, OG, WANDH, KUPPEL, GEL, WAND, TR, RAUM, RAUMLISTE, TUEREN,
+ export { makeHubLayout };
+ const PI = Math.PI, G = PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
+ export const lage = (x, y, z, ry = 0, s = 1) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, ry), typeof s === 'number' ? V(s, s, s) : Array.isArray(s) ? V(...s) : s);
+-const KIT = /^(HB|SB|SM|SD|TP|WI|UE)_/, FEHLT = new Set(), fehlt = (n) => { if (!FEHLT.has(n)) { FEHLT.add(n); console.warn('Baustein fehlt:', n); } };
++const KIT = /^(HB|SB|SM|SD|TP|WI|UE|KA)_/, FEHLT = new Set(), fehlt = (n) => { if (!FEHLT.has(n)) { FEHLT.add(n); console.warn('Baustein fehlt:', n); } };
+ 
+ export async function ladeSchloss(loadKit, leicht) {
+-  await Promise.all(['hb', 'sb', 'sm', 'sd', 'tp', 'ue', ...(FEST ? ['wi'] : [])].map(async (n) => { const u = `assets/schloss/${n}`; await loadKit(u + (leicht ? '_mobil' : '') + '.glb').catch(e => console.warn('Bausatz fehlt:', n, e.message)); await fernstufen(u + (leicht && /^(tp|sm|wi|hb|sb|sd)$/.test(n) ? '_mobil' : '') + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', n, e)); }));
++  await Promise.all(['hb', 'sb', 'sm', 'sd', 'tp', 'ue', 'ka', ...(FEST ? ['wi'] : [])].map(async (n) => { const u = `assets/schloss/${n}`; await loadKit(u + (leicht ? '_mobil' : '') + '.glb').catch(e => console.warn('Bausatz fehlt:', n, e.message)); await fernstufen(u + (leicht && /^(tp|sm|wi|hb|sb|sd|ka)$/.test(n) ? '_mobil' : '') + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', n, e)); }));
+   for (const n in lib) if (KIT.test(n) && lib[n + '_fern']) for (const p of lib[n].parts) { const f = lib[n + '_fern'].parts.find(q => q.mat === p.mat)?.geo; if (f) p.stufen = [f, f]; }   // Tanne, Girlande (PC): nah aus einzelnen Nadeln, ab der ersten Grenze aus Wedeln
+   const stoffe = new Set(); for (const [n, e] of Object.entries(lib)) if (KIT.test(n)) for (const p of e.parts) stoffe.add(p.mat);   // jeder Stoff einmal: alle Bausteine eines Kits teilen sich ihn
+   for (const m of stoffe) { if (!m.emissiveMap) m.emissive.set(0); else m.emissiveIntensity = 1; if (m.normalMap) m.normalScale.set(1.6, 1.6 * Math.sign(m.normalScale.y || 1)); }
+diff --git a/v2/js/schlosskarte.js b/v2/js/schlosskarte.js
+index a8799b0..b31e24a 100644
+--- a/v2/js/schlosskarte.js
++++ b/v2/js/schlosskarte.js
+@@ -2,6 +2,7 @@
+ // Man rollt sie auf wie die Weltenkarte in den Ebenen (gleiche Taste), und zwei hängen gerahmt im Schloss. Zeigt man auf einen Raum und drückt den Abzug, führt ein Irrlicht hin.
+ import * as THREE from 'three';
+ import { GLOW } from './fx.js';
++import { lib } from './assets.js';
+ import { zeichen } from './schlossschilder.js';
+ import { A, OG, TR, RAUM, RAUMLISTE, TUEREN, KARTEN, inWelt } from './schlossplan.js';
+ 
+@@ -47,7 +48,8 @@ export function macheKarte(h, M, group) {
+   // In der Hand: rollt sich zwischen zwei Holzstäben auf
+   const hand = bahn(1.75), holz = new THREE.MeshLambertMaterial({ color: 0x6a3a1c, emissive: 0x180c06 }), gold = new THREE.MeshLambertMaterial({ color: 0xe0a848, emissive: 0x3a2408 }), stange = () => { const q = new THREE.Group(), a = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, hand.hoch + 0.10, 12), holz); q.add(a); for (const s of [-1, 1]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 8), gold); k.position.y = s * (hand.hoch / 2 + 0.07); q.add(k); } q.traverse(o => { o.raycast = () => {}; }); return q; }, SL = stange(), SR = stange(); hand.root.add(SL, SR); hand.root.visible = false; group.add(hand.root); let offen = false, k = 0; const ort = V();
+   // Gerahmt: in der Bibliothek neben dem Globus und im Flur des Schlafturms
+-  const rahmen = (r, x, y, z, ry, breit, fuss) => { const b = bahn(breit), R = M.B[r]; b.root.position.set(...(r === 'halle' ? [x, y, z] : R.P(x, y, z).toArray())); b.root.rotation.y = (r === 'halle' ? 0 : R.r.ry) + ry; const q = 0.035; for (const [w, h2, dx, dy] of [[breit + 2 * q, q, 0, b.hoch / 2 + q / 2], [breit + 2 * q, q, 0, -b.hoch / 2 - q / 2], [q, b.hoch, -breit / 2 - q / 2, 0], [q, b.hoch, breit / 2 + q / 2, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h2, 0.05), gold); m.position.set(dx, dy, 0); b.root.add(m); } const rueck = new THREE.Mesh(new THREE.BoxGeometry(breit + 0.02, b.hoch + 0.02, 0.02), holz); rueck.position.z = -0.013; b.root.add(rueck); if (fuss) for (const s of [-1, 1]) { const l = y - b.hoch / 2 - 0.03, f = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.026, l, 10), gold); f.position.set(s * (breit / 2 - 0.12), -b.hoch / 2 - 0.03 - l / 2, 0); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 0.04, 16), holz); t.position.set(f.position.x, -y + 0.02, 0); b.root.add(f, t); } b.root.traverse(o => { o.raycast = () => {}; }); R.g.add(b.root); b.raum = r; return b; };
++  // (Ständer und Rahmen aus dem Bausatz „Karte“, siehe KA_… in schlossplan.js; hier nur das Blatt und die Kompassnadel darüber)
++  const rahmen = (r, x, y, z, ry, breit) => { const b = bahn(breit), R = M.B[r]; b.root.position.set(...(r === 'halle' ? [x, y, z] : R.P(x, y, z).toArray())); b.root.rotation.y = (r === 'halle' ? 0 : R.r.ry) + ry; if (lib.KA_Nadel) { const n = b.nadel = new THREE.Group(); n.position.set(0, b.hoch / 2 + 0.162, 0.027); for (const p of lib.KA_Nadel.parts) n.add(new THREE.Mesh(p.geo, p.mat)); b.root.add(n); } b.root.traverse(o => { o.raycast = () => {}; }); R.g.add(b.root); b.raum = r; return b; };
+   const wand = KARTEN.map(q => rahmen(...q)), alle = [hand, ...wand]; let aktiv = null;
+ 
+   // ---- Irrlicht: Weg durch Türen, über den Umgang und die Treppe
+@@ -88,7 +90,7 @@ export function macheKarte(h, M, group) {
+     drueck() { if (!aktiv) return false; const f = FL[aktiv.ziel]; if (!f) { if (aktiv === hand) this.zu(); return true; } fuehre(f.r.id, f.s ? OG : 0); if (aktiv === hand) this.zu(); return true; },
+     update(dt, t, cam, S, fx, richt) {
+       letzte.copy(cam); if (richt) blick.copy(richt); k = Math.max(0, Math.min(1, k + (offen ? dt : -dt) * 2.8)); hand.root.visible = k > 0.01; if (offen && ort.distanceTo(cam) > 2.4) this.zu(); const e = k * k * (3 - 2 * k); hand.flaeche.scale.x = hand.breit * Math.max(0.01, e); SL.position.x = -hand.breit / 2 * e - 0.02; SR.position.x = hand.breit / 2 * e + 0.02;
+-      const wer = h.ctx.wer?.() || [{ x: cam.x, y: cam.y - 1.6, z: cam.z, yaw: Math.atan2(-blick.x, -blick.z) }]; if (hand.root.visible) { zeichne(hand, k > 0.95 ? wer : [], t); } for (const b of wand) if (S.has(b.raum) && b.root.position.distanceTo(cam) < 9) zeichne(b, wer, t);
++      const wer = h.ctx.wer?.() || [{ x: cam.x, y: cam.y - 1.6, z: cam.z, yaw: Math.atan2(-blick.x, -blick.z) }]; if (hand.root.visible) { zeichne(hand, k > 0.95 ? wer : [], t); } for (const b of wand) if (S.has(b.raum) && b.root.position.distanceTo(cam) < 9) { zeichne(b, wer, t); if (b.nadel) { const q = b.nadel.rotation, soll = bahnen ? q.z + 4 : 0.55 * Math.sin(t * 0.43) + 0.07 * Math.sin(t * 5.1); if (!bahnen) q.z %= PI * 2; q.z += (soll - q.z) * Math.min(1, dt * 2.5); } }   // die Nadel pendelt; führt das Irrlicht, kreist sie
+       irr.visible = !!bahnen; if (bahnen) { alt += dt; let bd = 1e9, bs = 0; for (let q = Math.max(0, s - 7); q <= Math.min(bahnen.l, s + 2); q += 0.5) { const w = auf(q, P1).distanceTo(cam); if (w < bd) { bd = w; bs = q; } } const soll = Math.min(bahnen.l, bs + 3.2), rest = bahnen.l - s; s += Math.max(0, Math.min(dt * 5, soll - s)); auf(s, P1); irr.position.set(P1.x + Math.sin(t * 2.3) * 0.12, P1.y + Math.sin(t * 3.1) * 0.10, P1.z + Math.cos(t * 1.9) * 0.12); irr.material.opacity = Math.min(1, alt * 2); irr.scale.setScalar(0.42 + 0.08 * Math.sin(t * 9)); fx?.emit(irr.position, Math.random() < dt * 40 ? 1 : 0, 0xffe070, { speed: 0.15, life: 1.1, gravity: 0.15 });
+         if (rest < 0.3 && P1.distanceTo(cam) < 2.6 || alt > bahnen.geduld) { fx?.emit(irr.position, 40, 0xffe890, { speed: 1.4, life: 1.1 }); h.ton?.('rune'); bahnen = null; } }
+     },
+diff --git a/v2/js/schlossplan.js b/v2/js/schlossplan.js
+index 3785df9..599c2e1 100644
+--- a/v2/js/schlossplan.js
++++ b/v2/js/schlossplan.js
+@@ -166,8 +166,9 @@ if (FEST) {
+ const KOL = { UE_Puppenfuss: 0.4, UE_Stabkuebel: 0.24, WI_Baum: 0.92, WI_Geschenk_A: 0.26, WI_Geschenk_B: 0.28, WI_Geschenk_C: 0.23, WI_Baeumchen: 0.16, SD_Rundbank: 1.04, SD_Saeule: 0.34, SD_Ruestung: 0.42, SM_Theke: [1.15, 0.42], SM_Zauberregal: [0.85, 0.28], SM_Stabregal: [0.85, 0.28], SM_Stoffregal: [0.85, 0.32], SM_Vitrine: [0.55, 0.4], SM_Drehbank: [0.7, 0.4], SM_Kleiderstange: [0.75, 0.25], SM_Puppe: 0.27, SM_Naehtisch: [0.35, 0.34], SM_Ankleidespiegel: [0.8, 0.3], SM_Podest: 1.05, SM_Bett: [0.15, 0.98], SM_Schrank: [0.5, 0.34], SM_Schreibtisch: [0.4, 0.36], SM_Truhe: [0.3, 0.28], SM_Sofa: [0.72, 0.46], SM_Trophaeenwand: [1.35, 0.26], SM_Museumssockel: 1.0, SM_Absperrung: 0.12, SM_Schachtisch: 0.55, SM_Zielscheibe: 0.42, SM_Korb: 0.42, SM_Eulenstange: 0.24, SM_TeleskopFuss: 0.98, SM_Orrery: 0.62, SM_Schautafel: 0.24,
+   MO_Cauldron: 0.55, MO_Workbench: [0.65, 0.42], MO_Barrel: 0.38, MO_CrateWooden: 0.45, MO_Pflanze_8: 0.32, MO_Pflanze_7: 0.38, MO_Pflanze_6: 0.38, MO_Pflanze_4: 0.2, MO_Pflanze_3: 0.2, MO_CandleStickStand: 0.28, MO_CageSmall: 0.42, MO_NightstandShelf: 0.32, MO_Stool: 0.24, MO_Kamin: [1.25, 0.5], MO_Sessel: 1.15, MO_Tisch_Rund: 0.85, MO_D_Chair: 0.27, MO_Grammophon: 0.36, MO_Harfe: 0.4, MO_Standuhr: 0.34, MO_Bookcase_2_hub: [0.6, 0.2], MO_Bookcase_2_hub_B: [0.6, 0.2], MO_Bench: [1.15, 0.24], MO_MD_CandelabrumTall: 0.3, MO_Spiegel: [0.65, 0.22], MO_TableLarge: [0.95, 0.5], MO_Himmelsglobus: 0.7, MO_Aquarium: [0.35, 0.3], MO_Schaukelstuhl: 0.5, MO_BookStand: 0.32 };
+ const HOCH = (o) => (o?.y || 0) > 0.05 && Math.abs((o?.y || 0) - OG) > 0.05;   // steht auf einem Möbel: keine eigene Kollision
+-// Gerahmte Karten: Raum, x, y, z, Drehung, Breite, mit Ständer
+-export const KARTEN = [['halle', -2.6, 1.55, 2.27, 0.56, 1.5, true], ['flur', 2.27, 1.72, -6.5, -PI / 2, 1.5]];
++// Gerahmte Karten: Raum, x, y, z, Drehung, Breite (Ständer und Rahmen dazu: Bausatz „Karte“, tools/schloss/karte.py)
++export const KARTEN = [['halle', -2.6, 1.55, 2.27, 0.56, 1.5], ['flur', 2.27, 1.72, -6.5, -PI / 2, 1.5]];
++R.halle.moebel.push(['KA_Staender', KARTEN[0][1], KARTEN[0][3], KARTEN[0][4]]); R.flur.moebel.push(['KA_Rahmen', KARTEN[1][1], KARTEN[1][3], KARTEN[1][4], { y: KARTEN[1][2] }]);
+ export const STANDPLATZ = { spiegel: [1.72, -2.05], tafelSpiegel: [2.62, -4.3] };
+ 
+ export function makeHubLayout() {
