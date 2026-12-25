@@ -90,6 +90,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest #vrgames #characterdesign
 ```
 
+### One fox, six outfits (2026-12-31, 09:00 Uhr, eingeplant)
+
+Dateien: `posts/n27_outfits.mp4`, `posts/n27_outfits-cover.jpg`
+
+```
+He takes this very seriously.
+
+1 to 6, which one?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest3 #vrgames #characterdesign
+```
+
 ### It jumps (2027-01-04, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n03_chain-lightning.mp4`, `posts/n03_chain-lightning-cover.jpg`

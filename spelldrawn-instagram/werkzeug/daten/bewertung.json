@@ -122,6 +122,39 @@
   }
  },
  {
+  "nr": 127,
+  "titel": "One fox, six outfits",
+  "art": "Reel",
+  "wann": "2026-12-31T09:00",
+  "tags": "#videogames #virtualreality #metaquest3 #vrgames #characterdesign",
+  "punkte": 83,
+  "teile": {
+   "zeit": 76,
+   "hashtags": 90,
+   "text": 70,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 76% vom besten Slot des Tages, besser 18:00",
+   "Thementag fehlt oder passt nicht zum Text: characterdesign",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 11.6,
+   "mb": 15.7,
+   "ton": true,
+   "lufs": -14.0,
+   "spitze": -2.5,
+   "ende_db": -48.2,
+   "bewegung": 16.55
+  }
+ },
+ {
   "nr": 103,
   "titel": "It jumps",
   "art": "Reel",
