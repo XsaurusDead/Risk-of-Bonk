@@ -62,6 +62,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest #vrgaming #magic
 ```
 
+### You get to live here (2026-12-26, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n02_castle-tour.mp4`, `posts/n02_castle-tour-cover.jpg`
+
+```
+Between runs you come home to this. Your room is upstairs.
+
+Which room are you claiming?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest #vrgaming #fantasy
+```
+
 ### Maybe we made it too strong (2026-12-27, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n04_tornado.mp4`, `posts/n04_tornado-cover.jpg`

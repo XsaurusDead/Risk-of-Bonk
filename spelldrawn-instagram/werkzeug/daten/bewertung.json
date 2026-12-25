@@ -59,6 +59,38 @@
   }
  },
  {
+  "nr": 102,
+  "titel": "You get to live here",
+  "art": "Reel",
+  "wann": "2026-12-26T19:00",
+  "tags": "#videogames #vr #metaquest #vrgaming #fantasy",
+  "punkte": 90,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 90,
+   "text": 70,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.8,
+   "mb": 18.1,
+   "ton": true,
+   "lufs": -14.5,
+   "spitze": -2.4,
+   "ende_db": -45.0,
+   "bewegung": 15.1
+  }
+ },
+ {
   "nr": 104,
   "titel": "Maybe we made it too strong",
   "art": "Reel",
