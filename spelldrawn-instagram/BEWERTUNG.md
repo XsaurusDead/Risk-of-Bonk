@@ -13,6 +13,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Di 29.12. 14:00 | Find the cat (Reel) | **77** | 54 | 85 | 85 | 90 |
 | Do 31.12. 09:00 | One fox, six outfits (Reel) | **83** | 76 | 70 | 100 | 90 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **78** | 61 | 60 | 100 | 100 |
+| Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 
 ## Hinweise
 
@@ -42,6 +43,12 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - It jumps: keine Aufforderung (comment, tag, send, save, follow)
 - It jumps: keine Frage, auf die man antworten kann
+- Nothing happens in this video: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
+- Nothing happens in this video: Thementag fehlt oder passt nicht zum Text: cozygames
+- Nothing happens in this video: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Nothing happens in this video: keine Aufforderung (comment, tag, send, save, follow)
+- Nothing happens in this video: keine Frage, auf die man antworten kann
+- Nothing happens in this video: Lautheit -16.3 LUFS statt etwa -14
 
 ## Grundlage der Uhrzeiten
 
