@@ -39,12 +39,12 @@ Neu im Code ist `v2/js/grubenwerk.js`. In `lebenswelt.js` ändern sich zwei Zeil
 
 | Ebene 3, Dreiecke | vorher | neu | Richtwert |
 |---|---|---|---|
-| Brille, schwerster Blick | 532k | 535k | 450k |
-| Brille, Mittel | 90k | 90k | |
-| PC, schwerster Blick | 2.122k | 2.121k | 1.200k |
-| PC, Mittel | 312k | 313k | |
+| Brille, schwerster Blick | 367k | 367k | 450k |
+| Brille, Mittel | 155k | 155k | |
+| PC, schwerster Blick | 1.243k | 1.244k | 1.200k |
+| PC, Mittel | 528k | 501k | |
 
-- **Die schwersten Blicke der Mine lagen schon vorher über dem Richtwert, auf dem PC deutlich.** Das kommt nicht von den Fundstücken. Ich sehe mir als Nächstes an, woher es kommt.
+- 256 Blicke von begehbaren Punkten aus. Eine frühere Fassung dieser Tabelle nannte 535k und 2.121k: Dort stand die Kamera auch mitten im Fels und sah durch alle Wände.
 - Zwei Messungen am selben Ort weichen um bis zu 5k voneinander ab.
 - Angesehen: alle zehn Stücke einzeln auf PC und Brille, neun davon im Stollen auf der Brille. Die Grubenlok steht nur in manchen Karten und war in der geprüften nicht dabei. Keine Fehler, keine fehlenden Dateien.
 - Einbau zusammen mit Paket 52 an einem frischen, ausgepackten Stand von `562fc8f` ausprobiert: Ergebnis ist Datei für Datei gleich.
