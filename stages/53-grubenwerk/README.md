@@ -12,7 +12,7 @@
 - **Riesenkristalle:** innen gemaserte Kristalle in Türkis und Violett, die langsam an- und abschwellen, leuchtende Adern im Fels.
 - **Pilzgarten:** leuchtend getupfte Hüte mit Lamellen und Tropfen, Moosboden, Leiter, Flechtzaun, Korb und Gießkanne.
 - **Wasserrad:** drehendes Rad mit Speichen und Schaufeln, Zahnräder greifen ineinander, Wasserfall mit Schaum und Ringen im Becken.
-- **Schmelzofen:** gemauerter Turm mit Kupferhaube, Glut im Ziegelbogen, fließende Schmelze, Blasebalg pumpt.
+- **Schmelzofen:** gemauerter Turm mit Eisenhaube, Glut im Ziegelbogen, fließende Schmelze, Blasebalg pumpt.
 - **Fossilienwand:** Schieferplatte mit schillerndem Ammoniten, Fischskelett, Trilobiten und Farn, darüber das Messnetz der Ausgräber.
 - **Grubenlok:** genieteter Kessel mit Messingringen, Führerstand, Speichenräder, Glocke, Lampe. Der Kessel zittert, der Zeiger schlägt aus.
 - **Sinterbecken:** geschichtete Kalkterrassen mit Wasserfällen und Ringen, ein Höhlenfisch zieht Kreise.

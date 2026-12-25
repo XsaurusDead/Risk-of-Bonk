@@ -1,0 +1,420 @@
+diff --git a/docs/ASSETS.md b/docs/ASSETS.md
+index b2a5b52..1ec0461 100644
+--- a/docs/ASSETS.md
++++ b/docs/ASSETS.md
+@@ -342,6 +342,10 @@ Koboldtür), für PC und Brille getrennt gebacken. Bauplan je Objekt in `v2/js/g
+ Objekte aus `lebenswelt/w3` stehen. `tools/schloss/glutrand.py` säubert beim Packen das Leuchtbild: Nur Flächen leuchtender Stoffe bleiben hell, sonst
+ bekämen schmale Kanten im verkleinerten Bild das Licht ihrer Nachbarn im Bildblatt.
+ 
++**Firnwerk (Paket 54, vom Projektinhaber bereitgestellt):** `firnwerk.glb`, `firnwerk_mobil.glb` (Bausteine `FN_<Name>`) mit `_fern.bin`: die acht
++Fundstücke der Ebene 2 (Iglu, Schneemann, Schneeburg, Eisschwan, Totempfahl, Schneeglöckchen, Nordlichtbaum, Schmucktanne), für PC und Brille getrennt
++gebacken. Bauplan je Objekt in `v2/js/firnwerk.js`, Quellen in `tools/firnwerk/`. Fehlt das Kit, bleiben die Objekte aus `lebenswelt/w2` stehen.
++
+ ## Reifkrone (Ebene 2)
+ 
+ Die Modelle des Frostschlosses in High Poly, vom Projektinhaber bereitgestellt; die Rechte liegen beim Projektinhaber. 132 Modelle:
+diff --git a/tools/firnwerk/firn.py b/tools/firnwerk/firn.py
+new file mode 100644
+index 0000000..3fa4823
+--- /dev/null
++++ b/tools/firnwerk/firn.py
+@@ -0,0 +1,117 @@
++# Fundstücke des Frostschlosses (Ebene 2): Iglu, Schneemann, Schneeburg, Eisschwan, Totempfahl, Schneeglöckchen, Nordlichtbaum, Schmucktanne.
++#   python3 firn.py schau|zahl|back   NUR=FN_Name,…   MOBIL=1 = Fassung für die Brille   ZIEL=Ordner
++# Maße, Ursprung und Kollision sind die der alten Stücke (assets/lebenswelt/w2.glb); im Spiel setzt v2/js/firnwerk.js sie zusammen und bewegt die Teile. Schauseite -y (im Spiel +z).
++from firnstoffe import *
++
++# ================================================================ Iglu: Kuppel aus Firnblöcken, warmes Licht in den Fugen, Tunnel mit Fellvorhang
++fein.stufe(1.0, 0.5); a = ANFANG('Iglu', 1, winkel=60, augen=RU2(((2.7, 1.6), (4, 1.7), (9, 1.8), (20, 3))), weit=.4); R = 1.95; SY = .92; huegel(a, 3.0, 2.9, .17, 'schnee', 3); re = tauQ(8, 5)
++a.dreh([(math.cos(t) * (R - .125), math.sin(t) * (R - .125) * SY) for t in np.linspace(0, pi / 2, tauQ(12, 7))], 'warm', tauQ(36, 14))
++kup_ = lambda t: (math.cos(t) * R, math.sin(t) * R * SY)
++for i in range(re):   # Blockreihen: jeder Block ein eigenes Trapez mit gerundeten Kanten
++    t0, t1 = pi / 2 * .93 * i / re, pi / 2 * .93 * (i + 1) / re; tm = (t0 + t1) / 2; (r0, z0), (r1, z1), (rm, zm) = kup_(t0), kup_(t1), kup_(tm); hh = math.hypot(r1 - r0, z1 - z0); k = max(5, round(tauQ(21, 12) * math.cos(tm))); kipp = math.atan2(r0 - r1, z1 - z0)
++    for j in range(k):
++        w = (j + .5 * (i % 2)) * tau / k + a.r.uniform(-.012, .012); wd = abs((w + pi) % tau - pi)
++        if math.cos(w) > 0 and math.hypot(math.sin(w) * rm / .74, zm / .82) < 1: continue
++        fu = tauQ(.014, .012); b0, b1 = pi * r0 / k - fu, pi * r1 / k - fu; h2 = hh / 2 - fu; L = T(0, 0, 0, w) @ T(0, -rm, zm, 0, -kipp) @ T(0, 0, 0, 0, pi / 2) @ T(0, 0, 0, a.r.uniform(-.015, .015)); a.platte([(-b0, -h2), (b0, -h2), (b1, h2), (-b1, h2)], -.17, .015 + a.r.uniform(-.018, .022), 'firn', L, fase=tauQ(.030, .024), rau=.012 if PC else 0, seg=tauQ(3, 1))
++polsterschnee(a, .56, .56, .17, T(0, 0, kup_(pi / 2 * .90)[1] + .02), 5, tief=.07)
++nt = tauQ(9, 7)
++for j, yy in enumerate(tauQ((1.70, 1.99, 2.28), (1.75, 2.18))):   # Tunnel
++    for q in range(nt): w = pi * (q + .5) / nt; ra = .80 + a.r.uniform(-.012, .012); dl = tauQ(.142, .21); b0, b1 = pi * .67 / nt / 2 - .008, pi * .93 / nt / 2 - .010; a.platte([(-b0, -.13), (b0, -.13), (b1, .13), (-b1, .13)], -dl, dl, 'firn', T(math.cos(w) * ra, -yy, math.sin(w) * (ra + .06), 0, pi / 2) @ T(0, 0, 0, w - pi / 2), fase=.026, rau=.010 if PC else 0, seg=tauQ(3, 1), unten=True)
++a.platte([(.66 * math.cos(t), .70 * math.sin(t)) for t in (pi * i / tauQ(16, 8) for i in range(tauQ(17, 9)))], 0, .02, 'warm', T(0, -1.62, .0, 0, pi / 2), fase=0); a.platte([(.70, 1.5), (.72, 2.5), (-.72, 2.5), (-.70, 1.5)], .02, .05, 'pelz', M1 @ M.Diagonal((1, -1, 1, 1)), fase=.02 if PC else 0); polsterschnee(a, .62, .36, .10, T(0, -2.16, .965), 8, tief=.05)
++for x, l in ((-.52, .20), (-.36, .13), (.30, .17), (.44, .24), (.56, .11), (-.62, .10))[:tauQ(6, 3)]: w = math.acos(max(-1, min(1, x / .93))); zapfen_(a, (x, -2.44, math.sin(w) * .97 - .03), l, .026)
++for s in (-1, 1): stange(a, [(s * .84, -.1, 2.64), (s * .82, .5, 2.61), (s * .80, 1.02, 2.60)], [.052, .046, .040] if False else .046, 'gholz_z', tauQ(10, 6)); PC and [seilring(a, .049, z, .008, 'seil', T(s * .802, -2.602, 0), 14) for z in (.90, .918, .936)]
++stange(a, [(-.80, .93, 2.60), (-.86, 1.33, 2.60), (-.97, 1.41, 2.61), (-1.05, 1.375, 2.62), (-1.05, 1.31, 2.62)], .014, 'geisen', tauQ(8, 5)); stange(a, [(-.83, .99, 2.61), (0, 1.05, 2.615), (.83, .99, 2.61)], .030, 'gholz_x', tauQ(9, 5))
++# Fischleine
++stange(a, [(1.70, -.1, 1.70), (1.74, .8, 1.69), (1.76, 1.58, 1.68)], .042, 'gholz_z', tauQ(10, 6)); stange(a, [(2.65, -.1, .55), (2.62, .8, .57), (2.60, 1.58, .58)], .042, 'gholz_z', tauQ(10, 6)); LP = kurve([g_(1.76, 1.48, 1.68), g_(2.18, 1.345, 1.13), g_(2.60, 1.48, .58)], tauQ(8, 4)); a.rohr(LP, tauQ(.009, .011), 'seil', tauQ(6, 4), spitz=False); [polsterschnee(a, .062, .062, .05, T(x, -z, 1.575), i, n=tauQ(14, 8)) for i, (x, z) in enumerate(((1.76, 1.68), (2.60, .58)))]; PC and [seilring(a, .046, 1.48 + d, .009, 'seil', T(x, -z, 0), 14) for x, z in ((1.76, 1.68), (2.60, .58)) for d in (-.018, 0, .018)]
++# Schneeschuhe an der Kuppel, Eimer mit Fischen, Harpune, Schneehaufen
++for k, (w, z, sc) in enumerate(((.98, .52, 1), (1.18, .50, 1))):
++    Ls = T(0, 0, 0, -w - pi / 2 + pi / 2) @ T(0, 0, 0); L = T(-math.sin(w) * 2.10, -math.cos(w) * 2.10, .47, -w) @ T(0, 0, 0, 0, -.34) @ T(0, 0, 0, 0, pi / 2) @ T(0, 0, 0, (-.12, .16)[k]); U = [(.15 * math.sin(t) * (1 - .35 * max(0, -math.cos(t)) ** 2), .40 * math.cos(t), .05 * max(0, math.cos(t)) ** 3) for t in (tau * i / tauQ(26, 14) for i in range(tauQ(27, 15)))]; a.rohr([L @ V(p) for p in U], .016, 'gholz_z', tauQ(8, 4), spitz=False)
++    [a.rohr([L @ V((-b_, y_, 0)), L @ V((b_, y_, 0))], .010, 'gholz_x', tauQ(6, 4), spitz=False) for b_, y_ in ((.135, .13), (.140, -.10))]; n_ = tauQ(7, 3); [a.rohr([L @ V((x0, y0, 0)), L @ V((x1, y1, 0))], .0035 if PC else .005, 'seil', tauQ(4, 3), spitz=False) for i in range(n_) for x0, y0, x1, y1 in ((-.13, -.10 + .23 * i / n_, .13, -.10 + .23 * (i + 1) / n_), (.13, -.10 + .23 * i / n_, -.13, -.10 + .23 * (i + 1) / n_), (-.11, .15 + .16 * i / n_, .11, .15 + .16 * (i + 1) / n_), (.11, .15 + .16 * i / n_, -.11, .15 + .16 * (i + 1) / n_), (-.10, -.14 - .18 * i / n_, .10, -.14 - .18 * (i + 1) / n_), (.10, -.14 - .18 * i / n_, -.10, -.14 - .18 * (i + 1) / n_))]; a.quader((.13, .055, .014), 'leder', L @ T(0, 0, .004), fase=.005)
++ball(a, .42, 'schnee', T(-1.80, -1.62, .02), .55, .10, tauQ(4, 2), 7); ball(a, .26, 'schnee', T(2.40, -1.35, -.02), .6, .10, tauQ(3, 2), 8)
++EI_ = T(1.30, -2.35, .02, .4); a.dreh([(0, 0), (.115, 0), (.120, .012), (.146, .24), (.154, .25), (.146, .258), (.134, .245), (.122, .17)], 'gholz_z', tauQ(24, 11), EI_, hart=True); [a.dreh([(r, z - .013), (r + .008, z), (r, z + .013)], 'geisen', tauQ(24, 11), EI_) for r, z in ((.123, .05), (.142, .20))]; a.dreh([(.124, .19), (0, .20)], 'schnee', tauQ(18, 8), EI_); [fischlein(a, .24, ('fisch_b', 'fisch_o', 'fisch_b')[i], EI_ @ T(.05 * math.cos(w), .05 * math.sin(w), .33, w, pi + .35) @ T(0, 0, .10)) for i, w in enumerate((0, 2.1, 4.2)[:tauQ(3, 2)])]
++fein.stufe(1.0, 0.5); a = ANFANG('Iglu_Fell', 2, beidseitig=True)   # Vorhang, hängt an der Stange (Ursprung bei x 0, y .92, z 2.30)
++def fell(u, v): x = -.60 + .92 * u * (1 - .16 * v) + .06 * v; return (x, -.035 * math.sin(u * 17 + .6 * v) * (.35 + v) - .10 * v * v, -.90 * v + .05 * (v > .97) * math.sin(u * 40))
++flaeche(a, fell, fein.genau(tauQ(34, 9)), fein.genau(tauQ(20, 6)), 'pelz', None, None); flaeche(a, lambda u, v: (lambda p: (p[0], p[1] - .012 - .018 * math.sin(pi * v), p[2]))(fell(u, .02 + .10 * v)), fein.genau(tauQ(30, 8)), fein.genau(tauQ(4, 1)), 'pelz_w', None, None); flaeche(a, lambda u, v: (lambda p: (p[0] + (.03 * v - .015), p[1] - .014, p[2]))(fell(.985 + .015 * v, u)), fein.genau(tauQ(18, 5)), 1, 'pelz_w', None, None)
++for i, (l, m) in enumerate(((.27, 'fisch_b'), (.24, 'fisch_o'))): fein.stufe(1.0, 0.6); a = ANFANG(f'Hangfisch_{i + 1}', 3 + i, beidseitig=True); a.rohr([(0, 0, .015), (.004, 0, -.02), (0, 0, -.045)], .004, 'seil', tauQ(5, 3), spitz=False); fischlein(a, l, m, T(0, 0, -.035))
++
++fein.stufe(1.0, 0.6); a = ANFANG('Firnlaterne', 5); grubenlaterne(a, 1.0); polsterschnee(a, .055, .055, .028, T(0, 0, -.128), 3, n=tauQ(16, 8), tief=.01)   # hängt am Ursprung
++
++# ================================================================ Schneemann mit Filzhut, Strickschal, Fausthandschuhen und Besen
++fein.stufe(1.0, 0.55); a = ANFANG('Schneemann', 11, winkel=65, augen=RU2(((1.4, 1.5), (2.6, 1.7), (7, 1.8), (16, 3))), weit=.35); huegel(a, 1.06, .96, .14, 'schnee', 5); ball(a, .62, 'schnee', T(0, 0, .50), .93, .05, tauQ(5, 3), 1); ball(a, .44, 'schnee', T(.02, 0, 1.31), .95, .05, tauQ(5, 3), 2)
++a.rohr([(.02 + (.325 + .012 * math.sin(3 * t)) * math.cos(t), (.325 + .012 * math.sin(3 * t)) * math.sin(t), .975 + .015 * math.sin(5 * t)) for t in (tau * i / tauQ(30, 14) for i in range(tauQ(31, 15)))], .062, 'schnee', tauQ(9, 6), spitz=False)
++for y, z in ((1.50, .392), (1.31, .432), (1.12, .392)): L = T(.02, -z, y, 0, pi / 2 - (1.31 - y) * 1.1); a.fels((.090, .085, .060), 'kohle', L @ T(0, 0, -.012), rau=.08, fein=tauQ(3, 2), schnitte=5)
++RS_ = lambda t: (.33 + .012 * math.sin(t * 2), .325, 1.668 + .025 * math.sin(2 * t + .5))   # Schalring
++flaeche(a, lambda u, v: (lambda t, c, s, q: ((RS_(t)[0] + .062 * c * q) * math.cos(t), (RS_(t)[1] + .062 * c * q) * math.sin(t), RS_(t)[2] + .088 * s * q))(tau * u, math.cos(tau * v), math.sin(tau * v), 1 + .10 * math.sin(tau * u * 3)), fein.genau(tauQ(52, 18)), fein.genau(tauQ(13, 6)), 'strick_r', None, None, ringu=True, uv=lambda u, v: (u * 26, v * 5)); kugel(a, .085, 'strick_r', T(.185, -.375, 1.63), tauQ(16, 8), (1, .75, 1.05), tauQ(10, 5))
++# Besen: Reisigbündel unten, Schnur
++stange(a, [(-1.11, .40, .305), (-1.085, 1.1, .235), (-1.06, 1.98, .16)], .021, 'gholz_z', tauQ(9, 5)); nb = tauQ(46, 9)
++for i in range(nb): w = i * 2.4; q = math.sqrt((i + .5) / nb); a.rohr([(-1.105 + .030 * q * math.cos(w), -.295 + .030 * q * math.sin(w), .60), (-1.11 + .055 * q * math.cos(w), -.30 + .055 * q * math.sin(w), .40), (-1.12 + .155 * q * math.cos(w), -.31 + .13 * q * math.sin(w), .02 + .05 * (1 - q))], tauQ((.006, .006, .003), (.022, .024, .008)), 'besen', tauQ(3, 3))
++[a.dreh([(.040, z - .012), (.050, z), (.040, z + .012)], 'strick_r', tauQ(14, 7), T(-1.107, -.298, 0)) for z in (.44, .50, .56)]
++[druse(a, p, tauQ(5, 3), .05, h, 'kr_e', i) for i, (p, h) in enumerate((((.82, .02, .42), .22), ((-.60, .02, .66), .16)))]
++fein.stufe(1.0, 0.6); a = ANFANG('Schneemann_Kopf', 12, winkel=60, augen=RU2(((1.2, 0), (2.4, 0), (6, 0), (14, 1.5))), weit=.3); K = T(0, 0, .29); ball(a, .31, 'schnee', K, .97, .035, tauQ(5, 3), 3)
++for s in (-1, 1): kugel(a, .043, 'kohle', K @ T(s * .108, -.272, .085), tauQ(16, 8), (.92, .7, 1.12), tauQ(10, 5)); kugel(a, .0125, 'glanzpunkt', K @ T(s * .108 + .012, -.300, .104), tauQ(8, 5), (1, .6, 1), tauQ(5, 3)); kugel(a, .055, 'rosa', K @ T(s * .186, -.232, -.030, s * .65), tauQ(12, 7), (1, .30, .72), tauQ(7, 4)); a.rohr([K @ V((s * (.065 + .085 * t), -.287 + .030 * t, .150 + .028 * math.sin(pi * t))) for t in (0, .33, .66, 1)], [.006, .011, .010, .004], 'gholz_x', tauQ(6, 4))
++for i in range(7): w = math.radians(205 + 130 * i / 6); x = math.cos(w) * .165; a.fels((.040, .034, .036), 'kohle', K @ T(x, -.300 + .10 * abs(x) ** 1.2 * 1.6, .02 + math.sin(w) * .135 - .015), rau=.1, fein=tauQ(2, 1), schnitte=4)
++fk = lambda v: (.054 * (1 - v) ** .85 + .004) * (1 + .05 * math.sin(v * 34) * PC); flaeche(a, lambda u, v: (.034 * v * v + fk(v) * math.cos(tau * u), -.27 - .35 * v, .004 + .02 * math.sin(v * 3) + fk(v) * math.sin(tau * u)), fein.genau(tauQ(18, 8)), fein.genau(tauQ(18, 5)), 'karotte', K, None, ringu=True)
++HL = K @ T(-.035, .015, .215, 0, .10, -.16); a.dreh([(.196, .012), (.215, .000), (.290, .004), (.352, .022), (.366, .034), (.352, .044), (.290, .030), (.214, .030), (.200, .050), (.196, .20), (.206, .34), (.212, .385), (.204, .405), (.170, .412), (.08, .402), (0, .400)], 'filz', tauQ(40, 16), HL); a.dreh([(.199, .036), (.212, .040), (.210, .105), (.199, .108)], 'se_r', tauQ(40, 16), HL, hart=True); polsterschnee(a, .195, .19, .055, HL @ T(0, 0, .402), 4, n=tauQ(26, 11)); PC and polsterschnee(a, .10, .045, .022, HL @ T(.27, -.09, .036, 1.2), 6, n=14)
++ST = HL @ T(.115, -.182, .075, .55, pi / 2); [a.platte([(.105 * math.sin(pi * t) ** .8 * (.32 + .10 * (k % 2)) * s_ if 0 < t < 1 else 0, .10 * t) for s_, ts in ((1, np.linspace(0, 1, tauQ(9, 5))), (-1, np.linspace(1, 0, tauQ(9, 5))[1:-1])) for k, t in enumerate(ts)][::-1] if False else [(x_, y_) for x_, y_ in ((0, 0), (.022, .018), (.017, .034), (.030, .052), (.018, .070), (0, .098), (-.018, .070), (-.030, .052), (-.017, .034), (-.022, .018))], 0, .006, 'gblatt_', ST @ T(0, 0, 0, w), fase=.002 if PC else 0) for w in (.9, -.9)]; [kugel(a, .0165, 'lackrot', ST @ T(x, y, .012), tauQ(10, 6), (1, 1, 1), tauQ(7, 4)) for x, y in ((0, .008), (.020, -.010), (-.018, -.012))]
++fein.stufe(1.0, 0.6); a = ANFANG('Schneemann_Schal', 13, beidseitig=True); sc = lambda u, v, o=0.0: (-.045 + .19 * (u - .5) + .10 * v, -(-.045 + .135 * math.sin(v * 2.0) + .018 * math.sin(u * 5 + v * 7)) - o, -.62 * v)   # Ursprung (.1865, 1.62, .4142)
++[flaeche(a, lambda u, v: sc(u, (i + v) / 5), fein.genau(tauQ(9, 3)), fein.genau(tauQ(6, 2)), ('strick_r', 'strick_w')[i % 2], None, None, uv=lambda u, v: (u * 5, v * 3.2)) for i in range(5)]; [a.rohr([V(sc(u, .985)), V(sc(u, .985)) + V((.004, -.006, -.045)), V(sc(u, .985)) + V((a.r.uniform(-.012, .012), 0, -.095))], tauQ((.009, .011, .006), (.016, .018, .010)), ('strick_r', 'strick_w')[i % 2], tauQ(5, 3)) for i, u in enumerate((j + .5) / tauQ(9, 4) for j in range(tauQ(9, 4)))]
++def armast(a, s, kipp):   # Astarm mit Fausthandschuh; Ursprung an der Schulter
++    L = T(0, 0, 0, 0, 0, -s * kipp); P = [L @ V((s * x, -y, z)) for x, y, z in ((0, 0, 0), (.16, .02, .10), (.30, .03, .16), (.58, .02, .20), (.74, .05, .33))]; a.rohr(kurve(P, tauQ(4, 2)), [.032, .026, .024, .020, .017], 'drinde', tauQ(10, 5), zu=.35, spitz=False); [a.rohr([L @ V((s * p[0], -p[1], p[2])), L @ V((s * q[0], -q[1], q[2])), L @ V((s * r[0], -r[1], r[2]))], [.014, .010, .004], 'drinde', tauQ(7, 4), zu=.35) for p, q, r in (((.34, .03, .165), (.40, .02, .26), (.39, .0, .34)), ((.48, .02, .19), (.56, .05, .13), (.63, .08, .12)))[:tauQ(2, 1)]]; d = (P[4] - P[3]).normalized(); handschuh(a, M.Translation(P[4] - d * .03) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ T(0, 0, 0, pi / 2 if s < 0 else -pi / 2) @ T(0, 0, 0, pi / 2), 1.0, -s)
++fein.stufe(1.0, 0.6); a = ANFANG('Schneemann_Arm_R', 14); armast(a, 1, .31); fein.stufe(1.0, 0.6); a = ANFANG('Schneemann_Arm_L', 15); armast(a, -1, 0.0)
++fein.stufe(1.0, 0.6); a = ANFANG('Rotkehlchen', 16); vogel(a, M1, .056, 'hasenfell', 'sb_o', 'hasenfell', blick=-.25)
++
++# ================================================================ Schneeburg: Mauer aus Schneeblöcken, zwei Türme mit Zinnen, Fahnen, Schneeball-Stapel
++fein.stufe(1.0, 0.5); a = ANFANG('Schneeburg', 21, winkel=60, augen=RU2(((2.3, 1.6), (4, 1.7), (9, 1.8), (20, 3), (.6, 1.5))), weit=.4); huegel(a, 2.6, 2.2, .15, 'schnee', 21); RB = 1.9; nz = tauQ(4, 3); nb = tauQ(13, 8); A0, A1 = -28, 208
++um = lambda w, r=RB: T(r * math.cos(w), -r * math.sin(w), 0, pi / 2 - w)   # Spielwinkel w: Platz auf der Mauer, -y zeigt nach außen
++def wbogen(w0, w1, r0, r1, z0, z1, mat, fase=.030):   # gekrümmter Block der Mauer
++    k = tauQ(4, 2); U = [(r1 * math.cos(w0 + (w1 - w0) * i / k), -r1 * math.sin(w0 + (w1 - w0) * i / k)) for i in range(k + 1)] + [(r0 * math.cos(w1 + (w0 - w1) * i / k), -r0 * math.sin(w1 + (w0 - w1) * i / k)) for i in range(k + 1)]; a.platte(U[::-1], z0, z1, mat, T(0, 0, 0), fase=fase, rau=.010 if PC else 0, seg=tauQ(3, 1))
++for i in range(nz):
++    h = 1.08 / nz
++    for k in range(nb):
++        w0 = math.radians(A0 + (A1 - A0) * (k + .5 * (i % 2)) / nb); w1 = math.radians(A0 + (A1 - A0) * (k + 1 + .5 * (i % 2)) / nb)
++        if math.degrees(w1) > A1 + 1: continue
++        o = a.r.uniform(-.016, .016); wbogen(w0 + .006, w1 - .006, RB - .23 + o, RB + .23 - .03 * i / nz + o, h * i - (.06 if i == 0 else 0) + .006, h * (i + 1) - .004, 'firn')
++for k in range(tauQ(9, 7)): w = math.radians(-13 + 206 * k / (tauQ(9, 7) - 1)); d = .098; wbogen(w - d, w + d, RB - .18, RB + .18, 1.07, 1.36 + a.r.uniform(-.02, .02), 'firn', .045); polsterschnee(a, .17, .16, .055, um(w) @ T(0, 0, 1.345), k, n=tauQ(18, 9))
++for w_, c in ((-24, 'r'), (204, 'b')):
++    w = math.radians(w_); x, y = RB * math.cos(w), -RB * math.sin(w); L = T(x, y, 0); fr = lambda z: .44 - .05 * z / 1.3; kegelsteine_ = tauQ(5, 4)
++    for i in range(kegelsteine_):
++        z0, z1 = 1.30 * i / kegelsteine_ - .05 * (i == 0), 1.30 * (i + 1) / kegelsteine_; n = tauQ(8, 6)
++        for k in range(n): w0, w1 = tau * (k + .5 * (i % 2)) / n + .02, tau * (k + 1 + .5 * (i % 2)) / n - .02; r = fr(z0) + a.r.uniform(-.012, .012); kk = tauQ(3, 2); a.platte([(r * math.cos(w0 + (w1 - w0) * q / kk), r * math.sin(w0 + (w1 - w0) * q / kk)) for q in range(kk + 1)] + [((r - .16) * math.cos(w1), (r - .16) * math.sin(w1)), ((r - .16) * math.cos(w0), (r - .16) * math.sin(w0))], z0 + .006, z1 - .004, 'firn', L, fase=.026, rau=.008 if PC else 0, seg=tauQ(3, 1))
++    a.dreh([(.30, -.05), (.28, 1.30)], 'firn', tauQ(20, 9), L); a.dreh([(.36, 1.27), (.455, 1.30), (.470, 1.34), (.462, 1.40), (.43, 1.42), (0, 1.41)], 'schnee', tauQ(32, 14), L); n = tauQ(7, 5); [a.platte([(.46 * math.cos(q), .46 * math.sin(q)) for q in (tau * k / n - .24, tau * k / n, tau * k / n + .24)] + [(.33 * math.cos(q), .33 * math.sin(q)) for q in (tau * k / n + .24, tau * k / n - .24)], 1.38, 1.555, 'firn', L, fase=.030, seg=tauQ(3, 1)) for k in range(n)]
++    stange(a, [(x, 1.36, -y), (x, 2.0, -y), (x, 2.655, -y)], .021, 'gholz_z', tauQ(9, 5)); a.dreh([(.020, 0), (.034, .012), (.034, .026), (.016, .04), (.030, .066), (.022, .09), (0, .10)], 'gold', tauQ(14, 7), T(x, y, 2.645)); a.dreh([(.10, 0), (.06, .06), (.022, .09)], 'schnee', tauQ(16, 8), T(x, y, 1.40))
++P9 = [(x, .11, z) for x in (-.24, 0, .24) for z in (-.24, 0, .24)] + [(x, .30, z) for x in (-.12, .12) for z in (-.12, .12)] + [(0, .48, 0)]; [ball(a, .125, 'schnee', T(p[0] + .55, -p[2] - .35, p[1] + .02), .97, .05, tauQ(3, 2), i) for i, p in enumerate(P9)]
++schaufel(a, (-.78, .16, .40), (-1.10, 1.02, -.02), 1.15); Lk = T(.02, -.98, .05, .3); a.dreh([(0, 0), (.105, 0), (.115, .02), (.140, .22), (.152, .225), (.150, .24), (.134, .24), (.112, .10)], 'lackrot', tauQ(24, 11), Lk, hart=True); a.dreh([(.128, .19), (.10, .235), (.05, .262), (0, .27)], 'schnee', tauQ(18, 9), Lk); a.rohr([Lk @ V((.142 * math.cos(t), 0, .23 + .15 * math.sin(t))) for t in (pi * i / tauQ(12, 6) for i in range(tauQ(13, 7)))], .007, 'geisen', tauQ(6, 4), spitz=False)
++handschuh(a, T(1.05, -.95, .045, .5, -pi / 2) @ T(0, 0, 0, .3), 1.0, 1, 'strick_b'); handschuh(a, T(1.22, -.80, .045, -.4, -pi / 2), 1.0, -1, 'strick_b')
++for i, c in enumerate(('se_r', 'se_b')):   # Wimpel; Ursprung oben am Mast, weht nach +x
++    fein.stufe(1.0, 0.6); a = ANFANG(f'Burgfahne_{i + 1}', 22 + i, beidseitig=True); fa = lambda u, v, o=0.0: (.025 + .74 * u, -.055 * math.sin(u * 7) * u ** .6 - o, -.02 - .21 * u - (.42 - .40 * u) * v); flaeche(a, fa, fein.genau(tauQ(22, 6)), fein.genau(tauQ(8, 2)), c, None, None)
++    for v in (.0, 1.0): a.rohr([V(fa(u, v)) for u in (j / tauQ(16, 5) for j in range(tauQ(17, 6)))], .008, 'gold', tauQ(5, 3), spitz=False)
++    m = V(fa(.27, .5)); [a.platte([(.085 * (1 if k % 2 else .42) * math.cos(pi / 2 + pi * k / 6), .085 * (1 if k % 2 else .42) * math.sin(pi / 2 + pi * k / 6)) for k in range(12)], .004, .010, 'gold', M.Translation(m) @ T(0, 0, 0, .0 if s > 0 else pi, pi / 2) @ T(0, 0, 0, 0, 0, -.35 * s), fase=0) for s in (-1, 1)]; [a.dreh([(.022, z - .016), (.030, z), (.022, z + .016)], 'gold', tauQ(10, 6)) for z in (-.03, -.41)]
++fein.stufe(1.0, 0.8); a = ANFANG('Schneeball', 24); ball(a, .12, 'schnee', M1, 1.0, .05, tauQ(3, 2), 31)
++
++# ================================================================ Eisschwan auf gemeißeltem Sockel
++fein.stufe(1.0, 0.5); a = ANFANG('Eisschwan', 31, winkel=50, augen=RU2(((1.3, 1.5), (2.4, 1.6), (6, 1.7), (15, 3))), weit=.35); huegel(a, 1.16, 1.10, .13, 'schnee', 31); n = tauQ(56, 20)
++a.dreh(rundung([(.70, -.05), (.70, .09), (.67, .12), (.67, .17), (.60, .21), (.545, .26), (.515, .36), (.505, .50), (.52, .58), (.565, .62), (.60, .65), (.615, .70), (.60, .755), (.55, .775), (0, .78)], 50, False, tauQ(26, 11)) if PC else [(.70, -.05), (.70, .10), (.66, .17), (.56, .24), (.51, .42), (.52, .58), (.60, .65), (.615, .70), (.56, .775), (0, .78)], 'eisst', n)
++[a.dreh([(r - .01, z - .018), (r + .014, z - .010), (r + .014, z + .010), (r - .01, z + .018)], 'gold', n, hart=True) for r, z in ((.690, .055), (.600, .665))]
++for i in range(tauQ(12, 8)):   # Eisblüten im Sockelband
++    w = tau * i / tauQ(12, 8); L = T(0, 0, .41, w) @ T(0, -.515, 0, 0, pi / 2); [stueck(a, lambda: a.platte([(0, .012), (.014, .045), (0, .085), (-.014, .045)], -.004, .008, 'skulptur', L @ T(0, 0, 0, tau * k / 6), fase=.004 if PC else 0)) for k in range(tauQ(6, 3))]
++quarz(a, (0, -.525, .30), (0, -.16, 1), .085, .30, 'kr_e', 6, .35); [quarz(a, (s * .10, -.520, .30), (s * .40, -.2, 1), .050, .19, 'kr_e', 6, .35) for s in (-1, 1)]; polsterschnee(a, .53, .54, .10, T(0, 0, .772), 33, tief=.03, n=tauQ(40, 16)); [zapfen_(a, (.60 * math.cos(w), .60 * math.sin(w), .665), a.r.uniform(.07, .17), .018) for w in (tau * i / tauQ(15, 6) + .2 for i in range(tauQ(15, 6)))]
++fein.stufe(1.0, 0.6); a = ANFANG('Schwan', 32, winkel=60, augen=RU2(((1.0, .8), (2.2, .8), (6, .9), (15, 2.2))), weit=.3)   # Ursprung (0, .8, 0)
++def leib_(u, v):   # Körper: v vom Schwanz (hinten, +y) zur Brust
++    t = pi * v; c = V((0, .54 - .98 * v, .24 + .10 * (1 - v) ** 2.2 + .02 * math.sin(pi * v))); r = math.sin(t) ** (.62 if v > .5 else .85); X, Z_ = .255 * r, .205 * r * (1 + .10 * math.sin(pi * v)); w = tau * u; q = 1 + (.018 * math.sin(9 * w) * math.sin(t) if PC else 0); return (c.x + X * q * math.cos(w), c.y, c.z + Z_ * q * math.sin(w))
++flaeche(a, lambda u, v: leib_(u, .012 + .976 * v), fein.genau(tauQ(34, 14)), fein.genau(tauQ(26, 10)), 'skulptur', None, None, ringu=True)
++HP = kurve([V((0, -.30, .24)), V((0, -.44, .36)), V((0, -.545, .54)), V((0, -.555, .72)), V((0, -.46, .90)), V((0, -.355, 1.04)), V((0, -.33, 1.17)), V((0, -.385, 1.275))], tauQ(6, 3)); a.rohr(HP, list(np.interp(np.linspace(0, 1, len(HP)), (0, .18, .4, .7, 1), (.150, .110, .074, .054, .050))), 'skulptur', tauQ(18, 8), spitz=False)
++kugel(a, .078, 'skulptur', T(0, -.418, 1.292, 0, .22), tauQ(20, 10), (.86, 1.25, .90), tauQ(13, 7)); a.dreh([(.040, 0), (.034, .045), (.024, .10), (.012, .145), (0, .155)], 'gold', tauQ(14, 7), T(0, -.490, 1.285, 0, pi / 2 + .32) @ M.Diagonal((1, .62, 1, 1))); kugel(a, .022, 'kohle', T(0, -.500, 1.318), tauQ(10, 6), (1, .8, .8), tauQ(6, 4)); [kugel(a, .0125, 'kr_e' if False else 'auge', T(s * .058, -.455, 1.315), tauQ(10, 6), (.6, 1, 1), tauQ(7, 4)) for s in (-1, 1)]
++KL = T(0, -.385, 1.352, 0, .10); a.dreh([(.040, 0), (.046, .006), (.046, .020), (.040, .024)], 'gold', tauQ(20, 10), KL, hart=True); [a.dreh([(.010, 0), (.007, .02), (0, .048 if k % 2 else .034)], 'gold', tauQ(6, 4), KL @ T(.043 * math.cos(w), .043 * math.sin(w), .018)) for k, w in ((k, tau * k / tauQ(8, 6)) for k in range(tauQ(8, 6)))]
++def feder(p, d, up, l, b, bieg=.22):   # gewölbte Eisfeder mit Kiel, beidseitig
++    d = V(d).normalized(); x = d.cross(V(up)).normalized(); o = x.cross(d).normalized(); F = lambda u, v, s_: tuple(V(p) + d * l * v + x * (u - .5) * b * (.42 + .58 * math.sin(pi * min(1, .16 + v * .72)) ** .8) * (1 - max(0, v - .78) ** 2 * 18) + o * (-bieg * l * v * v + .030 * l * (1 - (2 * u - 1) ** 2) + s_)); flaeche(a, lambda u, v: F(u, v, .006), fein.genau(tauQ(5, 2)), fein.genau(tauQ(10, 4)), 'skulptur', None, None); flaeche(a, lambda u, v: F(1 - u, v, -.006), fein.genau(tauQ(3, 1)), fein.genau(tauQ(7, 3)), 'skulptur', None, None); PC and a.rohr([V(F(.5, v, .012)) for v in (.02, .35, .68, .95)], [.007, .006, .004, .002], 'skulptur', 5, spitz=False)
++for s in (-1, 1):   # Schwingen, drei Lagen, halb gehoben
++    for j, (nf, l, y, z0, b) in enumerate(((8, .80, .30, -.20, .150), (7, .56, .35, -.17, .135), (6, .35, .39, -.13, .115))):
++        nf = tauQ(nf, max(4, nf - 3))
++        for k in range(nf): t = k / (nf - 1); feder((s * (.205 + .025 * j - .05 * t), z0 + .40 * t, y - .03 * t), (s * (.34 + .10 * t), .42 + .85 * t, 1.05 - .72 * t), (s * 1, 0, .25), l * (1 - .18 * abs(t - .4)), b * tauQ(1, 1.35), .20)
++    a.rohr(kurve([V((s * .19, -.24, .20)), V((s * .245, -.22, .33)), V((s * .235, -.02, .40)), V((s * .17, .20, .37))], tauQ(5, 2)), [.030, .044, .038, .014], 'skulptur', tauQ(12, 6))
++[feder((.05 * k, .44, .30), (.22 * k, 1.0, .55 - .06 * abs(k)), (0, 0, 1), .30, .10 * tauQ(1, 1.3), -.10) for k in tauQ((-2, -1, 0, 1, 2), (-1, 0, 1))]
++
++exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'firn2.py'), encoding='utf8').read())
++import stoffe as _st, teilen; _back = _st.backe; _st.backe = lambda *a, **k: (teilen.folgen(BAUTEN), _back(*a, **k))[1]   # vor dem Backen: gleiche Stücke teilen sich ihren Bildplatz
++teilen.FERN = [(r'FN_Iglu$', 0.85), (r'FN_Schneeburg$', 0.85), (r'FN_Nordlichtbaum$', 0.8), (r'FN_Schmucktanne$', 0.7), (r'FN_Totempfahl$', 1.15), (r'FN_(Schneemann_|Rotkehlchen|Schwan$|Hangfisch|Totemfedern|Firnlaterne|Glocken)', 1.5), (r'FN_(Schneemann|Eisschwan|Iglu_Fell|Burgfahne|Tannenstern|Tannenkugel|Schneeglock)', 1.15), (r'FN_Nordlicht_', 1.0)]
++fertig('FN', 'firnwerk', 2048 if Q else 4096)
+diff --git a/tools/firnwerk/firn2.py b/tools/firnwerk/firn2.py
+new file mode 100644
+index 0000000..0fc58df
+--- /dev/null
++++ b/tools/firnwerk/firn2.py
+@@ -0,0 +1,107 @@
++# Zweiter Teil von firn.py: Totempfahl, Schneeglöckchen, Nordlichtbaum, Schmucktanne
++# ================================================================ Totempfahl: Bär, Lachs, Eule – aus einem Stamm geschnitzt und bemalt
++fein.stufe(1.0, 0.5); a = ANFANG('Totempfahl', 41, winkel=55, augen=RU2(((1.4, 1.5), (2.6, 1.7), (6, 2.0), (15, 3.5))), weit=.35); huegel(a, 1.12, 1.06, .16, 'schnee', 41); RT = .36; n = tauQ(44, 16)
++auf_ = lambda x, z, v=0.0: V((x, -(math.sqrt(max(0, (RT + v) ** 2 - x * x))), z))   # Punkt auf dem Stamm, x quer, z Höhe
++vorn = lambda x, z, v=0.0: M.Translation(auf_(x, z, v)) @ M.Rotation(math.asin(max(-1, min(1, x / (RT + v)))), 4, 'Z') @ M.Rotation(pi / 2, 4, 'X')   # Lage auf dem Stamm: z nach außen, y nach oben
++st = lambda z0, z1, m, dr=0.0, w=.012: a.dreh([(RT + dr - .012, z0), (RT + dr, z0 + .012), (RT + dr + (.004 if PC else 0), (z0 + z1) / 2), (RT + dr, z1 - .012), (RT + dr - .012, z1)], m, n, hart=True, kante=(lambda q: 1 + w * math.sin(q * 2.1 + z0 * 9)) if PC else None)
++st(-.10, 1.30, 'tm_h'); st(1.40, 2.68, 'tm_h'); st(2.80, 4.02, 'tm_h'); a.dreh([(RT, 4.0), (RT - .03, 4.05), (0, 4.06)], 'tm_d', n)
++for z, m in ((1.30, 'tm_r'), (2.68, 'tm_b')): st(z, z + .115, m, .035, .004); [seilring(a, RT + .036, z + d, .013, 'seil', n=tauQ(40, 14)) for d in (.012, .103)]; [a.platte([(-.026, 0), (0, -.030), (.026, 0), (0, .030)], 0, .010, 'tm_w', M.Rotation(tau * i / tauQ(16, 10), 4, 'Z') @ T(0, -RT - .036, z + .057) @ M.Rotation(pi / 2, 4, 'X'), fase=.003 if PC else 0) for i in range(tauQ(16, 10))]
++def fleck(U, mat, x, z, dick=.028, rund=True, spiegel=False, v=0.0):   # aufgesetzte Schnitzform, folgt der Rundung des Stamms
++    U = [V(p) for p in U]; U = [p for p in U]; P = [(p.x, p.y) for p in (kurve(U + [U[0]], tauQ(4, 2))[:-1] if rund else U)]
++    for s in ((1, -1) if spiegel else (1,)): Q_ = [(px * s, py) for px, py in P]; Q_ = Q_ if s > 0 else Q_[::-1]; a.platte(Q_, -.03, dick, mat, vorn(x * s, z, v), fase=min(.012, dick * .5), seg=tauQ(3, 1), unten=False)
++def auge_(x, z, g=1.0, iris='tm_w', rahmen='tm_d'):   # Auge der Nordwestküste: Mandel, Ring, Pupille
++    mandel = [(-.105 * g, -.005 * g), (-.055 * g, .050 * g), (.02 * g, .062 * g), (.090 * g, .020 * g), (.105 * g, -.012 * g), (.03 * g, -.050 * g), (-.055 * g, -.042 * g)]; fleck(mandel, rahmen, x, z, .026, True, True); fleck([(px * .80, py * .78) for px, py in mandel], iris, x, z, .036, True, True)
++    for s in (-1, 1): L = vorn(s * x, z); a.dreh([(.042 * g, .02), (.042 * g, .046), (.030 * g, .056), (0, .060)], 'tm_d', tauQ(20, 9), L); a.dreh([(.013 * g, .05), (.012 * g, .064), (0, .067)], 'tm_w', tauQ(10, 6), L @ T(.012 * g * s, .014 * g, 0))
++# Bär (unten)
++for s in (-1, 1):
++    a.dreh([(.105, -.02), (.110, .02), (.090, .05), (.055, .045), (.040, .025), (0, .022)], 'tm_d', tauQ(26, 11), vorn(s * .235, 1.235, .02)); a.dreh([(.045, .024), (.030, .034), (0, .036)], 'tm_r', tauQ(16, 8), vorn(s * .235, 1.235, .02))
++    fleck([(-.12, .0), (-.04, .040), (.07, .030), (.11, -.012), (.03, -.006), (-.06, -.012)], 'tm_d', s * .165, 1.128, .034)
++    a.rohr(kurve([auf_(s * .33, .62, .02), auf_(s * .30, .44, .06), auf_(s * .20, .36, .075), auf_(s * .11, .385, .07)], tauQ(5, 2)), [.070, .078, .070, .060], 'tm_d', tauQ(14, 6)); [a.rohr([auf_(s * (.075 + .042 * k), .425 - .018 * k, .125), auf_(s * (.065 + .042 * k), .375 - .015 * k, .150), auf_(s * (.062 + .042 * k), .330 - .012 * k, .135)], [.013, .012, .002], 'tm_w', tauQ(7, 4)) for k in range(3)]
++    a.rohr(kurve([auf_(s * .33, .16, .02), auf_(s * .27, .06, .07), auf_(s * .17, .045, .11)], tauQ(4, 2)), [.085, .095, .080], 'tm_d', tauQ(14, 6))
++auge_(.170, 1.020, .95); flaeche(a, lambda u, v: (lambda w, r: (.135 * r * math.cos(w), -.34 - .17 * (1 - r ** 2.4) ** .6, .845 + .095 * r * math.sin(w)))(tau * u, 1 - v), fein.genau(tauQ(28, 12)), fein.genau(tauQ(9, 4)), 'tm_h', None, None, ringu=True); a.fels((.105, .07, .07), 'tm_d', T(0, -.495, .862), rau=.06, fein=tauQ(3, 2), schnitte=2)
++fleck([(-.235, .045), (-.12, .058), (0, .050), (.12, .058), (.235, .045), (.20, -.045), (.10, -.072), (0, -.076), (-.10, -.072), (-.20, -.045)], 'tm_r', 0, .665, .030); fleck([(-.195, .024), (0, .026), (.195, .024), (.16, -.028), (0, -.040), (-.16, -.028)], 'tm_d', 0, .665, .036, False); [fleck([(-.016, .020), (.016, .020), (.013, -.012), (-.013, -.012)], 'tm_w', -.15 + .05 * k, .668, .044, False) for k in range(7)]; [fleck([(-.018, .03), (.018, .03), (0, -.045)], 'tm_w', s * .185, .672, .050, False) for s in (-1, 1)]
++# Lachs (Mitte), steigt um den Stamm
++auge_(.150, 2.220, .92, 'tm_g'); fleck([(-.20, .02), (-.10, .055), (0, .035), (.10, .055), (.20, .02), (.12, -.035), (0, -.055), (-.12, -.035)], 'tm_b', 0, 2.055, .046); fleck([(-.15, .008), (0, .012), (.15, .008), (.08, -.014), (0, -.020), (-.08, -.014)], 'tm_d', 0, 2.055, .054, False)
++for j in range(4):
++    for k in range(-2, 3 - j % 2): x = (k + .5 * (j % 2)) * .125; fleck([(-.056, .046), (0, .054), (.056, .046), (.050, -.008), (0, -.046), (-.050, -.008)], ('tm_b', 'tm_t', 'tm_w')[(j + k) % 3], x, 1.905 - j * .088, .020 + .006 * (3 - j), True) if abs(x) < .29 else None
++fleck([(-.02, .06), (.10, .10), (.16, .02), (.12, -.10), (.04, -.05)], 'tm_t', .235, 1.95, .038, True, True); fleck([(0, .05), (.14, .04), (.235, -.10), (.11, -.055), (0, -.02), (-.11, -.055), (-.235, -.10), (-.14, .04)], 'tm_b', 0, 1.515, .040, False); fleck([(-.17, .0), (-.07, .06), (0, .075), (.07, .06), (.17, .0), (.07, .015), (0, .025), (-.07, .015)], 'tm_r', 0, 2.40, .036); [fleck([(-.05, .03), (0, .055), (.05, .03), (.035, -.03), (-.035, -.03)], 'tm_t', x, 2.545, .026) for x in (-.21, -.07, .07, .21)]
++# Eule (oben) mit ausgebreiteten Schwingen
++for s in (-1, 1):
++    a.dreh([(.158, -.01), (.160, .022), (.140, .040), (.128, .030)], 'tm_t', tauQ(34, 14), vorn(s * .165, 3.62)); a.dreh([(.130, .0), (.128, .032), (.070, .040), (.060, .034)], 'tm_w', tauQ(34, 14), vorn(s * .165, 3.62)); a.dreh([(.075, .02), (.070, .046), (.044, .052), (.040, .046)], 'tm_g', tauQ(26, 11), vorn(s * .165, 3.62)); a.dreh([(.046, .03), (.044, .056), (.03, .064), (0, .068)], 'tm_d', tauQ(18, 8), vorn(s * .165, 3.62)); a.dreh([(.013, .06), (.012, .072), (0, .075)], 'tm_w', tauQ(9, 5), vorn(s * .165 + .012, 3.638))
++    a.platte([(0, 0), (.13, .03), (.105, .13), (.055, .255), (.015, .14)][::(1 if s > 0 else -1)] if s > 0 else [(0, 0), (-.015, .14), (-.055, .255), (-.105, .13), (-.13, .03)], -.035, .035, 'tm_t', T(s * .17, -.14, 3.93, 0, pi / 2), fase=.014, seg=tauQ(3, 1), unten=True)
++    fleck([(-.14, -.02), (-.05, .035), (.09, .055), (.13, .03), (.03, -.005), (-.06, -.04)], 'tm_t', s * .155, 3.815, .040) if s > 0 else fleck([(.14, -.02), (.06, -.04), (-.03, -.005), (-.13, .03), (-.09, .055), (.05, .035)], 'tm_t', s * .155, 3.815, .040)
++    W = T(s * .30, .05, 3.10, s * .16)   # Schwinge: drei Federreihen
++    for j, (m, k_, l0, l1, zz) in enumerate((('tm_b', 7, .78, .40, .38), ('tm_t', 6, .54, .27, .41), ('tm_r', 5, .30, .16, .44))):
++        for k in range(k_):
++            t = k / (k_ - 1); l = l0 + (l1 - l0) * (1 - t) if False else l1 + (l0 - l1) * t ** .8; w = (.10 + .86 * t); x0 = .02 + .60 * t; b = .072 * (1.12 - .1 * j); sp = [(-b, 0), (b, 0), (b * .94, -l * .72), (b * .55, -l * .93), (0, -l), (-b * .55, -l * .93), (-b * .94, -l * .72)]; L = W @ M.Diagonal((s, 1, 1, 1)) @ T(x0, -.012 - .026 * j, zz + .10 * t) @ T(0, 0, 0, 0, 0, -w * .72) @ T(0, 0, 0, 0, pi / 2); a.platte(sp, 0, .026, m, L, fase=.009, seg=tauQ(2, 1), unten=True); PC and a.platte([(-.007, -.03), (.007, -.03), (.004, -l * .82), (-.004, -l * .82)], .026, .034, 'tm_w', L, fase=.003); a.platte([(-b * .5, -l * .80), (b * .5, -l * .80), (0, -l * .945)], .026, .033, 'tm_w', L, fase=.002) if PC and j == 0 else None
++    a.rohr(kurve([W @ V((s * -.02, -.055, .43)), W @ V((s * .22, -.065, .52)), W @ V((s * .48, -.065, .575)), W @ V((s * .66, -.045, .56))], tauQ(5, 2)), [.055, .062, .052, .020], 'tm_d', tauQ(12, 6)); fleck([(-.05, .03), (0, .055), (.05, .03), (.035, -.03), (-.035, -.03)], 'tm_t', s * .21, 3.30, .026); a.rohr([auf_(s * .10, 2.90, .03), auf_(s * .10, 2.855, .075), auf_(s * .10, 2.80, .06)], [.030, .030, .012], 'tm_g', tauQ(9, 5)); [a.rohr([auf_(s * .10 + d, 2.875, .06), auf_(s * .10 + d * 1.3, 2.815, .085), auf_(s * .10 + d * 1.35, 2.765, .06)], [.014, .013, .003], 'tm_g', tauQ(7, 4)) for d in (-.045, .045)]
++for j in range(3): [fleck([(-.052, .042), (0, .050), (.052, .042), (.045, -.010), (0, -.045), (-.045, -.010)], ('tm_w', 'tm_t', 'tm_h')[(j + k) % 3], (k - 1 + .5 * (j % 2)) * .115, 3.24 - j * .080, .020 + .006 * (2 - j)) for k in range(3 - j % 2)]
++a.rohr(kurve([V((0, -.33, 3.575)), V((0, -.47, 3.545)), V((0, -.545, 3.44)), V((0, -.515, 3.30))], tauQ(6, 3)), [.080, .072, .046, .006], 'tm_g', tauQ(16, 7)); polsterschnee(a, .39, .39, .15, T(0, 0, 4.03), 42, tief=.05, n=tauQ(34, 14)); [polsterschnee(a, .25, .085, .055, T(s * .72, .02, 3.64, s * .16, 0, -s * .13), 43 + s, n=tauQ(18, 9), tief=.02) for s in (-1, 1)]; brocken(a, [(.50, .02, .20, .15), (-.44, .02, .34, .12), (.12, .0, .56, .09), (-.52, .02, -.12, .13)], 'eisst'); polsterschnee(a, .15, .12, .05, T(.50, -.20, .13), 45, n=tauQ(14, 8)); [druse(a, p, tauQ(5, 3), .05, h, 'kr_e', i) for i, (p, h) in enumerate((((.36, .05, .48), .20), ((-.62, .03, .12), .17)))]
++fein.stufe(1.0, 0.6); a = ANFANG('Totemfedern', 42, beidseitig=True)   # zwei Federn an einer Perlenschnur; Ursprung oben
++a.rohr([(0, 0, .02), (.004, -.006, -.05), (0, 0, -.11)], .0055, 'leder', tauQ(5, 3), spitz=False); [kugel(a, r, m, T(0, -.004, z), tauQ(10, 5), (1, 1, .8), tauQ(7, 4)) for r, m, z in ((.020, 'perl_t', -.045), (.026, 'perl_r', -.078), (.018, 'gold', -.108))]
++for k, (m, w, l) in enumerate((('feder_w', .20, .34), ('feder_t', -.16, .30))): L = T(0, -.006 * k, -.11, 0, .10 - .16 * k, w); flaeche(a, lambda u, v: ((u - .5) * .085 * math.sin(pi * min(1, .10 + v * .86)) ** .6 * (1 - max(0, v - .8) * 2.6), -.03 * math.sin(v * 2.4) - .012 * (1 - (2 * u - 1) ** 2), -l * v), fein.genau(tauQ(6, 2)), fein.genau(tauQ(12, 4)), m, L, None); flaeche(a, lambda u, v: ((u - .5) * .080 * math.sin(pi * min(1, .10 + (.70 + .30 * v) * .86)) ** .6 * (1 - max(0, .70 + .30 * v - .8) * 2.6), -.03 * math.sin((.70 + .30 * v) * 2.4) - .012 * (1 - (2 * u - 1) ** 2) - .003, -l * (.70 + .30 * v)), fein.genau(tauQ(6, 2)), fein.genau(tauQ(5, 2)), 'tm_d', L, None); a.rohr([L @ V((0, -.03 * math.sin(v * 2.4) - .014, -l * v)) for v in (0, .35, .7, .96)], [.005, .004, .003, .001], 'dorn', tauQ(5, 3), spitz=False)
++
++# ================================================================ Schneeglöckchen: Büschel in schmelzendem Schnee; Ursprung am Boden, Stängel einzeln beweglich
++fein.stufe(1.0, 0.55); a = ANFANG('Schneeglock_Beet', 51, beidseitig=True, winkel=65); huegel(a, .52, .46, .075, 'schnee', 51); brocken(a, [(.30, .03, -.10, .055), (-.28, .02, .16, .045), (-.18, .03, -.20, .05)], 'eisst')
++halme(a, [((x := a.r.uniform(-.22, .22)), (y := a.r.uniform(-.18, .18)), .02, math.atan2(y, x) + a.r.uniform(-.7, .7)) for _ in range(tauQ(34, 14))], tauQ(.19, .21), tauQ(.011, .016), 'gblatt_', 1, .5) if False else None
++def lanze(p, w, l, b, bieg): L = T(p[0], p[1], .02, w); flaeche(a, lambda u, v: (l * bieg * v ** 1.8, (u - .5) * b * math.sin(pi * min(1, .18 + v * .80)) ** .7, l * v * (1 - .18 * v * bieg) + .10 * b * (2 * u - 1) ** 2), fein.genau(tauQ(4, 2)), fein.genau(tauQ(8, 3)), 'gblatt_', L, None)
++for i in range(tauQ(30, 13)): w = i * 2.4; q = .19 * math.sqrt((i + .5) / tauQ(30, 13)); stueck(a, lambda: lanze((q * math.cos(w), q * math.sin(w)), w + a.r.uniform(-.5, .5), a.r.uniform(.15, .25), tauQ(.020, .026), a.r.uniform(.15, .65)))
++for i in range(3):
++    fein.stufe(1.0, 0.6); a = ANFANG(f'Schneeglock_{i + 1}', 52 + i, beidseitig=True)
++    for k in range((3, 3, 2)[i]):
++        w = k * 2.2 + i; h = a.r.uniform(.25, .37); q = .045 * k; o = V((q * math.cos(w), q * math.sin(w), 0)); d = V((math.cos(w), math.sin(w), 0)); P = [o, o + d * .02 + V((0, 0, h * .5)), o + d * .045 + V((0, 0, h * .92)), o + d * .085 + V((0, 0, h)), o + d * .118 + V((0, 0, h * .93))]; a.rohr(kurve(P, tauQ(5, 2)), [.0055, .005, .0045, .0035, .003], 'gblatt_', tauQ(6, 3), spitz=False); L = M.Translation(P[-1]) @ T(0, 0, 0, w, 0, .16); kugel(a, .011, 'gblatt_', L @ T(0, 0, -.004), tauQ(9, 5), (1, 1, 1.25), tauQ(6, 3)); a.dreh([(.010, -.008), (.017, -.022), (.018, -.036), (.015, -.045)], 'gloeck_g', tauQ(12, 6), L, hart=False)
++        for j in range(3): stueck(a, lambda: flaeche(a, lambda u, v: (.010 + .030 * math.sin(v * 2.1), (u - .5) * .034 * math.sin(pi * min(1, .14 + v * .80)) ** .8, -.008 - .066 * v + .004 * (2 * u - 1) ** 2), fein.genau(tauQ(6, 2)), fein.genau(tauQ(8, 3)), 'gloeck', L @ T(0, 0, 0, tau * j / 3), None))
++
++# ================================================================ Nordlichtbaum: Stamm aus gewundenem Eis, Kristallkrone, Lichttropfen in den Farben des Nordlichts
++fein.stufe(1.0, 0.5); a = ANFANG('Nordlichtbaum', 61, winkel=60, augen=RU2(((1.7, 1.5), (3.2, 1.7), (7, 2.2), (17, 4.5), (2.6, 3.4))), weit=.4); huegel(a, 1.52, 1.42, .19, 'schnee', 61)
++SP_ = kurve([V((0, 0, -.12)), V((.20, -.10, .8)), V((-.12, -.05, 1.9)), V((.14, .10, 3.0)), V((.02, 0, 3.95))], tauQ(9, 4)); LS = len(SP_)
++def zopf(P, R, k, dreh_, mat, n, um_=.42, dr=.66):   # Stamm oder Ast aus k umeinander gewundenen Strängen
++    for j in range(k): a.rohr([p + V((math.cos(tau * j / k + dreh_ * i / (len(P) - 1)), math.sin(tau * j / k + dreh_ * i / (len(P) - 1)), 0)) * R(i / (len(P) - 1)) * um_ for i, p in enumerate(P)], [R(i / (len(P) - 1)) * dr for i in range(len(P))], mat, n)
++RS2 = lambda t: .40 * (1 - t) ** 1.15 + .10 + .16 * max(0, 1 - t * 9) ** 2; zopf(SP_, RS2, tauQ(5, 3), 5.2, 'eisrinde', tauQ(14, 7), .46, tauQ(.56, .68))
++for i in range(tauQ(8, 6)): w = tau * i / tauQ(8, 6) + a.r.uniform(-.2, .2); l = a.r.uniform(.7, 1.15); a.rohr(kurve([V((.22 * math.cos(w), .22 * math.sin(w), .36)), V((l * .52 * math.cos(w + .1), l * .52 * math.sin(w + .1), .14)), V((l * .82 * math.cos(w + .22), l * .82 * math.sin(w + .22), .10)), V((l * 1.05 * math.cos(w + .18), l * 1.05 * math.sin(w + .18), -.06))], tauQ(5, 2)), [.15, .10, .065, .03], 'eisrinde', tauQ(11, 5))
++ENDEN = [(.2, 1.75, 3.7), (1.3, 1.5, 4.3), (2.4, 1.8, 3.9), (3.5, 1.55, 4.5), (4.5, 1.8, 3.8), (5.5, 1.5, 4.4), (.8, .7, 5.0), (3.0, .6, 5.1)]; TROPF = []
++for i, (w, r, y) in enumerate(ENDEN):
++    e = V((r * math.cos(w), -r * math.sin(w), y)); s0 = SP_[int((LS - 1) * (.60 + .045 * i if r > 1 else .93))]; m = s0.lerp(e, .5) + V((0, 0, .34 if r > 1 else .1)); P = kurve([s0, s0.lerp(m, .55) + V((0, 0, -.05)), m, e], tauQ(5, 3)); zopf(P, lambda t: .135 * (1 - t) ** .9 + .022, 2, 4.0, 'eisrinde', tauQ(9, 5), .42, .74)
++    for k in range(tauQ(6, 4)):   # Seitentriebe mit Kristallbüscheln
++        t = .42 + .55 * k / (tauQ(6, 4) - 1); p = P[min(len(P) - 1, int(t * (len(P) - 1)))]; ww = -w + (-1) ** k * (.9 + .25 * a.r.random()); l = .62 * (1.15 - .5 * t) * a.r.uniform(.8, 1.15); q = p + V((l * math.cos(ww), l * math.sin(ww), l * a.r.uniform(.15, .55))); a.rohr(kurve([p, p.lerp(q, .5) + V((0, 0, .07)), q], tauQ(4, 2)), [.036, .024, .010], 'eisrinde', tauQ(7, 4)); TROPF.append((q, p))
++        for j in range(tauQ(5, 2)): o = p.lerp(q, .35 + .65 * j / tauQ(4, 1)); d = ((q - p).normalized() + V((a.r.uniform(-.9, .9), a.r.uniform(-.9, .9), a.r.uniform(-.2, .9)))).normalized(); quarz(a, o, d, a.r.uniform(.026, .044), a.r.uniform(.20, .36), 'kr_e', 5 if Q else 6, .45)
++    for j in range(tauQ(5, 3)): d = ((P[-1] - P[-3]).normalized() * .9 + V((a.r.uniform(-.8, .8), a.r.uniform(-.8, .8), a.r.uniform(-.1, .9)))).normalized(); quarz(a, e, d, a.r.uniform(.034, .052), a.r.uniform(.30, .50) * (1.25 if j == 0 else 1), 'kr_e', 6, .45)
++    TROPF.append((e, m))
++for i in range(tauQ(14, 7)): w = i * 2.4; r = .55 + .42 * ((i * .37) % 1); druse(a, (r * math.cos(w), .06, r * math.sin(w)), tauQ(4, 2), .07, a.r.uniform(.22, .52), 'kr_e', i, (.35 * math.cos(w), -.35 * math.sin(w), 1))
++for i, t in enumerate((.30, .46, .60, .72)[:tauQ(4, 3)]): p = SP_[int(t * (LS - 1))]; w = i * 2.3 + .4; druse(a, (p.x + RS2(t) * .8 * math.cos(w), p.z, -p.y - RS2(t) * .8 * math.sin(w)), tauQ(6, 3), .06, .30, 'kr_e', i, (math.cos(w), math.sin(w), .5))
++NB_ = [[], [], []]; [NB_[i % 3].append((p, q)) for i, (p, q) in enumerate(TROPF)]; TF = ('tr_g', 'tr_c', 'tr_l', 'tr_p')
++for g in range(3):   # drei Gruppen hängender Lichttropfen; jede schwingt für sich
++    fein.stufe(1.0, 0.6); a = ANFANG(f'Nordlicht_{g + 1}', 62 + g)
++    for i, (p, q) in enumerate(NB_[g]):
++        for k in range(tauQ(2, 1)):
++            o = p.lerp(q, .10 + .42 * k) - V((0, 0, .01)); l = a.r.uniform(.16, .46); m = TF[(i + k + g) % 4]; r = a.r.uniform(.050, .074); a.rohr([o, o - V((0, 0, l))], .0035 if PC else .005, 'kr_e' if False else 'skulptur', tauQ(4, 3), spitz=False); L = M.Translation(o - V((0, 0, l))) @ T(0, 0, 0, a.r.uniform(0, 6)); n = 6; stueck(a, lambda: a.dreh([(0, -r * 3.0), (r * .55, -r * 2.2), (r, -r * 1.25), (r * .62, -r * .45), (r * .16, 0), (0, .004)], m, n, L, hart=True, eckig=True)); PC and a.dreh([(r * .22, -r * .10), (r * .30, 0), (r * .12, r * .16)], 'silber' if False else 'skulptur', 8, L)
++
++# ================================================================ Schmucktanne mit Schneepolstern, Lichterkette, Kugeln, Stern und Geschenken
++fein.stufe(1.0, 0.5); a = ANFANG('Schmucktanne', 71, winkel=60, augen=RU2(((2.5, 1.5), (4, 1.7), (9, 2.5), (20, 4.5), (3.0, 4.2))), weit=.4); HB, RB2 = 5.4, 1.95; huegel(a, 2.05, 1.95, .15, 'schnee', 71)
++a.rohr([(0, 0, -.1), (.02, 0, 1.0), (0, .01, 3.0), (0, 0, 5.35)], [.20, .165, .10, .02], 'gholz_z', tauQ(14, 7), spitz=False); rk = lambda z: RB2 * (1 - (z - .55) / (HB - .35)) ** .92; lagen = tauQ(12, 9); KP2 = []; a.dreh([(rk(.75) * .52, .72), (rk(1.6) * .50, 1.6), (rk(3) * .46, 3.0), (rk(4.4) * .4, 4.4), (.02, 5.3)], 'tannen_k', tauQ(22, 10))
++for j in range(lagen):
++    t = j / (lagen - 1); z = .86 + 4.18 * t ** .92; r = rk(z) * a.r.uniform(.97, 1.03); m = max(4, round((tauQ(15, 9)) * (1 - .66 * t))); l = r * 1.02
++    def rock(u, v, j=j, z=z, r=r, m=m, t=t): w = tau * u; g = .5 + .5 * math.cos(m * w - pi * (j % 2)); q = .26 + .62 * v + .10 * g * v ** 2; return (r * q * math.cos(w), r * q * math.sin(w), z + .34 * (1 - t * .5) * (1 - v) ** 1.2 - (.16 + .14 * r) * v ** 1.6 - .05 * g * v)   # geschlossener Kranz unter den Ästen
++    flaeche(a, rock, fein.genau(m * tauQ(4, 2)), fein.genau(tauQ(5, 2)), 'nadel', None, None, ringu=True, uv=lambda u, v, m=m: (u * m, .15 + .8 * v))
++    for k in range(m):
++        w = tau * (k + .5 * (j % 2)) / m + a.r.uniform(-.07, .07); ll = l * a.r.uniform(.93, 1.07); bb = tau * r / m * tauQ(.52, .60); tanne_ast(a, T(0, 0, z + .16 * (1 - t), w - pi / 2, -.05 + .20 * t) @ T(0, .05, 0), ll, bb, finger=max(4, round(tauQ(7, 5) * (1 - .4 * t)))); KP2.append((w, z, ll, t))
++    for k in range(j % 2, m, tauQ(2, 3)):   # Schnee auf den Kranzlappen
++        w = tau * (k + .5 * (j % 2)) / m; p, p2 = V(rock(w / tau, .52)), V(rock(w / tau, .92)); d = p2 - p; polsterschnee(a, r * pi / m * a.r.uniform(.42, .60), d.length * a.r.uniform(.62, .85), .05 + .035 * r, M.Translation(p.lerp(p2, .5) - V((0, 0, .012))) @ T(0, 0, 0, w + pi / 2) @ T(0, 0, 0, 0, math.atan2(-d.z, math.hypot(d.x, d.y))), k + j, n=tauQ(18, 8), tief=.02)
++for i in range(tauQ(5, 3)): w = tau * i / tauQ(5, 3); tanne_ast(a, T(0, 0, 5.10, w, .85), .34, .085, finger=4)
++spi = lambda s: (lambda z, w: (z, w, rk(z + .02) * (.945 + .03 * math.sin(w * 3))))(.80 + 4.15 * s, tau * 6.5 * s); PL = [V((r * math.cos(w), r * math.sin(w), z - .10)) for z, w, r in (spi(s) for s in np.linspace(0, 1, tauQ(240, 84)))]; PL = [p + V((0, 0, .02 * math.sin(i * 1.7))) for i, p in enumerate(PL)]; kl = tauQ(16, 7); [a.rohr(PL[i:i + kl + 1], .010 if PC else .013, 'geisen', tauQ(5, 3), spitz=False) for i in range(0, len(PL) - 1, kl)]   # in kurzen Stücken: eine einzige lange Abwicklung würde das ganze Bild verkleinern
++KG = ('kg_r', 'kg_g', 'kg_b', 'kg_w', 'kg_l')
++def kugel_(p, r, m):   # Christbaumkugel mit Krönchen, hängt an p
++    p = V(p); kugel(a, r, m, M.Translation(p - V((0, 0, r + .03))), tauQ(20, 9), (1, 1, 1), tauQ(13, 6)); a.dreh([(r * .30, -.045), (r * .30, -.018), (r * .22, -.012), (0, -.010)], 'gold', tauQ(12, 6), M.Translation(p), hart=True); PC and a.rohr([p + V((.012 * math.sin(t), 0, .012 * math.cos(t))) for t in (tau * i / 8 for i in range(9))], .003, 'gold', 4, spitz=False)
++nk = tauQ(46, 26)
++for i in range(nk): z, w, r = spi((i + .5) / nk); w += .24; p = V((r * .985 * math.cos(w), r * .985 * math.sin(w), z - .02)); stueck(a, lambda: kugel_(p, .078 * (1.1 - .35 * i / nk), KG[i % 5]))
++for i in range(tauQ(9, 5)): z, w, r = spi((i + .35) / tauQ(9, 5) * .92); w += 1.7; p = V((r * .96 * math.cos(w), r * .96 * math.sin(w), z - .08)); L = M.Translation(p) @ T(0, 0, 0, w + pi / 2); stueck(a, lambda: a.rohr(kurve([L @ V((0, 0, -.20)), L @ V((0, 0, .0)), L @ V((.03, 0, .055)), L @ V((.075, 0, .05)), L @ V((.085, 0, .0))], tauQ(4, 2)), .016, 'karo' if False else 'gp_y', tauQ(8, 5), spitz=False))
++for (x, z, b, h, c, m, bd, dw) in ((.75, .95, .42, .34, 0, 'gp_r', 'gold', .3), (.18, 1.32, .34, .26, 1, 'gp_b', 'kg_w', -.25), (-.55, 1.12, .46, .22, 2, 'gp_g', 'se_r', .15), (1.18, .30, .32, .42, 3, 'gp_y', 'se_r', .9), (-1.10, .55, .36, .30, 4, 'gp_l', 'gold', -.6)): stueck(a, lambda: paket(a, x * 1.18, z * 1.18, b, h, c, m, bd, dw))
++nl = tauQ(60, 30)   # feste Lichter der Kette; dazwischen sitzen 20 pulsierende (Tannenlicht, Plätze rechnet firnwerk.js)
++for i in range(nl): z, w, r = spi((i + .5) / nl); p = V((r * 1.02 * math.cos(w), r * 1.02 * math.sin(w), z - .115)); stueck(a, lambda: (kugel(a, .028, 'birne', M.Translation(p), tauQ(10, 5), (1, 1, 1.35), tauQ(7, 3)), PC and a.dreh([(.014, .028), (.014, .050), (0, .052)], 'geisen', 8, M.Translation(p))))
++fein.stufe(1.0, 0.7); a = ANFANG('Tannenlicht', 72); kugel(a, .042, 'birne', M1, tauQ(14, 7), (1, 1, 1.3), tauQ(9, 4)); a.dreh([(.020, .044), (.020, .070), (0, .073)], 'geisen', tauQ(10, 5), hart=True)
++fein.stufe(1.0, 0.7); a = ANFANG('Tannenstern', 74)   # Ursprung in der Mitte
++for s in (-1, 1):
++    for k in range(5):
++        w = pi / 2 + tau * k / 5; b = bmesh.new(); X = [b.verts.new(q) for q in ((.30 * math.cos(w), 0, .30 * math.sin(w)), (.125 * math.cos(w - pi / 5), 0, .125 * math.sin(w - pi / 5)), (0, -.075 * s, 0), (.125 * math.cos(w + pi / 5), 0, .125 * math.sin(w + pi / 5)))]; [b.faces.new([X[i] for i in (f if s > 0 else f[::-1])]) for f in ((0, 2, 1), (0, 3, 2))]; a.nimm(b, 'sonne', None, .5, glatt=False)
++for k in range(5): w = pi / 2 + tau * k / 5; a.rohr([(.305 * math.cos(w), 0, .305 * math.sin(w)), (.125 * math.cos(w + pi / 5), 0, .125 * math.sin(w + pi / 5)), (.305 * math.cos(w + tau / 5), 0, .305 * math.sin(w + tau / 5))], .010, 'gold', tauQ(6, 4), spitz=False)
++kugel(a, .034, 'gold', M1, tauQ(12, 7), (1, 2.6, 1), tauQ(8, 5)); a.dreh([(.045, -.36), (.036, -.22), (.020, -.12)], 'gold', tauQ(12, 6))
+diff --git a/tools/firnwerk/firnstoffe.py b/tools/firnwerk/firnstoffe.py
+new file mode 100644
+index 0000000..f0061bd
+--- /dev/null
++++ b/tools/firnwerk/firnstoffe.py
+@@ -0,0 +1,84 @@
++# Stoffe und Formen für die Fundstücke des Frostschlosses (firn.py). Setzt auf die Stoffe der Mine auf (tools/grubenwerk/grubenstoffe.py).
++import sys, os; sys.path.insert(0, os.environ.get('GRUBE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'grubenwerk'))
++from grubenstoffe import *
++ANFANG = lambda n, saat, **k: Bau('FN_' + n, saat, **k)
++
++# ---- Bilder
++def strickbild(c0, c1, n=256):   # glatt rechts gestrickt: zwei Maschen breit, zwei hoch
++    y, x = np.mgrid[0:n, 0:n] / n; X, Y = (x * 2) % 1, (y * 2) % 1; d = np.abs(X - 0.5); q = ((Y + d * 0.9) % 1); m = np.sin(pi * np.clip(q, 0, 1)) ** 0.7 * np.sin(pi * np.clip(d * 2, 0.02, 0.98)) ** 0.6; f = 0.5 + 0.5 * np.sin((q * 5 + d * 9) * tau); t = np.clip(m * 0.9 + 0.12 * f, 0, 1); return rampe_([(0, c0), (0.35, c0), (1, c1)], t), m
++def schuppenbild(L, bauch, n=512, k=14):   # Fischhaut: u längs, v vom Bauch zum Rücken
++    y, x = np.mgrid[0:n, 0:n] / n; v = 1 - y; Y = y * k; r = np.floor(Y); X = x * k * 1.6 + 0.5 * (r % 2); dx, dy = (X % 1) - 0.5, (Y % 1); s = np.clip(1.15 - np.hypot(dx * 1.7, dy), 0, 1); t = np.clip(v + 0.5 * (s - 0.5), 0, 1); F = rampe_(L, t); b = glatt01((0.40 - v) / 0.18)[..., None]; F = F * (1 - b) + farb(bauch) * (0.88 + 0.12 * s[..., None]) * b; return np.clip(F, 0, 1), 0.5 * s
++def nadelbild(n=512, h=512):   # Tannenzweig: v vom Ast zur Spitze, u quer; Nadeln schräg nach außen
++    y, x = np.mgrid[0:h, 0:n]; v, u = 1 - y / h, x / n; d = np.abs(u - 0.5) * 2; s = 0.5 + 0.5 * np.cos(tau * (v * 40 - d * 9.0 + 0.15 * (rausch2(h, n, 9, 9, 2) - 0.5) * 6)); w = rausch2(h, n, 5, 5, 4); t = np.clip(0.18 + 0.22 * s * (0.4 + 1.2 * rausch2(h, n, 7, 14, 6)) + 0.26 * d + 0.50 * (w - 0.5) + 0.16 * v, 0, 1); F = rampe_([(0, '082c2c'), (0.35, '145048'), (0.65, '2c8468'), (0.88, '70bc94'), (1, 'c8f0dc')], t); a = glatt01((0.07 - d) / 0.05)[..., None]; return F * (1 - a) + farb('5c4434') * a, 0.8 * s
++def geschenkbild(grund, zier, art, n=256):   # Geschenkpapier: Punkte, Sterne oder Streifen
++    y, x = np.mgrid[0:n, 0:n] / n; F = np.ones((n, n, 3)) * farb(grund) * (0.92 + 0.14 * rausch2(n, n, 5, 5, 3)[..., None]); m = np.zeros((n, n))
++    for cx, cy in ((0.25, 0.25), (0.75, 0.75)):
++        dx, dy = x - cx, y - cy; r, w = np.hypot(dx, dy), np.arctan2(dy, dx); m = np.maximum(m, glatt01((0.13 - r) / 0.015) if art == 0 else glatt01((0.11 + 0.055 * np.cos(w * 5) - r) / 0.015) if art == 1 else 0 * r)
++    if art == 2: m = glatt01((np.abs(((x + y) * 3) % 1 - 0.5) - 0.26) / 0.03)
++    return np.clip(F * (1 - m[..., None]) + farb(zier) * m[..., None], 0, 1), 0.2 * m
++
++# ---- Stoffe
++SN = dict(koerner=0.35, kante=('ffffff', 0.5), kantenweite=0.03, fuge=('3c64a8', 0.72), fugenweite=0.40, relief=0.55, tiefe=0.04); stoff('schnee', [(0, 'b4cdec'), (0.35, 'd8e8f8'), (0.7, 'f0f7ff'), (1, 'ffffff')], 1.4, stueck=0.0, streck=(1, 1, 1.4), **SN); stoff('firn', [(0, '9cbce0'), (0.35, 'c4daf0'), (0.7, 'e6f2fc'), (1, 'ffffff')], 1.6, stueck=0.20, **{**SN, 'fuge': ('2c5498', 0.82), 'fugenweite': 0.20, 'kantenweite': 0.022, 'relief': 0.8})
++stoff('eisst', [(0, '6c8cb4'), (0.4, '98b8d8'), (0.75, 'c0d8ee'), (1, 'eef8ff')], 1.2, stueck=0.2, kante=('f4fcff', 0.6), kantenweite=0.022, fuge=('24406c', 0.80), fugenweite=0.24, relief=0.9, tiefe=0.03, ader=('5878a4', 0.02, 0.45, 1.3)); stoff('skulptur', [(0, '5ca8dc'), (0.35, '9cd4f4'), (0.7, 'd4f2ff'), (1, 'ffffff')], 1.6, stueck=0.12, streck=(1, 1, 0.6), kante=('ffffff', 0.85), kantenweite=0.014, fuge=('1c5ca4', 0.72), fugenweite=0.16, relief=0.35, tiefe=0.012, ader=('ffffff', 0.02, 0.45, 1.5), glut=('0c2c44', '3c8cb4')); stoff('eisrinde', [(0, '2c78b4'), (0.4, '64b8e4'), (0.75, 'acdff8'), (1, 'f0fcff')], 1.6, streck=(3.0, 3.0, 0.6), stueck=0.12, kante=('ffffff', 0.8), kantenweite=0.018, fuge=('10386c', 0.85), fugenweite=0.28, relief=0.9, tiefe=0.03, ader=('dcf8ff', 0.03, 0.55, 1.3), glut=('08243c', '2c74a0'))
++bildg('kr_e', kristallbild('2464a4', '58b4e4', 'b0ebff', 'ffffff', '082844', '48a8dc', 7), kante=('ffffff', 0.7), kantenweite=0.012, fuge=('0c2c5c', 0.55), fugenweite=0.18)
++stoff('warm', [(0, 'f0a058'), (0.5, 'ffc884'), (1, 'ffeec8')], 1.6, relief=0.2, kante=('ffffff', 0), fuge=('c05818', 0.35), fugenweite=0.3, glut=('c86c20', 'ffc470')); stoff('birne', [(0, 'ffcc50'), (1, 'fff4c4')], 4.0, relief=0.0, stueck=0.3, kante=('ffffff', 0), fuge=('ffa030', 0.2), glut=('ffa830', 'ffe090'))
++stoff('pelz', [(0, '6c4830'), (0.4, '9c7050'), (0.75, 'c89c74'), (1, 'f4dcb8')], 5.0, streck=(4.0, 4.0, 0.5), stueck=0.1, kante=('fff0d4', 0.5), kantenweite=0.02, fuge=('201008', 0.85), fugenweite=0.2, relief=1.6, tiefe=0.03, ader=('4c2c1c', 0.06, 0.5, 2.5)); stoff('pelz_w', [(0, 'a8a4a8'), (0.5, 'dcd8d8'), (1, 'ffffff')], 6.0, streck=(3.0, 3.0, 0.6), kante=('ffffff', 0.5), kantenweite=0.02, fuge=('504858', 0.8), fugenweite=0.12, relief=1.6, tiefe=0.025)
++bildstoff('strick_r', strickbild('8c1420', 'f05448'), kante=('ffd0c4', 0.2), fuge=('30040c', 0.8), fugenweite=0.12, relief=0.8); bildstoff('strick_w', strickbild('c0a890', 'fffaf0'), kante=('ffffff', 0.2), fuge=('4c3828', 0.75), fugenweite=0.12, relief=0.8); bildstoff('strick_b', strickbild('1c3c84', '6ca0ec'), kante=('d0e4ff', 0.2), fuge=('081430', 0.8), fugenweite=0.12, relief=0.8)
++FI_ = dict(kante=('ffffff', 0.35), kantenweite=0.008, fuge=('081428', 0.7), fugenweite=0.06, relief=0.5); bildstoff('fisch_b', schuppenbild([(0, '8cc8e8'), (0.5, '3c8cc8'), (1, '1c4c94')], 'f4fcff'), **FI_); bildstoff('fisch_o', schuppenbild([(0, 'f8c088'), (0.5, 'ec7c44'), (1, 'a83c28')], 'fff4e0'), **FI_)
++stoff('tannen_k', [(0, '062422'), (1, '14483e')], 3.0, relief=1.0, fuge=('020c0c', 0.8), fugenweite=0.3); bildstoff('nadel', nadelbild(), 0.8, kante=('e0ffec', 0.25), kantenweite=0.012, fuge=('041814', 0.80), fugenweite=0.30, relief=0.9)
++for n, g, z, q in (('gp_r', 'c42838', 'ffe4a0', 1), ('gp_b', '2c5cc0', 'ffffff', 0), ('gp_g', '1c8c6c', 'ffd860', 2), ('gp_y', 'f0b430', 'c42838', 0), ('gp_l', '7c48c4', 'f8d8ff', 1)): bildstoff(n, geschenkbild(g, z, q), kante=('ffffff', 0.45), kantenweite=0.010, fuge=('100818', 0.7), fugenweite=0.10, relief=0.2)
++for n, r in (('kg_r', ('8c0c1c', 'e43040', 'ff9c90')), ('kg_g', ('a86410', 'f4b834', 'fff0a4')), ('kg_b', ('103c94', '3c80e4', 'b4d8ff')), ('kg_l', ('501c94', '9c54e0', 'e4c4ff')), ('kg_w', ('8ca4c4', 'dcecfc', 'ffffff'))): stoff(n, [(0, r[0]), (0.5, r[1]), (1, r[2])], 2.0, stueck=0.1, kante=('ffffff', 0.5), kantenweite=0.008, fuge=('08040c', 0.6), fugenweite=0.06, glanz=('ffffff', 0.75, r[0]), relief=0.05)
++stoff('filz', [(0, '141c3c'), (0.5, '28386c'), (1, '5068a4')], 5.0, stueck=0.08, kante=('a8bce8', 0.45), kantenweite=0.012, fuge=('04060c', 0.85), fugenweite=0.15, relief=0.8, tiefe=0.01); stoff('karotte', [(0, 'c4480c'), (0.5, 'f07c20'), (1, 'ffb45c')], 2.5, streck=(5.0, 1.0, 5.0), stueck=0.1, kante=('ffdca8', 0.4), fuge=('4c1400', 0.8), fugenweite=0.10, relief=0.7, tiefe=0.008, ader=('a83c08', 0.05, 0.5, 2.0)); stoff('besen', [(0, '7c5420'), (0.5, 'c49444'), (1, 'f0d08c')], 5.0, streck=(4.0, 4.0, 0.5), stueck=0.6, kante=('fff0c0', 0.4), fuge=('241004', 0.85), fugenweite=0.1, relief=0.9)
++ml = dict(streck=(2.2, 2.2, 0.28), stueck=0.16, koerner=0.45, kante=('d8a870', 0.75), kantenweite=0.020, fuge=('100804', 0.90), fugenweite=0.22, relief=0.95, tiefe=0.025); stoff('tm_h', [(0, '6c4028'), (0.45, 'a8704a'), (0.8, 'd09c70'), (1, 'f0cca0')], 1.3, ader=('34180c', 0.035, 0.6, 1.4), **ml); stoff('tm_d', [(0, '34201c'), (0.5, '5c3c30'), (1, '8c6450')], 1.3, ader=('180c08', 0.035, 0.5, 1.4), **ml)
++for n, r in (('tm_r', ('80181c', 'bc3430', 'e47058')), ('tm_b', ('143c84', '2c6cc0', '74acec')), ('tm_t', ('0c5c5c', '1c948c', '70d0bc')), ('tm_w', ('b8a888', 'ecdcbc', 'fffaec')), ('tm_g', ('a86c10', 'eca82c', 'ffe07c'))): stoff(n, [(0, r[0]), (0.5, r[1]), (1, r[2])], 1.6, ader=('3c2418', 0.03, 0.40, 1.6), **ml)
++stoff('gblatt_', [(0, '1c6444'), (0.5, '449c60'), (1, 'a4dc94')], 3.0, stueck=0.4, kante=('e8ffd8', 0.4), kantenweite=0.006, fuge=('04200c', 0.8), fugenweite=0.08, relief=0.4); stoff('gloeck', [(0, 'c4dcf4'), (0.4, 'f0f8ff'), (1, 'ffffff')], 5.0, stueck=0.2, kante=('ffffff', 0.4), kantenweite=0.006, fuge=('4c7cb8', 0.65), fugenweite=0.07, relief=0.3); stoff('gloeck_g', [(0, '6cc884'), (1, 'e0ffe4')], 5.0, stueck=0.3, fuge=('2c7c48', 0.6), fugenweite=0.05, relief=0.3)
++for n, r, g in (('tr_g', ('1cc890', '7cffcc', 'f0fff8'), ('0c7c54', '50f0ac')), ('tr_c', ('1ca8d8', '80ecff', 'f0ffff'), ('085c84', '48d0f0')), ('tr_l', ('7c44d8', 'c090ff', 'f8ecff'), ('40189c', 'a068f0')), ('tr_p', ('d84498', 'ff98dc', 'fff0fa'), ('901858', 'f060b4'))): stoff(n, [(0, r[0]), (0.5, r[1]), (1, r[2])], 4.0, stueck=0.4, kante=('ffffff', 0.9), kantenweite=0.007, fuge=('100828', 0.45), fugenweite=0.05, relief=0.05, glut=g)
++SCHARF.update(schnee=0.45, firn=0.6, eisst=0.7, skulptur=1.0, eisrinde=0.8, kr_e=0.9, warm=0.3, birne=0.3, pelz=0.7, pelz_w=0.6, strick_r=1.0, strick_w=1.0, strick_b=1.0, fisch_b=1.2, fisch_o=1.2, nadel=0.62, filz=0.8, karotte=1.0, besen=0.6, tm_h=0.75, tm_d=0.7, tm_r=0.75, tm_b=0.75, tm_t=0.75, tm_w=0.75, tm_g=0.8, gblatt_=0.8, gloeck=1.0)
++
++# ---- Formen
++def stange(a, P, r, mat, n=None, k=4): return a.rohr(kurve([g_(*p) for p in P], tauQ(k, 2)) if len(P) > 2 else [g_(*p) for p in P], r, mat, n or tauQ(9, 5), zu=a.r.uniform(0.35, 0.62), spitz=False)   # wie in grubenstoffe.py, aber alle Pfosten eines Stücks aus ähnlichem Holz
++def ball(a, r, mat='schnee', L=None, sy=0.94, rau=0.05, fein_=None, saat=0):   # gerollte Schneekugel: weiche Dellen, unten eingedrückt
++    L = L or M1; b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=fein_ or tauQ(4, 2), radius=1.0); o = V((saat * 7.3, saat * 3.1, 1.7))
++    for v in b.verts: d = v.co.normalized(); q = r * (1 + rau * noise.noise(d * 1.7 + o) + rau * 0.6 * noise.noise(d * 4.3 + o)); v.co = V((d.x * q, d.y * q, max(d.z * q * sy, -r * sy * 0.90)))
++    return a.nimm(b, mat, L)
++def polsterschnee(a, rx, ry, h, L=None, saat=0, mat='schnee', n=None, tief=0.03, wulst=0.55):   # Schneehaube auf einer Fläche: runder, überhängender Rand
++    def F(u, v): w = tau * u; k = 1 + 0.07 * math.sin(3 * w + saat) + 0.05 * math.sin(5 * w + 2 * saat); q = 1 - v; e = q ** wulst if q < 1 else 1.0; z = h * (1 - q ** 3.2) ** 0.62 * (1 + 0.25 * noise.noise(V((e * math.cos(w) * 1.6 + saat, e * math.sin(w) * 1.6, 2)))) - tief * (q > 0.985); return (rx * e * k * math.cos(w), ry * e * k * math.sin(w), z)
++    flaeche(a, F, fein.genau(n or tauQ(30, 12)), fein.genau(tauQ(9, 3)), mat, L, 0.5, ringu=True)
++def zapfen_(a, p, l, r, mat='kr_e'):   # Eiszapfen von p (Spielkoordinaten oder Vektor hier) nach unten
++    p = V(p); n = tauQ(7, 4); a.dreh([(0, -l), (r * 0.20, -l * 0.80), (r * 0.42, -l * 0.52), (r * 0.62, -l * 0.30), (r, 0), (r * 0.6, r * 0.5)], 'skulptur' if mat == 'kr_e' else mat, n, M.Translation(p) @ T(0, 0, 0, a.r.uniform(0, 6), a.r.uniform(-0.04, 0.04)))
++def tanne_ast(a, L, l, b, mat='nadel', schnee=False, finger=7):
++    """hängender Tannenzweig entlang +y von L: gewölbtes Dach aus Seitentrieben, Spitzen leicht nach oben"""
++    H = lambda t: 0.10 * l * math.sin(pi * t * 0.9) - 0.30 * l * t * t + 0.10 * l * max(0, t - 0.72) ** 1.2 * 3; B_ = lambda t: b * (0.20 + 0.80 * math.sin(pi * min(1, t * 1.15 + 0.05)) ** 0.7) * (1 - 0.65 * t ** 2.5)
++    if Q:
++        k = 4; bm = bmesh.new(); uvl = bm.loops.layers.uv.new('G'); mi = [bm.verts.new((0, l * t, H(t) + 0.02)) for t in (0.0, 0.35, 0.70, 1.0)]; T4 = (0.0, 0.35, 0.70, 1.0)
++        for s in (-1, 1):
++            au = [bm.verts.new((s * B_(t) * 1.05, l * (t + 0.10) - 0.02, H(t) - 0.34 * B_(t))) for t in (0.10, 0.30, 0.50, 0.72)]; ein = [bm.verts.new((s * B_(t) * 0.55, l * (t + 0.02), H(t) - 0.12 * B_(t))) for t in (0.20, 0.42, 0.62)]
++            P = [(mi[0], .5, 0), (au[0], .5 + s * .5, .2), (ein[0], .5 + s * .3, .25), (au[1], .5 + s * .5, .42), (ein[1], .5 + s * .3, .45), (au[2], .5 + s * .5, .62), (ein[2], .5 + s * .3, .68), (au[3], .5 + s * .5, .86), (mi[3], .5, 1), (mi[2], .5, .70), (mi[1], .5, .35)]; X = {i: p for i, p in enumerate(P)}
++            for f in ((0, 1, 2), (0, 2, 10), (2, 3, 4), (10, 2, 4), (4, 5, 6), (10, 4, 9), (9, 4, 6), (6, 7, 8), (9, 6, 8)): fl = bm.faces.new([X[i][0] for i in (f if s > 0 else f[::-1])]); [setattr(o[uvl], 'uv', X[i][1:]) for o, i in zip(fl.loops, f if s > 0 else f[::-1])]
++        a.nimm(bm, mat, L)
++    else:
++        def trieb(p, d, up, l_, br): # flacher, gewölbter Seitentrieb mit Mittelgrat
++            x = d.cross(up).normalized(); b2 = bmesh.new(); uvl = b2.loops.layers.uv.new('G'); R = [[(b2.verts.new(p + d * l_ * t + x * s_ * br * q + up * (0.24 * br * (1 - abs(s_)) - 0.18 * l_ * t * t)), (0.5 + 0.5 * s_, t)) for s_ in (-1, 0, 1)] for t, q in ((0, 0.45), (0.45, 1.0), (0.8, 0.62), (1.0, 0.06))]
++            for A, C in zip(R, R[1:]):
++                for k in (0, 1): F_ = (A[k], A[k + 1], C[k + 1], C[k]); fl = b2.faces.new([v for v, _ in F_]); [setattr(o[uvl], 'uv', u) for o, (_, u) in zip(fl.loops, F_)]
++            a.nimm(b2, mat, L)
++        for i in range(finger):
++            t = 0.06 + 0.86 * i / (finger - 1)
++            for s in (-1, 1): stueck(a, lambda: trieb(V((0, l * t, H(t))), V((s * (1.0 - 0.45 * t), 0.75 + 0.5 * t, -0.28)).normalized(), V((0, 0.1, 1)).normalized(), B_(t) * a.r.uniform(1.05, 1.30), 0.115 * l * a.r.uniform(0.9, 1.15)))
++        stueck(a, lambda: trieb(V((0, l * 0.80, H(0.80))), V((0, 1, 0.02)).normalized(), V((0, 0, 1)), l * 0.27, 0.085 * l)); a.rohr([L @ V((0, l * t, H(t) - 0.008)) for t in (0, 0.3, 0.6, 0.9)], [0.022, 0.016, 0.011, 0.005], 'gholz_y', 5, spitz=False)
++    if schnee:
++        def F(u, v): X = (u - 0.5) * 2; t = 0.12 + tauQ(0.72, 0.62) * v; e = (1 - (2 * v - 1) ** 4) ** 0.5; bb = B_(t) * tauQ(0.62, 0.50) * e; return (X * bb, l * t, H(t) + 0.030 + 0.055 * (1 - X ** 4) * e - 0.18 * abs(X) * bb)
++        flaeche(a, F, fein.genau(tauQ(7, 4)), fein.genau(tauQ(9, 4)), 'schnee', L, None)
++def ast_(a, P, r0, r1, mat='gholz_z', n=None): P = kurve([V(g_(*p)) for p in P], tauQ(4, 2)); a.rohr(P, list(np.linspace(r0, r1, len(P))), mat, n or tauQ(8, 4), spitz=False); return P
++def fischlein(a, l, mat='fisch_b', L=None):   # Fisch, hängt mit dem Maul am Ursprung nach unten
++    L = L or M1; r = lambda t: l * 0.17 * math.sin(pi * min(1, t * 1.02 + 0.03)) ** 0.75 * (1 - 0.35 * t); flaeche(a, lambda u, v: (r(v) * 1.25 * math.cos(tau * u), r(v) * 0.62 * math.sin(tau * u), -l * 0.80 * v), fein.genau(tauQ(14, 7)), fein.genau(tauQ(11, 5)), mat, L, None, ringu=True, uv=lambda u, v: (v * 0.9, 0.5 + 0.48 * math.cos(tau * u)))
++    for U in ([(-0.02, -0.76), (0.02, -0.76), (0.13, -1.0), (0.0, -0.93), (-0.13, -1.0)], [(0.17, -0.20), (0.17, -0.48), (0.27, -0.50), (0.25, -0.30)], [(-0.15, -0.44), (-0.18, -0.34), (-0.26, -0.50)]): a.platte([(x * l, z * l) for x, z in U], -0.004, 0.004, mat, L @ T(0, 0, 0, 0, pi / 2), fase=0, unten=True)
++    [(kugel(a, 0.026 * l, 'kreide', L @ T(0.03 * l, s * 0.062 * l, -0.115 * l), tauQ(9, 5), (1, 0.6, 1), tauQ(5, 3)), kugel(a, 0.014 * l, 'auge', L @ T(0.03 * l, s * 0.076 * l, -0.115 * l), 6, (1, 0.6, 1), 4)) for s in (-1, 1)]
++def handschuh(a, L, s=1.0, seite=1, mat='strick_r'):   # Fausthandschuh, Hand zeigt nach +z von L
++    flaeche(a, lambda u, v: (lambda q: (q * 1.15 * math.cos(tau * u) * s, q * 0.62 * math.sin(tau * u) * s, (0.05 + 0.15 * v) * s))(0.060 * (1 - v ** 5) ** 0.5 * (0.85 + 0.25 * math.sin(pi * v)) + 1e-3), fein.genau(tauQ(16, 7)), fein.genau(tauQ(9, 4)), mat, L, None, ringu=True, uv=lambda u, v: (u * 6, v * 5)); kugel(a, 0.026 * s, mat, L @ T(seite * 0.066 * s, 0, 0.115 * s, 0, 0, seite * 0.5), tauQ(10, 6), (0.8, 0.8, 1.7), tauQ(6, 4))
++    a.dreh([(0.040 * s, 0.02 * s), (0.052 * s, 0.022 * s), (0.055 * s, 0.040 * s), (0.052 * s, 0.060 * s), (0.042 * s, 0.062 * s)], 'strick_w', tauQ(14, 7), L, hart=True)
++def schleife(a, L, s, mat='gold'):   # Geschenkschleife
++    for q in (-1, 1): P = [V((0, 0, 0)), V((q * 0.35, 0, 0.42)), V((q * 0.75, 0, 0.40)), V((q * 0.72, 0, 0.10)), V((0, 0, 0))]; a.rohr([L @ (p * s) for p in kurve(P, tauQ(5, 2))], 0.085 * s, mat, tauQ(6, 4), spitz=False, flach=0.45)
++    kugel(a, 0.12 * s, mat, L @ T(0, 0, 0.05 * s), tauQ(9, 6), (1, 1, 0.8), tauQ(6, 4))
++def paket(a, x, z, b, h, c, mat, band='gold', dreh=0.0):
++    L = T(x, -z, 0.0, dreh); a.quader((b, b * 0.85, h * 0.90), mat, L, fase=0.012); a.quader((b * 1.07, b * 0.92, h * 0.20), mat, L @ T(0, 0, h * 0.82), fase=0.012); a.quader((b * 0.15, b * 0.935, h * 1.035), band, L @ T(0, 0, 0.0), fase=0.004); a.quader((b * 1.085, b * 0.13, h * 1.035), band, L @ T(0, 0, 0.0), fase=0.004); schleife(a, L @ T(0, 0, h * 1.03, 0.6), b * 0.42, band)
+diff --git a/tools/firnwerk/packe.sh b/tools/firnwerk/packe.sh
+new file mode 100644
+index 0000000..3b7a2e0
+--- /dev/null
++++ b/tools/firnwerk/packe.sh
+@@ -0,0 +1,10 @@
++#!/bin/bash
++# Fundstücke des Frostschlosses (Ebene 2, assets/firnwerk*.glb) bauen und ins Spiel legen.
++#   Backen:   ZIEL=<Ordner PC> python3 firn.py back        und        MOBIL=1 ZIEL=<Ordner Brille> python3 firn.py back        (Blender als Python-Modul bpy)
++#   Packen:   MESHOPT=… MESHNEU=… bash packe.sh <Ordner PC> <Ordner Brille>          MESHOPT/MESHNEU = Pfad zu meshoptimizer 0.22 / ab 1.0
++# Danach bildgeprüfte Fernlisten: tools/assets/bildstufen.mjs, Entfernungen wie GRENZEN in v2/js/reifkrone.js, siehe Kopf der Datei
++set -e; W="$(cd "$(dirname "$0")/.." && pwd)"; O="$W/../v2/assets"
++for q in "$1|firnwerk|2048" "$2|firnwerk_mobil|1024"; do IFS='|' read -r Z N G <<< "$q"; [ -f "$Z/$N.glb" ] || continue
++  cp --remove-destination "$Z/$N.glb" "$O/$N.glb"; python3 -I "$W/schloss/glutrand.py" "$O/$N.glb" "$Z/FN_glut.png"; python3 -I "$W/wiesenwerk/halbiere.py" "$O/$N.glb"; python3 -I "$W/schloss/relief.py" "$O/$N.glb" "$Z/FN_relief.png" $G 96
++  if [ $N = firnwerk ]; then node "$W/assets/glb_pack.mjs" "$O/$N.glb"; else node "$W/assets/glb_pack.mjs" "$O/$N.glb" "$O/$N.glb"; fi; node "$W/arena/stufen.mjs" "$O/$N.glb" "$O/${N}_fern.bin"
++done; ls -la "$O"/firnwerk*
+diff --git a/v2/js/firnwerk.js b/v2/js/firnwerk.js
+new file mode 100644
+index 0000000..a70d97d
+--- /dev/null
++++ b/v2/js/firnwerk.js
+@@ -0,0 +1,36 @@
++// Fundstücke des Frostschlosses (Ebene 2): Iglu, Schneemann, Schneeburg, Eisschwan, Totempfahl, Schneeglöckchen, Nordlichtbaum und Schmucktanne
++// (assets/firnwerk.glb und firnwerk_mobil.glb, Bausteine FN_<Name>, Quelle tools/firnwerk/).
++// ladeFirn() läuft nach dem Zusatzkit assets/lebenswelt/w2: dort heißen die Objekte RK_<Name>. Ihre festen und bewegten Teile werden durch die neuen ersetzt;
++// Funken bleiben. Karte, Kollision und Lichter gelten weiter. Fehlt das Kit, bleibt alles beim Alten. Die Blockhütte bleibt, wie sie ist.
++import { lib } from './assets.js';
++import { ladeHD, tauscheHD, fuerEbene } from './hd.js';
++import { ersetze, starr } from './wiesenwerk.js';
++
++const FUNKEN = (p) => p.mov?.bew === 'funken';
++const wachs = (von, bis, hoch, hz, takt = 0) => [0, 0, 1, 0, 0, 0, 0, 0, von, bis, hoch, hz, 0, takt];   // wird größer und kleiner: waagerecht von … bis, senkrecht um das Vielfache davon
++const tuch = (hz, hoch, weg, takt = 0) => [0, 0, 0, 1, 0, hz, 0, 0, 1, 1, hoch, 0, weg, takt];   // hängender Stoff, weht nach vorn und hinten
++//             Fische an der Leine: x, y, z
++const FISCHE = [[1.9448, 1.408, 1.438], [2.096, 1.362, 1.240], [2.2472, 1.362, 1.042], [2.3984, 1.408, 0.844]];
++//             Schneeglöckchen: Büschel, x, z, Größe, Drehung
++const GLOCKEN = [[1, 0.02, 0.06, 1.05, 0], [2, 0.15, -0.05, 0.92, 2.1], [3, -0.14, 0.03, 1.0, 4.0], [1, -0.06, -0.15, 0.9, 1.2], [2, 0.09, 0.19, 0.85, 5.1], [3, 0.24, 0.10, 0.8, 0.7], [1, -0.22, 0.15, 0.78, 3.1], [2, -0.02, 0.26, 0.72, 2.6]];
++//             pulsierende Lichter der Schmucktanne auf der Spirale der Kette (dieselbe wie in tools/firnwerk/firn2.py)
++const LICHTER = Array.from({ length: 20 }, (_, i) => { const s = (i + 0.5) / 20 + 0.0085, z = 0.80 + 4.15 * s, w = Math.PI * 13 * s, r = 1.95 * (1 - (z - 0.53) / 5.05) ** 0.92 * (0.945 + 0.03 * Math.sin(w * 3)) * 1.03; return [r * Math.cos(w), z - 0.115, -r * Math.sin(w)]; });
++const NICKEN = starr(0, [0.24254, 0, 0.97014], 0.07854, 0.16667);
++const BAU = {
++  Iglu: { bleibt: FUNKEN, teile: [['Iglu'], ...FISCHE.map(([x, y, z], i) => [`Hangfisch_${i % 2 + 1}`, x, y, z, 0.918, 1, starr(0, [0.8, 0, -0.6], 0.15708, 0.25, 0, 0, i * 0.23)]), ['Firnlaterne', -1.05, 1.305, 2.62, 0, 1, starr(0, [0, 0, 1], 0.10472, 0.25)], ['Iglu_Fell', 0, 0.92, 2.30, 0, 1, tuch(0.25, 0.9, 0.045), null, 'tuch']] },
++  Schneemann: { bleibt: FUNKEN, teile: [['Schneemann'], ['Schneemann_Kopf', 0, 1.66, 0, 0, 1, NICKEN], ['Rotkehlchen', -0.10, 2.60, 0.02, 0.5, 1, NICKEN, [0, 1.66, 0]], ['Schneemann_Arm_R', 0.36, 1.42, 0.05, 0, 1, starr(0, [0, 0, 1], 0.34907, 0.41667)], ['Schneemann_Arm_L', -0.34, 1.40, 0.05, 0, 1, starr(0, [0, 0, 1], 0.06981, 0.16667)], ['Schneemann_Schal', 0.1865, 1.62, 0.4142, 0, 1, tuch(0.33333, 0.625, 0.07), null, 'tuch']] },
++  Schneeburg: { bleibt: FUNKEN, teile: [['Schneeburg'], ...[1, -1].map((s, i) => [`Burgfahne_${i + 1}`, s * 1.7357, 2.555, -0.7728, 0, 1, starr(0, [0, 1, 0], 0.22689, 0.33333, 0, 0, i * 0.4)]), ['Schneeball', -0.45, 0.95, 0.55, 0, 1, starr(1.0472, [0.95783, 0.28735, 0], 0, 0, 0.35, 0.41667)]] },
++  Eisschwan: { bleibt: FUNKEN, teile: [['Eisschwan'], ['Schwan', 0, 0.8, 0, 0, 1, wachs(0.988, 1.012, 0.6, 0.16667)]] },
++  Totempfahl: { bleibt: FUNKEN, teile: [['Totempfahl'], ...[-1, 0, 1].map(k => ['Totemfedern', k * 0.24, 2.70, k ? 0.335 : 0.415, k * 0.62, 1, starr(0, [0.95783, 0, 0.28735], 0.12, 0.33333, 0, 0, 0.3 + k * 0.3)])] },
++  Schneegloeckchen: { bleibt: FUNKEN, teile: [['Schneeglock_Beet'], ...GLOCKEN.map(([a, x, z, s, r], i) => [`Schneeglock_${a}`, x, 0.045, z, r, s, starr(0, [Math.cos(i * 0.5), 0, Math.sin(i * 0.5)], 0.075, [0.25, 0.33333, 0.41667][i % 3], 0, 0, i * 0.17)])] },
++  Nordlichtbaum: { bleibt: FUNKEN, teile: [['Nordlichtbaum'], ...[0, 1, 2].map(i => [`Nordlicht_${i + 1}`, 0, 0, 0, 0, 1, starr(0, [Math.cos(i * 2.1), 0, Math.sin(i * 2.1)], 0.018, [0.16667, 0.25, 0.33333][i], 0, 0, i * 0.33), [0, 6.2, 0]])] },
++  Schmucktanne: { bleibt: () => false, teile: [['Schmucktanne'], ['Tannenstern', 0, 5.72, 0, 0, 1, starr(0.5236, [0, 1, 0])], ...LICHTER.map(([x, y, z], i) => ['Tannenlicht', x, y, z, 0, 1, wachs(0.65, 1.35, 1, i % 2 ? 0.41667 : 0.25, i * 0.764 % 1)])] },
++};
++let NEU = false;
++export async function ladeFirn(loadKit, leicht) {
++  if (NEU || !lib.RK_Schneeburg || !await ladeHD(loadKit, 'firnwerk', 'FN', leicht)) return; NEU = true;
++  const M = new Set(); for (const n in lib) if (n.startsWith('FN_')) for (const p of lib[n].parts) M.add(p.mat);
++  for (const m of M) if (m.emissiveMap) { m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = 0.9; }
++  ersetze(BAU, 'RK', 'FN', (m) => m);
++}
++fuerEbene(2, () => tauscheHD('FN', () => null));
+diff --git a/v2/js/lebenswelt.js b/v2/js/lebenswelt.js
+index a608642..39cf4b9 100644
+--- a/v2/js/lebenswelt.js
++++ b/v2/js/lebenswelt.js
+@@ -15,6 +15,7 @@ import { planeLeben } from './lebensplan.js';
+ import { ladeWiese } from './wiesenwerk.js';
+ import { ladeWueste } from './wuestenwerk.js';
+ import { ladeGrube } from './grubenwerk.js';
++import { ladeFirn } from './firnwerk.js';
+ import { makeRng } from './rng.js';
+ import { raucher } from './dunst.js';
+ import { hinten, takt, knochenVon } from './scenegraph.js';
+@@ -33,7 +34,7 @@ export async function ladeTiere(ebene, leicht) {
+ }
+ export async function ladeLebenswelt(ebene, { loadKit, light }) {
+   const pfx = PFX[ebene]; if (!pfx) return;
+-  await Promise.all([kitHD(pfx).geladen && !kitHD(pfx).leben ? zusatzHD(loadKit, `lebenswelt/w${ebene}${light ? '_mobil' : ''}`, pfx).then(() => ebene === 1 ? (tauscheLaub(), tauscheBlumen(), ladeWiese(loadKit, light)) : ebene === 4 ? ladeWueste(loadKit, light) : ebene === 3 ? ladeGrube(loadKit, light) : null).then(() => { kitHD(pfx).leben = true; }).catch(e => console.warn('Lebendige Welten fehlen auf Ebene', ebene, e)) : null, ladeTiere(ebene, light)]);
++  await Promise.all([kitHD(pfx).geladen && !kitHD(pfx).leben ? zusatzHD(loadKit, `lebenswelt/w${ebene}${light ? '_mobil' : ''}`, pfx).then(() => ebene === 1 ? (tauscheLaub(), tauscheBlumen(), ladeWiese(loadKit, light)) : ebene === 4 ? ladeWueste(loadKit, light) : ebene === 3 ? ladeGrube(loadKit, light) : ebene === 2 ? ladeFirn(loadKit, light) : null).then(() => { kitHD(pfx).leben = true; }).catch(e => console.warn('Lebendige Welten fehlen auf Ebene', ebene, e)) : null, ladeTiere(ebene, light)]);
+ }
+ // Das Schloss: zehn Möbel (w0.glb, Stoffe des Mondschlosses), Katze und Eule. Aufgestellt werden sie in schlossplan.js und schloss.js
+ export async function ladeSchlossleben(loadKit, leicht) {
