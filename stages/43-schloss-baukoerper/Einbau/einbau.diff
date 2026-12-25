@@ -1,0 +1,216 @@
+diff --git a/tools/arena/werk.py b/tools/arena/werk.py
+index 78533ea..33d164c 100644
+--- a/tools/arena/werk.py
++++ b/tools/arena/werk.py
+@@ -301,7 +301,8 @@ class Bau:
+     def verdeckt_weg(s, weit=0.22, strahlen=16):
+         """Flächen entfernen, die niemand sehen kann: nach unten auf dem Boden oder in jede Richtung sofort verdeckt"""
+         from mathutils.bvhtree import BVHTree
+-        LAUB = ('efeu', 'farn', 'blatt'); T_ = BVHTree.FromPolygons(s.P, [f for f, m in zip(s.F, s.m) if s.stoffe[m] not in LAUB]); B = []; A = s.augen(); F0 = [list(f) for f in s.F]; s.dop, s.dreh_, s.rett = [], 0, 0; r = random.Random(1); RI = [V((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized() for _ in range(strahlen)]
++        LAUB = ('efeu', 'farn', 'blatt'); BL = s.mehr.get('blenden', ()); np_ = len(s.P); weit = s.mehr.get('weit', weit)   # blenden: Flächen, die im fertigen Bau das Nachbarstück schließt (nur für die Sichtprüfung)
++        T_ = BVHTree.FromPolygons(list(s.P) + [V(p) for q in BL for p in q], [f for f, m in zip(s.F, s.m) if s.stoffe[m] not in LAUB] + [[np_ + sum(len(x) for x in BL[:i]) + j for j in range(len(q))] for i, q in enumerate(BL)]); B = []; A = s.augen(); F0 = [list(f) for f in s.F]; s.dop, s.dreh_, s.rett = [], 0, 0; r = random.Random(1); RI = [V((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized() for _ in range(strahlen)]
+         for i, f in enumerate(s.F):
+             p = [s.P[j] for j in f]; m = sum(p, V()) / len(p); n = sum(((p[k] - p[0]).cross(p[k + 1] - p[0]) for k in range(1, len(p) - 1)), V())   # über alle Ecken, sonst kippt die Richtung bei eingebuchteten Umrissen
+             if n.length < 1e-12: B.append(True); s.dop.append(0); continue
+diff --git a/tools/assets/buecherfern.mjs b/tools/assets/buecherfern.mjs
+new file mode 100644
+index 0000000..f5b7835
+--- /dev/null
++++ b/tools/assets/buecherfern.mjs
+@@ -0,0 +1,29 @@
++// Fernste Stufe voller Bücherregale: Der Vereinfacher lässt ganze Bücher fallen (jedes ist ein eigener Körper), die Reihen werden schwarz. Hier behält jedes Buch seinen Rücken als
++// flaches Rechteck auf vorhandenen Ecken, der Rest des Regals (Bretter, Wangen, Schmuck) kommt aus der bisherigen Liste.
++//   MESHOPT=… node buecherfern.mjs <kit.glb> <kit_fern.bin> <Regex der Regale>        ersetzt die zweite Stufe in der Liste
++import fs from 'fs'; import { lies, netzteil } from './glb_lesen.mjs';
++const [kit, liste, regex] = process.argv.slice(2), G = lies(kit), { J } = G, R = new RegExp(regex), neu = new Map(), alt = new Map();
++const B = fs.readFileSync(liste), kl = B.readUInt32LE(0), kopf = JSON.parse(B.subarray(4, 4 + kl)), A = new Uint16Array(new Uint8Array(B.subarray(4 + kl)).buffer); for (const e of kopf) alt.set(e[0] + '|' + e[1], A.subarray(e[6], e[6] + e[7]));
++for (const top of J.scenes[0].nodes) {
++  const q = J.nodes[top]; if (!R.test(q.name) || /_(mittel|fern|rand)$/.test(q.name)) continue;
++  J.meshes[q.mesh].primitives.forEach((p, nr) => {
++    const T = netzteil(G, p), { I, P, n } = T, n3 = I.length / 3, id = new Map(), W = new Int32Array(n), N = (t) => { const [a, b, c] = [I[t], I[t + 1], I[t + 2]].map(v => v * 3), u = [0, 1, 2].map(e => P[b + e] - P[a + e]), w = [0, 1, 2].map(e => P[c + e] - P[a + e]); return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; };
++    for (let i = 0; i < n; i++) { const k = [0, 1, 2].map(e => Math.round(P[i * 3 + e] * 4e3)).join(); if (!id.has(k)) id.set(k, id.size); W[i] = id.get(k); }
++    const bund = (m, f) => { const u = Int32Array.from({ length: m }, (_, i) => i), g = (a) => { while (u[a] !== a) a = u[a] = u[u[a]]; return a; }; for (let t = 0; t < I.length; t += 3) { u[g(f(I[t]))] = g(f(I[t + 1])); u[g(f(I[t]))] = g(f(I[t + 2])); } return g; }, K = bund(id.size, v => W[v]), INS = bund(n, v => v), teile = new Map();
++    for (let t = 0; t < I.length; t += 3) { const c = K(W[I[t]]); let k = teile.get(c); if (!k) teile.set(c, k = { t: [], a: [9e9, 9e9, 9e9], b: [-9e9, -9e9, -9e9] }); k.t.push(t); for (let j = 0; j < 3; j++) for (let e = 0; e < 3; e++) { const v = P[I[t + j] * 3 + e]; if (v < k.a[e]) k.a[e] = v; if (v > k.b[e]) k.b[e] = v; } }
++    const aus = [], rest = []; let buecher = 0;
++    for (const k of teile.values()) {
++      const g = k.b.map((v, e) => v - k.a[e]), buch = g[0] < 0.16 && g[1] > 0.10 && g[1] < 0.5 && g[2] > 0.08; if (!buch) { rest.push(...k.t); continue; }
++      const inseln = new Map(); for (const t of k.t) { const m = N(t), l = Math.hypot(...m); if (l < 1e-9 || m[2] / l < 0.25) continue; const c = INS(I[t]); if (!inseln.has(c)) inseln.set(c, [0, []]); const x = inseln.get(c); x[0] += m[2]; x[1].push(I[t], I[t + 1], I[t + 2]); }
++      const vorn = [...inseln.values()].sort((a, b) => b[0] - a[0])[0]; if (!vorn) continue; buecher++;
++      const ecke = (sx, sy) => vorn[1].reduce((b, v) => { const w = sx * P[v * 3] / g[0] + sy * P[v * 3 + 1] / g[1] + 0.3 * P[v * 3 + 2] / g[2]; return w > b[1] ? [v, w] : b; }, [-1, -1e9])[0], [a, b, c, d] = [ecke(-1, -1), ecke(1, -1), ecke(1, 1), ecke(-1, 1)];
++      for (const [x, y, z] of [[a, b, c], [a, c, d]]) if (x !== y && y !== z && x !== z) aus.push(x, y, z);
++    }
++    const R2 = new Set(rest.map(t => K(W[I[t]]))), F = []; const L2 = alt.get(q.name + '|' + nr); for (let t = 0; t < L2.length; t += 3) if (R2.has(K(W[L2[t]]))) F.push(L2[t], L2[t + 1], L2[t + 2]);   // Bretter, Wangen, Schmuck: aus der bisherigen Liste
++    neu.set(q.name + '|' + nr, Uint16Array.from([...aus, ...F])); console.log(q.name, nr, 'voll', n3, '·', buecher, 'Bücher,', aus.length / 3, 'Dreiecke, Rest', rest.length, '→', F.length / 3);
++  });
++}
++const daten = [], aus = []; let ab = 0;
++for (const e of kopf) { const z = neu.get(e[0] + '|' + e[1]), L = [], dort = new Map(), k = e.slice(0, 4); for (let j = 4; j + 1 < e.length; j += 2) L.push(e[j] >= 0 ? A.subarray(e[j], e[j] + e[j + 1]) : null); if (z) { console.log(e[0], 'zweite Stufe', L[1].length / 3, '→', z.length / 3); for (let j = 1; j < L.length; j++) L[j] = z; }
++  L.forEach((N, j) => { if (!N) return k.push(e[4 + 2 * j], e[5 + 2 * j]); const s = z && j ? 'neu' : e[4 + 2 * j] + ',' + N.length; let o = dort.get(s); if (o === undefined) { o = ab; dort.set(s, o); daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; } k.push(o, N.length); }); aus.push(k); }
++const K = Buffer.from(JSON.stringify(aus)), pad = (4 - K.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(K.length + pad); fs.writeFileSync(liste, Buffer.concat([H, K, Buffer.alloc(pad, 32), ...daten])); console.log(fs.statSync(liste).size, 'Byte');
+diff --git a/tools/schloss/fein.py b/tools/schloss/fein.py
+index c9e32c7..464ae70 100644
+--- a/tools/schloss/fein.py
++++ b/tools/schloss/fein.py
+@@ -256,7 +256,7 @@ def backe(gruppe, kante=4096, rand=5, proben=(6, 2, 2), je=14):
+     for b in BAUTEN:
+         o = b.o; o.select_set(True); vl.objects.active = o; me = o.data; W = np.empty(len(me.loops) * 2, np.float32); me.uv_layers['AB'].data.foreach_get('uv', W); eigen[b.name] = W.reshape(-1, 2); me.uv_layers['UVMap'].active = True
+         for q_ in me.polygons: q_.select = bool(eigen[b.name][q_.loop_start, 0] < -9000)
+-    bpy.context.scene.tool_settings.mesh_select_mode = (False, False, True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0, area_weight=0.6, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT'); print(f'Automatik {time.time() - t0:.0f}s', flush=True); eff = 0; zahl = 0; vorbild, folgt = {}, []; rz = random.Random(5)
++    bpy.context.scene.tool_settings.mesh_select_mode = (False, False, True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0, area_weight=0.6, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT'); print(f'Automatik {time.time() - t0:.0f}s', flush=True); eff = 0; zahl = 0; vorbild, folgt, fremd = {}, [], []; rz = random.Random(5)
+     def flaechen(a, me): return np.array([0.5 * sum(a[k][0] * a[k2][1] - a[k2][0] * a[k][1] for k, k2 in zip(r, r[1:] + r[:1])) for r in (list(range(p.loop_start, p.loop_start + p.loop_total)) for p in me.polygons)])
+     for b in BAUTEN:   # alle Inseln auf Meter bringen, dann mit der gewünschten Schärfe strecken
+         me = b.o.data; l = me.uv_layers['UVMap'].data; a = np.empty(len(l) * 2, np.float32); l.foreach_get('uv', a); a = a.reshape(-1, 2); E = eigen[b.name]; m = E[:, 0] > -9000; a[m] = E[m]; l.foreach_set('uv', a.ravel()); VZ = flaechen(a.tolist(), me); FL = np.abs(VZ); K = b.mehr.get('dichte', 1.0); d = me.attributes['dichte'].data; e0 = eff; bl = me.attributes['blatt'].data; g = {}
+@@ -266,17 +266,25 @@ def backe(gruppe, kante=4096, rand=5, proben=(6, 2, 2), je=14):
+             if frei: eff += float(FL[insel].sum()) * float(k[1]) ** 2; zahl += 1
+         l.foreach_set('uv', a.ravel()); print(f'  {b.name:20s} {eff - e0:6.1f} m² gewichtet', flush=True); [g.setdefault(q_.value, []).append(i) for i, q_ in enumerate(bl) if q_.value >= 0]
+         for nr, fl in g.items():
++            if nr in b.mehr.get('folge', ()): fremd.append((b, fl, *b.mehr['folge'][nr])); continue   # Bildteilung nach Lage und Kachelware (tools/ebenen/dorf/teilen.py)
+             art = (tuple(b.stoffe[me.polygons[i].material_index] for i in fl[::max(1, len(fl) // 4)]), tuple(me.polygons[i].loop_total for i in fl)); V_ = vorbild.setdefault(art, [])   # Fläche für Fläche gleich viele Ecken, sonst bliebe eine Ecke unverteilt und zöge einen Splitter quer durchs Bild
+             if len(V_) < je: V_.append((b, fl)); zahl += 1
+             else: folgt.append((b, fl, V_[rz.randrange(je)]))
+-    weg_ = collections.defaultdict(set); [weg_[b.name].update(fl) for b, fl, _ in folgt]
+-    for b in BAUTEN: [setattr(q_, 'select', i not in weg_[b.name]) for i, q_ in enumerate(b.o.data.polygons)]
+-    print(f'{zahl} Inseln, {len(folgt)} geteilte Stücke, {time.time() - t0:.0f}s', flush=True)
++    weg_ = collections.defaultdict(set); [weg_[b.name].update(fl) for b, fl, _ in folgt]; [weg_[z[0].name].update(z[1]) for z in fremd]
++    for b in BAUTEN: [(setattr(q_, 'select', i not in weg_[b.name]), setattr(q_, 'hide', i in weg_[b.name])) for i, q_ in enumerate(b.o.data.polygons)]   # ausblenden: Abwählen allein reicht dem Packer nicht
++    print(f'{zahl} Inseln, {len(folgt) + len(fremd)} geteilte Stücke, {time.time() - t0:.0f}s', flush=True)
+     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=rand / kante, margin_method='FRACTION', rotate=True, scale=True, shape_method='CONCAVE' if os.environ.get('GENAU') else 'AABB'); bpy.ops.object.mode_set(mode='OBJECT')
++    for b in BAUTEN: b.o.data.polygons.foreach_set('hide', [False] * len(b.o.data.polygons)); b.o.data.vertices.foreach_set('hide', [False] * len(b.o.data.vertices)); b.o.data.edges.foreach_set('hide', [False] * len(b.o.data.edges))
+     for b, fl, (c, fc) in folgt:
+         u, w, P, Q = b.o.data.uv_layers['UVMap'].data, c.o.data.uv_layers['UVMap'].data, b.o.data.polygons, c.o.data.polygons
+         for i, j in zip(fl, fc):
+             for k in range(min(P[i].loop_total, Q[j].loop_total)): u[P[i].loop_start + k].uv = w[Q[j].loop_start + k].uv
++    if fremd:
++        uvs = {b.name: (lambda a, b=b: (b.o.data.uv_layers['UVMap'].data.foreach_get('uv', a), a.reshape(-1, 2))[1])(np.empty(len(b.o.data.loops) * 2, np.float32)) for b in BAUTEN}
++        for b, _, c, von, nach in fremd: uvs[b.name][nach] = uvs[c.name][von]
++        draussen = {n: a.copy() for n, a in uvs.items()}
++        for b, _, c, von, nach in fremd: draussen[b.name][nach] += 4.0   # beim Backen neben dem Bild: nur die Vorbilder malen, sonst mischen sich die Stücke
++        for b in BAUTEN: b.o.data.uv_layers['UVMap'].data.foreach_set('uv', draussen[b.name].ravel())
+     b = BAUTEN[0]; me = b.o.data; a = np.empty(len(me.loops) * 2, np.float32); me.uv_layers['UVMap'].data.foreach_get('uv', a); schaerfe = math.sqrt(np.abs(flaechen(a.reshape(-1, 2).tolist(), me)).sum() / sum(p.area for p in me.polygons)) * kante; print(f'Bildlage fertig {time.time() - t0:.0f}s, gewichtet {eff:.0f} m², {schaerfe:.0f} Bildpunkte je Meter ({b.name})', flush=True)
+     for i, o in enumerate(O): o.location = (i * 60.0, 0, 0); o.data.uv_layers.remove(o.data.uv_layers['AB']); o.data.uv_layers['UVMap'].active = True
+     ST = {s for b in BAUTEN for s in b.stoffe}; B = {}
+@@ -294,6 +302,7 @@ def backe(gruppe, kante=4096, rand=5, proben=(6, 2, 2), je=14):
+         SC.cycles.samples = p; SC.render.bake.margin = rand; SC.render.bake.margin_type = 'EXTEND'; SC.render.bake.use_clear = True; t1 = time.time()
+         bpy.ops.object.bake(type=typ, margin=rand, use_clear=True, normal_space='TANGENT', uv_layer='UVMap'); im.filepath_raw = f'{ZIEL}/{gruppe}_{art}.png'; im.file_format = 'PNG'; im.save(); open(pf + '.lage', 'w').write(kenn); print(f'{art} gebacken {time.time() - t1:.0f}s', flush=True)
+     for n in ST: weg(STOFFE[n], 0)
++    if fremd: [b.o.data.uv_layers['UVMap'].data.foreach_set('uv', uvs[b.name].ravel()) for b in BAUTEN]
+     for o in O: o.location = (0, 0, 0)
+     return B
+ import stoffe as _st; _st.backe = backe
+diff --git a/tools/schloss/packe.sh b/tools/schloss/packe.sh
+index 6911c9c..1b4a803 100755
+--- a/tools/schloss/packe.sh
++++ b/tools/schloss/packe.sh
+@@ -4,7 +4,7 @@
+ # Ohne ZIEL_MOBIL gilt das Netz aus ZIEL für beide (SD).
+ set -e; ZIEL=${ZIEL:?Ordner mit den fertigen Dateien aus werk.py angeben}; W="$(cd "$(dirname "$0")/.." && pwd)"; O="$W/../v2/assets/schloss"; mkdir -p "$O"; M=${ZIEL_MOBIL:-$ZIEL}
+ for N in "$@"; do
+-  cp "$ZIEL/$N.glb" "$O/"; cp "$M/${N}_mobil.glb" "$O/"; python3 -I "$W/schloss/relief.py" "$O/$N.glb" "$ZIEL/${N^^}_relief.png" 2048 96; python3 -I "$W/schloss/relief.py" "$O/${N}_mobil.glb" "$M/${N^^}_relief.png" 1024 96; node "$W/assets/glb_pack.mjs" "$O/$N.glb" "$O/${N}_mobil.glb"
++  cp "$ZIEL/$N.glb" "$O/"; cp "$M/${N}_mobil.glb" "$O/"; [ $N = sb ] && { python3 -I "$W/schloss/tuerkern.py" "$O/sb.glb" "$ZIEL/SB_farbe.png"; python3 -I "$W/schloss/tuerkern.py" "$O/sb_mobil.glb" "$M/SB_farbe.png"; }; python3 -I "$W/schloss/relief.py" "$O/$N.glb" "$ZIEL/${N^^}_relief.png" 2048 96; python3 -I "$W/schloss/relief.py" "$O/${N}_mobil.glb" "$M/${N^^}_relief.png" 1024 96; node "$W/assets/glb_pack.mjs" "$O/$N.glb" "$O/${N}_mobil.glb"
+   if [ "$M" = "$ZIEL" ]; then node "$W/arena/stufen.mjs" "$O/${N}_mobil.glb" "$O/${N}_fern.bin"; else node "$W/arena/stufen.mjs" "$O/$N.glb" "$O/${N}_fern.bin"; node "$W/arena/stufen.mjs" "$O/${N}_mobil.glb" "$O/${N}_mobil_fern.bin"; fi
+ done
+ ls -la "$O" | awk '$5 > 0 {printf "%s %d KB  ", $9, $5/1024}'; echo
+diff --git a/tools/schloss/tuerkern.py b/tools/schloss/tuerkern.py
+new file mode 100644
+index 0000000..1feef14
+--- /dev/null
++++ b/tools/schloss/tuerkern.py
+@@ -0,0 +1,28 @@
++# Dunkler Kern in den Türblättern: Zwischen den Brettern sind 8 mm Luft, durch die man sonst hindurchsieht. Legt in SB_Fluegel und SB_Blatt eine beidseitige Platte in die Mitte,
++# mit einem Bildpunkt aus der dunkelsten Holzfuge des Blatts.   python3 -I tuerkern.py <kit.glb> <SB_farbe.png>
++import sys, json, struct, math, numpy as np
++from PIL import Image
++Image.MAX_IMAGE_PIXELS = None
++def bogen(w, k, s, n=10): h = s - k; R = (w * w + h * h) / (2 * w); L = [(-(math.sqrt(R * R - (h * i / n) ** 2) - (R - w)), k + h * i / n) for i in range(n)] + [(0.0, s)]; return L
++def umriss(n):   # Umriss des Blatts (bau.py: tuerblatt), 8 mm nach innen
++    e = 0.008
++    if n == 'SB_Fluegel': L = [(max(e, x + 0.945 + e * 0.5), z - (e * 1.5 if z > 2.001 else 0)) for x, z in bogen(0.945, 2.0, 2.95)]; return [(e, 0.03)] + L[:-1] + [(0.936, 2.95 - 0.02), (0.936, 0.03)]
++    L = [(x, z - (e * 1.5 if z > 1.801 else 0)) for x, z in bogen(0.595 - e, 1.80, 2.45)]; return [(L[0][0] + 0.595, 0.03)] + [(x + 0.595, z) for x, z in L] + [(0.595 - x, z) for x, z in L[-2::-1]] + [(0.595 - L[0][0], 0.03)]
++p, bild = sys.argv[1:3]; b = open(p, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); B = bytearray(b[28 + n:28 + n + J['buffers'][0]['byteLength']])
++if J['asset'].get('extras', {}).get('tuerkern'): sys.exit(print('Türkern liegt schon drin'))
++F = np.asarray(Image.open(bild).convert('RGB')).astype(np.float32).mean(2); H, W = F.shape
++def lies(i): a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; t = {5126: np.float32, 5123: np.uint16, 5125: np.uint32}[a['componentType']]; k = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]; return np.frombuffer(bytes(B), t, a['count'] * k, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, k)
++def schreib(i, d):
++    a = J['accessors'][i]; v = dict(J['bufferViews'][a['bufferView']]); B.extend(b'\0' * (-len(B) % 4)); v['byteOffset'] = len(B); r = d.tobytes(); v['byteLength'] = len(r); B.extend(r); J['bufferViews'].append(v); a['bufferView'] = len(J['bufferViews']) - 1; a['byteOffset'] = 0; a['count'] = len(d)
++    if 'min' in a: a['min'], a['max'] = d.min(0).tolist(), d.max(0).tolist()
++for N in J['nodes']:
++    if N['name'] not in ('SB_Fluegel', 'SB_Blatt'): continue
++    q = J['meshes'][N['mesh']]['primitives'][0]; A = q['attributes']; P, Nn, U, I = (lies(k).copy() for k in (A['POSITION'], A['NORMAL'], A['TEXCOORD_0'], q['indices'])); k = 3
++    X = np.clip((U[:, 0] * W).astype(int), k, W - k - 1); Y = np.clip((U[:, 1] * H).astype(int), k, H - k - 1); hell = np.array([F[y - k:y + k + 1, x - k:x + k + 1].max() for x, y in zip(X, Y)]); j = int(np.argmin(hell)); K = umriss(N['name']); m = len(K)
++    V = np.array([(x, z, 0.0) for x, z in K], np.float32); a = len(P); D = [(0, i, i + 1) for i in range(1, m - 1)]   # Umriss ist konvex; Mitte des Blatts: Tiefe 0
++    fl = sum((K[i][0] * K[(i + 1) % m][1] - K[(i + 1) % m][0] * K[i][1]) for i in range(m)); vorn = D if fl > 0 else [t[::-1] for t in D]
++    I2 = np.array([[a + t for t in d] for d in vorn] + [[a + m + t for t in d[::-1]] for d in vorn], I.dtype).reshape(-1, 1)
++    schreib(A['POSITION'], np.concatenate([P, V, V])); schreib(A['NORMAL'], np.concatenate([Nn, np.tile(np.float32([[0, 0, 1]]), (m, 1)), np.tile(np.float32([[0, 0, -1]]), (m, 1))])); schreib(A['TEXCOORD_0'], np.concatenate([U, np.tile(U[j], (2 * m, 1))])); schreib(q['indices'], np.concatenate([I, I2]))
++    print(N['name'], 'Kern', len(I2) // 3, 'Dreiecke, Bildpunkt', X[j], Y[j], 'Helligkeit', round(float(hell[j])))
++J['asset'].setdefault('extras', {})['tuerkern'] = 1; J['buffers'][0]['byteLength'] = len(B); j = json.dumps(J, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); B.extend(b'\0' * (-len(B) % 4))
++open(p, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(B)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(B), 0x004E4942) + bytes(B))
+diff --git a/v2/js/assets.js b/v2/js/assets.js
+index 7e3c5e4..7546200 100644
+--- a/v2/js/assets.js
++++ b/v2/js/assets.js
+@@ -494,7 +494,7 @@ export class StaticBatch {
+   // stufen: [Netz ab der ersten, Netz ab der zweiten Grenze] mit demselben Stoff (null = dort nichts): eigene Fernfassungen eines Bausteins, je Zelle umgeschaltet
+   addGeo(geo, mat, matrix, chunk = '', stufen = null) {
+     const roh = geo; if (!this.opts.roh) [geo, mat] = schlicht(geo, mat); const fern = geo === roh ? geo.userData.fern : null;   // Fernstufe: gröbere Dreiecke auf denselben Ecken
+-    const frei = this.opts.frei?.test(chunk), g = this.opts.stufen ? Math.min(FEINZELLE, this.opts.cell ?? FEINZELLE) : this.opts.cell; if (g && !frei) { if (!geo.boundingBox) geo.computeBoundingBox(); geo.boundingBox.getCenter(MITTE).applyMatrix4(matrix); chunk += `|${Math.floor(MITTE.x / g)},${Math.floor(MITTE.z / g)}`; }
++    const frei = this.opts.frei?.test(chunk), g = this.opts.stufen ? Math.min(FEINZELLE, this.opts.cell ?? FEINZELLE) : this.opts.cell; if (g && !frei) { if (!geo.boundingBox) geo.computeBoundingBox(); geo.boundingBox.getCenter(MITTE).applyMatrix4(matrix); chunk += `|${Math.floor(MITTE.x / g)},${Math.floor(MITTE.z / g)}${this.opts.jeStoff ? '|' + mat.uuid : ''}`; }   // jeStoff: jeder Bausatz mit eigenen Zellen (sonst hält ein großes Wandfeld den Baum daneben sichtbar und fein)
+     const key = (frei ? chunk : '') + '|' + mat.uuid;
+     if (!this.buckets.has(key)) this.buckets.set(key, { mat, frei: frei ? chunk : null, zellen: new Map() });
+     const z = this.buckets.get(key).zellen; if (!z.has(chunk)) z.set(chunk, []);
+diff --git a/v2/js/schloss.js b/v2/js/schloss.js
+index 48e3b7a..e291ee7 100644
+--- a/v2/js/schloss.js
++++ b/v2/js/schloss.js
+@@ -1,6 +1,7 @@
+ // Das Magierschloss (Hub): große Bibliothek unter der Sternenkuppel, zwei Treppen zur Empore, dahinter zwölf eigene Räume auf zwei Stockwerken.
+ // Grundriss, Möbel und Kollision stehen in schlossplan.js, Bausätze unter assets/schloss (tools/schloss). Hier wird daraus gebaut, beleuchtet und bewegt.
+ import * as THREE from 'three';
++import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { feuer, feuerMesh } from './feuer.js';
+ import { still } from './scenegraph.js';
+ import { lib, creatures, StaticBatch } from './assets.js';
+@@ -35,7 +36,7 @@ export const lage = (x, y, z, ry = 0, s = 1) => new THREE.Matrix4().compose(V(x,
+ const KIT = /^(HB|SB|SM|SD|TP|WI|UE)_/, FEHLT = new Set(), fehlt = (n) => { if (!FEHLT.has(n)) { FEHLT.add(n); console.warn('Baustein fehlt:', n); } };
+ 
+ export async function ladeSchloss(loadKit, leicht) {
+-  await Promise.all(['hb', 'sb', 'sm', 'sd', 'tp', 'ue', ...(FEST ? ['wi'] : [])].map(async (n) => { const u = `assets/schloss/${n}`; await loadKit(u + (leicht ? '_mobil' : '') + '.glb').catch(e => console.warn('Bausatz fehlt:', n, e.message)); await fernstufen(u + (leicht && /^(tp|sm|wi)$/.test(n) ? '_mobil' : '') + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', n, e)); }));
++  await Promise.all(['hb', 'sb', 'sm', 'sd', 'tp', 'ue', ...(FEST ? ['wi'] : [])].map(async (n) => { const u = `assets/schloss/${n}`; await loadKit(u + (leicht ? '_mobil' : '') + '.glb').catch(e => console.warn('Bausatz fehlt:', n, e.message)); await fernstufen(u + (leicht && /^(tp|sm|wi|hb|sb)$/.test(n) ? '_mobil' : '') + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', n, e)); }));
+   for (const n in lib) if (KIT.test(n) && lib[n + '_fern']) for (const p of lib[n].parts) { const f = lib[n + '_fern'].parts.find(q => q.mat === p.mat)?.geo; if (f) p.stufen = [f, f]; }   // Tanne, Girlande (PC): nah aus einzelnen Nadeln, ab der ersten Grenze aus Wedeln
+   const stoffe = new Set(); for (const [n, e] of Object.entries(lib)) if (KIT.test(n)) for (const p of e.parts) stoffe.add(p.mat);   // jeder Stoff einmal: alle Bausteine eines Kits teilen sich ihn
+   for (const m of stoffe) { if (!m.emissiveMap) m.emissive.set(0); else m.emissiveIntensity = 1; if (m.normalMap) m.normalScale.set(1.6, 1.6 * Math.sign(m.normalScale.y || 1)); }
+@@ -68,7 +69,7 @@ const LEUCHT = { SD_Lampe_Glut: [[0, 0.20, 0.10], 0.85, [1.0, 0.52, 0.22]], SD_L
+ export class Raumbau {
+   constructor(r, group) {
+     this.r = r; this.id = r.id; this.g = still(new THREE.Group()); this.g.name = 'raum_' + r.id; group.add(this.g); this.licht = lichtVon(r.id);
+-    this.batch = new StaticBatch({ cell: 1.5, roh: true, verdeckt: hinterWand(r.id), ...(MO.leicht ? { stufen: [6, 10] } : { stufen: [9, 15] }) }); this.lampen = []; this.glanz = []; this.flammen = []; this.funken = []; this.steht = []; this.scheiben = []; this.schilder = []; this.zeit = 0;
++    this.batch = new StaticBatch({ cell: 1.5, roh: true, jeStoff: true, verdeckt: hinterWand(r.id), ...(MO.leicht ? { stufen: [6, 10] } : { stufen: [9, 15] }) }); this.lampen = []; this.glanz = []; this.flammen = []; this.funken = []; this.steht = []; this.scheiben = []; this.schilder = []; this.zeit = 0;
+   }
+   // Lage im Raummaß → Weltlage
+   M(x, y, z, ry = 0, s = 1) { const [wx, wz] = inWelt(this.r, x, z); return lage(wx, this.r.y + y, wz, this.r.ry + ry, s); }
+@@ -159,6 +160,18 @@ function glanzstoff() {
+   if (GLANZ) return GLANZ; GLANZ = new THREE.PointsMaterial({ map: GLOW, color: 0xffb45c, size: 1, opacity: 0.5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); GLANZ.onBeforeCompile = (s) => { s.uniforms.uFlacker = FLACKER; s.vertexShader = s.vertexShader.replace('uniform float size;', 'uniform float size; attribute float gross; uniform float uFlacker;').replace('gl_PointSize = size;', 'gl_PointSize = size * gross * (1.0 + uFlacker * 0.4 * sin(position.x * 9.0 + position.z * 7.0));'); }; GLANZ.customProgramCacheKey = () => 'lampenglanz'; return GLANZ;
+ }
+ 
++// Dunkle Rückwand hinter den Wandfeldern der Halle und eine Anschlagleiste in jedem Türbogen: Haarspalte zwischen Bausteinen (Türsturz und Gesims, Flügel und Bogen, Fugen der Fernstufen)
++// zeigten sonst den Nachthimmel. Ein Netz, ein Aufruf.
++const spitzbogen = (w, unten, k, s, n = 14) => { const h = s - k, R = (w * w + h * h) / (2 * w), P = [[-w, unten]]; for (let i = 0; i < n; i++) { const y = k + h * i / n; P.push([-(Math.sqrt(R * R - (y - k) ** 2) - (R - w)), y]); } P.push([0, s]); for (let i = P.length - 2; i >= 0; i--) P.push([-P[i][0], P[i][1]]); return P.map(([x, y]) => new THREE.Vector2(x, y)); };
++function rueckwand(wand) {
++  const D = 0.37, b = (A + D) * Math.tan(PI / SEG) + 0.01, T = [], fuge = (m, z, umriss, loch) => { const f = new THREE.Shape(umriss); if (loch) f.holes.push(new THREE.Path(loch)); const g = new THREE.ShapeGeometry(f, 1); g.deleteAttribute('uv'); g.deleteAttribute('normal'); T.push(g.translate(0, 0, z).applyMatrix4(m)); };
++  for (let k = 0; k < SEG; k++) for (const [n, y, u, o] of [[FELD_EG[k], 0, -0.05, OG], [FELD_OG[k], OG, 0, KUPPEL - OG]]) {
++    const m = wand(k, y), tuer = n === 'HB_Torwand', loch = tuer ? spitzbogen(0.98, u + 0.001, 2.0, 2.985) : n === 'HB_Portal' ? spitzbogen(1.34, u + 0.001, 2.45, 4.0) : n === 'HB_Fenster' ? spitzbogen(1.08, 0.77, 2.75, 3.90) : null;
++    fuge(m, -D, [[-b, u], [b, u], [b, o], [-b, o]].map(q => new THREE.Vector2(...q)), loch); if (tuer) fuge(m, -0.012, spitzbogen(0.956, 0.02, 2.0, 2.956), spitzbogen(0.926, 0.0201, 2.0, 2.918));
++  }
++  const m = new THREE.Mesh(mergeGeometries(T), new THREE.MeshBasicMaterial({ color: 0x140b06, side: THREE.DoubleSide, name: 'Rueckwand' })); m.name = 'rueckwand'; return m;
++}
++
+ // ================================================================ Aufbau
+ export function buildHub(L, scene) {
+   const r = makeRng(4242), group = still(new THREE.Group()); group.name = 'hub'; scene.add(group); const T0 = performance.now(), B = {};
+@@ -173,6 +186,7 @@ export function buildHub(L, scene) {
+     if (k % 2 === 0) { H.setz('HB_Rippe', (() => { const m = eck(k, KUPPEL); return m; })()); for (const n of [1, 2, 3]) H.setz('HB_Ring' + n, dreh((k + 1.5) * 15, KUPPEL)); }
+   }
+   for (const k of [5, 6]) H.setz('HB_Pfosten', eck(k, OG, GEL / Math.cos(PI / SEG)));
++  H.g.add(rueckwand(wand));
+   H.setz('HB_Balkon', dreh(90, OG)); H.setz('HB_Auge', lage(0, KUPPEL, 0)); H.setz('HB_Medaillon', lage(0, 0, 0, PI));
+   for (let i = 0; i < TR.n; i++) { const w = TR.unten - (TR.unten - TR.oben) / TR.n * (i + 0.5), y = i * OG / TR.n; H.setz('HB_Stufe_L', dreh(90 + w, y)); H.setz('HB_Stufe_R', dreh(90 - w, y)); }
+   // Lampen der Halle: Laternen unter der Empore, Wandlampen an den Säulen, der Lichterkranz, Mondlicht durch die Kuppel
