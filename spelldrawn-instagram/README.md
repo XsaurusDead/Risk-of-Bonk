@@ -168,6 +168,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest #vrgaming #cozygames
 ```
 
+### Five curtains (2027-01-07, 09:00 Uhr, eingeplant)
+
+Dateien: `posts/n19_curtains.mp4`, `posts/n19_curtains-cover.jpg`
+
+```
+Do not open the last one.
+
+Would you?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest #vrgaming #fantasy
+```
+
 ### Zurückgezogen
 
 Diese älteren Posts sind nicht mehr eingeplant, die Dateien liegen noch in `posts/`: Can you guess the spell?, The plan vs. what actually happened, Animals I met while playing as a wizard, You draw your spells, Weather forecast for wizards, How to throw a fireball, New Year's resolutions, wizard edition, Key Art, The 4 friends in every co-op game, Which rune first?, Who are your three?, Four guardians. One dragon. One wand., Pick your mage, Five worlds, Not everything here bites, This one does.

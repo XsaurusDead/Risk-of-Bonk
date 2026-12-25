@@ -319,5 +319,37 @@
    "ende_db": -42.6,
    "bewegung": 12.09
   }
+ },
+ {
+  "nr": 119,
+  "titel": "Five curtains",
+  "art": "Reel",
+  "wann": "2027-01-07T09:00",
+  "tags": "#gaming #virtualreality #metaquest #vrgaming #fantasy",
+  "punkte": 84,
+  "teile": {
+   "zeit": 67,
+   "hashtags": 90,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00",
+   "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 15.7,
+   "mb": 18.2,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -2.0,
+   "ende_db": -37.3,
+   "bewegung": 12.59
+  }
  }
 ]

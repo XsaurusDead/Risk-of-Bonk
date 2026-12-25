@@ -14,6 +14,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Do 31.12. 09:00 | One fox, six outfits (Reel) | **83** | 76 | 70 | 100 | 90 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **78** | 61 | 60 | 100 | 100 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
+| Do 07.01. 09:00 | Five curtains (Reel) | **84** | 67 | 85 | 100 | 90 |
 
 ## Hinweise
 
@@ -49,6 +50,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Nothing happens in this video: keine Aufforderung (comment, tag, send, save, follow)
 - Nothing happens in this video: keine Frage, auf die man antworten kann
 - Nothing happens in this video: Lautheit -16.3 LUFS statt etwa -14
+- Five curtains: Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00
+- Five curtains: Thementag fehlt oder passt nicht zum Text: fantasy
+- Five curtains: keine Aufforderung (comment, tag, send, save, follow)
 
 ## Grundlage der Uhrzeiten
 
