@@ -123,7 +123,7 @@ def schilde(feld, r, q):
     """Große Schilde auf Schulter, Schenkel, Unterarm, Halsseite, Stirn: folgen der Körperfläche und bewegen sich mit der Haut."""
     out = []; g = lambda n, m=3: max(m, int(round(n * q))); L = feld.lofts[0]; smax = L[-1, 6]
     def setz(c, lf, l, b, d, **a):
-        t = schild(feld, c, lf, l, b, d, nu=g(9, 5), nv=g(7, 5), nr=len(out) % 6, **a); W = gewichte(feld, np.maximum(t.V, [1e-3, -9, -99])); t.W = {S.N[j]: W[:, j] for j in np.nonzero(W.max(0) > .01)[0]}; out.append(t)
+        t = schild(feld, c, lf, l, b, d, nu=g(9, 4), nv=7 if q > .6 else 3, nr=len(out) % 6, **a); W = gewichte(feld, np.maximum(t.V, [1e-3, -9, -99])); t.W = {S.N[j]: W[:, j] for j in np.nonzero(W.max(0) > .01)[0]}; out.append(t)
     # Rücken- und Halsreihen neben dem Kamm
     for w, a, b, gr in ((64, .47, .86, .20), (82, .50, .80, .19), (100, .52, .76, .17), (34, .86, .97, .115), (58, .85, .965, .11), (36, .18, .49, .15), (62, .22, .49, .14)):
         s_ = b * smax; i = 0
