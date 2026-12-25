@@ -1,0 +1,37 @@
+diff --git a/v2/js/main.js b/v2/js/main.js
+index 26bf5c8..c792dc2 100644
+--- a/v2/js/main.js
++++ b/v2/js/main.js
+@@ -805,6 +805,11 @@ const mapSelf = (a, y, yaw) => ({ x: a.x, y, z: a.z, yaw, fx: Math.sin(yaw), fz:
+ function mpUpdate(dt) {
+   updateAvatars(dt); burg.nach(); updatePracht(dt);
+   if (!online()) return;
++  if (G.view?.wieder && (G.state === 'play' || G.state === 'end')) {   // Gefallene: Runenkreis, Seele und Lichtfäden beim Wiederbeleben (wiederkehr.js)
++    const h = rig.headPos(), leute = [{ id: me.slot, x: h.x, y: h.y, z: h.z, lebt: LP.alive, selbst: true }];
++    for (const [slot, a] of avatars) if (a.fig.root.visible) leute.push({ id: slot, x: a.x, y: a.augen, z: a.z, lebt: !a.fall, kx: a.fall?.x, kz: a.fall?.z, kw: a.fall?.yaw });
++    G.view.wieder.update(dt, leute);
++  }
+   MP.sendT -= dt; MP.weltT = (MP.weltT || 0) - dt;
+   if (MP.sendT <= 0) {
+     MP.sendT = Math.max(0, MP.sendT + 1 / 30);   // gleichmäßiger Takt: der Rest des Bildes zählt mit
+diff --git a/v2/js/view.js b/v2/js/view.js
+index 52b8516..14abaf9 100644
+--- a/v2/js/view.js
++++ b/v2/js/view.js
+@@ -9,6 +9,7 @@ import { GLOW, makeTextSprite } from './fx.js';
+ import { hatMH } from './morgenhain.js';
+ import { PROJ_STYLE, spellFx, boomFx } from './spellfx.js';
+ import { Auftritte } from './auftritt.js';
++import { Wiederkehr } from './wiederkehr.js';
+ import { spawnCreature, instantiate, lib, creatures } from './assets.js';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { ENEMY_KEYS, ENEMIES, PROJ, PROJ_KEYS, PICK_KEYS } from './sim.js';
+@@ -144,7 +145,7 @@ export class View {
+     // Schatten unter allen Gegnern in einem Aufruf
+     const sch = this.schatten = new THREE.InstancedMesh(SHADOW.geo, SHADOW.mat, 160); sch.instanceMatrix.array.fill(0); sch.instanceMatrix.setUsage(THREE.DynamicDrawUsage); sch.count = 0; sch.renderOrder = 1; sch.frustumCulled = false; sch.matrixAutoUpdate = false; this.scene.add(sch);
+     this.barGeo = BAR; this.rayGeo = RAY;
+-    this.buildChests(); this.auftritte = new Auftritte(this);
++    this.buildChests(); this.auftritte = new Auftritte(this); this.wieder = new Wiederkehr(this);
+   }
+ 
+   buildChests() {
