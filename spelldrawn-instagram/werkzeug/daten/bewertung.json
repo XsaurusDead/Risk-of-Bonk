@@ -187,6 +187,39 @@
   }
  },
  {
+  "nr": 145,
+  "titel": "Find the cat",
+  "art": "Reel",
+  "wann": "2026-12-29T14:00",
+  "tags": "#gaming #virtualreality #metaquest3 #vrgaming #quiz",
+  "punkte": 77,
+  "teile": {
+   "zeit": 54,
+   "hashtags": 90,
+   "text": 85,
+   "medien": 85
+  },
+  "hinweise": [
+   "Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00",
+   "Thementag fehlt oder passt nicht zum Text: quiz",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "wenig Bewegung in den ersten 1,5 s (0.63)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 11.8,
+   "mb": 14.0,
+   "ton": true,
+   "lufs": -15.4,
+   "spitze": -1.3,
+   "ende_db": -57.2,
+   "bewegung": 0.63
+  }
+ },
+ {
   "nr": 127,
   "titel": "One fox, six outfits",
   "art": "Reel",

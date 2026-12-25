@@ -10,6 +10,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | So 27.12. 10:00 | The castle comes with a cat (Reel) | **75** | 47 | 85 | 85 | 90 |
 | So 27.12. 19:00 | Maybe we made it too strong (Reel) | **89** | 98 | 70 | 90 | 100 |
 | Mo 28.12. 14:00 | Pick your main (Reel) | **85** | 61 | 85 | 100 | 100 |
+| Di 29.12. 14:00 | Find the cat (Reel) | **77** | 54 | 85 | 85 | 90 |
 | Do 31.12. 09:00 | One fox, six outfits (Reel) | **83** | 76 | 70 | 100 | 90 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **78** | 61 | 60 | 100 | 100 |
 
@@ -29,6 +30,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Maybe we made it too strong: Tonspitze -0.4 dB, Gefahr von Verzerrung
 - Pick your main: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
 - Pick your main: keine Aufforderung (comment, tag, send, save, follow)
+- Find the cat: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
+- Find the cat: Thementag fehlt oder passt nicht zum Text: quiz
+- Find the cat: keine Aufforderung (comment, tag, send, save, follow)
+- Find the cat: wenig Bewegung in den ersten 1,5 s (0.63)
 - One fox, six outfits: Uhrzeit nur 76% vom besten Slot des Tages, besser 18:00
 - One fox, six outfits: Thementag fehlt oder passt nicht zum Text: characterdesign
 - One fox, six outfits: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)

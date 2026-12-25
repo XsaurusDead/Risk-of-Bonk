@@ -118,6 +118,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest #vrgames #characterdesign
 ```
 
+### Find the cat (2026-12-29, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n45_find-cat.mp4`, `posts/n45_find-cat-cover.jpg`
+
+```
+How many seconds did you need?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest3 #vrgaming #quiz
+```
+
 ### One fox, six outfits (2026-12-31, 09:00 Uhr, eingeplant)
 
 Dateien: `posts/n27_outfits.mp4`, `posts/n27_outfits-cover.jpg`
