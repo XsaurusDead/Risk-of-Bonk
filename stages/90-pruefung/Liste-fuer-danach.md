@@ -27,12 +27,17 @@ Der Zuwachs besteht fast ganz aus den Netzen der Bausätze. Der Vorschlag legt s
 | Brille, gleiche Reihenfolge, gleiche Karte | 643 MB | 433 MB |
 
 Geprüft mit einer Falle, die jeden Zugriff auf ein ausgelagertes Netz mit Aufrufstelle meldet:
-- Brille und VR-Turbo: alle fünf Ebenen mit Schloss dazwischen und Rückkehr in eine schon besuchte Ebene. PC: Ebenen 1, 3 und wieder 1. Dort liegen von Ebene 1 allein 155 MB draußen
+- Brille und VR-Turbo: alle fünf Ebenen mit Schloss dazwischen und Rückkehr in eine schon besuchte Ebene. PC: Ebenen 1, 3, 1 und 1, 2, 1. Dort liegen von Ebene 1 allein 155 MB draußen
 - Brille: direkter Übergang von Ebene zu Ebene ohne Schloss. Dort spart der Vorschlag etwas weniger (461 MB nach allen fünf), weil die alte Welt beim Auslagern noch steht
 - Bosse aller Ebenen in der Brillen-Fassung, nachdem vorher andere Ebenen besucht waren: Eichbart (19), Hrimgar (17), Morl (18), Kheret (19), Azgoroth (23) und Phönix (27), jeweils alle Angriffe
 - Ebene 1 frisch gegen Ebene 1 nach dem Zurückholen, je vier Blicke: gleiche Welt
 
-Kein Zugriff ins Leere, keine Fehlermeldung, keine fehlende Datei. Ein Spiel zu mehreren ist damit nicht geprüft.
+- Zu zweit in der Brillen-Fassung (Gastgeber und Mitspieler im selben Prüfbrowser, mit nachgebildeter Leitung statt PeerJS): Ebenen 1 und 2 mehrmals, mit und ohne Schloss dazwischen, beide im selben Kartenstand
+- Zahlenfelder der Bausätze vor dem Auslagern und nach dem Zurückholen verglichen (große Felder in Stichproben): Ebene 1 alle 16.567 gleich, Ebene 2 alle 14.498 gleich
+
+Kein Zugriff ins Leere, keine Fehlermeldung, keine fehlende Datei.
+
+Der Lauf zu zweit hat eine Schwäche gezeigt, die im Patch behoben ist: Zurückgeholte Netze lagen in einem gemeinsamen Puffer. Beim nächsten direkten Übergang blieb die ganze Ebene geladen, solange ein einziges Netz noch in der Szene stand. Mit der behobenen Fassung wiederholt: Rundreise über alle fünf Ebenen in der Brille (wieder 433 MB), Ebenen 1, 2, 1 in VR-Turbo und am PC, der Lauf zu zweit und der Vergleich der Zahlenfelder. Aus der Fassung davor stammen die Bosskämpfe, der Bildvergleich, die Rundreise über alle Ebenen in VR-Turbo und der direkte Übergang durch alle fünf Ebenen.
 
 **Vor dem Einspielen wissen:**
 - Der Blob liegt außerhalb der Seite. Chromium kann ihn auf die Platte legen, wenn der Speicher knapp wird. Ob der Browser der Quest das tut und wie schnell er ihn zurückliest, ist nicht gemessen. Im Prüfbrowser dauerte das Zurückholen von 57 MB 76 ms.

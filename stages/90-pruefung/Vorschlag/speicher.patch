@@ -1,7 +1,7 @@
-diff -uNr a/v2/js/auslagern.js b/v2/js/auslagern.js
+diff -ruN a/v2/js/auslagern.js b/v2/js/auslagern.js
 --- a/v2/js/auslagern.js	1970-01-01 00:00:00.000000000 +0000
-+++ b/v2/js/auslagern.js	2026-12-26 13:59:44.862035821 +0000
-@@ -0,0 +1,43 @@
++++ b/v2/js/auslagern.js	2026-12-26 14:35:58.170779778 +0000
+@@ -0,0 +1,45 @@
 +// Arbeitsspeicher: Die Netze der Bausätze einer Ebene werden nur gebraucht, solange diese Ebene gebaut und gespielt wird. Bisher blieb jede besuchte Ebene
 +// bis zum Ende der Sitzung geladen. nurEbene(id) lagert beim Betreten einer Ebene die Zahlenfelder aller anderen Ebenen in je einen Blob aus (den hält der
 +// Browser außerhalb der Seite, bei knappem Speicher auf der Platte) und holt die der betretenen Ebene zurück. Bilder, Stoffe und die Einträge in lib bleiben.
@@ -10,7 +10,7 @@ diff -uNr a/v2/js/auslagern.js b/v2/js/auslagern.js
 +import { bossmodelle } from './bosswerk.js';
 +
 +const VORSATZ = { 1: /^(MH|NH|LW|WS|BL|B1|AR1)_/, 2: /^(RK|FN|B2|AR2)_/, 3: /^(EH|GW|B3|AR3)_/, 4: /^(DG|WK|B4|AR4)_/, 5: /^(GT|HG|B5|AR5)_/ };
-+const FORT = new Map();   // Ebene -> { blob, stellen: [[Objekt, Feld, Feldart, Stelle im Blob, Länge]] }
++const FORT = new Map();   // Ebene -> { blob, stellen: [[Objekt, Feld, Feldart, Puffer im Blob, seine Größe, Stelle darin, Länge]] }
 +let reihe = Promise.resolve();   // immer nur ein Umräumen zugleich
 +
 +const istFeld = (x) => ArrayBuffer.isView(x) && !(x instanceof DataView);
@@ -32,7 +32,7 @@ diff -uNr a/v2/js/auslagern.js b/v2/js/auslagern.js
 +    for (const [e, i] of R) if (i === id) netze(e, (o, k) => {
 +      const f = o[k], b = f?.buffer; if (!f?.length || bleibt.has(b)) return; let s = da.get(o); if (!s) da.set(o, s = new Set()); if (s.has(k)) return; s.add(k);
 +      if (!ort.has(b)) { ort.set(b, lang); teile.push(b); lang += b.byteLength; const rest = -lang & 7; if (rest) { teile.push(new Uint8Array(rest)); lang += rest; } }
-+      stellen.push([o, k, f.constructor, ort.get(b) + f.byteOffset, f.length]);
++      stellen.push([o, k, f.constructor, ort.get(b), b.byteLength, f.byteOffset, f.length]);
 +    });
 +    if (lang < 1e6) continue; const blob = new Blob(teile);
 +    try { if ((await blob.slice(-8).arrayBuffer()).byteLength !== 8) continue; } catch (e) { console.warn('Auslagern nicht möglich, die Ebene bleibt geladen:', id, e); continue; }   // erst wenn der Blob wirklich liegt, wird geleert
@@ -40,14 +40,16 @@ diff -uNr a/v2/js/auslagern.js b/v2/js/auslagern.js
 +  }
 +}
 +async function hol(id) {
-+  const f = FORT.get(id); if (!f) return; const b = await f.blob.arrayBuffer(); for (const [o, k, Art, ab, n] of f.stellen) o[k] = new Art(b, ab, n); FORT.delete(id);
++  const f = FORT.get(id); if (!f) return; const b = await f.blob.arrayBuffer(), P = new Map();
++  // jedes Netz bekommt wieder seinen eigenen Puffer: Aus einem gemeinsamen könnte beim nächsten Umräumen nichts fort, solange ein einziges Netz noch in der Szene steht
++  for (const [o, k, Art, ab, gr, stelle, n] of f.stellen) { let p = P.get(ab); if (!p) P.set(ab, p = b.slice(ab, ab + gr)); o[k] = new Art(p, stelle, n); } FORT.delete(id);
 +}
 +// fertig: Ebenen, deren Bausätze vollständig geladen sind (nur die dürfen fort). Schlägt das Zurückholen fehl, wirft nurEbene
 +export const nurEbene = (id, fertig, szene) => reihe = reihe.catch(() => {}).then(async () => { await hol(id); await weg([...fertig].filter(e => e !== id && VORSATZ[e] && !FORT.has(e)), szene).catch(e => console.warn('Auslagern übersprungen:', e)); });
 +export const ausgelagert = () => [...FORT].map(([id, f]) => [id, f.blob.size]);
-diff -uNr a/v2/js/bosswerk.js b/v2/js/bosswerk.js
---- a/v2/js/bosswerk.js	2026-12-26 13:59:44.858783717 +0000
-+++ b/v2/js/bosswerk.js	2026-12-26 13:59:44.860204302 +0000
+diff -ruN a/v2/js/bosswerk.js b/v2/js/bosswerk.js
+--- a/v2/js/bosswerk.js	2026-12-26 14:35:58.167954113 +0000
++++ b/v2/js/bosswerk.js	2026-12-26 14:35:58.169283532 +0000
 @@ -511,5 +511,7 @@
  };
  export const bwArten = () => Object.keys(TUN);
@@ -56,9 +58,9 @@ diff -uNr a/v2/js/bosswerk.js b/v2/js/bosswerk.js
 +export const bossmodelle = () => new Set(Object.values(VORRAT).flat().map(q => q[0]).filter(n => !lib['BW_' + n]));
  export const neueBilder = (o) => Object.assign(TUN, o), neueWucht = (o) => Object.assign(WUCHT, o), wuchtVon = (w) => WUCHT[w], neueModelle = (id, L) => { for (const m of L) { const a = VORRAT[id].find(q => q[0] === m[0]); if (a) { a[1] = Math.max(a[1], m[1]); a[2] = Math.max(a[2], m[2]); } else VORRAT[id].push(m); } };
  export const themen = ART, uhrzeit = ZEIT, bodenstoff = (v, f, u, extra) => { const m = stoff(v, KOPF + f + ENDE, extra); Object.assign(m.uniforms, u); return m; }, bwLeicht = () => LEICHT;
-diff -uNr a/v2/js/main.js b/v2/js/main.js
---- a/v2/js/main.js	2026-12-26 13:59:44.851870514 +0000
-+++ b/v2/js/main.js	2026-12-26 13:59:44.857126963 +0000
+diff -ruN a/v2/js/main.js b/v2/js/main.js
+--- a/v2/js/main.js	2026-12-26 14:35:58.164565647 +0000
++++ b/v2/js/main.js	2026-12-26 14:35:58.166172904 +0000
 @@ -7,6 +7,7 @@
  import { still, setView, knochenVorab } from './scenegraph.js';
  import { sichten, ZELLEN } from './cells.js';
