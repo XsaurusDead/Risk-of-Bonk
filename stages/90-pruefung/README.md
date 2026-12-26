@@ -2,9 +2,11 @@
 
 Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest. An main wurde nichts geändert.
 
-## Ein Befund, mit fertigem Vorschlag
+## Zwei Befunde, mit fertigen Vorschlägen
 
-**Der Glutfleck im Endkampf ist auf der Brille eine einfarbige Scheibe mit 20 Ecken.** Er bleibt nach jeder Lavaeruption rund vier Sekunden liegen. Überlagern sich mehrere, entsteht ein flacher gelber Kreis. Am PC steht dort ein bewegter Lavasee.
+### 1. Glutfleck im Endkampf (Ebene 5)
+
+**Der Glutfleck ist auf der Brille eine einfarbige Scheibe mit 20 Ecken.** Er bleibt nach jeder Lavaeruption rund vier Sekunden liegen. Überlagern sich mehrere, entsteht ein flacher gelber Kreis. Am PC steht dort ein bewegter Lavasee.
 
 ![Links bisher, rechts der Vorschlag: oben Azgoroths Feuerspur, unten der Ausbruch](Glutfleck.jpg)
 
@@ -16,7 +18,21 @@ Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest.
 - Schaden, Größe und Dauer sind unverändert, die PC-Fassung ebenso.
 - Gelaufen in Brille und VR-Turbo mit Azgoroth, keine Fehler, keine fehlende Datei.
 
-Einspielen im Hauptordner des Spiels: `patch -p1 < glutfleck.patch`
+### 2. Weltenbaum (Ebene 1)
+
+**Der Weltenbaum zerfällt auf der Brille ab etwa 70 m in lose, eckige Platten.** Er ist 2,5-mal so groß wie ein gewöhnlicher Baum, bekommt aber dieselben Entfernungsgrenzen. Er zeigt also schon die gröbste Fernform, wenn er noch so groß im Bild steht wie sonst ein Baum in 28 m Entfernung. Als Wahrzeichen ist er von weit her zu sehen, zum Beispiel gleich neben dem Startplatz.
+
+![Links jetzt, rechts mit Vorschlag: oben vom Startplatz aus, unten herangezoomt](Weltenbaum.jpg)
+
+`Vorschlag/weltenbaum.patch` ändert nur `v2/js/world1.js` (drei Stellen): Bäume über 1,8-facher Größe behalten auf der Brille auch in der Ferne ihr mittleres Modell.
+
+- Kosten am Startplatz: zwei Zeichenaufrufe mehr (134 auf 136) und unter 1.000 Dreiecke (305.000 vorher wie nachher).
+- Keine neue Datei, die PC-Fassung ist unverändert.
+- Gelaufen in Brille (Sommer) und VR-Turbo (Herbst), keine Fehler, keine fehlende Datei.
+
+### Einspielen
+
+Im Hauptordner des Spiels, beide unabhängig voneinander: `patch -p1 < glutfleck.patch` und `patch -p1 < weltenbaum.patch`
 
 ## Ohne Befund
 
@@ -25,6 +41,7 @@ Einspielen im Hauptordner des Spiels: `patch -p1 < glutfleck.patch`
 | Gepackte Bilder gegen ungepackte | 468 verschiedene Bilder aus allen Ebenen und dem Schloss, jedes Bild Punkt für Punkt verglichen. Keines sichtbar schlechter, auch `GT_Boden_Relief` nicht |
 | Lage der feinen Bilder | 197 Paare aus kleiner und feiner Fassung: nichts gedreht, nichts gespiegelt, keine Farbverschiebung |
 | Bosse | alle Angriffe und Phasenwechsel von Eichbart, Hrimgar, Morl und Kheret, dazu Azgoroth und der Phönix, in Brille und VR-Turbo |
+| Rundgang mit Bildern | Standardblicke in allen fünf Ebenen, in Brille und VR-Turbo |
 | Mehrere Ebenen in einer Sitzung | Brille und VR-Turbo je alle fünf Ebenen mit Schloss dazwischen, kein Absturz |
 
 ## Hinweis zum Arbeitsspeicher
