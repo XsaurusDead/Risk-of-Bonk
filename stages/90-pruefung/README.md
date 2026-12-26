@@ -2,9 +2,11 @@
 
 Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest. An main wurde nichts geändert.
 
+**Ergebnis:** kein Absturz, keine Fehlermeldung, keine fehlende Datei. Zwei sichtbare Fehler, beide mit fertigem Vorschlag. Der erste ist seit `df771dc` auf main. Kleinere Schönheitsfehler stehen in der [Liste für danach](Liste-fuer-danach.md).
+
 ## Zwei Befunde, mit fertigen Vorschlägen
 
-### 1. Glutfleck im Endkampf (Ebene 5)
+### 1. Glutfleck im Endkampf (Ebene 5), auf main seit df771dc
 
 **Der Glutfleck ist auf der Brille eine einfarbige Scheibe mit 20 Ecken.** Er bleibt nach jeder Lavaeruption rund vier Sekunden liegen. Überlagern sich mehrere, entsteht ein flacher gelber Kreis. Am PC steht dort ein bewegter Lavasee.
 
@@ -32,7 +34,7 @@ Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest.
 
 ### Einspielen
 
-Im Hauptordner des Spiels, beide unabhängig voneinander: `patch -p1 < glutfleck.patch` und `patch -p1 < weltenbaum.patch`
+Im Hauptordner des Spiels: `patch -p1 < weltenbaum.patch`. Der Vorschlag passt ohne Anpassung auf `df771dc`.
 
 ## Ohne Befund
 
@@ -41,9 +43,9 @@ Im Hauptordner des Spiels, beide unabhängig voneinander: `patch -p1 < glutfleck
 | Gepackte Bilder gegen ungepackte | 468 verschiedene Bilder aus allen Ebenen und dem Schloss, jedes Bild Punkt für Punkt verglichen. Keines sichtbar schlechter, auch `GT_Boden_Relief` nicht |
 | Lage der feinen Bilder | 197 Paare aus kleiner und feiner Fassung: nichts gedreht, nichts gespiegelt, keine Farbverschiebung |
 | Bosse | alle Angriffe und Phasenwechsel von Eichbart, Hrimgar, Morl und Kheret, dazu Azgoroth und der Phönix, in Brille und VR-Turbo |
-| Rundgang mit Bildern | Standardblicke in allen fünf Ebenen, in Brille und VR-Turbo |
+| Rundgang mit Bildern | Standardblicke in allen fünf Ebenen in Brille und VR-Turbo, dazu das Schloss: Halle, elf Räume und zwei Zimmer im Brillen-Modus, Halle und fünf Räume in VR-Turbo |
 | Mehrere Ebenen in einer Sitzung | Brille und VR-Turbo je alle fünf Ebenen mit Schloss dazwischen, kein Absturz |
 
 ## Hinweis zum Arbeitsspeicher
 
-Wiederholte Besuche derselben Ebene kosten nichts Nennenswertes (dreimal Ebene 1: im Schloss jeweils rund 299 MB). Jede **neue** Ebene bleibt aber geladen. Nach allen fünf Ebenen in einer Sitzung waren es rund 650 MB und im Brillen-Modus rund 720 Shaderprogramme, am Anfang 290 MB und 183. Was eine echte Quest dabei macht, ist nicht gemessen. Für eine Vorführung über alle Ebenen ist es am sichersten, die Seite zwischendurch einmal neu zu laden.
+Wiederholte Besuche derselben Ebene kosten nichts Nennenswertes (dreimal Ebene 1: im Schloss jeweils rund 299 MB). Jede **neue** Ebene bleibt aber geladen. Nach allen fünf Ebenen in einer Sitzung waren es rund 640 MB und im Brillen-Modus rund 720 Shaderprogramme, am Anfang rund 250 MB und 183. Was eine echte Quest dabei macht, ist nicht gemessen. Für eine Vorführung über alle Ebenen ist es am sichersten, die Seite zwischendurch einmal neu zu laden.
