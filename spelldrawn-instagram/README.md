@@ -438,6 +438,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest3 #vrgaming #magic
 ```
 
+### Guess the spell (2027-02-01, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n18_guess.mp4`, `posts/n18_guess-cover.jpg`
+
+```
+How many did you get? Be honest.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #virtualreality #metaquest #vrgaming #quiz
+```
+
 ### She only comes out at night (2027-02-01, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n28_vesper.mp4`, `posts/n28_vesper-cover.jpg`
@@ -534,6 +546,18 @@ We have all been there. Send this to someone with bad handwriting.
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gaming #virtualreality #metaquest3 #vrgaming #magic
+```
+
+### Yes. A volcano. (2027-02-06, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n37_volcano.mp4`, `posts/n37_volcano-cover.jpg`
+
+```
+You draw it, the floor does the rest.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest3 #vrgaming #magic
 ```
 
 ### Winter, but personal (2027-02-07, 10:00 Uhr, eingeplant)

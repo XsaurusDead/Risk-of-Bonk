@@ -24,7 +24,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | So 03.01. 10:00 | Draw it. Cast it. (Reel) | **76** | 47 | 75 | 100 | 90 |
 | So 03.01. 19:00 | Boss 3 of 5 (Reel) | **85** | 98 | 60 | 100 | 80 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
-| Mo 04.01. 19:00 | 0.5% drop rate (Reel) | **95** | 95 | 85 | 100 | 100 |
+| Mo 04.01. 19:00 | 0.5% drop rate (Reel) | **93** | 95 | 85 | 100 | 90 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Di 05.01. 18:00 | So this rune summons a dragon (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
@@ -35,6 +35,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Fr 08.01. 19:00 | The last boss (Reel) | **93** | 96 | 85 | 100 | 90 |
 | Sa 09.01. 10:00 | Rank them 1 to 5 (Reel) | **73** | 50 | 60 | 100 | 90 |
 | So 10.01. 10:00 | Fireball cam (Reel) | **72** | 47 | 60 | 100 | 90 |
+| Mo 01.02. 14:00 | Guess the spell (Reel) | **85** | 61 | 85 | 100 | 100 |
 | Mo 01.02. 19:00 | She only comes out at night (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 02.02. 14:00 | I drew this and it stood up (Reel) | **72** | 54 | 60 | 100 | 80 |
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
@@ -43,6 +44,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Fr 05.02. 10:00 | Sound on (Reel) | **71** | 55 | 60 | 85 | 90 |
 | Fr 05.02. 19:00 | Look up (Reel) | **89** | 96 | 60 | 100 | 100 |
 | Sa 06.02. 10:00 | Third try (Reel) | **77** | 50 | 75 | 100 | 90 |
+| Sa 06.02. 19:00 | Yes. A volcano. (Reel) | **87** | 97 | 60 | 100 | 90 |
 | So 07.02. 10:00 | Winter, but personal (Reel) | **72** | 47 | 60 | 100 | 90 |
 | So 07.02. 19:00 | Light, but make it a weapon (Reel) | **87** | 98 | 60 | 100 | 90 |
 | Mo 08.02. 14:00 | This globe picks your world (Reel) | **79** | 61 | 70 | 100 | 90 |
@@ -127,6 +129,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - It jumps: keine Aufforderung (comment, tag, send, save, follow)
 - It jumps: keine Frage, auf die man antworten kann
+- 0.5% drop rate: gleiche Hashtags wie 1 anderer Post
 - 0.5% drop rate: keine Aufforderung (comment, tag, send, save, follow)
 - Nothing happens in this video: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
 - Nothing happens in this video: Thementag fehlt oder passt nicht zum Text: cozygames
@@ -165,6 +168,8 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Fireball cam: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Fireball cam: keine Aufforderung (comment, tag, send, save, follow)
 - Fireball cam: keine Frage, auf die man antworten kann
+- Guess the spell: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
+- Guess the spell: keine Aufforderung (comment, tag, send, save, follow)
 - She only comes out at night: Thementag fehlt oder passt nicht zum Text: characterdesign
 - She only comes out at night: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - She only comes out at night: keine Aufforderung (comment, tag, send, save, follow)
@@ -200,6 +205,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Third try: gleiche Hashtags wie 2 anderer Post
 - Third try: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Third try: keine Frage, auf die man antworten kann
+- Yes. A volcano.: gleiche Hashtags wie 1 anderer Post
+- Yes. A volcano.: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Yes. A volcano.: keine Aufforderung (comment, tag, send, save, follow)
+- Yes. A volcano.: keine Frage, auf die man antworten kann
 - Winter, but personal: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
 - Winter, but personal: Thementag fehlt oder passt nicht zum Text: characterdesign
 - Winter, but personal: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)

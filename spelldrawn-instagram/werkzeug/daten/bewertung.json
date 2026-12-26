@@ -660,14 +660,15 @@
   "art": "Reel",
   "wann": "2027-01-04T19:00",
   "tags": "#videogames #vr #metaquest3 #vrgaming #magic",
-  "punkte": 95,
+  "punkte": 93,
   "teile": {
    "zeit": 95,
-   "hashtags": 100,
+   "hashtags": 90,
    "text": 85,
    "medien": 100
   },
   "hinweise": [
+   "gleiche Hashtags wie 1 anderer Post",
    "keine Aufforderung (comment, tag, send, save, follow)"
   ],
   "technik": {
@@ -1012,6 +1013,37 @@
   }
  },
  {
+  "nr": 118,
+  "titel": "Guess the spell",
+  "art": "Reel",
+  "wann": "2027-02-01T14:00",
+  "tags": "#gamer #virtualreality #metaquest #vrgaming #quiz",
+  "punkte": 85,
+  "teile": {
+   "zeit": 61,
+   "hashtags": 100,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.5,
+   "mb": 17.0,
+   "ton": true,
+   "lufs": -14.5,
+   "spitze": -2.0,
+   "ende_db": -56.5,
+   "bewegung": 2.64
+  }
+ },
+ {
   "nr": 128,
   "titel": "She only comes out at night",
   "art": "Reel",
@@ -1276,6 +1308,39 @@
    "spitze": -2.4,
    "ende_db": -43.7,
    "bewegung": 1.47
+  }
+ },
+ {
+  "nr": 137,
+  "titel": "Yes. A volcano.",
+  "art": "Reel",
+  "wann": "2027-02-06T19:00",
+  "tags": "#videogames #vr #metaquest3 #vrgaming #magic",
+  "punkte": 87,
+  "teile": {
+   "zeit": 97,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "gleiche Hashtags wie 1 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 11.1,
+   "mb": 14.3,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.2,
+   "ende_db": -41.7,
+   "bewegung": 9.75
   }
  },
  {
