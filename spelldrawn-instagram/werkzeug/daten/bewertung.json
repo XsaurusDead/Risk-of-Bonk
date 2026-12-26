@@ -1052,6 +1052,40 @@
   }
  },
  {
+  "nr": 129,
+  "titel": "Kael plays with fire",
+  "art": "Reel",
+  "wann": "2027-02-04T09:00",
+  "tags": "#gamer #virtualreality #metaquest3 #vrgaming #characterdesign",
+  "punkte": 78,
+  "teile": {
+   "zeit": 67,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00",
+   "Thementag fehlt oder passt nicht zum Text: characterdesign",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.0,
+   "mb": 17.9,
+   "ton": true,
+   "lufs": -13.5,
+   "spitze": -2.3,
+   "ende_db": -43.9,
+   "bewegung": 11.12
+  }
+ },
+ {
   "nr": 133,
   "titel": "There were",
   "art": "Reel",

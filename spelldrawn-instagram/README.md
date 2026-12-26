@@ -450,6 +450,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #vr #metaquest3 #vrgames #magic
 ```
 
+### Kael plays with fire (2027-02-04, 09:00 Uhr, eingeplant)
+
+Dateien: `posts/n29_kael.mp4`, `posts/n29_kael-cover.jpg`
+
+```
+Kael, fire summoner. Stand back a little.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #virtualreality #metaquest3 #vrgaming #characterdesign
+```
+
 ### There were (2027-02-04, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n33_there-were.mp4`, `posts/n33_there-were-cover.jpg`
