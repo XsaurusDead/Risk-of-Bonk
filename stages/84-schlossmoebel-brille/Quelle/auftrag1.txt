@@ -1,0 +1,1 @@
+Kaminfeuer:3847:0.03:0.02:0.05 Globusdrache:4631:0.03:0.02:0.05 NightstandShelf:3686:0.03:0.02:0.05 BookStand:5655:0.03:0.12:0.3 D_Pedestal2:6035:0.03:0.02:0.05 CandleStickTriple_hub:2866:0.03:0.12:0.3 Cauldron:7097:0.03:0.12:0.3 Globusgestell:7688:0.03:0.12:0.3

@@ -1,0 +1,106 @@
+--- a/v2/js/mondschloss.js
++++ b/v2/js/mondschloss.js
+@@ -61,36 +61,61 @@
+ // Baustein in einen StaticBatch legen
+ export const lege = (batch, name, m, chunk, ton = null) => { for (const p of teile(name, ton)) batch.addGeo(p.geo, p.mat, m, chunk, p.stufen); };
+ 
++// ---- Fernstufen für alles, was nicht im StaticBatch liegt (Weltkugel, Lichterkranz, fliegende Bücher): alle Listen hintereinander in einem Index, vor jedem Zeichnen
++// der passende Abschnitt. Die Listen gelten für Maßstab 1; ein Buch in 0,3-facher Größe ist nach einem Drittel des Wegs so klein im Bild und wechselt entsprechend früher.
++const AUGE = new THREE.Vector3(), ORT = new THREE.Vector3();
++export const FERNAB = () => MO.leicht ? [6, 10, 18] : [9, 15, 30];
++// T: [{ zahl: Ecken des Teils, u: userData mit fern und weit }] in der Reihenfolge, in der die Teile im Netz m liegen
++function mitFerne(m, T) {
++  const G = m.geometry, I0 = G.index?.array; if (!I0 || !T.some(t => t.u.fern) || T.reduce((n, t) => n + t.zahl, 0) !== G.attributes.position.count || T.some(t => !t.voll)) return;
++  const L = [I0]; for (let k = 0; k < 3; k++) { const l = []; let vo = 0; for (const t of T) { const F = t.u.fern, I = F ? (k === 2 ? t.u.weit || F[1] : F[k]) : t.voll; for (let i = 0; i < I.length; i++) l.push(I[i] + vo); vo += t.zahl; } L.push(l); }
++  const von = []; let n = 0; for (const l of L) { von.push([n, l.length]); n += l.length; } const I = new I0.constructor(n); L.forEach((l, i) => I.set(l, von[i][0]));
++  const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(...von[0]); if (!G.boundingSphere) G.computeBoundingSphere(); g.boundingBox = G.boundingBox; g.boundingSphere = G.boundingSphere; m.geometry = g;
++  const D = FERNAB(), K = G.boundingSphere; let stufe = 0;
++  m.onBeforeRender = (r, s, cam) => {
++    const e = m.matrixWorld, w = e.getMaxScaleOnAxis() || 1, d = AUGE.setFromMatrixPosition(cam.matrixWorld).distanceTo(ORT.copy(K.center).applyMatrix4(e)) / w - K.radius; let k = 0; while (k < 3 && d > D[k] * (stufe > k ? 0.9 : 1)) k++;
++    stufe = k; g.setDrawRange(...von[k]);
++  };
++}
++
+ // ---- Baustein als eigene Gruppe, die das Spiel selbst bewegt (fliegendes Buch, Luftschiff, Lichterkranz, Händler).
+ // rfmove.js würfelt den Takt sonst aus dem Standort; wandert der Drehpunkt, würde er springen. Ein negativer Maßstab (rfD.w) schaltet das ab.
+ // wahl: nur diese Teile nehmen
+ export function gruppe(name, { ton = null, takt = 0, wahl = null } = {}) {
+-  const g = new THREE.Group(); g.name = 'MO_' + name;
++  const g = new THREE.Group(), je = new Map(); g.name = 'MO_' + name;
+   for (const p of teile(name, ton)) {
+     if (wahl && !wahl(p)) continue;
+     let geo = p.geo;
+     if (geo.attributes.rfD) { geo = geo.clone(); const A = geo.attributes.rfD, D = new Float32Array(A.count * 4); for (let i = 0; i < A.count; i++) { D[i * 4] = A.getX(i) + takt; D[i * 4 + 1] = A.getY(i); D[i * 4 + 2] = A.getZ(i); D[i * 4 + 3] = -1; } geo.setAttribute('rfD', new THREE.BufferAttribute(D, 4)); geo.userData = {}; }
+     const m = new THREE.Mesh(geo, p.mat); m.frustumCulled = !geo.attributes.rfD; g.add(m);
++    if (!je.has(p.mat)) je.set(p.mat, []); je.get(p.mat).push({ zahl: geo.attributes.position.count, voll: p.geo.index?.array, u: p.geo.userData });
+   }
+-  buendeln(g); for (const m of g.children) if (m.geometry.attributes.rfD) m.frustumCulled = false;
++  buendeln(g); for (const m of g.children) { if (m.geometry.attributes.rfD) m.frustumCulled = false; mitFerne(m, je.get(m.material)); }
+   return g;
+ }
+ 
+ // Einzelne Teile eines Bausteins um einen Drehpunkt bewegen (Türflügel)
+ function gelenk(name, wahl, x, y, z) { const g = new THREE.Group(), k = gruppe(name, { wahl }); g.position.set(x, y, z); k.position.set(-x, -y, -z); g.add(k); return g; }
+ 
++// Dieselben Ecken mit einer anderen Dreiecksliste
++export const mitListe = (geo, l) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(l, 1)); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; g.userData = { shared: true }; return g; };
++
+ // ---- Rollleitern (Clip „Rollen“): alle zusammen ein Aufruf je Teil. Ab und zu gleitet eine wie von Geisterhand am Regal entlang, nie dicht am Spieler.
+ // liste: [{ a, y, m, col }] – Winkel, Stockwerk, Lage in Ruhe, Kreis der Kollision; R: Radius der Laufbahn, F: Radius der Füße
+ export function macheLeitern(liste, R, F) {
+   const root = new THREE.Group(), rad = 0.053, je = [], weg = liste.map(() => 0), M = new THREE.Matrix4(), D = new THREE.Matrix4(), W = new THREE.Matrix4(), T = new THREE.Matrix4();
+-  for (const p of teile('Rollleiter')) { const n = /_RadL$/.test(p.ast) ? 2 : /_RadR$/.test(p.ast) ? 0 : 1; if (!n) continue; const im = new THREE.InstancedMesh(p.geo, instanzMat(p.mat), liste.length * n); im.frustumCulled = false; root.add(im); je.push([im, n]); }
+-  const stelle = (i) => {
+-    const l = liste[i], w = weg[i]; M.multiplyMatrices(D.makeRotationY(-w / R), l.m); W.makeTranslation(-0.26, rad, 0.75).multiply(T.makeRotationZ(-w / rad)).multiply(T.makeTranslation(0.26, -rad, -0.75));
+-    for (const [im, n] of je) { if (n === 1) im.setMatrixAt(i, M); else for (let k = 0; k < 2; k++) im.setMatrixAt(i * 2 + k, D.multiplyMatrices(M, T.makeTranslation(k * 0.52, 0, 0)).multiply(W)); im.instanceMatrix.needsUpdate = true; }
++  for (const p of teile('Rollleiter')) { const n = /_RadL$/.test(p.ast) ? 2 : /_RadR$/.test(p.ast) ? 0 : 1; if (!n) continue; const netz = (geo) => { const im = new THREE.InstancedMesh(geo, instanzMat(p.mat), liste.length * n); im.frustumCulled = false; im.count = 0; im.visible = false; root.add(im); return im; }, F = p.geo.userData.fern; je.push([[netz(p.geo), F ? netz(mitListe(p.geo, F[0])) : null], n]); }
++  // Nahe Leitern fein, ab der ersten Grenze die Fernliste; jede Fassung zeichnet ihre Leitern in einem Rutsch
++  const weitweg = liste.map(() => 0), lege_ = () => { for (const [N, n] of je) for (let s = 0; s < 2; s++) { const im = N[s]; if (!im) continue; let q = 0; for (let i = 0; i < liste.length; i++) { if (N[1] && weitweg[i] !== s) continue; const [m, r] = lagen[i]; if (n === 1) im.setMatrixAt(q++, m); else for (const x of r) im.setMatrixAt(q++, x); } im.count = q; im.visible = q > 0; im.instanceMatrix.needsUpdate = true; } };
++  const lagen = liste.map(() => [new THREE.Matrix4(), [new THREE.Matrix4(), new THREE.Matrix4()]]);
++  const stelle = (i, gleich = true) => {
++    const l = liste[i], w = weg[i], [m, r] = lagen[i]; M.multiplyMatrices(D.makeRotationY(-w / R), l.m); W.makeTranslation(-0.26, rad, 0.75).multiply(T.makeRotationZ(-w / rad)).multiply(T.makeTranslation(0.26, -rad, -0.75));
++    m.copy(M); for (let k = 0; k < 2; k++) r[k].multiplyMatrices(M, T.makeTranslation(k * 0.52, 0, 0)).multiply(W); if (gleich) lege_();
+     if (l.col) { l.col.x = Math.cos(l.a + w / R) * F; l.col.z = Math.sin(l.a + w / R) * F; }
+   };
+-  liste.forEach((_, i) => stelle(i)); let i = -1, von = 0, nach = 0, zeit = 0, dauer = 1, pause = 6;
++  liste.forEach((_, i) => stelle(i, false)); lege_(); let i = -1, von = 0, nach = 0, zeit = 0, dauer = 1, pause = 6;
+   return { root, weg, update(dt, cam) {
++    { const ab = FERNAB()[0]; let neu = false; for (let q = 0; q < liste.length; q++) { const e = lagen[q][0].elements, d = Math.hypot(cam.x - e[12], cam.y - e[13] - 1.4, cam.z - e[14]) - 1.2, s = d > ab * (weitweg[q] ? 0.9 : 1) ? 1 : 0; if (s !== weitweg[q]) { weitweg[q] = s; neu = true; } } if (neu) lege_(); }
+     if (i < 0) { pause -= dt; if (pause > 0) return; pause = 5 + Math.random() * 7; const j = Math.floor(Math.random() * liste.length), l = liste[j]; if (Math.abs(cam.y - 1.6 - l.y) < 2 && Math.hypot(cam.x - Math.cos(l.a) * F, cam.z - Math.sin(l.a) * F) < 2.4) return; i = j; von = weg[j]; nach = von ? (Math.random() < 0.6 ? 0 : -von) : Math.random() < 0.5 ? 0.52 : -0.52; zeit = 0; dauer = Math.abs(nach - von) * 2.6; }
+     zeit += dt; const f = Math.min(1, zeit / dauer); weg[i] = von + (nach - von) * f * f * (3 - 2 * f); stelle(i); if (f === 1) i = -1;
+   } };
+--- a/v2/js/trophaeen.js
++++ b/v2/js/trophaeen.js
+@@ -2,6 +2,7 @@
+ // Zeigt man auf eine Trophäe, nennt ein Schild Namen, Stufe und nächste Schwelle. In der Mitte dreht sich der Ehrenpokal, der mit der Zahl aller Stufen wächst.
+ import * as THREE from 'three';
+ import { lib } from './assets.js';
++import { mitListe, FERNAB } from './mondschloss.js';
+ import { ACHIEVEMENTS, tierOf, tierLabel, tierReward, stat } from './progress.js';
+ import { RAUM } from './schlossplan.js';
+ 
+@@ -13,15 +14,18 @@
+   for (const [, x, z, ry] of W) { const m = b.M(x, 0, z, ry); for (const y of [2.60, 2.05, 1.50, 0.95]) for (let i = 0; i < 5; i++) platz.push(m.clone().multiply(TM.makeTranslation(-1.16 + i * 0.58, y, 0.09))); }
+   const n = Math.min(platz.length, ACHIEVEMENTS.length), netze = {}, mats = []; const glanz = { value: 0 };
+   // Alle Trophäen einer Form in einem Rutsch; Farbe = Stufe, die letzte Stufe schillert
+-  const netz = (name, anz, metall) => { const e = lib[name]; if (!e) return []; return e.parts.map(p => { const m = p.mat.clone(); m.emissiveMap = null; m.emissive?.setScalar(0); if (metall) { m.map = null; m.onBeforeCompile = (s) => { s.uniforms.uT = glanz; s.vertexShader = 'varying vec3 vN2, vP2;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vN2 = normalize(transformedNormal); vP2 = mvPosition.xyz;'); s.fragmentShader = 'uniform float uT; varying vec3 vN2, vP2;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 n = normalize(vN2), e = normalize(-vP2), r = reflect(-e, n); float da = smoothstep(0.10, 0.30, max(vColor.r, vColor.b)), g = pow(max(r.y, 0.0), 8.0) * 0.16 + pow(max(dot(r, normalize(vec3(-0.5, 0.45, 0.7))), 0.0), 30.0) * 0.55, h = 0.06 + 0.26 * smoothstep(-0.4, 0.9, r.y + 0.25 * sin(r.x * 5.0)), pr = smoothstep(0.88, 0.97, vColor.b) * step(vColor.g, 0.6); vec3 reg = 0.5 + 0.5 * cos(6.283 * (vec3(0.0, 0.33, 0.67) + dot(n, e) * 0.9 + uT * 0.08)); vec3 f = mix(vColor, mix(vColor, reg, 0.6), pr); outgoingLight = mix(outgoingLight * 0.55 + vec3(0.10, 0.11, 0.16) * pow(1.0 - max(dot(n, e), 0.0), 2.0), outgoingLight * 0.34 + f * h + (f * 0.75 + 0.25) * g, da); }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'trophaee'; } mats.push(m); const q = new THREE.InstancedMesh(p.geo, m, anz); q.frustumCulled = false; q.raycast = () => {}; b.g.add(q); return q; }); };
+-  const L = ACHIEVEMENTS.slice(0, n).map((a, i) => ({ a, i, form: formVon(a), m: platz[i], t: -1 })); for (const f of new Set(L.map(q => q.form))) { const l = L.filter(q => q.form === f); netze[f] = netz(`SM_Tr_${f}_T`, l.length, true); l.forEach((q, k) => { q.k = k; for (const N of netze[f]) { N.setMatrixAt(k, q.m); N.setColorAt(k, F.setRGB(...STUFE[0])); } }); }
+-  const sockel = netz('SM_Tr_Sockel', n, false); L.forEach((q, i) => { for (const N of sockel) N.setMatrixAt(i, q.m); });
++  const netz = (name, anz, metall, zwei = true) => { const e = lib[name]; if (!e) return []; return e.parts.map(p => { const m = p.mat.clone(); m.emissiveMap = null; m.emissive?.setScalar(0); if (metall) { m.map = null; m.onBeforeCompile = (s) => { s.uniforms.uT = glanz; s.vertexShader = 'varying vec3 vN2, vP2;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vN2 = normalize(transformedNormal); vP2 = mvPosition.xyz;'); s.fragmentShader = 'uniform float uT; varying vec3 vN2, vP2;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 n = normalize(vN2), e = normalize(-vP2), r = reflect(-e, n); float da = smoothstep(0.10, 0.30, max(vColor.r, vColor.b)), g = pow(max(r.y, 0.0), 8.0) * 0.16 + pow(max(dot(r, normalize(vec3(-0.5, 0.45, 0.7))), 0.0), 30.0) * 0.55, h = 0.06 + 0.26 * smoothstep(-0.4, 0.9, r.y + 0.25 * sin(r.x * 5.0)), pr = smoothstep(0.88, 0.97, vColor.b) * step(vColor.g, 0.6); vec3 reg = 0.5 + 0.5 * cos(6.283 * (vec3(0.0, 0.33, 0.67) + dot(n, e) * 0.9 + uT * 0.08)); vec3 f = mix(vColor, mix(vColor, reg, 0.6), pr); outgoingLight = mix(outgoingLight * 0.55 + vec3(0.10, 0.11, 0.16) * pow(1.0 - max(dot(n, e), 0.0), 2.0), outgoingLight * 0.34 + f * h + (f * 0.75 + 0.25) * g, da); }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'trophaee'; } mats.push(m); const neu = (geo) => { const q = new THREE.InstancedMesh(geo, m, anz); q.frustumCulled = false; q.raycast = () => {}; b.g.add(q); return q; }, q = neu(p.geo), I = zwei && p.geo.userData.fern?.[0]; if (I) { q.userData.fern = neu(mitListe(p.geo, I)); q.userData.fern.count = 0; q.userData.fern.visible = false; } return q; }); };
++  // Nahe Trophäen fein, ab der ersten Grenze die Fernliste: Jede Form teilt ihre Plätze auf beide Netze auf (Lage und Farbe zusammen)
++  const setze = (N, l, farbe) => { const E = N.userData.fern; let a = 0, c = 0; for (const q of l) { const im = E && q.weit ? E : N, k = im === N ? a++ : c++; im.setMatrixAt(k, q.m); if (farbe) im.setColorAt(k, F.setRGB(...STUFE[q.s])); } for (const [im, n] of [[N, a], [E, c]]) if (im) { im.count = n; im.visible = n > 0; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; } };
++  const L = ACHIEVEMENTS.slice(0, n).map((a, i) => ({ a, i, form: formVon(a), m: platz[i], t: -1, s: 0, weit: false })); for (const f of new Set(L.map(q => q.form))) { const l = L.filter(q => q.form === f); netze[f] = netz(`SM_Tr_${f}_T`, l.length, true); netze[f].l = l; for (const N of netze[f]) { N.userData.fern?.setColorAt(0, F.setRGB(...STUFE[0])); setze(N, l, true); } }
++  const sockel = netz('SM_Tr_Sockel', n, false, false); for (const N of sockel) setze(N, L, false);
+   // Ehrenpokal in der Mitte
+-  const ehren = netz('SM_Tr_Pokal_T', 1, true), es = netz('SM_Tr_Sockel', 1, false); let anteil = 0;
+-  const auffrischen = () => { let g = 0, a = 0; for (const q of L) { const n = q.a.tiers.length, t = tierOf(q.a); g += t; a += n; if (t === q.t) continue; q.t = t; const s = t === 0 ? 0 : t === n ? (n === 1 ? 3 : 4) : Math.min(3, Math.max(1, Math.round(t / n * 3))); for (const N of netze[q.form]) { N.setColorAt(q.k, F.setRGB(...STUFE[s])); N.instanceColor.needsUpdate = true; } } anteil = g / a; for (const N of ehren) { N.setColorAt(0, F.setRGB(...STUFE[anteil >= 1 ? 4 : anteil > 0.5 ? 3 : anteil > 0.2 ? 2 : 1])); N.instanceColor.needsUpdate = true; } };
++  const ehren = netz('SM_Tr_Pokal_T', 1, true, false), es = netz('SM_Tr_Sockel', 1, false, false); let anteil = 0;
++  const auffrischen = () => { let g = 0, a = 0; const um = new Set(); for (const q of L) { const n = q.a.tiers.length, t = tierOf(q.a); g += t; a += n; if (t === q.t) continue; q.t = t; q.s = t === 0 ? 0 : t === n ? (n === 1 ? 3 : 4) : Math.min(3, Math.max(1, Math.round(t / n * 3))); um.add(q.form); } for (const f of um) for (const N of netze[f]) setze(N, netze[f].l, true); anteil = g / a; for (const N of ehren) { N.setColorAt(0, F.setRGB(...STUFE[anteil >= 1 ? 4 : anteil > 0.5 ? 3 : anteil > 0.2 ? 2 : 1])); N.instanceColor.needsUpdate = true; } };
+   auffrischen();
++  const teile = () => { const e = h.kamera?.matrixWorld.elements; if (!e) return; const ab = FERNAB()[0]; let um = null; for (const q of L) { const m = q.m.elements, d = Math.hypot(e[12] - m[12], e[13] - m[13] - 0.2, e[14] - m[14]) - 0.25, w = d > ab * (q.weit ? 0.9 : 1); if (w !== q.weit) { q.weit = w; (um ??= new Set()).add(q.form); } } if (um) { for (const f of um) for (const N of netze[f]) setze(N, netze[f].l, true); } };
+   const zahl = (v) => v.toLocaleString('de-DE');
+   for (const q of L) { const p = new THREE.Vector3(0, 0.30, 0.05).applyMatrix4(q.m); D.neu({ id: 'trophaee' + q.i, raum: 'ruhm', p, r: 0.22, hoch: 0.24, weite: 5.5, funke: false, text: () => `${q.a.name} (${tierOf(q.a)} von ${q.a.tiers.length})`, tu() { const t = tierOf(q.a), voll = t >= q.a.tiers.length; h.ton?.(t ? 'rune' : 'draw'); D.sag(voll ? `${q.a.desc}. Vollendet!` : `${q.a.desc}. ${q.a.labels ? 'Nächste Stufe: ' + tierLabel(q.a, t + 1) : `${zahl(Math.min(stat(q.a.stat), q.a.tiers[t]))} von ${tierLabel(q.a, t + 1)}`}. Belohnung: ${tierReward(q.a, t + 1)}`, p.clone().add(new THREE.Vector3(0, 0.42, 0)), { titel: q.a.name, id: 'trophaee', dauer: 6, farbe: ['#b8b0c8', '#e0a070', '#d8e4f4', '#ffd870'][Math.min(3, t)] }); } }); }
+   const mitte = b.P(0, 1.15, -4.0); D.neu({ id: 'ehrenpokal', raum: 'ruhm', p: mitte, r: 0.5, weite: 3.6, text: 'Ehrenpokal bestaunen', tu() { h.ton?.('levelUp'); D.sag(`Du hast ${Math.round(anteil * 100)} % aller Erfolgsstufen erreicht.`, mitte.clone().add(new THREE.Vector3(0, 0.75, 0)), { id: 'trophaee', dauer: 5 }); } });
+-  return { auffrischen, L, update(dt, t, S) { if (!S.has('ruhm')) return; glanz.value = t; const g = 1.7 + anteil * 0.5, m = b.M(0, 0.26, -4.0, t * 0.35); TM.makeScale(g, g, g); m.multiply(TM); for (const N of [...ehren, ...es]) { N.setMatrixAt(0, m); N.instanceMatrix.needsUpdate = true; } } };
++  return { auffrischen, L, update(dt, t, S) { if (!S.has('ruhm')) return; glanz.value = t; teile(); const g = 1.7 + anteil * 0.5, m = b.M(0, 0.26, -4.0, t * 0.35); TM.makeScale(g, g, g); m.multiply(TM); for (const N of [...ehren, ...es]) { N.setMatrixAt(0, m); N.instanceMatrix.needsUpdate = true; } } };
+ }
