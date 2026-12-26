@@ -652,6 +652,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #vr #metaquest3 #vrgames #characterdesign
 ```
 
+### Runes, but as music (2027-02-09, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n44_rune-music.mp4`, `posts/n44_rune-music-cover.jpg`
+
+```
+Sound on. Which one is your favorite?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest #vrgaming #magic
+```
+
 ### Stay a second (2027-02-09, 18:00 Uhr, eingeplant)
 
 Dateien: `posts/n25_aurora.mp4`, `posts/n25_aurora-cover.jpg`

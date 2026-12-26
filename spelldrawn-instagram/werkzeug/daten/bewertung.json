@@ -42,7 +42,7 @@
   },
   "hinweise": [
    "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
-   "gleiche Hashtags wie 1 anderer Post",
+   "gleiche Hashtags wie 2 anderer Post",
    "keine Aufforderung (comment, tag, send, save, follow)"
   ],
   "technik": {
@@ -437,7 +437,7 @@
   },
   "hinweise": [
    "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
-   "gleiche Hashtags wie 1 anderer Post",
+   "gleiche Hashtags wie 2 anderer Post",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "Tonspitze -0.3 dB, Gefahr von Verzerrung"
   ],
@@ -1568,6 +1568,39 @@
    "spitze": -2.2,
    "ende_db": -36.0,
    "bewegung": 12.71
+  }
+ },
+ {
+  "nr": 144,
+  "titel": "Runes, but as music",
+  "art": "Reel",
+  "wann": "2027-02-09T14:00",
+  "tags": "#gaming #virtualreality #metaquest #vrgaming #magic",
+  "punkte": 77,
+  "teile": {
+   "zeit": 54,
+   "hashtags": 90,
+   "text": 85,
+   "medien": 85
+  },
+  "hinweise": [
+   "Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00",
+   "gleiche Hashtags wie 2 anderer Post",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "Lautheit -16.8 LUFS statt etwa -14"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.1,
+   "mb": 15.8,
+   "ton": true,
+   "lufs": -16.8,
+   "spitze": -2.7,
+   "ende_db": -41.9,
+   "bewegung": 6.54
   }
  },
  {

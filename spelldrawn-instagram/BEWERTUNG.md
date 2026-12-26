@@ -52,12 +52,13 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | So 07.02. 19:00 | Light, but make it a weapon (Reel) | **87** | 98 | 60 | 100 | 90 |
 | Mo 08.02. 14:00 | This globe picks your world (Reel) | **79** | 61 | 70 | 100 | 90 |
 | Mo 08.02. 19:00 | He never works alone (Reel) | **87** | 95 | 60 | 100 | 90 |
+| Di 09.02. 14:00 | Runes, but as music (Reel) | **77** | 54 | 85 | 85 | 90 |
 | Di 09.02. 18:00 | Stay a second (Reel) | **88** | 100 | 75 | 85 | 90 |
 
 ## Hinweise
 
 - One rune did this: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
-- One rune did this: gleiche Hashtags wie 1 anderer Post
+- One rune did this: gleiche Hashtags wie 2 anderer Post
 - One rune did this: keine Aufforderung (comment, tag, send, save, follow)
 - You get to live here: Thementag fehlt oder passt nicht zum Text: fantasy
 - You get to live here: gleiche Hashtags wie 2 anderer Post
@@ -104,7 +105,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Happy new year: keine Aufforderung (comment, tag, send, save, follow)
 - Happy new year: keine Frage, auf die man antworten kann
 - Fire or ice: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
-- Fire or ice: gleiche Hashtags wie 1 anderer Post
+- Fire or ice: gleiche Hashtags wie 2 anderer Post
 - Fire or ice: keine Aufforderung (comment, tag, send, save, follow)
 - Fire or ice: Tonspitze -0.3 dB, Gefahr von Verzerrung
 - Boss 2 of 5: Thementag fehlt oder passt nicht zum Text: fantasy
@@ -236,6 +237,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - He never works alone: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - He never works alone: keine Aufforderung (comment, tag, send, save, follow)
 - He never works alone: keine Frage, auf die man antworten kann
+- Runes, but as music: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
+- Runes, but as music: gleiche Hashtags wie 2 anderer Post
+- Runes, but as music: keine Aufforderung (comment, tag, send, save, follow)
+- Runes, but as music: Lautheit -16.8 LUFS statt etwa -14
 - Stay a second: Thementag fehlt oder passt nicht zum Text: gameart
 - Stay a second: keine Aufforderung (comment, tag, send, save, follow)
 - Stay a second: keine Frage, auf die man antworten kann
@@ -243,6 +248,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Plan: Post 145 und 149 liegen nur 4:00:00 auseinander
 - Plan: Post 121 und 112 liegen nur 4:00:00 auseinander
 - Plan: Post 140 und 132 liegen nur 4:00:00 auseinander
+- Plan: Post 144 und 125 liegen nur 4:00:00 auseinander
 
 ## Grundlage der Uhrzeiten
 
