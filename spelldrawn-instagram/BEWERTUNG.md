@@ -26,6 +26,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
 | Sa 06.02. 10:00 | Third try (Reel) | **77** | 50 | 75 | 100 | 90 |
 | Mo 08.02. 19:00 | He never works alone (Reel) | **87** | 95 | 60 | 100 | 90 |
+| Di 09.02. 18:00 | Stay a second (Reel) | **88** | 100 | 75 | 85 | 90 |
 
 ## Hinweise
 
@@ -108,6 +109,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - He never works alone: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - He never works alone: keine Aufforderung (comment, tag, send, save, follow)
 - He never works alone: keine Frage, auf die man antworten kann
+- Stay a second: Thementag fehlt oder passt nicht zum Text: gameart
+- Stay a second: keine Aufforderung (comment, tag, send, save, follow)
+- Stay a second: keine Frage, auf die man antworten kann
+- Stay a second: Lautheit -17.2 LUFS statt etwa -14
 - Plan: Post 140 und 132 liegen nur 4:00:00 auseinander
 
 ## Grundlage der Uhrzeiten

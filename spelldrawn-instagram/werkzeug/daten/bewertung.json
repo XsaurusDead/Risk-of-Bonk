@@ -714,5 +714,38 @@
    "ende_db": -36.0,
    "bewegung": 12.71
   }
+ },
+ {
+  "nr": 125,
+  "titel": "Stay a second",
+  "art": "Reel",
+  "wann": "2027-02-09T18:00",
+  "tags": "#videogames #vr #metaquest #vrgaming #gameart",
+  "punkte": 88,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 90,
+   "text": 75,
+   "medien": 85
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: gameart",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann",
+   "Lautheit -17.2 LUFS statt etwa -14"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 14.4,
+   "mb": 18.5,
+   "ton": true,
+   "lufs": -17.2,
+   "spitze": -6.0,
+   "ende_db": -37.2,
+   "bewegung": 1.63
+  }
  }
 ]
