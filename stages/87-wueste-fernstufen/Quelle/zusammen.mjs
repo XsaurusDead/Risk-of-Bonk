@@ -1,0 +1,5 @@
+// zusammen.mjs <ziel_fern.bin> <nah.bin> <weit.bin>: Zwischenliste (eine Stufe) und Weitstufe der _fern-Modelle zu einer Datei im Aufbau von fernstufen()
+import fs from 'fs'; import { lesen } from './packen.mjs'; const [, , ziel, nah, weit] = process.argv, kopf = [], daten = []; let ab = 0;
+const lies = (f) => { const B = lesen(f), n = B.readUInt32LE(0); return [JSON.parse(B.subarray(4, 4 + n)), new Uint16Array(new Uint8Array(B.subarray(4 + n)).buffer)]; }, lege = (N) => { const o = ab; daten.push(Buffer.from(Uint16Array.from(N).buffer)); ab += N.length; return [o, N.length]; };
+{ const [K, I] = lies(nah); for (const e of K) { const p = lege(I.subarray(e[4], e[4] + e[5])); kopf.push([...e.slice(0, 4), ...p, ...p]); } } if (weit) { const [K, I] = lies(weit); for (const e of K) kopf.push([...e.slice(0, 4), -1, 0, -1, 0, ...lege(I.subarray(e[4], e[4] + e[5]))]); }
+const j = Buffer.from(JSON.stringify(kopf)), pad = (4 - j.length % 4) % 4, H = Buffer.alloc(4); H.writeUInt32LE(j.length + pad); fs.writeFileSync(ziel, Buffer.concat([H, j, Buffer.alloc(pad, 32), ...daten])); console.log(ziel.split('/').pop(), kopf.length, 'Einträge', fs.statSync(ziel).size, 'Byte');
