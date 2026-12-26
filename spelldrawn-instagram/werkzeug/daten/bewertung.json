@@ -131,14 +131,15 @@
   "art": "Reel",
   "wann": "2026-12-27T19:00",
   "tags": "#gaming #vr #metaquest3 #vrgames #magic",
-  "punkte": 89,
+  "punkte": 87,
   "teile": {
    "zeit": 98,
-   "hashtags": 100,
+   "hashtags": 90,
    "text": 70,
    "medien": 90
   },
   "hinweise": [
+   "gleiche Hashtags wie 1 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "Tonspitze -0.4 dB, Gefahr von Verzerrung"
@@ -823,16 +824,17 @@
   "art": "Reel",
   "wann": "2027-02-02T14:00",
   "tags": "#videogames #virtualreality #metaquest3 #vrgames #fantasy",
-  "punkte": 74,
+  "punkte": 72,
   "teile": {
    "zeit": 54,
-   "hashtags": 90,
+   "hashtags": 80,
    "text": 60,
    "medien": 100
   },
   "hinweise": [
    "Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00",
    "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "gleiche Hashtags wie 1 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "keine Frage, auf die man antworten kann"
@@ -881,6 +883,39 @@
    "spitze": -1.1,
    "ende_db": -33.7,
    "bewegung": 5.76
+  }
+ },
+ {
+  "nr": 133,
+  "titel": "There were",
+  "art": "Reel",
+  "wann": "2027-02-04T19:00",
+  "tags": "#gaming #vr #metaquest3 #vrgames #magic",
+  "punkte": 87,
+  "teile": {
+   "zeit": 96,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "gleiche Hashtags wie 1 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 11.8,
+   "mb": 14.8,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.3,
+   "ende_db": -40.1,
+   "bewegung": 1.97
   }
  },
  {
@@ -1048,6 +1083,39 @@
    "spitze": -2.9,
    "ende_db": -58.3,
    "bewegung": 11.55
+  }
+ },
+ {
+  "nr": 120,
+  "titel": "This globe picks your world",
+  "art": "Reel",
+  "wann": "2027-02-08T14:00",
+  "tags": "#videogames #virtualreality #metaquest3 #vrgames #fantasy",
+  "punkte": 79,
+  "teile": {
+   "zeit": 61,
+   "hashtags": 90,
+   "text": 70,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00",
+   "gleiche Hashtags wie 1 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.8,
+   "mb": 17.6,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.6,
+   "ende_db": -43.6,
+   "bewegung": 9.78
   }
  },
  {

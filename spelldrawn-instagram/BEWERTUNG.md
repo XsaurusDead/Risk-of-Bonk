@@ -8,7 +8,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Sa 26.12. 10:00 | One rune did this (Reel) | **78** | 47 | 85 | 100 | 90 |
 | Sa 26.12. 19:00 | You get to live here (Reel) | **88** | 98 | 70 | 100 | 80 |
 | So 27.12. 10:00 | The castle comes with a cat (Reel) | **75** | 47 | 85 | 85 | 90 |
-| So 27.12. 19:00 | Maybe we made it too strong (Reel) | **89** | 98 | 70 | 90 | 100 |
+| So 27.12. 19:00 | Maybe we made it too strong (Reel) | **87** | 98 | 70 | 90 | 90 |
 | Mo 28.12. 14:00 | Pick your main (Reel) | **85** | 61 | 85 | 100 | 100 |
 | Mo 28.12. 19:00 | Boss 1 of 5 (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 29.12. 14:00 | Find the cat (Reel) | **77** | 54 | 85 | 85 | 90 |
@@ -29,13 +29,15 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Sa 09.01. 10:00 | Rank them 1 to 5 (Reel) | **73** | 50 | 60 | 100 | 90 |
 | So 10.01. 10:00 | Fireball cam (Reel) | **72** | 47 | 60 | 100 | 90 |
 | Mo 01.02. 19:00 | She only comes out at night (Reel) | **87** | 95 | 60 | 100 | 90 |
-| Di 02.02. 14:00 | I drew this and it stood up (Reel) | **74** | 54 | 60 | 100 | 90 |
+| Di 02.02. 14:00 | I drew this and it stood up (Reel) | **72** | 54 | 60 | 100 | 80 |
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
+| Do 04.02. 19:00 | There were (Reel) | **87** | 96 | 60 | 100 | 90 |
 | Fr 05.02. 10:00 | Sound on (Reel) | **71** | 55 | 60 | 85 | 90 |
 | Fr 05.02. 19:00 | Look up (Reel) | **89** | 96 | 60 | 100 | 100 |
 | Sa 06.02. 10:00 | Third try (Reel) | **77** | 50 | 75 | 100 | 90 |
 | So 07.02. 10:00 | Winter, but personal (Reel) | **72** | 47 | 60 | 100 | 90 |
 | So 07.02. 19:00 | Light, but make it a weapon (Reel) | **87** | 98 | 60 | 100 | 90 |
+| Mo 08.02. 14:00 | This globe picks your world (Reel) | **79** | 61 | 70 | 100 | 90 |
 | Mo 08.02. 19:00 | He never works alone (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 09.02. 18:00 | Stay a second (Reel) | **88** | 100 | 75 | 85 | 90 |
 
@@ -52,6 +54,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - The castle comes with a cat: Thementag fehlt oder passt nicht zum Text: cozygames
 - The castle comes with a cat: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - The castle comes with a cat: Lautheit -15.8 LUFS statt etwa -14
+- Maybe we made it too strong: gleiche Hashtags wie 1 anderer Post
 - Maybe we made it too strong: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Maybe we made it too strong: keine Aufforderung (comment, tag, send, save, follow)
 - Maybe we made it too strong: Tonspitze -0.4 dB, Gefahr von Verzerrung
@@ -137,12 +140,17 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - She only comes out at night: keine Frage, auf die man antworten kann
 - I drew this and it stood up: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
 - I drew this and it stood up: Thementag fehlt oder passt nicht zum Text: fantasy
+- I drew this and it stood up: gleiche Hashtags wie 1 anderer Post
 - I drew this and it stood up: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - I drew this and it stood up: keine Aufforderung (comment, tag, send, save, follow)
 - I drew this and it stood up: keine Frage, auf die man antworten kann
 - Four spells, one wolf: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Four spells, one wolf: keine Aufforderung (comment, tag, send, save, follow)
 - Four spells, one wolf: Ton endet abrupt (-33.7 dB in den letzten 0,15 s)
+- There were: gleiche Hashtags wie 1 anderer Post
+- There were: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- There were: keine Aufforderung (comment, tag, send, save, follow)
+- There were: keine Frage, auf die man antworten kann
 - Sound on: Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00
 - Sound on: gleiche Hashtags wie 1 anderer Post
 - Sound on: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
@@ -165,6 +173,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Light, but make it a weapon: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Light, but make it a weapon: keine Aufforderung (comment, tag, send, save, follow)
 - Light, but make it a weapon: keine Frage, auf die man antworten kann
+- This globe picks your world: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
+- This globe picks your world: gleiche Hashtags wie 1 anderer Post
+- This globe picks your world: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- This globe picks your world: keine Aufforderung (comment, tag, send, save, follow)
 - He never works alone: Thementag fehlt oder passt nicht zum Text: characterdesign
 - He never works alone: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - He never works alone: keine Aufforderung (comment, tag, send, save, follow)
