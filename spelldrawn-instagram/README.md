@@ -222,6 +222,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest #vrgaming #fantasy
 ```
 
+### Best pet in VR? (2027-01-08, 10:00 Uhr, eingeplant)
+
+Dateien: `posts/n39_fire-fox.mp4`, `posts/n39_fire-fox-cover.jpg`
+
+```
+It is made of fire and it is on your side.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #virtualreality #metaquest3 #vrgaming #magic
+```
+
 ### Fireball cam (2027-01-10, 10:00 Uhr, eingeplant)
 
 Dateien: `posts/n43_fireball-cam.mp4`, `posts/n43_fireball-cam-cover.jpg`

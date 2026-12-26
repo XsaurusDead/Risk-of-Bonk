@@ -450,6 +450,39 @@
   }
  },
  {
+  "nr": 139,
+  "titel": "Best pet in VR?",
+  "art": "Reel",
+  "wann": "2027-01-08T10:00",
+  "tags": "#gamer #virtualreality #metaquest3 #vrgaming #magic",
+  "punkte": 76,
+  "teile": {
+   "zeit": 55,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 11.3,
+   "mb": 15.4,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -2.1,
+   "ende_db": -38.8,
+   "bewegung": 6.75
+  }
+ },
+ {
   "nr": 143,
   "titel": "Fireball cam",
   "art": "Reel",

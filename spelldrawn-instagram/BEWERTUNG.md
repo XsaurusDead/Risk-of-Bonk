@@ -18,6 +18,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
 | Do 07.01. 09:00 | Five curtains (Reel) | **84** | 67 | 85 | 100 | 90 |
+| Fr 08.01. 10:00 | Best pet in VR? (Reel) | **76** | 55 | 60 | 100 | 100 |
 | So 10.01. 10:00 | Fireball cam (Reel) | **72** | 47 | 60 | 100 | 90 |
 | Di 02.02. 14:00 | I drew this and it stood up (Reel) | **74** | 54 | 60 | 100 | 90 |
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
@@ -71,6 +72,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Five curtains: Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00
 - Five curtains: Thementag fehlt oder passt nicht zum Text: fantasy
 - Five curtains: keine Aufforderung (comment, tag, send, save, follow)
+- Best pet in VR?: Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00
+- Best pet in VR?: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Best pet in VR?: keine Aufforderung (comment, tag, send, save, follow)
+- Best pet in VR?: keine Frage, auf die man antworten kann
 - Fireball cam: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
 - Fireball cam: gleiche Hashtags wie 2 anderer Post
 - Fireball cam: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
