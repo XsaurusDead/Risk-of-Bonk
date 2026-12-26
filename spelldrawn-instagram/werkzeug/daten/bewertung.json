@@ -788,6 +788,38 @@
   }
  },
  {
+  "nr": 113,
+  "titel": "A throne made of blades",
+  "art": "Reel",
+  "wann": "2027-01-07T19:00",
+  "tags": "#videogames #vr #metaquest #vrgaming #magic",
+  "punkte": 89,
+  "teile": {
+   "zeit": 96,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.0,
+   "mb": 17.9,
+   "ton": true,
+   "lufs": -13.4,
+   "spitze": -2.2,
+   "ende_db": -40.7,
+   "bewegung": 3.85
+  }
+ },
+ {
   "nr": 139,
   "titel": "Best pet in VR?",
   "art": "Reel",

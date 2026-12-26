@@ -350,6 +350,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest #vrgaming #fantasy
 ```
 
+### A throne made of blades (2027-01-07, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n13_blades.mp4`, `posts/n13_blades-cover.jpg`
+
+```
+Take a seat.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest #vrgaming #magic
+```
+
 ### Best pet in VR? (2027-01-08, 10:00 Uhr, eingeplant)
 
 Dateien: `posts/n39_fire-fox.mp4`, `posts/n39_fire-fox-cover.jpg`

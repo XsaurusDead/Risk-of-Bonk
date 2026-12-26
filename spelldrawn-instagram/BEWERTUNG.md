@@ -28,6 +28,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
 | Mi 06.01. 18:00 | Boss 4 of 5 (Reel) | **88** | 100 | 60 | 100 | 90 |
 | Do 07.01. 09:00 | Five curtains (Reel) | **84** | 67 | 85 | 100 | 90 |
+| Do 07.01. 19:00 | A throne made of blades (Reel) | **89** | 96 | 60 | 100 | 100 |
 | Fr 08.01. 10:00 | Best pet in VR? (Reel) | **76** | 55 | 60 | 100 | 100 |
 | Fr 08.01. 19:00 | The last boss (Reel) | **93** | 96 | 85 | 100 | 90 |
 | Sa 09.01. 10:00 | Rank them 1 to 5 (Reel) | **73** | 50 | 60 | 100 | 90 |
@@ -140,6 +141,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Five curtains: Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00
 - Five curtains: Thementag fehlt oder passt nicht zum Text: fantasy
 - Five curtains: keine Aufforderung (comment, tag, send, save, follow)
+- A throne made of blades: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- A throne made of blades: keine Aufforderung (comment, tag, send, save, follow)
+- A throne made of blades: keine Frage, auf die man antworten kann
 - Best pet in VR?: Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00
 - Best pet in VR?: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Best pet in VR?: keine Aufforderung (comment, tag, send, save, follow)
