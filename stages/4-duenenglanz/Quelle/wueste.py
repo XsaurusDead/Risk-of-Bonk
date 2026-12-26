@@ -395,7 +395,11 @@ def halskragen(ri, ra, fall=0.15, farben=(GOLD, LAPIS, TUERKIS, KARNEOL, LAPIS, 
 def sandton(P, N, seed=1, c=SANDF): return lin(c) * (0.90 + 0.16 * np.clip(N[:, 1:2], 0, 1) + 0.07 * rauschen(P, 1.6, seed, 2)[:, None])
 def sandflaeche(fn, nu, nv, seed=1, c=SANDF, bahn=None):
     """Sandoberfläche aus fn(u, v); Texturbahnen quer zu v an den Reihen ausgerichtet."""
-    u, v = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij'); P = np.asarray(fn(u, v), float); p = P.reshape(-1, 3); f = bau._gitter(nu + 1, nv + 1); N = normalen(p, f)
+    def _bahnen(n, P): lv = np.linalg.norm(np.diff(P, axis=1), axis=-1).sum(1).mean(); return max(1, n // max(1, int(round(n * (bahn or je(voll=0.35, pc=0.8, q=1.6)) / max(lv, 1e-6)))))
+    for nv in range(nv, nv + 9):   # Bahngrenzen müssen auf Reihen fallen, sonst zieht sich dort ein verschmierter Streifen durch den Sand
+        u, v = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij'); P = np.asarray(fn(u, v), float)
+        if nv % _bahnen(nv, P) == 0: break
+    p = P.reshape(-1, 3); f = bau._gitter(nu + 1, nv + 1); N = normalen(p, f)
     if N[:, 1].sum() < 0: N, f = -N, f[:, ::-1]
     lv = np.linalg.norm(np.diff(P, axis=1), axis=-1).sum(1).mean(); lu = np.linalg.norm(np.diff(P, axis=0), axis=-1).sum(0).max(); b = bahn or je(voll=0.35, pc=0.8, q=1.6); k = max(1, nv // max(1, int(round(nv * b / max(lv, 1e-6))))); hv = STREIFEN['sand'][3]
     m = M(p, N, uv('sand', (u * lu).ravel() * hv * k / max(lv, 1e-6), (v * k).ravel() * hv), None, None, f); m.C = sandton(p, N, seed, c); return m
