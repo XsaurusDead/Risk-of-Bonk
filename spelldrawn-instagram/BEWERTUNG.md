@@ -23,6 +23,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | So 03.01. 10:00 | Draw it. Cast it. (Reel) | **76** | 47 | 75 | 100 | 90 |
 | So 03.01. 19:00 | Boss 3 of 5 (Reel) | **85** | 98 | 60 | 100 | 80 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
+| Mo 04.01. 19:00 | 0.5% drop rate (Reel) | **95** | 95 | 85 | 100 | 100 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Di 05.01. 18:00 | So this rune summons a dragon (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
@@ -124,6 +125,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - It jumps: keine Aufforderung (comment, tag, send, save, follow)
 - It jumps: keine Frage, auf die man antworten kann
+- 0.5% drop rate: keine Aufforderung (comment, tag, send, save, follow)
 - Nothing happens in this video: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
 - Nothing happens in this video: Thementag fehlt oder passt nicht zum Text: cozygames
 - Nothing happens in this video: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)

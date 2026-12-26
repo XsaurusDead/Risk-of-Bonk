@@ -625,6 +625,36 @@
   }
  },
  {
+  "nr": 150,
+  "titel": "0.5% drop rate",
+  "art": "Reel",
+  "wann": "2027-01-04T19:00",
+  "tags": "#videogames #vr #metaquest3 #vrgaming #magic",
+  "punkte": 95,
+  "teile": {
+   "zeit": 95,
+   "hashtags": 100,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 14.4,
+   "mb": 17.5,
+   "ton": true,
+   "lufs": -13.4,
+   "spitze": -2.2,
+   "ende_db": -54.7,
+   "bewegung": 11.96
+  }
+ },
+ {
   "nr": 121,
   "titel": "Nothing happens in this video",
   "art": "Reel",

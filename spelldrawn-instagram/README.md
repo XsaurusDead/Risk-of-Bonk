@@ -286,6 +286,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest3 #vrgaming #magic
 ```
 
+### 0.5% drop rate (2027-01-04, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n50_half-percent.mp4`, `posts/n50_half-percent-cover.jpg`
+
+```
+Five mythic spells. Half a percent each roll.
+
+Which one do you want to see first?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest3 #vrgaming #magic
+```
+
 ### Nothing happens in this video (2027-01-05, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n21_nothing-happens.mp4`, `posts/n21_nothing-happens-cover.jpg`
