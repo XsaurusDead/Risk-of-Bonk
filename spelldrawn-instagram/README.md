@@ -260,6 +260,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest #vrgaming #cozygames
 ```
 
+### So this rune summons a dragon (2027-01-05, 18:00 Uhr, eingeplant)
+
+Dateien: `posts/n12_dragon.mp4`, `posts/n12_dragon-cover.jpg`
+
+```
+Yes, you can summon it. Yes, in VR.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest #vrgames #dragon
+```
+
 ### One meteor, three cameras (2027-01-06, 11:00 Uhr, eingeplant)
 
 Dateien: `posts/n38_meteor.mp4`, `posts/n38_meteor-cover.jpg`

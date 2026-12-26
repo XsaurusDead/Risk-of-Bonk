@@ -558,6 +558,38 @@
   }
  },
  {
+  "nr": 112,
+  "titel": "So this rune summons a dragon",
+  "art": "Reel",
+  "wann": "2027-01-05T18:00",
+  "tags": "#gaming #vr #metaquest #vrgames #dragon",
+  "punkte": 90,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.3,
+   "mb": 17.6,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.3,
+   "ende_db": -42.9,
+   "bewegung": 2.11
+  }
+ },
+ {
   "nr": 138,
   "titel": "One meteor, three cameras",
   "art": "Reel",

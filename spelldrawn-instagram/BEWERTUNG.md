@@ -21,6 +21,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Fr 01.01. 19:00 | Boss 2 of 5 (Reel) | **85** | 98 | 60 | 100 | 80 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
+| Di 05.01. 18:00 | So this rune summons a dragon (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
 | Mi 06.01. 18:00 | Boss 4 of 5 (Reel) | **88** | 100 | 60 | 100 | 90 |
 | Do 07.01. 09:00 | Five curtains (Reel) | **84** | 67 | 85 | 100 | 90 |
@@ -109,6 +110,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Nothing happens in this video: keine Aufforderung (comment, tag, send, save, follow)
 - Nothing happens in this video: keine Frage, auf die man antworten kann
 - Nothing happens in this video: Lautheit -16.3 LUFS statt etwa -14
+- So this rune summons a dragon: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- So this rune summons a dragon: keine Aufforderung (comment, tag, send, save, follow)
+- So this rune summons a dragon: keine Frage, auf die man antworten kann
 - One meteor, three cameras: Uhrzeit nur 74% vom besten Slot des Tages, besser 18:00
 - One meteor, three cameras: keine Aufforderung (comment, tag, send, save, follow)
 - Boss 4 of 5: Thementag fehlt oder passt nicht zum Text: fantasy
@@ -186,6 +190,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Stay a second: keine Frage, auf die man antworten kann
 - Stay a second: Lautheit -17.2 LUFS statt etwa -14
 - Plan: Post 145 und 149 liegen nur 4:00:00 auseinander
+- Plan: Post 121 und 112 liegen nur 4:00:00 auseinander
 - Plan: Post 140 und 132 liegen nur 4:00:00 auseinander
 
 ## Grundlage der Uhrzeiten
