@@ -291,15 +291,16 @@
   "art": "Reel",
   "wann": "2027-01-04T14:00",
   "tags": "#gaming #virtualreality #metaquest3 #vrgaming #magic",
-  "punkte": 78,
+  "punkte": 76,
   "teile": {
    "zeit": 61,
-   "hashtags": 100,
+   "hashtags": 90,
    "text": 60,
    "medien": 100
   },
   "hinweise": [
    "Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00",
+   "gleiche Hashtags wie 1 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "keine Frage, auf die man antworten kann"
@@ -480,6 +481,39 @@
    "spitze": -1.1,
    "ende_db": -33.7,
    "bewegung": 5.76
+  }
+ },
+ {
+  "nr": 117,
+  "titel": "Third try",
+  "art": "Reel",
+  "wann": "2027-02-06T10:00",
+  "tags": "#gaming #virtualreality #metaquest3 #vrgaming #magic",
+  "punkte": 77,
+  "teile": {
+   "zeit": 50,
+   "hashtags": 90,
+   "text": 75,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 50% vom besten Slot des Tages, besser 19:00",
+   "gleiche Hashtags wie 1 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.0,
+   "mb": 15.0,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.4,
+   "ende_db": -43.7,
+   "bewegung": 1.47
   }
  }
 ]

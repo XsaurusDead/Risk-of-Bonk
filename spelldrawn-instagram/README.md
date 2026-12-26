@@ -234,6 +234,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #vr #metaquest3 #vrgames #magic
 ```
 
+### Third try (2027-02-06, 10:00 Uhr, eingeplant)
+
+Dateien: `posts/n17_third-try.mp4`, `posts/n17_third-try-cover.jpg`
+
+```
+We have all been there. Send this to someone with bad handwriting.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest3 #vrgaming #magic
+```
+
 ### Zurückgezogen
 
 Diese älteren Posts sind nicht mehr eingeplant, die Dateien liegen noch in `posts/`: Can you guess the spell?, The plan vs. what actually happened, Animals I met while playing as a wizard, You draw your spells, Weather forecast for wizards, How to throw a fireball, New Year's resolutions, wizard edition, Key Art, The 4 friends in every co-op game, Which rune first?, Who are your three?, Four guardians. One dragon. One wand., Pick your mage, Five worlds, Not everything here bites, This one does.
