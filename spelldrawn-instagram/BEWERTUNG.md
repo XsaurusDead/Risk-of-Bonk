@@ -35,6 +35,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Fr 08.01. 19:00 | The last boss (Reel) | **93** | 96 | 85 | 100 | 90 |
 | Sa 09.01. 10:00 | Rank them 1 to 5 (Reel) | **73** | 50 | 60 | 100 | 90 |
 | So 10.01. 10:00 | Fireball cam (Reel) | **72** | 47 | 60 | 100 | 90 |
+| So 10.01. 19:00 | Five bosses, one minute of trouble (Reel) | **96** | 98 | 85 | 100 | 100 |
 | Mo 01.02. 14:00 | Guess the spell (Reel) | **85** | 61 | 85 | 100 | 100 |
 | Mo 01.02. 19:00 | She only comes out at night (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 02.02. 14:00 | I drew this and it stood up (Reel) | **72** | 54 | 60 | 100 | 80 |
@@ -168,6 +169,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Fireball cam: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Fireball cam: keine Aufforderung (comment, tag, send, save, follow)
 - Fireball cam: keine Frage, auf die man antworten kann
+- Five bosses, one minute of trouble: keine Aufforderung (comment, tag, send, save, follow)
 - Guess the spell: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
 - Guess the spell: keine Aufforderung (comment, tag, send, save, follow)
 - She only comes out at night: Thementag fehlt oder passt nicht zum Text: characterdesign

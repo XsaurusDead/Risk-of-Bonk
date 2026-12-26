@@ -438,6 +438,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest3 #vrgaming #magic
 ```
 
+### Five bosses, one minute of trouble (2027-01-10, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n10_five-bosses.mp4`, `posts/n10_five-bosses-cover.jpg`
+
+```
+Five worlds. Five of these.
+
+Which one are you avoiding?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest3 #vrgaming #fantasy
+```
+
 ### Guess the spell (2027-02-01, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n18_guess.mp4`, `posts/n18_guess-cover.jpg`
