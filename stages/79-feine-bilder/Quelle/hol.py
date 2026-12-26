@@ -2,7 +2,7 @@
 import json,struct,io,sys,os
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
-A='v2/assets/'
+A='ARBEIT/rw_d/v2/assets/'
 def bilder(f):
     b=open(A+f,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; J=json.loads(b[20:20+n]); o=20+n+8; r={}
     for i in J.get('images',[]):
