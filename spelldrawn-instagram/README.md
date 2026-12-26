@@ -298,6 +298,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest3 #vrgaming #magic
 ```
 
+### The last boss (2027-01-08, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n09_last-boss.mp4`, `posts/n09_last-boss-cover.jpg`
+
+```
+We are not going to spoil how this one ends.
+
+Solo or with three friends?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest3 #vrgames #dragon
+```
+
 ### Fireball cam (2027-01-10, 10:00 Uhr, eingeplant)
 
 Dateien: `posts/n43_fireball-cam.mp4`, `posts/n43_fireball-cam-cover.jpg`
@@ -308,6 +322,18 @@ A fireball has a very short day.
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gaming #virtualreality #metaquest3 #vrgaming #magic
+```
+
+### She only comes out at night (2027-02-01, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n28_vesper.mp4`, `posts/n28_vesper-cover.jpg`
+
+```
+Vesper, moon witch.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest #vrgames #characterdesign
 ```
 
 ### I drew this and it stood up (2027-02-02, 14:00 Uhr, eingeplant)
@@ -346,6 +372,18 @@ Headphones help.
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #videogames #virtualreality #metaquest #vrgames #magic
+```
+
+### Look up (2027-02-05, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n14_blood-moon.mp4`, `posts/n14_blood-moon-cover.jpg`
+
+```
+If the sky turns red, that was you.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest #vrgames #magic
 ```
 
 ### Third try (2027-02-06, 10:00 Uhr, eingeplant)

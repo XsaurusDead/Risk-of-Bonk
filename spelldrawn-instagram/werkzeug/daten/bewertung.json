@@ -652,6 +652,37 @@
   }
  },
  {
+  "nr": 109,
+  "titel": "The last boss",
+  "art": "Reel",
+  "wann": "2027-01-08T19:00",
+  "tags": "#gaming #vr #metaquest3 #vrgames #dragon",
+  "punkte": 93,
+  "teile": {
+   "zeit": 96,
+   "hashtags": 90,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: dragon",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.8,
+   "mb": 16.6,
+   "ton": true,
+   "lufs": -14.0,
+   "spitze": -2.2,
+   "ende_db": -38.1,
+   "bewegung": 6.83
+  }
+ },
+ {
   "nr": 143,
   "titel": "Fireball cam",
   "art": "Reel",
@@ -683,6 +714,39 @@
    "spitze": -2.5,
    "ende_db": -52.2,
    "bewegung": 17.84
+  }
+ },
+ {
+  "nr": 128,
+  "titel": "She only comes out at night",
+  "art": "Reel",
+  "wann": "2027-02-01T19:00",
+  "tags": "#gaming #vr #metaquest #vrgames #characterdesign",
+  "punkte": 87,
+  "teile": {
+   "zeit": 95,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: characterdesign",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.4,
+   "mb": 17.2,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -2.6,
+   "ende_db": -40.5,
+   "bewegung": 11.17
   }
  },
  {
@@ -783,6 +847,38 @@
    "spitze": -1.6,
    "ende_db": -51.0,
    "bewegung": 7.77
+  }
+ },
+ {
+  "nr": 114,
+  "titel": "Look up",
+  "art": "Reel",
+  "wann": "2027-02-05T19:00",
+  "tags": "#gamer #vr #metaquest #vrgames #magic",
+  "punkte": 89,
+  "teile": {
+   "zeit": 96,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.5,
+   "mb": 18.4,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -1.7,
+   "ende_db": -38.8,
+   "bewegung": 2.53
   }
  },
  {
