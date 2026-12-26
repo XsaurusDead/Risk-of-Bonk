@@ -236,6 +236,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #vr #metaquest #vrgaming #fantasy
 ```
 
+### Ooh, a chest (2027-01-02, 10:00 Uhr, eingeplant)
+
+Dateien: `posts/n35_chest.mp4`, `posts/n35_chest-cover.jpg`
+
+```
+Always check for teeth.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #virtualreality #metaquest3 #vrgaming #fantasy
+```
+
 ### Draw it. Cast it. (2027-01-03, 10:00 Uhr, eingeplant)
 
 Dateien: `posts/n15_draw-cast.mp4`, `posts/n15_draw-cast-cover.jpg`

@@ -489,6 +489,40 @@
   }
  },
  {
+  "nr": 135,
+  "titel": "Ooh, a chest",
+  "art": "Reel",
+  "wann": "2027-01-02T10:00",
+  "tags": "#gamer #virtualreality #metaquest3 #vrgaming #fantasy",
+  "punkte": 73,
+  "teile": {
+   "zeit": 50,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 50% vom besten Slot des Tages, besser 19:00",
+   "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.0,
+   "mb": 16.3,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.4,
+   "ende_db": -60.7,
+   "bewegung": 7.75
+  }
+ },
+ {
   "nr": 115,
   "titel": "Draw it. Cast it.",
   "art": "Reel",

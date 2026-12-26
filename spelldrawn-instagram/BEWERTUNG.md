@@ -19,6 +19,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Do 31.12. 18:00 | Happy new year (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Fr 01.01. 10:00 | Fire or ice (Reel) | **76** | 47 | 85 | 90 | 90 |
 | Fr 01.01. 19:00 | Boss 2 of 5 (Reel) | **85** | 98 | 60 | 100 | 80 |
+| Sa 02.01. 10:00 | Ooh, a chest (Reel) | **73** | 50 | 60 | 100 | 90 |
 | So 03.01. 10:00 | Draw it. Cast it. (Reel) | **76** | 47 | 75 | 100 | 90 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
@@ -100,6 +101,11 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Boss 2 of 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Boss 2 of 5: keine Aufforderung (comment, tag, send, save, follow)
 - Boss 2 of 5: keine Frage, auf die man antworten kann
+- Ooh, a chest: Uhrzeit nur 50% vom besten Slot des Tages, besser 19:00
+- Ooh, a chest: Thementag fehlt oder passt nicht zum Text: fantasy
+- Ooh, a chest: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Ooh, a chest: keine Aufforderung (comment, tag, send, save, follow)
+- Ooh, a chest: keine Frage, auf die man antworten kann
 - Draw it. Cast it.: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
 - Draw it. Cast it.: gleiche Hashtags wie 2 anderer Post
 - Draw it. Cast it.: keine Aufforderung (comment, tag, send, save, follow)
