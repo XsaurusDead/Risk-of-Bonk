@@ -581,5 +581,38 @@
    "ende_db": -43.7,
    "bewegung": 1.47
   }
+ },
+ {
+  "nr": 141,
+  "titel": "He never works alone",
+  "art": "Reel",
+  "wann": "2027-02-08T19:00",
+  "tags": "#gamer #vr #metaquest3 #vrgames #characterdesign",
+  "punkte": 87,
+  "teile": {
+   "zeit": 95,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: characterdesign",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 11.9,
+   "mb": 16.4,
+   "ton": true,
+   "lufs": -14.9,
+   "spitze": -2.2,
+   "ende_db": -36.0,
+   "bewegung": 12.71
+  }
  }
 ]

@@ -22,6 +22,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Di 02.02. 14:00 | I drew this and it stood up (Reel) | **74** | 54 | 60 | 100 | 90 |
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
 | Sa 06.02. 10:00 | Third try (Reel) | **77** | 50 | 75 | 100 | 90 |
+| Mo 08.02. 19:00 | He never works alone (Reel) | **87** | 95 | 60 | 100 | 90 |
 
 ## Hinweise
 
@@ -87,6 +88,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Third try: gleiche Hashtags wie 2 anderer Post
 - Third try: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Third try: keine Frage, auf die man antworten kann
+- He never works alone: Thementag fehlt oder passt nicht zum Text: characterdesign
+- He never works alone: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- He never works alone: keine Aufforderung (comment, tag, send, save, follow)
+- He never works alone: keine Frage, auf die man antworten kann
 - Plan: Post 140 und 132 liegen nur 4:00:00 auseinander
 
 ## Grundlage der Uhrzeiten

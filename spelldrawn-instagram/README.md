@@ -165,7 +165,7 @@ Dateien: `posts/n46_new-year.mp4`, `posts/n46_new-year-cover.jpg`
 ```
 Who needs fireworks.
 
-Happy new year from the castle.
+Happy new year from the mages.
 
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
@@ -270,6 +270,18 @@ We have all been there. Send this to someone with bad handwriting.
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gaming #virtualreality #metaquest3 #vrgaming #magic
+```
+
+### He never works alone (2027-02-08, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n41_ravens.mp4`, `posts/n41_ravens-cover.jpg`
+
+```
+Corvin, raven seer.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest3 #vrgames #characterdesign
 ```
 
 ### Zurückgezogen
