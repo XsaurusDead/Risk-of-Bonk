@@ -40,8 +40,11 @@ Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest.
 | Lage der feinen Bilder | 197 Paare aus kleiner und feiner Fassung: nichts gedreht, nichts gespiegelt, keine Farbverschiebung |
 | Bosse | alle Angriffe und Phasenwechsel von Eichbart, Hrimgar, Morl und Kheret, dazu Azgoroth und der Phönix, in Brille und VR-Turbo |
 | Rundgang mit Bildern | Standardblicke in allen fünf Ebenen in Brille und VR-Turbo, dazu das Schloss: Halle, elf Räume und zwei Zimmer im Brillen-Modus, Halle und fünf Räume in VR-Turbo |
+| PC-Fassung, Stand `e5c4156` | je vier Blicke in allen fünf Ebenen, dazu das Schloss mit Halle und elf Räumen |
 | Mehrere Ebenen in einer Sitzung | Brille und VR-Turbo je alle fünf Ebenen mit Schloss dazwischen, kein Absturz |
 
 ## Hinweis zum Arbeitsspeicher
 
 Wiederholte Besuche derselben Ebene kosten nichts Nennenswertes (dreimal Ebene 1: im Schloss jeweils rund 299 MB). Jede **neue** Ebene bleibt aber geladen. Nach allen fünf Ebenen in einer Sitzung waren es rund 640 MB und im Brillen-Modus rund 720 Shaderprogramme, am Anfang rund 250 MB und 183. Was eine echte Quest dabei macht, ist nicht gemessen. Für eine Vorführung über alle Ebenen ist es am sichersten, die Seite zwischendurch einmal neu zu laden.
+
+Ein fertiger Vorschlag dazu liegt in `Vorschlag/speicher.patch` (nach allen fünf Ebenen 433 statt 643 MB), beschrieben in der [Liste für danach](Liste-fuer-danach.md).

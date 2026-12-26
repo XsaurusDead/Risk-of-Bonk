@@ -8,6 +8,7 @@ Nichts hiervon stürzt ab oder blockiert das Spiel. Die Punkte unter „Früher 
 |---|---|---|
 | Ebene 1, Brille und PC | Kleiner schwarzer Fetzen auf der Flanke der Moosfelsen `Rock_Medium_2` und `Rock_Medium_4`, rund 70 Felsen je Karte. `moosrand()` holt dort Moosreste an die Oberfläche, die ganz im Stein steckten. | `Vorschlag/moosfels.patch` |
 | Ebene 1, Herbstabend | Die drei Kronen im Wichteldorf bleiben grün, der Wald ringsum ist bunt. Sie stehen im unbewegten Netz, das die Herbstfarbe nicht kennt. | `Vorschlag/herbstkronen.patch` |
+| Alle Fassungen | Jede besuchte Ebene bleibt bis zum Ende der Sitzung im Arbeitsspeicher. | `Vorschlag/speicher.patch` |
 
 ![Moosfels: links jetzt, rechts mit Vorschlag](Moosfels.jpg)
 
@@ -15,11 +16,29 @@ Der Moosfels-Vorschlag ist in VR-Turbo und am PC gelaufen und angesehen.
 
 ![Herbstkronen: links jetzt, rechts mit Vorschlag](Herbstkronen.jpg)
 
-Der Herbstkronen-Vorschlag ist in VR-Turbo (Herbst) und in der Brillen-Fassung (Sommer, dort unverändert grün) gelaufen und angesehen, am PC noch nicht. Er kostet rund einen Zeichenaufruf mehr.
+Der Herbstkronen-Vorschlag ist in VR-Turbo und am PC (Herbst) und in der Brillen-Fassung (Sommer, dort unverändert grün) gelaufen und angesehen. Er kostet rund einen Zeichenaufruf mehr.
 
-## Neu gesehen, ohne Vorschlag
+### Zum Speicher-Vorschlag
 
-- Arbeitsspeicher: Jede besuchte Ebene bleibt geladen (nach allen fünf rund 640 MB). Nicht mehr gebrauchte Ebenen freizugeben wäre der wichtigste nächste Schritt für lange Sitzungen auf der Brille. Nachgemessen: Der Zuwachs besteht fast ganz aus den Netzen der Bausätze. Ebene 4 bringt 52 MB `DG_`, 23 MB Bausteine ohne Vorsatz und 11 MB Fernlisten mit. Die Bilder werden beim Verlassen schon heute aus dem Grafikspeicher entfernt. Die Shaderprogramme bleiben dagegen liegen, weil ihre Stoffe im Bausatz weiterleben: 183 am Anfang, 719 nach allen fünf Ebenen.
+Der Zuwachs besteht fast ganz aus den Netzen der Bausätze. Der Vorschlag legt sie beim Betreten einer Ebene für alle anderen Ebenen in je einen Blob und holt sie zurück, bevor die Ebene wieder gebaut wird. Neu ist `auslagern.js`, dazu kommen vier Zeilen in `main.js` und eine in `bosswerk.js`.
+
+| Nach allen fünf Ebenen, wieder im Schloss | heute | mit Vorschlag |
+|---|---|---|
+| Brille, gleiche Reihenfolge, gleiche Karte | 643 MB | 433 MB |
+
+Geprüft mit einer Falle, die jeden Zugriff auf ein ausgelagertes Netz mit Aufrufstelle meldet:
+- Brille und VR-Turbo: alle fünf Ebenen mit Schloss dazwischen und Rückkehr in eine schon besuchte Ebene. PC: Ebenen 1, 3 und wieder 1. Dort liegen von Ebene 1 allein 155 MB draußen
+- Brille: direkter Übergang von Ebene zu Ebene ohne Schloss. Dort spart der Vorschlag etwas weniger (461 MB nach allen fünf), weil die alte Welt beim Auslagern noch steht
+- Bosse aller Ebenen in der Brillen-Fassung, nachdem vorher andere Ebenen besucht waren: Hrimgar (17), Morl (18), Kheret (19), Azgoroth (23) und Phönix (27) mit allen Angriffen, Eichbart mit sieben von neunzehn
+- Ebene 1 frisch gegen Ebene 1 nach dem Zurückholen, je vier Blicke: gleiche Welt
+
+Kein Zugriff ins Leere, keine Fehlermeldung, keine fehlende Datei. Ein Spiel zu mehreren ist damit nicht geprüft.
+
+**Vor dem Einspielen wissen:**
+- Der Blob liegt außerhalb der Seite. Chromium kann ihn auf die Platte legen, wenn der Speicher knapp wird. Ob der Browser der Quest das tut und wie schnell er ihn zurückliest, ist nicht gemessen. Im Prüfbrowser dauerte das Zurückholen von 57 MB 76 ms.
+- Boss-Effekte benutzen auch Modelle fremder Ebenen, etwa der Frostkoloss das Lagerfeuer der Wiese. Diese Modelle bleiben geladen (`bossmodelle()` in `bosswerk.js`). Wer künftig in einer Ebene Bausteine einer anderen einsetzt, muss sie dort oder in `VORSATZ` eintragen, sonst bleiben sie unsichtbar.
+- `auslagern.js` muss in den Vorrat und in die Fassungen, wie jede neue Datei.
+- Die Shaderprogramme bleiben weiter liegen (183 am Anfang, rund 720 nach allen Ebenen), weil ihre Stoffe im Bausatz weiterleben.
 
 ## Früher gesehen
 

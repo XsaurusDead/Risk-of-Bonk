@@ -1,0 +1,96 @@
+diff -uNr a/v2/js/auslagern.js b/v2/js/auslagern.js
+--- a/v2/js/auslagern.js	1970-01-01 00:00:00.000000000 +0000
++++ b/v2/js/auslagern.js	2026-12-26 13:59:44.862035821 +0000
+@@ -0,0 +1,43 @@
++// Arbeitsspeicher: Die Netze der Bausätze einer Ebene werden nur gebraucht, solange diese Ebene gebaut und gespielt wird. Bisher blieb jede besuchte Ebene
++// bis zum Ende der Sitzung geladen. nurEbene(id) lagert beim Betreten einer Ebene die Zahlenfelder aller anderen Ebenen in je einen Blob aus (den hält der
++// Browser außerhalb der Seite, bei knappem Speicher auf der Platte) und holt die der betretenen Ebene zurück. Bilder, Stoffe und die Einträge in lib bleiben.
++// Was in der Szene steht, zu Figuren oder Boss-Effekten gehört oder mit einem anderen Baustein geteilt wird, bleibt immer geladen.
++import { lib, verdraengt, creatures, animated } from './assets.js';
++import { bossmodelle } from './bosswerk.js';
++
++const VORSATZ = { 1: /^(MH|NH|LW|WS|BL|B1|AR1)_/, 2: /^(RK|FN|B2|AR2)_/, 3: /^(EH|GW|B3|AR3)_/, 4: /^(DG|WK|B4|AR4)_/, 5: /^(GT|HG|B5|AR5)_/ };
++const FORT = new Map();   // Ebene -> { blob, stellen: [[Objekt, Feld, Feldart, Stelle im Blob, Länge]] }
++let reihe = Promise.resolve();   // immer nur ein Umräumen zugleich
++
++const istFeld = (x) => ArrayBuffer.isView(x) && !(x instanceof DataView);
++// Jedes Zahlenfeld eines Netzes: Ecken, Dreiecksliste, Fernlisten in userData
++function felder(geo, fn) {
++  if (!geo) return; for (const a of Object.values(geo.attributes)) fn(a.isInterleavedBufferAttribute ? a.data : a, 'array'); if (geo.index) fn(geo.index, 'array');
++  const u = geo.userData; for (const k in u) { const v = u[k]; if (istFeld(v)) fn(u, k); else if (Array.isArray(v)) v.forEach((x, i) => { if (istFeld(x)) fn(v, i); }); }
++}
++const netze = (e, fn) => { for (const p of e?.parts || []) { felder(p.geo, fn); for (const g of p.stufen || []) felder(g, fn); } };
++
++async function weg(ebenen, szene) {
++  const R = new Map(), boss = bossmodelle(); for (const id of ebenen) for (const [n, e] of Object.entries(lib)) if (VORSATZ[id].test(n) && !boss.has(n) && !R.has(e)) R.set(e, id); if (!R.size) return;
++  for (const n of boss) netze(lib[n], (o, k) => { const f = o[k]; if (f && f.buffer.byteLength > 2 * f.byteLength) o[k] = f.slice(); });   // eigene Kopie: ihre Fernlisten sind sonst Ausschnitte der ganzen Listendatei und hielten sie fest
++  const bleibt = new Set(), halte = (o, k) => { if (o[k]) bleibt.add(o[k].buffer); };   // Netze der Szene geben ihre Felder nach dem Hochladen ab
++  for (const e of [...Object.values(lib), ...[...verdraengt.values()].map(o => o.alt)]) if (e && !R.has(e)) netze(e, halte);
++  for (const w of [szene, ...[...Object.values(creatures), ...Object.values(animated)].map(c => c.scene)]) w.traverse(o => felder(o.geometry, halte));
++  for (const id of ebenen) {
++    const teile = [], ort = new Map(), stellen = [], da = new Map(); let lang = 0;
++    for (const [e, i] of R) if (i === id) netze(e, (o, k) => {
++      const f = o[k], b = f?.buffer; if (!f?.length || bleibt.has(b)) return; let s = da.get(o); if (!s) da.set(o, s = new Set()); if (s.has(k)) return; s.add(k);
++      if (!ort.has(b)) { ort.set(b, lang); teile.push(b); lang += b.byteLength; const rest = -lang & 7; if (rest) { teile.push(new Uint8Array(rest)); lang += rest; } }
++      stellen.push([o, k, f.constructor, ort.get(b) + f.byteOffset, f.length]);
++    });
++    if (lang < 1e6) continue; const blob = new Blob(teile);
++    try { if ((await blob.slice(-8).arrayBuffer()).byteLength !== 8) continue; } catch (e) { console.warn('Auslagern nicht möglich, die Ebene bleibt geladen:', id, e); continue; }   // erst wenn der Blob wirklich liegt, wird geleert
++    FORT.set(id, { blob, stellen }); for (const [o, k, Art] of stellen) o[k] = new Art(0);
++  }
++}
++async function hol(id) {
++  const f = FORT.get(id); if (!f) return; const b = await f.blob.arrayBuffer(); for (const [o, k, Art, ab, n] of f.stellen) o[k] = new Art(b, ab, n); FORT.delete(id);
++}
++// fertig: Ebenen, deren Bausätze vollständig geladen sind (nur die dürfen fort). Schlägt das Zurückholen fehl, wirft nurEbene
++export const nurEbene = (id, fertig, szene) => reihe = reihe.catch(() => {}).then(async () => { await hol(id); await weg([...fertig].filter(e => e !== id && VORSATZ[e] && !FORT.has(e)), szene).catch(e => console.warn('Auslagern übersprungen:', e)); });
++export const ausgelagert = () => [...FORT].map(([id, f]) => [id, f.blob.size]);
+diff -uNr a/v2/js/bosswerk.js b/v2/js/bosswerk.js
+--- a/v2/js/bosswerk.js	2026-12-26 13:59:44.858783717 +0000
++++ b/v2/js/bosswerk.js	2026-12-26 13:59:44.860204302 +0000
+@@ -511,5 +511,7 @@
+ };
+ export const bwArten = () => Object.keys(TUN);
+ // Weitere Bilder anmelden (bossbild.js) und die Werkzeuge dafür
++// Modelle der Ebenen, die ein Boss (auch einer anderen Ebene) als Effekt benutzt: auslagern.js lässt sie geladen
++export const bossmodelle = () => new Set(Object.values(VORRAT).flat().map(q => q[0]).filter(n => !lib['BW_' + n]));
+ export const neueBilder = (o) => Object.assign(TUN, o), neueWucht = (o) => Object.assign(WUCHT, o), wuchtVon = (w) => WUCHT[w], neueModelle = (id, L) => { for (const m of L) { const a = VORRAT[id].find(q => q[0] === m[0]); if (a) { a[1] = Math.max(a[1], m[1]); a[2] = Math.max(a[2], m[2]); } else VORRAT[id].push(m); } };
+ export const themen = ART, uhrzeit = ZEIT, bodenstoff = (v, f, u, extra) => { const m = stoff(v, KOPF + f + ENDE, extra); Object.assign(m.uniforms, u); return m; }, bwLeicht = () => LEICHT;
+diff -uNr a/v2/js/main.js b/v2/js/main.js
+--- a/v2/js/main.js	2026-12-26 13:59:44.851870514 +0000
++++ b/v2/js/main.js	2026-12-26 13:59:44.857126963 +0000
+@@ -7,6 +7,7 @@
+ import { still, setView, knochenVorab } from './scenegraph.js';
+ import { sichten, ZELLEN } from './cells.js';
+ import { Particles, FloatingTexts, Beams } from './fx.js';
++import { nurEbene } from './auslagern.js';
+ import { grafikFrei, grafikHoch, werteWeg, loadKit, loadCreature, instantiate, GESETZT, lib } from './assets.js';
+ import { LEVEL_MODS } from './levels.js';
+ import { mountHerzblatt, remoteBook } from './herzblatt.js';
+@@ -121,7 +122,7 @@
+ applyGraphics();
+ // Ebenen: Nummer -> { layout, world }. Im Speicher liegt immer nur die Welt, in der gerade gespielt wird: Sie wird beim Betreten gebaut
+ // (jeder Run würfelt eine neue Karte) und beim Verlassen wieder freigegeben.
+-const WORLDS = {}, levelLoads = {}, levelMobs = {};
++const WORLDS = {}, levelLoads = {}, levelMobs = {}, levelDa = new Set();   // levelDa: Ebenen, deren Bausätze vollständig geladen sind (auslagern.js)
+ function dropWorlds() { holoMap?.forget(); herzblatt?.vergiss?.(); for (const a of avatars.values()) a.map?.forget(); inhaltWeg(); for (const id of Object.keys(WORLDS)) { const w = WORLDS[id].world; delete WORLDS[id]; w.dispose(); scene.remove(w.group); } }
+ // Jeder Run würfelt eine neue Karte. Zum Testen lässt sich der Seed festlegen: ?seed=123 (oder zur Laufzeit __g.seed = 123)
+ const TEST = { seed: +new URLSearchParams(location.search).get('seed') || 0, skip: +new URLSearchParams(location.search).get('skip') || 0, n: 0 };   // skip=N: nur jedes N-te Bild zeichnen (automatische Tests ohne Grafikkarte)
+@@ -140,7 +141,7 @@
+ const loadRest = () => rest ||= loadKit('assets/stage1.glb').catch(e => { rest = null; throw e; });
+ // Kleinteile aus dem ersten Bausatz (Flaschen, Käfige, Holz- und Steinstoffe), die Ebene 1 noch braucht
+ let klein = null; const ladeKlein = () => klein ||= Promise.all(['stage1_schloss', 'hub'].map(n => loadKit(`assets/${n}.glb`))).catch(e => { klein = null; throw e; });
+-const loadLevel = (id) => levelLoads[id] ||= (FASSUNG.pc = !lightKits(), 0) || Promise.all([ladeKlein(), ladeBeute(), ladeKarte(id, lightKits()), ladeBosswerk(loadKit, lightKits()), ladeZauberwerk(loadKit, lightKits()), LEVEL_MODS[id].load({ loadKit, loadCreature: (k, url) => { (levelMobs[id] ||= new Set()).add(k); return loadCreature(k, url); }, light: lightKits() })]).then(() => kitHD(KIT[id]).geladen ? null : loadRest()).catch(e => { levelLoads[id] = null; throw e; });
++const loadLevel = (id) => levelLoads[id] ||= (FASSUNG.pc = !lightKits(), 0) || Promise.all([ladeKlein(), ladeBeute(), ladeKarte(id, lightKits()), ladeBosswerk(loadKit, lightKits()), ladeZauberwerk(loadKit, lightKits()), LEVEL_MODS[id].load({ loadKit, loadCreature: (k, url) => { (levelMobs[id] ||= new Set()).add(k); return loadCreature(k, url); }, light: lightKits() })]).then(() => kitHD(KIT[id]).geladen ? null : loadRest()).then(() => { levelDa.add(id); }).catch(e => { levelLoads[id] = null; throw e; });
+ for (const l of LEVELS) l.built = LEVEL_MODS[l.id].ready !== false;
+ // Zum Testen: ?nebel=30 lässt den Nebel schon nach 30 Sekunden aufziehen
+ const FOG_START = +new URLSearchParams(location.search).get('nebel') || 900;
+@@ -1034,7 +1035,7 @@
+   announcer.mesh.visible = false; annT = 0; reise.zeige(lvl, diff, online(), renderer.getDrawingBufferSize(new THREE.Vector2()).y);
+   // Laden, solange Daten kommen: reißt das Netz ab, geht es zurück ins Schloss statt im Schwarzen zu hängen
+   const zahl = (x) => x.toLocaleString('de-DE', { maximumFractionDigits: 0 }), schau = () => { const s = ladestand(lvl.id, lightKits()); reise.stand(s.k < 0.995 ? `Die Welt kommt herbei … ${zahl(s.da)} von ${zahl(s.alles)} MB` : 'Die Welt wird ausgepackt …', 0.70 * s.k); }, uhr = setInterval(schau, 200);
+-  try { await geduldig(loadLevel(lvl.id)); }
++  try { await Promise.all([geduldig(loadLevel(lvl.id)), nurEbene(lvl.id, levelDa, scene)]); }   // nebenbei: Netze der anderen Ebenen aus dem Arbeitsspeicher (auslagern.js)
+   catch (e) { if (tok !== loadTok) return; levelLoads[lvl.id] = null; MP.myRun = null; enterHub(); announce([{ t: 'Die Ebene konnte nicht geladen werden', c: '#ff9a7a' }, { t: 'Prüfe die Internetverbindung und versuche es erneut', c: '#d8cce8' }], 5); return; }
+   finally { clearInterval(uhr); }
+   if (tok !== loadTok) return;   // inzwischen zurück im Menü oder Schloss
