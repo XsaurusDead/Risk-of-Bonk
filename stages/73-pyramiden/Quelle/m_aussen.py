@@ -14,7 +14,7 @@ def portal(a, seed, hp=4., farben=(ST,), cm=ST, seite=OCKER, z1=13.6, D=2.4, zw=
     if schrift: a += inschrift(TOR + .2, .40, seed + 11, 8, schrift[0], KARNEOL, .02).t(0, TH + .28, z1 + .06)
     if krz: a += kranz(TOR + 2 * zw, D, kranzh, .18, **({'farben': blatt} if blatt else {})).t(0, hp, zm)
     if sonne: fe, so, fl, fr = fluegelsonne(3.0, .72, .07); a += (fe + fl + fr + so).t(0, 3.38, z1 + .05)
-    a += block(TOR + 1.6, .12, 1.0, seed + 15, HELLS, .02, 3, ohne='-y').t(0, .05, z1 + .45)
+    a += block(TOR + 1.6, .72, 1.0, seed + 15, HELLS, .02, 3, ohne='-y').t(0, -.25, z1 + .45)
 
 
 def mast(a, x, z, h, c, bild, seed, fw=1.1, fh=2.6):
@@ -140,7 +140,7 @@ def pyr_ziegel(a):
         a += GRAB.loewenkopf(1.45, (9000, 620, 220, 60, 40)).t(x, 2.72, zm + D / 2 - .42) if nah() else M(); a += (dreh([(.92, 0), (.98, .09), (.80, .12)], seg(40, 18, 10), 'metall', GOLD, 1., laengs=False).r(90, 0, 0).t(x, 3.42, zm + D / 2 - .20)) if nah() else M()
         if nah(): fahne(a, .9, 2.6, (s * 4.0, 5.0, zm + D / 2 + .20), KARNEOL if s < 0 else '#25b0a6', 'sonne', 1700 + s); fahne(a, .9, 2.6, (s * 2.1, 5.0, zm + D / 2 + .20), '#25b0a6' if s < 0 else KARNEOL, 'sonne', 1703 + s) if False else None
     a += quaderwand(TOR, 1.7, 5, .8, 1705, F, cm='#c0604a').t(0, TH, z1 - .3) + block(3.4, .36, .5, 1706, G1, .03, 0, 'email', g=.35).t(0, TH + .18, z1 - .15) + (kranz(3.1, 2.0, .42, .15, farben=(G1, CREME_, KARNEOL, CREME_)).t(0, TH + 1.7, z1 - 1.3)); fe, so, fl, fr = fluegelsonne(2.7, .7, .07); a += (fe + fl + fr + so).t(0, 3.55, z1 - .22)
-    a += gang2(1710, F, '#c0604a', baender=((2.03, .34, 'borte', '#ffffff'), (.25, .24, 'gold', '#ffffff')), decke=('email', '#1c8f88', .3), boden='#c87858') + block(TOR + 2.0, .12, 1.0, 1715, '#d88a68', .02, 3, ohne='-y').t(0, .05, z1 + .45)
+    a += gang2(1710, F, '#c0604a', baender=((2.03, .34, 'borte', '#ffffff'), (.25, .24, 'gold', '#ffffff')), decke=('email', '#1c8f88', .3), boden='#c87858') + block(TOR + 2.0, .72, 1.0, 1715, '#d88a68', .02, 3, ohne='-y').t(0, -.25, z1 + .45)
     if nah(): a += sum((wehe(3.2, .8, .5, 1720 + s).t(s * 8.6, -.03, 12.2) + wehe(4.8, 1.1, .7, 1722 + s).r(0, 90, 0).t(s * 12.2, -.03, s * 2.0) for s in (-1, 1)), M())
 def medaillon(r, seed): return dreh([(r, 0), (r * 1.08, .07), (r * .94, .11), (r * .90, .05), (0, .05)], seg(36, 18, 10), 'metall', GOLD, 1., laengs=False).r(90, 0, 0) + scheibe_(r * .90, .052, 'email', '#1c5f9c', .35).r(90, 0, 0) + GRAB.loewenkopf(r * 1.25, (6000, 380, 120, 40, 30)).t(0, -r * .62, -r * .18)
 def zinne(b, h, d, seed, c, g1):
@@ -216,7 +216,7 @@ def pyr_obsidian(a):
         x = s * (TOR / 2 + .62); a += obsidianpfeiler(1.2, 4.9, 1.5, 1870 + s).t(x, 0, z1 - .75) + obsidianpfeiler(.8, 2.9, .9, 1873 + s).r(0, 20 * s, 0).t(s * 3.4, 0, z1 - .5); a += block(.30, TH + .3, 1.9, 1876 + s, '#3a2e5e', .02, 0, 'email', g=.5, ohne='-y').t(s * (TOR / 2 + .16), TH / 2 + .15, z1 - 1.5)
         if nah(): a += leiterbahn([(s * (TOR / 2 + .03), .1, z1 - .02), (s * (TOR / 2 + .03), TH + .05, z1 - .02)], .045) + zeichen('was' if s < 0 else 'ankh', 1.5, .04, L1, 'weiss', .2, 0).stoff('lila').t(x, 1.4, z1 + .03)
     a += block(TOR + 1.4, .8, 1.5, 1880, '#46387a', .05, 5, 'email', g=.5).t(0, TH + .42, z1 - .72) + (leiterbahn([(-TOR / 2, TH + .06, z1 + .06), (TOR / 2, TH + .06, z1 + .06)], .045) + zeichen('auge', .55, .04, L1, 'weiss', .2, 0).stoff('lila').t(0, TH + .15, z1 + .04) if nah() else M())
-    a += block(TOR + 1.4, .5, 2.9, 1883, '#33295a', .03, 0, 'email', g=.5, ohne='-y').t(0, TH + .27, z1 - 2.5) + sum((block(.5, TH + .5, 2.6, 1884, '#33295a', .02, 0, 'email', g=.5, ohne='-y').t(s * (TOR / 2 + .28), TH / 2 + .25, z1 - 2.5) for s in (-1, 1)), M()); a += gang2(1885, ('#54428a', '#46387a'), '#6a56a0', baender=((2.03, .34, 'gold', '#c8a8ff'),), decke=('email', '#2a2050', .5), boden='#6a5690') + block(TOR + 1.8, .12, 1.0, 1890, '#5a4884', .02, 3, ohne='-y').t(0, .05, z1 + .45)
+    a += block(TOR + 1.4, .5, 2.9, 1883, '#33295a', .03, 0, 'email', g=.5, ohne='-y').t(0, TH + .27, z1 - 2.5) + sum((block(.5, TH + .5, 2.6, 1884, '#33295a', .02, 0, 'email', g=.5, ohne='-y').t(s * (TOR / 2 + .28), TH / 2 + .25, z1 - 2.5) for s in (-1, 1)), M()); a += gang2(1885, ('#54428a', '#46387a'), '#6a56a0', baender=((2.03, .34, 'gold', '#c8a8ff'),), decke=('email', '#2a2050', .5), boden='#6a5690') + block(TOR + 1.8, .72, 1.0, 1890, '#5a4884', .02, 3, ohne='-y').t(0, -.25, z1 + .45)
     for i in range(je(voll=16, pc=12, q=7, pcf=0, qf=0)):   # Glasdornen am Fuß
         f = i % 4; x = g.uniform(3.6, 10.8) * (1 if (i // 4) % 2 else -1); s = g.uniform(.5, 1.3); a += (druse_(s, 1900 + i)).t(x, -.05, 12.1 + g.uniform(0, .5)).r(0, f * 90, 0)
     if nah(): a += sum((wehe(3.0, .8, .4, 1930 + s).t(s * 9.4, -.03, 12.3) + wehe(4.4, 1.0, .5, 1932 + s).r(0, 90, 0).t(s * 12.3, -.03, s * 4.0) for s in (-1, 1)), M())
@@ -229,10 +229,16 @@ def druse_(s, seed):
 
 
 # ================================================================ 5 Schief: im Sand versunken, geborsten, von Forschern abgestützt
+def aus_halle(m, w=HI + .22, r1=6.55, y1=6.5):
+    """Dünen von außen: Punkte, die in der Halle lägen, rücken bis hinter ihre Wand oder über ihre Decke hinaus."""
+    P = m.P; w_ = np.where(P[:, 1] < WH, w, w - (P[:, 1] - WH) * (w - r1) / (y1 - WH)); r = np.maximum(np.abs(P[:, 0]), np.abs(P[:, 2])); d = r < w_; q = np.abs(P[:, 0]) >= np.abs(P[:, 2])
+    P[:, 0] = np.where(d & q, np.sign(P[:, 0]) * w_, P[:, 0]); P[:, 2] = np.where(d & ~q, np.sign(P[:, 2]) * w_, P[:, 2]); return m
+
+
 @modell('PyrSchief', 'Versunkene schiefe Pyramide', G, stufen=2, ao=0.45, misch=.4, note='Um sechs Grad gekippt, Lagen herausgebrochen, die Spitze abgerutscht; hohe Dünen am Hang, Holzgerüst, Seilzug und Laternen der Ausgräber')
 def pyr_schief(a):
     if not fern(): a.ausmisten = alles_behalten
-    F = ['#d8a468', '#c89050', '#e2b478', '#b87c44', '#cc9a60']; K = '#8a5a3a'; w0, w1, hh = 14.1, 2.6, 14.0; sl = (w0 - w1) / hh; neig = (2.0, 0, 5.5); sink = -1.75; kipp = lambda m: m.t(0, 0, 0).r(*neig).t(0, sink, 0)
+    F = ['#d8a468', '#c89050', '#e2b478', '#b87c44', '#cc9a60']; K = '#8a5a3a'; w0, w1, hh = 14.1, 2.6, 14.0; sl = (w0 - w1) / hh; neig = (1.5, 0, 4.5); sink = -1.60; kipp = lambda m: m.t(0, 0, 0).r(*neig).t(0, sink, 0)
     def scha(f):
         g = rng(2010 + f); L = [(g.uniform(-9, 9), g.uniform(2, 11), g.uniform(.8, 2.4), g.uniform(.6, 1.2)) for _ in range(6)]
         def fn(x, y):
@@ -246,15 +252,16 @@ def pyr_schief(a):
         # vorn bleibt der Durchgang frei: die Öffnung ist so breit, dass auch die gekippte Wand nirgends in den Gang ragt
         a += kipp(boesch(w0, w1, hh, 20, 1.6, 2000 + f, TOR + 1.7 if f == 0 else 0, 4.9, farben=F, f=.07, vor=.13, schaden=scha(f)).r(0, f * 90, 0)); b = 2 * (w0 - 8.2 * sl) - 1.2; a += kipp(auf_boeschung(fries(b, .7, 'hiero', c='#e6bc84'), w0, sl, 8.05, .16).r(0, f * 90, 0))
     for f in range(4): a += kipp(hinterwand(w0, w1 + .55 * sl, hh - .55, TOR + 1.7 if f == 0 else 0, 4.9, -.40, 'schicht', '#7a5034', 0.).r(0, f * 90, 0))
-    a += kipp(absatz(w1 + .55 * sl - .3, .01, hh - .55, 'schicht', '#a87850'))
+    a += kipp(absatz(w1 + .55 * sl - .06, .01, hh - .55, 'schicht', '#a87850'))
     g = rng(2030)
     if nah():   # Bruchkrone und abgestürzte Quader
         for i in range(je(voll=16, pc=11, q=6)): w = i * 2.4; s = g.uniform(.35, .8); a += kipp(brocken_(s, 2031 + i, F[i % 5]).r(g.uniform(-25, 25), g.uniform(0, 90), g.uniform(-25, 25)).t(np.cos(w) * g.uniform(.3, 2.2), hh - .3 + s * .3, np.sin(w) * g.uniform(.3, 2.2)))
         for i in range(je(voll=22, pc=14, q=7)): s = g.uniform(.3, .85); f = [1, 2, 3, 0][i % 4]; x = g.uniform(3.6, 11) * (1 if i % 2 else -1); a += brocken_(s, 2060 + i, F[i % 5]).r(g.uniform(-20, 20), g.uniform(0, 90), g.uniform(-20, 20)).t(x, s * .25, 12.7 + g.uniform(0, .5)).r(0, f * 90, 0)
     # Abgerutschte goldene Spitze lehnt hinten am Hang
     sp = dreh([(1.75, 0), (0, 2.1)], 4 / max(S.q, 1e-6), 'metall', '#d8a43c', .9, hart=5, laengs=False).r(0, 45, 0) + (rundum(lambda i: auf_boeschung(zeichen('auge', .55, .03, LAPIS, 'email', .35, 0).t(0, -.2, 0), 1.24, 1.24 / 2.1, .75, .02)) if nah() else M()); a += sp.r(0, 25, 0).r(-38, 0, 24).t(-8.6, .35, -12.3)
+    if nah(): a += brocken_(1.5, 2085, F[1]).r(12, 38, 40).t(-8.75, 3.95, 8.75)   # verrutschter Eckstein über der Hallenecke
     # Dünen am Hang
-    for lx, lz, h, x, z, dr, sd in ((9.5, 5.0, 5.2, -11.2, -2.0, 90, 1), (7.5, 3.6, 3.2, -6.0, -12.2, 180, 2), (6.0, 2.6, 1.9, 8.2, 12.0, 0, 3), (7.0, 3.0, 2.3, 12.2, -5.0, -90, 4), (4.0, 2.2, 1.6, -7.8, 12.0, 0, 5)): a += wehe(lx, lz, h, 2090 + sd, grat=.05, nu=je(voll=56, pc=20, q=11, pcf=7, qf=5), nv=je(voll=34, pc=12, q=8, pcf=5, qf=4)).r(0, dr, 0).t(x, -.06, z)
+    for lx, lz, h, x, z, dr, sd in ((9.5, 5.0, 5.2, -11.2, -2.0, 90, 1), (7.5, 3.6, 3.2, -6.0, -12.2, 180, 2), (6.0, 2.6, 1.9, 8.2, 12.0, 0, 3), (7.0, 3.0, 2.3, 12.2, -5.0, -90, 4), (4.0, 2.2, 1.6, -7.8, 12.0, 0, 5)): a += aus_halle(wehe(lx, lz, h, 2090 + sd, grat=.05, nu=je(voll=56, pc=20, q=11, pcf=7, qf=5), nv=je(voll=34, pc=12, q=8, pcf=5, qf=4)).r(0, dr, 0).t(x, -.06, z))
     # Eingang: grob eingefasst, von Balken gestützt
     z1 = 13.6; H_ = '#a8763e'; bk = lambda p, q, b=.24, c=H_: LAG.brett(p, q, b, b, c)
     for s in (-1, 1):

@@ -1,0 +1,121 @@
+diff --git a/v2/js/layout4.js b/v2/js/layout4.js
+index 65e2758..cc8adf8 100644
+--- a/v2/js/layout4.js
++++ b/v2/js/layout4.js
+@@ -10,7 +10,7 @@ import { pickVariant } from './variant.js';
+ import { Colliders } from './collide.js';
+ import { Footprints } from './placing.js';
+ import { Wiese } from './wiese.js';
+-import { richteKammern } from './kammern.js';
++import { verteileArten, richtePyramide } from './pyramidenbau.js';
+ import { passeAn } from './umriss.js';
+ import { sonnentempel } from './arenaplan.js';
+ import { STADT, stadtrahmen, podest, stadt } from './bauplan4.js';
+@@ -37,7 +37,7 @@ const SG_ALL = ['Pyramide', 'PyramideKlein', 'Stufenpyramide', 'Pylon', 'Obelisk
+   'Sonnenkreis', 'Sternkarte', 'Gong', 'Hallensaeule', 'Einsturzboden', 'Hoellenportal', 'Ankunft', 'Pfeilfalle', 'Kamel', 'Riesengerippe'];
+ // Diese stehen nicht als feste Bausteine, sondern bewegen sich (Welt) oder sind Truhen (Ansicht)
+ const SG_LIVE = new Set(['Pyramide', 'PyramideKlein', 'Truhe', 'Siegelstein', 'Einsturzboden', 'Hoellenportal', 'Portal', 'Ankunft', 'Thron']);   // der Thron der alten Halle: jetzt AR4_Thron
+-const SG_KAMMER = new Set(['Banner', 'Gong', 'Seelenwaage', 'Sternkarte']);   // kommen erst mit richteKammern() in die kleinen Pyramiden
++const SG_KAMMER = new Set(['Banner', 'Gong', 'Seelenwaage', 'Sternkarte', 'Wandrelief', 'Schriftrollen', 'Siegeltuer', 'Wandfackel']);   // kommen erst mit richteKammern() in die kleinen Pyramiden
+ 
+ // Grundflächen der Bausteine [x0, x1, z0, z1] in Metern bei Größe 1 (gemessen; Palmen nur mit dem Stamm): damit nichts ineinander steht
+ const FOOT4 = {
+@@ -145,6 +145,7 @@ export function makeLayout4(seed = 9101) {
+     P.rot = Math.round(P.rot / (Math.PI / 8)) * (Math.PI / 8); frame(P); P.hi = 9.4 * sc; P.y = 0.4;
+     pyrs.push(P); sites.push({ x: p.x, z: p.z, r: half });
+   });
++  verteileArten(pyrs.filter(p => p !== G), makeRng((L.seed ^ 0x9e61) >>> 0));   // sechs verschiedene Bauten (pyramidenbau.js)
+   for (const p of pyrs) p.y = Math.max(-0.2, Math.min(2.2, dunes(p.x, p.z) * 0.5));
+   G.y = 0.6;
+ 
+@@ -215,46 +216,27 @@ export function makeLayout4(seed = 9101) {
+     // Feuerschalen am Eingang, Fackeln in der Halle (zwei hat das Modell schon an der rechten Wand und hinten links)
+     for (const sd of [-1, 1]) { const [x, z] = W2(sd * (p.door / 2 + 1.9), p.S / 2 + 2.6); S('SG_Feuerschale', x, z, p.rot, 0.85, 0, 0.6, 'feuer'); light(x, 2.0, z, 'fire', 0.9); }
+     // In der Gruft stehen an der linken Wand Regal und Siegeltür: die Fackeln hängen dort daneben
+-    for (const q of p.kind === 'gruft' ? [-2.9, 0.9] : [-4.7, 4.7]) onWall(p, 'SG_Wandfackel', 'w', q * sc, 1.7);
+-    onWall(p, 'SG_Wandfackel', 'n', 4.7 * sc, 1.7);
+     for (const sd of [-1, 1]) { inP(p, 'SZ_Schlangenfackel', sd * (p.door / 2 + 1.0), hi - 0.7, 0, 1, 0.3); const [x, z] = W2(sd * (p.door / 2 + 1.0), hi - 0.7); light(x, 2.2, z, 'fire', 0.7, { pyr: p.id }); }   // Schlangenfackeln (Sonnenfeuer) innen am Eingang
+-    for (const [lx, lz] of [[9 * sc, 4.7 * sc], [9 * sc, -4.7 * sc], [-9 * sc, -4.7 * sc], [-9 * sc, 4.7 * sc], [-4.7 * sc, -9 * sc], [4.7 * sc, -9 * sc]]) { const [x, z] = W2(lx, lz); light(x, 2.0, z, 'torch', 0.8, { wall: 1, pyr: p.id }); }
++    // Halle und Einrichtung nach der Art des Baus (pyramidenbau.js); hier nur, was zum Spielablauf gehört
++    richtePyramide(L, p, { inP, onWall, light }, pyrs.indexOf(p) - 1);
+     if (p.kind === 'relikt') {
+-      // Sonnenstein auf dem Altar genau unter der Spitze (dort schießt der Lichtstrahl hinaus), ringsum Lotussäulen, Särge, Opfergaben;
+-      // wer ihn berührt, weckt die Wächter der Gruft
++      // Sonnenstein auf dem Altar genau unter der Spitze (dort schießt der Lichtstrahl hinaus); wer ihn berührt, weckt die Wächter der Gruft
+       L.relics.push({ id: 'sonne' + L.relics.length, x: p.x, z: p.z, pyr: p.id, r: 5.5 }); inP(p, 'SG_Sonnenstein', 0, 0, 0, 1, 1.35);
+-      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) inP(p, 'SG_Saeule', sx * hi * 0.6, sz * hi * 0.6, 0, 1, 0.8);
+-      inP(p, 'SG_Sarkophag', -(hi - 1.1), -hi * 0.55, Math.PI / 2, 1, 0, { seg: [1.3, 0.7] });
+-      inP(p, 'SG_SarkophagOffen', hi - 1.4, -hi * 0.55, -Math.PI / 2, 1, 0, { seg: [1.5, 0.9] });
+-      for (const sd of [-1, 1]) inP(p, 'SG_Goldsarg', sd * (hi - 0.7), -hi + 0.6, 0, 1, 0.45);
+       for (const sd of [-1, 1]) inP(p, 'SG_Weihrauch', sd * 1.9, -1.2, 0, 1, 0.3);
+-      inP(p, 'SG_Opfertisch', -2.6, -hi + 0.7, 0, 1, 0, { seg: [0.8, 0.45] }); inP(p, 'SG_Oellampe', 2.6, -hi + 0.5, 0, 1);
+-      inP(p, 'SG_Mumie', -(hi - 0.7), hi * 0.3, Math.PI / 2, 1, 0, { seg: [1.3, 0.5] }); inP(p, 'SG_Kanopen', hi - 0.5, hi * 0.3, -Math.PI / 2, 1, 0.5);
+-      onWall(p, 'SG_Wandrelief', 'n', 0, 0.15, 0.75);
+       camp('l4_' + p.id, ...W2(0, hi * 0.52), L.relics.length === 3 ? ['sandgolem'] : ['mumie', 'mumie'], { wake: 18, tight: 1.5 });
+     } else if (p.kind === 'schatz') {
+-      // Schatzkammer: Truhe vor der Rückwand, Gold, Grabbeigaben und Wächterfiguren
+       chest('c_' + p.id, ...W2(0, -hi + 1.4), p.rot);
+-      for (const sd of [-1, 1]) { inP(p, 'SG_Schatzhaufen', sd * 3.3, -hi + 1.3, sd * 0.4, 1, 1.0); inP(p, 'SG_Saeule', sd * hi * 0.45, hi * 0.35, 0, 1, 0.8); inP(p, 'SG_Bastet', sd * (p.door / 2 + 2.4), hi - 0.9, Math.PI, 1, 0.5); }
+-      inP(p, 'SG_Goldmaske', 0, -hi * 0.3, 0, 1, 0.45); inP(p, 'SG_Ankh', -hi * 0.4, -hi * 0.1, 0, 1, 0.5); inP(p, 'SG_Skarabaeus', hi * 0.4, -hi * 0.1, 0, 0.9, 1.0);
+-      inP(p, 'SG_Insignien', -(hi - 0.5), -2.2, Math.PI / 2, 1, 0.4); inP(p, 'SG_Schmuck', hi - 0.5, -2.2, -Math.PI / 2, 1, 0.45);
+-      inP(p, 'SG_Kelch', -(hi - 0.5), 2.0, Math.PI / 2, 1, 0.35); inP(p, 'SG_Salbgefaesse', hi - 0.5, 2.0, -Math.PI / 2, 1, 0.4);
+-      inP(p, 'SG_HorusAuge', -(hi - 1.1), -(hi - 1.1), 0.6, 1, 0.6); inP(p, 'SG_Schluessel', 3.3, -hi + 1.25, 0.3, 1, 0, { dy: 0.12 });   // steckt im Goldhaufen
+-      camp('l4_' + p.id, ...W2(0, 0), ['mumie', 'sandskorpion'], { wake: 16, tight: 1.6 });
++      for (const sd of [-1, 1]) inP(p, 'SG_Schatzhaufen', sd * 3.3, -hi + 1.3, sd * 0.4, 1, 1.0);
++      inP(p, 'SG_Schluessel', 3.3, -hi + 1.25, 0.3, 1, 0, { dy: 0.12 });   // steckt im Goldhaufen
++      camp('l4_' + p.id, ...W2(0, hi * 0.3), ['mumie', 'sandskorpion'], { wake: 16, tight: 1.6 });
+     } else if (p.kind === 'gruft') {
+       // Grabkammer mit Zwischenwand und Grabtor: der Weg führt durch das Tor zur Truhe; vorn Särge und Speerfallen
+       // Zwischenwand mit Lücke für das Grabtor (dessen Durchgang ist 3 m breit). Das Tor ist 6 m hoch: weiter außen stieße es durch die Schräge
+       const wz = -hi * 0.15, gc = hi * 0.33, wall = [[-hi, wz], [gc - 2.3, wz]];
+       col.addSeg(...W2(-hi, wz), ...W2(gc - 1.9, wz), 0.45, 'wand'); col.addSeg(...W2(gc + 1.9, wz), ...W2(hi, wz), 0.45, 'wand'); p.inner = [wall, [[gc + 2.3, wz], [hi, wz]]];
+-      inP(p, 'SG_Grabtor', gc, wz, 0, 1);
+-      chest('c_' + p.id, ...W2(-hi * 0.4, -hi + 1.3), p.rot);
++      inP(p, 'SG_Grabtor', gc, wz, 0, 1); chest('c_' + p.id, ...W2(-hi * 0.4, -hi + 1.3), p.rot);
+       inP(p, 'SG_Schrein', -hi * 0.4 - 2.4, -hi + 0.8, 0, 1, 0.7); inP(p, 'SG_Totenbuch', -hi * 0.4 + 2.2, -hi + 0.8, 0, 1, 0.45);
+-      onWall(p, 'SG_Schriftrollen', 'w', -hi * 0.55, 0, 1); col.addCircle(...W2(-hi + 0.4, -hi * 0.55), 0.6, 'ding');
+-      inP(p, 'SG_Uschebti', hi * 0.25, -hi + 0.6, 0, 1, 0.45); inP(p, 'SG_Oellampe', hi * 0.55, -hi + 0.5, 0, 1);
+-      inP(p, 'SZ_Schreiberpult', hi * 0.7, -hi * 0.55, -Math.PI / 2, 1, 0.7);
+-      onWall(p, 'SG_Siegeltuer', 'w', hi * 0.45, -0.05, 0.74); col.addCircle(...W2(-hi + 0.6, hi * 0.45), 1.2, 'ding');
+       for (let i = 0; i < 2; i++) inP(p, 'SG_Sarkophag', -hi * 0.6 + i * 3.2, hi * 0.62, 0, 1, 0, { seg: [1.3, 0.7] });
+-      inP(p, 'SG_Mumie', hi * 0.55, hi * 0.62, 0, 1, 0, { seg: [1.3, 0.5] });
+       for (const [lx, lz] of [[gc, hi * 0.15], [-hi * 0.55, hi * 0.1]]) { inP(p, 'SG_Speerfalle', lx, lz, 0, 1, 0, { dy: 0.01 }); const [x, z] = W2(lx, lz); L.spears.push({ x, z, r: 1.1 }); }
+       for (const [lx, lz] of [[-hi * 0.8, -hi * 0.35], [-hi * 0.12, hi * 0.22]]) inP(p, 'SG_Knochen', lx, lz, r() * 6, 1);
+       camp('l4_' + p.id, ...W2(hi * 0.3, hi * 0.3), ['mumie', 'mumie', 'grabgeist'], { wake: 16, tight: 1.6 });
+@@ -435,9 +417,8 @@ export function makeLayout4(seed = 9101) {
+ 
+   // ---------------------------------------------------------------- Jeder Baustein mindestens einmal: was fehlt, kommt an den Rand
+   const have = new Set(L.statics.map(s => s.n));
+-  for (const n of SG_ALL) { if (SG_LIVE.has(n) || SG_KAMMER.has(n) || have.has('SG_' + n)) continue;
++  for (const n of SG_ALL) { if (SG_LIVE.has(n) || SG_KAMMER.has(n) || !FOOT4['SG_' + n] || have.has('SG_' + n)) continue;
+     for (let i = 0; i < 200; i++) { const a = r() * 6.283, d = rnd(WALK4 - 26, WALK4 - 6), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!clear(x, z, 3) || !put(0.3, 'SG_' + n, x, z, Math.atan2(-x, -z), 1, 0, 1.2, 'ding')) continue; pad(x, z, 2.5); sites.push({ x, z, r: 4 }); break; } }
+-  richteKammern(L, { inP, onWall, light });
+   L.sgMissing = SG_ALL.filter(n => !SG_LIVE.has(n) && !L.statics.some(s => s.n === 'SG_' + n));
+ 
+   // ---- Trockenes Dünengras, Dornbüsche und Kiesel (wiese.js, eigener Würfel): am Fuß von Felsen, Säulen und Pyramiden, in Inseln und entlang der Wege
+diff --git a/v2/js/world4.js b/v2/js/world4.js
+index b7a30c0..677c86c 100644
+--- a/v2/js/world4.js
++++ b/v2/js/world4.js
+@@ -27,6 +27,7 @@ const WIRFT = /^(SG_(Amphoren|Brunnen|FelsKlein|Feuerschale|Geroell|Glutpilze|Go
+ import { laeufer, kammersicht } from './kammerwerk.js';
+ import { baueArena, arenaDa, WELTLICHT } from './arenen.js';
+ import { baueSonnenhalle, hohlePyramide } from './sonnenhalle.js';
++import { pyrAussen } from './pyramidenbau.js';
+ import { sfx } from './audio.js';
+ import { sonnentor, portalauftritt, aufstieg } from './tore.js';
+ import { sonnensteine } from './ziele.js';
+@@ -187,10 +188,10 @@ export function buildWorld4(L, scene, Q = 1) {
+   const rooms = new StaticBatch({ range: 60, cell: 8, stufen: GZ.raum, verdeckt: sicht.drinnen }), hall = new StaticBatch({ range: 80, cell: 10, stufen: GZ.raum, verdeckt: sicht.drinnen });   // Innenräume: von außen nur durch das Tor zu sehen
+   const M4 = (x, y, z, rot = 0, s = 1, sy = 1, rx = 0) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, rot, 0, 'YXZ')), V(s, s * sy, s));
+   for (const p of L.pyramids) {
+-    fixed.add(p === G ? (TEMPEL ? 'AR4_Pyramide' : 'SG_Pyramide') : 'SG_PyramideKlein', M4(p.x, p.y, p.z, p.rot, p.sc), p === G ? 'gross' : ck(p.x, p.z));
++    fixed.add(p === G ? (TEMPEL ? 'AR4_Pyramide' : 'SG_Pyramide') : pyrAussen(p), M4(p.x, p.y, p.z, p.rot, p.sc), p === G ? 'gross' : ck(p.x, p.z));
+     // Bemalte Decke im Eingangsgang (große Pyramide: zwei Felder, die sich über dem Sonnentor treffen, sonst klafft dort bei offenem Tor ein schwarzer Spalt)
+-    if (lib.WH_Gangdecke) for (const [z0, z1] of p === G ? [[26.02, 30.12], [30.12, 33.9]] : [[9.42, 13.58]]) { const [x, z] = p.toW(0, (z0 + z1) / 2 * p.sc); fixed.add('WH_Gangdecke', new THREE.Matrix4().compose(V(x, p.y + (p === G ? 3.32 : 2.47) * p.sc, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), p.rot), V((p === G ? 4.24 : 2.98) / 3 * p.sc, 1, (z1 - z0) / 4.2 * p.sc)), p === G ? 'gross' : ck(p.x, p.z)); }
+-    for (const l of L.lights) if (l.pyr === p.id) srcL.push({ x: l.x, y: p.y + l.y, z: l.z, c: LC.torch, k: 6 * l.k });
++    if (lib.WH_Gangdecke) for (const [z0, z1] of p === G ? [[26.02, 30.12], [30.12, 33.9]] : /Obsidian|Schief/.test(p.art) ? [] : [[9.42, 13.58]]) { const [x, z] = p.toW(0, (z0 + z1) / 2 * p.sc); fixed.add('WH_Gangdecke', new THREE.Matrix4().compose(V(x, p.y + (p === G ? 3.32 : 2.47) * p.sc, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), p.rot), V((p === G ? 4.24 : 2.98) / 3 * p.sc, 1, (z1 - z0) / 4.2 * p.sc)), p === G ? 'gross' : ck(p.x, p.z)); }
++    for (const l of L.lights) if (l.pyr === p.id) srcL.push({ x: l.x, y: p.y + l.y, z: l.z, c: typeof l.c === 'number' ? l.c : LC[l.c] ?? LC.torch, k: 6 * l.k });
+     // Zwischenwand der Grabkammer (Sandstein)
+     for (const w of p.inner || []) { const [a0, b0] = w, len = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]), [cx, cz] = p.toW((a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2);
+       if (lib.SZ_Zwischenwand) rooms.add('SZ_Zwischenwand', new THREE.Matrix4().compose(V(cx, p.y, cz), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), p.rot), V(len / 6, 3.3 * p.sc / 3, 1.25)), 'raum_' + p.id);

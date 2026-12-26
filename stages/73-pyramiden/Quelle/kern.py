@@ -143,7 +143,7 @@ def leuchte(a, art, x, z, w, seed=1, y=1.8, c=GOLD):
     g = rng(seed); t = np.radians(w); d = A(np.sin(t), 0, np.cos(t)); q = A(x, y, z); an = q - d * .40
     if art == 'lotus':
         a += rohr(spline([an - [0, .35, 0], q - d * .2 - [0, .42, 0], q - [0, .26, 0]], je(voll=5, pc=2, q=1)), .035, seg(8, 5, 3), 'metall', c, 1.) + sum((lochplatte(np.array([(-.06, 0), (.06, 0), (.085, .16), (0, .32), (-.085, .16)]), [], 0, 'email', [LAPIS, TUERKIS][i % 2], g=.4).r(-28, 0, 0).t(0, -.24, .06).r(0, i * 45, 0) for i in range(8)), M()).t(*q) + dreh([(0, -.27), (.09, -.25), (.11, -.12), (0, -.10)], seg(14, 7, 5), 'metall', c, 1., laengs=False).t(*q)
-        a.teil(kugel(.105, seg(16, 9, 6), 'weiss', '#bfeaff').stoff('aqua').t(*q), tuple(q), pulst(.10, 3, ph=g.random()))
+        a.teil(kugel(.105, seg(16, 9, 6), 'weiss', '#fff0b8').stoff('licht').t(*q), tuple(q), pulst(.10, 3, ph=g.random()))
     elif art == 'mond':
         L = mond2d(.34, .4, je(voll=16, pc=9, q=5)); a += rohr([an, q - d * .06], .03, seg(8, 5, 3), 'metall', c, 1.) + platte(L, .05, .008, 'metall', c, 1.).r(0, w, 0).t(*(q + d * .02)); a.teil(kugel(.10, seg(16, 9, 6), 'weiss', '#fff6da').stoff('licht').t(*(q + d * .08)), tuple(q + d * .08), pulst(.08, 2, ph=g.random()))
     elif art == 'loewe':
@@ -167,11 +167,11 @@ def sterne_schraeg(r0, y0, r1, y1, n, seed=1, gr=.16, mat='stern', c=('#ffd98a',
     return m.stoff(mat)
 
 
-def wasserfall(a, p, b, h, seed=1, aus=.25, c=('#7fd8ec', '#e8fbff'), n=None):
+def wasserfall(a, p, b, h, seed=1, aus=.25, c=('#1d7ba8', '#d8f6ff'), n=None):
     """Fallendes Wasser: stehender Schleier aus Strähnen, davor drei Lagen fallender Tropfenbahnen, unten Gischt. p = Mitte der Kante oben, fällt nach unten, Vorderseite +z."""
-    g = rng(seed); n = n or je(voll=26, pc=12, q=6, pcf=4, qf=3); w = b / n; V = M()
+    g = rng(seed); n = n or je(voll=34, pc=20, q=10, pcf=5, qf=4); w = b / n; V = M()
     for i in range(n):
-        x = -b / 2 + (i + .5) * w; t = np.linspace(0, 1, je(voll=9, pc=5, q=4, pcf=2, qf=2)); br = w * g.uniform(.55, .75); z0 = g.uniform(0, .06); P = np.array([[(x + s * br, -h * u ** 1.0, z0 + aus * np.sqrt(u) + .03 * np.sin(u * 9 + i)) for s in (-1, 1)] for u in t]); m = _netz(P, 'weiss', '#ffffff', .4, None, .2, (0, 0, 1)); q = (.5 + .5 * np.sin(i * 1.9 + seed)) * .6 + .4 * (-m.P[:, 1] / h); m.C = lin(c[0]) * (1 - q[:, None]) + lin(c[1]) * q[:, None]; V = V + m
+        x = -b / 2 + (i + .5) * w; t = np.linspace(0, 1, je(voll=12, pc=8, q=5, pcf=2, qf=2)); br = w * g.uniform(.50, .95); z0 = g.uniform(0, .10); P = np.array([[(x + s * br, -h * u ** 1.0, z0 + aus * np.sqrt(u) + .03 * np.sin(u * 9 + i)) for s in (-1, 1)] for u in t]); m = _netz(P, 'weiss', '#ffffff', .4, None, .2, (0, 0, 1)); u_ = -m.P[:, 1] / h; q = np.clip((0., .55, .15, .95, .3, .08, .7)[(i * 3 + seed) % 7] * (.55 + .45 * np.sin(u_ * 11 + i * 2.3)) + .75 * np.clip(u_ - .72, 0, 1) / .28 + .5 * np.clip(.10 - u_, 0, 1) / .10, 0, 1); m.C = lin(c[0]) * (1 - q[:, None]) + lin(c[1]) * q[:, None]; V = V + m
     a.tuch(V.stoff('aqua').t(*p), .05, 6, (0, 0, 1), p[1])
     if fern(): return
     for k in range(3):

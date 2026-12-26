@@ -38,7 +38,7 @@ def halle_stufen(a):
 @modell('PyrKnick_Halle', 'Sternwarte', G, stufen=2, ao=0.28, misch=.01, note='Nachtblaues Zeltdach voller Sterne, drehender Tierkreis mit Planeten an der Decke, Mondleuchten')
 def halle_knick(a):
     a.ausmisten = alles_behalten; NB = '#2c46a4'
-    waende(a, 3100, farben=('#f6ecd6', '#fffaf0'), cm='#fbf4e4', baender=((.28, .34, 'gold', '#ffffff'), (2.36, .30, 'borte', '#ffffff')), figuren=('mensch', 'ibis', None, 'falke'), fig_farben=(LAPIS, GOLD, CREME_))
+    waende(a, 3100, farben=('#f6ecd6', '#fffaf0'), cm='#fbf4e4', baender=((.28, .34, 'gold', '#ffffff'), (2.36, .30, 'borte', '#ffffff')))
     a += saalboden(HI, 10, seed=3110, muster_=lambda i, j, n: '#f6eedc' if (i + j) % 2 else '#33478c'); y1, r1 = 8.60, 4.65
     a += ringe4([(HI, WH, None, None, 0, 0), (HI - .02, WH + .02, 'metall', GOLD, 1., 'atlas'), (r1, y1, 'email', NB, .3, 'atlas')], nu=je(voll=14, pc=5, q=3)) + deckel(r1, y1, 'email', '#243a90', .3) + grate([(HI - .05, WH + .02), (r1, y1 - .05)]) + kanten([(r1, y1 - .04)], r=.07)
     if fern(): return
@@ -56,12 +56,10 @@ def halle_ziegel(a):
     a.ausmisten = alles_behalten; F = ('#c0604a', '#b0503a', '#a84a36'); G1 = '#25b0a6'
     waende(a, 3200, farben=F, cm='#c8705a', kachel=(.55, 1.95, ['#184a7c', '#1c5a92', '#144068'], 26, 6), baender=((.46, .20, 'borte', '#ffffff'), (2.06, .24, 'borte', '#ffffff'), (2.50, .14, 'gold', '#ffffff')), kehle=(G1, CREME_, KARNEOL, CREME_), reihen=9)
     if nah():
-        n = je(voll=5, pc=4, q=2)
-        for f in range(4):   # goldene Löwen auf blauen Kacheln schreiten zur Rückwand
-            for k in range(n):
-                x = (k + .5 - n / 2) * 2 * (HI - .8) / n
-                if f == 0 and abs(x) < 2.6: continue
-                a += loewenbild(1.25).sx(1 if False else 1).t(x, .62, -HI + .055).r(0, f * 90 + 180, 0) if False else loewenbild(1.25).t(x, .62, -HI + .055).r(0, f * 90 + 180, 0)
+        L = {0: (7.9,), 1: (2.95, 5.35, 7.8), 2: (5.25, 7.7), 3: (5.45, 7.85)}   # goldene Löwen auf blauen Kacheln; dazwischen hängen die Wandbilder (pyramidenbau.js)
+        for f, X in L.items():
+            for x in X[:je(voll=3, pc=3, q=1)]:
+                for s in (-1, 1): lb = loewenbild(1.12); a += (lb if s < 0 else lb.sx()).t(s * x, .66, -HI + .055).r(0, f * 90 + 180, 0)
     a += saalboden(HI, 10, seed=3210, stoff='mauer', muster_=lambda i, j, n: '#c87858' if (i + j) % 2 else '#9c4a38'); a += rundum(lambda k: feld4((-7.6, .056, 7.6), (7.6, .056, 7.6), (7.2, .056, 7.2), (-7.2, .056, 7.2), 'email', G1, 1.5, 1, .3)) if nah() else M()
     a += ringe4([(HI, WH, 0, 0, 0, 0), (7.95, 4.64, 'mauer', '#b0503a', 0, 'atlas'), (7.45, 5.24, 'email', '#1c5a92', .3, 'atlas'), (6.05, 6.92, 'mauer', '#a84a36', 0, 'atlas'), (5.6, 7.46, 'email', G1, .3, 'atlas'), (5.0, 8.0, 'mauer', '#b0503a', 0, 'atlas')]) + deckel(5.0, 8.0, 'mauer', '#8c3c2c') + kanten([(7.95, 4.64), (7.45, 5.24), (6.05, 6.92), (5.6, 7.46), (5.0, 7.97)], r=.05) + grate([(HI - .05, WH), (5.0, 7.95)], G1, .10, 'email', .35)
     if nah():
@@ -103,10 +101,10 @@ def halle_schief(a):
     a.ausmisten = alles_behalten; F = ('#c89458', '#b88450', '#d4a468')
     waende(a, 3400, farben=F, cm='#d8a868', baender=((.30, .26, 'borte', '#d8b088'),), reihen=6); g = rng(3405)
     if nah():   # Putzflächen mit verblassten Figuren, Ränder abgeplatzt
-        for f in range(4):
+        for f in range(1, 4):
             for s in (-1, 1):
-                b, h_ = g.uniform(4.2, 5.6), 2.0; n = je(voll=26, pc=16, q=9); w = np.linspace(0, TAU, n + 1)[:-1]; P = np.c_[np.sign(np.cos(w)) * np.abs(np.cos(w)) ** .55 * b / 2, 1.42 + np.sign(np.sin(w)) * np.abs(np.sin(w)) ** .6 * h_ / 2] + g.uniform(-.14, .14, (n, 2)); P[:, 1] = np.clip(P[:, 1], .46, 2.5); m = platte(P, .03, .01, 'stein', '#f0dcb8', unten=False) if S.art in ('voll', 'pc') else lochplatte(P, [], .03, 'stein', '#f0dcb8')
-                fi = [_figur(k_, 1.45, .05, None, stab=False, rock=c_).t((q - 1) * 1.35, .60, .035) for q, (k_, c_) in enumerate(zip((('schakal', 'mensch', 'falke') if f % 2 else ('mensch', 'ibis', 'mensch')), ('#b8603a', '#4a8a80', '#c89a4a')))]; a += (m + sum(fi[:je(voll=3, pc=3, q=1)], M())).t(s * 5.0, 0, -HI + .04).r(0, f * 90 + 180, 0)
+                b, h_ = g.uniform(3.0, 3.5), 2.0; n = je(voll=26, pc=16, q=9); w = np.linspace(0, TAU, n + 1)[:-1]; P = np.c_[np.sign(np.cos(w)) * np.abs(np.cos(w)) ** .55 * b / 2, 1.42 + np.sign(np.sin(w)) * np.abs(np.sin(w)) ** .6 * h_ / 2] + g.uniform(-.14, .14, (n, 2)); P[:, 1] = np.clip(P[:, 1], .46, 2.5); m = platte(P, .03, .01, 'stein', '#f0dcb8', unten=False) if S.art in ('voll', 'pc') else lochplatte(P, [], .03, 'stein', '#f0dcb8')
+                fi = [_figur(k_, 1.45, .05, None, stab=False, rock=c_).t((q - .5) * 1.3, .60, .035) for q, (k_, c_) in enumerate(zip((('schakal', 'mensch') if f % 2 else ('ibis', 'falke')), ('#b8603a', '#4a8a80')))]; a += (m + sum(fi[:je(voll=3, pc=3, q=1)], M())).t(s * 6.15, 0, -HI + .04).r(0, f * 90 + 180, 0)
     a += saalboden(HI, 9, seed=3410, farben=('#d8b07c', '#b88c58')); r1, y1 = 6.35, 6.45
     a += ringe4([(HI, WH, 0, 0, 0, 0), (r1, y1, 'mauer', '#b07c48', 0, 'atlas')]); LO = A(-2.1, 2.3); R0 = 1.15; n = je(voll=26, pc=16, q=10, pcf=6, qf=6); w = np.linspace(0, TAU, n + 1)[:-1]; K = np.c_[LO[0] + np.cos(w) * R0 * g.uniform(.75, 1.25, n), LO[1] + np.sin(w) * R0 * g.uniform(.75, 1.25, n)]
     a += unten(lochplatte(np.array([(-r1, -r1), (r1, -r1), (r1, r1), (-r1, r1)]), [K[::-1] * [1, -1] if False else np.c_[K[:, 0], -K[:, 1]][::-1]], 0, 'mauer', '#a87444'), y1)
@@ -119,10 +117,10 @@ def halle_schief(a):
         m = M()
         for i in range(je(voll=22, pc=12, q=6)): v, h_ = g.uniform(0, TAU), g.uniform(0, 3.0); q = g.uniform(0, .28); m = m + rohr([(np.cos(v) * q, -h_, np.sin(v) * q), (np.cos(v) * q, -h_ - .45, np.sin(v) * q)], .014, 3, 'weiss', '#ffe6b0')
         a.teil(m.stoff('licht').t(LO[0] + .5, y1 + .3, LO[1]), (LO[0] + .5, y1 + .3, LO[1]), Motion('tropfen', bob=1.45, bob_c=8, smin=.8, ph=k / 3))
-    a += wehenkreis(1.5, .62, 3420).t(LO[0] + .5, .03, LO[1]) + wehe(7.0, 2.2, 1.5, 3421).r(0, 90, 0).t(-HI + .9, .02, -4.6) + wehe(5.0, 1.6, 1.0, 3422).t(5.6, .02, -HI + .8)
+    a += wehenkreis(1.3, .9, .35, 3420).t(LO[0] + .5, .03, LO[1]) + wehe(3.0, 1.9, 1.35, 3421).r(0, 90, 0).t(-HI + .5, .02, -4.1) + wehe(2.4, 1.5, .95, 3422).r(0, -90, 0).t(HI - .5, .02, 4.6)
     H_ = '#a8763e'   # Balkendecke der Ausgräber
-    for z in (-3.9, 0.2, 4.6): a += LAG.brett((-r1 - 1.6, y1 - .42 - .01 * z, z), (r1 + 1.6, y1 - .30 + .02 * z, z), .34, .30, H_) if S.art != 'q' or z != .2 else M()
-    for x in (-4.4, 4.2): a += LAG.brett((x, y1 - .12, -r1 - 1.), (x, y1 - .12, r1 + 1.), .24, .20, '#b98a54') if S.art != 'q' else M()
+    for z in (-3.9, 0.2, 4.6): a += LAG.brett((-r1 - .35, y1 - .42 - .01 * z, z), (r1 + .35, y1 - .30 + .02 * z, z), .34, .30, H_) if S.art != 'q' or z != .2 else M()
+    for x in (-4.4, 4.2): a += LAG.brett((x, y1 - .12, -r1 - .1), (x, y1 - .12, r1 + .1), .24, .20, '#b98a54') if S.art != 'q' else M()
     ri = [rohr(spline([(x + g.uniform(-.2, .2) * k, y1 - .012, z + k * dz) for k in range(6)], 1), lambda t: .035 * (1 - t) + .006, 4, 'samt', '#2a1c12') for x, z, dz in ((1.2, -5.2, .9), (3.6, 1.0, .75), (-4.6, -3.0, .7))]; a += sum(ri, M()) if S.art in ('voll', 'pc') else M(); lichter(a, 'oel', 3460)
 
 
