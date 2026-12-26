@@ -650,6 +650,40 @@
   }
  },
  {
+  "nr": 134,
+  "titel": "Sound on",
+  "art": "Reel",
+  "wann": "2027-02-05T10:00",
+  "tags": "#videogames #virtualreality #metaquest #vrgames #magic",
+  "punkte": 73,
+  "teile": {
+   "zeit": 55,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 85
+  },
+  "hinweise": [
+   "Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann",
+   "Lautheit -17.3 LUFS statt etwa -14"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 9.0,
+   "mb": 9.5,
+   "ton": true,
+   "lufs": -17.3,
+   "spitze": -1.6,
+   "ende_db": -51.0,
+   "bewegung": 7.77
+  }
+ },
+ {
   "nr": 117,
   "titel": "Third try",
   "art": "Reel",
@@ -680,6 +714,40 @@
    "spitze": -2.4,
    "ende_db": -43.7,
    "bewegung": 1.47
+  }
+ },
+ {
+  "nr": 130,
+  "titel": "Winter, but personal",
+  "art": "Reel",
+  "wann": "2027-02-07T10:00",
+  "tags": "#gamer #virtualreality #metaquest #vrgaming #characterdesign",
+  "punkte": 72,
+  "teile": {
+   "zeit": 47,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
+   "Thementag fehlt oder passt nicht zum Text: characterdesign",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 14.0,
+   "mb": 18.3,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -2.8,
+   "ende_db": -37.4,
+   "bewegung": 12.19
   }
  },
  {

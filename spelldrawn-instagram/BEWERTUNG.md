@@ -24,7 +24,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | So 10.01. 10:00 | Fireball cam (Reel) | **72** | 47 | 60 | 100 | 90 |
 | Di 02.02. 14:00 | I drew this and it stood up (Reel) | **74** | 54 | 60 | 100 | 90 |
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
+| Fr 05.02. 10:00 | Sound on (Reel) | **73** | 55 | 60 | 85 | 100 |
 | Sa 06.02. 10:00 | Third try (Reel) | **77** | 50 | 75 | 100 | 90 |
+| So 07.02. 10:00 | Winter, but personal (Reel) | **72** | 47 | 60 | 100 | 90 |
 | Mo 08.02. 19:00 | He never works alone (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 09.02. 18:00 | Stay a second (Reel) | **88** | 100 | 75 | 85 | 90 |
 
@@ -101,10 +103,20 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Four spells, one wolf: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Four spells, one wolf: keine Aufforderung (comment, tag, send, save, follow)
 - Four spells, one wolf: Ton endet abrupt (-33.7 dB in den letzten 0,15 s)
+- Sound on: Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00
+- Sound on: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Sound on: keine Aufforderung (comment, tag, send, save, follow)
+- Sound on: keine Frage, auf die man antworten kann
+- Sound on: Lautheit -17.3 LUFS statt etwa -14
 - Third try: Uhrzeit nur 50% vom besten Slot des Tages, besser 19:00
 - Third try: gleiche Hashtags wie 2 anderer Post
 - Third try: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Third try: keine Frage, auf die man antworten kann
+- Winter, but personal: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
+- Winter, but personal: Thementag fehlt oder passt nicht zum Text: characterdesign
+- Winter, but personal: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Winter, but personal: keine Aufforderung (comment, tag, send, save, follow)
+- Winter, but personal: keine Frage, auf die man antworten kann
 - He never works alone: Thementag fehlt oder passt nicht zum Text: characterdesign
 - He never works alone: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - He never works alone: keine Aufforderung (comment, tag, send, save, follow)
