@@ -34,6 +34,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Fr 08.01. 10:00 | Best pet in VR? (Reel) | **76** | 55 | 60 | 100 | 100 |
 | Fr 08.01. 19:00 | The last boss (Reel) | **93** | 96 | 85 | 100 | 90 |
 | Sa 09.01. 10:00 | Rank them 1 to 5 (Reel) | **73** | 50 | 60 | 100 | 90 |
+| Sa 09.01. 19:00 | Same village, four moods (Reel) | **90** | 97 | 70 | 100 | 90 |
 | So 10.01. 10:00 | Fireball cam (Reel) | **72** | 47 | 60 | 100 | 90 |
 | So 10.01. 19:00 | Five bosses, one minute of trouble (Reel) | **96** | 98 | 85 | 100 | 100 |
 | Mo 01.02. 14:00 | Guess the spell (Reel) | **85** | 61 | 85 | 100 | 100 |
@@ -164,6 +165,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Rank them 1 to 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Rank them 1 to 5: keine Aufforderung (comment, tag, send, save, follow)
 - Rank them 1 to 5: keine Frage, auf die man antworten kann
+- Same village, four moods: Thementag fehlt oder passt nicht zum Text: gameart
+- Same village, four moods: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Same village, four moods: keine Aufforderung (comment, tag, send, save, follow)
 - Fireball cam: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
 - Fireball cam: gleiche Hashtags wie 2 anderer Post
 - Fireball cam: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)

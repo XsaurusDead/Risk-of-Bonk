@@ -426,6 +426,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest #vrgames #magic
 ```
 
+### Same village, four moods (2027-01-09, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n24_four-moods.mp4`, `posts/n24_four-moods-cover.jpg`
+
+```
+Every run can look different.
+
+Day, autumn, storm or night?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest #vrgames #gameart
+```
+
 ### Fireball cam (2027-01-10, 10:00 Uhr, eingeplant)
 
 Dateien: `posts/n43_fireball-cam.mp4`, `posts/n43_fireball-cam-cover.jpg`
@@ -653,7 +667,7 @@ Eigene Zahlen fließen automatisch in die Uhrzeiten ein und zählen mit jedem Po
 
 ## Technik
 
-- Posts 1080 × 1350, Reels und Storys 1080 × 1920, Reels 13 bis 25 s, H.264/AAC, etwa −14 LUFS
+- Posts 1080 × 1350, Reels und Storys 1080 × 1920, neue Reels (`n01` bis `n50`) 9 bis 16 s, H.264/AAC, etwa −13 LUFS, höchstens 3 Lichtblitze je Sekunde, Ton klingt immer bis zum Schluss aus
 - Alle Bilder und Videoszenen stammen aus dem Spiel selbst
-- Musik in Reel 2: `frostboss.ogg`, ein eigenes Stück des Spiels. Für die Reels 10 bis 13 wurde je ein eigenes Stück komponiert, alle Szenen sind neu im Spiel gedreht (Reel 10 enthält zusätzlich Szenen aus dem eigenen Trailer)
-- Schriften: Cinzel, Alegreya Sans, Archivo Black, Caveat und Lilita One (SIL Open Font License)
+- Musik: jedes der 50 neuen Reels hat ein eigenes, selbst komponiertes Stück, das auf den Schnitt abgestimmt ist
+- Schriften: Instrument Serif, Bricolage Grotesque, Unbounded, Inter Tight, Familjen Grotesk, Archivo Black, Space Grotesk, JetBrains Mono, Dela Gothic One, Anton, Big Shoulders Display, Cinzel, Michroma, Alegreya Sans, Caveat, Lilita One und Syncopate (freie Google-Schriften)

@@ -979,6 +979,38 @@
   }
  },
  {
+  "nr": 124,
+  "titel": "Same village, four moods",
+  "art": "Reel",
+  "wann": "2027-01-09T19:00",
+  "tags": "#gamer #vr #metaquest #vrgames #gameart",
+  "punkte": 90,
+  "teile": {
+   "zeit": 97,
+   "hashtags": 90,
+   "text": 70,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: gameart",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.1,
+   "mb": 17.3,
+   "ton": true,
+   "lufs": -15.4,
+   "spitze": -3.0,
+   "ende_db": -42.4,
+   "bewegung": 3.85
+  }
+ },
+ {
   "nr": 143,
   "titel": "Fireball cam",
   "art": "Reel",
