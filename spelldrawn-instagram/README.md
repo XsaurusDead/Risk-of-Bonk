@@ -30,7 +30,7 @@ Bald verfügbar
 
 ## Posts
 
-Seit dem 26. Dezember 2026 gehen zwei neue Reels am Tag online, zu den besten Zeiten für Europa (deutsche Zeit). Jedes Reel hat eigene Aufnahmen aus dem Spiel, einen eigenen Stil und ein eigenes Musikstück. Prüfergebnis: `BEWERTUNG.md`.
+Seit dem 26. Dezember 2026 gehen drei neue Reels am Tag online, zu den besten Zeiten für Europa (deutsche Zeit), bis zum 11. Januar 2027. Dasselbe Video läuft auf Instagram, TikTok und YouTube an verschiedenen Tagen; Ausnahmen sind das erste Reel und der Neujahrspost. Jedes Reel hat eigene Aufnahmen aus dem Spiel, einen eigenen Stil und ein eigenes Musikstück. Prüfergebnis: `BEWERTUNG.md`.
 
 ### You can walk this road alone (2026-12-24, 17:00 Uhr, veröffentlicht)
 
@@ -62,6 +62,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest #vrgaming #magic
 ```
 
+### He never works alone (2026-12-26, 16:00 Uhr, eingeplant)
+
+Dateien: `posts/n41_ravens.mp4`, `posts/n41_ravens-cover.jpg`
+
+```
+Corvin, raven seer.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest3 #vrgames #characterdesign
+```
+
 ### You get to live here (2026-12-26, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n02_castle-tour.mp4`, `posts/n02_castle-tour-cover.jpg`
@@ -90,6 +102,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest3 #vrgaming #cozygames
 ```
 
+### One walk, five worlds (2026-12-27, 13:00 Uhr, eingeplant)
+
+Dateien: `posts/n23_one-walk.mp4`, `posts/n23_one-walk-cover.jpg`
+
+```
+Meadows, ice, mines, desert, fire. In that order.
+
+Where do you stop walking?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest #vrgaming #fantasy
+```
+
 ### Maybe we made it too strong (2026-12-27, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n04_tornado.mp4`, `posts/n04_tornado-cover.jpg`
@@ -104,18 +130,28 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #vr #metaquest3 #vrgames #magic
 ```
 
-### Pick your main (2026-12-28, 14:00 Uhr, eingeplant)
+### Kael plays with fire (2026-12-28, 10:00 Uhr, eingeplant)
 
-Dateien: `posts/n26_pick-main.mp4`, `posts/n26_pick-main-cover.jpg`
+Dateien: `posts/n29_kael.mp4`, `posts/n29_kael-cover.jpg`
 
 ```
-Ten mages. You get one.
-
-Who is it?
+Kael, fire summoner. Stand back a little.
 
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
-#videogames #virtualreality #metaquest #vrgames #characterdesign
+#gamer #virtualreality #metaquest3 #vrgaming #characterdesign
+```
+
+### Runes, but as music (2026-12-28, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n44_rune-music.mp4`, `posts/n44_rune-music-cover.jpg`
+
+```
+Sound on. Which one is your favorite?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest #vrgaming #magic
 ```
 
 ### Boss 1 of 5 (2026-12-28, 19:00 Uhr, eingeplant)
@@ -130,6 +166,20 @@ Boss 1 of 5. Four more to go.
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gamer #vr #metaquest #vrgames #fantasy
+```
+
+### Four spells, one wolf (2026-12-29, 12:00 Uhr, eingeplant)
+
+Dateien: `posts/n32_four-spells.mp4`, `posts/n32_four-spells-cover.jpg`
+
+```
+Same wolf. Different day.
+
+Which one wins?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest3 #vrgames #magic
 ```
 
 ### Find the cat (2026-12-29, 14:00 Uhr, eingeplant)
@@ -168,6 +218,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest #vrgaming #magic
 ```
 
+### Stay a second (2026-12-30, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n25_aurora.mp4`, `posts/n25_aurora-cover.jpg`
+
+```
+Not everything has to explode.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest #vrgaming #gameart
+```
+
 ### Time stops. Your spells don't. (2026-12-30, 18:00 Uhr, eingeplant)
 
 Dateien: `posts/n11_time-stop.mp4`, `posts/n11_time-stop-cover.jpg`
@@ -194,7 +256,7 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest3 #vrgames #characterdesign
 ```
 
-### Happy new year (2026-12-31, 18:00 Uhr, eingeplant)
+### Happy new year (2026-12-31, 12:00 Uhr, eingeplant)
 
 Dateien: `posts/n46_new-year.mp4`, `posts/n46_new-year-cover.jpg`
 
@@ -206,6 +268,20 @@ Happy new year from the mages.
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gamer #vr #metaquest3 #vrgames #newyear
+```
+
+### This globe picks your world (2026-12-31, 18:00 Uhr, eingeplant)
+
+Dateien: `posts/n20_globe.mp4`, `posts/n20_globe-cover.jpg`
+
+```
+Spin it, point at it, go.
+
+Where first?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest3 #vrgames #fantasy
 ```
 
 ### Fire or ice (2027-01-01, 10:00 Uhr, eingeplant)
@@ -220,6 +296,18 @@ Fire or ice?
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gaming #virtualreality #metaquest #vrgaming #magic
+```
+
+### There were (2027-01-01, 13:00 Uhr, eingeplant)
+
+Dateien: `posts/n33_there-were.mp4`, `posts/n33_there-were-cover.jpg`
+
+```
+It was a fair fight. For a second.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest3 #vrgames #magic
 ```
 
 ### Boss 2 of 5 (2027-01-01, 19:00 Uhr, eingeplant)
@@ -248,6 +336,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest3 #vrgaming #fantasy
 ```
 
+### She only comes out at night (2027-01-02, 13:00 Uhr, eingeplant)
+
+Dateien: `posts/n28_vesper.mp4`, `posts/n28_vesper-cover.jpg`
+
+```
+Vesper, moon witch.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest #vrgames #characterdesign
+```
+
 ### You + 3 friends vs. him (2027-01-02, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n31_coop.mp4`, `posts/n31_coop-cover.jpg`
@@ -272,6 +372,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest #vrgames #magic
 ```
 
+### Sound on (2027-01-03, 13:00 Uhr, eingeplant)
+
+Dateien: `posts/n34_ice-sound.mp4`, `posts/n34_ice-sound-cover.jpg`
+
+```
+Headphones help.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest #vrgames #magic
+```
+
 ### Boss 3 of 5 (2027-01-03, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n07_boss-3.mp4`, `posts/n07_boss-3-cover.jpg`
@@ -286,6 +398,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #vr #metaquest #vrgames #fantasy
 ```
 
+### Pick your main (2027-01-04, 12:00 Uhr, eingeplant)
+
+Dateien: `posts/n26_pick-main.mp4`, `posts/n26_pick-main-cover.jpg`
+
+```
+Ten mages. You get one.
+
+Who is it?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest #vrgames #characterdesign
+```
+
 ### It jumps (2027-01-04, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n03_chain-lightning.mp4`, `posts/n03_chain-lightning-cover.jpg`
@@ -298,30 +424,40 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest3 #vrgaming #magic
 ```
 
-### 0.5% drop rate (2027-01-04, 19:00 Uhr, eingeplant)
+### Third try (2027-01-04, 19:00 Uhr, eingeplant)
 
-Dateien: `posts/n50_half-percent.mp4`, `posts/n50_half-percent-cover.jpg`
+Dateien: `posts/n17_third-try.mp4`, `posts/n17_third-try-cover.jpg`
 
 ```
-Five mythic spells. Half a percent each roll.
-
-Which one do you want to see first?
+We have all been there. Send this to someone with bad handwriting.
 
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
-#videogames #vr #metaquest3 #vrgaming #magic
+#gaming #virtualreality #metaquest3 #vrgaming #magic
 ```
 
-### Nothing happens in this video (2027-01-05, 14:00 Uhr, eingeplant)
+### Light, but make it a weapon (2027-01-05, 10:00 Uhr, eingeplant)
 
-Dateien: `posts/n21_nothing-happens.mp4`, `posts/n21_nothing-happens-cover.jpg`
+Dateien: `posts/n42_prism.mp4`, `posts/n42_prism-cover.jpg`
 
 ```
-You are allowed to just sit here for a bit.
+Every color hurts.
 
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
-#gamer #virtualreality #metaquest #vrgaming #cozygames
+#gaming #vr #metaquest #vrgames #magic
+```
+
+### Winter, but personal (2027-01-05, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n30_niva.mp4`, `posts/n30_niva-cover.jpg`
+
+```
+Niva, frost queen.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #virtualreality #metaquest #vrgaming #characterdesign
 ```
 
 ### So this rune summons a dragon (2027-01-05, 18:00 Uhr, eingeplant)
@@ -346,6 +482,18 @@ Cam 1, 2 or 3?
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #videogames #virtualreality #metaquest3 #vrgames #magic
+```
+
+### I drew this and it stood up (2027-01-06, 13:00 Uhr, eingeplant)
+
+Dateien: `posts/n40_tree.mp4`, `posts/n40_tree-cover.jpg`
+
+```
+He is a good listener. Bad news for wolves.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest3 #vrgames #fantasy
 ```
 
 ### Boss 4 of 5 (2027-01-06, 18:00 Uhr, eingeplant)
@@ -376,6 +524,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest #vrgaming #fantasy
 ```
 
+### Yes. A volcano. (2027-01-07, 12:00 Uhr, eingeplant)
+
+Dateien: `posts/n37_volcano.mp4`, `posts/n37_volcano-cover.jpg`
+
+```
+You draw it, the floor does the rest.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest3 #vrgaming #magic
+```
+
 ### A throne made of blades (2027-01-07, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n13_blades.mp4`, `posts/n13_blades-cover.jpg`
@@ -398,6 +558,20 @@ It is made of fire and it is on your side.
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gamer #virtualreality #metaquest3 #vrgaming #magic
+```
+
+### 0.5% drop rate (2027-01-08, 13:00 Uhr, eingeplant)
+
+Dateien: `posts/n50_half-percent.mp4`, `posts/n50_half-percent-cover.jpg`
+
+```
+Five mythic spells. Half a percent each roll.
+
+Which one do you want to see first?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest3 #vrgaming #magic
 ```
 
 ### The last boss (2027-01-08, 19:00 Uhr, eingeplant)
@@ -426,6 +600,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest #vrgames #magic
 ```
 
+### Nothing happens in this video (2027-01-09, 16:00 Uhr, eingeplant)
+
+Dateien: `posts/n21_nothing-happens.mp4`, `posts/n21_nothing-happens-cover.jpg`
+
+```
+You are allowed to just sit here for a bit.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #virtualreality #metaquest #vrgaming #cozygames
+```
+
 ### Same village, four moods (2027-01-09, 19:00 Uhr, eingeplant)
 
 Dateien: `posts/n24_four-moods.mp4`, `posts/n24_four-moods-cover.jpg`
@@ -452,18 +638,30 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest3 #vrgaming #magic
 ```
 
-### Five bosses, one minute of trouble (2027-01-10, 19:00 Uhr, eingeplant)
+### Look up (2027-01-10, 13:00 Uhr, eingeplant)
 
-Dateien: `posts/n10_five-bosses.mp4`, `posts/n10_five-bosses-cover.jpg`
+Dateien: `posts/n14_blood-moon.mp4`, `posts/n14_blood-moon-cover.jpg`
 
 ```
-Five worlds. Five of these.
-
-Which one are you avoiding?
+If the sky turns red, that was you.
 
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
-#videogames #vr #metaquest3 #vrgaming #fantasy
+#gamer #vr #metaquest #vrgames #magic
+```
+
+### 8 runes, 8 beats (2027-01-10, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n16_eight-runes.mp4`, `posts/n16_eight-runes-cover.jpg`
+
+```
+There are 80 spells in the game.
+
+Which one would you learn first?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest #vrgaming #magic
 ```
 
 ### Guess the spell (2027-01-11, 14:00 Uhr, eingeplant)
@@ -478,216 +676,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest #vrgaming #quiz
 ```
 
-### She only comes out at night (2027-01-11, 19:00 Uhr, eingeplant)
+### Five bosses, one minute of trouble (2027-01-11, 19:00 Uhr, eingeplant)
 
-Dateien: `posts/n28_vesper.mp4`, `posts/n28_vesper-cover.jpg`
+Dateien: `posts/n10_five-bosses.mp4`, `posts/n10_five-bosses-cover.jpg`
 
 ```
-Vesper, moon witch.
+Five worlds. Five of these.
+
+Which one are you avoiding?
 
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
-#gaming #vr #metaquest #vrgames #characterdesign
-```
-
-### I drew this and it stood up (2027-01-12, 14:00 Uhr, eingeplant)
-
-Dateien: `posts/n40_tree.mp4`, `posts/n40_tree-cover.jpg`
-
-```
-He is a good listener. Bad news for wolves.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#videogames #virtualreality #metaquest3 #vrgames #fantasy
-```
-
-### Four spells, one wolf (2027-01-12, 18:00 Uhr, eingeplant)
-
-Dateien: `posts/n32_four-spells.mp4`, `posts/n32_four-spells-cover.jpg`
-
-```
-Same wolf. Different day.
-
-Which one wins?
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gamer #vr #metaquest3 #vrgames #magic
-```
-
-### 8 runes, 8 beats (2027-01-13, 11:00 Uhr, eingeplant)
-
-Dateien: `posts/n16_eight-runes.mp4`, `posts/n16_eight-runes-cover.jpg`
-
-```
-There are 80 spells in the game.
-
-Which one would you learn first?
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gaming #virtualreality #metaquest #vrgaming #magic
-```
-
-### One walk, five worlds (2027-01-13, 18:00 Uhr, eingeplant)
-
-Dateien: `posts/n23_one-walk.mp4`, `posts/n23_one-walk-cover.jpg`
-
-```
-Meadows, ice, mines, desert, fire. In that order.
-
-Where do you stop walking?
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#videogames #vr #metaquest #vrgaming #fantasy
-```
-
-### Kael plays with fire (2027-01-14, 09:00 Uhr, eingeplant)
-
-Dateien: `posts/n29_kael.mp4`, `posts/n29_kael-cover.jpg`
-
-```
-Kael, fire summoner. Stand back a little.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gamer #virtualreality #metaquest3 #vrgaming #characterdesign
-```
-
-### There were (2027-01-14, 19:00 Uhr, eingeplant)
-
-Dateien: `posts/n33_there-were.mp4`, `posts/n33_there-were-cover.jpg`
-
-```
-It was a fair fight. For a second.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gaming #vr #metaquest3 #vrgames #magic
-```
-
-### Sound on (2027-01-15, 10:00 Uhr, eingeplant)
-
-Dateien: `posts/n34_ice-sound.mp4`, `posts/n34_ice-sound-cover.jpg`
-
-```
-Headphones help.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#videogames #virtualreality #metaquest #vrgames #magic
-```
-
-### Look up (2027-01-15, 19:00 Uhr, eingeplant)
-
-Dateien: `posts/n14_blood-moon.mp4`, `posts/n14_blood-moon-cover.jpg`
-
-```
-If the sky turns red, that was you.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gamer #vr #metaquest #vrgames #magic
-```
-
-### Third try (2027-01-16, 10:00 Uhr, eingeplant)
-
-Dateien: `posts/n17_third-try.mp4`, `posts/n17_third-try-cover.jpg`
-
-```
-We have all been there. Send this to someone with bad handwriting.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gaming #virtualreality #metaquest3 #vrgaming #magic
-```
-
-### Yes. A volcano. (2027-01-16, 19:00 Uhr, eingeplant)
-
-Dateien: `posts/n37_volcano.mp4`, `posts/n37_volcano-cover.jpg`
-
-```
-You draw it, the floor does the rest.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#videogames #vr #metaquest3 #vrgaming #magic
-```
-
-### Winter, but personal (2027-01-17, 10:00 Uhr, eingeplant)
-
-Dateien: `posts/n30_niva.mp4`, `posts/n30_niva-cover.jpg`
-
-```
-Niva, frost queen.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gamer #virtualreality #metaquest #vrgaming #characterdesign
-```
-
-### Light, but make it a weapon (2027-01-17, 19:00 Uhr, eingeplant)
-
-Dateien: `posts/n42_prism.mp4`, `posts/n42_prism-cover.jpg`
-
-```
-Every color hurts.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gaming #vr #metaquest #vrgames #magic
-```
-
-### This globe picks your world (2027-01-18, 14:00 Uhr, eingeplant)
-
-Dateien: `posts/n20_globe.mp4`, `posts/n20_globe-cover.jpg`
-
-```
-Spin it, point at it, go.
-
-Where first?
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#videogames #virtualreality #metaquest3 #vrgames #fantasy
-```
-
-### He never works alone (2027-01-18, 19:00 Uhr, eingeplant)
-
-Dateien: `posts/n41_ravens.mp4`, `posts/n41_ravens-cover.jpg`
-
-```
-Corvin, raven seer.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gamer #vr #metaquest3 #vrgames #characterdesign
-```
-
-### Runes, but as music (2027-01-19, 14:00 Uhr, eingeplant)
-
-Dateien: `posts/n44_rune-music.mp4`, `posts/n44_rune-music-cover.jpg`
-
-```
-Sound on. Which one is your favorite?
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#gaming #virtualreality #metaquest #vrgaming #magic
-```
-
-### Stay a second (2027-01-19, 18:00 Uhr, eingeplant)
-
-Dateien: `posts/n25_aurora.mp4`, `posts/n25_aurora-cover.jpg`
-
-```
-Not everything has to explode.
-
-Spelldrawn, a VR magic game for Meta Quest. Coming soon.
-
-#videogames #vr #metaquest #vrgaming #gameart
+#videogames #vr #metaquest3 #vrgaming #fantasy
 ```
 
 ### Zurückgezogen
@@ -714,4 +714,4 @@ Eigene Zahlen fließen automatisch in die Uhrzeiten ein und zählen mit jedem Po
 
 ## Bilderserien
 
-`serien/` enthält zwölf Serien zum Wischen (4:5). Texte und Termine stehen in `serien/plan.json`: alle zwei Tage vom 27.12.2026 bis 18.01.2027, mit mindestens drei Stunden Abstand zu den Reels.
+`serien/` enthält zwölf Serien zum Wischen (4:5). Texte und Termine stehen in `serien/plan.json`: alle zwei Tage vom 27.12.2026 bis 18.01.2027, mit mindestens zwei Stunden Abstand zu den Reels.
