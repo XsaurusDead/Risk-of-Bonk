@@ -33,15 +33,16 @@
   "art": "Reel",
   "wann": "2026-12-26T10:00",
   "tags": "#gaming #virtualreality #metaquest #vrgaming #magic",
-  "punkte": 80,
+  "punkte": 78,
   "teile": {
    "zeit": 47,
-   "hashtags": 100,
+   "hashtags": 90,
    "text": 85,
    "medien": 100
   },
   "hinweise": [
    "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
+   "gleiche Hashtags wie 1 anderer Post",
    "keine Aufforderung (comment, tag, send, save, follow)"
   ],
   "technik": {
@@ -382,6 +383,39 @@
    "spitze": -2.5,
    "ende_db": -46.5,
    "bewegung": 1.82
+  }
+ },
+ {
+  "nr": 147,
+  "titel": "Fire or ice",
+  "art": "Reel",
+  "wann": "2027-01-01T10:00",
+  "tags": "#gaming #virtualreality #metaquest #vrgaming #magic",
+  "punkte": 76,
+  "teile": {
+   "zeit": 47,
+   "hashtags": 90,
+   "text": 85,
+   "medien": 90
+  },
+  "hinweise": [
+   "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
+   "gleiche Hashtags wie 1 anderer Post",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "Tonspitze -0.3 dB, Gefahr von Verzerrung"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.5,
+   "mb": 16.1,
+   "ton": true,
+   "lufs": -14.0,
+   "spitze": -0.3,
+   "ende_db": -47.3,
+   "bewegung": 6.96
   }
  },
  {
