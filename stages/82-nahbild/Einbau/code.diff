@@ -1,0 +1,156 @@
+--- a/v2/js/bauten.js
++++ b/v2/js/bauten.js
+@@ -5,6 +5,7 @@
+ import { lib } from './assets.js';
+ import { RFT } from './rfmove.js';
+ import { fernstufen, horizont } from './mondschloss.js';
++import { ladeNahbild, nahkorn } from './nahbild.js';
+ 
+ const DA = {};   // Gruppe -> Stoffe
+ const WARM = { value: new THREE.Vector3(0.5, 0.5, 0.5) }, KALT = { value: new THREE.Vector3(0.6, 0.6, 0.6) }, FLACKER = { value: 0 }, MOND = { value: new THREE.Vector3(0, 0, 0) }, GRUND = { value: new THREE.Vector3(0, 0, 0) };
+@@ -31,12 +32,13 @@
+         { float hell = max(totalEmissiveRadiance.r, max(totalEmissiveRadiance.g, totalEmissiveRadiance.b)), w = smoothstep(-0.05, 0.30, (totalEmissiveRadiance.r - totalEmissiveRadiance.b) / max(hell, 1e-3));
+           float fl = 1.0 - uFlack * (0.10 + 0.10 * sin(uZeit * 2.3 + vBauW.x * 0.61 + vBauW.y * 0.37 + vBauW.z * 0.53) * sin(uZeit * 5.1 + vBauW.x * 0.23 - vBauW.z * 0.31));
+           vec3 warm = mix(totalEmissiveRadiance, vec3(hell), step(uWarm.r, uWarm.b - 0.001)) * uWarm * fl; totalEmissiveRadiance = mix(totalEmissiveRadiance * uKalt, warm, w) + diffuseColor.rgb * uMond; }`);
++    nahkorn(s, 'vBauW');
+   };
+   m.customProgramCacheKey = () => 'bauten'; m.needsUpdate = true;
+ }
+ // gruppen: Namen der Kits, z. B. ['b2', 'b2d']; praefix: Anfang der Bausteinnamen darin
+ export async function ladeBauten(gruppen, praefix, loadKit, leicht) {
+-  await Promise.all(gruppen.map(async g => {
++  await ladeNahbild(leicht); await Promise.all(gruppen.map(async g => {
+     if (DA[g]) return; const vor = new Set(Object.values(lib)), u = `assets/bauten/${g}`;
+     try { await loadKit(`${u}${leicht ? '_mobil' : ''}.glb`); } catch (e) { console.warn('Bauten fehlen:', g, e); return; }
+     const S = new Set(); for (const [n, e] of Object.entries(lib)) if (n.startsWith(praefix) && !vor.has(e)) for (const p of e.parts) if (p.mat.name.replace('_vc', '') === g) S.add(p.mat); for (const m of S) stoff(m, g);
+--- a/v2/js/duenenglanz.js
++++ b/v2/js/duenenglanz.js
+@@ -97,8 +97,8 @@
+   }
+ }
+ function sandstoff(m) {
+-  if (m.userData.sippe || m.userData.dgSand) return; const vor = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? m.onBeforeCompile : null, key = vor ? m.customProgramCacheKey.call(m) : '';   // bewegte Teile behalten ihren Shader
+-  m.userData[vor ? 'dgSand' : 'sippe'] = 'dgsand';
++  const nah = m.userData.sippe === 'nahkorn'; if ((m.userData.sippe && !nah) || m.userData.dgSand) return; const vor = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? m.onBeforeCompile : null, key = vor ? m.customProgramCacheKey.call(m) : '';   // bewegte Teile behalten ihren Shader
++  m.userData[vor && !nah ? 'dgSand' : 'sippe'] = nah ? 'dgsandkorn' : 'dgsand';
+   m.onBeforeCompile = (sh, r) => { if (vor) vor.call(m, sh, r); sh.uniforms.uSandTon = SANDTON; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSandTon;').replace('#include <color_fragment>', `#include <color_fragment>
+ #ifdef USE_MAP
+   { float hell = step(0.3425, vMapUv.y) * step(vMapUv.y, 0.3925); diffuseColor.rgb = mix(diffuseColor.rgb, uSandTon * (0.35 + 0.65 * dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) / 0.40), hell); }
+--- a/v2/js/hd.js
++++ b/v2/js/hd.js
+@@ -11,6 +11,7 @@
+ import { rueckseiten } from './rueckseiten.js';
+ import { moveMaterial } from './rfmove.js';
+ import { feuerFuer } from './feuer.js';
++import { nahkit } from './nahbild.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ const VOR = /^duenenglanz_mobil/, frueher = async (datei) => { if (VOR.test(datei)) await vorstufen('assets/' + datei + '_vor.bin').catch(e => console.warn('Vorstufe fehlt:', datei, e)); };   // Kits mit einer zusätzlichen Stufe vor der ersten
+@@ -44,7 +45,7 @@
+ export async function ladeHD(loadKit, datei, pfx, leicht) {
+   const k = kitHD(pfx); if (k.geladen) return true; const u = 'assets/' + datei + (leicht ? '_mobil' : '');
+   try { await loadKit(u + '.glb'); } catch (e) { console.warn('HD-Kit fehlt, es bleibt beim alten Bausatz:', u, e); return false; }
+-  k.geladen = true; k.leicht = leicht; await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', u, e)); await frueher(datei + (leicht ? '_mobil' : '')); if (RUECK.test(datei)) await rueckseiten(u + '_rueck.bin').catch(e => console.warn('Rückseiten fehlen:', u, e)); await ferner(datei + (leicht ? '_mobil' : '')); await feuerFuer(pfx, leicht); return true;
++  k.geladen = true; k.leicht = leicht; await fernstufen(u + '_fern.bin').catch(e => console.warn('Fernstufen fehlen, alles bleibt fein:', u, e)); await frueher(datei + (leicht ? '_mobil' : '')); if (RUECK.test(datei)) await rueckseiten(u + '_rueck.bin').catch(e => console.warn('Rückseiten fehlen:', u, e)); await ferner(datei + (leicht ? '_mobil' : '')); await feuerFuer(pfx, leicht); if (leicht) await nahkit(pfx, lib); return true;
+ }
+ 
+ // Zusatzkit ohne Bilder (tools/assets/kit_schonend.mjs): seine Bausteine ersetzen die gleichnamigen des Hauptkits und bekommen dessen Stoffe
+--- a/v2/js/schlossraum.js
++++ b/v2/js/schlossraum.js
+@@ -3,6 +3,7 @@
+ // Dazu die Sichtprüfung: Was hinter einer geschlossenen Tür oder außerhalb des Türausschnitts liegt, wird nicht gezeichnet.
+ import * as THREE from 'three';
+ import { eigenesMat } from './assets.js';
++import { NAH, nahkorn } from './nahbild.js';
+ 
+ const STOFF = new Map(), OHNE = new Map(), HELL = 3.2;   // HELL: hellster Wert, den eine Ecke tragen kann
+ export const FLACKER = { value: 0 };
+@@ -21,12 +22,13 @@
+         float gold = smoothstep(0.16, 0.40, diffuseColor.r - diffuseColor.b) * smoothstep(0.24, 0.5, diffuseColor.r), h = max(dot(normal, rh), 0.0), fr = pow(1.0 - max(dot(normal, rv), 0.0), 4.0);
+         reflectedLight.indirectDiffuse += rL * rk * (gold * vec3(1.0, 0.80, 0.46) * (pow(h, 26.0) * 0.95 + 0.10) + vec3(0.9, 0.85, 0.8) * pow(max(dot(mix(nonPerturbedNormal, normal, 0.6), rh), 0.0), 48.0) * 0.13) + rL * fr * 0.05; }`)
+     .replace('#include <lights_fragment_maps>', '').replace('#include <lights_fragment_end>', '');
++  if (NAH.brille) nahkorn(s, '', 0.55);   // Brille: feine Körnung aus der Nähe
+ }
+ // Stoff eines Bausteins für das Raumlicht (gemeinsam für alle Räume). farbig: mit Eckfarbe, damit das Spiel Tapeten und Tücher einfärben kann
+ export function raumstoff(mat, farbig = false) {
+   const k = mat.uuid + (farbig ? '|f' : ''); let m = STOFF.get(k); if (m) return m;
+-  if (!mat.isMeshLambertMaterial || mat.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) { STOFF.set(k, mat); return mat; }   // bewegte Teile behalten ihren Stoff und bekommen die beweglichen Lichter
+-  m = eigenesMat(mat); m.userData = { shared: true, sippe: 'raum' }; if (farbig) m.vertexColors = true; m.onBeforeCompile = schreibe; m.customProgramCacheKey = () => 'raumlicht'; m.name = mat.name + '_raum';
++  if (!mat.isMeshLambertMaterial || mat.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile && mat.userData.sippe !== 'nahkorn') { STOFF.set(k, mat); return mat; }   // bewegte Teile behalten ihren Stoff und bekommen die beweglichen Lichter
++  m = eigenesMat(mat); m.userData = { shared: true, sippe: 'raum' }; if (farbig) m.vertexColors = true; m.onBeforeCompile = schreibe; m.customProgramCacheKey = () => 'raumlicht' + NAH.brille; m.name = mat.name + '_raum';
+   STOFF.set(k, m); if (farbig) OHNE.set(m, mat); return m;
+ }
+ export const istRaumstoff = (m) => m.onBeforeCompile === schreibe;
+--- a/v2/js/sternenwerk.js
++++ b/v2/js/sternenwerk.js
+@@ -8,6 +8,7 @@
+ // nicht aus den Lichtern der Ebene: Eine Tafel ist überall gleich gut zu lesen. Fehlt das Kit, bleibt alles bei den flachen Tafeln.
+ import * as THREE from 'three';
+ import { lader } from './lader.js';
++import { NAH, ladeNahbild } from './nahbild.js';
+ 
+ const TAU = Math.PI * 2, MAXT = 40, SW = { an: false, leicht: false, st: {}, um: null, himmel: null, uhr: { value: 0 } };
+ export const werkDa = () => SW.an, werkStueck = (n) => SW.st[n];
+@@ -15,7 +16,7 @@
+ export async function ladeSternenwerk(leicht) {
+   if (SW.an) return;
+   try {
+-    const g = await lader.loadAsync('assets/sternenwerk' + (leicht ? '_mobil' : '') + '.glb'); SW.leicht = !!leicht;
++    const g = await lader.loadAsync('assets/sternenwerk' + (leicht ? '_mobil' : '') + '.glb'); SW.leicht = !!leicht; if (leicht) await ladeNahbild(true);
+     g.scene.traverse(o => { if (o.isMesh && o.userData.mass) { const geo = o.geometry; SW.st[o.name.replace('SW_', '')] = { geo, ...o.userData }; } });
+     SW.um = umgebung(); SW.himmel = himmel(leicht ? 256 : 512); SW.an = !!SW.st.Rahmen;
+   } catch (e) { console.warn('Sternenwerk fehlt, die Tafeln bleiben flach', e); }
+@@ -108,7 +109,7 @@
+ export const VORN = 'gl_Position.z = gl_Position.w * (0.02 * (gl_Position.z / gl_Position.w + 1.0) - 1.0);';
+ 
+ const FRAG = `
+-uniform samplerCube uUm; uniform sampler2D uHimmel, uBlatt; uniform float uT, uAuf, uHell, uWach, uPuls; uniform vec4 uBild, uStand; uniform vec3 uTon, uStein, uFA, uFB, uFC; uniform vec4 uNeig;
++uniform samplerCube uUm; uniform sampler2D uHimmel, uBlatt, uNah; uniform float uT, uAuf, uHell, uWach, uPuls; uniform vec4 uBild, uStand; uniform vec3 uTon, uStein, uFA, uFB, uFC; uniform vec4 uNeig;
+ varying vec4 vF; varying vec3 vN, vE, vP; varying vec4 vX; varying float vArt; varying vec4 vI;
+ float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+ vec3 um(vec3 r, float rau) { vec3 c = textureCube(uUm, r, rau).rgb; return c * c; }
+@@ -154,6 +155,9 @@
+ #ifdef SCHEIN
+   float l = length(vN.xy), s = exp(-l * l * 4.5) - 0.011; vec2 st = abs(vN.xy); s += 0.55 * exp(-min(st.x, st.y) * 34.0) * max(0.0, 1.0 - l) * max(0.0, 1.0 - l); gl_FragColor = vec4(c * max(0.0, s) * (0.75 + 0.25 * sin(uT * 2.1 + vX.x * 9.0)) * uHell * uAuf * uPuls, 1.0);
+ #else
++  #ifdef NARBUNG
++  if (art == 15) { vec3 nk = texture2D(uNah, vP.xy * 9.0 + vP.z * 5.0).rgb, qx = normalize(cross(vec3(0.02, 1.0, 0.03), n)); c *= 0.35 + 1.235 * nk.b; n = normalize(n + (qx * (nk.r - 0.5) + cross(n, qx) * (nk.g - 0.5)) * 1.5); }   // Narbung des Buchleders
++  #endif
+   float ne = max(0.0, dot(n, e)); vec3 r = reflect(-e, n);
+   if (art == 10 || art == 0) {
+     #ifndef PLATTE
+@@ -239,7 +243,7 @@
+ const FARBE = (h) => new THREE.Color(h);
+ export const gemein = (bild) => ({ uM: { value: 1 }, uT: SW.uhr, uVorn: { value: 0 }, uWelt: { value: 0 }, uAuf: { value: 1 }, uTief: { value: 0 }, uBild: { value: bild || new THREE.Vector4(0.5, 0.375, 0, 0) }, uUm: { value: SW.um }, uHimmel: { value: SW.himmel }, uBlatt: { value: null }, uHell: { value: 1 }, uWach: { value: 1 }, uPuls: { value: 1 }, uStand: { value: new THREE.Vector4(1, 1, 1, 6) }, uTon: { value: new THREE.Vector3(1, 1, 1) }, uStein: { value: new THREE.Vector3(0.75, 0.95, 1) }, uFA: { value: FARBE(0xff3a52) }, uFB: { value: FARBE(0xffb638) }, uFC: { value: FARBE(0x3aa8ff) }, uNeig: { value: new THREE.Vector4() } });
+ function stoff(U, def = {}, schein = false) {
+-  const d = { ...def }; if (SW.leicht) d.LEICHT = 1; if (schein) d.SCHEIN = 1; const vorn = !!U.uVorn.value;
++  const d = { ...def }; if (SW.leicht) { d.LEICHT = 1; if (NAH.value && d.KARTE) { d.NARBUNG = 1; U.uNah = NAH; } } if (schein) d.SCHEIN = 1; const vorn = !!U.uVorn.value;
+   return new THREE.ShaderMaterial({ name: 'Sternenwerk', uniforms: U, defines: d, vertexShader: VERT, fragmentShader: FRAG, fog: false, toneMapped: false, transparent: schein || vorn, depthWrite: !schein, blending: schein ? THREE.AdditiveBlending : vorn ? THREE.NoBlending : THREE.NormalBlending });
+ }
+ 
+--- a/v2/js/wuestenwerk.js
++++ b/v2/js/wuestenwerk.js
+@@ -8,6 +8,7 @@
+ import { moveMaterial } from './rfmove.js';
+ import { ersetze, starr } from './wiesenwerk.js';
+ import { SANDTON } from './duenenglanz.js';
++import { nahkorn } from './nahbild.js';
+ 
+ const WIND = [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0], RAH = [0.14834, 0, 0.98894], REIHE = [0.57346, 0, 0.81923];
+ const tuch = (weg, hoch, hz, takt, achse = [0.98894, 0, -0.14834]) => [0, ...achse, 0, hz, 0, 0, 1, 1, hoch, 0, weg, takt];   // hängender Stoff: Weg am Saum, Höhe des Tuchs
+@@ -35,12 +36,12 @@
+ const glanzstoff = (m) => { if (!glanz.has(m)) { const c = m.clone(); c.name = m.name + '_Glanz'; c.userData = { ...m.userData, shared: true }; if (c.emissiveMap) { c.emissive.setRGB(1, 1, 1); c.emissiveIntensity = 1.5; } glanz.set(m, c); } return glanz.get(m); };
+ // Sandhügel am Fuß haben die Farbe des Bodens der jeweiligen Stimmung; ihre Ecken liegen in der Bildlage eine Bildhöhe weiter oben (tools/wuestenwerk/sandton.py)
+ function sandton(m) {
+-  if (m.userData.sippe) return; m.userData.sippe = 'wksand';
+-  m.onBeforeCompile = (sh) => { sh.uniforms.uSandTon = SANDTON; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSandTon;').replace('#include <color_fragment>', `#include <color_fragment>
++  const nah = m.userData.sippe === 'nahkorn'; if (m.userData.sippe && !nah) return; m.userData.sippe = 'wksand' + nah;
++  m.onBeforeCompile = (sh) => { if (nah) nahkorn(sh); sh.uniforms.uSandTon = SANDTON; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSandTon;').replace('#include <color_fragment>', `#include <color_fragment>
+ #ifdef USE_MAP
+   if (vMapUv.y > 1.0) diffuseColor.rgb = uSandTon * vec3(1.0, 0.98, 0.93) * min(0.76, 0.10 + 0.60 * dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)) / 0.40);
+ #endif`); };
+-  m.customProgramCacheKey = () => 'wksand'; m.needsUpdate = true;
++  m.customProgramCacheKey = () => 'wksand' + nah; m.needsUpdate = true;
+ }
+ export async function ladeWueste(loadKit, leicht) {
+   if (NEU || !lib.DG_Saguaro || !await ladeHD(loadKit, 'wuestenwerk', 'WK', leicht)) return; NEU = true;
