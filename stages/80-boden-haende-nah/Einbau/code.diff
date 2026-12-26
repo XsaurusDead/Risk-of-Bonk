@@ -1,0 +1,208 @@
+diff --git a/v2/js/duenenglanz.js b/v2/js/duenenglanz.js
+index 149dfbd..3c08406 100644
+--- a/v2/js/duenenglanz.js
++++ b/v2/js/duenenglanz.js
+@@ -6,7 +6,7 @@
+ import * as THREE from 'three';
+ import { lib } from './assets.js';
+ import { makeRng } from './rng.js';
+-import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild } from './hd.js';
++import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild, KORN } from './hd.js';
+ import { RFT } from './rfmove.js';
+ import { beckenstoff } from './wasser.js';
+ import { PYR_ARTEN } from './pyramidenbau.js';
+@@ -22,7 +22,7 @@ export async function ladeDuenenglanz(loadKit, leicht) {
+   await zusatzHD(loadKit, 'duenenglanz' + (leicht ? '_mobil_plus' : '_plus'), 'DG').catch(e => console.warn('Zusatz fehlt:', e));   // Bausteine mit mehr Schmuck und Form: Quest aus dem PC-Kit, PC aus den vollen Einzelmodellen (tools/assets/voll_kit.mjs, kit_schonend.mjs)
+   await zusatzHD(loadKit, 'stage4_neu' + (leicht ? '_mobil' : ''), 'DG').catch(e => console.warn('Neue Pyramiden fehlen:', e));   // sechs verschiedene kleine Pyramiden mit Hallen und Prunkstücken (pyramidenbau.js)
+   const b = (n) => bild('assets/duenenglanz/DG_' + n + '.jpg');
+-  [DG.sand, DG.fels, DG.sandR, DG.felsR] = await Promise.all([b('Boden'), b('Fels'), leicht ? null : b('Boden_Relief'), leicht ? null : b('Fels_Relief')]);
++  [DG.sand, DG.fels, DG.sandR, DG.felsR] = await Promise.all([b('Boden'), b('Fels'), b('Boden_Relief'), b('Fels_Relief')]);
+ }
+ // Welcher bisherige Baustein ersetzt wird: gleicher Name mit SZ_ (Teile aus „Sonnenfeuer“) oder SG_, Beute ohne Vorsatz. Der alte Bausatz muss dafür nicht geladen sein
+ export const SZ = ['Zwischenwand', 'Oasensee', 'Deckenzapfen', 'Wurzelhang', 'Sternenhimmel', 'Sonnenkristall', 'Glutader', 'Sonnenzeichen', 'Wuestenrose', 'Sonnenuhr', 'Schreiberpult', 'Lotuslaterne', 'Schlangenfackel', 'Glutbecken'];
+@@ -131,9 +131,9 @@ function eckenlicht(m, r, g, b, funkeln = false) {
+ export const kreaturDG = (loadCreature, leicht) => (k, url) => loadCreature(k, url.replace('assets/creatures/', 'assets/duenenglanz/').replace('.glb', leicht ? '_mobil.glb' : '.glb')).catch(() => loadCreature(k, url));
+ 
+ // ---- Feinstruktur: Lage aus der Weltposition. Flacher Boden bekommt Windrippeln, Körner und Kiesel, Steilhänge und Decke geklüfteten Fels (von den
+-// Seiten her aufgetragen, damit nichts verzerrt). Auf dem PC dazu Relief in der Nähe.
++// Seiten her aufgetragen, damit nichts verzerrt). Dazu Relief in der Nähe (in der Brille bis 13 m und nicht an der Decke, dafür vor den Füßen feines Korn).
+ export function feinstruktur(mat, { decke = false } = {}) {
+-  if (!DG.sand || !DG.fels) return mat; const rel = !!(DG.sandR && DG.felsR);
++  if (!DG.sand || !DG.fels) return mat; const rel = !!(DG.sandR && DG.felsR) && !(decke && DG.leicht), kurz = DG.leicht;
+   mat.onBeforeCompile = (sh) => {
+     Object.assign(sh.uniforms, { uSand: { value: DG.sand }, uFels: { value: DG.fels } }, rel ? { uSandR: { value: DG.sandR }, uFelsR: { value: DG.felsR } } : {});
+     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWo; varying vec3 vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWo = position; vWn = normal;');
+@@ -145,8 +145,8 @@ vec2 dgFels() { vec3 a = abs(vWn); return (a.y > 0.72 ? vWo.xz : a.x > a.z ? vWo
+   { vec3 dgF = texture2D(uFels, dgFels()).rgb * 1.9; dgF *= 0.55 + 0.45 * texture2D(uFels, dgFels() * 0.23 + 0.37).g * 1.9;
+     ${decke ? '' : 'vec3 dgS = texture2D(uSand, vWo.xz / 4.0).rgb * 1.9; dgS *= 0.70 + 0.30 * texture2D(uSand, vWo.zx / 23.0).g * 1.9; dgF = mix(dgS, dgF, dgSteil);'} diffuseColor.rgb *= dgF; }`);
+     if (rel) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+-  { float nah = 1.0 - smoothstep(${decke ? '40.0, 90.0' : '8.0, 34.0'}, length(vViewPosition)); if (nah > 0.0) { vec2 q = dgFels(), rn = mix(${decke ? 'vec2(0.0)' : 'texture2D(uSandR, vWo.xz / 4.0).xy * 2.0 - 1.0'}, texture2D(uFelsR, q).xy * 2.0 - 1.0, dgSteil);
+-    vec3 a = abs(vWn), d = (a.y > 0.72 || dgSteil < 0.5) ? vec3(rn.x, 0.0, rn.y) : a.x > a.z ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0); normal = normalize(normal + (viewMatrix * vec4(d, 0.0)).xyz * ${decke ? '0.8' : '0.62'} * nah); } }`);
++  { float weg = length(vViewPosition), nah = 1.0 - smoothstep(${decke ? '40.0, 90.0' : kurz ? '5.0, 13.0' : '8.0, 34.0'}, weg); if (nah > 0.0) { vec2 q = dgFels(), rn = mix(${decke ? 'vec2(0.0)' : 'texture2D(uSandR, vWo.xz / 4.0).xy * 2.0 - 1.0'}, texture2D(uFelsR, q).xy * 2.0 - 1.0, dgSteil);
++    vec3 a = abs(vWn), d = (a.y > 0.72 || dgSteil < 0.5) ? vec3(rn.x, 0.0, rn.y) : a.x > a.z ? vec3(0.0, rn.y, rn.x) : vec3(rn.x, rn.y, 0.0); normal = normalize(normal + (viewMatrix * vec4(d, 0.0)).xyz * ${decke ? '0.8' : '0.62'} * nah);${kurz ? KORN('(dgSteil < 0.5 ? texture2D(uSand, vWo.zx * 0.93) : texture2D(uFels, q.yx * 6.1))') : ''} } }`);
+   };
+   mat.customProgramCacheKey = () => 'duenenglanz' + decke + rel; return mat;
+ }
+diff --git a/v2/js/erzherz.js b/v2/js/erzherz.js
+index c73b6da..e050743 100644
+--- a/v2/js/erzherz.js
++++ b/v2/js/erzherz.js
+@@ -7,7 +7,7 @@
+ //   Sichtfeld   Welche Rasterzellen sind vom Standort aus zu sehen? Was hinter dem Fels liegt, wird nicht gezeichnet.
+ import * as THREE from 'three';
+ import { lib, StaticBatch } from './assets.js';
+-import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild } from './hd.js';
++import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild, KORN } from './hd.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+ export const EH = { fels: null, felsR: null, boden: null, bodenR: null, get an() { return kitHD('EH').an; }, get leicht() { return kitHD('EH').leicht; } };
+@@ -156,7 +156,7 @@ export function felsschale(L, ruhig) {
+   const stoffe = {};
+   function bau(werk, VC) {
+     for (const [art, map, rel, tint, gl] of [['rock', EH.fels, EH.felsR, VC.tint, 0.10], ['floor', EH.boden, EH.bodenR, VC.tintF, 0.22]]) {
+-      const m = SCHALE[art] ||= Object.assign(grubenlicht(schalenstoff(new THREE.MeshLambertMaterial({ name: 'EH_' + art, map, normalMap: rel, vertexColors: true, normalScale: new THREE.Vector2(1.1, 1.1) })), gl), {}); m.userData.shared = true; m.color.set(tint).multiplyScalar(art === 'rock' ? 1.0 : 1.5); stoffe[art] = m;
++      const m = SCHALE[art] ||= Object.assign(grubenlicht(schalenstoff(new THREE.MeshLambertMaterial({ name: 'EH_' + art, map, normalMap: rel, vertexColors: true, normalScale: new THREE.Vector2(1.1, 1.1) }), art === 'rock' ? '3.84' : '8.7'), gl), {}); m.userData.shared = true; m.color.set(tint).multiplyScalar(art === 'rock' ? 1.0 : 1.5); stoffe[art] = m;
+       let nv = 0, ni = 0; for (const z of zellen.values()) { nv += z[art].pos.length; ni += z[art].idx.length; } if (!ni) continue;
+       const P = new Float32Array(nv), N = new Int8Array(nv / 3 * 4), U = new Float32Array(nv / 3 * 2), C = new Float32Array(nv), I = new Uint32Array(ni), teile = []; let o = 0, k = 0;
+       for (const [key, z] of zellen) { const b = z[art]; if (!b.idx.length) continue; P.set(b.pos, o * 3); U.set(b.uv, o * 2); C.set(b.col, o * 3); for (let i = 0; i < b.nr.length; i++) { const q = b.nr[i], x = S[q], y = S[q + 1], w = S[q + 2], l = 127 / (Math.hypot(x, y, w) || 1), e = (o + i) * 4; N[e] = x * l; N[e + 1] = y * l; N[e + 2] = w * l; } for (let i = 0; i < b.idx.length; i++) I[k + i] = b.idx[i] + o; teile.push({ key, start: k, count: b.idx.length }); o += b.nr.length; k += b.idx.length; }
+@@ -172,9 +172,10 @@ export function felsschale(L, ruhig) {
+   return { bucket, quad, bau, stoffe, wand, form(f) { wulst = f; } };
+ }
+ const SCHALE = {};
+-// Dieselbe Textur ein zweites Mal in großem Maßstab darüber: bricht die Wiederholung der Kacheln
+-function schalenstoff(m) {
+-  if (EH.leicht) return m; m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.78 + 0.56 * texture2D(map, vMapUv * 0.217 + 0.37).g;'); }; m.customProgramCacheKey = () => 'schale'; return m;
++// Dieselbe Textur ein zweites Mal in großem Maßstab darüber: bricht die Wiederholung der Kacheln. In der Brille stattdessen eng gekachelt, nur aus der Nähe
++function schalenstoff(m, mittel) {
++  if (EH.leicht) { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n  { float weg = length(vViewPosition);${KORN(`vec3(min(texture2D(map, vMapUv.yx * 4.3).g * ${mittel}, 1.05))`)} }`); }; m.customProgramCacheKey = () => 'schale' + mittel; return m; }
++  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.78 + 0.56 * texture2D(map, vMapUv * 0.217 + 0.37).g;'); }; m.customProgramCacheKey = () => 'schale'; return m;
+ }
+ 
+ // Türstöcke, Verzug: passender Baustein zu Breite und Art
+diff --git a/v2/js/glutthron.js b/v2/js/glutthron.js
+index a10212c..48ed224 100644
+--- a/v2/js/glutthron.js
++++ b/v2/js/glutthron.js
+@@ -9,7 +9,7 @@ import { nimmLuft } from './luft.js';
+ import * as THREE from 'three';
+ import { still } from './scenegraph.js';
+ import { lib, FOLIAGE, FROST, StaticBatch, disposeGroup } from './assets.js';
+-import { kitHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild, lage } from './hd.js';
++import { kitHD, ladeHD, zusatzHD, tauscheHD, fuerEbene, bild, lage, KORN } from './hd.js';
+ import { RFT } from './rfmove.js';
+ import { GLOW } from './fx.js';
+ import { makeRng } from './rng.js';
+@@ -293,7 +293,7 @@ export function baueGlutthron(L, scene, Q = 1) {
+     const m = stoff(new THREE.MeshLambertMaterial({ map: GT.boden, side: THREE.DoubleSide }), 'fels'), vor = m.onBeforeCompile;
+     m.onBeforeCompile = (sh, rr) => { vor.call(m, sh, rr); sh.uniforms.uRel = { value: GT.relief }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glut; varying float vGlut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlut = glut;');
+       sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vGW;', 'varying vec3 vGW; varying float vGlut; uniform sampler2D uRel; vec3 gtRel;')
+-        .replace('#include <map_fragment>', '#include <map_fragment>\n  gtRel = texture2D(uRel, vMapUv).rgb; diffuseColor.rgb *= 0.78 + 0.95 * texture2D(uFels, vMapUv * 0.31).g; diffuseColor.rgb += vec3(0.030, 0.021, 0.019) * smoothstep(0.15, 0.9, gtRel.b);')
++        .replace('#include <map_fragment>', '#include <map_fragment>\n  gtRel = texture2D(uRel, vMapUv).rgb; diffuseColor.rgb *= 0.78 + 0.95 * texture2D(uFels, vMapUv * 0.31).g; diffuseColor.rgb += vec3(0.030, 0.021, 0.019) * smoothstep(0.15, 0.9, gtRel.b);' + (GT.leicht ? `\n  { float weg = length(vViewPosition);${KORN('vec3(min(texture2D(uFels, vMapUv.yx * 2.3).g * 7.7, 1.05))')} }` : ''))
+         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  { float nah = 1.0 - smoothstep(14.0, 60.0, length(vViewPosition)); vec2 q = (gtRel.xy * 2.0 - 1.0) * nah; normal = normalize((viewMatrix * vec4(q.x * 1.1, 0.75, q.y * 1.1, 0.0)).xyz); }')
+         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+           { vec3 schein = texture2D(uLicht, vec2((vGW.x - ${KX}.0) / ${KW}.0, (vGW.z - ${KZ}.0) / ${KH}.0)).rgb; schein *= schein; totalEmissiveRadiance += schein * (0.030 + diffuseColor.rgb * 1.5) * (0.96 + 0.04 * sin(uGt * 9.0 + vGW.x * 0.7)); }   // Lichthof der Fackeln und Lavafälle auf dem dunklen Basalt
+diff --git a/v2/js/hd.js b/v2/js/hd.js
+index 3f0e404..f7429d0 100644
+--- a/v2/js/hd.js
++++ b/v2/js/hd.js
+@@ -37,6 +37,9 @@ export function blattstoff(m) {
+ }
+ export const bild = (url) => new Promise((ok) => new THREE.TextureLoader().load(url, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.userData.shared = true; weltbilder.add(t); ok(t); }, undefined, () => ok(null)));
+ 
++// Feines Korn vor den Füßen (nur Brille, bis 5 m): dasselbe Kachelbild noch einmal enger gekachelt, damit der Boden aus der Nähe nicht verschwimmt. weg = Abstand
++export const KORN = (probe) => ` float korn = 1.0 - smoothstep(1.6, 5.0, weg); if (korn > 0.0) diffuseColor.rgb *= 1.0 + (${probe}.g * 1.9 - 1.0) * 0.6 * korn;`;
++
+ // Kit laden; false, wenn es fehlt (dann bleibt alles beim alten Bausatz)
+ export async function ladeHD(loadKit, datei, pfx, leicht) {
+   const k = kitHD(pfx); if (k.geladen) return true; const u = 'assets/' + datei + (leicht ? '_mobil' : '');
+diff --git a/v2/js/morgenhain.js b/v2/js/morgenhain.js
+index 896e61f..c3ff59a 100644
+--- a/v2/js/morgenhain.js
++++ b/v2/js/morgenhain.js
+@@ -7,7 +7,7 @@ import { ladeLaub, kronen } from './laubwerk.js';
+ import { ladeBlumen } from './blumenwerk.js';
+ import * as THREE from 'three';
+ import { lib, StaticBatch, werte } from './assets.js';
+-import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, ersetze, fuerEbene, bild, lage } from './hd.js';
++import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, ersetze, fuerEbene, bild, lage, KORN } from './hd.js';
+ export { lage, schwarm } from './hd.js';
+ 
+ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+@@ -50,7 +50,7 @@ export async function ladeMorgenhain(loadKit, leicht) {
+   await ladeLaub(loadKit, leicht).catch(e => console.warn('Laubwerk fehlt:', e)); await ladeBlumen(loadKit, leicht).catch(e => console.warn('Blumenwerk fehlt:', e));
+   await zusatzHD(loadKit, 'stage1_neu' + (leicht ? '_mobil' : ''), 'MH').catch(e => console.warn('Neue Morgenbauten fehlen:', e));   // Kapelle, Wassermühle, Schmiede, Gewächshaus, Baumhaus, Riesenbaum, Ruinen, Markt, Garten, Stube
+   kronen(); hakenlaternen(); laibung();
+-  await Promise.all([bild('assets/morgenhain/MH_Boden.jpg').then(t => { MH.boden = t; }), leicht ? null : bild('assets/morgenhain/MH_Boden_Relief.jpg').then(t => { MH.relief = t; })]);
++  await Promise.all([bild('assets/morgenhain/MH_Boden.jpg').then(t => { MH.boden = t; }), bild('assets/morgenhain/MH_Boden_Relief.jpg').then(t => { MH.relief = t; })]);
+ }
+ // Rinde legt ihren Texturstreifen gefaltet (hin und her) um den Stamm. Bei wenigen Ecken je Ring fielen Faltkanten zwischen zwei Ecken: beide hatten
+ // dieselbe Texturzeile, dazwischen verlief die Rinde zu waagerechten Schlieren. Hier bekommt jeder Ring gleich breite Bahnen, die an den Ecken falten.
+@@ -116,13 +116,13 @@ export function grobHalm(n, k) {
+   lib[name] = { ...e, parts, von: e }; return name;
+ }
+ 
+-// ---- Bodenstruktur: Halme, Klee und Kiesel statt gemalter Krümel, auf dem PC mit Relief
++// ---- Bodenstruktur: Halme, Klee und Kiesel statt gemalter Krümel, mit Relief in der Nähe. In der Brille reicht es bis 13 m, dafür kommt vor den Füßen feines Korn dazu
+ export function wiesenboden(sh) {
+   sh.uniforms.uDetail = { value: MH.boden }; if (MH.relief) sh.uniforms.uRelief = { value: MH.relief };
+   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;' + (MH.relief ? ' uniform sampler2D uRelief;' : ''))
+     .replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= texture2D(uDetail, vMapUv * 113.0).rgb * 1.9 * (0.72 + 0.28 * texture2D(uDetail, vMapUv * 9.7).g * 1.9);');
+   if (MH.relief) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+-  { float nah = 1.0 - smoothstep(6.0, 26.0, length(vViewPosition)); if (nah > 0.0) { vec2 rn = texture2D(uRelief, vMapUv * 113.0).xy * 2.0 - 1.0; normal = normalize(normal + (viewMatrix * vec4(rn.x, 0.0, -rn.y, 0.0)).xyz * 0.55 * nah); } }`);
++  { float weg = length(vViewPosition), nah = 1.0 - smoothstep(${MH.leicht ? '5.0, 13.0' : '6.0, 26.0'}, weg); if (nah > 0.0) { vec2 rn = texture2D(uRelief, vMapUv * 113.0).xy * 2.0 - 1.0; normal = normalize(normal + (viewMatrix * vec4(rn.x, 0.0, -rn.y, 0.0)).xyz * 0.55 * nah);${MH.leicht ? KORN('texture2D(uDetail, vMapUv.yx * 409.0)') : ''} } }`);
+ }
+ 
+ // ---- Wolken: ein Netz, Licht und Schatten der Haufen stecken in den Ecken (der Himmel ist unbeleuchtet)
+diff --git a/v2/js/reifkrone.js b/v2/js/reifkrone.js
+index 2e20a99..d575ce6 100644
+--- a/v2/js/reifkrone.js
++++ b/v2/js/reifkrone.js
+@@ -7,7 +7,7 @@ import { lader } from './lader.js';
+ import { moveMaterial } from './rfmove.js';
+ import { feuerImModell } from './feuer.js';
+ import { registerRune } from './rune-player.js';
+-import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, ersetze, fuerEbene, bild, lage } from './hd.js';
++import { kitHD, hatHD, ladeHD, zusatzHD, tauscheHD, ersetze, fuerEbene, bild, lage, KORN } from './hd.js';
+ 
+ // boden, relief: Feinstruktur des Schnees · eis: Stärke der Lichtkante (die Stimmung setzt sie)
+ export const RK = { boden: null, relief: null, eis: { value: 1 }, get an() { return kitHD('RK').an; }, get leicht() { return kitHD('RK').leicht; } };
+@@ -37,7 +37,7 @@ export async function ladeReifkrone(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'reifkrone', 'RK', leicht) || RK.boden) return;
+   await zusatzHD(loadKit, 'reifkrone' + (leicht ? '_mobil_plus' : '_plus'), 'RK').catch(e => console.warn('Zusatz fehlt:', e));   // Bausteine mit mehr Schmuck und Form: Quest aus dem PC-Kit, PC aus den vollen Einzelmodellen (tools/assets/voll_kit.mjs, kit_schonend.mjs)
+   await zusatzHD(loadKit, 'stage2_neu' + (leicht ? '_mobil' : ''), 'RK').catch(e => console.warn('Neue Frostbauten fehlen:', e));   // Jagdhütte, Langschiff, Runenkreis, Frostfall, Eisbogenbrücke, Walgerippe, Lager und das Höhlenkit (stages/74-frostbauten)
+-  await Promise.all([bild('assets/reifkrone/RK_Boden.jpg').then(t => { RK.boden = t; }), leicht ? null : bild('assets/reifkrone/RK_Boden_Relief.jpg').then(t => { RK.relief = t; })]);
++  await Promise.all([bild('assets/reifkrone/RK_Boden.jpg').then(t => { RK.boden = t; }), bild('assets/reifkrone/RK_Boden_Relief.jpg').then(t => { RK.relief = t; })]);
+ }
+ // Modelle mit eigenen Clips (Eissperre „Open“, Minentor „Break“, Grubenlampe „Idle“): einzelne Dateien ohne Bilder, sie nehmen die Stoffe des Kits
+ export async function ladeBewegt(n, leicht, laden) {
+@@ -85,7 +85,7 @@ export function tauscheReifkrone() {
+ }
+ fuerEbene(2, tauscheReifkrone);
+ 
+-// ---- Schneeboden: Windrippeln, Harsch und Körner, auf dem PC mit Relief; der Glitzer der Ebene bleibt
++// ---- Schneeboden: Windrippeln, Harsch und Körner mit Relief in der Nähe (in der Brille bis 13 m, dafür vor den Füßen feines Korn); der Glitzer der Ebene bleibt
+ export function schneeboden(sh) {
+   sh.uniforms.uDetail = { value: RK.boden }; if (RK.relief) sh.uniforms.uRelief = { value: RK.relief };
+   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;' + (RK.relief ? ' uniform sampler2D uRelief;' : ''))
+@@ -94,7 +94,7 @@ export function schneeboden(sh) {
+   sh.fragmentShader = sh.fragmentShader.replace('vec3 cell = floor(vSW * 9.0);', 'vec3 cell = vec3(floor(vSW.xz * 9.0), 7.0);').replace('float glint = step(0.993, h)', `vec2 sq = (fract(vSW.xz * 9.0) - 0.5) * 2.2; float sr = length(sq), sw = atan(sq.y, sq.x) * 3.0 + h * 300.0;   // sechsstrahlig
+             float glint = step(0.990, h) * (exp(-sr * 8.0) * 1.6 + smoothstep(1.0, 0.1, sr) * pow(abs(cos(sw)), 18.0))`);
+   if (RK.relief) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+-  { float nah = 1.0 - smoothstep(6.0, 30.0, length(vViewPosition)); if (nah > 0.0) { vec2 rn = texture2D(uRelief, vMapUv * 85.0).xy * 2.0 - 1.0; normal = normalize(normal + (viewMatrix * vec4(rn.x, 0.0, -rn.y, 0.0)).xyz * 0.60 * nah); } }`);
++  { float weg = length(vViewPosition), nah = 1.0 - smoothstep(${RK.leicht ? '5.0, 13.0' : '6.0, 30.0'}, weg); if (nah > 0.0) { vec2 rn = texture2D(uRelief, vMapUv * 85.0).xy * 2.0 - 1.0; normal = normalize(normal + (viewMatrix * vec4(rn.x, 0.0, -rn.y, 0.0)).xyz * 0.60 * nah);${RK.leicht ? KORN('texture2D(uDetail, vMapUv.yx * 311.0)') : ''} } }`);
+ }
+ 
+ // ---- Ferne Bergkette: geschichtete Grate mit Schneefeldern statt Kegeln. liste: { x, z, w, h } – ein Netz, Licht macht die Sonne
+diff --git a/v2/js/staebe.js b/v2/js/staebe.js
+index 54864d8..1fa6b6a 100644
+--- a/v2/js/staebe.js
++++ b/v2/js/staebe.js
+@@ -11,7 +11,7 @@ const ORT = 'assets/zauberstaebe/', bilder = new THREE.TextureLoader(), modelle
+ export const ZEIT = { value: 0 };   // Uhr aller Leuchtstoffe (auch für beute.js und haende.js)
+ let stoffe = null, funkenbild = null;
+ const bild = (n, farbe) => bilder.loadAsync(ORT + n + (LEICHT ? '_mobil' : '') + '.webp').then(t => { t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.colorSpace = farbe ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = LEICHT ? 4 : 8; t.userData.shared = true; return t; });
+-export const ladeStoffe = () => stoffe ||= Promise.all([bild('Farbe', true), LEICHT ? null : bild('Relief', false)]).catch(e => { stoffe = null; throw e; });
++export const ladeStoffe = () => stoffe ||= Promise.all([bild('Farbe', true), bild('Relief', false).catch(e => { if (LEICHT) return null; throw e; })]).catch(e => { stoffe = null; throw e; });
+ export const ladeFunken = () => funkenbild ||= bilder.loadAsync('assets/zauberwerk_funken.webp').then(t => { t.colorSpace = THREE.NoColorSpace; t.userData.shared = true; return t; }).catch(() => null);
+ const ladeModell = (n) => { if (!modelle.has(n)) modelle.set(n, lader.loadAsync(`${ORT}${n}${LEICHT ? '_mobil' : ''}.glb`).catch(e => { modelle.delete(n); throw e; })); return modelle.get(n); };
+ 
