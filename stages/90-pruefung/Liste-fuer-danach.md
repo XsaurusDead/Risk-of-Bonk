@@ -60,6 +60,7 @@ Der Lauf zu zweit hat eine Schwäche gezeigt, die im Patch behoben ist: Zurückg
 - Zwei Blicke liegen knapp über 600.000 Dreiecken
 
 **Ebene 2**
+- Der Startblick durch das Tor ist auf der Brille mit rund 640.000 Dreiecken der schwerste der Ebene (Karte 5, vor und nach `9b69109` ähnlich)
 - Trittsteine kantig und streifig, Hügel am Schneemann kantig, Druckwelle des Heulens kantig
 - Truhe aus der Ferne schwarz gestreift (noch zu prüfen)
 

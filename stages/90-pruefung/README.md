@@ -41,6 +41,7 @@ Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest.
 | Bosse | alle Angriffe und Phasenwechsel von Eichbart, Hrimgar, Morl und Kheret, dazu Azgoroth und der Phönix, in Brille und VR-Turbo |
 | Rundgang mit Bildern | Standardblicke in allen fünf Ebenen in Brille und VR-Turbo, dazu das Schloss: Halle, elf Räume und zwei Zimmer im Brillen-Modus, Halle und fünf Räume in VR-Turbo |
 | PC-Fassung, Stand `e5c4156` | je vier Blicke in allen fünf Ebenen, dazu das Schloss mit Halle und elf Räumen |
+| Live-Stand `9b69109` (Eishöhle in Ebene 2 entfernt, Wand vor dem Schlafzimmerspiegel weg) | 25 Karten der Ebene 2 gebaut (je 10 Orte), Ebene 2 mit Schloss in Brille und VR-Turbo ohne Fehlermeldung, vier Blicke in Ebene 2 und zwei Schlafzimmer angesehen. Die ausgelieferten `index.html` und `turbo.html` stimmen mit main überein |
 | Mehrere Ebenen in einer Sitzung | Brille und VR-Turbo je alle fünf Ebenen mit Schloss dazwischen, kein Absturz |
 
 ## Hinweis zum Arbeitsspeicher
