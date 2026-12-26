@@ -1,0 +1,2 @@
+const L=g.G.layout;const r=[];for(const k of Object.keys(L)){const v=L[k];if(Array.isArray(v)&&v.length&&v[0]&&v[0].name&&v[0].x!=null)r.push([k,v.map(o=>[o.k,o.name,+o.x.toFixed(1),+o.z.toFixed(1),+(o.rot||0).toFixed(2),o.r].join('|'))])}
+return {k:Object.keys(L).join(','),r,R:L.R,boss:L.boss&&[L.boss.x,L.boss.z],start:L.start&&[L.start.x,L.start.z,L.start.rot],g:Object.keys(g).join(','),grotte:L.grotte&&[L.grotte.name,L.grotte.eingaenge?.map(e=>[e.x,e.z,e.rot])]}

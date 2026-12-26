@@ -1,0 +1,33 @@
+!../n51/probe.sh 7146 .1,.5,.9 S1 k_besen k_ruhm k_uebung k_kostuem h_kuppel h_museum h_salon h_stern
+!../n51/probe.sh 7146 .1,.5,.9 S2 h_aqua h_globus h_stab h_katze h_katze2 h_katze3 h_such2
+!../n51/probe.sh 7146 .1,.9 S3 h_b1 h_b2 h_b3 h_b4 h_b5 s_1 s_2 s_3
+!../n51/probe.sh 7146 .1,.9 S4 m_corvin m_kael m_naia m_niva m_orin m_sylva m_tiko m_vesper m_aldren m_brann
+h_katze
+h_katze2
+h_katze3
+h_such2
+h_aqua
+h_globus
+h_kuppel
+h_museum
+h_salon
+h_stern
+k_besen
+k_kostuem
+h_stab
+s_1
+s_2
+s_3
+m_corvin
+m_kael
+m_naia
+m_niva
+m_orin
+m_sylva
+m_tiko
+m_vesper
+h_b1
+h_b2
+h_b3
+h_b4
+h_b5

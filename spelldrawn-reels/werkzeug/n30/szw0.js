@@ -1,0 +1,14 @@
+const {spawnCreature}=await import('/v2/js/assets.js'),K=F.THREE,mx=F.mix,s3=F.s3,V=F.V;const {LOOK}=await import('/v2/js/view.js');const S=F.S=F.S||{};
+F.tier=F.tier||[];if(!F._t){F._t=F.takt;F.takt=(n=1,ms=33.333)=>{for(let i=0;i<n;i++){F._t(1,ms);for(const t of F.tier){t.update(ms/1000);t.lauf?.(ms/1000)}}}}
+F.puppe=(id,x,z,yaw,gr=1,clip='Idle',y=null)=>{const c=spawnCreature(id),r=new K.Group();r.add(c.root);r.position.set(x,y??F.boden(x,z,60),z);r.rotation.y=yaw;r.scale.setScalar(gr);const lk=LOOK[id]||{s:1};c.root.scale.setScalar(lk.s);if(lk.lift)c.root.position.y=lk.lift;r.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true}});g.scene.add(r);const o={r,c,id,play(n,einmal,f=.25){const a=c.actions[n];if(!a){console.warn('Clip? '+id+' '+n+' '+Object.keys(c.actions));return}a.reset();a.setLoop(einmal?K.LoopOnce:K.LoopRepeat,Infinity);a.clampWhenFinished=!!einmal;if(o.cur&&o.cur!==a)a.crossFadeFrom(o.cur,f,false);a.play();o.cur=a;return a.getClip().duration},update(dt){c.mixer.update(dt)},weg(){r.removeFromParent()}};o.play(clip);F.tier.push(o);return o};
+F.aufraeumen=()=>{F.leer();for(const t of F.tier)t.weg();F.tier=[];F.dunkel?.();g.G.sim.enemies.length=0;F.vor=null;F.nachS?.();F.nachS=null};
+F.lampen=[];F.licht=(c,i,p,d=14,dec=1.4)=>{const l=new K.PointLight(c,i,d,dec);l.position.set(...p);g.scene.add(l);F.lampen.push(l);return l};F.dunkel=()=>{for(const l of F.lampen)g.scene.remove(l);F.lampen=[]};
+F.richt=(c,i,d)=>{const l=new K.DirectionalLight(c,i);l.position.set(...d);g.scene.add(l);F.lampen.push(l);return l};g.G.floatText=()=>{};F.y=(x,z)=>F.boden(x,z,60);
+F.haende=(f,r,l)=>{f.limbs={r:r?V(...r):null,l:l?V(...l):null,yawRel:f.kopfYaw||0,pitch:f.pitch||0,zeichnet:0,haelt:false}};
+// Bodenkamera: x,z, Höhe über Grund -> Blickpunkt x,z,h
+F.K=(a,b,fov=60,roll)=>({pos:[a[0],F.y(a[0],a[1])+a[2],a[1]],blick:[b[0],F.y(b[0],b[1])+b[2],b[1]],fov,roll});
+F.S2=(name,n,a1,a2,b1,b2,f1,f2,o={})=>{const h=p=>[p[0],F.y(p[0],p[1])+p[2],p[1]];S[name]={n,da:async()=>{const m=o.ort||[(a1[0]+a2[0])/2,(a1[1]+a2[1])/2];F.ort(m[0],m[1],0);F.leereGegner();F.takt(o.warm||14);await F.warte(250);F.takt(4);await o.da?.()},cam:(u)=>{const e=(o.e||s3)(u);const A=mx(h(a1),h(a2),e),B=mx(h(b1),h(b2||b1),e);return{pos:A,blick:B,fov:mx(f1,f2||f1,e),...(o.cam||{})}},vor:o.vor,je:o.je}};
+F.lauf=async(l,o={})=>{const r=[],w=[];for(const n of l){const s=S[n];if(!s){r.push('?'+n);continue}try{F.aufraeumen();await s.da?.();
+  if(o.probe){let k=0;for(let i=0;i<s.n;i++){s.vor?.(i);F.takt(s.je||1);if(o.probe.some(p=>Math.round(p*(s.n-1))===i)){await speichere(o.ziel+n+'_'+(k++)+'.jpg',F.bild({raeume:s.r,...s.cam(s.n>1?i/(s.n-1):0,i)},{q:.85}))}}r.push(n)}
+  else r.push(await F.dreh(n,s.n,(i,u)=>({raeume:s.r,...s.cam(u,i)}),{je:s.je,vor:s.vor}))}catch(e){r.push(n+' FEHLER '+e.message)}}return r};
+return 'ok'

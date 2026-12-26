@@ -1,0 +1,3 @@
+// freie, flache Plätze suchen: r=13; Blickrichtung zur nächsten großen Pyramide
+const L=g.G.layout,out=[];for(let x=-150;x<=150;x+=4)for(let z=-100;z<=150;z+=4){const y=F.y(x,z);if(Math.abs(y-L.sandAt(x,z))>.6)continue;let mi=1e9,ma=-1e9,ok=true;for(let a=0;a<12&&ok;a++)for(const r of [4,8,11]){const X=x+Math.sin(a*.5236)*r,Z=z+Math.cos(a*.5236)*r,h=F.y(X,Z);mi=Math.min(mi,h);ma=Math.max(ma,h);if(L.col?.nah?.(X,Z,.4)){ok=false;break}}if(!ok||ma-mi>1.9)continue;let b=null;for(const p of L.pyramids){const d=Math.hypot(p.x-x,p.z-z);if(!b||d/(p.S||p.s||40)<b.q)b={q:d/(p.S||p.s||40),d,p}}out.push([x,z,+(ma-mi).toFixed(1),+b.d.toFixed(0),+Math.atan2(x-b.p.x,z-b.p.z).toFixed(2),+(b.q).toFixed(2)])}
+out.sort((a,b)=>a[5]-b[5]);return {n:out.length,a:out.slice(0,24)}

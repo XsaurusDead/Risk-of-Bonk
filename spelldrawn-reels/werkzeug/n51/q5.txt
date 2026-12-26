@@ -1,0 +1,21 @@
+!../n51/probe.sh 7145 .1,.5,.9 L1 m5_hin m5_vor m5_crew m5_solo h5_imp r5_koop
+!../n51/probe.sh 7145 .1,.5,.9 L2 w5k_auge w5k_boss w5k_kampf w5e_auge w5e_boss w5e_kampf w5_atem
+!../n51/probe.sh 7145 .2,.6,.95 L3 e5_blizzard e5_lawine e5_levi e5_mond e5_walh e5_eis
+!../n51/probe.sh 7145 .1,.9 L4 o5_halle o5_insel o5_tor
+w5k_auge
+w5k_boss
+w5k_kampf
+e5_blizzard
+e5_eis
+e5_lawine
+e5_levi
+m5_hin
+m5_vor
+w5_atem
+w5e_boss
+o5_halle
+w5e_auge
+w5e_kampf
+m5_solo
+h5_imp
+m5_crew

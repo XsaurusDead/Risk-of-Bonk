@@ -1,0 +1,2 @@
+# roll.sh <nr>: Einzelbilder aller drei fertigen Fassungen untereinander -> t/R_<nr>.jpg
+cd /tmp/reelwerkstatt/n51;for n in "$@";do for p in i t y;do ffmpeg -v error -y -i out/${n}_$p.mp4 -vf "fps=1.0,scale=150:-1,tile=17x1" -frames:v 1 t/r_${n}_$p.png & done;wait;ffmpeg -v error -y -i t/r_${n}_i.png -i t/r_${n}_t.png -i t/r_${n}_y.png -filter_complex vstack=3 -q:v 3 t/R_$n.jpg;rm t/r_${n}_?.png;done

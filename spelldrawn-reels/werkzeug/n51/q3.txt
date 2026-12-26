@@ -1,0 +1,8 @@
+e3_strahl
+w3e_boss
+w3e_kampf
+w3e_auge
+sk_baum
+sk_nah
+h3_kumpel
+stopp
