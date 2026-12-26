@@ -17,6 +17,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
 | Do 07.01. 09:00 | Five curtains (Reel) | **84** | 67 | 85 | 100 | 90 |
+| So 10.01. 10:00 | Fireball cam (Reel) | **72** | 47 | 60 | 100 | 90 |
 | Di 02.02. 14:00 | I drew this and it stood up (Reel) | **74** | 54 | 60 | 100 | 90 |
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
 | Sa 06.02. 10:00 | Third try (Reel) | **77** | 50 | 75 | 100 | 90 |
@@ -50,7 +51,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - One fox, six outfits: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - One fox, six outfits: keine Aufforderung (comment, tag, send, save, follow)
 - It jumps: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
-- It jumps: gleiche Hashtags wie 1 anderer Post
+- It jumps: gleiche Hashtags wie 2 anderer Post
 - It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - It jumps: keine Aufforderung (comment, tag, send, save, follow)
 - It jumps: keine Frage, auf die man antworten kann
@@ -65,6 +66,11 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Five curtains: Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00
 - Five curtains: Thementag fehlt oder passt nicht zum Text: fantasy
 - Five curtains: keine Aufforderung (comment, tag, send, save, follow)
+- Fireball cam: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
+- Fireball cam: gleiche Hashtags wie 2 anderer Post
+- Fireball cam: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Fireball cam: keine Aufforderung (comment, tag, send, save, follow)
+- Fireball cam: keine Frage, auf die man antworten kann
 - I drew this and it stood up: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
 - I drew this and it stood up: Thementag fehlt oder passt nicht zum Text: fantasy
 - I drew this and it stood up: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
@@ -74,7 +80,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Four spells, one wolf: keine Aufforderung (comment, tag, send, save, follow)
 - Four spells, one wolf: Ton endet abrupt (-33.7 dB in den letzten 0,15 s)
 - Third try: Uhrzeit nur 50% vom besten Slot des Tages, besser 19:00
-- Third try: gleiche Hashtags wie 1 anderer Post
+- Third try: gleiche Hashtags wie 2 anderer Post
 - Third try: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Third try: keine Frage, auf die man antworten kann
 - Plan: Post 140 und 132 liegen nur 4:00:00 auseinander

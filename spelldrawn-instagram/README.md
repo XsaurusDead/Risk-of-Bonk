@@ -208,6 +208,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest #vrgaming #fantasy
 ```
 
+### Fireball cam (2027-01-10, 10:00 Uhr, eingeplant)
+
+Dateien: `posts/n43_fireball-cam.mp4`, `posts/n43_fireball-cam-cover.jpg`
+
+```
+A fireball has a very short day.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest3 #vrgaming #magic
+```
+
 ### I drew this and it stood up (2027-02-02, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n40_tree.mp4`, `posts/n40_tree-cover.jpg`
