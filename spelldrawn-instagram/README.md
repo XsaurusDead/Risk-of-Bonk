@@ -521,7 +521,7 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 Dateien: `posts/n16_eight-runes.mp4`, `posts/n16_eight-runes-cover.jpg`
 
 ```
-8 runes down. 72 spells to go.
+There are 80 spells in the game.
 
 Which one would you learn first?
 
