@@ -26,7 +26,7 @@ Ohne Schritt 2 passiert nichts.
 
 ## Wie es arbeitet
 
-Jedes Bild wird wie bisher geladen und hochgeladen. Danach rechnet die Grafikkarte es in ASTC 4×4 um (ein Byte je Bildpunkt statt vier) und tauscht es aus. Hinter der Schwarzblende geschieht das in großen Schritten, im Spiel in kleinen Häppchen (12 000 Blöcke je Bild). Eine ganze Ebene braucht rechnerisch rund drei Sekunden bei 72 Bildern je Sekunde.
+Jedes Bild wird wie bisher geladen und hochgeladen. Danach rechnet die Grafikkarte es in ASTC 4×4 um (ein Byte je Bildpunkt statt vier) und tauscht es aus. Hinter der Schwarzblende geschieht das in großen Schritten, im Spiel in kleinen Häppchen (12 000 Blöcke je Bild). In Ebene 2 waren beim Einblenden noch 41 Bilder offen und nach gut 200 gezeichneten Bildern noch 6. Bei 72 Bildern je Sekunde wäre die Schlange also nach etwa drei Sekunden leer; in dieser Zeit sieht man die unverdichteten Bilder.
 
 - **Gepackt werden** Bilder ab 256×256 aus Dateien und Modellen sowie die großen gemalten Bodenkarten (über 4 Millionen Punkte).
 - **Nicht gepackt werden** Anzeigetafeln und andere Leinwände, Bildstapel, Spiegel, Schatten und alles, was sich nach dem ersten Hochladen ändert. Wird ein gepacktes Bild ausgetauscht, stellt sich der Packer selbst zurück, und es bleibt unverdichtet.
@@ -41,7 +41,7 @@ Jedes Bild wird wie bisher geladen und hochgeladen. Danach rechnet die Grafikkar
 
 | Lauf | Ergebnis |
 |---|---|
-| Schloss und Ebenen 2 bis 5 (Brille), gleiche Blicke mit und ohne Packer | keine Fehler, keine 404; Unterschiede nur bei Bewegtem (Schnee, Portale, Feuer). Schloss 33 bis 37 dB, Ebene 3 32 bis 35 dB, Bewegtes mitgezählt |
+| Schloss und Ebenen 2 bis 5 (Brille), gleiche Blicke mit und ohne Packer, alle Bilder fertig gepackt | keine Fehler, keine 404. Der mittlere Unterschied (Median) liegt je Blick bei 1 bis 2,3 von 255 Helligkeitsstufen. Größere Unterschiede gibt es nur bei Bewegtem: Hand und Stab, Schnee, Funken, Portale, Feuer |
 | Ebenen 1 bis 5 (Brille), Speichermessung mit und ohne Packer | keine Fehler, keine 404 |
 | VR-Turbo, Ebene 1 | keine Fehler, keine 404 |
 | Bild austauschen, austauschen mitten im Packen, löschen mitten im Packen, Leinwand dreimal neu malen, Normalenbild | Farben stimmen, keine Grafikfehler |
