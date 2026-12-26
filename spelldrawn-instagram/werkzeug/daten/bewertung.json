@@ -42,7 +42,7 @@
   },
   "hinweise": [
    "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
-   "gleiche Hashtags wie 2 anderer Post",
+   "gleiche Hashtags wie 3 anderer Post",
    "keine Aufforderung (comment, tag, send, save, follow)"
   ],
   "technik": {
@@ -437,7 +437,7 @@
   },
   "hinweise": [
    "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
-   "gleiche Hashtags wie 2 anderer Post",
+   "gleiche Hashtags wie 3 anderer Post",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "Tonspitze -0.3 dB, Gefahr von Verzerrung"
   ],
@@ -1206,6 +1206,38 @@
   }
  },
  {
+  "nr": 116,
+  "titel": "8 runes, 8 beats",
+  "art": "Reel",
+  "wann": "2027-02-03T11:00",
+  "tags": "#gaming #virtualreality #metaquest #vrgaming #magic",
+  "punkte": 86,
+  "teile": {
+   "zeit": 74,
+   "hashtags": 90,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 74% vom besten Slot des Tages, besser 18:00",
+   "gleiche Hashtags wie 3 anderer Post",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.2,
+   "mb": 16.2,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.4,
+   "ende_db": -43.6,
+   "bewegung": 7.97
+  }
+ },
+ {
   "nr": 123,
   "titel": "One walk, five worlds",
   "art": "Reel",
@@ -1585,7 +1617,7 @@
   },
   "hinweise": [
    "Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00",
-   "gleiche Hashtags wie 2 anderer Post",
+   "gleiche Hashtags wie 3 anderer Post",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "Lautheit -16.8 LUFS statt etwa -14"
   ],

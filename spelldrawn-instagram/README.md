@@ -516,6 +516,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #vr #metaquest3 #vrgames #magic
 ```
 
+### 8 runes, 8 beats (2027-02-03, 11:00 Uhr, eingeplant)
+
+Dateien: `posts/n16_eight-runes.mp4`, `posts/n16_eight-runes-cover.jpg`
+
+```
+8 runes down. 72 spells to go.
+
+Which one would you learn first?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #virtualreality #metaquest #vrgaming #magic
+```
+
 ### One walk, five worlds (2027-02-03, 18:00 Uhr, eingeplant)
 
 Dateien: `posts/n23_one-walk.mp4`, `posts/n23_one-walk-cover.jpg`

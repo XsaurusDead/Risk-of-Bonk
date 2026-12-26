@@ -41,6 +41,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Mo 01.02. 19:00 | She only comes out at night (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 02.02. 14:00 | I drew this and it stood up (Reel) | **72** | 54 | 60 | 100 | 80 |
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
+| Mi 03.02. 11:00 | 8 runes, 8 beats (Reel) | **86** | 74 | 85 | 100 | 90 |
 | Mi 03.02. 18:00 | One walk, five worlds (Reel) | **90** | 100 | 70 | 100 | 90 |
 | Do 04.02. 09:00 | Kael plays with fire (Reel) | **78** | 67 | 60 | 100 | 90 |
 | Do 04.02. 19:00 | There were (Reel) | **87** | 96 | 60 | 100 | 90 |
@@ -58,7 +59,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 ## Hinweise
 
 - One rune did this: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
-- One rune did this: gleiche Hashtags wie 2 anderer Post
+- One rune did this: gleiche Hashtags wie 3 anderer Post
 - One rune did this: keine Aufforderung (comment, tag, send, save, follow)
 - You get to live here: Thementag fehlt oder passt nicht zum Text: fantasy
 - You get to live here: gleiche Hashtags wie 2 anderer Post
@@ -105,7 +106,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Happy new year: keine Aufforderung (comment, tag, send, save, follow)
 - Happy new year: keine Frage, auf die man antworten kann
 - Fire or ice: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
-- Fire or ice: gleiche Hashtags wie 2 anderer Post
+- Fire or ice: gleiche Hashtags wie 3 anderer Post
 - Fire or ice: keine Aufforderung (comment, tag, send, save, follow)
 - Fire or ice: Tonspitze -0.3 dB, Gefahr von Verzerrung
 - Boss 2 of 5: Thementag fehlt oder passt nicht zum Text: fantasy
@@ -191,6 +192,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Four spells, one wolf: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Four spells, one wolf: keine Aufforderung (comment, tag, send, save, follow)
 - Four spells, one wolf: Ton endet abrupt (-33.7 dB in den letzten 0,15 s)
+- 8 runes, 8 beats: Uhrzeit nur 74% vom besten Slot des Tages, besser 18:00
+- 8 runes, 8 beats: gleiche Hashtags wie 3 anderer Post
+- 8 runes, 8 beats: keine Aufforderung (comment, tag, send, save, follow)
 - One walk, five worlds: gleiche Hashtags wie 2 anderer Post
 - One walk, five worlds: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - One walk, five worlds: keine Aufforderung (comment, tag, send, save, follow)
@@ -238,7 +242,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - He never works alone: keine Aufforderung (comment, tag, send, save, follow)
 - He never works alone: keine Frage, auf die man antworten kann
 - Runes, but as music: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
-- Runes, but as music: gleiche Hashtags wie 2 anderer Post
+- Runes, but as music: gleiche Hashtags wie 3 anderer Post
 - Runes, but as music: keine Aufforderung (comment, tag, send, save, follow)
 - Runes, but as music: Lautheit -16.8 LUFS statt etwa -14
 - Stay a second: Thementag fehlt oder passt nicht zum Text: gameart
