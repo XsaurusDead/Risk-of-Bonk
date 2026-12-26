@@ -253,6 +253,38 @@
   }
  },
  {
+  "nr": 111,
+  "titel": "Time stops. Your spells don't.",
+  "art": "Reel",
+  "wann": "2026-12-30T18:00",
+  "tags": "#gaming #vr #metaquest #vrgames #magic",
+  "punkte": 90,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 15.2,
+   "mb": 17.8,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -0.9,
+   "ende_db": -39.6,
+   "bewegung": 7.19
+  }
+ },
+ {
   "nr": 127,
   "titel": "One fox, six outfits",
   "art": "Reel",

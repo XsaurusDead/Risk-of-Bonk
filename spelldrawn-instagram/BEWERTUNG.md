@@ -12,6 +12,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Mo 28.12. 14:00 | Pick your main (Reel) | **85** | 61 | 85 | 100 | 100 |
 | Mo 28.12. 19:00 | Boss 1 of 5 (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 29.12. 14:00 | Find the cat (Reel) | **77** | 54 | 85 | 85 | 90 |
+| Mi 30.12. 18:00 | Time stops. Your spells don't. (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Do 31.12. 09:00 | One fox, six outfits (Reel) | **83** | 76 | 70 | 100 | 90 |
 | Do 31.12. 18:00 | Happy new year (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
@@ -49,6 +50,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Find the cat: Thementag fehlt oder passt nicht zum Text: quiz
 - Find the cat: keine Aufforderung (comment, tag, send, save, follow)
 - Find the cat: wenig Bewegung in den ersten 1,5 s (0.63)
+- Time stops. Your spells don't.: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Time stops. Your spells don't.: keine Aufforderung (comment, tag, send, save, follow)
+- Time stops. Your spells don't.: keine Frage, auf die man antworten kann
 - One fox, six outfits: Uhrzeit nur 76% vom besten Slot des Tages, besser 18:00
 - One fox, six outfits: Thementag fehlt oder passt nicht zum Text: characterdesign
 - One fox, six outfits: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)

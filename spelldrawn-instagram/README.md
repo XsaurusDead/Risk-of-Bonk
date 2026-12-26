@@ -144,6 +144,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest3 #vrgaming #quiz
 ```
 
+### Time stops. Your spells don't. (2026-12-30, 18:00 Uhr, eingeplant)
+
+Dateien: `posts/n11_time-stop.mp4`, `posts/n11_time-stop-cover.jpg`
+
+```
+Freeze the world, line everything up, let go.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest #vrgames #magic
+```
+
 ### One fox, six outfits (2026-12-31, 09:00 Uhr, eingeplant)
 
 Dateien: `posts/n27_outfits.mp4`, `posts/n27_outfits-cover.jpg`
