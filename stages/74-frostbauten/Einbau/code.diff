@@ -1,0 +1,25 @@
+diff --git a/v2/js/dunst.js b/v2/js/dunst.js
+index 6c26026..ca84daf 100644
+--- a/v2/js/dunst.js
++++ b/v2/js/dunst.js
+@@ -7,7 +7,7 @@ import { bild } from './himmel.js';
+ 
+ // Name -> [x, y, z im Baustein, Steighöhe, Größe, Deckkraft, Sichtweite]
+ const QUELLEN = {
+-  Pilzhaus: [-0.85, 3.8, -0.42, 4.2, 1.3, 0.8, 90], Blockhuette: [1.25, 5.1, -0.75, 6, 1.9, 0.85, 130], Koboldtuer: [-0.42, 1.5, -0.25, 0.9, 0.3, 0.55, 16],
++  Pilzhaus: [-0.85, 3.8, -0.42, 4.2, 1.3, 0.8, 90], Blockhuette: [1.25, 5.1, -0.75, 6, 1.9, 0.85, 130], Jagdhuette: [0, 6.05, -3.39, 6, 1.9, 0.85, 130], Eisfischerhuette: [0.62, 3.25, -0.55, 3, 0.9, 0.75, 80], Frostmammut: [0.05, 0.62, 2.62, 0.9, 0.7, 0.5, 30], Schlafhund: [0.20, 0.20, 0.38, 0.5, 0.35, 0.4, 16], Koboldtuer: [-0.42, 1.5, -0.25, 0.9, 0.3, 0.55, 16],
+   Kochtopf: [0, 1.02, 0, 1.3, 0.5, 0.6, 22], Quelle: [0, 0.3, 0, 1.7, 1.6, 0.42, 40], Weihrauch: [0, 1.72, 0, 1.5, 0.34, 0.75, 18], Opfertisch: [0.45, 1.05, 0.2, 0.9, 0.24, 0.6, 14],
+   Sandfall: [0, 0.6, 0, 2.4, 3.8, 0.6, 70],
+   HausA: [1.5, 9.1, -1.2, 7, 2.1, 0.85, 150], HausB: [2.0, 9.5, -0.9, 7, 2.1, 0.85, 150], HausC: [-1.0, 11.9, -1.0, 7, 1.9, 0.85, 150], HausD: [-1.0, 8.4, -1.0, 8, 2.4, 0.9, 150],
+diff --git a/v2/js/reifkrone.js b/v2/js/reifkrone.js
+index f70c0ae..2e20a99 100644
+--- a/v2/js/reifkrone.js
++++ b/v2/js/reifkrone.js
+@@ -36,6 +36,7 @@ function eisstoff(m) {
+ export async function ladeReifkrone(loadKit, leicht) {
+   if (!await ladeHD(loadKit, 'reifkrone', 'RK', leicht) || RK.boden) return;
+   await zusatzHD(loadKit, 'reifkrone' + (leicht ? '_mobil_plus' : '_plus'), 'RK').catch(e => console.warn('Zusatz fehlt:', e));   // Bausteine mit mehr Schmuck und Form: Quest aus dem PC-Kit, PC aus den vollen Einzelmodellen (tools/assets/voll_kit.mjs, kit_schonend.mjs)
++  await zusatzHD(loadKit, 'stage2_neu' + (leicht ? '_mobil' : ''), 'RK').catch(e => console.warn('Neue Frostbauten fehlen:', e));   // Jagdhütte, Langschiff, Runenkreis, Frostfall, Eisbogenbrücke, Walgerippe, Lager und das Höhlenkit (stages/74-frostbauten)
+   await Promise.all([bild('assets/reifkrone/RK_Boden.jpg').then(t => { RK.boden = t; }), leicht ? null : bild('assets/reifkrone/RK_Boden_Relief.jpg').then(t => { RK.relief = t; })]);
+ }
+ // Modelle mit eigenen Clips (Eissperre „Open“, Minentor „Break“, Grubenlampe „Idle“): einzelne Dateien ohne Bilder, sie nehmen die Stoffe des Kits
