@@ -711,3 +711,7 @@ Eigene Zahlen fließen automatisch in die Uhrzeiten ein und zählen mit jedem Po
 - Alle Bilder und Videoszenen stammen aus dem Spiel selbst
 - Musik: jedes der 50 neuen Reels hat ein eigenes, selbst komponiertes Stück, das auf den Schnitt abgestimmt ist
 - Schriften: Instrument Serif, Bricolage Grotesque, Unbounded, Inter Tight, Familjen Grotesk, Archivo Black, Space Grotesk, JetBrains Mono, Dela Gothic One, Anton, Big Shoulders Display, Cinzel, Michroma, Alegreya Sans, Caveat, Lilita One und Syncopate (freie Google-Schriften)
+
+## Bilderserien
+
+`serien/` enthält zwölf Serien zum Wischen (4:5). Texte und Termine stehen in `serien/plan.json`: alle zwei Tage vom 27.12.2026 bis 18.01.2027, mit mindestens drei Stunden Abstand zu den Reels.
