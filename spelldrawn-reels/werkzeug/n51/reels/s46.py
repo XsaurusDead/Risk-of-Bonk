@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0, __file__.rsplit("/", 2)[0])
 from reel import *
 BPM = 86; B = 60 / BPM; NB = 21; f = 'inter-tight-700'
-Z = [('do not pet the statues', 'w4g_auge', 0, 50), ('the mushrooms do not want hugs', 'g_koenigin', 60, 110), ('if the sand moves, so should you', 'd_mumie', 20, 74), ('the pig has right of way', 'w1k_kampf', 30, 84), ('look where you are flying', 'd_loop', 20, 80), ('the cat is not a boss (yet)', 'h_katze2', 0, 50)]
+Z = [('do not pet the statues', 'w4g_auge', 0, 50), ('the mushrooms do not want hugs', 'g_koenigin', 60, 110), ('if the sand moves, so should you', 'd_mumie', 20, 74), ('the pig has right of way', 'w1k_boss', 4, 60), ('look where you are flying', 'd_loop', 20, 80), ('the cat is not a boss (yet)', 'h_katze2', 0, 50)]
 def stueck(): return G.lofi(NB, BPM, 'e', 461, 'dur', (0, 5, 3, 4), 0, 18)
 def reel():
     R = Reel(46, NB * B, look='satt', glut=.06, vig=.8); k = []

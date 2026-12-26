@@ -16,8 +16,9 @@ const files=http.createServer((q,r)=>{const p=path.normalize(decodeURIComponent(
     const m=u.match(/cdn\.jsdelivr\.net\/npm\/(three|peerjs)@([\d.]+)\/([^?]+)/);
     if(m){const f=`${NPM}/${m[1]}-${m[2]}/package/${m[3]}`;if(fs.existsSync(f))return r.fulfill({body:fs.readFileSync(f),contentType:'text/javascript',headers:{'access-control-allow-origin':'*'}})}
     if(u.startsWith('blob:')||u.startsWith('data:'))return r.continue();return r.abort()});
-  if(process.env.NOAA)await p.addInitScript(()=>{const G=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return G.call(this,t,/webgl/.test(t)?{...o,antialias:false}:o)}});
+  if(process.env.OHNETEXT)await p.addInitScript(()=>{const C=CanvasRenderingContext2D.prototype;for(const k of['fillText','strokeText']){const f=C[k];C[k]=function(t,...a){if(/[A-Za-zÄÖÜäöüß]{2,}/.test(String(t)))return;return f.call(this,t,...a)}}});
   await p.addInitScript(n=>{window.__spiel=n},process.env.SPIELNAME);
+  if(process.env.NOAA)await p.addInitScript(()=>{const G=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return G.call(this,t,/webgl/.test(t)?{...o,antialias:false}:o)}});
   await p.addInitScript(()=>{
     try{const process={env:{SPIELNAME:window.__spiel}};localStorage.setItem(process.env.SPIELNAME+'2.name','Studio');localStorage.setItem(process.env.SPIELNAME+'2.grafik','hoch')}catch(e){}
     const raf=window.requestAnimationFrame.bind(window),now=performance.now.bind(performance);let vt=0,man=false,q=[];
@@ -28,7 +29,7 @@ const files=http.createServer((q,r)=>{const p=path.normalize(decodeURIComponent(
     window.__qlen=()=>q.length;
   });
   await p.exposeFunction('speichere',(f,d)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'))});
-  await p.goto(`http://localhost:${port+1}/v2/?seed=${seed}${vari!=='-'?'&var='+vari:''}&skip=1000000000&vorfuehrung`,{waitUntil:'load',timeout:120000});
+  await p.goto(`http://localhost:${port+1}/v2/?seed=${seed}${vari!=='-'?'&var='+vari:''}&skip=1000000000&vorfuehrung${process.env.ZUSATZ||''}`,{waitUntil:'load',timeout:120000});
   await p.waitForFunction(()=>window.__g&&document.getElementById('loading').hidden,null,{timeout:300000,polling:500});
   await p.evaluate(fs.readFileSync(__dirname+'/film.js','utf8'));
   console.log('Menü bereit');
