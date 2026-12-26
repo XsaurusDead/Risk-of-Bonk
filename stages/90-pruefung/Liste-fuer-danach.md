@@ -29,7 +29,7 @@ Der Zuwachs besteht fast ganz aus den Netzen der Bausätze. Der Vorschlag legt s
 Geprüft mit einer Falle, die jeden Zugriff auf ein ausgelagertes Netz mit Aufrufstelle meldet:
 - Brille und VR-Turbo: alle fünf Ebenen mit Schloss dazwischen und Rückkehr in eine schon besuchte Ebene. PC: Ebenen 1, 3 und wieder 1. Dort liegen von Ebene 1 allein 155 MB draußen
 - Brille: direkter Übergang von Ebene zu Ebene ohne Schloss. Dort spart der Vorschlag etwas weniger (461 MB nach allen fünf), weil die alte Welt beim Auslagern noch steht
-- Bosse aller Ebenen in der Brillen-Fassung, nachdem vorher andere Ebenen besucht waren: Hrimgar (17), Morl (18), Kheret (19), Azgoroth (23) und Phönix (27) mit allen Angriffen, Eichbart mit sieben von neunzehn
+- Bosse aller Ebenen in der Brillen-Fassung, nachdem vorher andere Ebenen besucht waren: Eichbart (19), Hrimgar (17), Morl (18), Kheret (19), Azgoroth (23) und Phönix (27), jeweils alle Angriffe
 - Ebene 1 frisch gegen Ebene 1 nach dem Zurückholen, je vier Blicke: gleiche Welt
 
 Kein Zugriff ins Leere, keine Fehlermeldung, keine fehlende Datei. Ein Spiel zu mehreren ist damit nicht geprüft.
