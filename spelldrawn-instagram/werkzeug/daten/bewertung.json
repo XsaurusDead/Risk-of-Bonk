@@ -254,6 +254,40 @@
   }
  },
  {
+  "nr": 136,
+  "titel": "There's an avalanche spell",
+  "art": "Reel",
+  "wann": "2026-12-30T11:00",
+  "tags": "#gamer #virtualreality #metaquest #vrgaming #magic",
+  "punkte": 78,
+  "teile": {
+   "zeit": 74,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 85
+  },
+  "hinweise": [
+   "Uhrzeit nur 74% vom besten Slot des Tages, besser 18:00",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann",
+   "Ton endet abrupt (-34.6 dB in den letzten 0,15 s)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 10.9,
+   "mb": 12.4,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -2.0,
+   "ende_db": -34.6,
+   "bewegung": 9.85
+  }
+ },
+ {
   "nr": 111,
   "titel": "Time stops. Your spells don't.",
   "art": "Reel",
