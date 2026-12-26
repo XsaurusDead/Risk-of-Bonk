@@ -18,7 +18,7 @@ summe = lambda g: sum(g, M())
 def ringe(y, R, b=.020, h=.026, c=GO, n=None, art='rund', stoff='metall', g=1.0):
     """Zierring, sparsam: rund oder als Kordel."""
     if art == 'kordel': um = max(4, round(TAU * R / (b * 9))); a = np.linspace(0, TAU, um * nq(8, 6, 4) + 1); w = np.linspace(0, TAU, nq(9, 7, 5))[:-1]; m = rohr(np.stack([np.cos(a) * (R + b * .7), 0 * a, np.sin(a) * (R + b * .7)], 1), 1.0, stoff=stoff, c=c, quer=np.stack([np.cos(w), .62 * np.sin(w)], 1) * b * 1.12, dreh_=um, up=(0, 1, 0))
-    else: q = nq([(-b, -h), (b * .45, -h), (b * .95, -h * .5), (b * .95, h * .5), (b * .45, h), (-b, h)], [(-b * .5, -h), (b * .8, -h * .62), (b * .8, h * .62), (-b * .5, h)], [(-b * .5, -h), (b * .9, 0), (-b * .5, h)]); m = reif(R + b * .4, q, n or nq(44, 28, 14), stoff, c, fl=True)
+    else: q = nq([(-b, -h), (b * .45, -h), (b * .95, -h * .5), (b * .95, h * .5), (b * .45, h), (-b, h)], [(-b * .5, -h), (b * .8, -h * .62), (b * .8, h * .62), (-b * .5, h)], [(-b * .5, -h), (b * .9, 0), (-b * .5, h)]); m = reif(R + b * .4, q, n or (nq(44, 28, 14) if R < .3 else nq(56, 38, 22)), stoff, c, fl=True)
     return (me(m, c) if stoff == 'metall' else gl(m, g)).t(0, y, 0)
 
 

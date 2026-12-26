@@ -50,9 +50,9 @@ b.dispose();
 
 ## Geprüft
 
-- Alle sechs in Ruhe, Fahrt, Kurve, Steigflug, Aufsteigen und aus der Sicht des Reiters, PC- und Brillenfassung, ohne Fehler und Warnungen.
+- PC-Fassung: alle sechs in Ruhe, Fahrt, Kurve, Steigflug, Aufsteigen und aus der Sicht des Reiters, ohne Fehler und Warnungen. Brillenfassung: alle sechs in Ruhe (nachgeholt mit Paket 72).
 - Nicht geprüft: im laufenden Spiel (dort baut gerade der CEO), VR-Turbo, echte Quest.
 
 ## Neu bauen
 
-`cd Quelle; BAU=<Ordner> python3 besenbau.py '*_0'`, danach `tools/assets/glb_pack.mjs` (Lagen und UV 14 Bit, Normalen 8 Bit). `zaehl.py <Name> q` zeigt, wohin die Dreiecke gehen.
+`cd Quelle; BAU=<Ordner> python3 besenbau.py '*_0'`, danach `glb_pack_fein.mjs` aus `Quelle` (Lagen und UV 14 Bit, Normalen 8 Bit). `zaehl.py <Name> q` zeigt, wohin die Dreiecke gehen.
