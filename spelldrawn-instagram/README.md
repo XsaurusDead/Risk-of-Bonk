@@ -516,6 +516,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #vr #metaquest3 #vrgames #magic
 ```
 
+### One walk, five worlds (2027-02-03, 18:00 Uhr, eingeplant)
+
+Dateien: `posts/n23_one-walk.mp4`, `posts/n23_one-walk-cover.jpg`
+
+```
+Meadows, ice, mines, desert, fire. In that order.
+
+Where do you stop walking?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest #vrgaming #fantasy
+```
+
 ### Kael plays with fire (2027-02-04, 09:00 Uhr, eingeplant)
 
 Dateien: `posts/n29_kael.mp4`, `posts/n29_kael-cover.jpg`

@@ -41,6 +41,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Mo 01.02. 19:00 | She only comes out at night (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 02.02. 14:00 | I drew this and it stood up (Reel) | **72** | 54 | 60 | 100 | 80 |
 | Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
+| Mi 03.02. 18:00 | One walk, five worlds (Reel) | **90** | 100 | 70 | 100 | 90 |
 | Do 04.02. 09:00 | Kael plays with fire (Reel) | **78** | 67 | 60 | 100 | 90 |
 | Do 04.02. 19:00 | There were (Reel) | **87** | 96 | 60 | 100 | 90 |
 | Fr 05.02. 10:00 | Sound on (Reel) | **71** | 55 | 60 | 85 | 90 |
@@ -59,7 +60,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - One rune did this: gleiche Hashtags wie 1 anderer Post
 - One rune did this: keine Aufforderung (comment, tag, send, save, follow)
 - You get to live here: Thementag fehlt oder passt nicht zum Text: fantasy
-- You get to live here: gleiche Hashtags wie 1 anderer Post
+- You get to live here: gleiche Hashtags wie 2 anderer Post
 - You get to live here: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - You get to live here: keine Aufforderung (comment, tag, send, save, follow)
 - The castle comes with a cat: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
@@ -107,7 +108,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Fire or ice: keine Aufforderung (comment, tag, send, save, follow)
 - Fire or ice: Tonspitze -0.3 dB, Gefahr von Verzerrung
 - Boss 2 of 5: Thementag fehlt oder passt nicht zum Text: fantasy
-- Boss 2 of 5: gleiche Hashtags wie 1 anderer Post
+- Boss 2 of 5: gleiche Hashtags wie 2 anderer Post
 - Boss 2 of 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Boss 2 of 5: keine Aufforderung (comment, tag, send, save, follow)
 - Boss 2 of 5: keine Frage, auf die man antworten kann
@@ -189,6 +190,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Four spells, one wolf: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Four spells, one wolf: keine Aufforderung (comment, tag, send, save, follow)
 - Four spells, one wolf: Ton endet abrupt (-33.7 dB in den letzten 0,15 s)
+- One walk, five worlds: gleiche Hashtags wie 2 anderer Post
+- One walk, five worlds: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- One walk, five worlds: keine Aufforderung (comment, tag, send, save, follow)
 - Kael plays with fire: Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00
 - Kael plays with fire: Thementag fehlt oder passt nicht zum Text: characterdesign
 - Kael plays with fire: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)

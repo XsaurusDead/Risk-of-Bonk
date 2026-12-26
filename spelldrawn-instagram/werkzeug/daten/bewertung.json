@@ -74,7 +74,7 @@
   },
   "hinweise": [
    "Thementag fehlt oder passt nicht zum Text: fantasy",
-   "gleiche Hashtags wie 1 anderer Post",
+   "gleiche Hashtags wie 2 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)"
   ],
@@ -470,7 +470,7 @@
   },
   "hinweise": [
    "Thementag fehlt oder passt nicht zum Text: fantasy",
-   "gleiche Hashtags wie 1 anderer Post",
+   "gleiche Hashtags wie 2 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "keine Frage, auf die man antworten kann"
@@ -1203,6 +1203,38 @@
    "spitze": -1.1,
    "ende_db": -33.7,
    "bewegung": 5.76
+  }
+ },
+ {
+  "nr": 123,
+  "titel": "One walk, five worlds",
+  "art": "Reel",
+  "wann": "2027-02-03T18:00",
+  "tags": "#videogames #vr #metaquest #vrgaming #fantasy",
+  "punkte": 90,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 90,
+   "text": 70,
+   "medien": 100
+  },
+  "hinweise": [
+   "gleiche Hashtags wie 2 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.7,
+   "mb": 17.0,
+   "ton": true,
+   "lufs": -15.0,
+   "spitze": -2.6,
+   "ende_db": -47.4,
+   "bewegung": 4.89
   }
  },
  {
