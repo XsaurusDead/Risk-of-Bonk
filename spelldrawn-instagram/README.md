@@ -248,6 +248,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest3 #vrgaming #fantasy
 ```
 
+### You + 3 friends vs. him (2027-01-02, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n31_coop.mp4`, `posts/n31_coop-cover.jpg`
+
+```
+Tag the three people you would bring.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest3 #vrgames #coopgames
+```
+
 ### Draw it. Cast it. (2027-01-03, 10:00 Uhr, eingeplant)
 
 Dateien: `posts/n15_draw-cast.mp4`, `posts/n15_draw-cast-cover.jpg`

@@ -524,6 +524,36 @@
   }
  },
  {
+  "nr": 131,
+  "titel": "You + 3 friends vs. him",
+  "art": "Reel",
+  "wann": "2027-01-02T19:00",
+  "tags": "#gaming #vr #metaquest3 #vrgames #coopgames",
+  "punkte": 95,
+  "teile": {
+   "zeit": 97,
+   "hashtags": 100,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.1,
+   "mb": 18.1,
+   "ton": true,
+   "lufs": -13.1,
+   "spitze": -1.2,
+   "ende_db": -41.6,
+   "bewegung": 5.35
+  }
+ },
+ {
   "nr": 115,
   "titel": "Draw it. Cast it.",
   "art": "Reel",
