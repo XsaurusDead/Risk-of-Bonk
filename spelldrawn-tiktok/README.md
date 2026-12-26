@@ -20,7 +20,7 @@ Coming soon
 ## Inhalt
 
 - `cover/tXX.jpg`: Titelbilder zu den 50 Videos `nXX` aus dem Instagram-Kit. Titel und Gesichter liegen in der Fläche, die TikTok im Profil zeigt (Mitte, 3:4).
-- `serien/`: zwölf Bilderserien im Format 9:16, Termine und Texte in `plan-serien.json`.
+- `serien/`: zwölf Bilderserien im Format 9:16, Termine und Texte in `plan-serien.json`.  Musik ergänzt TikTok automatisch.
 - `plan-videos.json`: Reihenfolge, Texte und Zeiten für 50 Videos, drei am Tag. Start war am 26.12.2026 um 11:51 Uhr, der Plan läuft bis 11.01.2027.
 
 ## Regeln
