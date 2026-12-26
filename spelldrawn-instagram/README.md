@@ -144,6 +144,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #virtualreality #metaquest3 #vrgaming #quiz
 ```
 
+### Our first version, and now (2026-12-29, 18:00 Uhr, eingeplant)
+
+Dateien: `posts/n49_then-now.mp4`, `posts/n49_then-now-cover.jpg`
+
+```
+The slime had to start somewhere.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #vr #metaquest3 #vrgaming #gamedev
+```
+
 ### There's an avalanche spell (2026-12-30, 11:00 Uhr, eingeplant)
 
 Dateien: `posts/n36_avalanche.mp4`, `posts/n36_avalanche-cover.jpg`

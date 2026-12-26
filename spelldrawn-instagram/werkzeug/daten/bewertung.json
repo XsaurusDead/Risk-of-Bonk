@@ -255,6 +255,40 @@
   }
  },
  {
+  "nr": 149,
+  "titel": "Our first version, and now",
+  "art": "Reel",
+  "wann": "2026-12-29T18:00",
+  "tags": "#videogames #vr #metaquest3 #vrgaming #gamedev",
+  "punkte": 84,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 85
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: gamedev",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann",
+   "wenig Bewegung in den ersten 1,5 s (0.28)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.2,
+   "mb": 11.6,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.4,
+   "ende_db": -42.1,
+   "bewegung": 0.28
+  }
+ },
+ {
   "nr": 136,
   "titel": "There's an avalanche spell",
   "art": "Reel",
