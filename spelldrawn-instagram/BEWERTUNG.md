@@ -15,7 +15,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Do 31.12. 09:00 | One fox, six outfits (Reel) | **83** | 76 | 70 | 100 | 90 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **78** | 61 | 60 | 100 | 100 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
+| Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
 | Do 07.01. 09:00 | Five curtains (Reel) | **84** | 67 | 85 | 100 | 90 |
+| Di 02.02. 14:00 | I drew this and it stood up (Reel) | **74** | 54 | 60 | 100 | 90 |
+| Di 02.02. 18:00 | Four spells, one wolf (Reel) | **89** | 100 | 70 | 85 | 100 |
 
 ## Hinweise
 
@@ -55,9 +58,20 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Nothing happens in this video: keine Aufforderung (comment, tag, send, save, follow)
 - Nothing happens in this video: keine Frage, auf die man antworten kann
 - Nothing happens in this video: Lautheit -16.3 LUFS statt etwa -14
+- One meteor, three cameras: Uhrzeit nur 74% vom besten Slot des Tages, besser 18:00
+- One meteor, three cameras: keine Aufforderung (comment, tag, send, save, follow)
 - Five curtains: Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00
 - Five curtains: Thementag fehlt oder passt nicht zum Text: fantasy
 - Five curtains: keine Aufforderung (comment, tag, send, save, follow)
+- I drew this and it stood up: Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00
+- I drew this and it stood up: Thementag fehlt oder passt nicht zum Text: fantasy
+- I drew this and it stood up: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- I drew this and it stood up: keine Aufforderung (comment, tag, send, save, follow)
+- I drew this and it stood up: keine Frage, auf die man antworten kann
+- Four spells, one wolf: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Four spells, one wolf: keine Aufforderung (comment, tag, send, save, follow)
+- Four spells, one wolf: Ton endet abrupt (-33.7 dB in den letzten 0,15 s)
+- Plan: Post 140 und 132 liegen nur 4:00:00 auseinander
 
 ## Grundlage der Uhrzeiten
 

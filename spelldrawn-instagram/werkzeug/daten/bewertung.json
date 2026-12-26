@@ -354,6 +354,37 @@
   }
  },
  {
+  "nr": 138,
+  "titel": "One meteor, three cameras",
+  "art": "Reel",
+  "wann": "2027-01-06T11:00",
+  "tags": "#videogames #virtualreality #metaquest3 #vrgames #magic",
+  "punkte": 88,
+  "teile": {
+   "zeit": 74,
+   "hashtags": 100,
+   "text": 85,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 74% vom besten Slot des Tages, besser 18:00",
+   "keine Aufforderung (comment, tag, send, save, follow)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.2,
+   "mb": 17.8,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -2.1,
+   "ende_db": -51.1,
+   "bewegung": 2.88
+  }
+ },
+ {
   "nr": 119,
   "titel": "Five curtains",
   "art": "Reel",
@@ -383,6 +414,72 @@
    "spitze": -2.0,
    "ende_db": -37.3,
    "bewegung": 12.59
+  }
+ },
+ {
+  "nr": 140,
+  "titel": "I drew this and it stood up",
+  "art": "Reel",
+  "wann": "2027-02-02T14:00",
+  "tags": "#videogames #virtualreality #metaquest3 #vrgames #fantasy",
+  "punkte": 74,
+  "teile": {
+   "zeit": 54,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 54% vom besten Slot des Tages, besser 18:00",
+   "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.2,
+   "mb": 15.8,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -2.6,
+   "ende_db": -52.2,
+   "bewegung": 0.92
+  }
+ },
+ {
+  "nr": 132,
+  "titel": "Four spells, one wolf",
+  "art": "Reel",
+  "wann": "2027-02-02T18:00",
+  "tags": "#gamer #vr #metaquest3 #vrgames #magic",
+  "punkte": 89,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 70,
+   "medien": 85
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "Ton endet abrupt (-33.7 dB in den letzten 0,15 s)"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.0,
+   "mb": 16.3,
+   "ton": true,
+   "lufs": -15.4,
+   "spitze": -1.1,
+   "ende_db": -33.7,
+   "bewegung": 5.76
   }
  }
 ]

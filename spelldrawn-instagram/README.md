@@ -182,6 +182,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gamer #virtualreality #metaquest #vrgaming #cozygames
 ```
 
+### One meteor, three cameras (2027-01-06, 11:00 Uhr, eingeplant)
+
+Dateien: `posts/n38_meteor.mp4`, `posts/n38_meteor-cover.jpg`
+
+```
+Cam 1, 2 or 3?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest3 #vrgames #magic
+```
+
 ### Five curtains (2027-01-07, 09:00 Uhr, eingeplant)
 
 Dateien: `posts/n19_curtains.mp4`, `posts/n19_curtains-cover.jpg`
@@ -194,6 +206,32 @@ Would you?
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gaming #virtualreality #metaquest #vrgaming #fantasy
+```
+
+### I drew this and it stood up (2027-02-02, 14:00 Uhr, eingeplant)
+
+Dateien: `posts/n40_tree.mp4`, `posts/n40_tree-cover.jpg`
+
+```
+He is a good listener. Bad news for wolves.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest3 #vrgames #fantasy
+```
+
+### Four spells, one wolf (2027-02-02, 18:00 Uhr, eingeplant)
+
+Dateien: `posts/n32_four-spells.mp4`, `posts/n32_four-spells-cover.jpg`
+
+```
+Same wolf. Different day.
+
+Which one wins?
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest3 #vrgames #magic
 ```
 
 ### Zurückgezogen
