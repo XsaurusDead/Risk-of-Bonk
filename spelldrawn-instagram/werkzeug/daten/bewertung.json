@@ -64,15 +64,16 @@
   "art": "Reel",
   "wann": "2026-12-26T19:00",
   "tags": "#videogames #vr #metaquest #vrgaming #fantasy",
-  "punkte": 90,
+  "punkte": 88,
   "teile": {
    "zeit": 98,
-   "hashtags": 90,
+   "hashtags": 80,
    "text": 70,
    "medien": 100
   },
   "hinweise": [
    "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "gleiche Hashtags wie 1 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)"
   ],
@@ -347,6 +348,40 @@
    "spitze": -2.5,
    "ende_db": -46.5,
    "bewegung": 1.82
+  }
+ },
+ {
+  "nr": 106,
+  "titel": "Boss 2 of 5",
+  "art": "Reel",
+  "wann": "2027-01-01T19:00",
+  "tags": "#videogames #vr #metaquest #vrgaming #fantasy",
+  "punkte": 85,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 80,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "gleiche Hashtags wie 1 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.0,
+   "mb": 16.7,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.5,
+   "ende_db": -48.6,
+   "bewegung": 11.34
   }
  },
  {

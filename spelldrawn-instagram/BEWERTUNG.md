@@ -6,7 +6,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 |---|---|--:|--:|--:|--:|--:|
 | Do 24.12. 17:00 | You can walk this road alone (Reel) | **99** | 97 | 100 | 100 | 100 |
 | Sa 26.12. 10:00 | One rune did this (Reel) | **80** | 47 | 85 | 100 | 100 |
-| Sa 26.12. 19:00 | You get to live here (Reel) | **90** | 98 | 70 | 100 | 90 |
+| Sa 26.12. 19:00 | You get to live here (Reel) | **88** | 98 | 70 | 100 | 80 |
 | So 27.12. 10:00 | The castle comes with a cat (Reel) | **75** | 47 | 85 | 85 | 90 |
 | So 27.12. 19:00 | Maybe we made it too strong (Reel) | **89** | 98 | 70 | 90 | 100 |
 | Mo 28.12. 14:00 | Pick your main (Reel) | **85** | 61 | 85 | 100 | 100 |
@@ -15,6 +15,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Mi 30.12. 18:00 | Time stops. Your spells don't. (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Do 31.12. 09:00 | One fox, six outfits (Reel) | **83** | 76 | 70 | 100 | 90 |
 | Do 31.12. 18:00 | Happy new year (Reel) | **90** | 100 | 60 | 100 | 100 |
+| Fr 01.01. 19:00 | Boss 2 of 5 (Reel) | **85** | 98 | 60 | 100 | 80 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
@@ -31,6 +32,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - One rune did this: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
 - One rune did this: keine Aufforderung (comment, tag, send, save, follow)
 - You get to live here: Thementag fehlt oder passt nicht zum Text: fantasy
+- You get to live here: gleiche Hashtags wie 1 anderer Post
 - You get to live here: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - You get to live here: keine Aufforderung (comment, tag, send, save, follow)
 - The castle comes with a cat: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
@@ -60,6 +62,11 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Happy new year: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Happy new year: keine Aufforderung (comment, tag, send, save, follow)
 - Happy new year: keine Frage, auf die man antworten kann
+- Boss 2 of 5: Thementag fehlt oder passt nicht zum Text: fantasy
+- Boss 2 of 5: gleiche Hashtags wie 1 anderer Post
+- Boss 2 of 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Boss 2 of 5: keine Aufforderung (comment, tag, send, save, follow)
+- Boss 2 of 5: keine Frage, auf die man antworten kann
 - It jumps: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
 - It jumps: gleiche Hashtags wie 2 anderer Post
 - It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
