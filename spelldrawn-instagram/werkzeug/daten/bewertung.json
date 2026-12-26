@@ -286,6 +286,38 @@
   }
  },
  {
+  "nr": 146,
+  "titel": "Happy new year",
+  "art": "Reel",
+  "wann": "2026-12-31T18:00",
+  "tags": "#gamer #vr #metaquest3 #vrgames #newyear",
+  "punkte": 90,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 100,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 14.3,
+   "mb": 18.2,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -2.5,
+   "ende_db": -46.5,
+   "bewegung": 1.82
+  }
+ },
+ {
   "nr": 103,
   "titel": "It jumps",
   "art": "Reel",

@@ -13,6 +13,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Mo 28.12. 19:00 | Boss 1 of 5 (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 29.12. 14:00 | Find the cat (Reel) | **77** | 54 | 85 | 85 | 90 |
 | Do 31.12. 09:00 | One fox, six outfits (Reel) | **83** | 76 | 70 | 100 | 90 |
+| Do 31.12. 18:00 | Happy new year (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
@@ -50,6 +51,9 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - One fox, six outfits: Thementag fehlt oder passt nicht zum Text: characterdesign
 - One fox, six outfits: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - One fox, six outfits: keine Aufforderung (comment, tag, send, save, follow)
+- Happy new year: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Happy new year: keine Aufforderung (comment, tag, send, save, follow)
+- Happy new year: keine Frage, auf die man antworten kann
 - It jumps: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
 - It jumps: gleiche Hashtags wie 2 anderer Post
 - It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)

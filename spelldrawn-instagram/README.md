@@ -158,6 +158,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest3 #vrgames #characterdesign
 ```
 
+### Happy new year (2026-12-31, 18:00 Uhr, eingeplant)
+
+Dateien: `posts/n46_new-year.mp4`, `posts/n46_new-year-cover.jpg`
+
+```
+Who needs fireworks.
+
+Happy new year from the castle.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest3 #vrgames #newyear
+```
+
 ### It jumps (2027-01-04, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n03_chain-lightning.mp4`, `posts/n03_chain-lightning-cover.jpg`
