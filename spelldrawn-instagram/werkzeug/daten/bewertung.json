@@ -328,14 +328,15 @@
   "art": "Reel",
   "wann": "2026-12-30T18:00",
   "tags": "#gaming #vr #metaquest #vrgames #magic",
-  "punkte": 90,
+  "punkte": 88,
   "teile": {
    "zeit": 100,
-   "hashtags": 100,
+   "hashtags": 90,
    "text": 60,
    "medien": 100
   },
   "hinweise": [
+   "gleiche Hashtags wie 1 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "keine Frage, auf die man antworten kann"
@@ -584,6 +585,39 @@
    "spitze": -2.1,
    "ende_db": -51.1,
    "bewegung": 2.88
+  }
+ },
+ {
+  "nr": 108,
+  "titel": "Boss 4 of 5",
+  "art": "Reel",
+  "wann": "2027-01-06T18:00",
+  "tags": "#gamer #vr #metaquest3 #vrgames #fantasy",
+  "punkte": 88,
+  "teile": {
+   "zeit": 100,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.5,
+   "mb": 17.0,
+   "ton": true,
+   "lufs": -14.3,
+   "spitze": -1.2,
+   "ende_db": -58.4,
+   "bewegung": 13.74
   }
  },
  {
@@ -981,6 +1015,39 @@
    "spitze": -2.8,
    "ende_db": -37.4,
    "bewegung": 12.19
+  }
+ },
+ {
+  "nr": 142,
+  "titel": "Light, but make it a weapon",
+  "art": "Reel",
+  "wann": "2027-02-07T19:00",
+  "tags": "#gaming #vr #metaquest #vrgames #magic",
+  "punkte": 87,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "gleiche Hashtags wie 1 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.9,
+   "mb": 15.5,
+   "ton": true,
+   "lufs": -14.4,
+   "spitze": -2.9,
+   "ende_db": -58.3,
+   "bewegung": 11.55
   }
  },
  {

@@ -14,7 +14,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Di 29.12. 14:00 | Find the cat (Reel) | **77** | 54 | 85 | 85 | 90 |
 | Di 29.12. 18:00 | Our first version, and now (Reel) | **84** | 100 | 60 | 85 | 90 |
 | Mi 30.12. 11:00 | There's an avalanche spell (Reel) | **78** | 74 | 60 | 85 | 100 |
-| Mi 30.12. 18:00 | Time stops. Your spells don't. (Reel) | **90** | 100 | 60 | 100 | 100 |
+| Mi 30.12. 18:00 | Time stops. Your spells don't. (Reel) | **88** | 100 | 60 | 100 | 90 |
 | Do 31.12. 09:00 | One fox, six outfits (Reel) | **83** | 76 | 70 | 100 | 90 |
 | Do 31.12. 18:00 | Happy new year (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Fr 01.01. 10:00 | Fire or ice (Reel) | **76** | 47 | 85 | 90 | 90 |
@@ -22,6 +22,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Mi 06.01. 11:00 | One meteor, three cameras (Reel) | **88** | 74 | 85 | 100 | 100 |
+| Mi 06.01. 18:00 | Boss 4 of 5 (Reel) | **88** | 100 | 60 | 100 | 90 |
 | Do 07.01. 09:00 | Five curtains (Reel) | **84** | 67 | 85 | 100 | 90 |
 | Fr 08.01. 10:00 | Best pet in VR? (Reel) | **76** | 55 | 60 | 100 | 100 |
 | Fr 08.01. 19:00 | The last boss (Reel) | **93** | 96 | 85 | 100 | 90 |
@@ -34,6 +35,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Fr 05.02. 19:00 | Look up (Reel) | **89** | 96 | 60 | 100 | 100 |
 | Sa 06.02. 10:00 | Third try (Reel) | **77** | 50 | 75 | 100 | 90 |
 | So 07.02. 10:00 | Winter, but personal (Reel) | **72** | 47 | 60 | 100 | 90 |
+| So 07.02. 19:00 | Light, but make it a weapon (Reel) | **87** | 98 | 60 | 100 | 90 |
 | Mo 08.02. 19:00 | He never works alone (Reel) | **87** | 95 | 60 | 100 | 90 |
 | Di 09.02. 18:00 | Stay a second (Reel) | **88** | 100 | 75 | 85 | 90 |
 
@@ -73,6 +75,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - There's an avalanche spell: keine Aufforderung (comment, tag, send, save, follow)
 - There's an avalanche spell: keine Frage, auf die man antworten kann
 - There's an avalanche spell: Ton endet abrupt (-34.6 dB in den letzten 0,15 s)
+- Time stops. Your spells don't.: gleiche Hashtags wie 1 anderer Post
 - Time stops. Your spells don't.: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Time stops. Your spells don't.: keine Aufforderung (comment, tag, send, save, follow)
 - Time stops. Your spells don't.: keine Frage, auf die man antworten kann
@@ -105,6 +108,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Nothing happens in this video: Lautheit -16.3 LUFS statt etwa -14
 - One meteor, three cameras: Uhrzeit nur 74% vom besten Slot des Tages, besser 18:00
 - One meteor, three cameras: keine Aufforderung (comment, tag, send, save, follow)
+- Boss 4 of 5: Thementag fehlt oder passt nicht zum Text: fantasy
+- Boss 4 of 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Boss 4 of 5: keine Aufforderung (comment, tag, send, save, follow)
+- Boss 4 of 5: keine Frage, auf die man antworten kann
 - Five curtains: Uhrzeit nur 67% vom besten Slot des Tages, besser 19:00
 - Five curtains: Thementag fehlt oder passt nicht zum Text: fantasy
 - Five curtains: keine Aufforderung (comment, tag, send, save, follow)
@@ -154,6 +161,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Winter, but personal: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Winter, but personal: keine Aufforderung (comment, tag, send, save, follow)
 - Winter, but personal: keine Frage, auf die man antworten kann
+- Light, but make it a weapon: gleiche Hashtags wie 1 anderer Post
+- Light, but make it a weapon: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Light, but make it a weapon: keine Aufforderung (comment, tag, send, save, follow)
+- Light, but make it a weapon: keine Frage, auf die man antworten kann
 - He never works alone: Thementag fehlt oder passt nicht zum Text: characterdesign
 - He never works alone: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - He never works alone: keine Aufforderung (comment, tag, send, save, follow)

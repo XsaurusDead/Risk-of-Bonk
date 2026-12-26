@@ -272,6 +272,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest3 #vrgames #magic
 ```
 
+### Boss 4 of 5 (2027-01-06, 18:00 Uhr, eingeplant)
+
+Dateien: `posts/n08_boss-4.mp4`, `posts/n08_boss-4-cover.jpg`
+
+```
+Something under the sand noticed you.
+
+Boss 4 of 5.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest3 #vrgames #fantasy
+```
+
 ### Five curtains (2027-01-07, 09:00 Uhr, eingeplant)
 
 Dateien: `posts/n19_curtains.mp4`, `posts/n19_curtains-cover.jpg`
@@ -420,6 +434,18 @@ Niva, frost queen.
 Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 
 #gamer #virtualreality #metaquest #vrgaming #characterdesign
+```
+
+### Light, but make it a weapon (2027-02-07, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n42_prism.mp4`, `posts/n42_prism-cover.jpg`
+
+```
+Every color hurts.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gaming #vr #metaquest #vrgames #magic
 ```
 
 ### He never works alone (2027-02-08, 19:00 Uhr, eingeplant)
