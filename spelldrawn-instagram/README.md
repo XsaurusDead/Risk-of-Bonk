@@ -260,6 +260,20 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #virtualreality #metaquest #vrgames #magic
 ```
 
+### Boss 3 of 5 (2027-01-03, 19:00 Uhr, eingeplant)
+
+Dateien: `posts/n07_boss-3.mp4`, `posts/n07_boss-3-cover.jpg`
+
+```
+He runs the mine. You are trespassing.
+
+Boss 3 of 5.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#gamer #vr #metaquest #vrgames #fantasy
+```
+
 ### It jumps (2027-01-04, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n03_chain-lightning.mp4`, `posts/n03_chain-lightning-cover.jpg`

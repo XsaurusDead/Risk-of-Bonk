@@ -10,7 +10,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | So 27.12. 10:00 | The castle comes with a cat (Reel) | **75** | 47 | 85 | 85 | 90 |
 | So 27.12. 19:00 | Maybe we made it too strong (Reel) | **87** | 98 | 70 | 90 | 90 |
 | Mo 28.12. 14:00 | Pick your main (Reel) | **85** | 61 | 85 | 100 | 100 |
-| Mo 28.12. 19:00 | Boss 1 of 5 (Reel) | **87** | 95 | 60 | 100 | 90 |
+| Mo 28.12. 19:00 | Boss 1 of 5 (Reel) | **85** | 95 | 60 | 100 | 80 |
 | Di 29.12. 14:00 | Find the cat (Reel) | **77** | 54 | 85 | 85 | 90 |
 | Di 29.12. 18:00 | Our first version, and now (Reel) | **84** | 100 | 60 | 85 | 90 |
 | Mi 30.12. 11:00 | There's an avalanche spell (Reel) | **78** | 74 | 60 | 85 | 100 |
@@ -21,6 +21,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Fr 01.01. 19:00 | Boss 2 of 5 (Reel) | **85** | 98 | 60 | 100 | 80 |
 | Sa 02.01. 10:00 | Ooh, a chest (Reel) | **73** | 50 | 60 | 100 | 90 |
 | So 03.01. 10:00 | Draw it. Cast it. (Reel) | **76** | 47 | 75 | 100 | 90 |
+| So 03.01. 19:00 | Boss 3 of 5 (Reel) | **85** | 98 | 60 | 100 | 80 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Di 05.01. 18:00 | So this rune summons a dragon (Reel) | **90** | 100 | 60 | 100 | 100 |
@@ -64,6 +65,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Pick your main: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
 - Pick your main: keine Aufforderung (comment, tag, send, save, follow)
 - Boss 1 of 5: Thementag fehlt oder passt nicht zum Text: fantasy
+- Boss 1 of 5: gleiche Hashtags wie 1 anderer Post
 - Boss 1 of 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Boss 1 of 5: keine Aufforderung (comment, tag, send, save, follow)
 - Boss 1 of 5: keine Frage, auf die man antworten kann
@@ -110,6 +112,11 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Draw it. Cast it.: gleiche Hashtags wie 2 anderer Post
 - Draw it. Cast it.: keine Aufforderung (comment, tag, send, save, follow)
 - Draw it. Cast it.: keine Frage, auf die man antworten kann
+- Boss 3 of 5: Thementag fehlt oder passt nicht zum Text: fantasy
+- Boss 3 of 5: gleiche Hashtags wie 1 anderer Post
+- Boss 3 of 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
+- Boss 3 of 5: keine Aufforderung (comment, tag, send, save, follow)
+- Boss 3 of 5: keine Frage, auf die man antworten kann
 - It jumps: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
 - It jumps: gleiche Hashtags wie 2 anderer Post
 - It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)

@@ -195,15 +195,16 @@
   "art": "Reel",
   "wann": "2026-12-28T19:00",
   "tags": "#gamer #vr #metaquest #vrgames #fantasy",
-  "punkte": 87,
+  "punkte": 85,
   "teile": {
    "zeit": 95,
-   "hashtags": 90,
+   "hashtags": 80,
    "text": 60,
    "medien": 100
   },
   "hinweise": [
    "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "gleiche Hashtags wie 1 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "keine Frage, auf die man antworten kann"
@@ -553,6 +554,40 @@
    "spitze": -3.1,
    "ende_db": -44.0,
    "bewegung": 5.97
+  }
+ },
+ {
+  "nr": 107,
+  "titel": "Boss 3 of 5",
+  "art": "Reel",
+  "wann": "2027-01-03T19:00",
+  "tags": "#gamer #vr #metaquest #vrgames #fantasy",
+  "punkte": 85,
+  "teile": {
+   "zeit": 98,
+   "hashtags": 80,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Thementag fehlt oder passt nicht zum Text: fantasy",
+   "gleiche Hashtags wie 1 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 13.3,
+   "mb": 18.4,
+   "ton": true,
+   "lufs": -13.9,
+   "spitze": -1.7,
+   "ende_db": -48.2,
+   "bewegung": 13.21
   }
  },
  {
