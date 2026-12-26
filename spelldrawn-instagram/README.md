@@ -312,6 +312,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #gaming #vr #metaquest3 #vrgames #dragon
 ```
 
+### Rank them 1 to 5 (2027-01-09, 10:00 Uhr, eingeplant)
+
+Dateien: `posts/n48_rank-five.mp4`, `posts/n48_rank-five-cover.jpg`
+
+```
+Post your order before you change your mind.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest #vrgames #magic
+```
+
 ### Fireball cam (2027-01-10, 10:00 Uhr, eingeplant)
 
 Dateien: `posts/n43_fireball-cam.mp4`, `posts/n43_fireball-cam-cover.jpg`

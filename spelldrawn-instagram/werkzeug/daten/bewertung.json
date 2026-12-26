@@ -683,6 +683,40 @@
   }
  },
  {
+  "nr": 148,
+  "titel": "Rank them 1 to 5",
+  "art": "Reel",
+  "wann": "2027-01-09T10:00",
+  "tags": "#videogames #virtualreality #metaquest #vrgames #magic",
+  "punkte": 73,
+  "teile": {
+   "zeit": 50,
+   "hashtags": 90,
+   "text": 60,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 50% vom besten Slot des Tages, besser 19:00",
+   "gleiche Hashtags wie 1 anderer Post",
+   "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 15.0,
+   "mb": 17.8,
+   "ton": true,
+   "lufs": -14.5,
+   "spitze": -1.5,
+   "ende_db": -46.9,
+   "bewegung": 17.0
+  }
+ },
+ {
   "nr": 143,
   "titel": "Fireball cam",
   "art": "Reel",
@@ -821,15 +855,16 @@
   "art": "Reel",
   "wann": "2027-02-05T10:00",
   "tags": "#videogames #virtualreality #metaquest #vrgames #magic",
-  "punkte": 73,
+  "punkte": 71,
   "teile": {
    "zeit": 55,
-   "hashtags": 100,
+   "hashtags": 90,
    "text": 60,
    "medien": 85
   },
   "hinweise": [
    "Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00",
+   "gleiche Hashtags wie 1 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "keine Frage, auf die man antworten kann",
