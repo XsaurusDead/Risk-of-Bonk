@@ -236,6 +236,18 @@ Spelldrawn, a VR magic game for Meta Quest. Coming soon.
 #videogames #vr #metaquest #vrgaming #fantasy
 ```
 
+### Draw it. Cast it. (2027-01-03, 10:00 Uhr, eingeplant)
+
+Dateien: `posts/n15_draw-cast.mp4`, `posts/n15_draw-cast-cover.jpg`
+
+```
+No buttons, no menus. You draw the rune, the spell happens.
+
+Spelldrawn, a VR magic game for Meta Quest. Coming soon.
+
+#videogames #virtualreality #metaquest #vrgames #magic
+```
+
 ### It jumps (2027-01-04, 14:00 Uhr, eingeplant)
 
 Dateien: `posts/n03_chain-lightning.mp4`, `posts/n03_chain-lightning-cover.jpg`

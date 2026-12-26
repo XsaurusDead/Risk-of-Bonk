@@ -489,6 +489,39 @@
   }
  },
  {
+  "nr": 115,
+  "titel": "Draw it. Cast it.",
+  "art": "Reel",
+  "wann": "2027-01-03T10:00",
+  "tags": "#videogames #virtualreality #metaquest #vrgames #magic",
+  "punkte": 76,
+  "teile": {
+   "zeit": 47,
+   "hashtags": 90,
+   "text": 75,
+   "medien": 100
+  },
+  "hinweise": [
+   "Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00",
+   "gleiche Hashtags wie 2 anderer Post",
+   "keine Aufforderung (comment, tag, send, save, follow)",
+   "keine Frage, auf die man antworten kann"
+  ],
+  "technik": {
+   "b": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "fps": 30.0,
+   "dauer": 12.7,
+   "mb": 16.9,
+   "ton": true,
+   "lufs": -15.4,
+   "spitze": -3.1,
+   "ende_db": -44.0,
+   "bewegung": 5.97
+  }
+ },
+ {
   "nr": 103,
   "titel": "It jumps",
   "art": "Reel",
@@ -764,7 +797,7 @@
   },
   "hinweise": [
    "Uhrzeit nur 50% vom besten Slot des Tages, besser 19:00",
-   "gleiche Hashtags wie 1 anderer Post",
+   "gleiche Hashtags wie 2 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "keine Frage, auf die man antworten kann"
@@ -965,7 +998,7 @@
   },
   "hinweise": [
    "Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00",
-   "gleiche Hashtags wie 1 anderer Post",
+   "gleiche Hashtags wie 2 anderer Post",
    "erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)",
    "keine Aufforderung (comment, tag, send, save, follow)",
    "keine Frage, auf die man antworten kann",

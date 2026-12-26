@@ -19,6 +19,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 | Do 31.12. 18:00 | Happy new year (Reel) | **90** | 100 | 60 | 100 | 100 |
 | Fr 01.01. 10:00 | Fire or ice (Reel) | **76** | 47 | 85 | 90 | 90 |
 | Fr 01.01. 19:00 | Boss 2 of 5 (Reel) | **85** | 98 | 60 | 100 | 80 |
+| So 03.01. 10:00 | Draw it. Cast it. (Reel) | **76** | 47 | 75 | 100 | 90 |
 | Mo 04.01. 14:00 | It jumps (Reel) | **76** | 61 | 60 | 100 | 90 |
 | Di 05.01. 14:00 | Nothing happens in this video (Reel) | **71** | 54 | 60 | 85 | 90 |
 | Di 05.01. 18:00 | So this rune summons a dragon (Reel) | **90** | 100 | 60 | 100 | 100 |
@@ -99,6 +100,10 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - Boss 2 of 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Boss 2 of 5: keine Aufforderung (comment, tag, send, save, follow)
 - Boss 2 of 5: keine Frage, auf die man antworten kann
+- Draw it. Cast it.: Uhrzeit nur 47% vom besten Slot des Tages, besser 19:00
+- Draw it. Cast it.: gleiche Hashtags wie 2 anderer Post
+- Draw it. Cast it.: keine Aufforderung (comment, tag, send, save, follow)
+- Draw it. Cast it.: keine Frage, auf die man antworten kann
 - It jumps: Uhrzeit nur 61% vom besten Slot des Tages, besser 19:00
 - It jumps: gleiche Hashtags wie 2 anderer Post
 - It jumps: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
@@ -129,7 +134,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - The last boss: Thementag fehlt oder passt nicht zum Text: dragon
 - The last boss: keine Aufforderung (comment, tag, send, save, follow)
 - Rank them 1 to 5: Uhrzeit nur 50% vom besten Slot des Tages, besser 19:00
-- Rank them 1 to 5: gleiche Hashtags wie 1 anderer Post
+- Rank them 1 to 5: gleiche Hashtags wie 2 anderer Post
 - Rank them 1 to 5: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Rank them 1 to 5: keine Aufforderung (comment, tag, send, save, follow)
 - Rank them 1 to 5: keine Frage, auf die man antworten kann
@@ -156,7 +161,7 @@ Erstellt mit `python3 werkzeug/analyse.py bewerten`. Die Punkte sind eine gewich
 - There were: keine Aufforderung (comment, tag, send, save, follow)
 - There were: keine Frage, auf die man antworten kann
 - Sound on: Uhrzeit nur 55% vom besten Slot des Tages, besser 19:00
-- Sound on: gleiche Hashtags wie 1 anderer Post
+- Sound on: gleiche Hashtags wie 2 anderer Post
 - Sound on: erste Zeile ohne Frage, Zahl oder Gegensatz (von Hand prüfen)
 - Sound on: keine Aufforderung (comment, tag, send, save, follow)
 - Sound on: keine Frage, auf die man antworten kann
