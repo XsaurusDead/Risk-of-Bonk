@@ -2,21 +2,20 @@
 
 Nichts hiervon stürzt ab oder blockiert das Spiel. Die Punkte unter „Früher gesehen“ stammen aus den Nahprüfungen der letzten Tage und sind auf 74a5839 nicht einzeln neu geprüft. Einige können inzwischen behoben sein.
 
-## Fertige Vorschläge
+## Fertiger Vorschlag
 
 | Ort | Fehler | Datei |
 |---|---|---|
-| Ebene 1, Brille | Weltenbaum zerfällt ab 70 m in Platten (Einzelheiten in der [Prüfung](README.md)) | `Vorschlag/weltenbaum.patch` |
 | Ebene 1, Brille und PC | Kleiner schwarzer Fetzen auf der Flanke der Moosfelsen `Rock_Medium_2` und `Rock_Medium_4`, rund 70 Felsen je Karte. `moosrand()` holt dort Moosreste an die Oberfläche, die ganz im Stein steckten. | `Vorschlag/moosfels.patch` |
 
 ![Moosfels: links jetzt, rechts mit Vorschlag](Moosfels.jpg)
 
-Der Moosfels-Vorschlag ist in VR-Turbo gelaufen und angesehen, am PC noch nicht.
+Der Moosfels-Vorschlag ist in VR-Turbo und am PC gelaufen und angesehen.
 
 ## Neu gesehen, ohne Vorschlag
 
 - Ebene 1 im Herbst: Riesenbaum, Baumhaus und Ausguckbäume im Wichteldorf bleiben grün, während alle Bäume ringsum bunt sind.
-- Arbeitsspeicher: Jede besuchte Ebene bleibt geladen (nach allen fünf rund 640 MB). Nicht mehr gebrauchte Ebenen freizugeben wäre der wichtigste nächste Schritt für lange Sitzungen auf der Brille.
+- Arbeitsspeicher: Jede besuchte Ebene bleibt geladen (nach allen fünf rund 640 MB). Nicht mehr gebrauchte Ebenen freizugeben wäre der wichtigste nächste Schritt für lange Sitzungen auf der Brille. Nachgemessen: Der Zuwachs besteht fast ganz aus den Netzen der Bausätze. Ebene 4 bringt 52 MB `DG_`, 23 MB Bausteine ohne Vorsatz und 11 MB Fernlisten mit. Die Bilder werden beim Verlassen schon heute aus dem Grafikspeicher entfernt. Die Shaderprogramme bleiben dagegen liegen, weil ihre Stoffe im Bausatz weiterleben: 183 am Anfang, 719 nach allen fünf Ebenen.
 
 ## Früher gesehen
 

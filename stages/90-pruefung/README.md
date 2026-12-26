@@ -2,9 +2,9 @@
 
 Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest. An main wurde nichts geändert.
 
-**Ergebnis:** kein Absturz, keine Fehlermeldung, keine fehlende Datei. Zwei sichtbare Fehler, beide mit fertigem Vorschlag. Der erste ist seit `df771dc` auf main. Kleinere Schönheitsfehler stehen in der [Liste für danach](Liste-fuer-danach.md).
+**Ergebnis:** kein Absturz, keine Fehlermeldung, keine fehlende Datei. Zwei sichtbare Fehler, beide sind inzwischen auf main behoben (Glutfleck seit `df771dc`, Weltenbaum seit `e5c4156`). Kleinere Schönheitsfehler stehen in der [Liste für danach](Liste-fuer-danach.md).
 
-## Zwei Befunde, mit fertigen Vorschlägen
+## Zwei Befunde, beide behoben
 
 ### 1. Glutfleck im Endkampf (Ebene 5), auf main seit df771dc
 
@@ -20,7 +20,7 @@ Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest.
 - Schaden, Größe und Dauer sind unverändert, die PC-Fassung ebenso.
 - Gelaufen in Brille und VR-Turbo mit Azgoroth, keine Fehler, keine fehlende Datei.
 
-### 2. Weltenbaum (Ebene 1)
+### 2. Weltenbaum (Ebene 1), auf main seit e5c4156
 
 **Der Weltenbaum zerfällt auf der Brille ab etwa 70 m in lose, eckige Platten.** Er ist 2,5-mal so groß wie ein gewöhnlicher Baum, bekommt aber dieselben Entfernungsgrenzen. Er zeigt also schon die gröbste Fernform, wenn er noch so groß im Bild steht wie sonst ein Baum in 28 m Entfernung. Als Wahrzeichen ist er von weit her zu sehen, zum Beispiel gleich neben dem Startplatz.
 
@@ -31,10 +31,6 @@ Geprüft mit dem Prüfbrowser und Software-Grafik, nicht auf einer echten Quest.
 - Kosten am Startplatz: zwei Zeichenaufrufe mehr (134 auf 136) und unter 1.000 Dreiecke (305.000 vorher wie nachher).
 - Keine neue Datei, die PC-Fassung ist unverändert.
 - Gelaufen in Brille (Sommer) und VR-Turbo (Herbst), keine Fehler, keine fehlende Datei.
-
-### Einspielen
-
-Im Hauptordner des Spiels: `patch -p1 < weltenbaum.patch`. Der Vorschlag passt ohne Anpassung auf `df771dc`.
 
 ## Ohne Befund
 
