@@ -107,13 +107,13 @@ Dreiecke für PC / Brille. Alle haben Sattel, pendelnde Steigbügel und drei eig
 ## Technik
 
 - Drei bis vier Zeichenbefehle je Besen, keine neue Textur (Stoffe der Zauberstäbe).
-- Brille im Mittel 8.400, höchstens 11.980 Dreiecke, 19 bis 67 Knochen. PC 8.000 bis 38.800 Dreiecke, höchstens 110 Knochen.
+- Brille im Mittel 8.400, höchstens 11.980 Dreiecke, 19 bis 78 Knochen. PC 8.000 bis 38.800 Dreiecke, höchstens 110 Knochen.
 - Vom Sattel aus bleibt bei allen 60 der Blick nach vorn frei. Nichts geht durch den Reiter: Fahnen, Heiligenschein und Sonnen stehen vor dem Bauch oder hinter dem Rücken.
 
 ## Geprüft
 
 - Alle 60 in Ruhe (PC und Brille), in Fahrt und aus der Sicht des Reiters (PC), dazu die Köpfe aus der Nähe (PC). Einige auch in Kurve und Schub. Keine Fehler in der Konsole.
-- Alle 120 Dateien rechnerisch: je drei Bewegungen, Schleifen geschlossen, keine Sprünge. Ausnahmen sind gewollt: Blitze springen, Mythisch 9 und Episch 3 wechseln sie zufällig.
+- Alle 120 Dateien rechnerisch: je drei Bewegungen, Schleifen geschlossen, keine Sprünge. Gewollte Ausnahmen: Blitze (Mythisch 9, Episch 3) springen von Bild zu Bild, Noten und Tropfen setzen unsichtbar klein zurück, Göttlich 5 und 8 sprengen beim Schub schlagartig auseinander, und kleine Flügel (Bienen, Libelle, Falter) schlagen sehr schnell.
 - **Nachtrag zu Paket 71:** Die sechs Grundformen habe ich in der endgültigen Brillenfassung erst jetzt angesehen, und zwar in Ruhe. In der README von Paket 71 steht das pauschaler. Fahrt, Kurve und Aufsteigen habe ich dort nur auf dem PC gesehen.
 - Nicht geprüft: im laufenden Spiel, VR-Turbo, echte Quest.
 
